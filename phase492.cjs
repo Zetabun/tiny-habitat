@@ -1,0 +1,98 @@
+// Run with node phase492.cjs. Use the same simulation and controls shipped in index.html.
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const graphics={fillRect(){},save(){},restore(){},drawImage(){},beginPath(){},clip(){},rect(){}};
+let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren(){},getBoundingClientRect(){return {width:390,height:844,left:0,top:0}},setPointerCapture(){}};
+const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
+vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
+function run(){
+ const noon=new Date(2026,11,27,12).getTime(),copy=o=>JSON.parse(JSON.stringify(o));
+ let clock=noon;Date.now=()=>clock;
+ function fresh(kind='Cricket',at=noon){
+ clock=at;panel=tool='';scene='home';watching=false;game=absence=reaction=greeting=investigation=null;
+ actionUntil=0;T=30;state=blank(clock);state.muted=true;startTank();
+ let t=tank();t.plan={kind};arrive(t,clock);t.step=8;
+ Object.assign(t.pet,{name:'Ash',seed:1234,born:clock-3*HR,food:98,drink:98,fun:98});
+ tick(clock);return t
+ }
+ function tap(label){draw();let b=hits.find(q=>q.label===label);assert.ok(b,label+' absent '+hits.map(h=>h.label));b.fn();draw()}
+ function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
+ function ready(kind,seed,at=noon){
+ let t=fresh(kind,at),p=t.pet;
+ p.seed=seed;
+ const obj=(i,o,w=0)=>Object.assign(t.cells[i],{o,at:clock-7*HR,w,dry:clock+DAY,vigour:100,yieldPct:100});
+ if(kind==='Sand lizard'){
+ for(let i=0;i<8;i++)t.cells[i].g='sand';
+ obj(1,'rock');obj(2,'log');obj(3,'twigs');obj(4,'lamp')
+ }else{
+ for(let a of t.cells)Object.assign(a,{g:'soil',placed:clock});
+ ['leaves','moss','log','twigs','grass','grass','grass','grass','flower','flower','flower','rock'].forEach((k,i)=>obj(i,k,i<4?1:0));
+ if(kind==='Frog'){
+ obj(36,'pond',6);for(let j of [37,44,45])t.cells[j]={ref:36}
+ }}
+ obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
+ routine(t,p);return t
+ }
+ for(let kind of kinds)for(let seed=0;seed<16;seed++){
+ let t=ready(kind,seed),p=t.pet,pref=preferences(p),fit=bayFit(t);
+ assert(fit.native);assert(fit.thriving);assert.equal(fit.score,100,kind+seed+JSON.stringify(fit.rows.filter(a=>!a.done)));
+ assert.equal(t.cells[p.nest].o,pref.bed);
+ assert.equal(jobFor(0,t).answer,diets[kind][pref.food]);
+ assert(lessons(t,p)[0].includes(shortItem(pref.bed).toLowerCase()));
+ assert(lessons(t,p)[1].includes(favouriteFood(p).toLowerCase()));
+ assert.deepEqual(preferences({...copy(p),name:'New'}),pref);
+ assert(valid(copy(state)),kind);
+ p.food=20;p.fun=60;assert.equal(bayAlert(t)[1],'Hungry');freeRange(t,p,noon,1);
+ assert.equal(t.cells[p.snackTile].o,pref.food);assert.equal(p.fun,64);
+ p.drink=35;
+ let m=localVisit(t,{x:X,y:Y,lift:0},4);assert.equal(m.visit.act,'At the water');assert(waterSource(t,m.visit.i));
+ p.drink=90;t.soiling=51;m=localVisit(t,{x:X,y:Y,lift:0},4);assert.equal(m.visit.act,'Hiding');
+ assert.equal(bayFit(t).score,88)
+ }
+ let t=ready('Sand lizard',0),p=t.pet;
+ assert.equal(bayFit(t).score,100);pack(t,12);assert.equal(bayFit(t).score,88);
+ assert.equal(bayFit(t).rows[3].item,'dish');
+ pack(t,2);pack(t,3);pack(t,7);
+ assert.equal(bayFit(t).rows[0].item,'log');assert(!bayFit(t).native);
+ assert.equal(bayAlert(t)[1],'Habitat');
+ t.garden.hours=6-1/HR;advance(t,noon+HR);assert.equal(gardenStage(t),0);
+ t=ready('Frog',0);let i=t.pet.nest;
+ assert(moveItem(t,i,19));assert.equal(t.pet.nest,19);assert.match(t.garden.events[0].text,/Moved/);
+ assert(moveError(t,36,7));assert(moveItem(t,36,27));assert.equal(t.cells[36].ref,27);
+ assert.equal(bayFit(t).score,100);t.chores.push({i:27,name:'Algae'});
+ assert.equal(bayFit(t).rows[1].points,0);assert.equal(bayFit(t).rows[4].points,0);
+ assert.equal(bayAlert(t)[1],'1 job');
+ for(let i=0;i<60;i++)historyEvent(t,noon+i,'flower','Flower '+i);
+ assert.equal(t.garden.events.length,48);assert(valid(copy(state)));
+ let s=copy(state),a=s.tanks[0].garden;
+ a.hours=73;assert(!valid(s));a.hours=1;a.events[0].icon='unknown';assert(!valid(s));
+ delete s.tanks[0].garden;assert(valid(s));assert.equal(gardenStage(s.tanks[0]),0);
+ // Compare elapsed and minute-by-minute overnight progress across each threshold.
+ const night=noon+9*HR;
+ for(let stage=1;stage<=3;stage++){
+ function simulate(step){
+ let t=ready('Sand lizard',15,night);
+ t.garden.hours=gardenHours[stage]-.5;
+ let a=t.cells[1],rate=bedRate(t,stats(t),a,1,night);a.yieldPct=0;
+ for(let j=step;j<=120;j+=step)advance(t,night+j*60000);
+ assert.equal(gardenStage(t),stage);let before=copy(t.garden);advance(t,night+2*HR);assert.deepEqual(t.garden,before);
+ assert.equal(t.garden.events.filter(e=>e.text.startsWith('Reached')).length,1);
+ assert(Math.abs(bedRate(t,stats(t),a,1,night+2*HR)/rate-(1+stage*.05)/(1+(stage-1)*.05))<1e-8);
+ return [t.garden.hours,a.yieldPct,t.garden.events.find(e=>e.text.startsWith('Reached')).at]
+ }
+ let slow=simulate(1),fast=simulate(120);slow.forEach((n,i)=>assert(Math.abs(n-fast[i])<1e-6,n+' vs '+fast[i]))
+ }
+ t=ready('Sand lizard',15);t.soiling=60;advance(t,noon+HR/4);assert.equal(t.garden.hours,0);
+ t=ready('Sand lizard',15);let trust=t.pet.mind.trust;advance(t,noon+2*HR);
+ assert.equal(t.pet.mind.trust,trust+2);assert.equal(t.garden.events.filter(a=>a.text.includes('felt at home')).length,1);
+ for(let [w,h] of [[320,568],[375,667],[393,852],[430,932],[844,390],[1363,936]]){
+ innerWidth=w;innerHeight=h;t=ready('Sand lizard',0);resize();check();
+ tap('Ash');tap('Fit 100%');check();tap('Personal likes');check();tap('Forage / Rock');check();
+ tap('Back');tap('Habitat fit');tap('History');check();tap('Stages');check();tap('Habitat fit');tap('Tank status');check();
+ tap('Habitat fit   100%');tap('History');
+ for(let j=0;j<6;j++)historyEvent(t,noon+j,'grass','Event '+j);
+ tap('Older');assert.equal(historyPage,1);tap('Newer');assert.equal(historyPage,0);
+ dismiss();tool='pond';t.bag.pond=1;check();placementPreview(t,7,'pond',true);placementPreview(t,24,'pond',false)
+ }
+ console.log('Phase 4.9.2 passed for all taste combinations, actions, history, saves, growth milestones, resuming and panel bounds.')
+}
