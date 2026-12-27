@@ -2950,66 +2950,180 @@ function visitCounter(){
  cameFrom=null;leaveGame();dismiss();scene='room';tool='';zoom=null
 }
 function raining(n=now()){let slot=floor(n/(20*60000));return (slot*7+floor(slot/4))%5===0}
-function bunting(y){for(let i=0;i<11;i++){let x=X-70+i*14,v=y+3+round(8*sin(i*.315));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}}
+function bunting(y,n=11){for(let i=0;i<n;i++){let x=X-7*(n-1)+i*14,v=y+3+round(8*sin(i*Math.PI/(n-1)));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}}
+// ---- The counter. Everything here is drawn at one pixel per pixel, back to front.
+// Bands of sky meet in a checkerboard, so the colours blend without soft edges.
+const skies={Day:['#45b4d8','#5cc8e2','#83dcec','#aeeaf0','#dcf6e6'],Dusk:['#5b4a86','#a75a80','#e57f6d','#f7ac59','#ffdc8c'],Night:['#12183f','#1a2452','#243564','#314a77','#416389'],Rain:['#566c80','#657d8f','#768f9d','#8aa3ab','#a3b9b9']};
+skies.Dawn=['#7b76ad','#c0849f','#f2a08f','#ffc48f','#ffe7ad'];
+function skyBands(x,y,w,h,name){
+ let a=skies[name],b=h/a.length;
+ a.forEach((c,i)=>{rect(x,y+floor(i*b),w,Math.ceil(b)+1,c)});
+ for(let i=1;i<a.length;i++)for(let j=0;j<3;j++)for(let u=j%2;u<w;u+=j===1?2:4)rect(x+u,y+floor(i*b)+[-2,-1,1][j],1,1,j===2?a[i-1]:a[i])
+}
+function cloud(x,y,s,lit,shade){
+ oval(x,y,9*s,3*s,shade);oval(x-4*s,y-2*s,5*s,3*s,shade);oval(x+3*s,y-3*s,6*s,4*s,shade);
+ oval(x,y-1,8*s,2*s,lit);oval(x-4*s,y-3*s,4*s,2*s,lit);oval(x+3*s,y-4*s,5*s,3*s,lit)
+}
+function hills(x,y,w,h,amp,step,off,c,edge){for(let i=0;i<w;i++){let v=round(amp*(sin((i+off)/step)*.6+sin((i+off)/step*2.3+1)*.25));rect(x+i,y-v,1,h+v,c);rect(x+i,y-v,1,1,edge)}}
+function fir(x,y,s,c,hi){for(let i=0;i<3;i++)for(let j=0;j<s;j++){let q=floor(j*(.55+i*.16));rect(x-q,y-s*2.2+i*s*.6+j,2*q+1,1,c);rect(x-q,y-s*2.2+i*s*.6+j,max(1,q),1,hi)}rect(x,y-1,1,2,'b')}
+function gardenView(l,y,w,h){
+ let phase=clockPhase(),night=phase==='Night',rain=raining(),dim=night||rain;
+ skyBands(l,y,w,h*.78,rain&&!night?'Rain':phase);
+ if(night&&!rain)for(let i=0;i<22;i++)if(sin(T*1.5+i*2)>-.6)dot(l+(i*37+9)%w,y+4+i*23%round(h*.5),i%4?'#c9d4ff':'w');
+ if(!rain){let u=l+w-30,v=y+(phase==='Day'?26:34);alpha(.22,()=>oval(u,v,15,15,night?'#c9d4ff':'h'));oval(u,v,10,10,night?'#dfe6ff':'g');oval(u-1,v-1,8,8,night?'w':'h');if(night){oval(u+4,v-3,8,8,skies.Night[1]);}}
+ for(let j=0;j<3;j++){let u=l+(T*(1.2+j*.6)+61*j+20)%(w+50)-25;cloud(u,y+17+j*12,j===1?1:1.25,night?'#46548a':rain?'#b9c8c8':phase==='Day'?'w':'#ffe3c4',night?'#333f6e':rain?'#8fa3a8':phase==='Day'?'#cdeef0':'#f0a58c')}
+ if(phase==='Day'&&!rain)for(let i=0;i<3;i++){let u=l+(T*5+i*13)%(w+90)-20,v=y+46+i*5+round(sin(T+i)*2),f=sin(T*7+i)>0?1:0;for(let d of [-1,1]){rect(u+d*2-(d<0?1:0),v-f,2,1,'z');dot(u+d,v-f+1,'z');dot(u+d*4,v+f-1,'z')}dot(u,v+1,'z')}
+ let g=y+h;
+ hills(l,g-h*.34,w,h*.34,9,19,10,dim?'#4d7f8a':'#86c9b4',dim?'#628f97':'#a9dcc0');
+ hills(l,g-h*.25,w,h*.25,7,13,70,dim?'#35686a':'#57a882',dim?'#447a78':'#7cc392');
+ for(let i=0;i<9;i++){let u=l+6+i*15+i*i%5;fir(u,g-round(h*.24)-round(4*sin((u-l+70)/13)),3+i%2,dim?'#24504f':'#2f7d63',dim?'#2f605c':'#4b9a70')}
+ // The garden: a path to the door, beds in rows and a fence.
+ let m=g-round(h*.18);rect(l,m,w,g-m,dim?'#2f6048':'#5fa04a');for(let i=0;i<w;i+=2)rect(l+i,m-(i*7%3),1,2,dim?'#3d7355':'#86c653');
+ for(let j=0;j<g-m;j++){let q=3+floor(j*.7);rect(l+w/2-q+round(4*sin(j/5)),m+j,2*q,1,j%4?dim?'#7d6a55':'#dcb77c':dim?'#6b5a4a':'#c79f66')}
+ for(let d of [-1,1])for(let i=0;i<4;i++){let u=l+w/2+d*(19+i*12);for(let j=0;j<2;j++){oval(u+j*3*d,m+5+j*6,4,2,dim?'#224a3a':'#2f7d46');bloom(u+j*3*d,m+3+j*6,[['i','w','g'],['r','h','i']][j][i%3])}}
+ for(let i=2;i<w;i+=9)if(abs(i-w/2)>12){rect(l+i,g-9,3,9,dim?'C':'w');rect(l+i+2,g-9,1,9,dim?'B':'D');dot(l+i+1,g-10,dim?'C':'w')}
+ for(let d of [0,1])rect(l+d*(w/2+13),g-6,w/2-13,1,dim?'B':'D');
+ if(night){alpha(.32,()=>rect(l,y+h*.5,w,h*.5,'#1b1d4d'));if(!rain)for(let i=0;i<6;i++)if(sin(T*2+i*1.7)>.1){let u=l+(i*29+round(6*sin(T*.6+i)))%w,v=g-12-i*5%17;alpha(.35,()=>oval(u,v,2,2,'y'));dot(u,v,'w')}}
+ else if(phase==='Day'&&!rain){let u=l+w*.3+round(24*sin(T*.45)),v=g-20+round(5*sin(T*1.3)),f=sin(T*11)>0;rect(u-(f?3:1),v,f?3:1,3,'o');rect(u+1,v,f?3:1,3,'o');rect(u,v,1,4,'k')}
+ if(rain)for(let j=0;j<46;j++){let u=l+j*41%w,v=y+(j*17+T*84)%h;line(u,v,u-2,v+5,night?'#6f8fc0':'x')}
+}
 function roomWindow(y,h){
- let night=clockPhase()==='Night',rain=raining(),sunset=['Dusk','Dawn'].includes(clockPhase());
- frame(X-79,y,158,h,'b','k','d');let l=X-74;
- ctx.save();ctx.beginPath();ctx.rect(l,y+4,148,h-9);ctx.clip();
- rect(l,y+4,148,h-9,night?'z':rain?'B':sunset?'i':'q');rect(l,y+h*.42,148,h*.6,night?'A':sunset?'f':'x');
- if(!rain){oval(X+37,y+23,12,12,night?'w':'g');if(night)oval(X+41,y+19,10,10,'z')}
- for(let j=0;j<4;j++){let x=l+(T*(j+1)+49*j)%190-18,v=y+9+j*8;oval(x,v,12,3,night?'A':'w');oval(x+3,v-3,5,3,night?'A':'w')}
- for(let i=0;i<16;i++){
- let x=l+i*11;oval(x,y+h-11,18,round(14+7*sin(i*.8)),'t');grove(x,y+h-6,9,200+i)
- }
- if(night)alpha(.42,()=>rect(l,y,148,h,'#201947'));
- if(rain)for(let j=0;j<60;j++){let x=l+j*41%149,v=y+(j*17+T*84)%h;line(x,v,x-2,v+6,'x')}
- for(let d of [-1,1]){
- let x=X+d*41;rect(x-2,y,5,h,'b');rect(x-1,y,2,h,'e')
- }
- rect(l,y+28,148,4,'b');rect(l,y+29,148,1,'e');ctx.restore();
- plank(X-82,y+h-6,164,8,38);
- if(fitted('ivy'))for(let d of [-1,1]){vine(X+69*d,y,50,5);vine(X+63*d,y,36,6)}
- if(fitted('bunting'))bunting(y);
- if(fitted('lamp'))for(let d of [-1,1]){let x=X+51*d,v=y+24;rect(x,y,1,24,'k');alpha(.19,()=>oval(x,v,17,18,'f'));oval(x,v,9,12,'b');oval(x,v,8,10,'o');oval(x,v,6,9,'g');for(let j=-2;j<3;j++)rect(x-7,v+4*j,15,1,'e')}
- if(fitted('lily'))for(let j=0;j<3;j++)spr('lily',X+38+j*10,y+h-17+sin(T+j)*2,2)
+ let a=swatches[pick(0)],l=X-58,w=116;
+ rect(l-6,y-2,w+12,h+4,'k');rect(l-5,y-1,w+10,h+2,a[1]);rect(l-5,y-1,w+10,1,a[2]);rect(l-5,y-1,1,h+2,a[2]);rect(l+w+2,y,3,h+1,a[0]);rect(l-1,y+3,w+2,h-3,'k');
+ ctx.save();ctx.beginPath();ctx.rect(l,y+4,w,h-5);ctx.clip();
+ gardenView(l,y+4,w,h-5);
+ alpha(.14,()=>{for(let j=0;j<h;j++){rect(l+14+floor(j*.5),y+j,9,1,'w');rect(l+28+floor(j*.5),y+j,3,1,'w');rect(l+82+floor(j*.5),y+j,6,1,'w')}});
+ let bar=(x,v,p,q)=>{rect(x-1,v-1,p+2,q+2,'k');rect(x,v,p,q,a[1]);rect(x,v,p>q?p:1,p>q?1:q,a[2])};
+ for(let d of [-1,1])bar(X+d*31-1,y,3,h);bar(l,y+31,w,3);
+ ctx.restore();
+ // A deep sill, with the awning above.
+ rect(l-10,y+h-1,w+20,8,'k');rect(l-9,y+h,w+18,5,a[1]);rect(l-9,y+h,w+18,2,a[2]);rect(l-9,y+h+4,w+18,1,a[0]);alpha(.25,()=>rect(l-6,y+h+7,w+12,3,'k'));
+ if(fitted('ivy'))for(let d of [-1,1]){vine(X+60*d,y+6,50,5);vine(X+54*d,y+6,36,6)}
+ if(fitted('bunting'))bunting(y+9,9);
+ if(fitted('lamp'))for(let d of [-1,1]){let x=X+44*d,v=y+29;rect(x,y+8,1,14,'k');alpha(.19,()=>oval(x,v,17,18,'f'));oval(x,v,9,12,'b');oval(x,v,8,10,'o');oval(x,v,6,9,'g');for(let j=-2;j<3;j++)rect(x-7,v+4*j,15,1,'e')}
+ if(fitted('lily'))for(let j=0;j<3;j++){let u=X+34+j*10;rect(u-3,y+h-6,7,7,'k');rect(u-2,y+h-5,5,5,'d');spr('lily',u,y+h-11+round(sin(T+j)))}
+ awning(l-8,y-6,w+16)
+}
+function awning(x,y,w){
+ let a=swatches[pick(5)],n=round(w/12),s=w/n;
+ rect(x-1,y-1,w+2,4,'k');
+ for(let i=0;i<n;i++){let u=round(x+i*s),q=round(x+(i+1)*s)-u,c=i%2?'h':a[7],hi=i%2?'w':a[8],lo=i%2?'D':a[7];
+ rect(u-1,y+2,q+2,10,'k');rect(u+1,y+11,q-2,3,'k');rect(u,y,q,10,c);rect(u,y,q,3,hi);rect(u+1,y+10,q-2,2,lo);rect(u+q-1,y+3,1,7,i%2?'D':'a')}
+ alpha(.22,()=>rect(x+2,y+14,w-4,3,'k'))
+}
+function potPlant(x,y,k){
+ rect(x-5,y-8,11,8,'k');rect(x-4,y-7,9,6,'d');rect(x-4,y-7,3,6,'e');rect(x+3,y-7,2,6,'c');rect(x-6,y-10,13,4,'k');rect(x-5,y-9,11,2,'e');rect(x-5,y-9,11,1,'f');
+ if(k){for(let [u,v] of [[-4,-12],[4,-12],[0,-14],[-2,-10],[3,-10]]){oval(x+u,y+v,3,2,'a');oval(x+u,y+v-1,2,1,'l');dot(x+u-1,y+v-1,'m')}bloom(x-3,y-15,'i');bloom(x+4,y-14,'w')}
+ else{rect(x-2,y-13,5,4,'a');rect(x-1,y-13,3,3,'j');for(let [d,n] of [[-1,8],[1,8],[-1,4],[1,4]]){for(let i=0;i<n;i++){let v=y-11-round(sin((i+1)/n*2.2)*n*.8);rect(x+d*i,v,2,2,'a');rect(x+d*i,v-1,2,1,i%2?'l':'j');if(i%3===1)dot(x+d*i,v-2,'m')}}}
+}
+// Little shelves either side of the window. The goods change from shelf to shelf.
+function wallShelf(x,y,n){
+ let a=swatches[pick(0)];
+ [()=>{jar(x-7,y,'l',16);jar(x+8,y,'f',14)},
+ ()=>{potPlant(x-7,y);rect(x+3,y-15,4,15,'k');rect(x+4,y-14,2,13,'r');rect(x+7,y-13,4,13,'k');rect(x+8,y-12,2,11,'s');rect(x+11,y-16,4,16,'k');rect(x+12,y-15,2,14,'g')},
+ ()=>{jar(x+8,y,'i',15);oval(x-6,y-4,6,4,'k');oval(x-6,y-5,5,3,'B');rect(x-9,y-6,3,1,'C');bloom(x-6,y-9,'w');rect(x-6,y-8,1,2,'j')},
+ ()=>{for(let i=0;i<3;i++){let u=x-13+i*9;rect(u,y-13,8,13,'k');rect(u+1,y-12,6,11,['g','u','i'][i]);rect(u+1,y-12,6,2,'w');spr('leaf',u+4,y-6)}},
+ ()=>{jar(x-7,y,'q',15);potPlant(x+7,y,1)},
+ ()=>{rect(x-13,y-9,12,9,'k');rect(x-12,y-8,10,7,'d');rect(x-12,y-8,10,1,'f');rect(x-12,y-5,10,1,'c');oval(x-9,y-9,2,2,'r');oval(x-5,y-9,2,2,'m');jar(x+8,y,'y',17)}][n%6]();
+ rect(x-16,y,32,5,'k');rect(x-15,y,30,3,a[1]);rect(x-15,y,30,1,a[2]);for(let d of [-1,1]){rect(x+d*10-1,y+4,3,4,'k');rect(x+d*10,y+4,1,3,a[0])}
 }
 function coinJar(x,y){
- box(x-16,y-39,32,38,'k',5);box(x-15,y-38,30,36,'u',4);box(x-13,y-36,26,33,'t',4);
- for(let i=0;i<min(12,Math.ceil(state.coins/16));i++)spr('coin',x-8+i%3*8,y-9-floor(i/3)*7);
- rect(x-12,y-32,2,14,'w');rect(x-12,y-16,2,3,'w');frame(x-13,y-44,26,8,'d','b','e');rect(x-7,y-41,14,2,'k')
+ oval(x,y,18,3,'#24152f66');
+ box(x-16,y-37,32,38,'k',5);box(x-15,y-36,30,36,'u',4);box(x-14,y-35,28,34,'t',4);rect(x-12,y-34,24,5,'#2c7a73');
+ for(let i=0;i<min(12,Math.ceil(state.coins/16));i++){let u=x-8+i%3*8,v=y-5-floor(i/3)*7;spr('coin',u,v)}
+ rect(x-13,y-31,2,20,'w');rect(x-13,y-9,2,3,'w');rect(x+12,y-28,1,22,'u');alpha(.35,()=>rect(x-9,y-33,3,30,'w'));
+ box(x-14,y-42,28,8,'k',2);rect(x-13,y-41,26,5,'d');rect(x-13,y-41,26,2,'f');rect(x-13,y-37,26,1,'c');for(let i=0;i<6;i++)rect(x-11+i*4,y-39,1,2,'c')
+}
+// Mabel's shoulders, apron and arms, so she leans on the counter.
+function mabelBody(x,y,nod){
+ let v=y-19;box(x-23,v,47,22,'k',6);box(x-22,v+1,45,21,'j',5);rect(x-18,v+1,37,2,'l');rect(x-21,v+6,3,15,'a');rect(x+19,v+6,3,15,'a');
+ rect(x-5,v-3+nod,11,7,'k');rect(x-4,v-3+nod,9,6,'p');rect(x-4,v-1+nod,9,1,'#d98f72');
+ rect(x-12,v+4,25,18,'k');rect(x-11,v+5,23,17,'h');rect(x-11,v+5,23,1,'w');rect(x+10,v+6,2,16,'D');for(let d of [-1,1]){rect(x+d*9-1,v,3,5,'k');rect(x+d*9,v,1,5,'h')}
+ spr('leaf',x,v+13);
+ for(let d of [-1,1]){let u=x+d*19;box(u-6,y-5,13,9,'k',3);box(u-5,y-4,11,6,'j',2);rect(u-4,y-4,8,1,'l');}
+}
+// Seen from the front: a sunlit worktop, a thick edge and a painted front with panels.
+function counterTop(y){
+ let a=swatches[pick(0)],r=rng(753);
+ rect(X-95,y-1,190,24,'k');rect(X-94,y,188,14,'e');rect(X-94,y,188,2,'f');rect(X-94,y+13,188,1,'d');
+ for(let i=0;i<26;i++){let u=X-92+r(170),v=y+3+r(9);rect(u,v,6+r(16),1,r(3)?'d':'f')}
+ for(let u of [X-52,X+7,X+61])rect(u,y+2,1,11,'d');
+ rect(X-95,y+14,190,7,a[1]);rect(X-95,y+14,190,1,a[2]);rect(X-95,y+19,190,2,a[0]);
+}
+function counterFront(y,bottom){
+ let a=swatches[pick(5)];rect(X-93,y,186,bottom-y,'k');rect(X-92,y,184,bottom-y-1,a[7]);alpha(.42,()=>rect(X-92,y,184,bottom-y-1,'#1c2440'));
+ for(let i=0;i<184;i+=8){alpha(.35,()=>rect(X-92+i,y,1,bottom-y,'k'));alpha(.16,()=>rect(X-91+i,y,1,bottom-y,'w'))}
+ alpha(.4,()=>rect(X-92,y,184,4,'k'));rect(X-93,bottom-6,186,6,'k');rect(X-92,bottom-5,184,4,swatches[pick(0)][0]);rect(X-92,bottom-5,184,1,swatches[pick(0)][2])
+}
+// Tall screens have room for an open shelf below the drawers.
+function cubby(x,y,w,h){
+ let a=swatches[pick(0)],b=y+h-3;rect(x-1,y-1,w+2,h+2,'k');rect(x,y,w,h,'#2b1a26');rect(x,y,w,2,'#1d111b');rect(x,b,w,3,a[1]);rect(x,b,w,1,a[2]);
+ for(let i=1;i<3;i++){let u=x+round(i*w/3);rect(u-2,y,5,h,'k');rect(u-1,y,3,h,a[1]);rect(u-1,y,1,h,a[2])}
+ let t=min(14,h-5),m=i=>x+round((i+.5)*w/3);
+ for(let i=0;i<4;i++){let u=m(0)-21+i*11,q=t-2;rect(u-1,b-q,10,q,'k');for(let j=0;j<2;j++){rect(u+j,b-q+1+j*floor(q/2),8-2*j,floor(q/2),'d');rect(u+j,b-q+1+j*floor(q/2),8-2*j,1,'f');rect(u+j,b-q+1+j*floor(q/2),2,floor(q/2),'e')}}
+ let u=m(1);box(u-17,b-t+3,35,t-3,'k',2);box(u-16,b-t+4,33,t-4,'#c98f4e',2);for(let i=0;i<8;i++)for(let j=0;j<t-5;j+=3)rect(u-15+i*4+(j%2),b-t+5+j,2,1,'#8d5c33');rect(u-17,b-t+3,35,2,'g');for(let i=0;i<4;i++){oval(u-11+i*7,b-t+1,3,2,'k');oval(u-11+i*7,b-t+1,2,1,['r','m','g','i'][i])}
+ for(let i=0;i<3;i++){let v=b-4*(i+1),c=['s','i','m'][i];if(v<y+2)break;rect(m(2)-19,v,20,4,'k');rect(m(2)-18,v+(i?1:0),18,3,c);rect(m(2)-18,v+(i?1:0),18,1,'w')}
+ let p=m(2)+12;rect(p-6,b-t+3,13,t-3,'k');rect(p-5,b-t+4,10,t-5,'t');rect(p-5,b-t+4,3,t-5,'u');rect(p+6,b-t+4,5,2,'B');rect(p+10,b-t+2,2,4,'B');rect(p-4,b-t+1,7,2,'B')
+}
+// A drawer left a little open, with some of what is inside.
+function drawer(x,y,w,label,goods,fn){
+ let brass=fitted('gold');
+ rect(x-1,y-1,w+2,39,'k');rect(x,y,w,9,'#2b1a26');goods(x+w/2,y+8);
+ rect(x-1,y+7,w+2,31,'k');rect(x,y+8,w,28,'d');rect(x,y+8,w,2,'f');rect(x,y+8,1,28,'e');rect(x+w-1,y+9,1,27,'c');rect(x,y+34,w,2,'c');
+ let r=rng(x+500);for(let i=0;i<9;i++)rect(x+3+r(w-20),y+12+r(21),5+r(9),1,r(2)?'c':'e');
+ for(let u of [x+3,x+w-6])for(let v of [y+12,y+30]){rect(u,v,3,3,brass?'g':'e');dot(u+1,v+1,'k')}
+ frame(x+10,y+13,w-20,18,'h',brass?'e':'c','w');txt(label,x+w/2,y+18,'b');hit(label,x,y-1,w,39,fn)
+}
+function rainBarrel(x,y){
+ oval(x,y,22,4,'#24152f77');let full=state.barrel/capacity(),half=j=>17+round(3.4*sin(Math.PI*j/34));
+ for(let j=0;j<34;j++){let q=half(j),v=y-34+j;rect(x-q-1,v,2*q+3,1,'k');for(let i=0;i<7;i++){let u=x-q+round(i*(2*q+1)/7),p=x-q+round((i+1)*(2*q+1)/7)-u;rect(u,v,p,1,['c','d','e','d','d','c','b'][i]);rect(u+p-1,v,1,1,'b')}}
+ for(let j of [4,17,29]){let q=half(j);rect(x-q-1,y-34+j,2*q+3,5,'k');rect(x-q,y-33+j,2*q+1,3,'B');rect(x-q+3,y-33+j,floor(q*.9),1,'D');rect(x+floor(q*.4),y-33+j,floor(q*.6),3,'A')}
+ oval(x,y-34,19,5,'k');oval(x,y-34,17,4,'d');oval(x,y-33,15,3,'#2b1a26');
+ if(full){let v=y-33+round((1-full)*2);ctx.save();ctx.beginPath();ctx.rect(x-15,y-36,31,6);ctx.clip();oval(x,v,15,3,'z');oval(x,v,14,2,'s');rect(x-8+round(sin(T)*3),v-1,9,1,'x');rect(x+3-round(sin(T)*2),v+1,5,1,'q');ctx.restore()}
+ rect(x-2,y-14,6,4,'k');rect(x-1,y-13,4,2,'g');rect(x+2,y-11,3,4,'k');rect(x+3,y-10,1,2,'f');if(full&&T%2.4<.5)rect(x+3,y-7+floor(T%2.4*12),1,2,'q')
+}
+function seedSack(x,y,w,h,cloth,shade,seed){
+ let q=w/2;for(let j=0;j<h;j++){let f=j/h,p=round(q*(.8+.2*sin(Math.PI*min(1,f*1.15))));rect(x-p-1,y-h+j,2*p+3,1,'k');rect(x-p,y-h+j,2*p+1,1,cloth);rect(x+p-3,y-h+j,4,1,shade);if(j%3===1)for(let i=-p+2;i<p-3;i+=4)dot(x+i+j%2,y-h+j,shade)}
+ rect(x-q,y,w,1,'k');let v=y-h;box(x-q-1,v-3,w+3,7,'k',2);box(x-q,v-2,w+1,5,cloth,2);oval(x,v-1,floor(q)-2,2,'b');for(let i=0;i<9;i++)dot(x-q+4+i*37%(w-6),v-2+i%3,seed);spr('leaf',x-1,y-floor(h/2)+1)
 }
 function room(){
  let h=H-46,windowH=clamp(H-269,82,136),top=42,desk=top+windowH+53;
+ // On tall screens the shop's own sign hangs in the extra space.
+ let sign=windowH>=112,winY=top+(sign?30:8),winH=windowH-(sign?32:10);
  compactClock();btn('My shop',X-5,8,47,22,openShopfront,'green');
  frame(X-95,top-9,190,h-top+9,'c','k','e');
- for(let j=0;j<17;j++)plank(X-92,top-6+j*17,184,18,52+j,false);
- if(pick(1))paper(X-92,top-6,184,h-top+4);
- roomWindow(top,windowH);seasonal(X-72,top+6,144,windowH-12);
- for(let d of [-1,1]){let x=X+d*72;pot(x,desk-17,12);fern(x,desk-34,8,x+300)}
- // Mabel stands behind the counter.
- let nod=round(sin(T*2));drawing('bigMabel',X-1,desk-40+nod);
- if(T%4.6<.15)for(let d of [-1,1]){let u=X-1+d*6;rect(u-3,desk-43+nod,7,8,'p');rect(u-2,desk-38+nod,5,1,'k')}
- for(let i=0;i<4;i++)timber(X-93,desk-16+11*i,186,12,753+i);
- let face=desk+28;
- for(let i=0;i<2;i++){let x=X-91+i*92;frame(x,face,90,41,'d','b',fitted('gold')?'g':'e');frame(x+6,face+4,78,31,'c','b','d');rect(x+34,face+8,23,4,fitted('gold')?'g':'e')}
- coinJar(X-53,desk+4);if(state.heart)spr('heart',X-53,desk-19,2,false,{r:'g',o:'f',i:'h'});
- drawing('bigBook',X+47,desk-15);if(fitted('crystal'))spr('gem',X+75,desk,2);
- frame(X-19,desk-10,38,17,'h','c','w');txt('Mabel',X,desk-6,'c');
- let floorY=h-24;tiles(X-91,floorY-29,182,52);
- for(let i=0;i<10;i++){let u=X-77+i*4;rect(u,floorY-32,4,32,i%2?'d':'c')}
- oval(X-59,floorY-31,20,6,'k');oval(X-59,floorY-31,18,4,'s');rect(X-66+sin(T)*3,floorY-32,13,1,'x');
- for(let j of [-23,-7]){rect(X-78,floorY+j,39,5,'k');rect(X-78,floorY+j,39,3,'B')}
- spr('drop',X-58,floorY-15);drawing('bigCompost',X+57,floorY-17);
+ paper(X-92,top-6,184,desk-top);
+ let a=swatches[pick(0)];rect(X-93,top-7,186,6,'k');rect(X-92,top-7,184,4,a[1]);rect(X-92,top-7,184,1,a[2]);
+ if(sign){let name=shopData().name,w=min(150,max(84,tw(name)+42));for(let d of [-1,1])for(let j=0;j<4;j++)rect(X+d*(w/2-9)-1,top-2+j*2,2,1,'D');frame(X-w/2,top+4,w,17,a[0],a[3],a[2]);txt(name,X,top+9,'h');if(tw(name)<112){spr('leaf',X-w/2+11,top+12);spr('leaf',X+w/2-11,top+12,1,true)}}
+ roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);
+ let rows=floor((windowH+8)/33);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+27+j*33+(sign?3:0),j*2+(d>0?1:0));
+ // Panelling behind the counter.
+ let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');rect(X-92,rail+1,184,desk-rail,a[0]);for(let i=0;i<184;i+=12){rect(X-92+i,rail+4,1,desk-rail,a[3]);rect(X-91+i,rail+4,1,desk-rail,a[1])}rect(X-92,rail+1,184,3,a[1]);rect(X-92,rail+1,184,1,a[2]);
+ let nod=round(sin(T*2)*.6),head=desk-51+nod;
+ mabelBody(X-1,desk-14,nod);drawing('bigMabel',X-1,head);
+ if(T%4.6<.15)for(let d of [-1,1]){let u=X-1+d*6;rect(u-3,head-3,7,8,'p');rect(u-2,head+2,5,1,'k')}
+ let face=desk+28,floorY=h-24,ground=floorY-24;
+ counterFront(desk+5,ground);counterTop(desk-15);
+ // Her hands rest on the near side of the worktop.
+ for(let d of [-1,1]){let u=X-1+d*11;box(u-5,desk-17,11,7,'k',2);box(u-4,desk-16,9,5,'p',2);for(let j=0;j<3;j++)rect(u-2+j*2,desk-13,1,2,'#d98f72')}
+ coinJar(X-55,desk-3);if(state.heart)spr('heart',X-83,desk-10,2,false,{r:'g',o:'f',i:'h'});
+ oval(X+53,desk-3,20,3,'#24152f66');drawing('bigBook',X+53,desk-22);if(fitted('crystal'))spr('gem',X+81,desk-9,2);
  function label(s,x,v,w,fn,height=19){
  frame(x-w/2,v,w,height,'h','c','w');txt(s,x,v+floor(height/2)-4,'b');hit(s,x-w/2,v-21,w,height+22,fn)
  }
- label('Goals',X-53,desk+4,52,()=>show('goals'));label('Book',X+48,desk+4,52,()=>{tab=0;show('book')});
- label('Supplies',X-45,face+14,70,()=>{if(!tank())return notify('Buy a tank first');scene='home';selected=materials.find(k=>left(tank(),k))||'soil';tab=floor(materials.indexOf(selected)/8);show('crate')});
- label('Decor',X+45,face+14,70,()=>show('decor'));
- label('Water '+state.barrel+'/'+capacity(),X-58,floorY,63,()=>show('barrel'));
- label('Compost',X+57,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
+ label('Goals',X-55,desk+4,52,()=>show('goals'));label('Book',X+53,desk+4,52,()=>{tab=0;show('book')});
+ frame(X-19,desk-3,38,15,a[0],a[3],a[2]);txt('Mabel',X,desk+1,'h');
+ drawer(X-88,face,84,'Supplies',(x,y)=>{for(let [k,d] of [['twigs',-27],['moss',-9],['flower',9],['rock',27]])spr(k,x+d,y-4)},()=>{if(!tank())return notify('Buy a tank first');scene='home';selected=materials.find(k=>left(tank(),k))||'soil';tab=floor(materials.indexOf(selected)/8);show('crate')});
+ drawer(X+4,face,84,'Decor',(x,y)=>{for(let i=0;i<5;i++){let u=x-32+i*8;for(let j=0;j<5;j++)rect(u-3+j*.6,y-6+j,7-j*1.2,1,['r','g','t','w','o'][i])}spr('gem',x+15,y-4);spr('heart',x+30,y-4)},()=>show('decor'));
+ if(ground-face>=60)cubby(X-88,face+41,176,ground-face-45);
+ tiles(X-93,ground,186,h-ground-2);alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
+ rainBarrel(X-60,floorY+3);
+ oval(X+1,floorY+2,24,4,'#24152f77');seedSack(X+10,floorY,19,20,'#d9b98a','#b98f63','g');seedSack(X-10,floorY+3,21,24,'D','C','o');
+ oval(X+59,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+59,floorY-15);
+ label('Water '+state.barrel+'/'+capacity(),X-60,floorY,63,()=>show('barrel'));
+ label('Compost',X+59,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
  label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop('soil')});
- hit('Talk to Mabel',X-28,desk-65,56,54,()=>show('goals'));
+ hit('Talk to Mabel',X-26,desk-78,52,74,()=>show('goals'));
  btn('Tank bays',X-91,H-40,60,32,()=>changeView('bays'),'gold');btn('Shop floor',X-29,H-40,62,32,openFloor,'green');btn('Habitat',X+35,H-40,56,32,()=>changeView('home'),'gold');
  if(!state.interior){frame(X+8,H-47,29,14,'r','k','o');txt('New',X+22,H-43,'w')}
 }
@@ -3280,7 +3394,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.13.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.13.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
