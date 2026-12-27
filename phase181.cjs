@@ -30,8 +30,8 @@ function run(){
  begin();assert(state.menus);ok();
  assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Find a critter']);everywhere();
  tap('Find a critter');assert.equal(panel,'wild');for(let l of ['Supplies','Catch bait','Carrier'])assert(!has(l),l+' waits');everywhere();
- tap('Wildlife supplies');assert.equal(panel,'wild');tap('Nature reserve');assert.equal(panel,'wild');assert.equal(toast,'Raise a critter to adult first');
- tap('Set your first trap');assert(!has('Shop')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Find it a home');tap('Buy tank');quiet();
+ tap('Wildlife supplies');assert.equal(panel,'wild');tap('Nature reserve');assert.equal(panel,'wild');assert(look().includes('Locked'));tap('Leaf litter');
+ tap('Set your first trap');assert(!has('Shop')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Set up its home');assert.equal(panel,'basics');tap('Start building');quiet();
  // ---- The bar is all there, with only Shop open, and every closed button says why.
  const reasons=o=>{for(let [k,why] of Object.entries(o)){panel='';quiet();bar().find(h=>h.label===k).fn();assert.equal(toast,why,k);assert.equal(panel,'',k);assert.equal(scene,'home')}};
  {panel='';assert.deepEqual([...bar().map(h=>h.label)],['Shop','Care','Map','Book','Bays','More']);assert.deepEqual([...state.menus.open],['Shop']);everywhere();

@@ -92,6 +92,6 @@ function run(){
 vm.runInNewContext(src+'\nassert.ok(!storageBad && tank()?.pet?.events.some(e=>e.icon==="gem"))',{...sandbox});
 
 const guide=fs.readFileSync(__dirname+'/AGENTS.md','utf8');
-const version=src.match(/Tiny Habitat  v([0-9.]+)/)[1];
+const version=src.match(/VERSION='([0-9.]+)'/)[1];
 assert.ok(guide.includes('Game version '+version+' ·'),'Update AGENTS.md before release');
 assert.ok(guide.includes('Standing release rule'));console.log('Reload and guide version '+version+' passed');

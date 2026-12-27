@@ -1,12 +1,12 @@
 # Tiny Habitat
 
-Game version 0.18.1 · Phase 18.1 · 27 December 2026
+Game version 0.19.0 · Phase 19 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
 ## Standing release rule
 
-Read this file first. Every game change must update AGENTS.md in the same commit. Keep the build version, date, current behaviour, controls, save compatibility, tests and unfinished work accurate. Retain the history and add the new release notes. Run the full suite twice, including a second review, before publishing. Do not ship if this guide is missing or stale. The Phase 4.7 suite checks the game version against the guide.
+Read this file first. Every game change must update AGENTS.md in the same commit. **Every release must also add a page to the in-game change log:** set `VERSION`, then put a new entry at the top of `CHANGES` with the version, a short title and one to six plain lines about what the player will notice. `phase19.cjs` fails if the newest page is not the current version or its text does not fit. Keep the build version, date, current behaviour, controls, save compatibility, tests and unfinished work accurate. Retain the history and add the new release notes. Run the full suite twice, including a second review, before publishing. Do not ship if this guide is missing or stale. The Phase 4.7 suite checks `VERSION` against the guide.
 
 ## The game Adam wants
 
@@ -339,7 +339,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 
 - A new player starts at **Find a critter**. Mabel lends a Willow basket and berries through `startTrip`. The first trap ever set (`firstTrip`, `wild.trips` is 0) always succeeds and is due in 4.5 to 8.5 seconds. Keep it below ten. With nothing discovered it only offers `starters`, whose homes cost less than the starting coins.
 - The first trap has its own screen with no countdown. Every later trap keeps the two-hour window and hidden catch time.
-- The welcome card then asks for a tank, and `homeStep` turns each unmet need of the carried critter into one hint with a working action. `phase8.cjs` builds a home for all ten species by following hints alone. Keep that check when adding a need.
+- In a new game the first catch leads straight to a free tank (Phase 19). Otherwise the welcome card asks for a tank. `homeStep` turns each unmet need of the carried critter into one hint with a working action. `phase8.cjs` builds a home for all ten species by following hints alone. Keep that check when adding a need.
 
 ### Critters and traits
 
@@ -500,6 +500,29 @@ The original pages could not be opened from the build environment. Check them di
 
 ### Checks
 - `phase18.cjs` covers the unlock, odds, tides against known new, full and quarter moons, both critters, a scorpion living without water, supplies, both bays, six tanks in every summary and nest list, a Golden moon earned at fourteen, and seven sizes at both tides and at night.
+
+## Phase 19 · A guided first catch, species needs, Back and the change log
+
+### One spot to start
+- With `state.menus` set and nothing discovered (`oneSpot`), only the leaf litter can be chosen. `spotShut` is the one check for whether a tile is closed. The clearing and the brook open with the first catch.
+- Every misty tile can be tapped. `mapPeek` holds it and `lockedCard` shows its name, what opens it, progress and the shadows of critters found only there. The number on a tile is the species count that opens it.
+- The first trap screen states its spot, trap and bait with nothing to change.
+
+### Straight to the tank
+- `homeless` is a new player with a catch and no tank. Any way of closing the catch card, or the welcome button after a reload, calls `firstHome`: a free tank, the tank screen and the **basics** panel. Older saves and practice still buy their first tank.
+- `needInfo` describes every label in `eggNeeds`: icon, short name, how to meet it, the supply that helps and, for a limit, how to stay under it. A new need must have a row.
+- While an empty tank is being built for a carried critter (`moving`), `needsBar` replaces the status bar. It ticks off each need, pulses the next one and opens `basicsView`. When everything is ready it opens the move-in page.
+- In the shop, `wanted` marks supplies that are still missing, and the Shop button opens at `nextSupply`, which asks `homeStep` so the marks and Mabel always agree.
+- **Its basics** on a Field book page shows the same list for any species already met.
+
+### Back
+- `show` keeps a `trail` of panels with their page, tab and selection. `titleBar` draws a Back arrow (label **Go back**) whenever there is somewhere to return to. × always closes everything.
+- List every new panel in `noTank`, `needsTank` or `needsPet` so it can be returned to, or in `oneWay` if it must not offer Back, such as a result or a question. Views that draw their own top row, like the shop, must leave room for the arrow.
+
+### Version and change log
+- `VERSION` is the only place the version is written. It shows on the first screen and in Settings. **What's new** in Settings opens `changesView`, one release per page.
+- `state.read` is the last version whose page was opened. Until it matches, Settings and its button carry a red mark. New games start with it read.
+- `phase19.cjs` covers all of this, including a home built from the marks for every species and a way back between every pair of screens.
 
 ## Phase 18 patch 1 · Menus that open one at a time
 
@@ -753,6 +776,7 @@ node phase16.cjs
 node phase17.cjs
 node phase18.cjs
 node phase181.cjs
+node phase19.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

@@ -32,7 +32,7 @@ function run(){
  function visit(id,t,n=0,turn){let s=refreshStreet(clock);s.turn=turn??id;s.next=0;s.served=0;s.regulars[id]=n;meetCustomer();return jobFor(id,t)}
  function resident(kind,o={}){let t=fresh(),p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY},o);t.pet=p;entry(p);routine(t,p);initLife(p);state.known=[kind];return t}
  // ---- The Orchard opens at six species, says so once, and never closes again.
- fresh();state.known=kinds.slice(0,5);wildStock().wetland=true;show('wild');assert(sees('Orchard opens at 6 species  /  5 found'));tap('Locked Old well');assert(toast.includes('Find 6 species to open the Orchard'));assert.equal(openAreas(),2);assert.equal(newArea(),0);
+ fresh();state.known=kinds.slice(0,5);wildStock().wetland=true;show('wild');assert(sees('Orchard opens at 6 species  /  5 found'));tap('Locked Old well');assert(sees('5/6')&&sees('Orchard'));assert.equal(openAreas(),2);assert.equal(newArea(),0);
  state.known.push(kinds[5]);assert.equal(newArea(),2);assert(sees('The Orchard is open!'));show('explore');assert(sees('Orchard open!'));show('wild');tap('Long grass');tap('Set a trap here');assert(sees('Long grass'));assert.equal(newArea(),0);assert.equal(state.wild.orchard,true);
  state.known=kinds.slice(0,3);assert.equal(openAreas(),3,'A visited area stays open');ok();
  {let s=copy(state);s.wild.orchard=1;assert(!valid(s))}

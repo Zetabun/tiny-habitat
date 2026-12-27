@@ -25,7 +25,7 @@ function run(){
  for(let table of [foodBias,trapBias])for(let row of table)assert.equal(row.length,kinds.length);
  for(let k of kinds)assert(sites.some(a=>a[3].includes(kinds.indexOf(k))),k+' has a wild egg');
  // Locked below four species, announced once, then open for good.
- fresh();state.known=kinds.slice(0,3);show('wild');assert(sees('Wetland opens at 4 species'));tap('Locked Moss bog');assert.equal(panel,'wild');assert.equal(spotID,0);assert(toast.includes('Find 4 species'));assert.equal(openAreas(),1);
+ fresh();state.known=kinds.slice(0,3);show('wild');assert(sees('Wetland opens at 4 species'));tap('Locked Moss bog');assert.equal(panel,'wild');assert.equal(spotID,0);assert(sees('3/4')&&sees('Locked'));assert.equal(openAreas(),1);
  state.known.push(kinds[3]);assert(newArea());assert(sees('The Wetland is open!'));show('explore');assert(sees('Wetland open!'));
  tap('Wildlife map');tap('Moss bog');assert.equal(spotID,3);tap('Set a trap here');assert.equal(panel,'forest');assert(sees('Moss bog'));assert(!newArea());
  state.known=[];assert.equal(openAreas(),2,'A visited area stays open');state.known=kinds.slice(0,4);
