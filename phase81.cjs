@@ -31,7 +31,7 @@ function run(){
  // Moving in and naming the second critter introduces the pair, exactly once.
  function second(name=''){let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);let a=caughtOne('Woodlouse',{gender:'Male'}),b=caughtOne('Woodlouse',{gender:'Female'});assert(settle(t,a));a.name='Pip';a.feeds=1;a.awards=['Settled in'];b.name=name;t.step=8;return [t,a,b]}
  {let [t,a,b]=second();openCritter(b,1);tap('Move in with Pip');assert.equal(panel,'pet');tap('Use '+species.Woodlouse[2]);assert.equal(panel,'paired');zoom=null;
- assert(sees("They're a pair!")&&sees('Courtship takes 8 hours, or 4')&&sees(round(eggOdds(a,b)*100)+'% chance')&&sees('It hatches in 2 hours')&&sees('Courtship has begun!'));ok();
+ assert(sees("They're a pair!")&&sees('Courtship takes 8 hours, or 4')&&sees(round(eggOdds(a,b)*100)+'% chance')&&sees('takes 4 hours of good care')&&sees('Courtship has begun!'));ok();
  tap('How it works');assert.equal(panel,'breeding');assert(sees('Pair up')&&sees('Moonlit parents'));tap('Back');assert.equal(panel,'paired');tap('Lovely!');assert.equal(panel,'');assert.equal(t.introduce,false);
  assert(!meetPair(t));state=restoreWorld(copy(state));assert.equal(tank().introduce,false,'A reload does not repeat it')}
  {let [t,a,b]=second('Fern');show('pair');tap('Pair with Fern 1');assert.equal(panel,'paired');dismiss()}
@@ -59,9 +59,9 @@ function run(){
  {let t=pairHome();t.introduce=false;Math.random=()=>.999;let h=0;while(!t.missed&&h++<40){toast='';hours(t,1)}assert(t.missed&&!t.brood);assert.equal(toast,'No egg this time. Trying again!');ok();
  spoil(t);T=20;assert(guide(t,stats(t)).includes('No egg this time'));T=10;assert(!guide(t,stats(t)).includes('No egg this time'),'It takes turns with other hints');T=20;tap('Hint');assert.equal(panel,'pair');assert(!t.missed);dismiss();
  Math.random=()=>0;h=0;toast='';while(!t.brood&&h++<40)hours(t,1);assert(t.brood);assert.equal(toast,'Fern laid an egg!');assert(sees('Egg in the nest')||has('Pair progress'));let s=pairStatus(t,stats(t));assert(s.egg&&s.on);
- let g=t.cells.map(a=>a.g);t.cells.forEach(a=>a.g=null);assert.equal(pairStatus(t,stats(t)).word,'Too cold');t.cells.forEach((a,i)=>a.g=g[i]);t.brood.ms=BROOD;assert.equal(pairStatus(t,stats(t)).word,'Carrier full');t.brood.ms=0;
+ assert.equal(s.word,'Egg laid!');tap('Pair progress');assert.equal(panel,'newegg');dismiss();
  // The egg outlasts a parent who moves out.
- assert(pickUp(t,t.mate));show('pair');assert(sees('Hatches in'));dismiss();assert(pickUp(t,t.pet));assert(has('Pair progress'));tap('Pair progress');assert.equal(panel,'');ok()}
+ assert(pickUp(t,t.mate));show('pair');assert(sees('An egg is waiting in the nest'));dismiss();assert(pickUp(t,t.pet));assert(has('Pair progress'));tap('Pair progress');assert.equal(panel,'newegg');layout();dismiss();ok()}
  {let t=pairHome();t.introduce=false;Math.random=()=>.999;for(let h=0;COURT-(t.court||0)>2*HR&&h<30;h++)hours(t,1);spoil(t);assert(!t.missed);toast='';state.ribbons=[];state.seenAt=t.last=clock;clock+=1.5*HR;resumeWorld(clock);Math.random=dice;assert(t.missed);
  assert(absence.pages.flatMap(p=>p.rows.map(r=>r[1])).includes('No egg yet. Trying again'));assert.equal(toast,'','Old news is not a pop-up');layout();dismiss()}
  for(let bad of [s=>s.tanks[0].missed=-1,s=>s.tanks[0].introduce='yes']){pairHome();let s=copy(state);assert(valid(s));bad(s);assert(!valid(s))}

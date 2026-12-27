@@ -78,11 +78,11 @@ function run(){
  let was=[p.food,q.food];q.name='Fern';p.food=q.food=20;care(t,'food',20);assert(p.food===100&&q.food===100,'One meal serves both');swapPair(t);assert.equal(t.pet,p);ok()}
  console.log('Trait rolls, hardiness, vitality, carrier limits and sharing a tank passed');
  // ---- Courtship, egg, nest, hatching.
- {let t=pairHome();Math.random=()=>0;let h=0;while(!t.brood&&h<40){hours(t,1);h++}assert(t.brood,'An egg');assert(h>=4&&h<=10,'after '+h+' hours');ok();assert.equal(bayAlert(t)[1],'Egg');assert(has('Egg in the nest'));tap('Egg in the nest');assert(sees('Hatches in'));dismiss();
- let saved=copy(state);let soil=t.cells.map(a=>a.g);t.cells.forEach(a=>a.g=null);let ms=t.brood.ms;hours(t,2);assert.equal(t.brood.ms,ms,'A broken home pauses the egg');t.cells.forEach((a,i)=>a.g=soil[i]);
- for(let i=0;i<CARRIER;i++)caughtOne('Frog');hours(t,3);assert(t.brood&&t.brood.ms===BROOD,'A full carrier keeps the egg');setFree(carried()[0]);hours(t,1);assert(!t.brood);let baby=carried().at(-1);assert(baby.fresh&&baby.hatched&&baby.kind==='Woodlouse');assert.deepEqual(copy(baby.parents).sort(),['Fern','Pip']);assert.equal(baby.gen,1);assert.equal(stage(baby,clock),'Baby');ok();
+ {let t=pairHome();Math.random=()=>0;let h=0;while(!t.brood&&h<40){hours(t,1);h++}assert(t.brood,'An egg');assert(h>=4&&h<=10,'after '+h+' hours');ok();assert.equal(bayAlert(t)[1],'Egg');assert(has('Egg in the nest'));tap('Egg in the nest');assert.equal(panel,'newegg');dismiss();
+ let saved=copy(state);hours(t,9);assert(t.brood&&!carried().length,'The nest is a safe place to wait');assert(moveEgg(t));dismiss();let e=state.incubator.eggs[0];e.dial=eggWarmth.Woodlouse;e.wet=MIST;
+ for(let i=0;i<CARRIER;i++)caughtOne('Frog');const warm=n=>{for(let i=0;i<n;i++){if(e)e.wet=MIST;clock+=HR;advanceIncubator(clock)}};warm(5);assert.equal(state.incubator.eggs[0].ms,INCUBATE,'A full carrier keeps the egg');setFree(carried()[0]);warm(1);assert(!state.incubator.eggs[0]);t.last=clock;let baby=carried().at(-1);assert(baby.fresh&&baby.hatched&&baby.kind==='Woodlouse');assert.deepEqual(copy(baby.parents).sort(),['Fern','Pip']);assert.equal(baby.gen,1);assert.equal(stage(baby,clock),'Baby');ok();
  spoil(t);assert(guide(t,stats(t)).includes('baby woodlouse'),guide(t,stats(t)));tap('Hint');assert.equal(panel,'catch');T+=2;assert(sees('Hello, little one!')||sees('A Moonlit'));dismiss();
- Math.random=()=>0;hours(t,12);assert(!t.brood,'The pair rests first');hours(t,30);assert(t.brood);Math.random=dice;
+ Math.random=()=>0;t.restAt=clock+DAY;hours(t,12);assert(!t.brood,'The pair rests first');hours(t,30);assert(t.brood);Math.random=dice;
  state=restoreWorld(saved);assert(tank().brood)}
  // Unhappy, young or elderly pairs do not court.
  for(let [name,o,change] of [['young',{grown:false},()=>{}],['hungry',{},t=>t.pet.food=t.mate.food=5],['ill',{},t=>t.mate.health=20],['elder',{},t=>t.mate.born-=(t.mate.life-1)*DAY]]){
@@ -102,7 +102,7 @@ function run(){
  let q=t.pet;q.born-=40*DAY;hours(t,1);assert(q.farewell);hours(t,70);assert.equal(t.pet,q,'It waits three days');hours(t,4);assert(!t.pet&&t.note.includes('back in the wild'));assert.equal(state.friends.length,2);ok();tap('Hint');assert.equal(panel,'wild')}
  // Away: an egg, a hatching and a goodbye are all reported.
  {let t=pairHome();Math.random=()=>0;let h=0;while(COURT-(t.court||0)>2*HR&&h++<30)hours(t,1);spoil(t);assert(!t.brood);const away=h=>{state.ribbons=[];state.seenAt=t.last=clock;clock+=h*HR;resumeWorld(clock);let rows=absence.pages.flatMap(p=>p.rows.map(r=>r[1])).join('|');layout();dismiss();return rows};
- let first=away(1.5);assert(t.brood&&first.includes('An egg in the nest!'),first);spoil(t);let second=away(4);assert(second.includes('Babies hatched  +1'),second);
+ let first=away(1.5);assert(t.brood&&first.includes('An egg in the nest!'),first);spoil(t);moveEgg(t);let e=state.incubator.eggs[0];e.dial=eggWarmth.Woodlouse;e.wet=MIST;e.ms=2*HR;dismiss();state.incubator.last=clock;let second=away(4);assert(second.includes('Babies hatched  +1'),second);
  spoil(t);t.pet.farewell=clock-FAREWELL+HR;t.pet.born-=60*DAY;let who=t.pet.name,third=away(2);assert(third.includes(who+' went home to the wild'),third);Math.random=dice}
  // ---- Moonlit critters look different everywhere and are remembered.
  {let t=fresh(),p=caughtOne('Newt',{moonlit:true}),swaps=[],stamp=spr;spr=(id,x,y,s,f,sw,...a)=>{if(id.startsWith('Newt'))swaps.push(sw?.j);return stamp(id,x,y,s,f,sw,...a)};petSprite(p,X,Y);petSprite({...p,moonlit:false},X,Y);spr=stamp;assert.notEqual(swaps[0],swaps[1]);assert(state.log.Newt.moonlit);

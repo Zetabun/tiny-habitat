@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.8.1 · Phase 8 patch 1 · 27 December 2026
+Game version 0.9.0 · Phase 9 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -359,7 +359,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 
 - Two of one species, one male and one female, can share a tank. `t.pet` is the one shown in panels and `t.mate` is its partner. Tap either one, or **Swap**, to change over with `swapPair`. Meals, drinks, play and care reach both. `partnerView` draws the partner with the ordinary movement code.
 - Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%. A miss starts again. After an egg the pair rests for a day.
-- The egg sits in the nest for `BROOD` (2 hours) of suitable conditions, then the baby goes to the carrier. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
+- The egg waits in the nest until the player takes it to the incubator, see Phase 9. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
 - A neglected pair goes exploring together and comes home together.
 
 ### A full life
@@ -386,8 +386,36 @@ The breeding rules, odds and timers are unchanged. The game now explains them wh
 - `pairStatus` is the one reading of a pair. The tank meter, **Pair and eggs** and the introduction all use it, and it must agree with `courting`. Every pause gives a short word and a tip that says what would end it. Add both when adding a new condition to `pairNeeds`.
 - `pairMeter` sits on the front of the tank below the last row of tiles, so it never covers a tile. It hides while building, watching or playing. Tap it for **Pair and eggs**.
 - `t.missed` records a courtship without an egg. The hint and away report mention it until the player looks, an egg is laid or a day passes. `pairNews` only shows a pop-up for things that happen in front of the player.
-- **Book → Guide → Breeding** and **How it works** open the same page. Times come from `COURT` and `BROOD`.
+- **Book → Guide → Breeding** and **How it works** open the same page. Times come from `COURT` and `INCUBATE`.
 - `phase81.cjs` checks the introduction, every pause reason, 300 random pairs against `courting`, missed eggs, older saves and the panels at seven sizes.
+
+## Phase 9 · Helpers and the incubator
+
+### Incubator
+
+- An egg no longer hatches in the nest. It waits there safely, for as long as it takes, until the player taps **Take it to the incubator** (`newegg` panel, `moveEgg`). The pair cannot court again while an egg is in their nest.
+- Mabel lends the incubator, `state.incubator`, with the first egg. It appears between the live bait tanks on the Bays shelf. It has one cup. A second costs 150 coins and a third 300 (`cupCosts`).
+- An egg needs `INCUBATE` (4 hours) of good conditions. Warmth must match its species in `eggWarmth`, from 1 (Cold) to 5 (Hot), and the panel always names it. One misting lasts `MIST` (3 hours). If either is wrong, progress pauses. An egg is never lost or harmed.
+- Turning is optional care. An egg can be turned once for each hour of growth, up to three times. Each turn starts the baby with 3 more trust. All three raise its weakest trait by one, recorded in `p.lift`.
+- **Candle** lights the egg from behind to show the baby growing. A Moonlit baby twinkles. Candling is only a picture and must not change the save.
+- `advanceIncubator` works out each egg in one step, so time away and time at home give the same result. A full carrier holds a finished egg. A baby that hatches while its cup is open is shown at once.
+- `eggStatus` is the one reading of an egg for the panel, shelf, hints and away report. Every pause must say what would end it.
+- `BROOD` remains only to convert the progress of eggs laid before 0.9.0. Wild eggs collected before 0.8.0 still hatch in a tank from the Egg basket.
+
+### Helpers
+
+| Helper | Cost | Unlocked by | Does | Holds |
+| --- | --- | --- | --- | --- |
+| Auto-mister | 250 | 3 species | Re-damps soil that is already damp when any of it dries | 5 pours, filled from the free pours |
+| Clean-up crew | 250 | 5 species | Clears one dropping or mould patch an hour | Nothing |
+| Timed feeder | 300 | Growing up award | Serves one portion to everyone in the bay when food drops below 30 | 12 meals, 1 coin each |
+
+- Open them from **Care**, **Shop** or by tapping one on the glass. Each is kept in `t.help` for its own bay. It can be switched off or moved to another bay with its contents. A refunded build keeps its helpers.
+- Helpers earn no coins, goals, feeds or trust. The mister ignores dishes and ponds, and the feeder gives no water. Keep it that way, so a visit always matters.
+- The design unlocks the feeder with a Best friend. It opens with the first adult instead, because hunger is what most often pauses a pair.
+- Everything runs inside `advance`, so it works the same while away. The hint and away report say when one is empty.
+- `validHelpers` checks both systems. The fields are optional, so older saves stay valid.
+- `phase9.cjs` covers the nest, cups, warmth for every species, mist, turning, candling, full carriers, older eggs, helper prices and rules, moving, refills, time away, damaged saves and the panels at seven sizes.
 
 ## Every new critter must have a personality
 
@@ -413,7 +441,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `lifeDays` and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays` and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. Before adding an eleventh species, add a row to the old egg basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -445,6 +473,7 @@ node phase7.cjs
 node phase71.cjs
 node phase8.cjs
 node phase81.cjs
+node phase9.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -455,4 +484,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Helpers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

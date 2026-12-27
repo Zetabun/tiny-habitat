@@ -352,6 +352,11 @@ art('clover','..kk..kk... .kymkkymk.. .kmlkmlmk.. ..kjljjk... .kmljlmk... .kllkj
 art('shroom','....kkkk..... ...kiwrok.... ..koworrrk... .krrroowrrk.. .kdddddddk... ..kkhhkk.kkk. ....khk.kigfk ....kgkkefefk .kkkhgkkkggkk kljkgfkmlkgk. .kkkkkkkkkk..')
 art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk....kBmk. .kCBk....kClk. .kDBk....kCBk. .kBAk....kBAk. kCCBBk..kCCBBk kBAAAk..kBAAAk .kkkk....kkkk.')
 art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
+art('turnEgg','....kkkk.... ..kkgffgkk.. .kgfkkkkfgk. .kfk....kfkk kfk....kfffk kgk.....kfk. kgk......k.. kfk......... .kfk...kkk.. .kgfkkkfgk.. ..kkgffkk... ....kkkk....');
+art('mister','.....kkkk... ....kxqqsk.. ....kxqqsk.. ..kkkkkkkkk. .kgfffffffdk .kxwqqqqqsk .kxqqqqqqsk .kxqqqqqssk .kqqqqqsssk .kgfffffffdk ..kkkkkkkkk.');
+art('feeder','kkkkkkkkkkkk kuuuuuuuuuvk kuwfdfdfdfvk kuwdfdfdfdvk .kufdfdfdvk. ..kufdfdvk.. ...kkkkkk... ..kooorrrrk. ..korrrrrbk. ...kkkkkk... ....kfdk.... .....kk.....');
+art('crew','...kkkkk... ..kwhwhwhk. .kwhwhwhwhk kwhwhwhwhDk khDhDhDhDCk .kkkkkkkkk. ..k.k.k.k..');
+art('incubator','....kkkkk.... ..kkuuuuukk.. .kuwukkkuuvk. .kwukwwhkuvk. kuuukwhhkuuvk kuuukhhfkuuvk kuuuukkkuuuvk kkkkkkkkkkkkk kgffrfffgffdk kdddddddddddk .kkkkkkkkkkk.');
 art('shellEgg','....kkk.... ...khwwk... ..khwggwk.. .khwwghwwk. .khwwwwgwk. khggwwggwhk khggwwwwwhk khhwwgghhfk .kfhhhhffk. ..kfffffk.. ...kkkkk...')
 art('basketTrap','...kkkkkkk... ..kfdddddfk.. .kek.....kek. .kdk.....kdk. kgggggggggggk kddfddfddfddk .kffeffefffk. .kdedddededk. ..keefeefek.. ...kkkkkkk...')
 art('trapMini','.kkkkk. k.....k kgggggk kedededk .kdedk. ..kkk..'.replace('kedededk','kededek'))
@@ -411,7 +416,24 @@ const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateStr
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
 const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26};
-const CARRIER=6,COURT=8*HR,BROOD=2*HR,REST=DAY,FAREWELL=3*DAY,MOONLIT=.02;
+const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,MOONLIT=.02;
+// Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
+const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[0,150,300];
+const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3};
+// Each helper works in one bay: key, name, icon, price, what it holds, description, goal text, progress, target.
+const helperInfo=[
+ ['mist','Auto-mister','mister',250,5,'Keeps damp soil damp. One pour lasts about a day.','Discover 3 species',s=>s.known.length,3],
+ ['crew','Clean-up crew','crew',250,0,'Tiny bugs clear droppings and mould, one an hour.','Discover 5 species',s=>s.known.length,5],
+ ['feed','Timed feeder','feeder',300,12,'Serves a simple meal when anyone here gets hungry.','Raise a critter to adult',s=>+s.awards.includes('Growing up'),1]
+];
+function validHelpers(s){
+ const nat=x=>Number.isSafeInteger(x)&&x>=0,w=s.incubator;
+ if(w!=null&&(!w||typeof w!=='object'||![1,2,3].includes(w.n)||!nat(w.last)||!Array.isArray(w.eggs)||w.eggs.length!==3||!w.eggs.every((e,i)=>e===null||
+ i<w.n&&!!e&&typeof e==='object'&&validGenes(e.child,true)&&nat(e.ms)&&e.ms<=INCUBATE&&nat(e.wet)&&e.wet<=MIST&&[1,2,3,4,5].includes(e.dial)&&nat(e.turns)&&e.turns<=3&&nat(e.turnMs)&&e.turnMs<=e.ms)))return false;
+ return s.tanks.every(t=>t.help==null||typeof t.help==='object'&&helperInfo.every(([k,,,,cap])=>{
+ let a=t.help[k];return a==null||typeof a==='object'&&typeof a.on==='boolean'&&nat(a.level)&&a.level<=cap&&nat(a.n)&&Number.isFinite(a.work)&&a.work>=0&&a.work<=1&&nat(a.at)
+ }))
+}
 const statOf=(p,i)=>p?.stats?.[i]??5,average=(a,b,i)=>(statOf(a,i)+statOf(b,i))/2;
 const lifeSpan=(kind,vitality)=>round(lifeDays[kind]*(.7+.06*vitality));
 // Days already lived in the wild count towards the lifespan.
@@ -429,7 +451,7 @@ function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,
  coat:c.coat??rollColour(),stats:[...(c.stats||[5,5,5,5,5])],aged:c.aged||0,gen:c.gen||0};
  for(let k of ['gender','trait','seed'])if(c[k]!=null)p[k]=c[k];
- if(c.moonlit)p.moonlit=true;if(c.grown)p.grown=true;if(c.parents)p.parents=[...c.parents];
+ if(c.moonlit)p.moonlit=true;if(c.grown)p.grown=true;if(c.lift!=null)p.lift=c.lift;if(c.parents)p.parents=[...c.parents];
  p.life=lifeSpan(p.kind,p.stats[0]);initLife(p);return personality(p)
 }
 // Residents from before traits existed get them once, with at least two more weeks at home.
@@ -471,14 +493,14 @@ function validExtras(s,num){
  ['restHours','visits','lastMeal'].every(k=>num(t.pet?.[k]??0))&&
  list(t.cells,a=>a&&['trail','mossAge','caps','bud','litter','wild'].every(k=>num(a[k]??0))))
 }
-function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)}
+function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)}
 // Traits, partners, carried critters and eggs. Every one is checked like a resident at home.
 function validGenes(c,wild=false){
  const nat=x=>Number.isSafeInteger(x)&&x>=0;
  return !!c&&typeof c==='object'&&(!wild||kinds.includes(c.kind)&&['Timid','Curious','Lazy','Playful','Adventurous'].includes(c.trait)&&['Male','Female'].includes(c.gender)&&nat(c.seed)&&nat(c.coat)&&Array.isArray(c.stats))&&
  (c.coat==null||nat(c.coat)&&c.coat<6)&&(c.stats==null||Array.isArray(c.stats)&&c.stats.length===5&&c.stats.every(x=>nat(x)&&x>0&&x<=10))&&
  (c.life==null||nat(c.life)&&c.life>0&&c.life<400)&&['aged','gen','farewell','held','from'].every(k=>c[k]==null||nat(c[k]))&&
- ['moonlit','grown','fresh'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
+ (c.lift==null||nat(c.lift)&&c.lift<5)&&['moonlit','grown','fresh'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
  (c.parents==null||Array.isArray(c.parents)&&c.parents.length===2&&c.parents.every(a=>typeof a==='string'&&a.length<=12))
 }
 function validCritters(s){
@@ -714,9 +736,7 @@ function pairNews(at,s){if(now()-at<60000&&!watching&&!game&&!panel&&!document.h
 function pairStatus(t,c,n=now()){
  let a=t.pet,b=t.mate,e=t.brood;
  if(e){
- let f=e.ms/BROOD,full=f>=1,warm=full||species[e.child.kind][4](c);
- return {egg:true,f,on:warm&&!full,word:full?'Carrier full':warm?shortWait(BROOD-e.ms):'Too cold',line:full?'Ready to hatch!':warm?'Hatches in '+shortWait(BROOD-e.ms):'The egg is paused',
- tip:full?'Make room in the carrier and the baby will hatch.':warm?'Then the baby goes to your carrier.':'Restore the habitat to keep the egg warm.'}
+ return {egg:true,f:1,on:true,word:'Egg laid!',line:'An egg is waiting in the nest',tip:'Take it to the incubator to hatch it.'}
  }
  if(!b)return null;
  let f=(t.court||0)/COURT,pause=(word,tip)=>({f,on:false,word,line:'Paused  /  '+word,tip});
@@ -738,8 +758,8 @@ function courtship(t,c,end,h){
  if(t.court<COURT)return;
  t.court=0;delete t.missed;
  if(Math.random()<eggOdds(a,b)){
- t.brood={ms:0,at:floor(end),child:childOf(a,b)};t.restAt=floor(end+REST);
- historyEvent(t,end,'shellEgg','The pair laid an egg!');for(let p of [a,b])thought(p,end,'We have an egg! I will keep it warm.','heart');
+ t.brood={ms:0,at:floor(end),child:childOf(a,b)};state.incubator??=newIncubator(floor(end));t.restAt=floor(end+REST);
+ historyEvent(t,end,'shellEgg','The pair laid an egg!');for(let p of [a,b])thought(p,end,'We have an egg! Please look after it.','heart');
  pairNews(end,petName(a.gender==='Female'?a:b)+' laid an egg!')
  }else{
  t.missed=floor(end);historyEvent(t,end,'heart','The pair built a nest, but no egg this time. They will try again.');
@@ -747,12 +767,108 @@ function courtship(t,c,end,h){
  }
 }
 // A hatchling waits for space in the carrier.
-function hatchBrood(t,n){
- if(carrierFull())return;
- let p=makePet(t.brood.child,floor(n));delete t.brood;p.held=floor(n);p.fresh=p.hatched=true;
- (wildStock().carrier??=[]).push(p);entry(p);thought(p,n,'I hatched in a cosy tank!','heart');
- historyEvent(t,n,'heart','A baby '+p.kind.toLowerCase()+' hatched!');
- if(!watching&&!game&&!panel&&!document.hidden)notify('An egg has hatched!')
+// Each cup is worked out in one step: it runs only while the warmth is right and the mist lasts.
+function newIncubator(n){return {n:1,last:n,eggs:[null,null,null]}}
+function advanceIncubator(n){
+ let w=state.incubator;if(!w||n<=w.last)return;
+ let d=round(n-w.last),live=d<60000;w.last=round(n);
+ w.eggs.forEach((e,i)=>{
+ if(!e)return;
+ if(e.dial===eggWarmth[e.child.kind])e.ms+=min(d,e.wet,INCUBATE-e.ms);
+ e.wet=max(0,e.wet-d);if(e.ms>=INCUBATE)hatchCup(i,n,live)
+ })
+}
+function hatchCup(i,n,live){
+ let w=state.incubator,e=w.eggs[i];if(carrierFull())return;
+ let c={...e.child,stats:[...e.child.stats]};
+ if(e.turns>=3){let k=c.stats.indexOf(min(...c.stats));if(c.stats[k]<10){c.stats[k]++;c.lift=k}}
+ let p=makePet(c,floor(n));w.eggs[i]=null;p.held=floor(n);p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);
+ (wildStock().carrier??=[]).push(p);entry(p);thought(p,n,e.turns?'I felt you turning my egg. Hello!':'I hatched in the incubator!','heart');
+ if(!live||watching||game||document.hidden)return;
+ if(panel==='incubator'&&cupID===i){fx('win');meetBaby(p)}else if(!panel)notify('An egg has hatched!')
+}
+// One reading of an egg for the panel, the shelf, hints and the away report. A pause always names what would end it.
+function eggStatus(e){
+ let k=e.child.kind,want=eggWarmth[k],left=INCUBATE-e.ms,f=e.ms/INCUBATE,wait=HR-(e.ms-e.turnMs),turn=e.turns<3&&wait<=0&&left>0;
+ if(left<=0)return {f:1,full:true,on:false,turn:false,word:'Carrier full',line:'Ready to hatch!',tip:'Make room in the carrier and the baby will hatch.'};
+ if(e.dial!==want){let cold=e.dial<want;return {f,on:false,turn,word:cold?'Too cold':'Too hot',line:'Paused  /  '+(cold?'Too cold':'Too hot'),tip:k+' eggs like it '+warmths[want-1].toLowerCase()+'. Set the warmth to match.'}}
+ if(e.wet<=0)return {f,on:false,turn,word:'Too dry',line:'Paused  /  Too dry',tip:'Mist the egg. Each misting lasts '+hoursOf(MIST)+'.'};
+ return {f,on:true,turn,word:shortWait(left),line:'Hatches in '+shortWait(left),
+ tip:turn?'Time to turn the egg! It helps the baby grow strong.':e.wet<left?'The mist runs out in '+shortWait(e.wet)+'.'+(e.turns<3?' Next turn in '+shortWait(wait)+'.':''):e.turns<3&&wait<left?'All set. Next turn in '+shortWait(wait)+'.':'All set. It will hatch by itself.'}
+}
+// The first egg that has stopped, or one that is ready to be turned.
+function eggCall(){
+ let list=(state.incubator?.eggs||[]).map((e,i)=>e&&{i,e,s:eggStatus(e)}).filter(Boolean);
+ return list.find(a=>!a.s.on)||list.find(a=>a.s.turn)
+}
+function eggHint(t){
+ if(t.brood)return ['There is an egg in the nest! Tap here to take it to the incubator.',()=>show('newegg')];
+ let q=eggCall();if(!q)return null;
+ let k=q.e.child.kind.toLowerCase();
+ if(q.s.full)return ['The '+k+' egg is ready to hatch, but the carrier is full. Tap here to make room.',()=>show('carrier')];
+ if(!q.s.on)return ['The '+k+' egg is '+q.s.word.toLowerCase()+'. Tap here to look after it.',()=>openIncubator(q.i)];
+ return floor(T/10)%2?null:['The '+k+' egg is ready to be turned. Tap here to open the incubator.',()=>openIncubator(q.i)]
+}
+function moveEgg(t){
+ let w=state.incubator??=newIncubator(now());advanceIncubator(now());
+ let i=w.eggs.findIndex((e,j)=>!e&&j<w.n);if(i<0||!t?.brood)return false;
+ let ms=round(t.brood.ms/BROOD*INCUBATE);
+ w.eggs[i]={child:t.brood.child,ms,wet:0,dial:3,turns:0,turnMs:ms};delete t.brood;
+ historyEvent(t,now(),'shellEgg','The egg went to the incubator.');fx('pet');openIncubator(i);save();return true
+}
+function buyCup(){
+ let w=state.incubator,cost=cupCosts[w.n];if(!cost)return false;
+ if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
+ state.coins-=cost;w.n++;cupID=w.n-1;chime(990);save();return true
+}
+function mistEgg(e){if(e.wet>MIST*.9)return notify('Still nice and damp');advanceIncubator(now());e.wet=MIST;mistedAt=T;fx('pour');save()}
+function turnEgg(e){
+ let s=eggStatus(e);if(e.turns>=3)return notify('Turned three times already');
+ if(!s.turn)return notify(s.full?'It is ready to hatch':'Let it rest a little longer');
+ e.turns++;e.turnMs=e.ms;turnedAt=T;fx('pet');chime(600+e.turns*150);notify(e.turns===3?'Perfect care! A stronger baby':'Gently turned');save()
+}
+// Helpers live in t.help and only do their own job. They earn no coins and build no trust.
+const dampSoil=a=>a.g==='soil'&&a.w===1&&a.o!=='dish'&&a.o!=='pond';
+function misting(t,c,end){
+ let k=t.help?.mist;if(!k?.on||!k.level||!t.cells.some(a=>dampSoil(a)&&a.dry<=end))return;
+ k.level--;k.n++;k.at=floor(end);for(let a of t.cells)if(dampSoil(a))a.dry=end+evap(c,a);
+ if(!k.level)historyEvent(t,end,'drop','The auto-mister ran out of water.','mister',HR)
+}
+function tidyCrew(t,end,h){
+ let k=t.help?.crew;if(!k?.on)return;
+ let j=t.chores.findIndex(a=>a.name==='Scoop'||a.name==='Mould');if(j<0){k.work=0;return}
+ k.work=min(1,k.work+h);if(k.work<.999)return;
+ let job=t.chores.splice(j,1)[0];k.work=0;k.n++;k.at=floor(end);if(job.name==='Mould')t.cells[job.i].rot=0;
+ t.soiling=max(0,(t.soiling||0)-8);historyEvent(t,end,'brush','The clean-up crew tidied up.','crew',12*HR)
+}
+function serveMeal(t,end,wake){
+ let k=t.help?.feed;if(!wake||!k?.on||!k.level)return;
+ let list=[t.pet,t.mate].filter(Boolean);if(min(...list.map(p=>p.food))>=30)return;
+ k.level--;k.n++;k.at=floor(end);for(let p of list)p.food=min(100,p.food+55);
+ if(!k.level)historyEvent(t,end,'food','The feeder served its last meal.','feeder',HR)
+}
+const helperReady=([,,,,,,,count,goal])=>count(state)>=goal;
+function helperHint(t){
+ if(floor(T/10)%2)return null;
+ let k=t.help||{};
+ if(k.mist?.on&&!k.mist.level)return ['The auto-mister is out of water. Tap here to fill it.',()=>show('helpers')];
+ if(k.feed?.on&&!k.feed.level)return ['The feeder is empty. Tap here to fill it up.',()=>show('helpers')];
+ return null
+}
+function buyHelper(t,q){
+ let [k,name,,cost,cap]=q;if(t.help?.[k]||!helperReady(q))return false;
+ if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
+ state.coins-=cost;(t.help??={})[k]={on:true,level:cap,n:0,work:0,at:0};fx('win');notify(name+' is ready!');save();return true
+}
+function moveHelper(from,t,k){
+ if(!from?.help?.[k]||t.help?.[k])return false;
+ (t.help??={})[k]=from.help[k];delete from.help[k];fx('tap');save();return true
+}
+function fillHelper(t,k){
+ let a=t.help[k],need=helperInfo.find(q=>q[0]===k)[4]-a.level;if(!need)return notify('Already full');
+ let n=min(need,k==='mist'?left(t,'water'):state.coins);if(!n)return notify(k==='mist'?'No free pours. One fills every 4 hours':'Need more coins');
+ if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++){if(t.bag.water)t.bag.water--;else if(t.dew)t.dew--;else state.barrel--}
+ a.level+=n;fx(k==='mist'?'pour':'feed');notify(k==='mist'?'Added '+n+' pour'+(n===1?'':'s'):'Added '+n+' meal'+(n===1?'':'s'));save()
 }
 // Only three days of hunger or thirst sends a resident exploring. Low fun makes it sulk, and dirt harms its health.
 const LEAVE_HOURS=72,WARN_HOURS=24,SULK_HOURS=8;
@@ -816,7 +932,7 @@ function tick(n=Date.now()){
  refreshStreet(n);
  let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free);state.rain+=free*4*HR}
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
- state.tanks.forEach(t=>{advance(t,n);compost(t,n)})
+ state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n)
 }
 function evap(c,a){return HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22)}
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel,t.dew||0]));if(t.history.length>80)t.history.shift()}
@@ -980,8 +1096,6 @@ function advance(t,n){
  let end=min(n,at+HR/4),c=stats(t),changed=false,p=t.pet;
  let incubating=t.egg&&species[t.egg.kind][4](c);
  if(incubating)end=min(end,at+max(1,HATCH-t.egg.ms));
- let brooding=t.brood&&t.brood.ms<BROOD&&species[t.brood.child.kind][4](c);
- if(brooding)end=min(end,at+max(1,BROOD-t.brood.ms));
  if(t.plan&&t.plan.due<=end)end=max(at+1,t.plan.due);
  // Freeze the conditions at the start of the interval, before soil and food change.
  let fit=p?.name&&p.health>=50&&species[p.kind][4](c)&&
@@ -1005,12 +1119,13 @@ function advance(t,n){
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}
- thrive(t,p,c,end,h,wake);
+ serveMeal(t,end,wake);thrive(t,p,c,end,h,wake);
  let m=t.mate;
  if(m){drain(m,wake);forage(t,m,end,wake);m.energy=clamp(m.energy+(sleep?h*12:-h*8),0,100);thrive(t,m,c,end,h,wake);courtship(t,c,end,h)}
  if(max(p.low,m?.low||0)>=LEAVE_HOURS)leaveBay(t,end);
  else for(let a of [p,m])if(a)growOld(t,a,end)
  }
+ tidyCrew(t,end,h);misting(t,c,end);
  for(let [i,a] of t.cells.entries()){
  if(a.fed&&a.fed<=end){delete a.fed;changed=true}
  if(a.w&&a.dry<=end){
@@ -1023,8 +1138,6 @@ function advance(t,n){
  t.egg.ms=min(HATCH,t.egg.ms+end-at);
  if(t.egg.ms>=HATCH&&species[t.egg.kind][4](stats(t)))hatchEgg(t,end)
  }
- if(brooding)t.brood.ms=min(BROOD,round(t.brood.ms+end-at));
- if(t.brood?.ms>=BROOD)hatchBrood(t,end);
  if(changed&&!t.note)recheck(t);
  if(!t.pet&&t.plan&&t.plan.due<=end)t.plan.back&&t.gone?comeHome(t,end):arrive(t,end);
  at=end
@@ -1063,6 +1176,7 @@ function restoreWorld(s){
  for(let p of s.wild?.carrier||[])giveStats(p,p.held);
  // Anyone who owned a trap before critters could be caught has already had a first trip.
  if(s.wild&&s.wild.trips==null&&(s.wild.set||s.wild.traps.some(Boolean)))s.wild.trips=1;
+ if(s.tanks.some(t=>t.brood))s.incubator??=newIncubator(s.tanks[0].last);
  for(let t of s.tanks){
  for(let p of [t.pet,t.mate,t.gone?.pet,t.gone?.mate])giveStats(p,t.last);
  // Nurseries only ever hold an egg now, and an arrival already on its way keeps its promise.
@@ -1164,7 +1278,7 @@ function nav(){
  let active=scene==='bays'?i===4:tool?i===(['food','play','brush','drink'].includes(tool)?2:1):false;
  frame(x,y+3,35,33,active?'y':'h',active?'j':'c',active?'m':'w');spr(id,x+17,y+14);txt(s,x+17,y+22);
  if(i===4&&scene==='home'){
- let count=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0);
+ let count=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0)+(eggCall()?1:0);
  if(count){frame(x+22,y,14,14,'r','k','o');txt(count,x+29,y+3,'w')}
  }
  hit(s,x,y,36,38,()=>{if(i===4){changeView(scene==='bays'?'home':'bays');return}
@@ -1265,7 +1379,7 @@ function guideStep(t,c){
  if(t.mate&&t.introduce)return [petName(p)+' and '+petName(t.mate)+' are a pair! Tap here to see how they can raise a family.',()=>meetPair(t)];
  let baby=carried().find(a=>a.fresh);
  if(baby)return ['A baby '+baby.kind.toLowerCase()+' has hatched! Tap here to meet it.',()=>meetBaby(baby)];
- if(t.brood)return t.brood.ms>=BROOD?['Your egg is ready to hatch, but the carrier is full. Tap here to make room.',()=>show('carrier')]:['There is an egg in the nest! '+(eggFits(t,p.kind)?'It hatches in '+shortWait(BROOD-t.brood.ms)+'.':'Restore the habitat to keep it warm.'),()=>openPair()];
+ let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
  let beat=floor(T/10),goal=t.step>=8&&state.guide&&beat%4===0&&nextGoal();
@@ -1273,12 +1387,13 @@ function guideStep(t,c){
  if(state.guide&&beat%5===0)return ['Tap Tank status to see habitat fit, personal likes and bay history.',()=>show('stats')];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+(profileOf(p.kind).nocturnal?'9 pm':'9 am')+'. Needs pause during sleep.',()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
- let tips=[['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Visit the Counter in Bays for goals and decorations.',visitCounter],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']];
+ let tips=[['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Visit the Counter in Bays for goals and decorations.',visitCounter],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']];
  return tips[beat%tips.length]
  }
  return [p.name+(p.food<30?' is hungry. Offer a meal in Care.':p.fun<30?' wants to play. Try Care.':p.drink<30?' needs a drink. Try Care.':' looks happy! Tap your resident to check its needs.'),min(p.food,p.fun,p.drink)<30?care:()=>show('pet')]
  }
  if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Tiny tracks! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
+ let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  let z=state.wild?.set,next=carriedOne();
  if(next)return homeStep(t,c,next,get);
  if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
@@ -1372,7 +1487,8 @@ function board(t){
  if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>interact(t),tool?'':'pet')
  }
 
- if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>openPair());
+ if(!build)helperArt(t);
+ if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
  underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t);if(!tool)pairMeter(t,c)}
  if(build){
@@ -2895,7 +3011,7 @@ function store(){
  txt(shop?'Mabel':'Rain barrel',X-48,y+4,'c','left');
  textBlock(shop?(t.ever?'Pack items to sell for half price.':'Full refunds until a critter moves in.'):(state.barrel+'/'+capacity()+' free pours. One fills every 4 hours.'),X-48,y+16,130,'b','left');
  ['Basics','Extras','Homes','Garden'].forEach((s,i)=>btn(s,X-85+i*43,y+42,41,22,()=>{tab=i;selected=materials[8*i]},tab===i?'green':'gold'));
- if(openedUp())btn(shop?'Wildlife supplies':'Traps and map',X-85,y+266,170,27,()=>show(shop?'outfit':'wild'),'dark','basketTrap');
+ if(openedUp()){btn(shop?'Wildlife':'Traps',X-85,y+266,84,27,()=>show(shop?'outfit':'wild'),'dark','basketTrap');hits.at(-1).label=shop?'Wildlife supplies':'Traps and map';btn('Helpers',X+1,y+266,84,27,()=>show('helpers'),'dark','crew')}
  materials.slice(tab*8,tab*8+8).forEach((k,i)=>{
  if(k==='lily'&&!state.awards.includes('First week')&&!left(t,k))return;
  let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
@@ -2914,7 +3030,7 @@ function store(){
  }
  if(!t.ever){
  btn('Undo',X-85,y+241,47,20,()=>undo(t),t.history.length?'gold':'off');
- btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]=newTank(now());tool='';dismiss()}),'gold');
+ btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]={...newTank(now()),...(t.help&&{help:t.help})};tool='';dismiss()}),'gold');
  }else btn('Pack up',X-85,y+241,146,20,()=>{tool='pack';dismiss()},'gold','crate')
  btn('×',X+65,y+241,20,20,dismiss,'dark')
 }
@@ -2953,7 +3069,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.8.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.9.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
@@ -3056,7 +3172,7 @@ function careView(){
  btn('Awards',X+21,y+201,61,25,()=>show('journal'),'gold');
  if(p?.awards.includes('Well fed'))btn('Offer a treat',X-84,y+230,166,25,()=>care(t,'treat'),'green','food');
  else txt('Treats unlock at 10 feeds.',X,y+238,'c');
- btn('Live bait',X-84,y+261,166,27,openJars,'green','blueFly')
+ btn('Live bait',X-84,y+261,82,27,openJars,'green','blueFly');btn('Helpers',X,y+261,82,27,()=>show('helpers'),'green','crew')
 }
 function overlay(){
  if(!panel)return;
@@ -3584,7 +3700,7 @@ let absence=null,awayPage=0;
 function snapshot(t){
  return {level:gardenStage(t),name:t.pet?.name||t.pet?.kind||'',pet:t.pet,stage:t.pet&&stage(t.pet,t.last),totals:{...t.totals},jobs:t.chores.length,
  water:t.cells.reduce((n,a)=>n+(a.w||0),0),wild:t.cells.filter(a=>a.wild>=24).length,shoots:t.cells.filter(a=>a.sprout>=1).length,
- moss:t.cells.filter(a=>a.mossAge>=6).length,compost:t.fertiliser||0}
+ moss:t.cells.filter(a=>a.mossAge>=6).length,compost:t.fertiliser||0,help:Object.fromEntries(helperInfo.map(([k])=>[k,t.help?.[k]?.n||0]))}
 }
 function resumeWorld(n=now()){
  let s=state,from=max(s.seenAt||0,...s.tanks.map(t=>t.last)),elapsed=n-from;
@@ -3611,6 +3727,9 @@ function resumeWorld(n=now()){
  let d=(a.totals[id]||0)-(b.totals[id]||0);if(d)rows.push([icon,title+'  ×'+d])
  }
  plus('shoot' in sprites?'shoot':'grass','shoots','Grass patches');plus('flower','wild','Wildflowers');plus('moss','moss','Mossy rocks');plus('feedplant','compost','Plant food');
+ for(let [k,icon,title] of [['feed','feeder','Meals served'],['crew','crew','Messes cleared'],['mist','mister','Soil misted']])if(a.help[k]>b.help[k])rows.push([icon,title+'  ×'+(a.help[k]-b.help[k])]);
+ if(t.help?.feed?.on&&!t.help.feed.level)rows.push(['feeder','The feeder is empty']);
+ if(t.help?.mist?.on&&!t.help.mist.level)rows.push(['mister','The mister needs water']);
  if(b.water>a.water)rows.push(['drop','Pours evaporated  '+(b.water-a.water)]);
  if(a.jobs)rows.push(['brush','Chores waiting  '+a.jobs]);
  if(t.soiling>=50)rows.push(['brush','Stale air slows growth']);
@@ -3619,6 +3738,7 @@ function resumeWorld(n=now()){
  });
  let common=[];if(trapReady())common.push(['basketTrap','Check your trap']);
  let hatched=carried().filter(p=>p.fresh).length-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);
+ let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to turn':call.s.full?'An egg is ready to hatch':'An egg is '+call.s.word.toLowerCase()]);
  for(let f of (s.friends||[]).slice(0,friends?s.friends.indexOf(friends):undefined))common.push(['leaf',tw(f.name+' went home to the wild')>142?'A critter went home':f.name+' went home to the wild']);
  if(beforeBait)s.insects.beds.forEach((b,i)=>{
  let count=adultCount(b)-beforeBait[i][0];
@@ -4970,9 +5090,28 @@ function eggArt(k,x,y,size=1){
  spr('shellEgg',x,y,size,false,{g:c,h:'w',w:'h'})
 }
 function broodArt(t){
- let x=X-52,y=Y+45,f=t.brood.ms/BROOD,wobble=f>.8?round(sin(T*9)*1.4):0;
- oval(x,y+5,13,4,'#30212d55');spr('nest',x,y+3);spr('nest',x,y+1);eggArt(t.brood.child.kind,x+wobble,y-4);
+ let x=X-52,y=Y+45,hop=T%4<.5?round(sin(T*25)*1.2):0;
+ oval(x,y+5,13,4,'#30212d55');spr('nest',x,y+3);spr('nest',x,y+1);eggArt(t.brood.child.kind,x+hop,y-4);
  if(sin(T*1.7)>.3)spr('heart',x+10,y-14-round(sin(T*1.7)*3),1)
+}
+// Helpers sit on the glass, clear of every tile. The crew patrols the front edge.
+function helperArt(t){
+ let k=t.help;if(!k)return;
+ let top=Y-68-depth(),tap=!tool&&!watching&&!game,open=()=>show('helpers');
+ if(k.mist){
+ let x=X-66,y=top+6,on=k.mist.on&&k.mist.level,a=T%7;spr('mister',x,y);
+ if(on&&a<2.4)for(let i=0;i<9;i++){let f=(a*.6+i/9)%1;alpha(.55*(1-f),()=>oval(x+8+f*34,y+6+f*(8+i*3),1+floor(f*4),1+floor(f*3),i%2?'w':'x'))}
+ if(k.mist.on&&!k.mist.level)spr('alert',x+9,y-6);if(tap)hit('Auto-mister',x-12,y-10,26,22,open)
+ }
+ if(k.feed){
+ let x=X+66,y=top+6,fresh=now()-k.feed.at<15000;spr('feeder',x,y);
+ if(fresh)for(let i=0;i<5;i++){let f=(T*1.3+i/5)%1;rect(x-1+(i%3)*2,y+7+f*24,2,2,i%2?'f':'d')}
+ if(k.feed.on&&!k.feed.level)spr('alert',x-9,y-6);if(tap)hit('Timed feeder',x-14,y-10,26,22,open)
+ }
+ if(k.crew&&k.crew.on){
+ for(let i=0;i<3;i++){let u=T*(3+i)+i*61,w=52,s=floor(u/w)%2,x=X+18+(s?w-u%w:u%w),y=Y+55+i%2*2;spr('crew',x,y-(sin(T*9+i)>.6?1:0),1,!s)}
+ if(tap)hit('Clean-up crew',X+18,Y+47,54,14,open)
+ }
 }
 function nestArt(t){
  let ready=eggFits(t,t.egg.kind);
@@ -5442,10 +5581,111 @@ function homeTab(p,y){
  else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':'A pair needs a male and a female'),'off')
 }
 function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');save();return true}
-function openPair(t=tank()){if(!t?.pet)return notify(t?.brood?'Someone has to live here first':'No resident yet');delete t.missed;show('pair')}
+function openPair(t=tank()){if(t?.brood)return show('newegg');if(!t?.pet)return notify('No resident yet');delete t.missed;show('pair')}
 function moveIn(t,p){
  let i=state.tanks.indexOf(t);if(!settle(t,p))return notify('Check the habitat first');
  changeView('home',i);fx('win');if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
+}
+let cupID=0,candle=false,mistedAt=-99,turnedAt=-99;
+function openIncubator(i){
+ let w=state.incubator;if(!w)return openBreeding('');
+ if(i==null)i=w.eggs.findIndex(Boolean);cupID=max(0,i);candle=false;show('incubator')
+}
+const shadowInk=Object.fromEntries(keys(P).map(k=>[k,'#8a4526']));
+function cupScene(e,x,y){
+ let s=e&&eggStatus(e),k=e?.child.kind,cx=X,cy=y+52,dark=candle&&e,glow=e?bulbs[e.dial-1]:'C',spin=T-turnedAt<.8?(T-turnedAt)/.8:0;
+ frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
+ rect(x,y,170,94,dark?'#20141f':'#5b3b3c');
+ for(let i=4;i>0;i--)alpha(dark?.07:.13,()=>oval(cx,y+16,i*24,i*17,dark?'e':glow));
+ // Heat lamp, straw bed and the two gauges.
+ rect(cx-1,y,3,7,'k');box(cx-15,y+6,30,7,'k');rect(cx-13,y+7,26,2,'B');oval(cx,y+15,8,4,'k');oval(cx,y+15,7,3,dark?'c':glow);
+ rect(x,y+76,170,18,'c');for(let i=0;i<46;i++){let u=x+(i*37)%168,v=y+74+(i*13)%14;line(u,v,u+5-(i%3)*4,v-3,i%3?'f':'g')}
+ if(!dark)spr('nest',cx,y+73,3);
+ let hop=s?.full||e&&e.ms>INCUBATE*.85?round(sin(T*13)*(T%2<.7?2:0)):round(sin(spin*6.28)*7);
+ if(e){
+ if(dark)alpha(.35,()=>oval(cx,cy,34,32,'g'));
+ let c=['D','v','m','o','q','g','i','d','A','y'][kinds.indexOf(k)];
+ spr('shellEgg',cx+hop,cy,dark?5:3,spin>.5,dark?{k:'#5a2c1e',g:'#ffc169',h:'#ffd98a',w:'#ffe7ad',f:'#ef9b4b'}:{g:c,h:'w',w:'h'});
+ if(dark){
+ let f=e.ms/INCUBATE,u=cx+hop,beat=sin(T*6)>.3?1:0;
+ if(f<.3){for(let i=0;i<5;i++)line(u,cy+3,u+round(cos(i*1.26)*9),cy+3+round(sin(i*1.26)*8),'#e2794a');oval(u,cy+3,3+beat,3+beat,'#c8432f')}
+ else if(f<.65){oval(u+1,cy+4,8,6,shadowInk.k);oval(u-6,cy,5,4,shadowInk.k);dot(u-8,cy-1,'g');oval(u+3,cy+4,1+beat,1+beat,'r')}
+ else{spr(k,u+(T%3<.4?1:0),cy+3,1,false,shadowInk);oval(u,cy+4,beat,beat,'r')}
+ if(e.child.moonlit&&f>=.3)for(let i=0;i<4;i++)if(sin(T*2.4+i*1.7)>.2)spr('star',u-18+i*12,cy-16+(i%2)*32,1,false,{g:'w',f:'x'})
+ }
+ }else txt('Empty cup',cx,y+45,'h');
+ if(T-mistedAt<2.2){let a=T-mistedAt;for(let i=0;i<26;i++){let f=clamp(a/1.7-i*.012,0,1);alpha(.6*(1-f),()=>oval(x+22+(i*53)%126,y+12+f*(20+i*2),2+floor(f*3),1+floor(f*2),i%3?'x':'w'))}}
+ if(e){
+ let tube=(u,ink,n,want)=>{box(u-5,y+13,11,66,'k');rect(u-3,y+15,7,62,'D');rect(u-3,y+77-round(62*n),7,round(62*n),ink);rect(u-3,y+15,1,62,'w');
+ if(want){let v=y+77-round(62*(want+.35)/5.35);rect(u-6,v-1,13,2,'m');rect(u-6,v+1,13,1,'j')}};
+ tube(x+15,e.dial>eggWarmth[k]?'r':e.dial<eggWarmth[k]?'s':'e',(e.dial+.35)/5.35,eggWarmth[k]);tube(x+154,'q',e.wet/MIST);
+ spr('lamp',x+15,y+84);spr('drop',x+154,y+84)
+ }
+ alpha(.2,()=>{line(x+38,y+34,x+54,y+8,'w',3);line(x+46,y+34,x+58,y+14,'w')});ctx.restore()
+}
+function incubatorView(){
+ let w=state.incubator;if(!w)return dismiss();cupID=clamp(cupID,0,w.n-1);
+ let y=modalBox(344,'Incubator'),x=X-85,e=w.eggs[cupID];cupScene(e,x,y);
+ for(let i=0;i<3;i++){
+ let u=x+i*57,v=y+98,a=w.eggs[i],on=i===cupID,q=a&&eggStatus(a);
+ frame(u,v,56,25,i>=w.n?'p':on?'y':'w',on?'j':'d',on?'m':'g');
+ if(i>=w.n){spr('lock',u+11,v+12);spr('coin',u+25,v+12);txt(cupCosts[i],u+34,v+8,'b','left');hit('Add cup '+(i+1),u,v,56,25,()=>i>w.n?notify('Open cup '+(w.n+1)+' first'):ask('Add another cup to the incubator for '+cupCosts[i]+' coins? You can then look after '+(i+1)+' eggs at once.',()=>{buyCup();show('incubator')}));continue}
+ if(a){eggArt(a.child.kind,u+11,v+12);if(q.on&&!q.turn)txt(floor(q.f*100)+'%',u+36,v+8,'j');else txt(q.turn&&q.on?'Turn':q.full?'Ready':q.word.slice(4).replace(/^./,m=>m.toUpperCase()),u+36,v+8,q.on||q.full?'j':'r')}else txt('Empty',u+28,v+8,'c');
+ hit('Cup '+(i+1),u,v,56,25,()=>{cupID=i;candle=false})
+ }
+ if(!e){
+ let nests=state.tanks.filter(t=>t.brood);
+ textBlock(nests.length?'There is an egg waiting in a nest. Bring it here to hatch.':'When a pair lays an egg, bring it here. Eggs need warmth, mist and a gentle turn now and then.',X,y+134,160,'b');
+ nests.slice(0,3).forEach((t,i)=>{let n=state.tanks.indexOf(t)+1;btn('Bring egg from bay '+n,x,y+170+i*31,170,28,()=>{if(!moveEgg(t))notify('Every cup is full')},'green','shellEgg')});
+ btn('How it works',x,y+270,84,29,()=>openBreeding('incubator'),'gold');btn('Done',X+1,y+270,84,29,dismiss);return
+ }
+ let s=eggStatus(e),k=e.child.kind;
+ txt(s.line,X,y+128,s.on||s.full?'j':'r');rect(X-70,y+139,140,8,'b');rect(X-69,y+140,138,6,'p');rect(X-69,y+140,round(138*s.f),6,s.on||s.full?'g':'C');
+ txt(k+' eggs like it '+warmths[eggWarmth[k]-1].toLowerCase()+'.',X,y+151,'b');
+ warmths.forEach((word,i)=>btn(word,x+i*34,y+162,33,21,()=>{advanceIncubator(now());e.dial=i+1;fx('tap');save()},e.dial===i+1?'green':'gold'));
+ btn('Mist',x,y+187,56,30,()=>mistEgg(e),e.wet<MIST*.34?'green':'gold','drop');
+ btn('Turn',x+57,y+187,56,30,()=>turnEgg(e),s.turn?'green':'off','turnEgg');
+ btn('Candle',x+114,y+187,56,30,()=>{candle=!candle;fx('tap')},candle?'dark':'gold','lamp');
+ txt('Turned',X-23,y+224,'c');for(let i=0;i<3;i++)spr('heart',X+8+i*13,y+227,1,false,i<e.turns?{}:paleHeart);
+ textBlock(s.tip,X,y+239,166,s.on||s.full?'b':'r');
+ btn('How it works',x,y+270,84,29,()=>openBreeding('incubator'),'gold');btn('Done',X+1,y+270,84,29,dismiss)
+}
+function newEggView(){
+ let t=tank();if(!t?.brood)return dismiss();
+ let y=modalBox(326,'A new egg!'),x=X-85,k=t.brood.child.kind,w=state.incubator,full=w&&w.eggs.filter(Boolean).length>=w.n;
+ frame(x,y,170,78,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,71);ctx.clip();rect(x,y,170,78,'u');oval(X,y+44,64,40,'v');
+ for(let i=0;i<10;i++){let q=i*.628+T*.2;for(let r=24;r<90;r+=2)alpha(.2,()=>rect(X+cos(q)*r,y+36+sin(q)*r*.8,2,2,'w'))}
+ oval(X,y+80,96,17,'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+80,3,70+i);spr('nest',X,y+57,3);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+37,3);ctx.restore();
+ textBlock('The nest is only a safe place to wait. This '+k.toLowerCase()+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
+ [['lamp','Set the warmth its kind likes best.'],['drop','Mist it so the shell never dries out.'],['turnEgg','Turn it three times for a stronger baby.']].forEach(([icon,line],i)=>{
+ let v=y+122+i*29;frame(x,v,170,28,'w','d','g');spr(icon,x+15,v+13);let n=wrap(line,134).length;textBlock(line,x+30,v+14-n*5,134,'b','left',10)
+ });
+ btn(full?'The incubator is full':'Take it to the incubator',x,y+214,170,31,()=>{if(!moveEgg(t))openIncubator()},full?'gold':'green','incubator');
+ btn(t.pet?'See the pair':'How it works',x,y+250,84,27,()=>t.pet?show('pair'):openBreeding('newegg'),'gold');btn('Later',X+1,y+250,84,27,dismiss,'gold')
+}
+function helpersView(){
+ let t=tank();if(!t)return dismiss();
+ let y=modalBox(344,'Bay '+(state.current+1)+' helpers'),x=X-85;
+ txt('Just for this bay',X-83,y+2,'c','left');txt(state.coins,X+83,y+2,'b','right');spr('coin',X+76-tw(state.coins),y+5);
+ helperInfo.forEach((q,i)=>{
+ let [k,name,icon,cost,cap,desc,goal,count,target]=q,v=y+15+i*83,a=t.help?.[k],open=a||helperReady(q),from=!a&&state.tanks.find(b=>b!==t&&b.help?.[k]);
+ frame(x,v,170,81,a?'#e8f4c8':open||from?'w':'p',a?'j':'d',a?'m':'g');
+ box(x+5,v+6,30,32,'c');box(x+6,v+7,28,30,a?'u':'D');if(open||from)spr(icon,x+20,v+21+(a?.on?round(sin(T*2+i)):0),2);else spr('lock',x+20,v+21);
+ txt(name,x+41,v+6,'j','left');if(a)txt(a.on?cap&&!a.level?'Empty':'Working':'Off',x+164,v+6,a.on?cap&&!a.level?'r':'j':'c','right');
+ textBlock(desc,x+41,v+18,124,'b','left',10);
+ if(a){
+ if(cap){for(let j=0;j<cap;j++){let w=floor(68/cap);rect(x+7+j*w,v+56,w-1,11,'b');rect(x+8+j*w,v+57,w-3,9,j<a.level?k==='mist'?'q':'f':'p')}
+ let need=cap-a.level;btn('Fill',x+75,v+48,54,26,()=>fillHelper(t,k),need?'green':'off','',k==='feed'?need:0);hits.at(-1).label='Fill '+name}
+ else txt('Cleared so far  ×'+a.n,x+8,v+57,'c','left');
+ btn(a.on?'On':'Off',x+132,v+48,32,26,()=>{a.on=!a.on;fx('tap');save()},a.on?'green':'gold');hits.at(-1).label=name+' '+(a.on?'on':'off')
+ }else if(open){
+ btn('Hire',x+7,v+48,from?68:156,26,()=>buyHelper(t,q),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Hire '+name;
+ if(from)btn('Move from bay '+(state.tanks.indexOf(from)+1),x+78,v+48,86,26,()=>moveHelper(from,t,k),'gold'),hits.at(-1).label='Move '+name
+ }else{
+ let n=min(target,count(state));txt(goal,x+8,v+47,'c','left');txt(n+'/'+target,x+162,v+47,'b','right');rect(x+7,v+61,156,8,'b');rect(x+8,v+62,154,6,'D');rect(x+8,v+62,round(154*n/target),6,'l')
+ }
+ });
+ btn('Care',x,y+269,84,30,()=>show('care'),'gold','care');btn('Done',X+1,y+269,84,30,dismiss)
 }
 function carrierView(){
  let y=modalBox(318,'Critter carrier'),list=carried();
@@ -5460,7 +5700,8 @@ function carrierView(){
  hit((p.fresh?'Baby ':'')+name+' '+(i+1),x,v,84,62,()=>p.fresh?meetBaby(p):openCritter(p))
  }
  btn('Wildlife map',X-85,y+212,112,30,()=>show('wild'),'green','leaf');btn('Done',X+31,y+212,54,30,dismiss,'gold');
- btn('Old friends'+(state.friends?.length?'   ×'+state.friends.length:''),X-85,y+247,170,25,()=>{friendPage=0;show('friends')},'gold','heart')
+ let cups=state.incubator;btn('Old friends'+(state.friends?.length&&!cups?'   ×'+state.friends.length:''),X-85,y+247,cups?84:170,25,()=>{friendPage=0;show('friends')},'gold','heart');
+ if(cups)btn('Incubator',X+1,y+247,84,25,()=>openIncubator(),'gold','incubator')
 }
 // Opening a trap or an egg. The box shakes, then shows who is inside.
 function meetBaby(p){delete p.fresh;caught=p;caughtNew=false;revealAt=T;carryID=max(0,carried().indexOf(p));show('catch')}
@@ -5488,7 +5729,7 @@ function catchView(){
  ctx.restore();
  if(!open){textBlock(baby?'A little crack... and another...':'Shh. Lift the lid slowly.',X,y+113,150,'b');hit('Open now',x,y,170,94,()=>revealAt=min(revealAt,T-1.5));return}
  txt(p.gender+'  /  '+stage(p)+'  /  '+p.trait,X,y+101,'b');starRow(p,X,y+117);traitBars(p,y+127,14);
- txt(caughtNew?'New in the Field book  +25 coins':p.moonlit?'A Moonlit critter is a very rare find!':familyLine(p),X,y+200,'j');
+ txt(baby&&p.lift!=null?'Three gentle turns  /  '+statNames[p.lift]+' +1':caughtNew?'New in the Field book  +25 coins':p.moonlit?'A Moonlit critter is a very rare find!':familyLine(p),X,y+200,'j');
  btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
  btn(baby?'Carrier':'Back to map',X-85,y+250,170,26,()=>show(baby?'carrier':'wild'),'gold')
 }
@@ -5534,8 +5775,8 @@ function pairedView(){
  textBlock(petName(p)+' and '+petName(m)+' share a home now. Here is how they can raise a family.',X,y+73,166,'b','center',10);
  [['heart','Courtship takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun.'],
  ['shellEgg','Then there is a '+round(eggOdds(p,m)*100)+'% chance of an egg. If not, they try again.'],
- ['nest','It hatches in '+hoursOf(BROOD)+'. The baby goes to your carrier.']].forEach(([icon,line],i)=>{
- let v=y+107+i*36;frame(x,v,170,35,'w','d','g');spr(icon,x+16,v+17,icon==='nest'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)
+ ['incubator','You hatch it in the incubator. That takes '+hoursOf(INCUBATE)+' of good care.']].forEach(([icon,line],i)=>{
+ let v=y+107+i*36;frame(x,v,170,35,'w','d','g');spr(icon,x+16,v+17,icon==='incubator'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)
  });
  let good=s.on||s.rest,v=y+217;frame(x,v,170,37,good?'#e1f3bc':'#ffe0b0',good?'j':'e',good?'m':'g');
  txt(s.egg?s.line:s.on?'Courtship has begun!':s.rest?s.line:'Before they start',X,v+4,good?'j':'c');textBlock(s.tip,X,v+15,164,'b','center',10);
@@ -5548,9 +5789,9 @@ function breedingView(){
  [['paw','Pair up','Move a male and a female of one species into the same tank. Only adults can have young.'],
  ['heart','Courtship','It takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun. Hunger, illness or mess pauses it.'],
  ['shellEgg','The egg','High Fertility makes an egg more likely. If there is none, they simply try again.'],
- ['nest','The nest','An egg needs '+hoursOf(BROOD)+' in a suitable home. Then the baby waits in your carrier.'],
+ ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+' of the right warmth and mist. Three turns lift its weakest trait.'],
  ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
- let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='nest'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
+ let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });
  txt('Babies grow up in about 5 good days.',X,y+245,'c');
  btn('Back',x,y+260,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
@@ -5581,7 +5822,7 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
  btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
 }
-const wildViews={wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,farewell:farewellView,friends:friendsView};
+const wildViews={wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -5725,22 +5966,39 @@ function bedGlass(b,x,y,w,h){
  }else if(k===null){spr('leaf',x+w/2-9,y+h/2);txt('+',x+w/2+8,y+h/2-4,'w')}
  alpha(.38,()=>{line(x+5,y+16,x+11,y+6,'w',2);line(x+9,y+15,x+14,y+7,'w')});ctx.restore();rim(x,y,w,h,true)
 }
+const bulbs=['q','x','h','g','o'];
+function cupShelf(w,y,h){
+ let x=X-26,v=y+3,g=h-21,list=w.eggs.filter(Boolean),call=eggCall();glass(x,v,52,g,true);
+ ctx.save();ctx.beginPath();ctx.rect(x+3,v+3,46,g-6);ctx.clip();
+ rect(x+2,v+2,48,g-4,'#6b4640');for(let i=3;i>0;i--)alpha(.2,()=>oval(X,v+4,13*i,floor(g*.28*i),list.length?'g':'d'));
+ rect(X-7,v+2,14,3,'c');oval(X,v+6,5,3,list.length?'h':'C');rect(x+2,v+g-10,48,9,'d');rect(x+2,v+g-10,48,2,'f');
+ for(let i=0;i<w.n;i++){
+ let u=X+(i-(w.n-1)/2)*16,e=w.eggs[i];rect(u-6,v+g-10,12,4,'b');rect(u-5,v+g-10,10,2,'g');
+ if(e)eggArt(e.child.kind,u+(e.ms>INCUBATE*.8?round(sin(T*9)):0),v+g-14)
+ }
+ alpha(.38,()=>line(x+5,v+15,x+11,v+5,'w',2));ctx.restore();rim(x,v,52,g,true);
+ frame(X-28,y+h-17,56,16,'a','n','t');txt('Incubator',X,y+h-13,'w');
+ let nest=state.tanks.some(t=>t.brood),label=call?call.s.on?'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':'';
+ if(label){label=label[0].toUpperCase()+label.slice(1);let c=tw(label)+8;frame(X+26-c,y+2,c,15,call&&!call.s.on?'r':'y','d','g');txt(label,X+26-c/2,y+5,call&&!call.s.on?'w':'k')}
+ hit('Incubator',X-26,y,52,h,()=>openIncubator(call?.i))
+}
 function baitRow(y,h){
  let a=state.insects;
  rect(X-94,y,188,h,'k');paper(X-90,y,180,h-13);
+ let cups=state.incubator,half=cups?26:36,gap=cups?60:45;
  for(let j=0;j<2;j++){
- let b=a?.beds[j],u=X-45+90*j;
- bedGlass(b,u-36,y+3,72,h-21);
+ let b=a?.beds[j],u=X-gap+2*gap*j;
+ bedGlass(b,u-half,y+3,2*half,h-21);
  let name=b?.kind!=null?baitKinds[b.kind].name:'Live bait '+(j+1);
- frame(u-40,y+h-17,80,16,'a','n','t');txt(name,u,y+h-13,'w');
+ frame(u-half-(cups?2:4),y+h-17,2*half+(cups?4:8),16,'a','n','t');txt(name,u,y+h-13,'w');
  if(b?.kind!=null){
  let label=bedSummary(b),w=tw(label)+8;
- frame(u+36-w,y+2,w,15,adultCount(b)?'y':'w','d','g');txt(label,u+36-w/2,y+5,'k')
+ frame(u+half-w,y+2,w,15,adultCount(b)?'y':'w','d','g');txt(label,u+half-w/2,y+5,'k')
  }
- hit('Bait tank '+(j+1),u-43,y,86,h,()=>openBed(j))
+ hit('Bait tank '+(j+1),u-(cups?29:43),y,cups?58:86,h,()=>openBed(j))
  }
- for(let u of [X-95,X-3,X+88]){rect(u,y,7,h,'k');rect(u+1,y,5,h,'d');rect(u+2,y,2,h,'e')}
- spr('bug',X,y+h-9)
+ for(let u of cups?[X-95,X-33,X+27,X+88]:[X-95,X-3,X+88]){rect(u,y,7,h,'k');rect(u+1,y,5,h,'d');rect(u+2,y,2,h,'e')}
+ if(cups)cupShelf(cups,y,h);else spr('bug',X,y+h-9)
 }
 function smallLockedRow(y,h,row){
  timber(X-95,y,190,h,32+row);
