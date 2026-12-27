@@ -35,7 +35,7 @@ function run(){
  tap('Get supplies');assert(sees('Best in Quiet pool'));buyGear(2,false);buyGear(2,true);tap('Go to wetland');tap('Set trap');
  assert(sees('Reed box at Quiet pool'));assert.equal(state.wild.set.spot,5);assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at Quiet pool'));tap('Leaf litter');assert(sees('Trap set at Quiet pool'));tap('Watch your trap');assert(sees('Reed box at Quiet pool'));
- let saved=copy(state);for(let bad of [9,-1,1.5,'5']){let s=copy(saved);s.wild.set.spot=bad;assert(!valid(s),'spot '+bad)}
+ let saved=copy(state);for(let bad of [sites.length,-1,1.5,'5']){let s=copy(saved);s.wild.set.spot=bad;assert(!valid(s),'spot '+bad)}
  {let s=copy(saved);s.wild.set.spot=0;s.wild.set.kind='Newt';assert(!valid(s));s=copy(saved);s.wild.wetland='yes';assert(!valid(s))}
  state=restoreWorld(saved);spotID=0;clock=noon+WINDOW_MS;checkTrap(clock);assert(trapReady());openForest();state.wild.set.kind='Newt';state.wild.set.critter=rollCritter('Newt');tap('Open the trap');assert.equal(carried()[0].kind,'Newt');assert.equal(panel,'catch');assert.equal(spotID,5);
  console.log('Areas, unlock, notices, one shared trap and saved spots passed');

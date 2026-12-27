@@ -550,7 +550,38 @@ const shopPieces={
 const starterPieces={window:1,moss:1,bench:1,table:1,fern:1};
 // The tank shelf stands in one room of every shop. It is never bought, stored or sold.
 const bayShelf=['Tank shelf',0,1,4,1,0,''];
-function pieceInfo(k){return k==='bays'?bayShelf:shopPieces[k]}
+function pieceInfo(k){return k==='bays'?bayShelf:moonPieces[k]||shopPieces[k]}
+// ---- The Moonlit collection. Each new species earns coins and a statue, and these counts earn something more.
+const moonTiers=[
+ [1,'moonvine','Moonflowers','They climb inside every tank and open after dark.','moonflower'],
+ [3,'moonpool','Moon pool','Ponds and water dishes hold the moon after dark.','moonpool'],
+ [6,'nightsky','Night sky','New walls and floor for any room of your shop.','nightsky'],
+ [10,'telescope','Telescope','Tap it on the shop floor to see the stars tonight.','telescope'],
+ [14,'goldmoon','Golden moon','It hangs in the window over the counter.','goldmoon']
+];
+const MOONGIFT=100,MOONWAIT=20,statueOf=k=>'statue '+k;
+// Prizes are laid out like shopPieces. They are never bought, sold or counted towards cosy hearts, and are owned through state.moon.
+const moonPieces={telescope:['Telescope',0,1,2,1,5,'Tap it to see the stars tonight.',true],...Object.fromEntries(kinds.map(k=>[statueOf(k),[k+' statue',0,1,1,1,5,'It glows after dark.',true]]))};
+function moonCount(s=state){return s.moon?.got.length||0}
+function moonOpen(id,s=state){return moonCount(s)>=moonTiers.find(q=>q[1]===id)[0]}
+function pieceOwned(k,s=state){return moonPieces[k]?+(k==='telescope'?moonOpen(k,s):!!s.moon?.got.includes(k.slice(7))):s.interior?.owned[k]||0}
+// miss counts wild catches since the last Moonlit one. Players from before the count keep up to 40 of theirs, if none was Moonlit.
+function newMoon(s){return {miss:Object.values(s.log||{}).some(e=>e.moonlit)?0:min(40,Object.values(s.wild?.tally||{}).reduce((a,b)=>a+b,0)),got:[],news:[]}}
+function moonBook(){return state.moon??=newMoon(state)}
+// One in fifty for the first twenty catches without one, then a point more for every catch until it happens.
+function moonChance(){return min(1,MOONLIT+max(0,(state.moon?.miss||0)-MOONWAIT+1)*.01)}
+function validMoon(s){
+ const m=s.moon,list=(a,ok)=>Array.isArray(a)&&a.every(ok)&&new Set(a).size===a.length;
+ return m==null||typeof m==='object'&&Number.isSafeInteger(m.miss)&&m.miss>=0&&list(m.got,k=>kinds.includes(k))&&list(m.news,k=>kinds.includes(k)||moonTiers.some(q=>q[1]===k))
+}
+// Pays for every Moonlit species that has not been rewarded yet, however it was found.
+function moonRewards(){
+ if(practice)return;
+ for(let k of kinds)if(state.log?.[k]?.moonlit&&!state.moon?.got.includes(k)){
+ let m=moonBook();m.got.push(k);m.news.push(k);state.coins+=MOONGIFT;
+ let q=moonTiers.find(a=>a[0]===m.got.length);if(q){m.news.push(q[1]);if(decor[q[1]])unlockDecor(q[1])}
+ }
+}
 const firstLayout=[{k:'bays',x:0,y:0},{k:'window',x:6,y:-1},{k:'moss',x:4,y:4},{k:'bench',x:8,y:2},{k:'table',x:6,y:0},{k:'fern',x:9,y:0}];
 // What every shop opened with in 0.12.0, before the shelf had a place.
 const layout12='[{"k":"window","x":3,"y":-1},{"k":"moss","x":4,"y":4},{"k":"bench","x":1,"y":1},{"k":"table","x":6,"y":0},{"k":"fern","x":0,"y":0}]';
@@ -574,9 +605,9 @@ function validInterior(s){
  if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||!d.owned||typeof d.owned!=='object')return false;
  if(!Object.entries(d.owned).every(([k,n])=>Object.hasOwn(shopPieces,k)&&nat(n)&&n<=99))return false;
  let count={};
- return d.rooms.every(r=>r&&nat(r.paper)&&r.paper<6&&nat(r.floor)&&r.floor<6&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true))&&r.items.every((a,i)=>{
+ return d.rooms.every(r=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true))&&r.items.every((a,i)=>{
  count[a.k]=(count[a.k]||0)+1;return pieceFits(r.items,a,i)
- }))&&Object.entries(count).every(([k,n])=>n<=(k==='bays'?1:d.owned[k]||0))
+ }))&&Object.entries(count).every(([k,n])=>n<=(k==='bays'?1:pieceOwned(k,s)))
 }
 const helperInfo=[
  ['mist','Auto-mister','mister',250,5,'Keeps damp soil damp. One pour lasts about a day.','Discover 3 species',s=>s.known.length,3],
@@ -600,9 +631,9 @@ const rating=p=>clamp(round([0,1,2,3,4].reduce((n,i)=>n+statOf(p,i),0)/9),1,5);
 const any=list=>list[floor(Math.random()*list.length)];
 function wildStats(){return statNames.map(()=>1+floor((Math.random()+Math.random())*4))}
 // The whole critter is decided when the trap is set, so reloading cannot change a catch.
-function rollCritter(kind){
+function rollCritter(kind,moonlit=MOONLIT){
  let grown=Math.random()<.45;
- return {kind,gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),moonlit:Math.random()<MOONLIT,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
+ return {kind,gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),moonlit:Math.random()<moonlit,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
 }
 function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,
@@ -686,7 +717,7 @@ function validGone(s){
 }
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.length<=s.slots&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===64&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&t.cells.length===64&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||['soil','sand'].includes(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -1163,7 +1194,7 @@ function tick(n=Date.now()){
  refreshStreet(n);
  let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free);state.rain+=free*4*HR}
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
- state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n)
+ state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);moonRewards()
 }
 function evap(c,a){return round(HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22))}
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel,t.dew||0]));if(t.history.length>80)t.history.shift()}
@@ -1431,6 +1462,7 @@ function restoreWorld(s){
  }
  }
  if(s.reserve)s.reserve.work??={};
+ if(s.wild)s.moon??=newMoon(s);
  for(let t of s.tanks){
  for(let p of [t.pet,t.mate,t.gone?.pet,t.gone?.mate])giveStats(p,t.last);
  // Nurseries only ever hold an egg now, and an arrival already on its way keeps its promise.
@@ -1487,7 +1519,7 @@ function dismiss(){
  }
  return
  }
- if(panel==='celebrate')state.ribbons.shift();show('')}
+ if(panel==='celebrate')state.ribbons.shift();if(panel==='moongift')state.moon.news.shift();show('')}
 function ask(s,action){returnTo=panel;confirmation={s,action};show('confirm')}
 function titleBar(s,y){frame(X-88,y,176,25,'c','b','e');txt(s,X,y+8,'w');btn('×',X+64,y+2,21,20,dismiss,'gold')}
 function hud(){
@@ -1981,6 +2013,7 @@ function objectArt(t,i,a,mini=false){
  for(let [dx,dy,c] of [[20,4,'i'],[1,14,'w']]){oval(x+dx,y+dy+1,5,3,'n');oval(x+dx,y+dy,5,2,'l');rect(x+dx,y+dy-1,4,1,'m');bloom(x+dx-1,y+dy-2,c)}
  let u=x+10+cos(T*1.1+i)*12,v=y-5+sin(T*2.3+i)*4;rect(u-3,v,7,1,'z');rect(u+3,v-1,2,2,'s');if(sin(T*30)>0)rect(u-1,v-2,4,5,'w');else rect(u-1,v-1,4,3,'x')
  }
+ if(!dirty&&fitted('moonpool'))moonPool(x+10,y+7,i);
  if(a.w===6&&!dirty)bloom(x+3,y,'i');else if(a.w!==6&&!watching&&!mini)txt(a.w+'/6',x+10,y+5,'w');
  }
  return
@@ -2001,7 +2034,8 @@ function objectArt(t,i,a,mini=false){
  return
  }
  if(k==='leaves'||k==='twigs')spr(k,x-3,y+2,1,true,{e:'d',f:'e'});
- spr(k,x+1,y-1,1,i%3===1,k==='dish'&&!a.w?{x:'C',s:'B'}:{})
+ spr(k,x+1,y-1,1,i%3===1,k==='dish'&&!a.w?{x:'C',s:'B'}:{});
+ if(k==='dish'&&a.w&&fitted('moonpool')&&clockPhase()==='Night'){alpha(.3,()=>oval(x+1,y-2,6,4,'x'));rect(x,y-3,2,1,'w');dot(x,y-2,'w');if(sin(T*2+i)>.3)dot(x+4,y-4,'w')}
 }
 function animal(t){
  let p=t.pet,m=motion(t),{x,y,lift,sleep,flip}=m,active=actionUntil>now(),k=p.kind;
@@ -2030,6 +2064,35 @@ function animal(t){
  if(icon&&(['alert','sulk'].includes(icon)||!m.greeting&&!m.visit&&m.role==null)){frame(x-9,z-32,18,17,'w');spr(icon,x,z-24)}
  }
  return [x,z]
+}
+// After dark, moonlight falls into any tank with a Moonlit resident and stars drift through it.
+const moonAtHome=t=>!!(t?.pet?.moonlit||t?.mate?.moonlit);
+function moonlight(l,top){
+ ctx.save();ctx.beginPath();ctx.rect(l,top,160,128);ctx.clip();
+ for(let [w,a] of [[58,.07],[40,.09],[22,.11]])alpha(a+.015*sin(T*.8),()=>{for(let j=0;j<112;j++)rect(round(l+126-j*.52-w*(.5+j/220)),top+j,round(w*(1+j/110)),1,'#cfdcff')});
+ alpha(.16,()=>{oval(l+66,top+108,54,13,'#cfdcff');oval(l+66,top+108,34,8,'#f4fbff')});
+ for(let i=0;i<13;i++){let f=(T*(.03+i%4*.008)+i*.137)%1,x=l+8+(i*41)%146+round(sin(T*.6+i)*5),y=top+122-round(f*118),b=sin(f*Math.PI);alpha(b*(.6+.4*sin(T*3+i*2)),()=>{rect(x,y,1,1,'w');if(i%3===0){rect(x-1,y,3,1,'x');rect(x,y-1,1,3,'x');dot(x,y,'w')}})}
+ ctx.restore()
+}
+// Climbing moonflowers: pale buds by day, open and glowing after dark.
+function moonVine(x,y,d){
+ let night=clockPhase()==='Night';
+ for(let i=0;i<64;i++){let u=x+round(sin(i/7+d)*1.6);rect(u,y+i,1,1,i%5<3?'j':'a');if(i%11===4)leaf(u,y+i+2,i%2?d:-d,5,'a','l')}
+ [[7,5],[27,7],[48,5]].forEach(([v,q],i)=>{
+ let u=x+d*q+round(sin((v+3)/7+d)),b=y+v+round(sin(T*.9+i+d)*.6);line(x,b+3,u,b+1,'j');
+ if(!night){rect(u-1,b-3,3,5,'k');rect(u-1,b-3,2,4,'D');rect(u-1,b-3,1,3,'w');dot(u,b+1,'l');return}
+ alpha(.2+.06*sin(T*1.7+i),()=>{oval(u,b,8,7,'x');oval(u,b,5,5,'w')});
+ for(let a=0;a<5;a++)oval(u+round(cos(a*1.257-1.57)*2.4),b+round(sin(a*1.257-1.57)*2.4),2,2,'#b9d2ff');
+ for(let a=0;a<5;a++)dot(u+round(cos(a*1.257-1.57)*3),b+round(sin(a*1.257-1.57)*3),'w');rect(u-1,b-1,3,3,'w');dot(u,b,'g')
+ })
+}
+function moonPool(x,y,i){
+ for(let a=0;a<16;a++){let q=a*Math.PI/8;rect(x+round(cos(q)*18)-1,y+round(sin(q)*13)-1,2,2,a%3?'#c3d4fb':'w')}
+ if(clockPhase()!=='Night')return;
+ let b=round(sin(T*.8+i)),u=x-4,v=y-1;
+ alpha(.28,()=>{oval(u,v,11,8,'#9db8ff');oval(u,v,8,6,'#d8e4ff')});
+ for(let j=-4;j<5;j++){let w=round(Math.sqrt(18-j*j)),c=j*j<10?round(2-Math.sqrt(10-j*j)):2;rect(u-w+(j>1?b:0),v+j,max(1,min(w,c)+w),1,j>1?'#d8e4ff':'w')}
+ for(let j=0;j<4;j++)if(sin(T*2.4+j*1.7+i)>0)rect(x+[7,-12,10,2][j],y+[-5,5,4,8][j],[4,3,2,4][j],1,'x')
 }
 function floorArt(t,l,top,build,c,mini){
  let sand=c.sand>=4,wet=c.moist>=4;
@@ -2070,7 +2133,9 @@ function floorArt(t,l,top,build,c,mini){
  alpha(.16,()=>rect(l,top,160,128,'#18224b'));
  for(let i=0;i<7;i++){let x=l+14+i*21+8*sin(T+i),y=top+16+(i*17)%94+10*sin(T*.6+i);
  alpha(.55+.4*sin(T*2+i),()=>{rect(x,y,2,2,'y');dot(x,y,'w')})}
+ if(moonAtHome(t)&&!build)moonlight(l,top);
  }
+ if(fitted('moonvine')&&!build)for(let d of [-1,1])moonVine(l+(d<0?3:156),top+3,-d);
  if(!mini&&!watching&&!c.soil&&!c.sand&&!build&&!t.cells.some(a=>a.o)&&!t.pet&&!t.note&&!t.egg){
  frame(X-52,Y-13,104,25,'a','n','t');spr('shop',X-38,Y);txt('Choose ground',X+9,Y-4,'w');hit('Choose ground',l,top,160,128,()=>openShop('soil'))
  }
@@ -2960,6 +3025,11 @@ function plantInfo(t,y,h){
 }
 art('bug','..kk...kk.. .kwwk.kwwk. .kxxkkkxxk. ..kkgggkk.. .kfgkgkgfk. .kggkgkgfk. ..kkkkkkk..')
 art('camera','....kkkkk.... ...kCCCBCk... kkkkkkkkkkkkk kDDDDDDDDDrrk kBBkkk kkBBBAk kBkxxqqqkBBAk kBkxwqsskBBAk kBkqqsszkBBAk kBAkkkkkBAAAk kkkkkkkkkkkkk'.replace('kkk kk','kkkkk'))
+art('moonflower','...kkkkk... ..kxwwwxk.. .kxwwxwwxk. kxwwwgwwwxk kwwxghgxwwk kxwwwgwwwxk .kxwwxwwxk. ..kxwwwxk.. .kkkkakkkk. kljkkakkjlk .kkk.a.kkk.')
+art('moonpool','....kkkkkkk.... ..kkCCCCCCCkk.. .kCCzzzzzzzCCk. kCzzzswwszzzzCk kCzzswwszzzxzCk kCzzswwszzzzzCk kCzzswwwswzzzCk kCzxzswwwszzzCk .kCCzzzzzzzCCk. ..kkBBBBBBBkk.. ....kkkkkkk....')
+art('nightsky','kkkkkkkkkkkkk kzzzzwzzzzzzk kzwzzzzzwwzzk kzzzzzzwwzzxk kzzzxzzwwzzzk kzzzzzzwwwzzk kzwzzzzzwwwzk kzzzzwzzzzzzk kkkkkkkkkkkkk kszszgzszszsk kzszgggzszszk kszszgzszszsk kkkkkkkkkkkkk')
+art('telescope','..........kkk.. ........kkfgxk. ......kkefgkxk. ....kkssfgk.k.. ..kkssqsskk.... .kfsqsskk...... kfesskkkk...... kkekkkcckk..... .kk..kdkcdk.... ....kdk.kcdk... ...kdk...kcdk.. ..kdk.....kcdk. ..kk.......kk..')
+art('goldmoon','...kkkkk... ..kgggkk... .kghgk..... kghgk..k... kghgk.kgk.. kghgk..k..k kgghgk...kk kfgghgkkkgk .kfggggggk. ..kffffkk.. ...kkkk....')
 art('gem','....kkk.... ...kuxxk... ..kuxxqqk.. .kuxwwqqsk. kuxwwqqsszk kxqqqqsss zk .kqqsssszk. ..ksssszk.. ...kzzzk... ....kkk....'.replace('sss z','sssz'))
 let game=null;
 const activities=[
@@ -3103,7 +3173,9 @@ const decor={
  ivy:['Trailing ivy',12,'leaf',1],lamp:['Paper lanterns',25,'lamp',1],crystal:['River crystal',0,'gem',1],
  bunting:['Bunting',36,'heart',2],lily:['Window lilies',48,'lily',3],gold:['Brass fittings',75,'coin',4],
  // Gifts from the warden. They change the plants and ponds in every tank.
- pads:['Pond garden',0,'lily',0,'frog'],goldbloom:['Golden flowers',0,'flower',0,'butterfly'],glowcap:['Glow mushrooms',0,'shroom',0,'glow']
+ pads:['Pond garden',0,'lily',0,'frog'],goldbloom:['Golden flowers',0,'flower',0,'butterfly'],glowcap:['Glow mushrooms',0,'shroom',0,'glow'],
+ // Rewards for finding Moonlit species. The number is how many.
+ moonvine:['Moonflowers',0,'moonflower',0,1],moonpool:['Moon pool',0,'moonpool',0,3],goldmoon:['Golden moon',0,'goldmoon',0,14]
 };
 let decorPage=0;
 function design(){
@@ -3169,7 +3241,17 @@ function roomWindow(y,h){
  if(fitted('bunting'))bunting(y+9,9);
  if(fitted('lamp'))for(let d of [-1,1]){let x=X+44*d,v=y+29;rect(x,y+8,1,14,'k');alpha(.19,()=>oval(x,v,17,18,'f'));oval(x,v,9,12,'b');oval(x,v,8,10,'o');oval(x,v,6,9,'g');for(let j=-2;j<3;j++)rect(x-7,v+4*j,15,1,'e')}
  if(fitted('lily'))for(let j=0;j<3;j++){let u=X+34+j*10;rect(u-3,y+h-6,7,7,'k');rect(u-2,y+h-5,5,5,'d');spr('lily',u,y+h-11+round(sin(T+j)))}
+ if(fitted('goldmoon'))goldenMoon(X-15,y+round(h*.42));
  awning(l-8,y-6,w+16)
+}
+function goldenMoon(x,y){
+ let q=round(sin(T*.9)*1.5);line(x,y-38,x+q,y-9,'k');x+=q;
+ alpha(.2+.05*sin(T*1.8),()=>{oval(x,y,19,18,'g');oval(x,y,14,13,'h')});
+ for(let j=-11;j<12;j++){let w=round(Math.sqrt(121-j*j)),c=Math.sqrt(max(0,72-(j+1)**2)),e=c?round(4-c):99;
+ // A crescent open to the right, with a dark edge all round.
+ let to=c?min(w,e):w;rect(x-w-1,y+j,to+w+3,1,'k');rect(x-w,y+j,to+w+1,1,j>5?'f':'g');if(j<4)rect(x-w+1,y+j,max(1,min(3,to+w-1)),1,'h')}
+ rect(x-1,y-12,3,1,'k');rect(x-2,y+12,5,1,'k');
+ let v=y+1+round(sin(T*1.4)),u=x+5;line(u,y-8,u,v-4,'e');spr('star',u,v);for(let i=0;i<3;i++)if(sin(T*2+i*2)>.4)dot(x+[13,-15,9][i],y+[-9,4,12][i],'w')
 }
 function awning(x,y,w){
  let a=swatches[pick(5)],n=round(w/12),s=w/n;
@@ -3300,10 +3382,10 @@ function decorView(){
  keys(decor).slice(decorPage*6,decorPage*6+6).forEach((k,i)=>{
  let [name,cost,icon,level,from]=decor[k],v=y+20+i*37,owned=s.owned.includes(k),active=fitted(k),locked=rank<level;
  frame(X-86,v,172,35,'w','d','g');spr(icon,X-72,v+16);
- txt(name,X-60,v+8,'b','left');txt(owned?active?'On display':'Stored':k==='crystal'?'Forage 3 times':from?notices.find(q=>q.id===from).title:locked?'Rank '+level:cost+' coins',X-60,v+20,'c','left');
+ txt(name,X-60,v+8,'b','left');txt(owned?active?'On display':'Stored':k==='crystal'?'Forage 3 times':typeof from==='number'?from+' Moonlit species':from?notices.find(q=>q.id===from).title:locked?'Rank '+level:cost+' coins',X-60,v+20,'c','left');
  btn(owned?active?'Store':'Place':from||k==='crystal'?'Find':locked?'Locked':'Buy',X+31,v+5,50,24,()=>{
  if(owned){s.placed=active?s.placed.filter(a=>a!==k):[...s.placed,k]}
- else{if(from)return openNotice(notices.find(q=>q.id===from));if(k==='crystal')return notify('Explore - Forage three times');if(locked)return notify('Complete goals to rank up');if(!state.tanks.length)return notify('Start with a tank');if(cost>state.coins)return notify('Save a few more coins');state.coins-=cost;unlockDecor(k)}
+ else{if(typeof from==='number')return openAlbum('decor',k);if(from)return openNotice(notices.find(q=>q.id===from));if(k==='crystal')return notify('Explore - Forage three times');if(locked)return notify('Complete goals to rank up');if(!state.tanks.length)return notify('Start with a tank');if(cost>state.coins)return notify('Save a few more coins');state.coins-=cost;unlockDecor(k)}
  dismiss();fx('win')
  },locked?'off':active?'gold':'green')
  });
@@ -3540,7 +3622,7 @@ function fieldBook(){
  frame(x,v,84,59,'w','d','g');spr(k,x+42,v+21,2,false,seen?palette(state.log?.[k]?.coat):Object.fromEntries(keys(P).map(c=>[c,'b'])));txt(seen?k:'???',x+42,v+43,'b');redBadge(k,x+64,v+3);
  hit(k+' hint',x,v,84,59,()=>{detail=k;leafPage=photoIndex=0;show('detail')})});
  btn('Finds',X-85,y+233,53,23,()=>show('finds'),'gold');btn('Colours',X-30,y+233,53,23,()=>{colourPage=0;show('colours')},'gold');btn('Page '+(bookPage+1)+'/'+pages,X+25,y+233,60,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
- btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,170,22,()=>{friendPage=0;show('friends')},'gold','heart')
+ btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album'
  }else if(tab===1){
  if(!state.notes.length)textBlock('Try water on soil. New discoveries appear here as you build.',X,y+70,145);
  state.notes.forEach((id,i)=>{let a=notes[id];if(!a)return;let v=y+28+i*45;frame(X-86,v,172,43,'w','d','g');spr(a[0],X-71,v+21);txt(a[1],X-56,v+5,'c','left');textBlock(a[2],X-56,v+16,138,'b','left',10)})
@@ -3564,7 +3646,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.16.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.17.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=mendTimes(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
@@ -4023,7 +4105,110 @@ let colourPage=0,findID=0;
 let moonFrom='';
 // The word Moonlit opens its page wherever a critter's details show it.
 function moonLink(x,y){rect(x-40,y+13,80,1,'s');hit('About Moonlit',x-55,y,110,15,()=>openMoon())}
-function openMoon(from=panel){moonFrom=from==='moonlit'?'':from;show('moonlit')}
+function openMoon(from=panel){if(from!=='moonalbum'||albumFrom!=='moonlit')moonFrom=from==='moonlit'?'':from;show('moonlit')}
+// The album shows every species, its statue, and the rewards for finding more.
+let albumFrom='',albumPick='',skyPick=0,giftAt=0;
+function openAlbum(from=panel,pick=''){
+ if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
+ if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';show('moonalbum')
+}
+function moonAt(k){return (state.interior?.rooms||[]).findIndex(r=>r.items.some(a=>a.k===k))}
+// Takes a statue or the telescope to the shop floor, ready to be dragged into place.
+function placeMoon(k){
+ dismiss();
+ if(scene!=='floor'||!roomNow())openFloor();
+ let at=moonAt(k);if(at>=0){roomID=at;return}
+ placePiece(k)
+}
+function nightBox(x,y,w,h){
+ frame(x,y,w,h,'a','n','z');rect(x+3,y+3,w-6,h-7,'#1c1f4d');
+ for(let i=0;i<w*h/330;i++)if(sin(T*2+i)>-.5)dot(x+5+(i*47)%(w-10),y+5+(i*29)%(h-12),i%4?'x':'w')
+}
+function albumView(){
+ let y=modalBox(312,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>q[0]>m.got.length),pick=albumPick||next?.[1]||'goldmoon';
+ txt(m.got.length+' of '+kinds.length+' found',x+2,y+1,'j','left');txt('Next catch  '+round(moonChance()*100)+'%',X+83,y+1,'c','right');hit('About Moonlit',X+5,y-4,80,17,()=>openMoon());
+ kinds.forEach((k,i)=>{
+ let u=x+i%5*34,v=y+14+floor(i/5)*37,has=m.got.includes(k),on=pick===k;
+ frame(u,v,34,36,has?'#2b2f66':on?'y':'w',on?'g':has?'z':'d',has?'#7f8fdc':'g');
+ if(has)petSprite({kind:k,coat:0,moonlit:true,seed:i},u+17,v+17,1,false,{},false);else spr(k,u+17,v+17,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
+ hit('Moonlit '+k,u,v,34,36,()=>albumPick=k)
+ });
+ {let u=x+136,v=y+88;frame(u,v,34,36,'c','b','e');spr('moon',u+17,v+11);txt('?',u+17,v+20,'w');hit('What Moonlit means',u,v,34,36,()=>openMoon())}
+ // The chosen species or reward.
+ let q=moonTiers.find(a=>a[1]===pick),v=y+128;frame(x,v,170,50,'w','d','g');
+ if(q){
+ let has=m.got.length>=q[0],left=q[0]-m.got.length;oval(x+22,v+24,17,17,has?'#2b2f66':'p');spr(q[4],x+22,v+24,2,false,has?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
+ txt(q[2],x+44,v+5,'j','left');if(!has)textBlock(q[3],x+44,v+17,122,'b','left',10);else textBlock(q[3],x+44,v+17,pick==='telescope'||pick==='nightsky'||decor[pick]?80:122,'b','left',9);
+ if(has)btn(pick==='telescope'?moonAt(pick)>=0?'See it':'Place':decor[pick]?'Decor':'Use it',x+126,v+13,41,24,()=>{if(pick==='telescope')placeMoon(pick);else if(decor[pick]){decorPage=1;show('decor')}else useNightSky()},'green');
+ else txt(left+' more',X+81,v+5,'c','right')
+ }else{
+ let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);
+ if(has)statueArt(pick,x+22,v+45);else{oval(x+22,v+24,17,17,'p');spr(pick,x+22,v+24,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])))}
+ txt(has?'Moonlit '+pick:known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
+ if(has)btn(moonAt(k)>=0?'See it':'Place',x+126,v+13,41,24,()=>placeMoon(k),'green')
+ }
+ // The road to all fourteen.
+ let w=y+186,f=m.got.length,pos=n=>x+17+moonTiers.findIndex(a=>a[0]===n)*34,at=0;
+ moonTiers.forEach((a,i)=>{let from=i?moonTiers[i-1][0]:0,n=clamp((f-from)/(a[0]-from),0,1),l=i?pos(moonTiers[i-1][0]):pos(1),len=pos(a[0])-l;if(!i)return;rect(l,w+14,len,5,'k');rect(l,w+15,len,3,'p');rect(l,w+15,round(len*n),3,'#5b6bc4')});
+ moonTiers.forEach(a=>{let u=pos(a[0]),has=f>=a[0];frame(u-14,w+1,29,29,has?'#dfe6ff':'w',pick===a[1]?'r':has?'z':'d',has?'w':'g');spr(a[4],u,w+15,1,false,has?{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));txt(a[0],u,w+33,has?'j':'c');hit(a[2],u-15,w,31,42,()=>albumPick=a[1])});
+ txt(next?(next[0]-f)+' more for '+(next[1]==='nightsky'||next[1]==='moonvine'?'':'the ')+next[2]:'You found them all!',X,w+46,'j');
+ btn(albumFrom?'Back':'Done',x,w+60,170,26,()=>albumFrom?show(albumFrom):dismiss(),albumFrom?'gold':'green')
+}
+function useNightSky(){
+ dismiss();if(scene!=='floor'||!roomNow())openFloor();
+ let r=roomNow();r.paper=r.floor=6;arranging=null;fx('win');save();notify('The night sky is up!')
+}
+// Opens by itself for each statue or reward, one at a time.
+function moonGiftView(){
+ let id=state.moon?.news[0],q=moonTiers.find(a=>a[1]===id);if(!id)return show('');
+ let y=modalBox(250,q?q[0]===14?'You found them all!':'A Moonlit reward!':'A new Moonlit statue!'),x=X-85,a=T-giftAt,s=a<.12?1:2;
+ nightBox(x,y,170,112);ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,105);ctx.clip();
+ oval(X,y+52,60,48,'#2b2f66');oval(X,y+52,40,34,'#3d4590');for(let k=0;k<12;k++){let r=k*Math.PI/6+T*.25;for(let j=24;j<92;j+=2){let w=1+floor(j/18);alpha(.14,()=>rect(X+cos(r)*j-w/2,y+52+sin(r)*j*.8-w/2,w,w,'x'))}}
+ oval(X,y+110,96,14,'#2f5f7a');if(q)spr(q[4],X,y+56,s+2);else statueArt(id,X,y+102,s);
+ if(a<.35)alpha(1-a/.35,()=>oval(X,y+52,round(20+a*200),round(16+a*130),'w'));ctx.restore();
+ txt(q?q[2]:'Moonlit '+id,X,y+118,'j');textBlock(q?q[3]:'A glowing statue for your shop floor, and '+MOONGIFT+' coins.',X,y+132,158,'b');
+ let n=moonCount(),next=moonTiers.find(a=>a[0]>n);txt(n+' of '+kinds.length+' found'+(next?'   /   next reward at '+next[0]:''),X,y+161,'c');
+ let piece=q?id==='telescope'?id:'':statueOf(id);
+ btn('Album',x,y+176,piece||id==='nightsky'?55:84,32,()=>{let k=id;dismiss();openAlbum('',k)},'gold','');
+ if(piece)btn('Place it',X-28,y+176,56,32,()=>placeMoon(piece),'gold');else if(id==='nightsky')btn('Use it',X-28,y+176,56,32,useNightSky,'gold');
+ btn('Lovely!',piece||id==='nightsky'?X+30:X+1,y+176,piece||id==='nightsky'?55:84,32,dismiss)
+}
+// ---- The sky through the telescope: the moon as it really is tonight, and a constellation for each Moonlit species found.
+function moonAge(n=now()){let p=((n-Date.UTC(2000,0,6,18,14))/DAY/29.530588853)%1;return p<0?p+1:p}
+const moonNames=['New moon','Waxing crescent','First quarter','Waxing gibbous','Full moon','Waning gibbous','Last quarter','Waning crescent'];
+function moonDisc(x,y,r,p){
+ x=round(x);y=round(y);
+ for(let j=-r;j<=r;j++){let w=round(Math.sqrt(r*r-j*j+r*.6)),c=cos(p*2*Math.PI)*w,a=p<.5?round(c):-w,b=p<.5?w:round(-c);rect(x-w,y+j,2*w+1,1,'#2f3a72');if(b>=a&&(p>.02&&p<.98)){rect(x+a,y+j,b-a+1,1,'h');if(a<b)rect(x+(p<.5?b:a),y+j,1,1,'w')}}
+ if(p>.2&&p<.8&&r>7)for(let [u,v,q] of [[-4,-3,2],[3,2,3],[-2,5,1],[5,-5,1]]){let c=cos(p*2*Math.PI)*r;if(p<.5?u-q>c:u+q<-c)oval(x+u,y+v,q,max(1,q-1),'D')}
+}
+const starMaps={};
+// Join the outermost points of the sprite, going round, to make its constellation.
+function starMap(k){
+ if(starMaps[k])return starMaps[k];
+ let rows=sprites[k],w=max(...rows.map(q=>q.length)),h=rows.length,list=[];
+ for(let i=0;i<11;i++){let a=i/11*2*Math.PI-.4,best=null;rows.forEach((row,j)=>[...row].forEach((c,u)=>{if(c==='.')return;let dx=u-w/2+.5,dy=j-h/2+.5,d=dx*cos(a)+dy*sin(a),off=abs(dx*sin(a)-dy*cos(a));if(d>0&&off<1.6&&(!best||d>best[2]))best=[dx,dy,d]}));if(best&&!list.some(q=>Math.hypot(q[0]-best[0],q[1]-best[1])<2.5))list.push(best)}
+ return starMaps[k]=list
+}
+function openSky(){skyPick=0;fx('tap');show('sky')}
+function skyView(){
+ let y=modalBox(318,'Through the telescope'),x=X-85,list=moonBook().got,k=list[skyPick%list.length],age=moonAge(),r=rng(88+skyPick*31);
+ frame(x,y,170,196,'a','n','z');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,189);ctx.clip();
+ ['#0f1338','#141a48','#1b2459','#25306c'].forEach((c,i)=>rect(x,y+i*49,170,50,c));for(let i=1;i<4;i++)for(let u=0;u<170;u+=2)rect(x+u+i%2,y+i*49-1,1,1,['#141a48','#1b2459','#25306c'][i-1]);
+ alpha(.16,()=>{for(let i=0;i<30;i++)oval(x+i*6,y+150-i*4+round(sin(i)*4),13,9,i%2?'#8fa4ea':'#9a8fd6')});
+ for(let i=0;i<110;i++){let u=x+4+r(162),v=y+5+r(186);if(sin(T*1.4+i*2.3)>-.7)rect(u,v,1,1,i%7===0?'g':i%3?'#8fa4ea':'w')}
+ moonDisc(x+140,y+30,15,age);
+ if(k){
+ let cx=X-4,cy=y+112,map=starMap(k),at=p=>[round(cx+p[0]*5.6),round(cy+p[1]*5.6)];
+ alpha(.1,()=>spr(k,cx,cy,5,false,Object.fromEntries(keys(P).map(c=>[c,'x']))));
+ map.forEach((p,i)=>{let [a,b]=at(p),[c,d]=at(map[(i+1)%map.length]),f=clamp((T-giftAt)*2-i*.2,0,1);if(f>0)alpha(.55,()=>line(a,b,a+(c-a)*f,b+(d-b)*f,'#b9d2ff'))});
+ map.forEach((p,i)=>{let [a,b]=at(p),q=sin(T*2+i*1.6)>.2;rect(a-1,b-1,3,3,'w');rect(a-2-q,b,5+2*q,1,'x');rect(a,b-2-q,1,5+2*q,'x');dot(a,b,'w')})
+ }
+ for(let i=0;i<170;i++){let v=round(8+4*sin(i/17)+2*sin(i/6));rect(x+i,y+194-v,1,v+2,'#0a0d28')}ctx.restore();
+ txt(k?'The '+k:'No constellations yet',X,y+202,'j');txt('Tonight:  '+moonNames[floor(age*8+.5)%8],X,y+216,'c');
+ let go=d=>{skyPick=(skyPick+d+list.length)%max(1,list.length);giftAt=T};
+ btn('-',x,y+203,24,24,()=>go(-1),list.length>1?'gold':'off');hits.at(-1).label='Previous constellation';btn('+',X+61,y+203,24,24,()=>go(1),list.length>1?'gold':'off');hits.at(-1).label='Next constellation';
+ txt((list.length?skyPick%list.length+1:0)+' of '+list.length,X,y+230,'b');btn('Done',x,y+245,170,27,dismiss)
+}
 function moonView(){
  let y=modalBox(332,'Moonlit critters'),x=X-85,known=kinds.filter(k=>state.known.includes(k)),found=kinds.filter(k=>state.log?.[k]?.moonlit),list=known.length?known:['Frog'],k=list[floor(T/3)%list.length],pct=v=>round(v*100)+'%';
  frame(x,y,170,60,'a','n','z');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,53);ctx.clip();
@@ -4033,20 +4218,21 @@ function moonView(){
  petSprite({kind:k,coat:0},X-43,y+29,2,false,{},false);petSprite({kind:k,coat:0,moonlit:true},X+43,y+29,2,false,{},false);
  for(let j=0;j<4;j++)rect(X-6+j,y+33+j,2,7-2*j,'h');rect(X-10,y+35,5,3,'h');ctx.restore();
  txt('Usual',X-43,y+47,'w');txt('Moonlit',X+43,y+47,'w');
- [['moon','A very rare look','Silver blue with drifting stars. Any species can have it, on top of its own coat.'],
- ['basketTrap','In the wild','About 1 catch in '+round(1/MOONLIT)+'. It is pure luck, whichever trap or bait you use.'],
+ [['moon','A very rare look','Silver blue with drifting stars. Any species can have it. Its care stays the same.'],
+ ['basketTrap','In the wild','About 1 catch in '+round(1/MOONLIT)+'. After '+MOONWAIT+' without one, it goes up 1% a catch. Now '+pct(moonChance())+'.'],
  ['shellEgg','In the family','A baby has about a '+pct(MOONKIN[0])+' chance, '+pct(MOONKIN[1])+' with one Moonlit parent or '+pct(MOONKIN[2])+' with two. Luck helps.'],
- ['coin','What it does','Visitors leave 1 extra coin with every tip at its bay. Its needs are the same.']].forEach(([icon,name,line],i)=>{
+ ['coin','What it does','Tips earn 1 extra coin and its tank glows at night. New species earn a statue.']].forEach(([icon,name,line],i)=>{
  let v=y+63+i*47;frame(x,v,170,46,'w','d','g');if(icon==='moon')oval(x+16,v+23,10,10,'#2b2f66');spr(icon,x+16,v+23,2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });
  txt(found.length?'You have found '+found.length+' of '+kinds.length:'You have not found one yet',X,y+254,'c');
- btn(moonFrom?'Back':'Done',x,y+265,170,27,()=>moonFrom?show(moonFrom):dismiss(),moonFrom?'gold':'green')
+ btn('Album',X+1,y+265,84,27,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
+ btn(moonFrom?'Back':'Done',x,y+265,84,27,()=>moonFrom?show(moonFrom):dismiss(),moonFrom?'gold':'green')
 }
 function coloursView(){
  let list=kinds.filter(k=>state.known.includes(k)),k=list[colourPage]||list[0],y=modalBox(311,'Colour album');
  if(!k){textBlock('Each critter has its own colour for life. Catch your first one to start this album.',X,y+46,154);btn('Field book',X-80,y+220,160,28,()=>show('book'));return}
  let found=state.log?.[k]?.colours||[0];
- txt(k+'   '+found.length+'/6',X,y+2,'j');spr('moon',X+72,y+6,1,false,{w:state.log?.[k]?.moonlit?'z':'p'});hit('Moonlit '+(state.log?.[k]?.moonlit?'found':'not found'),X+60,y-3,24,18,()=>openMoon());
+ txt(k+'   '+found.length+'/6',X,y+2,'j');spr('moon',X+72,y+6,1,false,{w:state.log?.[k]?.moonlit?'z':'p'});hit('Moonlit '+(state.log?.[k]?.moonlit?'found':'not found'),X+60,y-3,24,18,()=>openAlbum('colours',k));
  coats.forEach((s,j)=>{
  let v=y+19+64*floor(j/2),u=X-84+j%2*85,seen=found.includes(j);
  frame(u,v,82,61,seen?'w':'h','d','w');
@@ -4763,8 +4949,8 @@ function validStreet(s){
 // ---- The shop interior. Rooms hold shopPieces on a 10 by 9 grid, seen from the front.
 // state.interior keeps the rooms, how many of each piece is owned and the day of the last shiny find.
 let roomID=0,arranging=null,folk=[],floorStamp=0,tuneUntil=0,furnishTab=0,furnishPick='stool',roomSlide=null;
-const wallpapers=['Timber','Herringbone','Berry leaf','Fern print','Sky stripe','Garden glass'],floorings=['Pine','Chequer','Rose tiles','Slate','Grass mat','Parquet'];
-const paperRank=[1,1,2,3,2,2],floorRank=[1,1,2,3,2,3],furnishTabs=['Seats','Show','Plants','Rugs','Wall'];
+const wallpapers=['Timber','Herringbone','Berry leaf','Fern print','Sky stripe','Garden glass','Night sky'],floorings=['Pine','Chequer','Rose tiles','Slate','Grass mat','Parquet','Starlight'];
+const paperRank=[1,1,2,3,2,2,1],floorRank=[1,1,2,3,2,3,1],furnishTabs=['Seats','Show','Plants','Rugs','Wall'];
 function interiorData(){return state.interior??=newInterior()}
 function roomNow(){return interiorData().rooms[roomID]}
 function floorPlan(){
@@ -4783,12 +4969,12 @@ function pieceBox(a){
  if(a.y<0)return [l,y-18,18*w,37];
  if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
  if(a.k==='bays'){let h=shelfHeight();return [l,y+1-h,18*w,h]}
- let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44}[a.k]||26);
+ let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42}[a.k]||(moonPieces[a.k]?34:26));
  return [l,y+2-h,18*w,h]
 }
 // ---- How cosy it is. Each different piece on show counts once, so variety matters more than numbers.
 const cosySteps=[4,8,13,19,26];
-function cosyScore(){return new Set((state.interior?.rooms||[]).flatMap(r=>r.items.filter(a=>a.k!=='bays').map(a=>a.k))).size}
+function cosyScore(){return new Set((state.interior?.rooms||[]).flatMap(r=>r.items.filter(a=>a.k!=='bays'&&!moonPieces[a.k]).map(a=>a.k))).size}
 function cosyLevel(){let n=cosyScore();return cosySteps.filter(a=>n>=a).length}
 function cosyTip(){let n=cosyLevel();return n>=4?2:n>=2?1:0}
 function hearts(x,y,n){for(let i=0;i<5;i++)spr('heart',x+i*10,y,1,false,i<n?{}:{r:'C',o:'D',i:'D',b:'B'})}
@@ -4864,6 +5050,7 @@ function sideTank(t,x,y,w,h){
  petSprite(p,u,low-tall-(profileOf(p.kind).mode==='fly'&&!m.sleep?5+round(sin(T*2)*2):round(m.lift/4)),1,m.flip,{},m.sleep);
  if(m.sleep)txt('z',u+half-1,top+2,'k')
  }
+ if(moonAtHome(t)&&clockPhase()==='Night'){for(let q of [11,6])alpha(.16,()=>{for(let j=0;j<deep;j++)rect(l+wide-8-floor(j*.5)-q,top+j,q+floor(j*.3),1,'#cfdcff')});for(let i=0;i<5;i++)if(sin(T*2.3+i*1.8)>0)dot(l+3+(i*13)%(wide-5),top+4+(i*7)%max(1,deep-8),i%2?'x':'w')}
  ctx.restore();
  rect(x-1,y,w+2,4,'k');rect(x,y+1,w,2,'a');rect(x,y+1,w,1,'t');rect(x+3,y+4,w-6,1,'h');
  for(let u of [x+1,x+w-2])rect(u,y+4,1,h-6,'u');rect(x,y+h-3,w,3,'k');rect(x+1,y+h-2,w-2,1,'n');
@@ -4877,7 +5064,7 @@ function photoIn(x,y,w,h){
  if(pic){if(!prints.has(pic.data)){let img=new Image();img.src=pic.data;prints.set(pic.data,img)}let img=prints.get(pic.data);if(img.complete&&img.naturalWidth){ctx.drawImage(img,x,y,w,h);return}}
  rect(x,y+h-5,w,5,'j');rect(x,y+h-6,w,1,'l');oval(x+w-6,y+5,2,2,'g');spr('leaf',x+floor(w/2)-1,y+floor(h/2)+1)
 }
-function litPiece(a){return a.k==='lamp'&&!a.off||a.k==='stove'&&!a.off||a.k==='glow'}
+function litPiece(a){return a.k==='lamp'&&!a.off||a.k==='stove'&&!a.off||a.k==='glow'||!!moonPieces[a.k]&&a.k!=='telescope'}
 function rugArt(k,x,y,w,h){
  let l=x-floor(w/2),t=y-h;
  if(k==='round'){oval(x,t+h/2+1,floor(w/2)-1,floor(h/2)-1,'k');[['r',2],['h',5],['t',7],['h',12],['r',14]].forEach(([c,i])=>{if(w/2-i>2&&h/2-i*.8>1)oval(x,t+h/2,floor(w/2)-i,round(h/2-i*.8),c)});return}
@@ -4901,6 +5088,8 @@ function furnishArt(a,x,y,mini=false){
  }
  if(pieceLayer(a)===1&&k!=='pen')oval(x,y,9*pieceInfo(k)[3]-1,3,'#24152f55');
  if(k==='bays')return shelfArt(x,y);
+ if(k==='telescope')return telescopeArt(x,y,dir);
+ if(moonPieces[k])return statueArt(k.slice(7),x,y,1,a.f);
  switch(k){
  case 'stool':legs(x,y,7,11);oval(x,y-11,9,4,'k');oval(x,y-12,8,3,'r');oval(x-1,y-13,6,1,'o');break;
  case 'bench':legs(x,y,15,24);frame(x-17,y-25,34,8,'d','b','e');legs(x,y,16,11);frame(x-18,y-14,36,7,'e','c','f');for(let i=0;i<4;i++)rect(x-13+i*8,y-11,5,1,'d');box(x+3,y-20,11,8,'k');box(x+4,y-19,9,6,'t');rect(x+5,y-18,4,1,'u');break;
@@ -4938,7 +5127,35 @@ function furnishArt(a,x,y,mini=false){
  }
 }
 // ---- Drawing a room
+// Statues keep the critter's own shape, carved in five shades of moonstone.
+const marble=Object.fromEntries(keys(P).map(k=>{let v=parseInt(P[k].slice(1),16),l=(v>>16)*.3+(v>>8&255)*.59+(v&255)*.11;return [k,['#2c3163','#6673b4','#93a6e0','#c3d4fb','#f1f7ff'][k==='k'?0:l<70?1:l<120?2:l<185?3:4]]}));
+function statueArt(kind,x,y,s=1,flip=false){
+ let b=(u,v,w,h,c)=>rect(x+u*s,y+v*s,w*s,h*s,c),night=clockPhase()==='Night'||s>1,rows=sprites[kind].length;
+ b(-9,-4,18,5,'k');b(-8,-3,16,3,'#6673b4');b(-8,-3,16,1,'#c3d4fb');
+ b(-7,-13,14,10,'k');b(-6,-12,12,9,'#7f8fd0');b(-6,-12,3,9,'#a9b9ef');b(4,-12,2,9,'#56629f');
+ b(-9,-16,18,4,'k');b(-8,-15,16,2,'#c3d4fb');b(-8,-15,16,1,'#f1f7ff');
+ // A golden crescent on the front.
+ b(-1,-11,3,1,'g');b(-2,-10,2,1,'h');b(-2,-9,1,3,'g');b(-2,-6,2,1,'h');b(-1,-5,3,1,'g');b(2,-6,1,1,'f');b(2,-10,1,1,'f');
+ let v=y-16*s-rows*s/2+s;
+ if(night)alpha(.24+.06*sin(T*2+x),()=>{oval(x,v,13*s,10*s,'#c9d4ff');oval(x,v,9*s,7*s,'#f4fbff')});
+ spr(kind,x,v,s,flip,marble);
+ if(night)for(let i=0;i<3;i++)if(sin(T*2.2+i*2.1+x)>.3){let u=x+[-11,10,2][i]*s,q=v+[-3,-6,-10][i]*s;rect(u-1,q,3,1,'x');rect(u,q-1,1,3,'x');dot(u,q,'w')}
+}
+function telescopeArt(x,y,d=1){
+ for(let q of [-1,0,1]){line(x,y-19,x+q*9,y-(q?1:4),'k',4);line(x,y-19,x+q*9,y-(q?1:4),q>0?'c':'e',2)}
+ for(let i=0;i<30;i++){let u=x+d*(i-13),v=y-17-round(i*.62),w=i<6?2:i<20?3:4,c=i<3||i>5&&i<8||i>18&&i<21||i>27;
+ rect(u,v-w-1,1,2*w+3,'k');rect(u,v-w,1,2*w+1,c?'f':'#33407c');rect(u,v-w,1,2,c?'h':'#6673b4');rect(u,v+w-1,1,2,c?'e':'#232c5e')}
+ let u=x+d*17,v=y-36;for(let j=-4;j<5;j++)rect(u,v+j,1,1,abs(j)>3?'k':'x');rect(x-3,y-23,6,6,'k');rect(x-2,y-22,4,4,'g');dot(x-1,y-22,'w')
+}
 function roomPaper(k,x,y,w,h){
+ if(k===6){
+ let a=['#141a44','#1a2355','#222e69','#2c3a7d'],b=h/4,q=rng(611);a.forEach((c,i)=>rect(x,y+floor(i*b),w,Math.ceil(b)+1,c));
+ for(let i=1;i<4;i++)for(let j=0;j<2;j++)for(let u=j;u<w;u+=2+j*2)rect(x+u,y+floor(i*b)-2+j,1,1,a[i]);
+ for(let i=0;i<70;i++){let u=x+3+q(w-6),v=y+3+q(max(1,h-18)),t=i%9;if(sin(T*1.6+i*1.9)>-.75)rect(u,v,1,1,t===0?'g':t<4?'#8fa4ea':'w');if(t===1&&sin(T*1.6+i*1.9)>.2){rect(u-1,v,3,1,'x');rect(u,v-1,1,3,'x')}}
+ // The moon through its month.
+ for(let i=0;i<7;i++)moonDisc(x+w/2+(i-3)*25,y+34+round(abs(i-3)**2*.9),6,(i+1)/8);
+ for(let i=0;i<w;i++){let v=round(5+3*sin(i/13)+2*sin(i/5+2));rect(x+i,y+h-v-9,1,v+9,'#10153a');if(i%3===0)rect(x+i,y+h-v-9,1,1,'#3d4c96')}return
+ }
  if(k<4)return paper(x,y,w,h,k);
  if(k===4){rect(x,y,w,h,'#9fd3dd');for(let i=0;i<w;i+=16){rect(x+i,y,min(8,w-i),h,'#c4e7e3');rect(x+i,y,1,h,'w')}for(let i=4;i<w-6;i+=16)for(let j=6+(i%32?9:0);j<h-6;j+=18)bloom(x+i,y+j,'w');return}
  // Garden glass looks out on the trees and the real weather.
@@ -4952,6 +5169,12 @@ function roomPaper(k,x,y,w,h){
  for(let j of [round(h*.42)]){rect(x,y+j,w,4,'k');rect(x,y+j,w,2,'w')}
 }
 function roomFloor(k,x,y,w,h){
+ if(k===6){
+ rect(x,y,w,h,'#1a2150');for(let j=0;j*16<h;j++)for(let i=0;i*18<w;i++){
+ let u=x+3+i*18,v=y+j*16,p=min(17,x+w-u),q=min(15,y+h-v),c=(i+j)%2;if(p<4)continue;rect(u,v,p,q,c?'#33407c':'#3d4b8d');rect(u,v,p,1,c?'#46559a':'#5565ae');
+ if(q<13||p<16)continue;if(c&&(i*3+j)%4===0){rect(u+7,v+4,3,7,'g');rect(u+5,v+6,7,3,'g');dot(u+8,v+7,'w')}else if(!c)for(let e=0;e<3;e++)dot(u+3+(i*7+e*5+j*3)%12,v+3+(j*5+e*4+i)%10,e?'#8fa4ea':'w')
+ }return
+ }
  if(k<4)return tiles(x,y,w,h,k);
  if(k===4){rect(x,y,w,h,'#7da05a');let r=rng(91);for(let j=0;j<h;j+=6)for(let i=(j/6)%2*6;i<w;i+=12)rect(x+i,y+j,min(6,w-i),min(6,h-j),'#8caf63');for(let i=0;i<150;i++)rect(x+r(w-3),y+r(h-2),2,1,r(2)?'#a4c675':'#6b8d4c');return}
  rect(x,y,w,h,'b');for(let j=0;j*9<h;j++)for(let i=0;i*18<w;i++){let u=x+i*18,v=y+j*9,c=(i+j)%2;rect(u,v,min(17,w-i*18),min(8,h-j*9),c?'d':'#9b5238');if(c)for(let q=0;q<3;q++)rect(u,v+q*3,min(17,w-i*18),1,'e');else for(let q=0;q<4;q++)if(i*18+q*5<w)rect(u+q*5,v,1,min(8,h-j*9),'e')}
@@ -5006,7 +5229,7 @@ function interior(){
  }
  list.sort((a,b)=>a.y-b.y).forEach(q=>q.draw());
  if(night)alpha(.34,()=>rect(X-93,g.top,186,g.base-g.top,'#141a44'));
- for(let a of r.items)if(litPiece(a)&&(night||a.k!=='glow')){let [x,y]=piecePoint(a),v=y-(a.k==='lamp'?32:a.k==='stove'?14:18);for(let j=0;j<3;j++)alpha(night?.1:.045,()=>oval(x,v,13+j*9,11+j*7,a.k==='glow'?'u':a.k==='stove'?'o':'g'))}
+ for(let a of r.items)if(litPiece(a)&&(night||a.k!=='glow'&&!moonPieces[a.k])){let [x,y]=piecePoint(a),v=y-(a.k==='lamp'?32:a.k==='stove'?14:18);let moon=moonPieces[a.k];for(let j=0;j<(moon?2:3);j++)alpha(moon?.06:night?.1:.045,()=>oval(x,v,13+j*9,11+j*7,moon?'x':a.k==='glow'?'u':a.k==='stove'?'o':'g'))}
  roomPlate();
  if(!arranging){
  for(let f of folk)if(f.room===roomID&&f.id===caller()){let [x,y]=cellPoint(f.x,f.y);frame(x-7,y-66+round(sin(T*3)*1.5),15,15,'w','d','h');txt('!',x+1,y-62+round(sin(T*3)*1.5),'r')}
@@ -5088,7 +5311,7 @@ function mabelSays(){let n=cosyLevel();return state.interior.found!==dateKey(now
 function folkSays(f){
  let l=roomNow().items.filter(a=>!starterPieces[a.k]),a=l[(f.id*7+floor(now()/9e5))%max(1,l.length)];
  if(a?.k==='bays'){let l=state.tanks.filter(t=>t.pet?.name),t=l[(f.id+floor(now()/3e5))%max(1,l.length)];return locals[f.id][0]+' likes '+(t?.pet.name||'the tanks')}
- return a?locals[f.id][0]+' likes the '+shopPieces[a.k][0].toLowerCase():locals[f.id][0]+' is just looking'
+ return a?locals[f.id][0]+' likes the '+pieceInfo(a.k)[0].toLowerCase():locals[f.id][0]+' is just looking'
 }
 // Someone you have helped before may drop in to browse. Who and where changes every ten minutes.
 function browser(n=now()){
@@ -5150,7 +5373,8 @@ function playTune(){
 }
 function usePiece(a){
  if(a.k==='bays')return changeView('bays');
- let m=folk.find(f=>f.id===6),name=shopPieces[a.k][0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
+ let m=folk.find(f=>f.id===6),name=pieceInfo(a.k)[0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
+ if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+q.toLowerCase())}
  switch(a.k){
  case 'lamp':case 'stove':if(a.off)delete a.off;else a.off=true;fx('tap');save();return;
  case 'books':tab=0;return show('book');
@@ -5190,12 +5414,12 @@ function turnPiece(){
  if(!pieceFits(r.items,b,i))return notify('No room to turn');
  rememberRoom();r.items[i]=b;settleShelf();chime(620);save()
 }
-function storePiece(){let r=roomNow(),i=arranging.pick;if(!r.items[i]||r.items[i].k==='bays')return;rememberRoom();let [a]=r.items.splice(i,1);settleShelf();arranging.pick=-1;fx('tap');notify(shopPieces[a.k][0]+' stored');save()}
+function storePiece(){let r=roomNow(),i=arranging.pick;if(!r.items[i]||r.items[i].k==='bays')return;rememberRoom();let [a]=r.items.splice(i,1);settleShelf();arranging.pick=-1;fx('tap');notify(pieceInfo(a.k)[0]+' stored');save()}
 function undoRoom(){let u=arranging.undo.pop();if(!u)return;roomNow().items=JSON.parse(u);settleShelf();arranging.pick=-1;chime(440);save()}
 function arrangeBar(r){
  let on=!!r.items[arranging.pick],y=H-40;
  if(r.items[arranging.pick]?.k==='bays'){let to=nextShelfRoom();btn(to<0?'Move room':'To '+interiorRooms[to][0].toLowerCase(),X-92,y,90,32,sendShelf,to<0?'off':'gold')}
- else if(on){btn('Turn',X-92,y,44,32,turnPiece,shopPieces[r.items[arranging.pick].k][7]?'gold':'off');btn('Store',X-46,y,44,32,storePiece,'gold')}
+ else if(on){btn('Turn',X-92,y,44,32,turnPiece,pieceInfo(r.items[arranging.pick].k)[7]?'gold':'off');btn('Store',X-46,y,44,32,storePiece,'gold')}
  else{btn('Furnish',X-92,y,48,32,()=>show('furnish'),'green');btn('Style',X-42,y,40,32,()=>show('roomstyle'),'gold')}
  btn('Undo',X,y,44,32,undoRoom,arranging.undo.length?'gold':'off');btn('Done',X+46,y,46,32,()=>{arranging=null;fx('tap')},on?'green':'dark')
 }
@@ -5207,7 +5431,7 @@ function floorKey(k){
 }
 // ---- Buying, selling and storage
 function onShow(k){return interiorData().rooms.reduce((n,r)=>n+r.items.filter(a=>a.k===k).length,0)}
-function inStore(k){return (interiorData().owned[k]||0)-onShow(k)}
+function inStore(k){interiorData();return pieceOwned(k)-onShow(k)}
 // Try the open middle of the room first, then anywhere it fits.
 function freeSpot(r,k){
  let a={k,x:0,y:0},[w,d]=pieceSize(a),list=[],wall=pieceLayer(a)===2;
@@ -5233,7 +5457,7 @@ function sellPiece(k){
 function furnishView(){
  let y=modalBox(312,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
  spr('coin',X-79,y+6);txt(state.coins,X-70,y+2,'b','left');hearts(X+32,y+6,cosyLevel());
- furnishTabs.forEach((s,i)=>btn(s,X-86+[0,35,67,105,139][i],y+16,[34,31,37,33,33][i],21,()=>{furnishTab=i;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));
+ furnishTabs.forEach((s,i)=>btn(s,X-86+[0,30,57,90,116][i],y+16,[29,26,32,25,25][i],21,()=>{furnishTab=i;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));btn('',X+56,y+16,30,21,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
  list.forEach((q,i)=>{
  let x=X-86+i%3*58,v=y+41+floor(i/3)*73,[name,cost,rank]=shopPieces[q],shut=reputation()<rank,n=inStore(q);
  frame(x,v,56,70,q===k?'y':'w',q===k?'j':'d',q===k?'m':'g');
@@ -5257,7 +5481,7 @@ function roomStyleView(){
  });
  txt(reputation()<3?'More at rank '+(reputation()+1):'Trim changes every room',X-84,y+94,'c','left');btn('Done',X+38,y+85,46,24,dismiss)
 }
-function nextStyle(k,list){do k=(k+1)%6;while(list[k]>reputation());return k}
+function nextStyle(k,list){do k=(k+1)%7;while(k===6?!moonOpen('nightsky'):list[k]>reputation());return k}
 
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
@@ -6132,7 +6356,7 @@ function setTrap(s,j,b,n=now(),random=Math.random){
  kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):n+1+floor(random()*WINDOW_MS)
  }
  w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:b,start:n,due,kind,ready:false};
- if(kind)w.set.critter=rollCritter(kind);
+ if(kind)w.set.critter=rollCritter(kind,moonChance());
  if(quick)w.set.quick=true;
  save();return true
 }
@@ -6150,8 +6374,9 @@ function collectTrap(){
  if(!z?.ready||z.kind&&carrierFull())return false;
  w.set=null;spotID=z.spot;
  if(z.kind){
+ let m=moonBook();
  let p=makePet(z.critter||rollCritter(z.kind),n);p.held=n;p.from=z.spot;caughtNew=discover(z.kind);
- (w.carrier??=[]).push(p);(w.tally??={})[z.kind]=(w.tally[z.kind]||0)+1;entry(p);thought(p,n,'I came in from the wild.','leaf');
+ (w.carrier??=[]).push(p);(w.tally??={})[z.kind]=(w.tally[z.kind]||0)+1;entry(p);thought(p,n,'I came in from the wild.','leaf');m.miss=p.moonlit?0:m.miss+1;moonRewards();
  caught=p;carryID=w.carrier.length-1;revealAt=T
  }else chime(420);
  save();return true
@@ -6660,7 +6885,7 @@ function oddsView(){
  });
  txt(first?'Your first catch is guaranteed':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
  textBlock('Approximate odds. Traps, bait and fresh tracks change who comes.',X,y+186,156);
- frame(X-85,y+214,170,29,'#2b2f66','z','#7f8fdc');spr('moon',X-72,y+228);txt('1 catch in '+round(1/MOONLIT)+' is Moonlit',X-3,y+224,'w');frame(X+68,y+221,13,15,'w','k','w',1);txt('?',X+75,y+225,'z');hit('About Moonlit',X-85,y+214,170,29,()=>openMoon());
+ frame(X-85,y+214,170,29,'#2b2f66','z','#7f8fdc');spr('moon',X-72,y+228);txt(moonChance()>MOONLIT?'Moonlit chance is up to '+round(moonChance()*100)+'%':'1 catch in '+round(1/MOONLIT)+' is Moonlit',X-3,y+224,'w');frame(X+68,y+221,13,15,'w','k','w',1);txt('?',X+75,y+225,'z');hit('About Moonlit',X-85,y+214,170,29,()=>openMoon());
  btn('Map',X-85,y+250,56,31,()=>show('wild'),'gold');btn('To '+placeName(areaOf(spotID)).toLowerCase(),X-27,y+250,112,31,openForest,'green','basketTrap')
 }
 function openBasket(){
@@ -7253,7 +7478,7 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
  btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
 }
-const wildViews={moonlit:moonView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -7610,6 +7835,8 @@ function draw(){
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');
+ // A new player's first critter gets its home before any celebration.
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fx('win')}
  overlay();zoomFrame();
  particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}

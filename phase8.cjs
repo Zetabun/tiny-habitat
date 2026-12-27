@@ -35,7 +35,7 @@ function run(){
  assert(sees('Trap set!')&&!sees('Finished by'));clock+=3000;checkTrap(clock);assert(!trapReady());
  let saved=copy(state);clock=noon+9500;checkTrap(clock);assert(trapReady(),'Within ten seconds');
  assert(sees('Something is inside!'));tap('Open the trap');assert.equal(panel,'catch');assert(sees('Something is inside...'));T+=2;assert(sees('You caught a')||sees('A Moonlit'));
- assert.equal(state.known.length,1);assert.equal(state.coins,125);let p=carried()[0];assert(p.held&&!p.name);ok();
+ assert.equal(state.known.length,1);let p=carried()[0];assert.equal(state.coins,125+(p.moonlit?MOONGIFT:0));assert(p.held&&!p.name);ok();
  dismiss();assert(sees('needs a home'));tap('Buy tank');assert(guide(tank(),stats(tank())).includes('for your '+p.kind.toLowerCase()));
  state=restoreWorld(saved);checkTrap(clock+DAY);assert(trapReady())
  }

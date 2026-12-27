@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.16.0 · Phase 16 · 27 December 2026
+Game version 0.17.0 · Phase 17 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -346,7 +346,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 - `rollCritter` decides the whole critter when the trap is set, so reloading cannot change a catch. `makePet` turns the roll into a resident.
 - Five traits run from 1 to 10, in `statNames` order. Wild critters have 1 to 8. **Vitality** sets the lifespan, **Fertility** the egg chance, **Hardiness** slows hunger and thirst, **Charm** raises tips and **Luck** finds treasure and helps Moonlit young. `rating` shows them as one to five stars.
 - `lifeDays` is the average life of each species in days. Vitality moves it from 76% to 130%. A caught adult has already lived 6 to 10 days in `aged`.
-- **Moonlit** is the rare look, about 1 wild catch in 50 (`MOONLIT`). It is separate from the six coats and drawn by `furOf` and `moonDust`. Colours shows a moon once one is found. The `moonlit` panel explains it to players, see Phase 16.
+- **Moonlit** is the rare look, about 1 wild catch in 50 (`MOONLIT`), rising after 20 catches without one (see Phase 17). It is separate from the six coats and drawn by `furOf` and `moonDust`. Colours shows a moon once one is found. The `moonlit` panel explains it to players, see Phase 16.
 
 ### The carrier
 
@@ -474,6 +474,35 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 17 · The Moonlit collection
+
+### Odds
+- `moonChance()` is 2% for the first 20 wild catches without a Moonlit one, then rises by 1 point per catch until one is caught. `state.moon.miss` holds the count. Only wild catches change it: empty traps, wild eggs and young do not.
+- `setTrap` rolls the critter with this chance when the trap is set. `collectTrap` updates the count.
+- Saves from before 0.17.0 start with up to 40 of their earlier catches counted, or 0 if they had already found a Moonlit critter.
+
+### Collection and rewards
+- `moonRewards()` runs every tick and pays 100 coins (`MOONGIFT`) and a statue for each species marked `moonlit` in `state.log`, once each. It does not matter whether the critter was caught or bred. Practice earns nothing.
+- `moonTiers` lists the rewards: 1 Moonflowers, 3 Moon pool, 6 Night sky walls and floor, 10 Telescope, 14 Golden moon. Moonflowers, Moon pool and Golden moon are ordinary `decor` entries whose fifth value is the number of species needed.
+- `state.moon` holds `miss`, `got` (species already paid for) and `news` (rewards still to show). `validMoon` checks it, and it runs before the shop interior check because statues are owned through `got`.
+- The `moongift` panel shows each item in `news` once. It waits until a first critter has a home, and while the player is arranging furniture.
+
+### Statues, telescope and night sky
+- `moonPieces` holds the telescope and one statue per species. They follow the `shopPieces` layout but are never sold, bought or counted by `cosyScore`. Use `pieceInfo(k)` for any piece on the floor and `pieceOwned(k)` for how many the player has. Do not read `shopPieces` directly for a placed item.
+- `statueArt` recolours the critter's sprite with `marble`, so a new species gets its statue without new art.
+- Wall and floor style 6 is Night sky. `nextStyle` unlocks it by `moonOpen('nightsky')`, not by shop rank.
+- The telescope opens `sky`: the real phase of the moon today (`moonAge`) and a constellation for each Moonlit species found, traced from its sprite by `starMap`.
+
+### Moonlit tanks
+- After dark, `moonlight` falls into any tank whose resident or mate is Moonlit. It is painted in `floorArt`, so it also shows on the Bays shelf. It must stay decorative and never change habitat stats.
+
+### The album
+- `openAlbum(from, pick)` shows every species, its statue, the current chance and the next reward. It opens from the Moonlit page, Field book, Colours, Furnish and Decor.
+- The grid has 15 squares: 14 species and a help button. **It needs a new layout before a fifteenth species is added**, and the last reward should move to the new total.
+
+### Checks
+- `phase17.cjs` covers the odds and reset, single payment, bred young, practice, older and damaged saves, statues, night sky, telescope, every way into the album, the real moon against known dates, and seven sizes by day and night.
+
 ## Phase 16 · Heather hill, spider, gecko and the Moonlit page
 
 ### Heather hill
@@ -495,7 +524,7 @@ The original pages could not be opened from the build environment. Check them di
 
 - `moonView` shows the usual look beside the Moonlit one and says what it is, how to find one, how it runs in families and what it does. Its numbers come from `MOONLIT` and `MOONKIN`, so change the rules and the page follows.
 - `openMoon` opens it from a Moonlit catch, any Moonlit critter's details, catch odds, the pair screen, Colours, the Guide and one of Mabel's tips. Back returns to the screen it came from.
-- Moonlit adds 1 coin to each visitor tip at that bay, for either of a pair and only once. It changes nothing else.
+- Moonlit adds 1 coin to each visitor tip at that bay, for either of a pair and only once. Care and breeding stay the same. Phase 17 adds the collection, statues and moonlit tanks.
 
 ### Checks
 
@@ -679,6 +708,7 @@ node phase132.cjs
 node phase14.cjs
 node phase15.cjs
 node phase16.cjs
+node phase17.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
