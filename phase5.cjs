@@ -113,7 +113,7 @@ function run(){
  console.log('18 furnishing sprites, placement, inspection, movement, effects, packing, shelter, save upgrades and away recap passed');
  for(let [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[1200,900]]){
  t=fresh();innerWidth=width;innerHeight=height;resize();
- for(let name of ['shop','crate'])for(let i=0;i<4;i++){selected=materials[i*8];tab=i;show(name);layout()}
+ for(let name of ['shop','crate'])for(let i=0;i<4;i++){openShop(aisles[aisleNames[i]][0]);show(name);layout()}
  for(let name of ['explore','wild','outfit','forest','odds','basket']){show(name);layout()}
  for(eggID=0;eggID<kinds.length;eggID++)layout();eggID=0;
  buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.1);openForest();layout();checkTrap(n+2*HR);layout();tap('Open the trap');layout();T+=2;layout();tap('Find it a home');layout();dismiss()

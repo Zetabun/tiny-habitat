@@ -63,7 +63,7 @@ function run(){
  state.menu=false;words=[];draw();assert(words.includes('New'));tap('More');assert(state.menu);ok();dismiss();words=[];draw();assert(!words.includes('New'))}
  console.log('Locks, practice and red marks passed');
  // ---- Shop and crate are one screen. A tool or game started anywhere continues at the tank.
- {let t=ready();openShop('twigs');assert(has('My crate'));tap('My crate');assert.equal(panel,'crate');assert.equal(selected,'twigs');layout();tap('Buy supplies');assert.equal(panel,'shop');assert.equal(selected,'twigs');
+ {let t=ready();openShop('twigs');if(!left(t,'twigs'))buy(t,'twigs');assert(has('My supplies'));tap('My supplies');assert.equal(panel,'crate');assert.equal(selected,'twigs');layout();tap('Buy supplies');assert.equal(panel,'shop');assert.equal(selected,'twigs');
  for(let k of ['bays','room','floor']){enter(k);show('crate');selected='twigs';if(!left(t,'twigs'))buy(t,'twigs');tap('Place');assert.equal(scene,'home',k);assert.equal(tool,'twigs');assert(has('Place twigs'));tool='';
  enter(k);if(k==='floor'){startArranging();draw()}show('care');tap('Feed');assert.equal(scene,'home',k);assert.equal(tool,'food');assert.equal(arranging,null);tool=''}
  enter('floor');tap('Arrange');assert(!has('More')&&has('Done'),'Arranging has its own bar');tap('Done');assert(has('More'));
@@ -71,6 +71,6 @@ function run(){
  // ---- Every size: the bar and drawer fit, never overlap each other and every button can be tapped.
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();for(let k in scenes){ready();enter(k);layout();tap('More');T+=1;layout();
  let a=hits.filter(b=>b.label!=='Close menu'||b.y>0);assert.equal(a.length,22);for(let c of a){assert.equal(find(c.x+c.w/2,c.y+c.h/2),c,c.label);for(let d of a)assert(c===d||c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y||d.y+d.h<=c.y,[w,h,c.label,d.label].join(' '))}
- openShop('soil');layout();let tabs=hits.filter(b=>['Buy supplies','My crate','×'].includes(b.label));for(let c of tabs)assert.equal(find(c.x+c.w/2,c.y+c.h/2),c);dismiss()}}
+ openShop('soil');layout();let tabs=hits.filter(b=>['Buy supplies','My supplies','×'].includes(b.label));for(let c of tabs)assert.equal(find(c.x+c.w/2,c.y+c.h/2),c);dismiss()}}
  console.log('Shared shop screen, tools from anywhere and seven sizes passed')
 }

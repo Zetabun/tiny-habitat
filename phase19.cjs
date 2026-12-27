@@ -74,7 +74,7 @@ function run(){
  openMenu();tap('Goals');tap('Go back');assert.equal(panel,'menu');tap('Goals');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
  show('wild');openForest();show('outfit');assert.equal(trail.length,2);tap('Go back');assert.equal(panel,'forest');show('wild');assert.equal(trail.length,0,'Returning by a button shortens the way back');dismiss();
  openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();
- show('outfit');openShop('soil');assert(has('Go back')&&has('Buy supplies')&&has('My crate'));everywhere();dismiss();
+ show('outfit');openShop('soil');assert(has('Go back')&&has('Buy supplies')&&has('My supplies'));everywhere();dismiss();
  // A page that no longer makes sense is skipped.
  show('carrier');openCritter(carriedOne());show('odds');state.wild.carrier=[];draw();tap('Go back');assert.equal(panel,'carrier');dismiss();
  show('settings');ask('Sure?',()=>{});assert(!has('Go back'));tap('Cancel');assert.equal(panel,'settings');assert(!has('Go back'));dismiss();

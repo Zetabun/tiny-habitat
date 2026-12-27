@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.20.0 · Phase 20 · 27 December 2026
+Game version 0.20.1 · Phase 20 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -198,7 +198,7 @@ This release develops the six existing residents. Species seven and eight and ba
 
 ### Nurseries
 
-- Use **Explore → Wildlife map → Egg basket** or **Crate → Traps and eggs**. Eggs are stored by species until used. Each card checks the active bay against the same requirements used for wild visitors. Match the values in `eggNeeds` and the admission predicate in `species`. An occupied bay cannot receive an egg. Spare eggs stay safe while the player works towards a free bay.
+- Use **Explore → Wildlife map → Egg basket** or **My supplies → Traps**. Eggs are stored by species until used. Each card checks the active bay against the same requirements used for wild visitors. Match the values in `eggNeeds` and the admission predicate in `species`. An occupied bay cannot receive an egg. Spare eggs stay safe while the player works towards a free bay.
 - Placing an egg fills the tank until it hatches. Show the incubating egg and progress on both the shelf and the full tank. Tap the egg, keeper hint or Care to check progress.
 - Earn ten real minutes in suitable conditions to hatch. Conditions can change during offline simulation, including water evaporation. Pause without losing progress and resume when suitable. Returning an egg resets its timer. A whole build refund also returns the egg. Hatching calls the ordinary arrival and personality code, preserves the exact birth time, and adds a habitat history event. First discovery still pays just once.
 - Global `wild` data holds owned traps, bait counts, eggs and the current attempt. Optional tank fields are `nursery` and `egg` with species and accrued milliseconds. `validWild` runs at cold startup. All constants it needs must already be initialised. Keep the v1 save key and initialise new bag slots on restore and undo. The timers use the device clock like the rest of the simulation.
@@ -529,6 +529,12 @@ The original pages could not be opened from the build environment. Check them di
 - The Moonlit album is seven wide with room for 20 species. The Golden moon still needs sixteen. Species status has pages of ten. The egg basket holds 20.
 - `phase20.cjs` covers tile positions, enlarging, saves, camera and taps at seven sizes, large ponds, the axolotl by day and night, a full large tank in every scene and the longer lists.
 
+### 0.20.1 · Mystery, age, size and supplies
+- **A species stays secret until it is found.** Use `met(kind)` before showing a name, real status or notice title (`noticeTitle`). `openRed` refuses unknown species. `phase201.cjs` opens these pages and fails if a hidden name appears.
+- **Never tell the player how many days a critter has left.** `lifeLine` gives a stage of life in words, and the goodbye page says only that it will stay a little longer. The rules in `lifeSpan` have not changed.
+- **Critter size.** Adults are drawn at 1.5 times their sprite (`petScale`), babies at 1 and photo time at 2. On the shelf they are two thirds. `fine(n, fn)` snaps art to the finer canvas, so sizes must give whole canvas pixels. The home scene uses a canvas grain of 2, or 3 with a large tank. The shelf uses 3.
+- **Supplies.** `aisles` lists what each shop aisle sells: Basics, Homes, Plants and Extras. Add every new item to one aisle, and to `arrivals` if it comes with an area. `shelfPage` and `moreTile` add pages when an aisle, My supplies or a Furnish tab is too long. Decor counts its own pages. Open items with `openShop(k)` or `openSupplies(k)`, never by setting `tab`.
+
 ## Phase 19 · A guided first catch, species needs, Back and the change log
 
 ### One spot to start
@@ -627,7 +633,7 @@ The original pages could not be opened from the build environment. Check them di
 - **More** opens `menuView`, a drawer that slides up behind the bar with sixteen places and records from `menuGroups`. A new screen that players open often belongs there, not only behind another panel. Keep it to four rows of four and labels under 38 pixels wide.
 - A closed tile stays visible with a lock and says why when tapped.
 - `navCalls` decides the red marks. The number on More counts marked tiles inside the drawer. Bays keeps its own count of other bays.
-- Shop and Crate are two tabs of `store()`. There is no separate Crate button.
+- Shop and My supplies are two tabs of `store()`. My supplies was called Crate before 0.20.1, and its panel is still `crate`.
 - Every menu can now open in every scene, so nothing may assume the player is at the tank. `draw` returns there whenever a tool or game starts elsewhere.
 - Buttons at the top belong to the scene: Watch and Explore at the tank, clock and Counter in the bays, Tank and Floor at the counter, Arrange and Counter on the floor. The hanging sign at the counter opens My shop.
 - `state.menu` records that the drawer has been opened, which clears its New mark. Games with `state.menus` use that instead.
@@ -709,7 +715,7 @@ The original pages could not be opened from the build environment. Check them di
 
 - The third area opens at six discovered species. `areas` holds each area's name, the species it needs and the key in `state.wild` that records the first visit. `openAreas` counts open areas and `newArea` gives the first unvisited one. Adding an area means appending to `areas`, `sites`, the bias tables and `hexes`, and adding a banner to `forestBanner`.
 - The spots are Windfalls, Long grass and Old well. They replaced the old orchard, farm and delta tiles, so the bottom row of the map is now the reserve and the Orchard. `orchard` paints all three.
-- A fifth shelf called Field appears in the shop and crate once the Orchard is open. It sells Seeds (8), Windfall (9), Box (18) and Wall (16). Each shelf holds eight items in the order of `stock`.
+- The Orchard brings Seeds (8), Windfall (9), Box (18) and Wall (16). They join the normal aisles once the Orchard opens.
 
 | Resident | What it needs | Active | Best found at |
 | --- | --- | --- | --- |
@@ -807,6 +813,7 @@ node phase18.cjs
 node phase181.cjs
 node phase19.cjs
 node phase20.cjs
+node phase201.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

@@ -60,7 +60,7 @@ function run(){
  for(let b of hits)assert(b.x>=-.01&&b.y>=-.01&&b.x+b.w<=W+.01&&b.y+b.h<=H+.01,[w,h,q,b.label])
  if(q==='build'){let b=hits.find(h=>h.label==='Place soil'&&h.drag==='tile'),i=tileId(9,8),[x,y]=onScreen(tilePoint(i));assert(b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);tool='inspect';draw();b=hits.find(h=>h.label==='Choose tile');let was=examine,got;examine=(q,j)=>{got=j};b.fn(x,y);examine=was;assert.equal(got,i,'The corner tile takes the tap');tool=''}
  if(q==='near'){let m=motion(t),[x,y]=onScreen([m.x,m.y]);assert(abs(x-X)<=71&&y>Y-68&&y<Y+60,'The critter stays in the frame');assert(has('See the whole tank'));tap('See the whole tank');assert(!closeUp)}}
- tool='';scene='bays';until=0;draw();assert.equal(grain,1,'The finer canvas is only for a large tank');scene='home';state.tanks.push(newTank(clock));state.current=1;state.slots=2;draw();assert.equal(grain,1);assert.equal(lens,null);state.tanks.pop();state.current=0}
+ tool='';scene='bays';until=0;draw();assert.equal(grain,3,'Shelf critters need the finer canvas');scene='home';state.tanks.push(newTank(clock));state.current=1;state.slots=2;draw();assert.equal(grain,2);assert.equal(lens,null);state.tanks.pop();state.current=0}
  innerWidth=390;innerHeight=844;resize();
  console.log('Camera, taps and zoom passed');
  // ---- Two full ponds that touch make a large pond, and only in a large tank.
@@ -78,7 +78,7 @@ function run(){
  startGame('sport');draw();assert(sees('wriggle'));leaveGame();
  // Without its pond it still has somewhere to be, and says what is wrong.
  pack(t,20);pack(t,18);for(T=1;T<30;T+=1)draw();assert(!eggFits(t,axo));assert(bayFit(t).rows[0].tip.includes('ponds side by side'))}
- assert.equal(redList[axo][0],'CR');openRed(axo,'status');layout();assert(sees('Critically endangered'));dismiss()}
+ assert.equal(redList[axo][0],'CR');discover(axo);state.ribbons=[];openRed(axo,'status');layout();assert(sees('Critically endangered'));dismiss()}
  console.log('Large ponds and the axolotl passed');
  // ---- Everything drawn in a large tank, day and night, at every size.
  {let t=resident('Snail');grow(t);t.cells.forEach((a,i)=>{if(i%3)build(t,i%5?'soil':'sand',i)});state.coins=9999;filled(t,18);for(let k of materials.filter(k=>!['soil','sand','water','pond'].includes(k))){t.bag[k]=(t.bag[k]||0)+1;let i=t.cells.findLastIndex((a,i)=>!a.o&&!canPlace(t,k,i));assert(i>=0,k);assert(place(t,k,i,clock),k)}t.soiling=60;

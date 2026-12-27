@@ -40,7 +40,7 @@ function run(){
  {fresh();state.known=kinds.slice(0,7);assert.equal(newArea(),1);wildStock().wetland=true;assert.equal(newArea(),2)}
  // A trap already out keeps its area open even in a save without the flag.
  {fresh();state.known=kinds.slice(0,2);buyGear(0,false);buyGear(0,true);setTrap(7,0,0);assert.equal(openAreas(),3);ok()}
- {let t=fresh();state.known=kinds.slice(0,5);openShop('soil');assert(!has('Field'));state.known=kinds.slice(0,6);assert(has('Field'));tap('Field');assert.equal(selected,'seeds');for(let name of ['Seeds','Windfall','Box','Wall'])assert(has(name),name);let c=state.coins;tap('Buy & place');assert.equal(state.coins,c-8);assert.equal(tool,'seeds')}
+ {let t=fresh();state.known=kinds.slice(0,5);for(let k of ['seeds','windfall','applebox','oldwall'])assert(!forSale(k),k);state.known=kinds.slice(0,6);for(let k of ['oldwall','applebox','windfall','seeds']){assert(forSale(k),k);openShop(k);assert(has(stock[k][0]),k)}let c=state.coins;tap('Buy & place');assert.equal(state.coins,c-8);assert.equal(tool,'seeds')}
  console.log('Orchard unlock, first notice, saved flag and the new supplies shelf passed');
  // ---- Both newcomers live, behave, rest and help as described.
  for(let [kind,parts,at] of [['Field mouse',{soil:[1,2,3,4],grass:[1,2,3],log:[9],seeds:[4]},noon],['Toad',{pond:[33],water:[33,33,33,33,33,33],log:[9]},night]]){

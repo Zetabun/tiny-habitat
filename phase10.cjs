@@ -46,10 +46,10 @@ function run(){
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};
  // ---- Every species has one honest status, shown the same way everywhere.
  {assert.deepEqual(keys(redList).sort(),kinds.slice().sort());for(let k of kinds){let [code,name,where,fact,tip]=redList[k];assert(redLevels[code]&&name&&where&&fact&&tip);assert(wrap(fact,150).length<=3&&wrap(tip,146).length<=2,k)}
- fresh();caughtOne('Newt');show('status');layout();for(let k of kinds){show('status');statusPage=floor(kinds.indexOf(k)/10);tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}
+ fresh();caughtOne('Newt');show('status');layout();let kept=state.known;state.known=kinds.slice();for(let k of kinds){show('status');statusPage=floor(kinds.indexOf(k)/10);tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}state.known=kept;
  openCritter(carried()[0],0);assert(sees('Real life:  Least concern'));tap('Red List status');tap('Back from status');assert.equal(panel,'critter');
- detail='Newt';show('detail');leafPage=0;tap('Status');assert(sees('Great crested newt'));detail='Hedgehog';show('detail');tap('Status');assert.equal(redID,'Hedgehog');tap('Back from status');assert.equal(panel,'detail');
- tab=0;show('book');for(let q of ['LC','VU','NE','EN'])assert(sees(q),q)}
+ detail='Newt';show('detail');leafPage=0;tap('Status');assert(sees('Great crested newt'));state.known.push('Hedgehog');detail='Hedgehog';show('detail');tap('Status');assert.equal(redID,'Hedgehog');tap('Back from status');assert.equal(panel,'detail');
+ state.known=kinds.slice();tab=0;show('book');for(let q of ['LC','VU','NE','EN'])assert(sees(q),q)}
  // ---- Closed until the first release, which counts when the home is right.
  {let t=fresh();show('goals');tap('Reserve');assert.equal(panel,'reserve');assert(sees('first release opens the')||sees('Your first release opens'));layout();assert.equal(state.reserve,undefined);tap('Map');tap('Nature reserve');assert.equal(panel,'reserve');dismiss();
  t=home('Frog');let p=t.pet;p.born=clock-4*DAY;p.grown=true;assert(!canLeave(p));show('letgo');draw();assert.equal(panel,'');show('diary');tap('Release locked');assert(t.pet);p.born=clock-6*DAY;show('diary');tap('Release into the wild');assert(sees('This one counts!'));tap('Not yet');assert(t.pet===p);
