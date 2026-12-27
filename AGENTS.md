@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.8.0 · Phase 8 · 27 December 2026
+Game version 0.8.1 · Phase 8 patch 1 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -378,6 +378,17 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 - `validCritters` checks partners, carried critters, nests, traits and old friends with the same rules as a resident at home. New history icons must also be allowed in `validGardenBook`, or the save is refused.
 - `phase8.cjs` covers the first catch at every Forest spot, hint-only homes, trait and Moonlit rates, the carrier, pairing, eggs, inheritance, goodbyes, away reports, damaged and older saves, map tiles and the new panels at seven sizes.
 
+## Phase 8 patch 1 · Explaining pairs and eggs
+
+The breeding rules, odds and timers are unchanged. The game now explains them when they matter.
+
+- `settle` sets `t.introduce` when a partner moves in. `meetPair` opens **They're a pair!** once both are home and the newcomer has a name, then clears it. If that moment is missed, the hint offers it. Pairs from 0.8.0 are introduced once after the upgrade.
+- `pairStatus` is the one reading of a pair. The tank meter, **Pair and eggs** and the introduction all use it, and it must agree with `courting`. Every pause gives a short word and a tip that says what would end it. Add both when adding a new condition to `pairNeeds`.
+- `pairMeter` sits on the front of the tank below the last row of tiles, so it never covers a tile. It hides while building, watching or playing. Tap it for **Pair and eggs**.
+- `t.missed` records a courtship without an egg. The hint and away report mention it until the player looks, an egg is laid or a day passes. `pairNews` only shows a pop-up for things that happen in front of the player.
+- **Book → Guide → Breeding** and **How it works** open the same page. Times come from `COURT` and `BROOD`.
+- `phase81.cjs` checks the introduction, every pause reason, 300 random pairs against `courting`, missed eggs, older saves and the panels at seven sizes.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -433,6 +444,7 @@ node phase61.cjs
 node phase7.cjs
 node phase71.cjs
 node phase8.cjs
+node phase81.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

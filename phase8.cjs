@@ -25,7 +25,7 @@ function run(){
  function hours(t,h){for(let i=0;i<h;i++){spoil(t);clock+=HR;advance(t,clock)}state.ribbons=[]}
  function pairHome(o={},q={}){
  let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);build(t,'nest',12);
- let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;return t
+ let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;t.introduce=false;return t
  }
  // ---- A new player catches first, and the first trap never takes ten seconds.
  for(let spot=0;spot<3;spot++)for(let r of [0,.5,.9999999]){
@@ -78,7 +78,7 @@ function run(){
  let was=[p.food,q.food];q.name='Fern';p.food=q.food=20;care(t,'food',20);assert(p.food===100&&q.food===100,'One meal serves both');swapPair(t);assert.equal(t.pet,p);ok()}
  console.log('Trait rolls, hardiness, vitality, carrier limits and sharing a tank passed');
  // ---- Courtship, egg, nest, hatching.
- {let t=pairHome();Math.random=()=>0;let h=0;while(!t.brood&&h<40){hours(t,1);h++}assert(t.brood,'An egg');assert(h>=4&&h<=10,'after '+h+' hours');ok();assert.equal(bayAlert(t)[1],'Egg');assert(has('Egg in the nest'));tap('Egg in the nest');assert(sees('Egg hatches in'));dismiss();
+ {let t=pairHome();Math.random=()=>0;let h=0;while(!t.brood&&h<40){hours(t,1);h++}assert(t.brood,'An egg');assert(h>=4&&h<=10,'after '+h+' hours');ok();assert.equal(bayAlert(t)[1],'Egg');assert(has('Egg in the nest'));tap('Egg in the nest');assert(sees('Hatches in'));dismiss();
  let saved=copy(state);let soil=t.cells.map(a=>a.g);t.cells.forEach(a=>a.g=null);let ms=t.brood.ms;hours(t,2);assert.equal(t.brood.ms,ms,'A broken home pauses the egg');t.cells.forEach((a,i)=>a.g=soil[i]);
  for(let i=0;i<CARRIER;i++)caughtOne('Frog');hours(t,3);assert(t.brood&&t.brood.ms===BROOD,'A full carrier keeps the egg');setFree(carried()[0]);hours(t,1);assert(!t.brood);let baby=carried().at(-1);assert(baby.fresh&&baby.hatched&&baby.kind==='Woodlouse');assert.deepEqual(copy(baby.parents).sort(),['Fern','Pip']);assert.equal(baby.gen,1);assert.equal(stage(baby,clock),'Baby');ok();
  spoil(t);assert(guide(t,stats(t)).includes('baby woodlouse'),guide(t,stats(t)));tap('Hint');assert.equal(panel,'catch');T+=2;assert(sees('Hello, little one!')||sees('A Moonlit'));dismiss();
