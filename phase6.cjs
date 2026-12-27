@@ -111,6 +111,6 @@ function run(){
  let old=copy(state);old.slots=2;old.tanks=old.tanks.slice(0,2);old.tanks[1].pet.kind='Snail';old.known=['Frog','Snail'];old.current=0;
  if(old.wild)for(let k of ['Butterfly','Hedgehog'])delete old.wild.eggs[k];
  assert(valid(copy(old)));let back=restoreWorld(copy(old));assert(back&&valid(copy(back)));state=back;draw();show('basket');draw();dismiss();
- old.slots=4;assert(!valid(old));old.slots=0;assert(!valid(old));
+ old.slots=5;assert(!valid(old));old.slots=0;assert(!valid(old));
  console.log('Field book pages, old saves and invalid saves passed')
 }

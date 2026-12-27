@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.12.0 · Phase 12 · 27 December 2026
+Game version 0.13.0 · Phase 13 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -472,6 +472,26 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 13 · The tank shelf and bay four
+
+### The shelf on the shop floor
+
+- One tall tank rack stands on the Shop floor, like the wall of tanks in a pet shop. Tapping it opens the Tank bays screen. While you came from the floor, that screen shows **Floor** in place of Counter, and it returns to the same room and spot (`cameFrom`).
+- In Arrange it drags like furniture and has a button to send it to the next open room. It cannot be stored, sold or turned, and does not count towards cosy hearts.
+- It is an item `{k:'bays',x,y}`, 4 tiles wide and 1 deep, described by `bayShelf`. Use `pieceInfo(k)` in place of `shopPieces[k]` for anything that may be the shelf. `validInterior` allows one at most.
+- `settleShelf` gives it a place in shops furnished before it existed, without moving anything. An untouched 0.12.0 room takes `firstLayout` instead. If nothing is clear it waits, says so, and settles when space opens or a room is added.
+- `sideTank` draws a tank from the front with its real ground, pond, up to three plants or hides in left to right order, and its residents. `bayCell` draws the empty, locked and cupboard spaces. Alerts match `bayAlert`.
+- The current visitor waits beside the shelf, in whichever room it stands. A red flag on a room arrow means a visitor or tank needs you that way.
+- The Tank bays screen keeps its exact live view from above, which `shelf.cjs` checks. It now adds a lit hood and the ground seen through the front pane.
+
+### Bay four
+
+- Bay four costs 700 coins plus the 20-coin tank. It needs bay three and the Best friend award. The bay card shows the closest resident's progress out of ten days (`closestFriend`).
+- Bays five and six stay locked. `valid` accepts one to four slots.
+- The incubator lists all four nests, two to a row.
+- `validCritters` checks partners and carried critters in a pretend one-tank shop, so it leaves the interior out. Keep doing so for anything that refers to other bays.
+- `phase13.cjs` covers arrival, going in and coming back, real drags, rooms, 4000 random changes, damaged saves, live tanks for every species, visitors, bay four and seven sizes.
+
 ## Phase 12 · The shop interior
 
 ### Player controls
@@ -487,7 +507,7 @@ The original pages could not be opened from the build environment. Check them di
 - `state.interior` appears on the first visit. It holds `rooms` (wallpaper, floor and `items`), `owned` counts and the day of the last find. Older saves have none and stay valid. `validInterior` checks every piece, its place, overlaps and that no more are on show than are owned. Its constants are declared before `valid` first runs.
 - `shopPieces` lists 30 pieces: name, coins, rank, tiles wide, tiles deep, tab, description and whether turning shows. Depth 0 hangs on the wall at `y` -1. Rugs form their own layer under the furniture, and turning one swaps its sides. Add a piece there, draw it in `furnishArt` within 44 pixels of height, and give it a use in `usePiece` if it has one.
 - Rooms are 10 by 9 tiles. `floorPlan` fits the tile height to the screen and gives the rest to the wall.
-- Pieces sell for half price. The five starter pieces cannot be sold. Buying or selling money never goes through undo: selling clears it.
+- Pieces sell for half price. The five starter pieces and the tank shelf cannot be sold. Buying or selling money never goes through undo: selling clears it.
 - Each different piece on show counts once towards five cosy hearts, at 4, 8, 13, 19 and 26. Two hearts add 1 coin to every visitor request and four hearts add 2. `extraPay` is the only place that works this out.
 - `folk` is never saved. Mabel is always in the room you are in. The current visitor waits on the Shop floor and can be served there. Someone helped before may browse by day. `walkTo` finds the way, and anyone who ends up under a new piece moves to the nearest free tile.
 - The bays, counter and tanks still use Style your shop. Only Trim is shared with the rooms.
@@ -581,6 +601,7 @@ node phase9.cjs
 node phase10.cjs
 node phase11.cjs
 node phase12.cjs
+node phase13.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -591,4 +612,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 8 species, two locked wildlife areas (Heather hill and Rocky shore), larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 8 species, two locked wildlife areas (Heather hill and Rocky shore), larger tanks and bays five and six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

@@ -28,6 +28,8 @@ function run(){
  let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;return t
  }
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],spec=k=>helperInfo.find(q=>q[0]===k);
+ // The tank shelf has its own suite. Here the floor holds the 0.12.0 furniture alone.
+ settleShelf=()=>false;newInterior=()=>({rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:JSON.parse(layout12)}],owned:{...starterPieces},found:''});
  const pieces=keys(shopPieces),snap=()=>JSON.stringify(roomNow().items);
  function floorOpen(o={}){fresh();state.coins=o.coins??5000;state.rep=o.rep??18;openFloor();dismiss();zoom=null;return state.interior}
  function piece(k){return roomNow().items.findIndex(a=>a.k===k)}
