@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.10.2 · Phase 10 patch 2 · 27 December 2026
+Game version 0.11.0 · Phase 11 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -12,7 +12,7 @@ Read this file first. Every game change must update AGENTS.md in the same commit
 
 Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now ten. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
+Keep the build and care loop appealing as species are added. There are now twelve. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
 ## Playable baseline
 
@@ -94,7 +94,7 @@ Released 26 December 2026. This phase shipped with six species and two playable 
 
 ### Player controls
 
-- After naming a resident, tap Bays to see regular customers walk along the shelves. Tap the customer or their speech bubble. Use the bay button to switch between two named residents, Visit bay to make changes, or Pass to skip a request. Poppy asks about food, Idris wants greenery, Mina sketches a well-cared-for resident, Noah asks about waking hours, Ada buys one spare set of twigs, and Theo wants a clean drinking spot. No resident, decoration or placed object can be sold to a customer.
+- After naming a resident, tap Bays to see regular customers walk along the shelves. Tap the customer or their speech bubble. Use the bay button to switch between two named residents, Visit bay to make changes, or Pass to skip a request. Poppy asks about food, Idris wants greenery, Mina sketches a well-cared-for resident, Noah asks about waking hours, conservation status or traits (see Phase 11), Ada buys one spare set of twigs, and Theo wants a clean drinking spot. No resident, decoration or placed object can be sold to a customer.
 - Each fulfilled request pays 5 to 11 coins plus one reputation star. A returning customer pays two extra coins. Up to six requests pay each local day. The next visitor comes 90 seconds after service or 30 seconds after a pass. Requests wait for input. Switching bays, leaving and reopening never pays for the same request twice. Only the Sell twigs action takes inventory, from the selected resident's crate. Check the daily limit and current conditions again on completion.
 - Tap the nameplate marked My shop above the bays, or My shop at the counter. Rename the shop, see stars and the next unlock, open Goals, Ranks, Regulars, Decor or Scrapbook, and choose Style shop. Tap a finish repeatedly to preview and save changes. Shelves, wallpaper, flooring, light, tank scenery, awning and the counter window have four choices each. The first two are free immediately. Later finishes unlock with reputation. The existing coin-priced decor is independent.
 - The illustrated Little moments scrapbook is also available from a resident's Log. It is a shop-wide record and persists after release. The original ten entries are earned through a familiar tap, three meals in the same spot, three garden meals, three separate sleeps at the same bed, a first harvest, a wildflower, trust, a returning admirer, an artist's visit or a nocturnal lily. A memory stores the original name, coat, species, date, story and a small habitat detail. Illustrations are rendered from the record. They are separate from the player's photos.
@@ -305,7 +305,6 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 - `glowArt` lights the firefly from inside `petSprite`, so it shows in every view. The light goes out while it sleeps. Its habitat score asks for 3 light or less so the glow stands out.
 - The newt eats live worms. The firefly eats no live bait.
 - `animal` keeps the whole sprite inside the glass for every species. `motion` still uses the full range.
-- The nursery basket shows two rows of five eggs. The next species needs a third row or pages.
 - `phase7.cjs` checks the areas, unlock, notices, shared trap, saved spots, both arrivals, behaviours, the light, both games and ten-species panels at seven sizes.
 
 ## Phase 7 patch 1 · Kinder care, first-day guidance and backups
@@ -437,6 +436,8 @@ The breeding rules, odds and timers are unchanged. The game now explains them wh
 | Hedgehog | European hedgehog | VU, Great Britain 2020. NT worldwide 2024 | Natural England and the Mammal Society |
 | Newt | Great crested newt | LC, Great Britain 2021 | JNCC SSSI guidelines 2022 and NatureScot |
 | Firefly | Common glow-worm | NT, 2024 | IUCN Firefly Specialist Group, reported by Buglife |
+| Field mouse | Wood mouse, or long-tailed field mouse | LC, Great Britain | Mammal Society species page |
+| Toad | Common toad | NT, Great Britain 2021 | UK report to the Bern Convention, citing Foster et al. 2021 |
 
 The original pages could not be opened from the build environment. Check them directly before relying on a category outside the game, and recheck when a list is revised.
 
@@ -471,6 +472,32 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 11 · The Orchard, field mouse, toad and visitor questions
+
+### The Orchard
+
+- The third area opens at six discovered species. `areas` holds each area's name, the species it needs and the key in `state.wild` that records the first visit. `openAreas` counts open areas and `newArea` gives the first unvisited one. Adding an area means appending to `areas`, `sites`, the bias tables and `hexes`, and adding a banner to `forestBanner`.
+- The spots are Windfalls, Long grass and Old well. They replaced the old orchard, farm and delta tiles, so the bottom row of the map is now the reserve and the Orchard. `orchard` paints all three.
+- A fifth shelf called Field appears in the shop and crate once the Orchard is open. It sells Seeds (8), Windfall (9), Box (18) and Wall (16). Each shelf holds eight items in the order of `stock`.
+
+| Resident | What it needs | Active | Best found at |
+| --- | --- | --- | --- |
+| Field mouse, Hazel | A log, three grass tufts and a seed pile | Day | Windfalls, Long grass |
+| Toad, Bumble | A full pond, a log and at most 2 light | Night | Old well |
+
+- Real wood mice are mostly active at night. The mouse is a day critter here so the Orchard has someone awake at both times.
+- `haunt` in `profiles` names a place a critter always returns to: the pond for a newt or toad, the seed pile for a mouse.
+- The toad eats live worms and flies. The mouse eats no live bait.
+- The adult tint is skipped for these two because it turned brown fur gold.
+
+### Visitor questions
+
+- `quizFor` writes the question for Poppy (favourite food, then favourite bed) and Noah (waking hours, conservation status, then strongest trait). The count of past visits picks the topic, so a regular asks something new each time. Critters with nearly equal traits get the status question.
+- Questions offer three answers, apart from waking hours, which has two. One wrong food or bed is something the same critter also likes, so only its real favourite will do.
+- Getting it right first time adds `FIRST_TRY` (3) coins. A wrong answer costs nothing else. It is struck out, a clue appears and the visitor waits. `street.miss` stores the turn of the last mistake, so reloading does not restore the bonus.
+- `rng` gives related results for related seeds. Mix the seed first, as `quizFor` does, or answers fall into a pattern.
+- `phase11.cjs` checks the unlock, both critters, every kind of question for every species, where the answers sit, the bonus, reloads and seven sizes.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -487,6 +514,8 @@ Use the existing shared controller for every species. Give it meaningful behavio
 | Hedgehog | Sniffs about and curls into a ball | Beetle hunt | Acorn cap |
 | Newt | Raises its crest and paddles in ponds | Ripple trail | River charm |
 | Firefly | Flashes signals and flies at night | Light signals | Tiny lamp |
+| Field mouse | Stashes seeds and washes its whiskers | Seed stash | Hazel cup |
+| Toad | Soaks in the pond and puffs up | Toad crossing | Toadstone |
 
 1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability and that hints alone can build its home.
 2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
@@ -497,7 +526,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. Before adding an eleventh species, add a row to the old egg basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. The old egg basket fits twelve eggs and the Species status list fits twelve rows. A thirteenth species needs pages in both. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
@@ -529,6 +558,7 @@ node phase8.cjs
 node phase81.cjs
 node phase9.cjs
 node phase10.cjs
+node phase11.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -539,4 +569,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 8 species, two locked wildlife areas (Heather hill and Rocky shore), larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

@@ -49,7 +49,7 @@ function run(){
  }
  }
  used=[];petSprite({kind:'Frog',coat:0},X,Y);assert.deepEqual(copy(used),['Frog']);
- console.log('Eight species asleep and awake, four coats, four ages and five views passed');
+ console.log('Every species asleep and awake, four coats, four ages and five views passed');
  // Both new species arrive in habitats made from shop supplies.
  for(let [kind,name,parts] of [
  ['Butterfly','Petal',[['soil',0,1,2,3,4],['flower',0,1,2],['grass',3,4],['lantern',5]]],

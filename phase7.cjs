@@ -35,7 +35,7 @@ function run(){
  tap('Get supplies');assert(sees('Best in Quiet pool'));buyGear(2,false);buyGear(2,true);tap('Go to wetland');tap('Set trap');
  assert(sees('Reed box at Quiet pool'));assert.equal(state.wild.set.spot,5);assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at Quiet pool'));tap('Leaf litter');assert(sees('Trap set at Quiet pool'));tap('Watch your trap');assert(sees('Reed box at Quiet pool'));
- let saved=copy(state);for(let bad of [6,-1,1.5,'5']){let s=copy(saved);s.wild.set.spot=bad;assert(!valid(s),'spot '+bad)}
+ let saved=copy(state);for(let bad of [9,-1,1.5,'5']){let s=copy(saved);s.wild.set.spot=bad;assert(!valid(s),'spot '+bad)}
  {let s=copy(saved);s.wild.set.spot=0;s.wild.set.kind='Newt';assert(!valid(s));s=copy(saved);s.wild.wetland='yes';assert(!valid(s))}
  state=restoreWorld(saved);spotID=0;clock=noon+WINDOW_MS;checkTrap(clock);assert(trapReady());openForest();state.wild.set.kind='Newt';state.wild.set.critter=rollCritter('Newt');tap('Open the trap');assert.equal(carried()[0].kind,'Newt');assert.equal(panel,'catch');assert.equal(spotID,5);
  console.log('Areas, unlock, notices, one shared trap and saved spots passed');
@@ -79,16 +79,16 @@ function run(){
  }
  assert(game.done,kind+' game');draw();leaveGame()
  }
- // Panels at every size, with ten species in the basket, the book and the odds.
+ // Panels at every size, with every species in the basket, the book and the odds.
  let t=fresh();state.known=kinds.slice();for(let k of kinds)wildStock().eggs[k]=12;resident(t,'Newt');
  for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){
  innerWidth=w;innerHeight=h;resize();
  for(let k of kinds){t.pet.kind=k;for(let p of ['pet','fit','likes','jars','care','impact','clock']){show(p);layout()}}
- t.pet.kind='Newt';for(spotID=0;spotID<6;spotID++)for(let p of ['wild','forest','odds','outfit','basket','explore']){show(p);layout()}spotID=3;
+ t.pet.kind='Newt';for(spotID=0;spotID<sites.length;spotID++)for(let p of ['wild','forest','odds','outfit','basket','explore']){show(p);layout()}spotID=3;
  show('basket');draw();let tabs=hits.filter(b=>b.label.endsWith(' eggs'));assert.equal(tabs.length,kinds.length);
  for(let a of tabs)for(let b of tabs)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
  for(let k of kinds){tap(k+' eggs');assert.equal(kinds[eggID],k)}
  for(tab=0;tab<3;tab++){show('book');layout()}tab=0;dismiss();T+=1
  }
- console.log('Pet games, ten-species panels and seven sizes passed')
+ console.log('Pet games, every-species panels and seven sizes passed')
 }

@@ -27,12 +27,13 @@ function run(){
  }else{
  for(let a of t.cells)Object.assign(a,{g:'soil',placed:clock});
  ['leaves','moss','log','twigs','grass','grass','grass','grass','flower','flower','flower','rock'].forEach((k,i)=>obj(i,k,i<4?1:0));
- if(kind==='Frog'||kind==='Newt'){
+ if(['Frog','Newt','Toad'].includes(kind)){
  obj(36,'pond',6);for(let j of [37,44,45])t.cells[j]={ref:36}
  }}
  if(kind==='Butterfly'){obj(13,'lantern');obj(14,'clover')}
  if(kind==='Newt'){delete t.cells[11].o;obj(13,'reeds',1)}
  if(kind==='Firefly'){obj(13,'reeds',1);obj(14,'reeds',1);obj(16,'moss',1);obj(17,'moss',1)}
+ if(kind==='Field mouse')obj(13,'seeds');
  if(kind==='Hedgehog'){obj(8,'leaves');obj(10,'leaves')}
  obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
  routine(t,p);return t
