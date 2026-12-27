@@ -49,7 +49,7 @@ function run(){
  panel=tool='';let [s,go]=homeStep(t,stats(t),p,k=>()=>{tool=k});assert(wrap(s,127).length<=4,s);go();let k=tool;tool='';assert(k&&k!=='pack',kind+': '+s);
  if(!left(t,k))assert(buy(t,k),kind+' cannot afford '+k+' with '+state.coins);
  let cells=t.cells.map((a,i)=>i),c=t.cells;
- let spots=k==='water'?[...cells.filter(i=>c[i].o==='pond'&&(c[i].w||0)<6),...cells.filter(i=>c[i].o==='leaves'&&c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].g==='soil'&&!c[i].w)]:
+ let spots=k==='water'?[...cells.filter(i=>c[i].o==='pond'&&(c[i].w||0)<6),...cells.filter(i=>c[i].o==='leaves'&&c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].o==='dish')]:
  k==='soil'||k==='sand'?[27,28,35,36,26,34,20,19,18,21,29,37].filter(i=>!c[i].g&&!c[i].o&&c[i].ref==null):
  k==='leaves'||k==='grass'||k==='flower'||k==='moss'?[...cells.filter(i=>c[i].g==='soil'),...cells]:[12,2,5,50,60,...cells.filter(i=>!c[i].g)];
  let at=spots.find(i=>!canPlace(t,k,i));assert(at>=0,kind+' has nowhere for '+k+' '+s);assert(place(t,k,at,clock),kind+' '+k+' '+at)

@@ -63,7 +63,7 @@ function run(){
  back('odds',()=>{spotID=0;show('odds')});
  let c=caughtOne('Frog',{moonlit:true});back('critter',()=>openCritter(c,0));
  back('catch',()=>{caught=c;caughtNew=false;revealAt=-99;show('catch')});
- tab=2;show('book');tap('Moonlit');assert.equal(panel,'moonlit');assert(sees('You have found 2 of 14'));tap('Back');assert.equal(panel,'book');tab=0;
+ tab=2;show('book');tap('Moonlit');assert.equal(panel,'moonlit');assert(sees('You have found 2 of '+kinds.length));tap('Back');assert.equal(panel,'book');tab=0;
  openMoon('');draw();assert(has('Done'));tap('Done');assert.equal(panel,'');
  state.log={};openMoon('');assert(sees('not found one yet'));dismiss();
  c.moonlit=false;caught=c;show('catch');assert(!has('About Moonlit'));openCritter(c,0);assert(!has('About Moonlit'));dismiss()
@@ -74,12 +74,12 @@ function run(){
  let tips=(a,b)=>{let t=resident('Snail',{moonlit:a});if(b!=null)t.mate=makePet({...rollCritter('Snail'),moonlit:b,grown:true},clock);let c=t.visitorTips||0,m=state.coins;state.street=undefined;for(let i=0;i<48;i++){clock+=HR/2;t.pet.food=t.pet.drink=t.pet.health=100;visitTip(t,t.pet,clock,clock+1)}return state.coins-m};
  let plain=tips(false),moon=tips(true);if(plain)assert(moon>plain,'Moonlit tips are bigger: '+plain+' '+moon);assert.equal(tips(false,true),tips(true,false),'Either of a pair counts, once');assert.equal(tips(true,true),tips(true,false))}
  console.log('Seventh notice, old reserves and the Moonlit page passed');
- // ---- Everything fits at every size with all fourteen species.
+ // ---- Everything fits at every size with every species.
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();
  let t=resident('Gecko',{moonlit:true});state.known=kinds.slice();wildStock().heather=wildStock().orchard=wildStock().wetland=true;state.reserve=newReserve(clock);for(let k of kinds)wildStock().eggs[k]=99;
  for(spotID=9;spotID<12;spotID++)for(let p of ['wild','forest','odds','outfit','basket','status','reserve','trends','moonlit','pet']){show(p);layout()}spotID=0;
  for(let k of kinds){openRed(k,'status');layout()}openNotice(notices[6]);layout();for(tab=0;tab<3;tab++){show('book');layout()}tab=0;
  caught=caughtOne('Spider',{moonlit:true});revealAt=-99;show('catch');layout();openCritter(caught,0);layout();for(let k of ['branch','slab']){openShop(k);layout()}dismiss()}
  innerWidth=390;innerHeight=844;resize();
- console.log('Fourteen species at seven sizes passed')
+ console.log('Every species at seven sizes passed')
 }

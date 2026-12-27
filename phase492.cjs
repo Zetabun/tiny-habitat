@@ -26,6 +26,12 @@ function run(){
  }else if(kind==='Gecko'){
  for(let i=0;i<3;i++)t.cells[i].g='sand';
  obj(7,'slab');obj(1,'branch');obj(2,'burrow');obj(3,'rock');obj(4,'lamp');obj(5,'twigs');obj(6,'heather')
+ }else if(kind==='Hermit crab'){
+ for(let i=0;i<8;i++)t.cells[i].g='sand';
+ obj(1,'shell');obj(2,'driftwood');obj(3,'kelp');obj(4,'thrift');obj(5,'coral');obj(6,'lamp')
+ }else if(kind==='Scorpion'){
+ for(let i=0;i<8;i++)t.cells[i].g='sand';
+ obj(1,'rock');obj(2,'rock');obj(3,'driftwood');obj(4,'lamp');obj(5,'slab');obj(6,'seaglass')
  }else if(kind==='Sand lizard'){
  for(let i=0;i<8;i++)t.cells[i].g='sand';
  obj(1,'rock');obj(2,'log');obj(3,'twigs');obj(4,'lamp')
@@ -40,7 +46,7 @@ function run(){
  if(kind==='Firefly'){obj(13,'reeds',1);obj(14,'reeds',1);obj(16,'moss',1);obj(17,'moss',1)}
  if(kind==='Field mouse')obj(13,'seeds');
  if(kind==='Hedgehog'){obj(8,'leaves');obj(10,'leaves')}
- obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
+ if(kind!=='Scorpion')obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
  routine(t,p);return t
  }
  for(let kind of kinds)for(let seed=0;seed<16;seed++){
@@ -55,7 +61,7 @@ function run(){
  p.food=20;p.fun=60;assert.equal(bayAlert(t)[1],'Hungry');freeRange(t,p,noon,1);
  assert.equal(t.cells[p.snackTile].o,pref.food);assert.equal(p.fun,64);
  p.drink=35;
- let m=localVisit(t,{x:X,y:Y,lift:0},4);assert.equal(m.visit.act,'At the water');assert(waterSource(t,m.visit.i));
+ let m=localVisit(t,{x:X,y:Y,lift:0},4);if(kind==='Scorpion')assert.equal(t.cells.findIndex((_,i)=>waterSource(t,i)),-1);else{assert.equal(m.visit.act,'At the water');assert(waterSource(t,m.visit.i))}
  p.drink=90;t.soiling=51;m=localVisit(t,{x:X,y:Y,lift:0},4);assert.equal(m.visit.act,'Hiding');
  assert.equal(bayFit(t).score,88)
  }

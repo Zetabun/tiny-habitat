@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.17.0 · Phase 17 · 27 December 2026
+Game version 0.18.0 · Phase 18 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -12,7 +12,7 @@ Read this file first. Every game change must update AGENTS.md in the same commit
 
 Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now fourteen. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
+Keep the build and care loop appealing as species are added. There are now sixteen. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
 ## Playable baseline
 
@@ -21,7 +21,7 @@ Keep the build and care loop appealing as species are added. There are now fourt
 - Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Keep feeding and playing accessible for free. The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
 - Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather is decorative. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
 - Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
-- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and makes bay two available for 150 coins plus the tank. Other milestones reward feeding, growing up, a first week and regular play. Bays three to six are previews.
+- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and makes bay two available for 150 coins plus the tank. Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
 - Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Both views should use the same resident and habitat state.
 
 ## Phase 4.5 changes
@@ -369,7 +369,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 ### The map
 
 - `hexes` lists each tile with a column, row, terrain and a trap spot or locked area. `terrain` and `ground` hold the art. `mapLand` caches the picture and redraws it eight times a second. It follows the time of day.
-- Twelve tiles are trap spots, one is a locked area under mist (Rocky shore) and Mabel's camp opens Wildlife supplies. To open an area, add its sites and an entry in `areas`, then give its tiles spot numbers.
+- Fifteen tiles are trap spots. An area the player has not opened yet lies under mist. Mabel's camp opens Wildlife supplies. To open an area, add its sites and an entry in `areas`, then give its tiles spot numbers.
 - One spot has fresh tracks each day. Its marked species is three times as likely there. `freshTracks` derives it from the date.
 
 ### Checks
@@ -440,6 +440,8 @@ The breeding rules, odds and timers are unchanged. The game now explains them wh
 | Toad | Common toad | NT, Great Britain 2021 | UK report to the Bern Convention, citing Foster et al. 2021 |
 | Spider | Ladybird spider, *Eresus sandaliatus* | VU, Great Britain | British Arachnological Society designations table |
 | Gecko | Moorish gecko, *Tarentola mauritanica* | LC, worldwide Red List | Reptile Database and Wikipedia |
+| Hermit crab | St Piran's hermit crab, *Clibanarius erythropus* | NE, no assessment found | MarLIN species page, the Wildlife Trusts and Marine Biodiversity Records 2016 (rediscovery in Cornwall) |
+| Scorpion | Yellow-tailed scorpion, *Tetratrichobothrius flavicaudis* | NE, no assessment found | British Arachnological Society, Animal Diversity Web and Wikipedia |
 
 The original pages could not be opened from the build environment. Check them directly before relying on a category outside the game, and recheck when a list is revised.
 
@@ -474,6 +476,31 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 18 · The Rocky shore, tides and bays five and six
+
+### The Rocky shore
+- The last wildlife area opens at ten species. Its spots are Rock pool, Sandy cove and Sunny cliff (`sites` 12 to 14). The banner is `shoreline`.
+- Eight supplies fill a sixth shop tab, Shore, once the area is open: shell, driftwood, castle, thrift, kelp, coral, sea glass and bucket. Shell and castle are dens. Six tabs need short labels, and each keeps its full accessible name.
+
+| Resident | Needs | Active | Work |
+| --- | --- | --- | --- |
+| Hermit crab | Sand, a shell, water and 5 warmth | Day | Beachcombing: a shell on or beside sand |
+| Scorpion | Sand, two rocks, 8 warmth and no moisture | Night | Night watch: a rock and 8 warmth |
+
+- A filled dish would make a scorpion's home too damp, so it drinks from its prey. `dryLife` and `juicy` handle this in `freeRange`, `forage` and `bayFit`. Water given by hand still works.
+
+### Tides
+- `seaAt(n)` gives the sea level from the local clock and the real moon (`moonAge`). There are two low tides in each lunar day, so they come about 50 minutes later each day. New and full moons pull hardest. It is a simple model, not a tide table for any real beach.
+- Low tide is the lowest third of the curve, about four hours. It triples the weight of the hermit crab at the Rock pool, or five times around a new or full moon (`crabLuck`). A trap's catch is decided when it is set, so the tide at that moment counts.
+- `tideTurns` finds the next starts and ends to the minute and remembers them for that minute. The **Tides** panel draws the next 24 hours. It opens from the shore banner and the Rock pool odds. The map tiles and the banner show the current level.
+
+### Bays five and six
+- They cost 1,100 and 1,600 coins plus the 20-coin tank, and need 10 and 15 discovered species. `bayReady` checks them, and bays still open in order.
+- With more than four slots, `cabinetLayout` uses three equal rows. On small screens the bait tanks and incubator become a row of drawers (`slimRow`, under 40 pixels). The shop floor shelf also shows three full rows.
+
+### Checks
+- `phase18.cjs` covers the unlock, odds, tides against known new, full and quarter moons, both critters, a scorpion living without water, supplies, both bays, six tanks in every summary and nest list, a Golden moon earned at fourteen, and seven sizes at both tides and at night.
+
 ## Phase 17 · The Moonlit collection
 
 ### Odds
@@ -483,7 +510,7 @@ The original pages could not be opened from the build environment. Check them di
 
 ### Collection and rewards
 - `moonRewards()` runs every tick and pays 100 coins (`MOONGIFT`) and a statue for each species marked `moonlit` in `state.log`, once each. It does not matter whether the critter was caught or bred. Practice earns nothing.
-- `moonTiers` lists the rewards: 1 Moonflowers, 3 Moon pool, 6 Night sky walls and floor, 10 Telescope, 14 Golden moon. Moonflowers, Moon pool and Golden moon are ordinary `decor` entries whose fifth value is the number of species needed.
+- `moonTiers` lists the rewards: 1 Moonflowers, 3 Moon pool, 6 Night sky walls and floor, 10 Telescope, 16 Golden moon (14 before 0.18.0). Moonflowers, Moon pool and Golden moon are ordinary `decor` entries whose fifth value is the number of species needed.
 - `state.moon` holds `miss`, `got` (species already paid for) and `news` (rewards still to show). `validMoon` checks it, and it runs before the shop interior check because statues are owned through `got`.
 - The `moongift` panel shows each item in `news` once. It waits until a first critter has a home, and while the player is arranging furniture.
 
@@ -498,7 +525,7 @@ The original pages could not be opened from the build environment. Check them di
 
 ### The album
 - `openAlbum(from, pick)` shows every species, its statue, the current chance and the next reward. It opens from the Moonlit page, Field book, Colours, Furnish and Decor.
-- The grid has 15 squares: 14 species and a help button. **It needs a new layout before a fifteenth species is added**, and the last reward should move to the new total.
+- The grid is six wide and three deep: 16 species and a double-width help button. **It needs a new layout before a seventeenth species is added**, and the last reward should move to the new total. Players who already earned the Golden moon keep it, see `tierDone`.
 
 ### Checks
 - `phase17.cjs` covers the odds and reset, single payment, bred young, practice, older and damaged saves, statues, night sky, telescope, every way into the album, the real moon against known dates, and seven sizes by day and night.
@@ -586,8 +613,8 @@ The original pages could not be opened from the build environment. Check them di
 ### Bay four
 
 - Bay four costs 700 coins plus the 20-coin tank. It needs bay three and the Best friend award. The bay card shows the closest resident's progress out of ten days (`closestFriend`).
-- Bays five and six stay locked. `valid` accepts one to four slots.
-- The incubator lists all four nests, two to a row.
+- Bays five and six opened in Phase 18. `valid` accepts one to six slots.
+- The incubator lists every nest, two to a row.
 - `validCritters` checks partners and carried critters in a pretend one-tank shop, so it leaves the interior out. Keep doing so for anything that refers to other bays.
 - `phase13.cjs` covers arrival, going in and coming back, real drags, rooms, 4000 random changes, damaged saves, live tanks for every species, visitors, bay four and seven sizes.
 
@@ -658,6 +685,8 @@ Use the existing shared controller for every species. Give it meaningful behavio
 | Toad | Soaks in the pond and puffs up | Toad crossing | Toadstone |
 | Spider | Spins a web and dances | Web weaver | Silk spool |
 | Gecko | Climbs the glass and licks its eye | Moth snap | Wall charm |
+| Hermit crab | Tries on a spare shell and tucks inside its own | Shell shuffle | Tide charm |
+| Scorpion | Glows blue green and raises its tail | Moon watch | Amber bead |
 
 1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability and that hints alone can build its home.
 2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
@@ -668,7 +697,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. The old egg basket and the Species status list are full at fourteen. A fifteenth species needs pages in both. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. The old egg basket, the Species status list and the Moonlit album are full at sixteen. A seventeenth species needs pages in all three. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
@@ -709,6 +738,7 @@ node phase14.cjs
 node phase15.cjs
 node phase16.cjs
 node phase17.cjs
+node phase18.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -719,4 +749,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 6 species, the last locked wildlife area (Rocky shore), larger tanks and bays five and six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 4 species (axolotl, earthworm, moss sprite and ember drake) and larger tanks are future expansion work. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

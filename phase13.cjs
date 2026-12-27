@@ -93,7 +93,7 @@ function run(){
  console.log('Moving, rooms, no space and 4000 random changes passed');
  // ---- Damaged saves are refused, old and new ones come back.
  {let d=shop(4,2),s=copy(state),bad=f=>{let q=copy(s),l=q.interior.rooms[0].items;f(l,q);assert(!valid(q),String(f))};
- for(let f of [l=>l[0].x=7,l=>l[0].y=9,l=>l[0].y=-1,l=>l[0].x=4,l=>l.push({k:'bays',x:0,y:6}),(l,q)=>q.interior.rooms[1].items.push({k:'bays',x:0,y:0}),(l,q)=>q.interior.owned.bays=1,(l,q)=>q.slots=3,(l,q)=>q.slots=5])bad(f);
+ for(let f of [l=>l[0].x=7,l=>l[0].y=9,l=>l[0].y=-1,l=>l[0].x=4,l=>l.push({k:'bays',x:0,y:6}),(l,q)=>q.interior.rooms[1].items.push({k:'bays',x:0,y:0}),(l,q)=>q.interior.owned.bays=1,(l,q)=>q.slots=3,(l,q)=>q.slots=7])bad(f);
  save();let q=JSON.parse(localStorage.getItem('tinyHabitat.v1'));assert.deepEqual(q.interior,s.interior);reset(q);whole();let old=copy(s);old.interior.rooms[0].items.shift();assert(valid(old));reset(old);assert(!shelfSpot());openFloor();whole()}
  // Partners, carried critters and residents who left are all checked beside a full shop floor.
  {shop(4,2);let t=state.tanks[3],{pet}=t;resident(t,'Woodlouse','Ivy');t.mate=t.pet;t.pet=pet;t.pet.gender='Male';t.mate.gender='Female';ok();caughtOne('Snail');caughtOne('Frog');whole();state.current=3;ok()}
@@ -123,7 +123,7 @@ function run(){
  p.daysPlayed=6;p.born=clock-7*DAY;openBay(3);assert(sees('Pip has 6/10'));p.born=clock-4*DAY;assert(sees('Pip has 4/10'));p.bond=70;p.born=clock-8*DAY;assert(sees('Pip has 8/10'));dismiss();
  // Play on ten days earns it through the usual care award.
  p.daysPlayed=10;p.bond=0;p.born=clock-10*DAY;state.known=kinds.slice();assert(nextGoal().s.includes('Best friend to unlock bay 4'));nextGoal().go();assert.equal(panel,'bay');dismiss();clock+=HR;advance(state.tanks[0],clock);state.ribbons=[];panel='';assert(state.awards.includes('Best friend'));assert(bayReady(3));
- state.coins=699;openBay(3);assert(sees('Need 1 more coins'));assert(!has('Unlock bay'));dismiss();state.coins=1420;openBay(3);assert(sees('You raised a Best friend'));draw();let go=hits.find(h=>h.label==='Unlock bay').fn;go();go();assert.equal(state.slots,4);assert.equal(state.coins,720);assert(!bayReady(4));ok();
+ state.coins=699;openBay(3);assert(sees('Need 1 more coins'));assert(!has('Unlock bay'));dismiss();state.coins=1420;openBay(3);assert(sees('You raised a Best friend'));draw();let go=hits.find(h=>h.label==='Unlock bay').fn;go();go();assert.equal(state.slots,4);assert.equal(state.coins,720);assert(bayReady(4));state.known=kinds.slice(0,9);assert(!bayReady(4));ok();
  openBay(3);zoom=null;assert.equal(state.current,3);tap('Buy tank');assert.equal(state.tanks.length,4);assert.equal(state.coins,700);resident(tank(),'Snail','Dot');state.awards=state.awards.filter(a=>a!=='Best friend');ok();
  openFloor();whole();openBay(4);assert.equal(panel,'bay');assert(sees('Discover 10 species'));dismiss()
  // Losing the friend later does not close the bay, and bay 4 waits for bay 3.
