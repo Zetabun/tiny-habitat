@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.24.2 · Phase 24 · 27 December 2026
+Game version 0.24.3 · Phase 24 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,6 +558,19 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 24 patch 3 · A smoother first hour
+
+- Found by playing a new save by its hints, in a browser, at 14:30, 18:30 and 22:30.
+- **Visitors at the counter.** Mabel sent new players to the counter, but visitors were drawn only on the Bays screen and the shop floor, which is locked until three are helped. `windowGuest` now draws whoever `caller()` returns at the counter window, and tapping them opens the same visitor screen.
+- **One place at a time.** After the first home only Map opens. `settledIn` (a second trap, second species or bay two) opens Book, Watch and Explore. `madeFriends` (a pet game, or any later milestone) opens More, Goals, Guide, Routine and Counter. A critter that is asleep counts as played with, so an evening start is never stuck. `notYet` gives the reason. Cards wait for More, because the folder is in it.
+- **One hint at a time.** `firstHour` holds a single steady hint from the first home to the first visitor. The rotating hints start after that. Urgent needs still come first.
+- **The second trap.** Nothing used to suggest it, though it is the longest wait. "First habitat complete!" now leads to the map, and `likelySpot` picks the open spot with the best chance of a new species.
+- **Laying ground.** Dragging soil or sand lays every tile the finger crosses (`layGround`). One stroke is one undo. All other items are still placed where the finger lifts.
+- `t.step` lessons are for the first home only. Later critters start at step 8, so "First habitat complete!" no longer comes back.
+- The first map hides the sun and moon signs, which are explained later. The first catch says that traits can be tapped.
+- Saves from 0.18.1 to 0.24.2 keep every place they had open.
+- `phase243.cjs` plays the first hour day and night for three species, and covers real drags, the window at seven sizes, older saves, practice and large tanks.
+
 ## Phase 24 patch 2 · Balance check and breakfast
 
 - **What was simulated.** `tools/balance.cjs` now plays all 20 species, six bays, the large rack, the old stories, shop furniture and habitat work. It adds an evening player who only visits after 9 pm. Rerun it after changing prices, odds, needs or sleep.
@@ -637,12 +650,12 @@ Milestones earn collectable cards. They live in a folder and can be put on show 
 
 - A new game shows the whole bar and drawer from the start, but most buttons are locked. `menuInfo` holds one row per button: icon, a line about it, when it opens, and the reason shown until then. Every new button in `nav` or `menuGroups` needs a row, and `phase181.cjs` checks that.
 - **First home:** Shop opens with the first tank, Care when a critter moves in and Bays after the first meal and tidy-up. Mabel's hints and the red pointer explain these, so they get no card or New mark.
-- **After "First habitat complete!":** Map, Book and More open together, with Tank, Goals, Guide and Routine inside the drawer. Watch and Explore appear with Map.
-- **Later:** Counter after a pet game (or a second species or bay two), Visitors, My shop and Decor after one helped visitor, Floor after `VISITS`, Carrier and Bait at two species, Helpers at three, Eggs with a pair, Reserve with an adult and two species, Graphs with the reserve, Friends with the first goodbye.
+- **After "First habitat complete!":** changed in Phase 24 patch 3. Map opens first, then Book, then More and Counter.
+- **Later:** Visitors, My shop and Decor after one helped visitor, Floor after `VISITS`, Carrier and Bait at two species, Helpers at three, Eggs with a pair, Reserve with an adult and two species, Graphs with the reserve, Friends with the first goodbye.
 - `checkMenus` runs in `draw` and never closes a button again. `menunews` introduces up to three places on one card and waits until no panel, game, tool or message is showing. Any place a hint takes the player to opens on arrival, so a hint can never point at a locked door.
 - `state.menus` is `{open, fresh, news}`. `restoreWorld` adds it only to a game with no tanks and no species. Without it everything is open, which covers older saves and practice.
 - Buttons elsewhere that lead to one of these places use `door` or `doorBtn`, so they lock and explain themselves too.
-- `menuNudge` adds hints for the pet game and the first three visitors. It sits below every urgent need.
+- `firstHour` gives the hints up to the first visitor, and `menuNudge` those for the next two. It sits below every urgent need.
 - The welcome screen has no Bays button or clock tap. The first trip hides Supplies, Catch bait and Carrier.
 - `phase181.cjs` plays the first session by its hints and covers every reason, card, New mark, older save, practice, damaged records and seven sizes.
 
@@ -895,6 +908,7 @@ node phase23.cjs
 node phase24.cjs
 node phase241.cjs
 node phase242.cjs
+node phase243.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

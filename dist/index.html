@@ -858,15 +858,19 @@ const homeDone=()=>state.slots>1||state.known.length>1||state.tanks.some(t=>t.st
 const helped=()=>state.street?.regulars?.reduce((a,b)=>a+b,0)||0,VISITS=3;
 const adultHere=()=>state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&grown(p,now())));
 const firstCare=()=>state.tanks.some(t=>t.step===7)?'Tap Bays first':'Care for your first critter first';
+// After the first home there are two short steps: a second trap, then a game. They keep a new player from meeting everything at once.
+const settledIn=()=>homeDone()&&((state.wild?.trips||0)>1||state.known.length>1||state.slots>1);
+const madeFriends=()=>settledIn()&&(state.dayBook?.plays>0||state.slots>1||state.known.length>1||bayReady(1)||state.tanks.some(t=>t.pet&&sleepAt(t.pet,now())));
+const notYet=()=>!homeDone()?firstCare():!settledIn()?'Set another trap first':'Play with your critter first';
 const menuInfo={
  Shop:['shop','',()=>state.tanks.length>0,'Buy a tank first'],
  Care:['care','',()=>state.tanks.some(t=>t.ever),'Move your critter in first'],
  Bays:['bays','',()=>homeDone()||state.tanks.some(t=>t.step>=7),'Feed your critter and tidy up first'],
  Map:['map','Catch more critters. Two more forest spots are open!',()=>homeDone()||state.known.length>0&&state.tanks.length>0&&!carried().length&&!state.tanks.some(t=>t.pet||t.gone||t.plan||t.egg),firstCare],
- Book:['book','Every species you meet gets a page, with clues to finding more.',homeDone,firstCare],
- More:['','Goals, the guide and daily routines. The locked places open as you play.',homeDone,firstCare],
- Tank:['tankIcon','',homeDone,firstCare],Goals:['goalList','',homeDone,firstCare],Guide:['book','',homeDone,firstCare],Routine:['clockIcon','',homeDone,firstCare],
- Counter:['till','Visitors stop by here. Help them to earn coins.',()=>homeDone()&&(state.dayBook?.plays>0||state.slots>1||state.known.length>1||bayReady(1)),'Win a pet game in Explore first'],
+ Book:['book','Every species you meet gets a page, with clues to finding more.',settledIn,notYet],
+ More:['','Goals, the guide and daily routines. The locked places open as you play.',madeFriends,notYet],
+ Tank:['tankIcon','',homeDone,firstCare],Goals:['goalList','',madeFriends,notYet],Guide:['book','',madeFriends,notYet],Routine:['clockIcon','',madeFriends,notYet],
+ Counter:['till','Visitors stop by here. Help them to earn coins.',madeFriends,notYet],
  Visitors:['caller','Get to know your regulars and what they like.',()=>helped()>0,'Help a visitor first'],
  'My shop':['shop','Name your shop, choose its style and raise its rank.',()=>helped()>0,'Help a visitor first'],
  Decor:['gem','Put up the decorations you earn.',()=>helped()>0,'Help a visitor first'],
@@ -877,7 +881,7 @@ const menuInfo={
  Eggs:['shellEgg','Keep eggs warm and damp here until they hatch.',()=>!!state.incubator||state.tanks.some(t=>t.mate||t.brood),'Pair two critters first'],
  Reserve:['leaf','Release healthy adults here to help their species recover.',()=>!!state.reserve||state.known.length>1&&adultHere(),()=>adultHere()?'Find 2 species first':'Raise a critter to adult first'],
  Graphs:['graphIcon','See how each species does over time, with your help.',()=>!!state.reserve,'Release an adult to start the graphs'],
- Cards:['cardIcon','',()=>cardsHeld()>0,firstCare],
+ Cards:['cardIcon','',()=>cardsHeld()>0,notYet],
  Moonlit:['moonIcon','',()=>state.known.length>2,'Find 3 species first'],
  Finds:['jarIcon','',()=>(state.finds||[]).length>0,'Forage in Explore first'],
  Status:['badgeIcon','',()=>state.known.length>1,'Find 2 species first'],
@@ -886,7 +890,7 @@ const menuInfo={
 const barMenus=['Shop','Care','Bays','Map','Book','More'],newMenus=()=>({open:[],fresh:[],news:[]});
 // Why a menu is still closed, or nothing if it is open.
 function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let why=menuInfo[k][3];return typeof why==='function'?why():why}
-function menuSeen(k){let m=state.menus;if(m)m.fresh=m.fresh.filter(a=>a!==k)}
+function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
 const menuPanels={shop:'Shop',crate:'Shop',care:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
@@ -906,8 +910,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.24.2';
+const VERSION='0.24.3';
 const CHANGES=[
+ ['0.24.3','A smoother first hour',['Visitors now come to the counter window, where you can tap them to help.','In a new game, places open one at a time: the map, the book, then the counter.','Drag soil or sand across the tank to lay a path of it.','Clearer hints for the first meal, tidying up and what to do while a trap is out.']],
  ['0.24.2','Breakfast in bed',['Leave breakfast out for a sleeping critter. It eats and drinks when it wakes, even while you are away.','The axolotl is easier to catch with the right trap and bait.','Two more stages of habitat work at the nature reserve.','Checked the pace of the game for people who play a little, a lot, or only at night.']],
  ['0.24.1','Night critters',['A guide to critters that wake at night, on the Wildlife map. It shows the best spot, trap and bait for each.','A moon or a sun on the map shows when each critter is awake.','Sleeping critters can no longer be given food or water.','Hunger does no harm while they sleep.']],
  ['0.24.0','Old stories',['The earthworm, at the Brook and the Moss bog.','A new place on the map, the Deep wood, opens at 12 species. It has two old stories to tell.','Live up to a story and somebody may leave you a trail to follow.','20 species to find, and 92 cards.']],
@@ -1159,7 +1164,7 @@ function arrive(t,now){
  homeWith(t,p,now)
 }
 function homeWith(t,p,n){
- t.plan=null;t.ever=true;t.history=[];t.paid=0;t.pet=p;t.tipDue=n+HR/2;t.note='';t.step=p.feeds?8:5;
+ t.plan=null;t.ever=true;t.history=[];t.paid=0;t.pet=p;t.tipDue=n+HR/2;t.note='';t.step=p.feeds||homeDone()?8:5;
  routine(t,p);thought(p,n,'I moved into my new home.','leaf');entry(p)
 }
 // Places belong to one tank. A critter that moves keeps everything else it knows.
@@ -2066,13 +2071,15 @@ function nextView(){
  box(X-46,y+3,92,58,'a');box(X-45,y+4,90,55,'t');oval(X,y+50,32,5,'j');
  if(p)petSprite(p,X,y+33+sin(T*2),2,false,{},false);
  for(let i=0;i<12;i++)rect(X-42+i*37%84,y+7+(i*11+T*9)%46,2,2,['g','r','q','m'][i%4]);
- textBlock((p?.name||'Your critter')+' is settling in. Catch more critters, play games and hunt for bugs in Explore.',X,y+69,158,'b');
+ let trap=state.menus&&!practice&&!settledIn();
+ textBlock((p?.name||'Your critter')+(trap?' is settling in. A trap can take two hours, so set the next one now and play while you wait.':' is settling in. Catch more critters, play games and hunt for bugs in Explore.'),X,y+69,158,'b');
  if(g){
  frame(X-85,y+112,170,62,'w','j','m');txt('Next goal',X,y+118,'j');
  textBlock(g.s,X,y+130,154,'b');
  rect(X-70,y+158,100,8,'b');rect(X-69,y+159,98,6,'p');rect(X-69,y+159,round(98*g.n/g.of),6,'l');txt(goalCount(g),X+73,y+158,'b','right')
  }
- btn('Let\'s go!',X-85,y+182,170,31,()=>changeView('home'),'green','leaf');
+ if(trap)btn('Set another trap',X-85,y+182,170,31,()=>{changeView('home');nextTrap()},'green','basketTrap');
+ else btn('Let\'s go!',X-85,y+182,170,31,()=>changeView('home'),'green','leaf');
  btn('See the shop',X-85,y+218,170,25,dismiss,'gold','bays')
 }
 // Whichever partner is worse off speaks for both.
@@ -2113,12 +2120,24 @@ function homeStep(t,c,p,get){
 }
 // Every hint comes with the action it describes, so tapping it always helps.
 function guide(t,c){return guideStep(t,c)[0]}
+// The open spot most likely to hold somebody new, for the trap and bait the player owns.
+function likelySpot(){
+ let w=wildStock(),open=openAreas(),j=max(0,w.traps.findIndex(Boolean)),b=max(0,w.bait.findIndex(Boolean)),best=0,top=-1;
+ sites.forEach((q,i)=>{if(spotShut(i,open))return;let {rate,pool,weights,sum}=chances(i,j,b),v=rate*pool.reduce((a,k,n)=>a+(met(kinds[k])?0:weights[n]),0)/sum;if(v>top){top=v;best=i}});
+ return best
+}
+function nextTrap(){spotID=likelySpot();openMap()}
+// One steady hint at a time, from the first home to the first visitor.
+function firstHour(t){
+ if(!state.menus||!state.guide||practice||t.step<8)return null;
+ if(!settledIn())return ['Traps can take two hours. Tap here to set another now, and play while you wait.',nextTrap];
+ if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
+ return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
+}
 // What opens the next part of the shop.
 function menuNudge(){
  if(!state.menus)return null;
- if(menuShut('Counter'))return sleepAt(tank().pet,now())?null:['Win a pet game in Explore and visitors will start coming to your counter.',()=>show('explore')];
  let n=helped(),here=caller()>=0;
- if(!n)return here?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null;
  return n<VISITS&&here?['Help '+(VISITS-n)+' more visitor'+(VISITS-n>1?'s':'')+' and you can walk around inside your shop.',visitCounter]:null
 }
 function guideStep(t,c){
@@ -2138,7 +2157,7 @@ function guideStep(t,c){
  if(!napping(q)&&q.food<25)return [petName(q)+' needs food. Open Care for a meal.',care];
  if(sulking(q)&&!sleepAt(q,now()))return [petName(q)+' is sulking. A quick game will win it over.',()=>show('explore')];
  if(q.fun<25)return [petName(q)+' wants to play. Try Explore.',()=>show('explore')];
- if(t.chores.length)return [chores[t.chores[0].name][0]+' at the yellow marker to earn coins.',clean];
+ if(t.chores.length)return [t.step===6?p.name+' left a dropping. Tap the yellow marker to scoop it up and earn coins.':chores[t.chores[0].name][0]+' at the yellow marker to earn coins.',clean];
  if(!species[p.kind][4](c))return [bayFit(t,c).rows[0].tip,()=>show('fit')];
  if(t.mate&&t.introduce)return [petName(p)+' and '+petName(t.mate)+' are a pair! Tap here to see how they can raise a family.',()=>meetPair(t)];
  let baby=carried().find(a=>a.fresh);
@@ -2148,6 +2167,7 @@ function guideStep(t,c){
  if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
+ let lead=firstHour(t);if(lead)return lead;
  let nudge=state.guide&&t.step>=8&&floor(T/10)%2===1&&menuNudge();if(nudge)return nudge;
  let beat=floor(T/10),goal=t.step>=8&&state.guide&&beat%4===0&&nextGoal();
  if(goal)return ['Next goal ('+goalCount(goal)+'): '+goal.s,goal.go];
@@ -2456,7 +2476,7 @@ function interact(t){
 // An empty bay leads to a waiting critter, or to the map to catch one.
 function invite(t){t.note='';show(carried().length?'carrier':'wild')}
 function recordMeal(t,p){
- p.feeds++;if(p.feeds===1){addJob(t,'Scoop',spot(t,42));t.step=6}
+ p.feeds++;if(p.feeds===1){addJob(t,'Scoop',spot(t,42));t.step=max(6,t.step)}
  if(p.feeds>=10)careAward(p,'Well fed',25)
 }
 // One visit looks after both partners.
@@ -2526,8 +2546,8 @@ function controls(t,c){
  hit('Drag '+tool,X-87,y+4,34,h-8,()=>{if(!careTool&&materials.includes(tool))return openSupplies(tool);show('care')},careTool?'':'held');
  let label=careTool?tool==='brush'?'Clean':tool==='play'?'Play':tool==='drink'?'Drink':'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
  txt(label,X-49,y+6,'b','left');
- let help=careTool?tool==='brush'?(activeJob(t)?chores[task.name][0]:'Choose a yellow marker.'):tool==='food'?'Tap a feeding spot.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':'Green marks show free spots.';
- if(hover>=0&&!careTool)help=canPlace(t,tool,hover)||'Release to place.';
+ let help=careTool?tool==='brush'?(activeJob(t)?chores[task.name][0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?'Drag across the tank to lay it.':'Green marks show free spots.';
+ if(hover>=0&&!careTool)help=down?.laid?'Keep going, or let go.':canPlace(t,tool,hover)||'Release to place.';
  if(!packMode&&!careTool&&!left(t,tool))help='Empty. Buy more in Shop.';
  txt(help,X-49,y+18,'k','left');
  let v=y+h-25;
@@ -2539,7 +2559,7 @@ function controls(t,c){
 function home(){
  let t=tank();if(!t){welcome();compactClock();if(!state.tanks.length)hits=hits.filter(a=>a.label!=='Daily routine');return}
  if(!game){
- if(openedUp()&&!menuShut('Map')){
+ if(openedUp()&&!menuShut('Map')&&(!state.menus||settledIn()||!menuShut('More'))){
  btn('Watch',X-45,4,39,22,()=>watchMode(true),'dark');
  btn('Explore',X-4,4,46,22,()=>{tool='';show('explore')},'green');
  trapBadge(X+34,2)
@@ -3776,13 +3796,14 @@ function explore(){
  activities.forEach(([name,id,type],i)=>{
  let x=X-85+i%2*86,v=y+32+54*floor(i/2),locked=i>2&&!p?.name,nap=type==='feed'&&dozing(t);
  frame(x,v,84,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+42,v+17,2);txt(nap?'Asleep':name,x+42,v+36,'b');
- hit(name,x,v,84,51,()=>{if(locked)return notify('Name a resident first');startGame(type)})
+ hit(name,x,v,84,51,()=>{if(locked)return notify('Name a resident first');startGame(type)});
+ if(type==='sport'&&!locked&&menuShut('Counter'))callMark(x+78,v-4)
  });
  txt('Snacks  ×'+(t.snacks||0),X-42,y+199,'b');txt('Water  ×'+left(t,'water'),X+43,y+199,'b');
  let z=state.wild?.set,out=z&&!z.ready;
  btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
  if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+252);
- btn('Goals',X-85,y+218,48,32,()=>show('goals'),'gold');
+ doorBtn('Goals','Goals',X-85,y+218,48,32,()=>show('goals'));
  doorBtn('Counter','Counter',X-35,y+218,52,32,()=>visitCounter());
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+218,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
 }
@@ -4070,6 +4091,13 @@ function seedSack(x,y,w,h,cloth,shade,seed){
  let q=w/2;for(let j=0;j<h;j++){let f=j/h,p=round(q*(.8+.2*sin(Math.PI*min(1,f*1.15))));rect(x-p-1,y-h+j,2*p+3,1,'k');rect(x-p,y-h+j,2*p+1,1,cloth);rect(x+p-3,y-h+j,4,1,shade);if(j%3===1)for(let i=-p+2;i<p-3;i+=4)dot(x+i+j%2,y-h+j,shade)}
  rect(x-q,y,w,1,'k');let v=y-h;box(x-q-1,v-3,w+3,7,'k',2);box(x-q,v-2,w+1,5,cloth,2);oval(x,v-1,floor(q)-2,2,'b');for(let i=0;i<9;i++)dot(x-q+4+i*37%(w-6),v-2+i%3,seed);spr('leaf',x-1,y-floor(h/2)+1)
 }
+// Whoever is waiting leans in at the counter window.
+function windowGuest(id,y,h){
+ let x=X-39,name=locals[id][0],w=max(tw(name),tw('Tap to help'))+13,u=X-19,v=y+min(24,h-52);
+ ctx.save();ctx.beginPath();ctx.rect(X-58,y+4,116,h-5);ctx.clip();customerArt(id,x,y+h+8+round(sin(T*2)*.6),0,1);ctx.restore();
+ frame(u,v,w,28,'w','d','h');rect(u-3,v+13,4,5,'k');rect(u-2,v+14,4,3,'w');txt(name,u+w/2,v+5,'j');txt('Tap to help',u+w/2,v+16,'b');
+ callMark(u+w-3,v-4);hit('Talk to '+name,X-58,y,116,h,meetCustomer)
+}
 function room(){
  let h=H-46,windowH=clamp(H-269,82,136),top=42,desk=top+windowH+53;
  // On tall screens the shop's own sign hangs in the extra space.
@@ -4079,7 +4107,7 @@ function room(){
  paper(X-92,top-6,184,desk-top);
  let a=swatches[pick(0)];rect(X-93,top-7,186,6,'k');rect(X-92,top-7,184,4,a[1]);rect(X-92,top-7,184,1,a[2]);
  if(sign){let name=shopData().name,w=min(150,max(84,tw(name)+42));for(let d of [-1,1])for(let j=0;j<4;j++)rect(X+d*(w/2-9)-1,top-2+j*2,2,1,'D');frame(X-w/2,top+4,w,17,a[0],a[3],a[2]);txt(name,X,top+9,'h');if(tw(name)<112){spr('leaf',X-w/2+11,top+12);spr('leaf',X+w/2-11,top+12,1,true)}hit('My shop',X-w/2,top,w,24,door('My shop',openShopfront))}
- roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);
+ roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);let guest=menuShut('Counter')?-1:caller();if(guest>=0)windowGuest(guest,winY,winH);
  let rows=floor((windowH+8)/33);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+27+j*33+(sign?3:0),j*2+(d>0?1:0));
  // Panelling behind the counter.
  let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');rect(X-92,rail+1,184,desk-rail,a[0]);for(let i=0;i<184;i+=12){rect(X-92+i,rail+4,1,desk-rail,a[3]);rect(X-91+i,rail+4,1,desk-rail,a[1])}rect(X-92,rail+1,184,3,a[1]);rect(X-92,rail+1,184,1,a[2]);
@@ -6114,7 +6142,7 @@ function cardInfo(id){
 }
 // Runs a few times a second. Several at once, as when an older save first meets cards, share one banner.
 function checkCards(){
- if(practice||!state.known.length||!homeDone()||abs(T-cardsAt)<.4)return;cardsAt=T;
+ if(practice||!state.known.length||!homeDone()||menuShut('More')||abs(T-cardsAt)<.4)return;cardsAt=T;
  let won=cardIds.filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
  let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id)}
  bannerAt=T;chime(1050);save()
@@ -7890,7 +7918,7 @@ function mapView(){
  let u=X-80+k*40,known=state.known.includes(kinds[i]),n=w.tally?.[kinds[i]]||0;
  frame(u,v+18,39,43,known?'#e1f3bc':'p',track.spot===s&&track.kind===kinds[i]?'r':'d','h');
  spr(kinds[i],u+19,v+33,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- daySign(kinds[i],u+27,v+47);txt(known?n?'×'+n:'Seen':'???',u+14,v+49,'b')
+ if(!calm)daySign(kinds[i],u+27,v+47);txt(known?n?'×'+n:'Seen':'???',u+(calm?20:14),v+49,'b')
  });
  hit('Critters at '+name,X-85,v,170,66,()=>show('odds'))
  }
@@ -8380,10 +8408,10 @@ function catchView(){
  if(!open){textBlock(baby?'A little crack... and another...':'Shh. Lift the lid slowly.',X,y+113,150,'b');hit('Open now',x,y,170,94,()=>revealAt=min(revealAt,T-1.5));return}
  txt(p.gender+'  /  '+stage(p)+'  /  '+p.trait,X,y+101,'b');starRow(p,X,y+117);traitBars(p,y+127,14);
  txt(baby&&p.lift!=null?'Three gentle turns  /  '+statNames[p.lift]+' +1':caughtNew?'New in the Field book  +25 coins':p.moonlit?'A Moonlit critter is a very rare find!':familyLine(p),X,y+200,'j');
- if(homeless()){btn('Set up its home',X-85,y+214,170,31,firstHome,'green','leaf');if(!p.moonlit)txt(keeperName()+' has a spare tank for it!',X,y+257,'j')}
+ if(homeless()){btn('Set up its home',X-85,y+214,170,31,firstHome,'green','leaf');if(!p.moonlit){txt(keeperName()+' has a spare tank for it!',X,y+253,'j');txt('Tap a trait to see what it does.',X,y+269,'c')}}
  else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
- if(baby||!menuShut('Map')||p.moonlit)btn(baby?'Carrier':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>show(baby?'carrier':'wild'),'gold');
- if(p.moonlit){btn('What is this?',X+1,y+250,84,26,()=>openMoon(),'dark','moon');hits.at(-1).label='About Moonlit'}
+ let away=baby||!menuShut('Map');if(away)btn(baby?'Carrier':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>show(baby?'carrier':'wild'),'gold');
+ if(p.moonlit){btn('What is this?',away?X+1:X-85,y+250,away?84:170,26,()=>openMoon(),'dark','moon');hits.at(-1).label='About Moonlit'}
 }
 function pairScene(p,m,y,happy){
  let x=X-85;frame(x,y,170,66,'t','n','v');box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m');
@@ -9100,13 +9128,26 @@ function loop(time){
 }
 function point(e){let r=canvas.getBoundingClientRect();return [floor((e.clientX-r.left)*W/r.width),floor((e.clientY-r.top)*H/r.height)]}
 function find(x,y){return hits.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)}
+// Soil and sand follow the finger. One stroke is one step to undo.
+const layable=k=>k==='soil'||k==='sand';
+function layGround(d){
+ let t=tank();if(!t||!layable(tool)||hover<0)return;
+ let from=d.last??tileAt(...inTank([d.sx,d.sy])),to=hover;if(from<0)from=to;if(d.last===to)return;d.last=to;
+ let a=tileCol[from],b=tileRow[from],p=tileCol[to]-a,q=tileRow[to]-b,n=max(abs(p),abs(q));
+ for(let j=0;j<=n&&tool;j++){
+ let i=n?tileId(a+round(p*j/n),b+round(q*j/n)):to;if(canPlace(t,tool,i)||!place(t,tool,i))continue;
+ if(d.laid&&!t.ever)t.history.pop();
+ d.laid=(d.laid||0)+1;fx('leaves');dust(...tileDust(i));chime(560+d.laid*20);if(!left(t,tool))tool=''
+ }
+}
 function updateDrag(x,y){
  if(!down)return;let d=down;gameMove(d,x,y);if(d.job){choreDrag(d,x,y);return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
  if(d.drag==='piece'&&arranging)dragPiece(d,x,y);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
- if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]))
+ if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
+ if(d.drag==='tile'&&d.moved)layGround(d)
 }
 canvas.onpointerdown=e=>{
  if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y);if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y};updateDrag(x,y);if(!watching)chime(400);draw()
@@ -9118,7 +9159,7 @@ canvas.onpointerup=e=>{
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
  if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
- if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){
+ if(d.laid){}else if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){
  if(place(tank(),tool,hover)){fx(tool==='water'?'pour':'leaves');dust(...tileDust(hover));chime(620);if(tool!=='pack'&&!left(tank(),tool))tool=''}
  }else if(!d.moved||x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)d.fn(x,y);
  hover=-1;save();draw()

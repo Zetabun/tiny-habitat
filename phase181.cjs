@@ -6,6 +6,8 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
+ // Moonlit catches have their own buttons. phase243.cjs covers a Moonlit first catch.
+ moonChance=()=>0;
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,27,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt;
@@ -34,6 +36,7 @@ function run(){
  tap('Set your first trap');assert(!has('Shop')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Set up its home');assert.equal(panel,'basics');tap('Start building');quiet();
  // ---- The bar is all there, with only Shop open, and every closed button says why.
  const reasons=o=>{for(let [k,why] of Object.entries(o)){panel='';quiet();bar().find(h=>h.label===k).fn();assert.equal(toast,why,k);assert.equal(panel,'',k);assert.equal(scene,'home')}};
+ const reasons2=o=>{for(let [k,why] of Object.entries(o)){changeView('home');panel='';quiet();bar().find(h=>h.label===k).fn();assert.equal(toast,why,k);assert.equal(panel,'',k)}};
  {panel='';assert.deepEqual([...bar().map(h=>h.label)],['Shop','Care','Map','Book','Bays','More']);assert.deepEqual([...state.menus.open],['Shop']);everywhere();
  reasons({Care:'Move your critter in first',Map:'Care for your first critter first',Book:'Care for your first critter first',Bays:'Feed your critter and tidy up first',More:'Care for your first critter first'});
  assert(!has('Watch')&&!has('Explore'));bar()[0].fn();assert.equal(panel,'shop');assert(!has('Wildlife supplies')&&!has('Helpers'));everywhere();dismiss();assert.deepEqual([...rest()],[])}
@@ -43,21 +46,23 @@ function run(){
  bar()[1].fn();assert.equal(panel,'care');everywhere();for(let [l,why] of [['Live bait','Find 2 species first'],['Helpers','Find 3 species first']]){quiet();tap(l);assert.equal(toast,why);assert.equal(panel,'care')}
  dismiss();care(t,'food');assert.equal(t.step,6);draw();assert(menuShut('Bays'));clean(t,0);assert.equal(t.step,7);panel=tool='';quiet();draw();assert.equal(menuShut('Bays'),'');
  assert.equal(menuShut('Map'),'Tap Bays first');assert.equal(state.menus.news.length,0,'No cards during the first home');assert.equal(state.menus.fresh.length,0,'No New marks beside the pointer');ok()}
- // ---- The first card: Map, Book and More together, each with a line about it. An adult first catch adds nothing.
+ // ---- One step at a time: the map, then the book once a second trap is out. An adult first catch adds nothing.
  {tank().pet.good=40*DAY;tank().pet.grown=true;assert.equal(menuShut('Reserve'),'Find 2 species first');
- bar().find(h=>h.label==='Bays').fn();draw();assert.equal(panel,'next');dismiss();assert.deepEqual([...rest()],['Map','Book','More']);let s=look();assert(s.includes('New places to visit!'));everywhere();ok();
+ bar().find(h=>h.label==='Bays').fn();draw();assert.equal(panel,'next');dismiss();assert.deepEqual([...rest()],['Map']);let s=look();assert(s.includes('A new place to visit!'));everywhere();ok();
  let saved=copy(state);assert(valid(saved));tap('Got it');assert.equal(state.menus.news.length,0);assert.deepEqual([...rest()],[],'A card is shown once');
- state=restoreWorld(saved);assert.deepEqual([...rest()],['Map','Book','More'],'A card survives closing the app');tap('Open Map');assert.equal(panel,'wild');assert(!isFresh('Map')&&isFresh('Book'));assert.deepEqual([...rest()],[]);
- changeView('home');panel='';quiet();for(let [l,p] of [['Book','book'],['More','menu']]){bar().find(h=>h.label===l).fn();draw();assert.equal(panel,p);assert(!isFresh(l));dismiss()}
+ state=restoreWorld(saved);assert.deepEqual([...rest()],['Map'],'A card survives closing the app');tap('Open Map');assert.equal(panel,'wild');assert(!isFresh('Map'));assert.deepEqual([...rest()],[]);
+ reasons2({Book:'Set another trap first',More:'Set another trap first'});assert(!has('Watch')&&!has('Explore'));
+ wildStock().bait[0]=max(1,wildStock().bait[0]);assert(setTrap(0,0,0,clock,()=>.9999));assert.equal(state.wild.set.kind,null);assert.deepEqual([...rest()],['Book']);tap('Got it');reasons2({More:'Play with your critter first'});
+ changeView('home');panel='';quiet();for(let [l,p] of [['Book','book']]){bar().find(h=>h.label===l).fn();draw();assert.equal(panel,p);assert(!isFresh(l));dismiss()}
  assert(has('Watch')&&has('Explore'));
- assert.deepEqual([...shut()],['Bait','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Graphs','Helpers','Moonlit','My shop','Reserve','Status','Visitors'])}
+ assert.deepEqual([...shut()],['Bait','Cards','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Goals','Graphs','Guide','Helpers','Moonlit','More','My shop','Reserve','Routine','Status','Visitors'])}
  // ---- Every closed tile keeps its place and says how to open it.
  {for(let k of all()){let why=menuShut(k);if(!why)continue;assert(tw(why)+14<=W,why);openMenu();quiet();tap(k);assert.equal(toast,why);assert.equal(panel,'menu')}everywhere();dismiss();
  show('explore');quiet();for(let l of ['Counter','Carrier']){tap(l);assert.equal(panel,'explore');assert.equal(toast,menuShut(l))}everywhere();
- show('goals');tap('Counter');assert.equal(panel,'goals');everywhere();changeView('bays');panel='';quiet();assert(!has('Counter')&&!has('Open my shop'));tap('Visitors');assert.equal(toast,'Win a pet game in Explore first');everywhere();for(let [l,why] of [['Bait tank 1','Find 2 species first'],['My shop','Help a visitor first']]){quiet();tap(l);assert.equal(toast,why);assert.equal(panel,'')}changeView('home')}
+ show('goals');tap('Counter');assert.equal(panel,'goals');everywhere();changeView('bays');panel='';quiet();assert(!has('Counter')&&!has('Open my shop'));tap('Visitors');assert.equal(toast,'Play with your critter first');everywhere();for(let [l,why] of [['Bait tank 1','Find 2 species first'],['My shop','Help a visitor first']]){quiet();tap(l);assert.equal(toast,why);assert.equal(panel,'')}changeView('home')}
  // ---- Visitors after a game, the shop after a visit, the floor after three.
- {let t=tank();panel=tool='';quiet();T=10;assert(guide(t,stats(t)).startsWith('Win a pet game'));guideStep(t,stats(t))[1]();assert.equal(panel,'explore');dismiss();
- startGame('sport');winGame(game);leaveGame();assert.deepEqual([...rest()],['Counter']);assert(look().includes('A new place to visit!'));everywhere();tap('Open Counter');assert.equal(scene,'room');assert(!isFresh('Counter'));
+ {let t=tank();panel=tool='';quiet();T=10;t.chores=[];t.pet.food=t.pet.drink=t.pet.fun=90;assert(guide(t,stats(t)).startsWith('Time to play!'),guide(t,stats(t)));guideStep(t,stats(t))[1]();assert.equal(panel,'explore');dismiss();
+ startGame('sport');winGame(game);leaveGame();assert.deepEqual([...rest()],['Counter'],'The drawer was opened above');assert(look().includes('A new place to visit!'));everywhere();tap('Open Counter');assert.equal(scene,'room');assert(!isFresh('Counter'));
  quiet();tap('Shop floor');assert.equal(scene,'room');assert.equal(toast,'Help 3 visitors first');tap('Decor');assert.equal(panel,'');everywhere();
  changeView('home');dismiss();quiet();T=10;t.pet.food=t.pet.drink=t.pet.fun=90;t.chores=[];
  if(caller()>=0){let g=guideStep(t,stats(t));assert(g[0].startsWith('Someone is waiting'),g[0]);g[1]();assert.equal(scene,'room');changeView('home')}
