@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.6.1 · Phase 6 patch 1 · 27 December 2026
+Game version 0.7.0 · Phase 7 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -12,7 +12,7 @@ Read this file first. Every game change must update AGENTS.md in the same commit
 
 Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop with an empty bay. Build tiny ecosystems, discover who chooses to move in, name each arrival and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now eight. The player influences who arrives through the habitat. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A visitor can move out after 24 continuous hours of serious neglect. The tank remains, and the player can invite another guest.
+Keep the build and care loop appealing as species are added. There are now ten. The player influences who arrives through the habitat. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A visitor can move out after 24 continuous hours of serious neglect. The tank remains, and the player can invite another guest.
 
 ## Playable baseline
 
@@ -75,6 +75,8 @@ Shipped scope for 26 December 2026. This phase shipped with six starters and two
 | Sand lizard | Insects around rocks, twigs, logs and grass | Rocks produce insects faster at seven or more warmth |
 | Butterfly | Nectar from flowers, star lilies, clover and berries | Flowers and lilies refill faster |
 | Hedgehog | Beetles in leaves, logs, stumps and twigs | Logs shelter more beetles |
+| Newt | Water fleas in ponds and reeds, worms in moss and leaves | Clean ponds fill faster |
+| Firefly | Dewdrops on reeds, moss, ferns, lilies and grass | Reeds gather dew faster |
 
 ### Personal records, collections and return visits
 
@@ -155,6 +157,8 @@ Tap the clock and select Habitat activity to see requirements, the next check, t
 | Sand lizard | Rock and at least seven warmth | Improves the insect supply and leaves tracks in nearby sand |
 | Butterfly | Flower or star lily without mud and at least four light | Advances buds and helps the flower and a neighbouring plant |
 | Hedgehog | Leaves without mould beside a log | Reduces soiling and rot and helps a neighbouring plant |
+| Newt | Full pond without algae | Reduces soiling, refills the pond's food faster and helps a plant on the bank |
+| Firefly | Damp reeds without mould | Helps the reeds and two nearby plants |
 
 - A helped plant gains up to six health. Timed boosts increase growth or insect production by 30% for the next hour. A sparkle and the item menu indicate the boost. Normal health, moisture, cleaning, food and sleep rules still apply. Effects are local to the bay.
 - Keep daySlot, sleepAt, nextSwitch and nextWork consistent. Split advance at hour boundaries. Only tend applies the hourly effects. It records the last processed boundary and task on the resident. Draw calls and roleMotion are visual only. Include completed tasks in the away recap. Do not grant them again when dismissing it.
@@ -187,7 +191,7 @@ The existing six species now have a second arrival route. Players can still buil
 
 ### Wildlife trips
 
-- Start with a tank. **Explore → Wildlife map** opens one horizontal row of exactly five hexes. Only Forest is open. Leave the other four locked. Enter Forest and choose Leaf litter, Clearing or Brook. Each has its own scenery, three or four possible eggs and different odds for each trap and food combination. Tap the odds panel to inspect the approximate chances.
+- Start with a tank. **Explore → Wildlife map** opens one horizontal row of exactly five hexes. Forest is open from the start and the Wetland opens later, see Phase 7. Leave the other three locked. Enter Forest and choose Leaf litter, Clearing or Brook. Each has its own scenery, three or four possible eggs and different odds for each trap and food combination. Tap the odds panel to inspect the approximate chances.
 - **Shop → Wildlife supplies** sells the reusable Willow basket, Silk net and Reed box for 10, 14 and 16 coins. Berries, Seeds and Grubs cost 2, 3 and 4 per attempt. These supplies and eggs belong to the player across every bay. Keep them outside the refundable tank inventory and undo history.
 - Choosing **Set trap** consumes one matching bait. One trap can be active across the shop. The catch chance ranges from 48% to 93% based on all three selections. The trap type and bait also weight species in the local pool. A successful attempt resolves at a uniformly random millisecond within two real hours. A miss resolves at two hours. The countdown shows the time left in the whole search window, never the hidden catch time.
 - Save the outcome and absolute deadline when the trap is set. The clock, startup and return paths call the same completion check. Preserve an unclaimed egg indefinitely. The Explore alert and away recap point players to the result. Collect or reset exactly once before reusing the trap. Avoid awarding anything on redraw or rerolling when reopening a save.
@@ -213,7 +217,7 @@ Once a habitat is selected, **Explore → Wildlife map → Catch bait** opens th
 
 | Bait | Forest spot | Tool and coins | Tank requirements | Time to adult | Who can eat it |
 | --- | --- | --- | --- | --- | --- |
-| Worms | Leaf litter | Trowel, 5 | Soil, leaf litter, wet | 60 minutes | Frog, Sand lizard and Hedgehog |
+| Worms | Leaf litter | Trowel, 5 | Soil, leaf litter, wet | 60 minutes | Frog, Sand lizard, Hedgehog and Newt |
 | Aphids | Clearing | Soft brush, 6 | Compost, clover, misted | 30 minutes | Ladybird |
 | Flies | Brook | Dip net, 8 | Coir, fruit, damp | 45 minutes | Frog and Sand lizard |
 
@@ -221,7 +225,7 @@ Once a habitat is selected, **Explore → Wildlife map → Catch bait** opens th
 
 - **Bays** shows two dedicated glass tanks below the first resident row. **Bait tanks** on the catch screen shows the same pair, plus counts of unplaced youngsters. Select a free tank, choose a kind, and tap the three plus tiles. Setup and watering are free. Each tank holds one kind. Clear the setup only when empty. Starting requires two wild youngsters of that kind. A tank with one survivor can take one matching youngster.
 - Each watering lasts six real hours. Dry tanks pause and keep all progress. Water again to resume. The timer shows the next adult or new youngster. Two or more adults produce one youngster per full growth interval until six individuals share the tank. Newborns take the usual time to mature. Harvesting below two adults resets production progress. Players can take the last two if they wish.
-- **Store one** moves a single adult to the shared bait jar. **Care → Live bait** shows the current resident, food level, compatibility and jar counts. Only a named resident at 95% food or below can accept a compatible item. A live meal follows standard feeding and records what the resident ate. Woodlice, snails, crickets and butterflies keep their existing diets. Special live-food benefits and resident breeding await Adam's direction.
+- **Store one** moves a single adult to the shared bait jar. **Care → Live bait** shows the current resident, food level, compatibility and jar counts. Only a named resident at 95% food or below can accept a compatible item. A live meal follows standard feeding and records what the resident ate. Woodlice, snails, crickets, butterflies and fireflies keep their existing diets. Special live-food benefits and resident breeding await Adam's direction.
 - The resident portrait shows Male or Female alongside age and species. The shared personality routine assigns a missing gender from the resident's saved seed for both arrival paths and older saves. Keep this value through care, renaming, reload and bay changes.
 
 ### Persistence and checks
@@ -259,7 +263,7 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 | Hedgehog, Bramble | Three leaf piles, a log and 8 cover | Night | Leaf litter, rarer find |
 
 - Both have a full personality, tastes, habitat score, hourly job, pet game, coat colours, facts and keepsake. The tables in the earlier sections include them. The hedgehog eats live worms. The butterfly eats no live bait.
-- `foodBias` and `trapBias` have eight weights per row in `kinds` order. Add new species to the end so older saves and existing order stay the same. The odds panel fits four finds. The nursery basket fits eight egg types.
+- `foodBias` and `trapBias` have one weight per species in each row, in `kinds` order. Add new species to the end so older saves and existing order stay the same. The odds panel fits four finds. The nursery basket fits ten egg types.
 - The Field book shows six visitors a page with a **Page** button.
 - Timid residents now retreat from a tap right up to the glass. The retreat limit used to be narrower than the walking limit, which could move one towards the tap.
 
@@ -281,6 +285,29 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 - `saveFailed` means writing failed. Saving is retried and recovers by itself. `storageBad` means the existing save could not be read, so nothing overwrites it. Either one opens a warning with a download, then leaves a red bar on screen that reopens it.
 - `phase61.cjs` tests these with a stand-in database that can fail in four ways. After changing this area, also upgrade a save from the previous release in a real browser.
 
+## Phase 7 · The Wetland, newt and firefly
+
+### The Wetland
+
+- The second hex on the Wildlife map opens at four discovered species. The map shows progress while it is locked, then a **New** flag and a line in Explore until the first visit. `state.wild.wetland` records that visit and keeps the area open. `openAreas` is the only unlock check.
+- `areas` lists the open areas. `sites` holds three spots per area, and `areaOf` works out the area from the spot number. Add new areas at the end so saved spots stay valid. Spot one of an area suits the basket, two the net and three the reed box.
+- The spots are Moss bog, Reed bed and Quiet pool. The Forest traps, bait and prices all work here. One trap serves every area, so a tap on another area leads to the trap that is out and says so. Live bait is still caught in the Forest.
+- `marsh` paints the Wetland. `trapProp` draws the trap, flag, egg and Mabel for every area.
+
+### Newt and firefly
+
+| Resident | What attracts it | Active | Wild egg |
+| --- | --- | --- | --- |
+| Newt, Ripple | A full pond, reeds, moss and at most 2 warmth | Day | Quiet pool, Moss bog |
+| Firefly, Glimmer | Reeds, moss and 6 moisture | Night | Reed bed, Moss bog |
+
+- A habitat that suits both can attract either. A pond with one reed and one moss brings the newt. A marsh without a pond brings the firefly. One rock makes the tank too warm for a newt.
+- `glowArt` lights the firefly from inside `petSprite`, so it shows in every view. The light goes out while it sleeps. Its habitat score asks for 3 light or less so the glow stands out.
+- The newt eats live worms. The firefly eats no live bait.
+- `animal` keeps the whole sprite inside the glass for every species. `motion` still uses the full range.
+- The nursery basket shows two rows of five eggs. The next species needs a third row or pages.
+- `phase7.cjs` checks the areas, unlock, notices, shared trap, saved spots, both arrivals, behaviours, the light, both games and ten-species panels at seven sizes.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -295,6 +322,8 @@ Use the existing shared controller for every species. Give it meaningful behavio
 | Sand lizard | Basks and investigates | Sun seeker | Sun stone |
 | Butterfly | Sips nectar and flutters | Nectar trail | Silk ribbon |
 | Hedgehog | Sniffs about and curls into a ball | Beetle hunt | Acorn cap |
+| Newt | Raises its crest and paddles in ponds | Ripple trail | River charm |
+| Firefly | Flashes signals and flies at night | Light signals | Tiny lamp |
 
 1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability, overlapping matches and loss of conditions during the wait.
 2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
@@ -305,7 +334,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be found. For wild eggs, update the local species pool, trap weights, food weights, shell art, egg requirements, basket pagination and hatching tests. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. Before adding a ninth species, make room for more egg types in the nursery basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. Before adding an eleventh species, make room for more egg types in the nursery basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
@@ -331,9 +360,10 @@ node phase51.cjs
 node phase52.cjs
 node phase6.cjs
 node phase61.cjs
+node phase7.cjs
 ```
 
-The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all eight habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
+The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
 
 Test a new arrival, an older resident, Needs, Habits, Log, Mind, the clock, Habitat activity and the selected food location. Check that tapping and dragging have different outcomes in Watch, that no prompts interrupt observation and that normal controls come back on exit.
 
@@ -341,4 +371,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 12 species, four locked wildlife areas, larger tanks and bays four to six are future expansion work. Helpers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Helpers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

@@ -28,10 +28,12 @@ function run(){
  case 'Frog':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'reeds',3,4);add(t,'stump',5);break;
  case 'Butterfly':add(t,'soil',0,1,2,3,4);add(t,'flower',0,1,2);add(t,'grass',3,4);add(t,'lantern',5);break;
  case 'Hedgehog':add(t,'leaves',0,1,2);add(t,'log',3);break;
+ case 'Newt':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'reeds',2);add(t,'moss',3);break;
+ case 'Firefly':add(t,'reeds',0,1,2);add(t,'moss',3,4,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();tap('Explore');tap('Wildlife map');
- let hex=hits.filter(h=>h.label==='Forest'||h.label.startsWith('Locked area'));assert.equal(hex.length,5);
+ let hex=hits.filter(h=>['Forest','Wetland'].includes(h.label)||h.label.startsWith('Locked area'));assert.equal(hex.length,5);
  for(let x of hex.slice(1)){assert.equal(x.y,hex[0].y);tap(x.label);assert.equal(panel,'wild')}
  tap('Forest');tap('See egg odds');tap('Back to forest');tap('Next Spot');tap('Previous Spot');
  tap('Get supplies');tap('Buy Willow basket');tap('Buy Berries');assert.equal(state.coins,488);
@@ -41,7 +43,7 @@ function run(){
  t=fresh();state.coins=0;assert(!buyGear(0,true));assert(!setTrap(0,0,0));
  console.log('Five horizontal zones, locks, shop, no double charge, trap setup and reserve controls passed');
  let outcomes=new Set(),rates=new Set();
- for(let s=0;s<3;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){
+ for(let s=0;s<6;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
  assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
  let offset=0;
@@ -59,7 +61,7 @@ function run(){
  assert.equal(state.wild.set.kind,null);checkTrap(n+2*HR-1);assert(!trapReady());checkTrap(n+2*HR);
  assert(collectTrap());assert.deepEqual(keys(state.wild.eggs),[]);assert(state.wild.traps[j])
  }
- assert.equal(outcomes.size,8);assert(rates.size>=5);
+ assert.equal(outcomes.size,10);assert(rates.size>=5);
  console.log('All 27 spot, trap and bait choices passed for every possible egg, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);
@@ -98,7 +100,7 @@ function run(){
  for(let mutate of [s=>s.wild.bait[1]=-1,s=>s.wild.set.due+=3*HR,s=>s.wild.set.kind='Frog',s=>s.wild.traps[0]=false,s=>s.wild.eggs.Frog=.5,s=>s.tanks[0].egg={kind:'Frog',ms:0},s=>s.tanks[0].bag.cave=-1]){
  let bad=copy(state);mutate(bad);assert(!valid(bad))
  }
- resumeWorld(clock=n+3*HR);assert(trapReady());assert(absence.pages[0].rows.some(([,s])=>s.includes('forest trap')));
+ resumeWorld(clock=n+3*HR);assert(trapReady());assert(absence.pages[0].rows.some(([,s])=>s.includes('your trap')));
  assert(collectTrap());resumeWorld(clock);assert(!collectTrap());assert.equal(wildStock().eggs.Woodlouse,1);
  console.log('18 furnishing sprites, placement, inspection, movement, effects, packing, shelter, save upgrades and away recap passed');
  for(let [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[1200,900]]){

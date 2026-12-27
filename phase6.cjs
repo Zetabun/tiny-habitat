@@ -64,7 +64,7 @@ function run(){
  assert.equal(profileOf(kind).style,style);let t=live(kind);
  if(kind==='Hedgehog')clock=night;
  let seen=new Set;build(t,'soil',0,1);build(t,'flower',0);build(t,'leaves',9);build(t,'log',10);
- for(T=0;T<240;T+=.2){let m=motion(t);seen.add(m.action);if(floor(T*5)%25===0)draw()}
+ for(T=0;T<900;T+=.4){let m=motion(t);seen.add(m.action);if(floor(T*5)%60===0)draw()}
  assert(seen.has(0)&&seen.has(1),kind+' behaviours '+[...seen])
  }
  for(let edge of [-1,1]){

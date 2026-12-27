@@ -16,17 +16,17 @@ function run(){
  const sees=s=>look().some(w=>w.includes(s));
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label)}
- for(let s=0;s<3;s++)for(let j=0;j<3;j++){
- fresh();spotID=s;trapID=j;lureID=s;openForest();
- assert(sees('No trap set'));assert(sees('Buy first / '+trapTypes[j][0]+', '+lures[s][0]));assert(!sees('Trap set!'));
- buyGear(j,false);assert(sees('Buy first / '+lures[s][0]));buyGear(s,true);assert(sees('Ready! Tap Set trap to begin'));
+ for(let s=0;s<6;s++)for(let j=0;j<3;j++){
+ fresh();spotID=s;trapID=j;lureID=s%3;openForest();
+ assert(sees('No trap set'));assert(sees('Buy first / '+trapTypes[j][0]+', '+lures[s%3][0]));assert(!sees('Trap set!'));
+ buyGear(j,false);assert(sees('Buy first / '+lures[s%3][0]));buyGear(s%3,true);assert(sees('Ready! Tap Set trap to begin'));
  T=100;tap('Set trap');assert.equal(trapDrop,100);
  for(let d of [0,.1,.3,.4,.5,.6,.8,1.3,5]){T=100+d;assert(sees('Trap set!'));assert(words.includes('Trap set'));assert(!words.includes('No trap set'));layout()}
- assert(sees(trapTypes[j][0]+' at '+sites[s][0]));assert(sees(lures[s][0]+' used as bait'));
+ assert(sees(trapTypes[j][0]+' at '+sites[s][0]));assert(sees(lures[s%3][0]+' used as bait'));
  assert(sees('Finished by '+clockText(n+WINDOW_MS)));assert(sees('2:00:00'));
  assert(!('trapDrop' in state));assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at '+sites[s][0]));
- tap('Wildlife supplies');assert(sees('In forest'));tap('\u00d7');tap('Explore');assert(sees('Trap set 2:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
+ tap('Wildlife supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap set 2:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
  }
  console.log('Nine trap and spot pairs, missing gear, deployment, map, shop and Explore status passed');
  let frames=[];

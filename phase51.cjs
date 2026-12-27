@@ -66,7 +66,7 @@ function run(){
  assert(valid(old));restoreWorld(old);assert.equal(old.tanks[0].pet.gender,gender);old.tanks[0].pet.gender='invalid';assert(!valid(old));
  let bag=insectary();bag.jar=[2,2,2];let snacks=t.snacks;
  for(let k of [0,1,2]){
- let can=k===1?kind==='Ladybird':kind==='Hedgehog'?k===0:['Frog','Sand lizard'].includes(kind);
+ let can=k===1?kind==='Ladybird':['Hedgehog','Newt'].includes(kind)?k===0:['Frog','Sand lizard'].includes(kind);
  p.food=40;assert.equal(offerBait(t,k),can);assert.equal(p.food,can?100:40);assert.equal(bag.jar[k],can?1:2);
  assert(!offerBait(t,k));if(can)assert(p.events.some(e=>e.s.includes('live '+baitKinds[k].adult.toLowerCase())));
  assert.equal(t.snacks,snacks)
@@ -74,7 +74,7 @@ function run(){
  t=fresh();t.egg={kind,ms:0};t.nursery=true;hatchEgg(t,n);assert(['Male','Female'].includes(t.pet.gender));
  assert(valid(restoreWorld(copy(state))))
  }
- console.log('Moisture pause and catch-up, return messages, invalid saves, gender migration, hatching and all eight diets passed');
+ console.log('Moisture pause and catch-up, return messages, invalid saves, gender migration, hatching and all ten diets passed');
  for(let [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[1200,900]]){
  t=fresh('Frog');innerWidth=width;innerHeight=height;resize();tap('Explore');tap('Wildlife map');tap('Catch bait');layout();tap('Tools');layout();
  tap('Buy Trowel');tap('Catch Worms');tap('Catch Young worm');clock+=8500;tap('Catch Young worm');

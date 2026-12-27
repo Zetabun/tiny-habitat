@@ -105,6 +105,8 @@ art('Sand lizard','...........kkkkkk... ..........kgggggfkk. .........kfgwkggggf
 art('Butterfly','......k.....k...... .kkk...k...k...kkk. kfffkk..k.k..kkfffk kfwfgfkkkkkkkfgfwfk kfggggkccccckggggfk kegyggkwkckwkggygek kegygekickcikegygek .kkeeeekccckeeeekk. .kfgffekccckeffgfk. .kfwgfkkbbbkkfgwfk. .kefgk.kbbbk.kgfek. ..kkk...kkk...kkk..')
 art('Butterfly rest','......k.....k...... .......k...k....... ....kk..k.k..kk.... ...kfgkkkkkkkgfk... ...kfgkccccckgfk... ...kegkwkckwkgek... ...kegkickcikgek... ....kekkccckkek.... ....kfgkccckgfk.... ....kffkbbbkffk.... .....kkkbbbkkk..... ........kkk........')
 art('Hedgehog','.....k..k..k........ ...k.kk.kk.kk....... ...kkekkekkekk...... .kkekdekdekdekk..... ..kdekdckdekdkkkkk.. kkkcdekdekdkkhhwwhk. .kdekcdekckkpphhhhk. kkcdekdckdkphwkhhhkk .kkcdekdekdkhkkhhhkk .kdekcdkcdkkhhhhhhhk ..kkcdkckdkhiihhhkk. ...kkkkkkkkkhhhkk... ....kpk...kpkkkk....')
+art('Newt','........kk.kk........ .kkk...kvtkvtk.kkkk.. kvtvkkkvtvtvtvkCCCBk. ktvtBBBBCCBBBBCCwkBBk .kABBkBBBBBBkBBBkkBBk ..kAABBBkBkBBBBBBBiik ...kkAooffofffoffffk. .....kkBBkkkBBkkkkk.. .....kBBk..kBBkk..... .....kkkk..kkkk......')
+art('Firefly','................k..k ...............k..k. ......kkkkkkk..k.k.. ....kkBBBBBAAkkkkk.. ...kBCCBBBAAkoooork. ..kBCBBBBAAAkoooorrk .kkkkkkkkkkkkokwkork khhhhkAAAAAAkokkkoik khwwhhkAAAAAkooooork khwwwhhkkkkkkkrrrrk. .khhhhkk.kk.kkkkkk.. ..kkkkk.kk.kk.......')
 art('Curled hedgehog','......k..k..k...... ...k.kek.kek.k..... ...kekdekkdekek.k.. .kkkdekdekdekdkek.. ..kdekcdekdekdekk.. kkekdekcdekdekdck.. .kdekcdekdekcdekkk. kkcdekcdkkkkkdekdk. .kdekcdkphhhpkdekk. ..kcdekkhkkhhkcdk.. .kkkcdekphhhikdkkk. ...kkcdekkkkkdck... ....kkkcdcdckkk.... .......kkkkk.......')
 // Closed eyes replace a few pixels, listed as row, column and text. Every resident needs an entry.
 const lids={
@@ -116,7 +118,9 @@ const lids={
  'Sand lizard':[[2,12,'gg'],[3,12,'kk']],
  'Butterfly':[[5,7,'kkckk']],
  'Butterfly rest':[[5,7,'kkckk']],
- 'Hedgehog':[[7,13,'hh'],[8,13,'kk']]
+ 'Hedgehog':[[7,13,'hh'],[8,13,'kk']],
+ 'Newt':[[3,16,'BB'],[4,16,'kk']],
+ 'Firefly':[[6,14,'ooo'],[7,14,'kkk']]
 };
 for(let [k,edits] of Object.entries(lids)){
  let rows=sprites[k].slice();
@@ -136,6 +140,8 @@ function drawing(id,x,y){
  rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(x+i,y+j,n-i,1,c);i=n}})
 }
 
+art('glow','....g.... .g.....g. ...ggg... ..ghhhg.. g.ghwhg.g ..ghhhg.. ...ggg... .g.....g. ....g....')
+art('dimGlow','......... ......... ...ccc... ..cdedc.. ..cefec.. ..cdedc.. ...ccc... ......... .........')
 // The greenhouse and workbench are cached at the current display size.
 function leaf(x,y,d,len,c,hi){
  for(let i=0;i<len;i++){let w=round(1.8*sin(i*Math.PI/len));rect(x+d*i,y-floor(i*.55)-w,1,w*2+1,c);if(i>1&&i<len-1)dot(x+d*i,y-floor(i*.55)-w,hi)}
@@ -278,11 +284,16 @@ const lures=[['Berries','berry',2],['Seeds','clover',3],['Grubs','bug',4]];
 const sites=[
  ['Leaf litter','leaves',[0,1,2],[0,1,3,7]],
  ['Clearing','flower',[1,2,0],[2,3,5,6]],
- ['Brook','pond',[2,0,1],[4,1,2]]
+ ['Brook','pond',[2,0,1],[4,1,2]],
+ ['Moss bog','moss',[0,1,2],[1,9,8]],
+ ['Reed bed','reeds',[1,0,2],[3,9,4]],
+ ['Quiet pool','pond',[2,0,1],[4,8,6]]
 ];
+// Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
+const areas=[{name:'Forest',need:0},{name:'Wetland',need:4}],areaOf=s=>floor(s/3);
 // The species weights correspond to the local pool in sites.
-const foodBias=[[5,5,1,4,1,1,3,1],[2,2,6,5,1,2,2,1],[1,1,2,1,7,7,1,2]];
-const trapBias=[[5,4,2,1,1,2,1,1],[1,2,5,5,2,2,2,1],[2,3,1,1,5,4,1,2]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3],[2,2,6,5,1,2,2,1,1,4],[1,1,2,1,7,7,1,2,5,1]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2],[1,2,5,5,2,2,2,1,1,5],[2,3,1,1,5,4,1,2,5,1]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -340,7 +351,7 @@ art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkk
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
- {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog'],hint:'Look in the soil around the log.'},
+ {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt'],hint:'Look in the soil around the log.'},
  {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird'],hint:'Check the new leaves for nymphs.'},
  {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard'],hint:'Watch for larvae in the shallows.'}
 ];
@@ -380,7 +391,9 @@ const species={
  Frog:['A cool splash and a place to hide.','A full pond, 5 moisture and 3 cover.','Basil','Little flies',c=>c.pool&&c.moist>=5&&c.cover>=3,5],
  'Sand lizard':['Warm stones and dry sand suit a sunbather.','Sand, 7 warmth, 2 cover and at most 2 moisture.','Sunny','Small insects',c=>c.sand&&c.warm>=7&&c.moist<=2&&c.cover>=2,5],
  Butterfly:['Bright blooms in good light bring painted wings.','Three flowers, 4 light and 6 greenery.','Petal','Nectar',c=>c.flower>=3&&c.light>=4&&c.green>=6,6],
- Hedgehog:['A deep, leafy den draws a night wanderer.','Three leaf piles, a log and 8 cover.','Bramble','Beetles',c=>c.leaves>=3&&c.log&&c.cover>=8,6]
+ Hedgehog:['A deep, leafy den draws a night wanderer.','Three leaf piles, a log and 8 cover.','Bramble','Beetles',c=>c.leaves>=3&&c.log&&c.cover>=8,6],
+ Newt:['A cool, reedy pond hides a little dragon.','A full pond, reeds, moss and at most 2 warmth.','Ripple','Tiny worms',c=>c.pool&&c.reeds&&c.moss&&c.warm<=2,7],
+ Firefly:['Damp reeds and moss glimmer after dark.','Reeds, moss and 6 moisture.','Glimmer','Dewdrops',c=>c.reeds&&c.moss&&c.moist>=6,7]
 };
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 function blank(now){return {v:1,coins:100,tanks:[],slots:1,current:0,known:[],notes:[],barrel:0,rain:now,day:dateKey(now),muted:false,guide:true,awards:[]}}
@@ -1147,10 +1160,12 @@ function objectArt(t,i,a,mini=false){
 function animal(t){
  let p=t.pet,m=motion(t),{x,y,lift,sleep,flip}=m,active=actionUntil>now(),k=p.kind;
  let stageID=ageFactor(p,now()),s=stageID===0?1:2,ill=p.health<40;
+ // Keep the whole animal inside the glass.
+ let half=sprites[k][0].length*s/2;x=round(clamp(x,X-78+half,X+78-half));
  let z=round(y-lift+(active?sin(T*13)*2:sleep?sin(T*2):sin(T*3)*.6));
  if(k==='Snail'&&!sleep)for(let i=4;i<20;i++)alpha(.54-i*.018,()=>rect(x+i*(flip?1:-1),y+6+sin(i*.4)*2,2,1,'u'));
  oval(x,y+5*s,6*s,2*s,'#12232e64');
- if(k==='Ladybird'&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
+ if(['Ladybird','Firefly'].includes(k)&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
  if(stageID===3)alpha(.17,()=>oval(x,z,17,14,'y'));
  if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep);
  if(stageID===3||stageID===2)rect(x-2,z+3,4,1,stageID===3?'g':'h');
@@ -1310,7 +1325,9 @@ const profiles={
  Frog:{home:['pond','moss','rock','log'],pace:4,mode:'hop',acts:['Fly catch','Pond splash'],game:'Fly catcher',style:'catch',token:'bug'},
  'Sand lizard':{home:['rock','sand','lamp'],pace:5.5,mode:'dash',acts:['Basking','Investigating'],game:'Sun seeker',style:'sun',token:'sun'},
  Butterfly:{home:['flower','lily','clover'],pace:4.5,mode:'fly',acts:['Sipping nectar','Fluttering'],game:'Nectar trail',style:'sequence',token:'flower'},
- Hedgehog:{nocturnal:true,home:['leaves','log','stump'],pace:5,mode:'walk',acts:['Sniffing about','Curled up'],game:'Beetle hunt',style:'memory',token:'leaf'}
+ Hedgehog:{nocturnal:true,home:['leaves','log','stump'],pace:5,mode:'walk',acts:['Sniffing about','Curled up'],game:'Beetle hunt',style:'memory',token:'leaf'},
+ Newt:{home:['pond','reeds','moss'],pace:6.5,mode:'walk',acts:['Crest display','Pond paddle'],game:'Ripple trail',style:'path',token:'drop'},
+ Firefly:{nocturnal:true,home:['reeds','moss','lily'],pace:5,mode:'fly',acts:['Signal flash','Night flight'],game:'Light signals',style:'sequence',token:'glow'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -1346,7 +1363,9 @@ function motion(t,close=true){
  goals.sort((a,b)=>a.rank-b.rank);
  function dest(n){
  let water=!sleep&&p.drink<25?t.cells.findIndex((a,i)=>waterSource(t,i)):-1;
- let stop=sleep?p.nest:water>=0?water:memoryStop(t,p,n);
+ // Every newt returns to its pond, whatever its habits.
+ let swim=k==='Newt'&&!sleep&&p.food>=35&&n%3===0?t.cells.findIndex(a=>a.o==='pond'):-1;
+ let stop=sleep?p.nest:water>=0?water:swim>=0?swim:memoryStop(t,p,n);
  if(isTile(stop))return residentPoint(t,stop);
  let range=p.trait==='Adventurous'||seed%5===4?2:p.trait==='Lazy'?6:3;
  if(goals.length&&(sleep||n%range!==1)){
@@ -1365,8 +1384,9 @@ function motion(t,close=true){
  if(k==='Snail'&&s%3===1&&p.food>=35){let f=sin(Math.PI*u);x+=((seed%2?X-69:X+69)-x)*f;y+=(Y-44-y)*f;if(f>.78)action=0}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
- else if(q===1&&(!flying||['flower','lily'].includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to)))action=0;
+ else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to)))action=0;
  if(k==='Hedgehog'&&q===1&&s%4===3)action=1;
+ if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(responding){
  let f=T-reaction.at,m=min(1,f*2),r=min(1,(2.7-f)*2);
  let curled=roll&&f<({Timid:2.2-min(1,p.bond/8),Lazy:1.9,Playful:.38,Curious:.46,Adventurous:.8}[p.trait]??1)*(p.bond>=12?.5:1);
@@ -1392,8 +1412,15 @@ function motion(t,close=true){
 function specialArt(t,m,x,z,s){
  let p=t.pet,k=p.kind,d=m.flip?-1:1;
  if(m.action>=0&&scene==='home'&&!panel&&!tool&&!zoom&&p.name)observe(p,m.action);
+ if(k==='Newt'&&m.action===0){for(let j=0;j<3;j++){let h=round(3+2*sin(T*7+j));rect(x+d*(j*3-3)*s-1,z-5*s-h,2,h,j%2?'v':'t');rect(x+d*(j*3-3)*s-1,z-5*s-h-1,2,1,'u')}for(let j=0;j<2;j++)oval(x-d*(14+j*5+floor(T*4)%3)*s*.7,z+5*s,3,1,'#91fcff50')}
+ if(k==='Newt'&&m.action===1){
+ petSprite(p,x,z+sin(T*3),s,m.flip);
+ rect(x-11*s,z+2*s,22*s,3*s,'#308db2b0');for(let j=0;j<3;j++){let q=(T*.6+j/3)%1;rect(x-(6+q*5)*s,z+3*s+j,(12+q*10)*s,1,j%2?'q':'x')}
+ return true
+ }
  if(m.action===1&&k==='Hedgehog'){spr('Curled hedgehog',x,z,s,false,palette(p.coat));return true}
  if(m.action===0&&k==='Hedgehog')for(let j=0;j<3;j++){let u=(T*1.5+j/3)%1;alpha(.8-u*.6,()=>rect(x+d*(9*s+2+u*7),z+s+(j-1)*3-u*3,2,1,'w'))}
+ if(m.action===0&&k==='Firefly')for(let j=0;j<3;j++){let q=(T*.8+j/3)%1,a=(6+q*13)*s;alpha((1-q)*.8,()=>{for(let b=0;b<26;b++)dot(x-d*7*s+cos(b*.242)*a,z+3*s+sin(b*.242)*a*.8,'y')})}
  if(m.action===0&&k==='Butterfly')for(let j=0;j<4;j++){let u=(T*.9+j/4)%1;rect(x+(j-1.5)*6+sin(T*3+j)*2,z+7*s-u*14,2,2,j%2?'g':'h')}
  if(m.action===1&&(k==='Woodlouse'||k==='Snail')){
  let r=4*s;oval(x,z,r,r,'k');oval(x,z,r-1,r-1,k==='Snail'?'e':'B');
@@ -2050,8 +2077,8 @@ function explore(){
  });
  txt('Snacks  ×'+(t.snacks||0),X-42,y+199,'b');txt('Water  ×'+left(t,'water'),X+43,y+199,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check forest trap':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
- if(out)hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+252);
+ btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':newArea()?'Map  /  Wetland open!':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ if(out||!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+252);
  btn('Goals',X-85,y+218,82,32,()=>show('goals'),'green','ribbon');
  btn('Counter',X+1,y+218,84,32,()=>visitCounter(),'gold','shop')
 }
@@ -2123,21 +2150,21 @@ function activityLayer(t){
  }
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;
- help=sequence?p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':'Tap the flowers in the order they flash.':'Remember which leaf hides the '+(p.kind==='Hedgehog'?'beetle':'woodlouse')+'. Tap it once covered.';
+ help=sequence?p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':'Tap the flowers in the order they flash.':'Remember which leaf hides the '+(p.kind==='Hedgehog'?'beetle':'woodlouse')+'. Tap it once covered.';
  let order=[g.pick,(g.pick+1+g.seed%2)%4,(g.pick+3)%4];
  g.points.forEach(([x,v],i)=>{
  let flash=study&&(sequence?order[floor(a/.53)]===i:g.pick===i);
- oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?p.kind==='Hedgehog'?'bug':'Woodlouse':sequence?p.kind==='Butterfly'?'lily':'flower':'leaf',x,v,2);
+ oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?p.kind==='Hedgehog'?'bug':'Woodlouse':sequence?p.kind==='Butterfly'?'lily':p.kind==='Firefly'?flash||g.lit===i&&T-g.litAt<.3?'glow':'dimGlow':'flower':'leaf',x,v,2);
  if(!study)playHit('Choose '+i,x,v,()=>{
- if(i===(sequence?order[g.streak]:g.pick)){if(!sequence||++g.streak===3){g.streak=0;good(x,v)}else chime(850)}
+ g.lit=i;g.litAt=T;if(i===(sequence?order[g.streak]:g.pick)){if(!sequence||++g.streak===3){g.streak=0;good(x,v)}else chime(850)}
  else{g.streak=0;rollRound();notify('Watch once more')}
  },31)
  })
  }else if(mode==='path'){
- help='Trace the glowing trail from the snail to the leaf in one stroke.';
+ help=p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
  let b=g.path??=Array.from({length:5},(_,i)=>[X-54+27*i,Y+round(25*sin(i*1.35+g.seed))]);
  for(let j=0;j<b.length;j++){let [x,v]=b[j];if(j)line(...b[j-1],x,v,'u',2);oval(x,v,5,5,j<=(g.idx||0)?'m':'w')}
- spr('leaf',...b[4]);spr('Snail',...b[g.idx||0]);let [x,v]=b[0];
+ spr(p.kind==='Newt'?'reeds':'leaf',...b[4]);spr(p.kind==='Newt'?'Newt':'Snail',...b[g.idx||0]);let [x,v]=b[0];
  hit('Trace trail',x-18,v-18,36,36,()=>{},'path')
  }else{
  let sun=mode==='sun',u=sin(a*2.6+g.seed)*55,goal=(g.pick-1.5)*23;
@@ -2312,7 +2339,7 @@ function bondGain(p,points){
  }
  if(p.bond>=65&&now()-p.born>=10*DAY)careAward(p,'Best friend',150)
 }
-const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap'};
+const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp'};
 function releaseResident(t,p){
  if(t.pet!==p||stage(p)!=='Adult'||now()-p.born<5*DAY)return;
  let e=entry(p);e.relics.push({name:p.name,at:now(),gift:relics[p.kind]||'Leaf print'});
@@ -2417,6 +2444,8 @@ function fx(key){
  }else if(key==='Cricket'){for(let i=0;i<5;i++)blip(3500,4210,.066,.009,.078*i)}
  else if(key==='Frog'){for(let i=0;i<8;i++)blip(200+i*18,93,.11,.027,i*.044,'triangle')}
  else if(key==='Hedgehog'){for(let i=0;i<4;i++)hiss(620+i%2*180,.08,.055,i*.12)}
+ else if(key==='Newt'){for(let i=0;i<3;i++)blip(240+i*70,620+i*90,.12,.03,i*.11)}
+ else if(key==='Firefly'){for(let i=0;i<4;i++)blip(1500+i%2*620,1520+i%2*630,.09,.018,i*.13)}
  else if(key==='Butterfly'){for(let i=0;i<3;i++)hiss(5200,.05,.016,i*.09)}
  else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
  else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
@@ -2508,7 +2537,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. Export a backup to move your habitat.',X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.6.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.7.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
@@ -2547,7 +2576,7 @@ function residentSheet(t,p){
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just arrived'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');
  txt(sub,cx,y+28,'c');txt(coats[p.coat]+' '+p.kind,cx,y+41,'b');txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
- textBlock(p.hatched?'Your '+p.kind.toLowerCase()+' hatched from a forest egg!':'Your habitat attracted a '+p.kind.toLowerCase()+'!',X,y+91,144);
+ textBlock(p.hatched?'Your '+p.kind.toLowerCase()+' hatched from a wild egg!':'Your habitat attracted a '+p.kind.toLowerCase()+'!',X,y+91,144);
  if(p.reward)txt('New entry  +25 coins',X,y+127,'j');
  txt(coats[p.coat]+'  /  '+coatOdds[p.coat]+' chance',X,y+151,'c');
  btn('Name visitor',X-76,y+190,152,32,()=>rename(p));
@@ -2639,7 +2668,9 @@ const diets={
  Frog:{reeds:'Little flies',pond:'Little flies',flower:'Little flies',lily:'Little flies',log:'Little flies'},
  'Sand lizard':{cactus:'Small insects',rock:'Small insects',twigs:'Small insects',log:'Small insects',grass:'Small insects'},
  Butterfly:{flower:'Nectar',lily:'Nectar',clover:'Nectar',berry:'Nectar'},
- Hedgehog:{leaves:'Beetles',log:'Beetles',stump:'Beetles',twigs:'Beetles'}
+ Hedgehog:{leaves:'Beetles',log:'Beetles',stump:'Beetles',twigs:'Beetles'},
+ Newt:{pond:'Water fleas',reeds:'Water fleas',moss:'Tiny worms',leaves:'Tiny worms'},
+ Firefly:{reeds:'Dewdrops',moss:'Dewdrops',frond:'Dewdrops',lily:'Dewdrops',grass:'Dewdrops'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -2664,7 +2695,9 @@ const influences={
  Frog:'Flowers bring extra pond flies.',
  'Sand lizard':'Warm rocks attract more insects.',
  Butterfly:'Flowers refill with nectar faster.',
- Hedgehog:'Logs shelter more beetles.'
+ Hedgehog:'Logs shelter more beetles.',
+ Newt:'Clean ponds fill with water fleas faster.',
+ Firefly:'Reeds gather dew faster.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -2680,6 +2713,8 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Sand lizard'&&a.o==='rock'&&c.warm>=7)bonus*=1.45;
  if(t.pet?.kind==='Butterfly'&&['flower','lily'].includes(a.o))bonus*=1.35;
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
+ if(t.pet?.kind==='Newt'&&a.o==='pond')bonus*=1.35;
+ if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){
@@ -2920,12 +2955,19 @@ function palette(c){
  if(!shades)return {};
  let map={};['Ajd','Bler','Cmfo','Dygp'].forEach((group,j)=>{for(let key of group)map[key]=shades[j]});return map
 }
+// A firefly's light. It goes out while the firefly sleeps.
+function glowArt(x,y,s,power){
+ if(power<=0)return;
+ let dark=clockPhase()==='Day'?.6:1;
+ [[15,7,'m',.1],[11,5,'y',.17],[7,3,'g',.3],[4,2,'h',.5]].forEach(([a,b,c,o])=>alpha(o*dark*(.4+.6*power),()=>oval(x,y,round((a+b*power)*s*.8),round((a+b*power)*s*.68),c)))
+}
 // Living residents close their eyes whenever they sleep, in every view. Album pages have no birth time and stay awake.
 function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,now())){
  let id=p.kind,alive=p.born!=null,beat=T+(p.seed||0)%7;
  if(id==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id='Butterfly rest';
  if(asleep||alive&&beat%5.3<.15)id+=' eyes shut';
- spr(id,x,y,s,flip,{...swap,...palette(p.coat)});
+ if(p.kind==='Firefly'&&alive)glowArt(x+(flip?7:-7)*s,y+3*s,s,asleep?0:.55+.45*sin(T*2.2+(p.seed||0)));
+ spr(id,x,y,s,flip,{...swap,...palette(p.coat),...(p.kind==='Firefly'&&asleep?{h:'e',w:'f'}:{})});
  if(p.coat>=3&&sin(T*2+p.coat)>.5){rect(x+6*s,y-6*s,1,5,'w');rect(x+6*s-2,y-6*s+2,5,1,'g')}
 }
 let colourPage=0,findID=0;
@@ -3051,7 +3093,9 @@ const speciesFacts={
  Frog:['I settle by a pond, moss or a shady log.','Flowers near a clean pond bring more flies for me to catch.'],
  'Sand lizard':['A warm rock near a heat lamp suits me.','Warm stones attract small insects for me to hunt.'],
  Butterfly:['I fold my wings and rest among the flowers.','I sip nectar and leave the petals alone. More blooms mean more meals.'],
- Hedgehog:['I curl up under leaves or beside an old log.','I root through leaf litter for beetles after dark.']
+ Hedgehog:['I curl up under leaves or beside an old log.','I root through leaf litter for beetles after dark.'],
+ Newt:['I keep cool in the pond and rest under wet moss.','I raise my crest to say hello. Too much heat makes me grumpy.'],
+ Firefly:['I sleep in the reeds all day and light up after nine.','I flash to send messages. Damp reeds give me dew to sip.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];
@@ -3139,7 +3183,7 @@ function resumeWorld(n=now()){
  if(!rows.length)rows.push(['leaf','No big changes in this bay']);
  return {name:'Bay '+(j+1)+(a.name?'  /  '+a.name:''),rows,j}
  });
- let common=[];if(trapReady())common.push(['basketTrap','Check the forest trap']);
+ let common=[];if(trapReady())common.push(['basketTrap','Check your trap']);
  if(beforeBait)s.insects.beds.forEach((b,i)=>{
  let count=adultCount(b)-beforeBait[i][0];
  if(count>0)common.push([baitKinds[b.kind].icon,'Bait '+(i+1)+'   '+baitKinds[b.kind].name+' ready  +'+count]);
@@ -3809,7 +3853,9 @@ const work={
  Frog:['Hunting gnats','A clean, filled pond','Catches gnats and splashes the bank to help plants.','bug'],
  'Sand lizard':['Digging for bugs','A rock and 7 warmth','Uncovers insects by rocks and leaves tracks in sand.','sun'],
  Butterfly:['Pollinating','A flower and 4 light','Carries pollen so blooms and a nearby plant grow faster.','flower'],
- Hedgehog:['Rooting about','Leaves beside a log','Clears pests from the leaves and freshens the tank.','leaf']
+ Hedgehog:['Rooting about','Leaves beside a log','Clears pests from the leaves and freshens the tank.','leaf'],
+ Newt:['Clearing the pond','A clean, filled pond','Eats wrigglers, freshens the tank and helps plants on the bank.','drop'],
+ Firefly:['Lighting the marsh','Damp reeds','Its glow helps the reeds and two nearby plants grow.','glow']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -3821,7 +3867,9 @@ function projectTile(t,i,n,c){
  case 'Frog':return a.o==='pond'&&a.w===6&&waterSource(t,i);
  case 'Sand lizard':return a.o==='rock'&&c.warm>=7;
  case 'Butterfly':return ['flower','lily'].includes(a.o)&&a.w!==2&&c.light>=4;
- case 'Hedgehog':return a.o==='leaves'&&!hasJob(t,'Mould',i)&&neighbors(i).some(j=>t.cells[j].o==='log')
+ case 'Hedgehog':return a.o==='leaves'&&!hasJob(t,'Mould',i)&&neighbors(i).some(j=>t.cells[j].o==='log');
+ case 'Newt':return a.o==='pond'&&a.w===6&&waterSource(t,i);
+ case 'Firefly':return a.o==='reeds'&&a.w!==2&&irrigated(t,i,n)&&!hasJob(t,'Mould',i)
  }
 }
 function nextWork(p,n){
@@ -3891,6 +3939,13 @@ function tend(t,p,end){
  case 'Hedgehog':
  t.soiling=max(0,(t.soiling||0)-1.5);a.rot=max(0,(a.rot||0)-.4);enrich(a);if(plant)enrich(plant);
  text=plant?'I cleared pests from a nearby plant.':'I turned the leaves over for beetles.';break;
+ case 'Newt':
+ t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(plant)enrich(plant);
+ text=plant?'I cleared the pond and splashed a plant.':'I ate the wrigglers in my pond.';break;
+ case 'Firefly':{
+ let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);enrich(a);near.forEach(enrich);
+ text=near.length?'My glow woke the plants around the reeds.':'I lit up the reeds.';break
+ }
  }
  m.effect={i,at:end,text};placeMemory(t,p,i,end,'helping in the tank');
  thought(p,end,text,'leaf',3*HR);countEvent(t,'tended')
@@ -3917,7 +3972,7 @@ function roleArt(t,m,x,z){
  if(m.role!==1)return;
  let p=t.pet;for(let j=0;j<3;j++){
  let v=(T*1.3+j/3)%1,u=x+(j-1)*13+sin(T*3+j)*4;
- if(p.kind==='Frog')oval(x,z+7,4+floor(v*12),2,'#91fcff50');
+ if(['Frog','Newt'].includes(p.kind))oval(x,z+7,4+floor(v*12),2,'#91fcff50');
  else if(p.kind==='Snail')rect(u,z+9+v*3,3,2,'u');
  else rect(u,z+6-v*11,2,2,p.kind==='Sand lizard'?'f':'y')
  }
@@ -4030,7 +4085,9 @@ const tastes={
  Frog:[['pond','log'],['moss','log'],['flower','rock'],[2,3]],
  'Sand lizard':[['rock','twigs'],['rock','log'],['twigs','lamp'],[7,8]],
  Butterfly:[['flower','clover'],['flower','grass'],['moss','log'],[2,4]],
- Hedgehog:[['leaves','log'],['log','leaves'],['twigs','moss'],[2,3]]
+ Hedgehog:[['leaves','log'],['log','leaves'],['twigs','moss'],[2,3]],
+ Newt:[['pond','moss'],['moss','reeds'],['log','flower'],[0,1]],
+ Firefly:[['reeds','moss'],['reeds','moss'],['flower','log'],[2,3]]
 };
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
@@ -4078,14 +4135,21 @@ function bayFit(t,c=stats(t),n=now()){
  case 'Hedgehog':
  requirement(c.leaves>=3,'Put down three leaf piles. You have '+c.leaves+'.','leaves');
  requirement(c.log,'Add a log to shelter beetles.','log');cover(8);
- requirement(c.soil>=4,'Lay soil on four tiles for rooting about.','soil');break
+ requirement(c.soil>=4,'Lay soil on four tiles for rooting about.','soil');break;
+ case 'Newt':
+ requirement(c.pool,pool>=0?'Fill the pond with six pours.':'Add a pond, then fill it.','pond',pool);
+ requirement(c.reeds,'Plant reeds to hide in.','reeds');requirement(c.moss,'Add moss for a cool resting spot.','moss');
+ requirement(c.warm<=2,'Keep it cool. Pack rocks or lamps to reach two warmth. Now '+c.warm+'.','pack');break;
+ case 'Firefly':
+ requirement(c.reeds,'Plant reeds to land on.','reeds');requirement(c.moss,'Add moss to hold the damp.','moss');moisture(6);
+ requirement(c.light<=3,'Too bright to see my glow. Pack a lamp or lantern.','pack');break
  }
  function row(group,title,icon,points,cap,tip,item='',index=-1){
  let a={title,icon,points,cap,tip,item,index,done:points===cap};group.push(a);return a
  }
  let need=needs[0],native=!!species[k][4](c);
  row(rows,'Terrain','soil',28-7*needs.length,28,need?.tip||'The terrain and shelter suit this species.',need?.item,need?.index);
- let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves'}[k];
+ let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds'}[k];
  let inspect=typeTile(t,task),workHint='Set up '+work[k][1].toLowerCase()+'.';
  if(['Ladybird','Butterfly'].includes(k)&&inspect<0)inspect=typeTile(t,'lily');
  if(wi<0&&inspect>=0){
@@ -4093,7 +4157,7 @@ function bayFit(t,c=stats(t),n=now()){
  else if(k==='Sand lizard'){workHint='Add a heat lamp for seven warmth.';task='lamp';inspect=-1}
  else if(k==='Butterfly'&&c.light<4){workHint='Add a lantern for four light.';task='lantern';inspect=-1}
  else if(k==='Hedgehog'&&inspect>=0&&!hasJob(t,'Mould',inspect)){workHint='Set a log beside the leaves. Move one next to the other.'}
- else workHint=k==='Frog'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
+ else workHint=k==='Frog'||k==='Newt'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
  }
  row(rows,'Habitat task','leaf',wi<0?0:12,12,wi<0?workHint:work[k][2],task,wi<0?inspect:wi);
  let food=t.cells.findIndex((a,i)=>source(t,a)&&bedRate(t,c,a,i,n)>0);
@@ -4182,7 +4246,7 @@ function localVisit(t,m,f){
  let [x,y]=residentPoint(t,i),r=clamp(min(f,9-f)/2,0,1);
  if(act==='Showing off'){
  let w=sin(f*3),h=abs(sin(f*3));
- x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog'].includes(p.kind)?3:10)
+ x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog','Newt'].includes(p.kind)?3:10)
  }
  if(act==='Nestling'||act==='Hiding'||act==='Cooling off')y-=4;
  if(act==='Basking'||act==='Warming up')y+=3;
@@ -4341,15 +4405,18 @@ function stagesView(t){
 function validWild(s){
  const a=s.wild,num=n=>Number.isSafeInteger(n)&&n>=0,list=(x,len,test)=>Array.isArray(x)&&x.length===len&&x.every(test);
  if(a!=null){
- if(!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
+ if(!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||a.wetland!=null&&typeof a.wetland!=='boolean'||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
  let z=a.set;
- if(z!=null&&(![z.spot,z.trap,z.bait].every(v=>num(v)&&v<3)||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?z.due===z.start+WINDOW_MS:sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
+ if(z!=null&&(![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?z.due===z.start+WINDOW_MS:sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
  }
  return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&
  (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
  keys(furnishings).every(k=>t.bag?.[k]===undefined||num(t.bag[k])))
 }
 function wildStock(){return state.wild??={traps:[false,false,false],bait:[0,0,0],eggs:{},set:null}}
+// The Wetland opens at four species. A trap already out there keeps it open.
+function openAreas(){return state.known.length>=areas[1].need||state.wild?.wetland||state.wild?.set?.spot>=3?2:1}
+function newArea(){return openAreas()>1&&!state.wild?.wetland}
 let spotID=0,trapID=0,lureID=0,eggID=0;
 function buyGear(i,isBait){
  let w=wildStock(),cost=(isBait?lures:trapTypes)[i][2];
@@ -4361,7 +4428,7 @@ function buyGear(i,isBait){
 }
 function chances(s,j,b){
  let site=sites[s],pool=site[3];
- let rate=48+[25,11,0][(j-s+3)%3]+[20,10,0][site[2].indexOf(b)];
+ let rate=48+[25,11,0][(j-s%3+3)%3]+[20,10,0][site[2].indexOf(b)];
  let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]),sum=weights.reduce((a,b)=>a+b);
  return {rate,pool,weights,sum}
 }
@@ -4386,7 +4453,7 @@ function checkTrap(n){
 function collectTrap(){
  let w=wildStock(),z=w.set;
  if(!z?.ready)return false;
- w.set=null;
+ w.set=null;spotID=z.spot;
  if(z.kind){w.eggs[z.kind]=(w.eggs[z.kind]||0)+1;eggID=kinds.indexOf(z.kind);fx('win')}
  else chime(420);
  save();return true
@@ -4432,11 +4499,11 @@ function returnEgg(t){
 }
 function hatchEgg(t,n){
  let kind=t.egg.kind;delete t.egg;t.nursery=false;t.plan={kind,egg:true};arrive(t,n);
- t.pet.hatched=true;thought(t.pet,n,'I hatched from a forest egg!','heart');
+ t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 function eggArt(k,x,y,size=1){
- let c=['D','v','m','o','q','g','i','d'][kinds.indexOf(k)];
+ let c=['D','v','m','o','q','g','i','d','A','y'][kinds.indexOf(k)];
  spr('shellEgg',x,y,size,false,{g:c,h:'w',w:'h'})
 }
 function nestArt(t){
@@ -4480,6 +4547,10 @@ function woodland(y,s=-1,z=null){
  if(s===1)for(let i=0;i<5;i++)spr('flower',X-48+i*6,y+52+r(9));
  if(wet){spr('reeds',X-21,y+61);spr('reeds',X+26,y+56)}
  for(let i=0;i<11;i++){let u=x+r(160)+sin(T+i)*3,v=y+12+r(44)+sin(T*1.4+i)*3;rect(u,v,2,2,'h')}
+ trapProp(y,z,s);ctx.restore()
+}
+// The set trap, its flag and any egg. Mabel waits with the basket on the map.
+function trapProp(y,z,s){
  if(z){
  let a=z.ready?99:T-trapDrop,fall=a<.3?round(78*(1-(a/.3)**2)):a<.5?round(7*sin((a-.3)/.2*Math.PI)):0;
  oval(X,y+69,fall>20?10:18,fall>20?2:4,'n');
@@ -4496,60 +4567,108 @@ function woodland(y,s=-1,z=null){
  else if(!z.ready)spr(lures[z.bait][1],X,y+60-fall);
  if(a>=.3&&a<.8)for(let j=0;j<12;j++){let q=(a-.3)*2,d=j%2?1:-1;rect(X+d*(12+(5+j*2)*q),y+69-(j%4)*5*q+5*q*q,3,3,j%3?'h':'d')}
  }else if(s<0){spr('keeper',X-10,y+54);spr('basketTrap',X+8,y+64,2)}
- ctx.restore()
 }
-function forestBanner(y,s,z){
- frame(X-85,y,170,82,'a','n','j');woodland(y+2,s,z)
+// The Wetland banner. Bog, reed bed and quiet pool share the light and water but not the foreground.
+function marsh(y,s=-1,z=null){
+ let x=X-83,r=rng(341),bog=s===3,bed=s===4,pool=s===5;
+ ctx.save();ctx.beginPath();ctx.rect(x,y,166,78);ctx.clip();
+ for(let i=0;i<40;i++)rect(x,y+i,166,1,i<9?'#8fc9d6':i<18?'#b5dccf':i<27?'#e3e6bd':'#f6dca0');
+ oval(x+44,y+17,9,9,'h');oval(x+44,y+17,7,7,'w');
+ for(let i=0;i<22;i++){let u=x+i*8;oval(u,y+36+r(4),10,7+r(5),i%2?'#7fb9a0':'#8cc5a4')}
+ for(let i=0;i<15;i++){let u=x+i*12+r(6);oval(u,y+43,11,7+r(4),i%2?'t':'#4a9b76')}
+ rect(x,y+44,166,40,'s');
+ for(let i=0;i<34;i++){let v=y+45+i;rect(x,v,166,1,i<5?'q':i<16?'s':'z')}
+ for(let i=0;i<13;i++)alpha(.5,()=>rect(x+38+r(13)-6,y+45+i*2,14-i,1,'h'));
+ for(let i=0;i<44;i++){let v=y+46+r(32);rect(x+(r(176)+T*(2+i%3))%176-8,v,4+r(9),1,v<y+58?'x':'q')}
+ // A willow trails over the water.
+ for(let j=0;j<66;j++)rect(x+143+round(sin(j/9)*3)-floor(j/15),y+j+3,9+floor(j/9),1,'b');
+ for(let j=0;j<66;j++)rect(x+145+round(sin(j/9)*3)-floor(j/15),y+j+3,3,1,'d');
+ for(let j=0;j<9;j++)oval(x+118+r(48),y+r(9),15,8,['a','j','l'][j%3]);
+ for(let j=0;j<17;j++){let u=x+102+j*4,len=14+r(23);for(let q=0;q<len;q++){let w=u+round(sin(q/6+j+T*.7)*q/14);rect(w,y+4+q,1,1,q%3?'j':'m');if(q%3===0)rect(w+(j%2?1:-1),y+4+q,1,2,'l')}}
+ function blade(u,v,h,lean){for(let q=0;q<h;q++)rect(u+round(lean*q*q/h/9+sin(T+u)*q/h),v-q,q<h-5?2:1,1,q<4?'a':q%4?'j':'l')}
+ function rush(u,v,h){let w=round(sin(T+u)*1.2);line(u,v,u+w,v-h,'j',1);rect(u+w-2,v-h-9,5,10,'k');rect(u+w-1,v-h-8,3,8,'c');rect(u+w-1,v-h-8,1,8,'e');rect(u+w,v-h-12,1,3,'f')}
+ function clump(u,v,n,h){for(let q=0;q<n;q++)blade(u+r(n*2)-n,v+r(3),h-5+r(10),r(9)-4)}
+ function pad(u,v,a,flower){oval(u,v+1,a,3,'z');oval(u,v,a,3,'j');oval(u-1,v-1,a-2,2,'l');rect(u,v-1,a,1,'s');if(flower){oval(u-3,v-4,4,2,'k');oval(u-3,v-4,3,2,'i');rect(u-5,v-6,1,3,'w');rect(u-1,v-6,1,3,'w');oval(u-3,v-5,1,1,'g')}}
+ // Two banks frame the trap and leave the middle clear.
+ for(let i=0;i<166;i++){let d=abs(i-83),h=d<36?0:round((d-34)*.42+sin(i/5)*2);if(h>0){rect(x+i,y+78-h,1,h,'c');rect(x+i,y+78-h,1,min(h,4),'j');rect(x+i,y+78-h,1,min(h,2),(i*7)%5?'l':'m')}}
+ for(let i=0;i<3;i++)pad(x+[52,113,34][i],y+[56,54,49][i],[11,9,7][i],pool&&i<2);
+ if(bog||s<0){for(let i=0;i<9;i++){let u=x+12+r(38)+(i%2?100:0),v=y+63+r(9);oval(u,v+1,10,5,'a');oval(u,v,9,4,'j');oval(u-1,v-1,7,3,'l');oval(u-2,v-2,4,1,'m')}}
+ if(bog){spr('log',x+36,y+58,2);spr('shroom',x+45,y+66);for(let i=0;i<5;i++){let u=x+122+i*8;rect(u,y+56+i%2*3,1,8,'l');dot(u,y+55+i%2*3,'r');dot(u+1,y+55+i%2*3,'o')}}
+ for(let d of [-1,1]){clump(X+d*74,y+76,bed?15:9,bed?44:27);for(let i=0;i<(bed?4:2);i++)rush(X+d*(77-i*9),y+72,(bed?37:21)-i*5)}
+ if(bed)for(let d of [-1,1]){clump(X+d*49,y+70,6,28);rush(X+d*47,y+69,23)}
+ if(pool)for(let i=0;i<3;i++){let q=(T*.35+i/3)%1;alpha(1-q,()=>{let a=4+q*22;for(let j=0;j<40;j++)dot(X+cos(j*.157)*a,y+68+sin(j*.157)*a*.22,'x')})}
+ for(let i=0;i<9;i++){let v=y+65+floor(i*1.5),w=23+i;if(i%2===0){rect(X-w,v,2*w+1,3,'b');rect(X-w,v,2*w+1,2,i%4?'d':'e');rect(X-w+((i*17)%w),v,1,2,'c');rect(X+((i*11)%w),v,1,2,'c')}}
+ for(let d of [-1,1]){rect(X+d*28-2,y+61,5,17,'k');rect(X+d*28-1,y+62,3,16,'c');rect(X+d*28-1,y+62,1,16,'e')}
+ // Dragonfly, and drifting mist that sits behind the trap.
+ let u=X-30+sin(T*.6)*24,v=y+27+sin(T*1.7)*5;rect(u-4,v,9,1,'z');rect(u+4,v-1,2,3,'s');for(let d of [-1,1])alpha(.75,()=>rect(u-1,v+d*(2+floor(T*14)%2),5,1,'w'));
+ for(let i=0;i<4;i++)alpha(.17,()=>oval(x+(i*53+T*3)%220-26,y+47+i%2*7,25,3,'w'));
+ trapProp(y,z,s);ctx.restore()
+}
+function forestBanner(y,s,z,area=max(0,areaOf(s))){
+ frame(X-85,y,170,82,'a','n','j');(area===1?marsh:woodland)(y+2,s,z)
 }
 function hexTile(u,v,i){
  for(let j=-17;j<=17;j++){
  let d=abs(j),w=15-max(0,round((d-9)*1.75));
  rect(u-w,v+j,2*w+1,1,'k');
- if(w>2&&d<17)rect(u-w+1,v+j,2*w-1,1,i?'B':'m');
- if(w>3&&d<15)rect(u-w+3,v+j,2*w-5,1,i?'A':'j')
+ if(w>2&&d<17)rect(u-w+1,v+j,2*w-1,1,i>=openAreas()?'B':i?'q':'m');
+ if(w>3&&d<15)rect(u-w+3,v+j,2*w-5,1,i>=openAreas()?'A':i?'z':'j')
  }
- if(i)spr('lock',u,v);
- else{rect(u-1,v+3,3,7,'e');for(let j=0;j<3;j++){let w=9-j*2;for(let a=0;a<7;a++){let b=min(w,round(a*w/6));rect(u-b,v-11+j*5+a,2*b+1,1,['y','m','l'][j])}}}
+ if(i===1)spr('reeds',u,v,1,false,i<openAreas()?{}:{j:'A',l:'B',m:'C',f:'C',e:'B',d:'A',t:'A',u:'B',v:'B'});
+ if(i>=openAreas())spr('lock',u,v+(i===1?4:0));
+ if(!i){rect(u-1,v+3,3,7,'e');for(let j=0;j<3;j++){let w=9-j*2;for(let a=0;a<7;a++){let b=min(w,round(a*w/6));rect(u-b,v-11+j*5+a,2*b+1,1,['y','m','l'][j])}}}
 }
 
 function mapView(){
- let y=modalBox(348,'Wildlife map'),w=wildStock(),z=w.set,n=Object.values(w.eggs).reduce((a,b)=>a+b,0);
- forestBanner(y,-1,z);if(z)trapSign(y,z);
- txt('Choose a wildlife area',X,y+91,'c');
+ let y=modalBox(348,'Wildlife map'),w=wildStock(),z=w.set,n=Object.values(w.eggs).reduce((a,b)=>a+b,0),area=areaOf(z?.spot??spotID),fresh=newArea();
+ forestBanner(y,-1,z,area);if(z)trapSign(y,z);
+ txt(fresh?'The Wetland is open!':openAreas()<2?'Wetland opens at 4 species  /  '+min(4,state.known.length)+' found':'Choose a wildlife area',X,y+91,fresh?'j':'c');
  rect(X-68,y+124,136,3,'d');
  for(let i=0;i<5;i++){
- let u=X-68+i*34;
- hexTile(u,y+125,i);txt(i?i+1:'Forest',u,y+149,i?'c':'j');
- hit(i?'Locked area '+(i+1):'Forest',u-16,y+105,33,56,()=>{if(i)return notify('Area '+(i+1)+' is locked');openForest()})
+ let u=X-68+i*34,open=i<openAreas();
+ hexTile(u,y+125,i);txt(areas[i]?.name||i+1,u,y+149,open?'j':'c');
+ hit(open?areas[i].name:'Locked area '+(i+1),u-16,y+105,33,56,()=>{
+ if(open)return openArea(i);
+ notify(i===1?'Find 4 species to open the Wetland':'Area '+(i+1)+' is locked')
+ })
  }
- trapBadge(X-61,y+104);
+ if(z)trapBadge(X-61+34*area,y+104);
+ if(fresh){let v=y+103+round(sin(T*4)*1.5);frame(X-47,v,27,13,'r','k','o');txt('New',X-33,v+3,'w')}
  frame(X-85,y+169,170,56,'w','d','g');
  spr(z?.ready&&z.kind?'shellEgg':z?trapTypes[z.trap][1]:'basketTrap',X-66,y+196,2);
  if(z&&!z.ready)trapBar(z,X-45,y+209,122);
- txt(z?.ready?'Check your trap':z?'Trap set at '+sites[z.spot][0]:'Forest',X-45,y+178,'j','left');
+ txt(z?.ready?'Check your trap':z?'Trap set at '+sites[z.spot][0]:areas[area].name,X-45,y+178,'j','left');
  textBlock(z?.ready?'Your trip is complete. Tap to check.':z?'Time left  '+wildTime(z.start+WINDOW_MS-now()):'Set a trap with bait for a chance at a wild egg.',X-45,y+194,122,'b','left');
- hit('Enter forest',X-85,y+169,170,56,openForest);
+ hit('Enter '+areas[area].name.toLowerCase(),X-85,y+169,170,56,openForest);
  btn('Wildlife supplies',X-85,y+230,97,31,()=>show('outfit'),'gold');
- btn('Catch bait',X+15,y+230,70,31,()=>openHunt(spotID),'green','bug');
+ btn('Catch bait',X+15,y+230,70,31,()=>openHunt(spotID%3),'green','bug');
  btn('Egg basket   ×'+n,X-85,y+269,170,30,openBasket,'green','shellEgg')
 }
+// One trap serves every area, so a trap that is out decides which area opens.
+function openArea(i){
+ let w=wildStock(),there=w.set?areaOf(w.set.spot):i;
+ if(areaOf(spotID)!==there)spotID=there*3+spotID%3;
+ openForest();if(there!==i)notify('Your trap is in the '+areas[there].name)
+}
+// Opens the trap screen of the current area.
 function openForest(){
  let w=wildStock();
  if(!w.set){
  if(!w.traps[trapID]&&w.traps.some(Boolean))trapID=w.traps.findIndex(Boolean);
  if(!w.bait[lureID]&&w.bait.some(Boolean))lureID=w.bait.findIndex(Boolean)
  }
+ if(areaOf(w.set?.spot??spotID)===1)w.wetland=true;
  show('forest')
 }
 function outfitView(){
- let y=modalBox(349,'Wildlife supplies'),w=wildStock();
+ let y=modalBox(349,'Wildlife supplies'),w=wildStock(),area=areaOf(w.set?.spot??spotID),place=areas[area].name;
  txt('Reusable traps',X-81,y+3,'j','left');spr('coin',X+42,y+6);txt(state.coins,X+81,y+3,'b','right');
  function product(i,b){
  let [label,icon,cost,spot]=(b?lures:trapTypes)[i],owned=!b&&w.traps[i],v=y+(b?151:19)+i*36;
  frame(X-85,v,170,34,owned?'#e2f0bc':'w','d','g');spr(icon,X-72,v+16);
  txt(label,X-60,v+6,'b','left');
- txt(b?'In bag  ×'+w.bait[i]:'Best in '+spot,X-60,v+19,'c','left');
- if(owned)txt(w.set?.trap===i?'In forest':'Owned',X+54,v+13,'j');
+ txt(b?'In bag  ×'+w.bait[i]:'Best in '+(area?sites[area*3+i][0]:spot),X-60,v+19,'c','left');
+ if(owned)txt(w.set?.trap===i?'In '+place.toLowerCase():'Owned',X+54,v+13,'j');
  else{btn('Buy',X+25,v+3,57,27,()=>buyGear(i,b),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Buy '+label}
  }
  for(let i=0;i<3;i++)product(i,false);
@@ -4557,12 +4676,12 @@ function outfitView(){
  for(let i=0;i<3;i++)product(i,true);
  btn('Tools',X-85,y+269,53,29,showBaitShop,'dark');
  btn('Map',X-30,y+269,36,29,()=>show('wild'),'gold');
- btn('Go to forest',X+8,y+269,77,29,openForest,'green')
+ btn('Go to '+place.toLowerCase(),X+8,y+269,77,29,openForest,'green')
 }
 function forestView(){
- let w=wildStock(),z=w.set,y=modalBox(350,'Forest'),s=z?.spot??spotID;
+ let w=wildStock(),z=w.set,s=z?.spot??spotID,area=areaOf(s),y=modalBox(350,areas[area].name);
  forestBanner(y,s,z);trapSign(y,z);
- btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
+ if(!area)btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
  if(z){
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
@@ -4599,7 +4718,7 @@ function forestView(){
  txt(title,X+10,v+4,ok?'c':'r');txt(label,X+10,v+16,'b');
  hit(title,X-58,v,116,32,()=>step(1))
  }
- choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=(s+d)%3);
+ choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=area*3+(s%3+d)%3);
  choice(1,w.traps[trapID]?'Trap / owned':'Trap / buy first',trapTypes[trapID][1],trapTypes[trapID][0],d=>trapID=(trapID+d)%3,w.traps[trapID]);
  choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
@@ -4616,7 +4735,7 @@ function forestView(){
  },'green','basketTrap')
 }
 function oddsView(){
- let y=modalBox(315,'Forest finds'),{rate,pool,weights,sum}=chances(spotID,trapID,lureID);
+ let y=modalBox(315,areas[areaOf(spotID)].name+' finds'),{rate,pool,weights,sum}=chances(spotID,trapID,lureID);
  txt(sites[spotID][0],X,y+3,'j');txt(trapTypes[trapID][0]+'  /  '+lures[lureID][0],X,y+19,'c');
  let used=0;
  pool.forEach((id,i)=>{
@@ -4627,7 +4746,7 @@ function oddsView(){
  });
  txt('No egg   '+(100-rate)+'%',X,y+171,'c');
  textBlock('Approximate odds. Change the spot, trap or bait to attract different eggs.',X,y+192,150);
- btn('Back to forest',X-85,y+234,170,29,openForest)
+ btn('Back to '+areas[areaOf(spotID)].name.toLowerCase(),X-85,y+234,170,29,openForest)
 }
 function openBasket(){
  let w=wildStock(),first=kinds.findIndex(k=>w.eggs[k]);
@@ -4643,7 +4762,9 @@ function eggNeeds(k,c){
  Frog:[['Full pond',c.pool,1],['Moisture',c.moist,5],['Cover',c.cover,3]],
  'Sand lizard':[['Sand',c.sand,1],['Warmth',c.warm,7],['Cover',c.cover,2],['Moisture',c.moist,2,true]],
  Butterfly:[['Flowers',c.flower,3],['Light',c.light,4],['Greenery',c.green,6]],
- Hedgehog:[['Leaf litter',c.leaves,3],['Log',c.log,1],['Cover',c.cover,8]]
+ Hedgehog:[['Leaf litter',c.leaves,3],['Log',c.log,1],['Cover',c.cover,8]],
+ Newt:[['Full pond',c.pool,1],['Reeds',c.reeds,1],['Moss',c.moss,1],['Warmth',c.warm,2,true]],
+ Firefly:[['Reeds',c.reeds,1],['Moss',c.moss,1],['Moisture',c.moist,6]]
  })[k]
 }
 function basketView(){
@@ -4652,11 +4773,11 @@ function basketView(){
  txt('Bay '+(state.current+1)+'   /   '+(e?'Incubating':full?'Occupied':t.nursery?'Reserved':'Open to visitors'),X,y+3,'c');
  if(!e){
  kinds.forEach((a,i)=>{
- let x=X-84+i*21;
- frame(x,y+19,20,39,i===eggID?'y':'w',i===eggID?'j':'d','g');
- if(w.eggs[a])eggArt(a,x+10,y+31);else spr('shellEgg',x+10,y+31,1,false,{g:'B',w:'C',h:'D',f:'A'});
- txt(w.eggs[a]||0,x+10,y+42,'b');
- hit(a+' eggs',x,y+19,20,39,()=>eggID=i)
+ let x=X-85+i%5*34,v=y+17+floor(i/5)*22;
+ frame(x,v,33,21,i===eggID?'y':'w',i===eggID?'j':'d','g');
+ if(w.eggs[a])eggArt(a,x+10,v+10);else spr('shellEgg',x+10,v+10,1,false,{g:'B',w:'C',h:'D',f:'A'});
+ txt(w.eggs[a]||0,x+24,v+6,'b');
+ hit(a+' eggs',x,v,34,22,()=>eggID=i)
  });
  }else{
  let pct=floor(100*e.ms/HATCH);
@@ -4669,7 +4790,7 @@ function basketView(){
  frame(X-83,v,166,21,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');
  txt(label,X-74,v+6,'b','left');txt(count+' / '+(low?'max ':'')+goal,X+73,v+6,ok?'j':'c','right')
  });
- let msg=e?(fit?'Hatching takes 10 minutes of suitable conditions.':'Restore the missing conditions to resume hatching.'):full?'Your eggs are safe. Open an empty bay to hatch one.':!n?'Select a collected egg above or find one in the forest.':fit?'Ready to hatch in 10 minutes. Placing stops other arrivals.':t.nursery?'Visitors will wait. Build to meet the targets above.':'Reserve this bay to stop visitors while you build.';
+ let msg=e?(fit?'Hatching takes 10 minutes of suitable conditions.':'Restore the missing conditions to resume hatching.'):full?'Your eggs are safe. Open an empty bay to hatch one.':!n?'Select a collected egg above or find one in the wild.':fit?'Ready to hatch in 10 minutes. Placing stops other arrivals.':t.nursery?'Visitors will wait. Build to meet the targets above.':'Reserve this bay to stop visitors while you build.';
  textBlock(msg,X,y+177,159,'b');
  if(e)btn('Return egg to basket',X-85,y+216,170,24,()=>ask('Return this egg to your basket? Its hatching timer will reset.',()=>{returnEgg(t);show('basket')}),'gold');
  else if(full)btn('View bays',X-85,y+216,170,24,()=>{dismiss();changeView('bays')},'gold','bays');
@@ -4677,7 +4798,7 @@ function basketView(){
  btn('Map',X-85,y+246,56,23,()=>show('wild'),'gold');
  btn('Build habitat',X-26,y+246,111,23,()=>{dismiss();openShop('soil')},'gold','shop');
  if(e||full)btn('Done',X-85,y+275,170,26,dismiss);
- else if(!n)btn('Go to forest',X-85,y+275,170,26,openForest);
+ else if(!n)btn('Go to '+areas[areaOf(spotID)].name.toLowerCase(),X-85,y+275,170,26,openForest);
  else btn(fit?'Place egg':'Habitat needs work',X-85,y+275,170,26,()=>{
  if(placeEgg(t,k))chime(960);else notify('Check the habitat first')
  },fit?'green':'off','shellEgg')
@@ -4995,7 +5116,7 @@ function jarView(){
  frame(X-85,v,170,62,ok?'#e1f3bd':'w','d','g');
  baitSprite(k,true,X-65,v+19,2,k);
  txt(q.name+'  ×'+a.jar[k],X-45,v+14,'b','left');
- txt(q.eats.join(' / '),X-72,v+43,'c','left');
+ txt(q.eats.join(', '),X-79,v+43,'c','left');
  let label=!ok?'Unsuitable':p.food>95?'Full':!a.jar[k]?'Empty':'Feed';
  btn(label,X+21,v+7,58,26,()=>{if(can&&offerBait(t,k)){scene='home';notify(q.adult+' served!')}},can?'green':'off');
  hits.at(-1).label=label+' '+q.name
