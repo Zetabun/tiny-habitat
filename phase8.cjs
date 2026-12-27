@@ -29,7 +29,7 @@ function run(){
  }
  // ---- A new player catches first, and the first trap never takes ten seconds.
  for(let spot=0;spot<3;spot++)for(let r of [0,.5,.9999999]){
- fresh(false);assert(!has('Buy tank'));assert(sees("Let's catch your first")||sees('catch your first'));assert(!has('Hint'));
+ fresh(false);state.keeper={name:'Mabel',man:false};assert(!has('Buy tank'));assert(sees("Let's catch your first")||sees('catch your first'));assert(!has('Hint'));
  tap('Find a critter');assert.equal(panel,'wild');tap(sites[spot][0]);tap('Set your first trap');assert.equal(panel,'forest');assert(sees('First catch guaranteed'));
  Math.random=()=>r;tap('Set trap');Math.random=dice;let z=state.wild.set;assert(z.quick&&z.kind&&starters.includes(z.kind),z.kind+' is an easy first species');assert(z.due-z.start<9000&&z.due-z.start>=4000);ok();
  assert(sees('Trap set!')&&!sees('Finished by'));clock+=3000;checkTrap(clock);assert(!trapReady());

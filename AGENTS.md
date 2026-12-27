@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.21.0 · Phase 21 · 27 December 2026
+Game version 0.22.0 · Phase 22 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -546,6 +546,15 @@ Large tanks no longer share the tank shelf. They stand on their own rack, which 
 - **Shop floor:** `rack` is a built-in piece like `bays` (`builtIn`). `settleRack` places it, and it can be moved but not stored or sold. Without 3 clear tiles the shop floor asks for them.
 - **Old saves:** `restoreWorld` gives a rack with enough free spaces to anyone who enlarged tanks in 0.20, so `rack.n` can be as high as 6 and the rack then has pages.
 
+## Phase 22 · Choosing the shopkeeper
+
+A new game starts by asking who runs the shop. Players pick a female or male shopkeeper and name them before the first catch.
+
+- `state.keeper` is `{name, man}`. It is absent on saves from before 0.22, which keep Mabel until the player changes it in **Settings** or **My shop**. `unstaffed()` is true only for a brand new game.
+- **Never write Mabel in game text.** Use `keeperName()`, and `keeperArt(x,y,size)` for the small portrait. The counter picks `bigMabel` or `bigKeeperMan`, and `customerArt` draws visitor 6 as the keeper. Older notes in this file say Mabel for whoever is in charge. Do not use he or she for the keeper in game text.
+- Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
+- A practice habitat borrows the real shop's keeper.
+
 ## Phase 19 · A guided first catch, species needs, Back and the change log
 
 ### One spot to start
@@ -826,6 +835,7 @@ node phase19.cjs
 node phase20.cjs
 node phase201.cjs
 node phase21.cjs
+node phase22.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

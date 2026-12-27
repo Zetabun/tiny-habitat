@@ -26,7 +26,7 @@ function run(){
  // ---- A brand new game: one thing to do, and no way into the shelf or anything else.
  const names=[...barMenus,...all()];
  assert.deepEqual([...names].sort(),Object.keys(menuInfo).sort(),'Every button has a rule');
- function begin(){clock=noon;reset(blank(noon));state.muted=true;spotID=trapID=lureID=carryID=tab=0;T=5;quiet();draw()}
+ function begin(){clock=noon;reset(blank(noon));state.keeper={name:'Mabel',man:false};state.muted=true;spotID=trapID=lureID=carryID=tab=0;T=5;quiet();draw()}
  begin();assert(state.menus);ok();
  assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Find a critter']);everywhere();
  tap('Find a critter');assert.equal(panel,'wild');for(let l of ['Supplies','Catch bait','Carrier'])assert(!has(l),l+' waits');everywhere();
