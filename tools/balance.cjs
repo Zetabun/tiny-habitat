@@ -34,7 +34,7 @@ function play(){
  Math.random=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
  Date.now=()=>clock;save=()=>{};draw=()=>{};notify=()=>{};fx=()=>{};chime=()=>{};
  state=blank(clock);state.muted=true;state.guide=false;
- const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'free critters':0};
+ const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0};
  const mark=k=>first[k]??=(clock-start)/DAY,track=(k,f)=>{let c=state.coins,r=f();flow[k]=(flow[k]||0)+state.coins-c;return r};
  // Finished homes: they suit the species, its notice where it has one, and give it a drink.
  const dish={dish:[40],water:[40]},homes={
@@ -84,6 +84,8 @@ function play(){
  if(!p||!canLeave(p))continue;state.current=n;let counts=countsFor(t,p),friend=!state.awards.includes('Best friend')&&n===0,queue=carried().some(q=>q.kind!==p.kind&&!state.tanks.some(b=>b.pet?.kind===q.kind));
  if(p.farewell||counts&&!friend||queue&&!friend&&!wanted(p.kind)&&clock-p.born>7*DAY){if(t.pet!==p)[t.pet,t.mate]=[t.mate,t.pet];count.released++;if(counts)count['released for a notice']++;let done=notices.filter(noticeDone).length;track('releases and notices',()=>retire(t,p,clock));mark('first release');let now=notices.filter(noticeDone).length;if(now>done)mark(now===6?'all six notices':'notice '+now)}
  }
+ // Spare coins go on habitat work in the reserve.
+ for(let q of notices)if(state.slots>3&&noticeDone(q)&&worksOf(q)<3&&state.coins>workCosts[worksOf(q)]+300)track('habitat work',()=>{doWork(q);count['habitat work']++;if(worksOf(q)===3)mark('first home finished')});
  // Move waiting critters in, new species first, then partners.
  for(let t of state.tanks)if(!t.pet&&!t.gone){
  let list=carried().filter(p=>homes[p.kind]).sort((a,b)=>(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));

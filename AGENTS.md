@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.13.2 · Phase 13 · 27 December 2026
+Game version 0.14.0 · Phase 14 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -472,6 +472,17 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 14 · Balance and populations over time
+
+- **Growing up:** `goodTime` used to stop whenever fun was below 10, and fun empties in three waking hours, so "5 good days" took a simulated once-a-day player about 12 days and a three-visit player about 10. They now take about 8.5 and 6.7. Any need below 10, or comfort of 40 to 69, now slows growth to 60%. Health below 60 or comfort below 40 stops it, so real neglect still does.
+- **Graphs:** `state.reserve.past[id]` holds the date of each release that counted, plus later arrivals once a group is thriving (up to 99). `populationAt` works the line out from those dates, so nothing is simulated or stored and a graph cannot disagree with `popLevel`. `naturalPop` is the dashed "Without you" line.
+- Each status fills an equal quarter of the graph, so height reads as status, not headcount. The count is written underneath. Never draw a second scale.
+- These are game numbers and both graph screens say so. They must never change or be mixed with `redList`, which is real.
+- **Habitat work:** a thriving group has three paid jobs (250, 500 and 1,000 coins). Each adds 25 to what the group can grow to and one more critter to the reserve scene. It exists because simulated regular players had over 14,000 spare coins after six weeks. It is also the last thing `nextGoal` suggests.
+- Tips about partners, eggs, helpers and the reserve wait until they can be used.
+- Saves from before 0.14.0 date their releases from keepsakes, then from the day the reserve opened.
+- `phase14.cjs` covers growth, dates, graph readings, habitat work, older saves, early tips and every graph at seven sizes.
+
 ## Phase 13.2 · Saves that were refused
 
 - A tile drying in a warm tank could end a simulation step part way through a millisecond. Anything dated with that step, such as a memory in Little moments, then failed `valid`, and the next visit opened to "Save not readable". In simulated play it happened within two weeks.
@@ -622,6 +633,7 @@ node phase12.cjs
 node phase13.cjs
 node phase131.cjs
 node phase132.cjs
+node phase14.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
