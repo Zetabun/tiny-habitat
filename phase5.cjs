@@ -32,7 +32,7 @@ function run(){
  case 'Firefly':add(t,'reeds',0,1,2);add(t,'moss',3,4,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
- let t=fresh();tap('Explore');tap('Wildlife map');
+ let t=fresh();state.known=['Woodlouse'];tap('Explore');tap('Wildlife map');
  let hex=hits.filter(h=>['Forest','Wetland'].includes(h.label)||h.label.startsWith('Locked area'));assert.equal(hex.length,5);
  for(let x of hex.slice(1)){assert.equal(x.y,hex[0].y);tap(x.label);assert.equal(panel,'wild')}
  tap('Forest');tap('See egg odds');tap('Back to forest');tap('Next Spot');tap('Previous Spot');

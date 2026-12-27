@@ -24,7 +24,7 @@ function run(){
  t.pet.name='Fern';care(t,'food');care(t,'play');care(t,'drink');assert.ok(t.chores.length);clean(t,0);
  let target=t.cells.map(a=>a.w||0);for(let i=1;i<=48;i++){let at=n+3*HR*i;tick(at);target.forEach((w,j)=>{while((t.cells[j].w||0)<w){if(!left(t,'water'))assert.ok(buy(t,'water'));assert.ok(place(t,'water',j,at))}});assert.ok(t.pet);care(t,'food');care(t,'play');care(t,'drink');while(t.chores.length)clean(t,0)}
  assert.ok(state.awards.includes('Settled in'));assert.ok(valid(state));
- advance(t,n+10*DAY);assert.ok(!t.pet&&t.note)
+ advance(t,n+8*DAY+12*HR);assert.ok(t.pet,name+' stays through two and a half days alone');advance(t,n+14*DAY);assert.ok(!t.pet&&t.gone&&t.note)
  }
  let t=fresh();build(t,'soil',1,2);build(t,'water',1,2);assert.equal(stats(t).moist,1);build(t,'leaves',1);assert.equal(stats(t).moist,2);build(t,'water',1);assert.equal(stats(t).mud,1);
  while(t.history.length)undo(t);assert.equal(state.coins,80);assert.equal(stats(t).soil,0);

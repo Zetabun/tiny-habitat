@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.7.0 · Phase 7 · 27 December 2026
+Game version 0.7.1 · Phase 7 patch 1 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -308,6 +308,30 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 - The nursery basket shows two rows of five eggs. The next species needs a third row or pages.
 - `phase7.cjs` checks the areas, unlock, notices, shared trap, saved spots, both arrivals, behaviours, the light, both games and ten-species panels at seven sizes.
 
+## Phase 7 patch 1 · Kinder care, first-day guidance and backups
+
+### Neglect and coming home
+
+- Only food or water below 10 counts as neglect. `p.low` counts those hours and any meal or drink that fixes both resets it. A resident leaves at `LEAVE_HOURS` (72). Dirt and a poor habitat still lower health, mood, growth and tips, but never make a resident leave.
+- Low fun never sends a resident away or lowers health. After `SULK_HOURS` (8) waking hours below 10 fun it sulks. `p.glum` counts them. Any play ends the sulk at once.
+- From `WARN_HOURS` (24) the hint, tank bubble, profile, shelf and return report all say how long is left. Use `leaving`, `leaveTime` and `lacking` for any new place.
+- A resident who leaves is kept whole in `t.gone`. No stranger takes the bay while it is away. The hint opens the recall panel, which asks for a suitable habitat and no chores. Calling it brings the same resident back after a minute with its name, age, bond, coat and memories. A return pays no discovery coins.
+- `letGo` is the only way to lose an explorer, and it always asks first. Reserving the bay for an egg also goes through it.
+- `validGone` checks an explorer with the same rules as a resident at home. The new fields are optional, so older saves stay valid.
+
+### First day
+
+- Watch, Explore, Wildlife supplies and Traps and eggs stay hidden until the first visitor arrives. `openedUp` is the only check.
+- `guideStep` returns each hint with its action. Every new hint needs an action that does what the words say. `guide` returns only the words.
+- Damp-soil hints count the tiles still missing and notice when the leaves themselves are dry.
+- Opening Bays at the end of the tutorial shows **First habitat complete!** with the next goal. `nextGoal` also feeds every fourth hint. Extend it when a new bay, area or species opens. Keep the hint cycles free of common factors with the number of tips, or some tips never show.
+
+### Backups
+
+- `keepStorage` asks the browser to keep the save. The browser may refuse.
+- `backupDue` offers a backup one day after the first visitor, then a week after the last backup or reminder. Settings shows the last backup.
+- `phase71.cjs` checks neglect times, sulking, warnings, return and refusal paths, damaged saves, every hint action, goals, backups and the new panels at seven sizes.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -361,6 +385,7 @@ node phase52.cjs
 node phase6.cjs
 node phase61.cjs
 node phase7.cjs
+node phase71.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
