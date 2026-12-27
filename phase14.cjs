@@ -31,7 +31,8 @@ function run(){
  // A finished habitat that suits both the species and its notice, built only from shop supplies.
  const homes={Frog:{soil:[1,2,3,4,5,6],pond:[33],moss:[1],leaves:[2],twigs:[3],water:[33,33,33,33,33,33,1,2,3,4]},Hedgehog:{soil:[1,2,3,4],leaves:[1,2,3],log:[4]},
  Butterfly:{soil:[1,2,3,4,5],flower:[1,2,3],grass:[4,5],lamp:[12]},Firefly:{soil:[1,2,3,4,5,6,7,9,10,11],reeds:[1],moss:[2],water:[1,2,3,4,5,6,7,9,10,11]},
- 'Sand lizard':{sand:[1,2,3,4],lamp:[1],rock:[2],twigs:[3,4]},Cricket:{soil:[1,2,3,4],grass:[1,2,3,4],twigs:[12],lamp:[13]},Woodlouse:{soil:[1,2,3],leaves:[1],twigs:[2]}};
+ 'Sand lizard':{sand:[1,2,3,4],lamp:[1],rock:[2],twigs:[3,4]},Cricket:{soil:[1,2,3,4],grass:[1,2,3,4],twigs:[12],lamp:[13]},Woodlouse:{soil:[1,2,3],leaves:[1],twigs:[2]},
+ Spider:{soil:[1,2,3],heather:[1,2],branch:[4],twigs:[5,6],log:[9]}};
  function home(kind,o={}){let t=tank();Object.assign(t,newTank(clock),{help:t.help});delete t.gone;state.coins+=900;let c=state.coins;for(let [k,at] of Object.entries(homes[kind]))build(t,k,...at);state.coins=c;
  let p=caughtOne(kind,o);assert(settle(t,p),kind+' fits its own home');p.name='Fern';p.feeds=1;p.born=clock-6*DAY;t.step=8;spoil(t);state.ribbons=[];panel='';return t}
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};

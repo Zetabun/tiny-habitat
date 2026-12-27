@@ -32,11 +32,13 @@ function run(){
  case 'Firefly':add(t,'reeds',0,1,2);add(t,'moss',3,4,5);break;
  case 'Field mouse':add(t,'soil',0,1,2);add(t,'grass',0,1,2);add(t,'log',3);add(t,'seeds',4);break;
  case 'Toad':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'log',3);break;
+ case 'Spider':add(t,'branch',0);add(t,'twigs',1,2);add(t,'log',3);break;
+ case 'Gecko':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'burrow',4);add(t,'branch',5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();state.known=['Woodlouse'];tap('Explore');tap('Wildlife map');
- let names=sites.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ',''))||later.includes(h.label.replace('Locked ','')));assert.equal(hex.length,11);
- assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,8);
+ let names=sites.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ',''))||later.includes(h.label.replace('Locked ','')));assert.equal(hex.length,13);
+ assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,10);
  for(let a of hex)for(let b of hex)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' overlaps '+b.label);
  for(let x of hex){tap(x.label);assert.equal(panel,'wild');assert(!x.label.startsWith('Locked')||spotID<3)}
  tap('Leaf litter');assert.equal(spotID,0);tap('Critters at Leaf litter');tap('To the forest');tap('See catch odds');tap('To the forest');tap('Next Spot');tap('Previous Spot');
@@ -44,7 +46,7 @@ function run(){
  assert(!buyGear(0,false));assert.equal(state.coins,488);tap('Go to forest');tap('Set trap');
  assert.equal(state.wild.bait[0],0);assert(state.wild.set);assert(!setTrap(0,0,0));assert(!collectTrap());
  t=fresh();state.coins=0;assert(!buyGear(0,true));assert(!setTrap(0,0,0));
- console.log('Eleven map tiles, locks, shop, no double charge and trap setup passed');
+ console.log('Thirteen map tiles, locks, shop, no double charge and trap setup passed');
  let outcomes=new Set(),rates=new Set();
  for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
@@ -65,7 +67,7 @@ function run(){
  assert(collectTrap());assert.equal(carried().length,0);assert(state.wild.traps[j])
  }
  assert.equal(outcomes.size,kinds.length);assert(rates.size>=5);
- console.log('All 81 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
+ console.log('All 108 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);
  prepare(t,k);assert(!t.plan&&eggFits(t,k),k+JSON.stringify(stats(t)));

@@ -105,7 +105,7 @@ function run(){
  console.log('Bay three unlock, single charge, tank order, isolation and eight sizes passed');
  // Field book pages cover every species once.
  show('book');tab=0;draw();let found=new Set;
- for(let i=0;i<2;i++){for(let b of hits)if(b.label.endsWith(' hint'))found.add(b.label);tap('More species')}
+ for(let i=0;i<Math.ceil(kinds.length/6);i++){for(let b of hits)if(b.label.endsWith(' hint'))found.add(b.label);tap('More species')}
  assert.equal(found.size,kinds.length);draw();assert(hits.some(b=>b.label===kinds[0]+' hint'));dismiss();
  // Older saves have six known species, no new egg counts and at most two bays.
  let old=copy(state);old.slots=2;old.tanks=old.tanks.slice(0,2);old.tanks[1].pet.kind='Snail';old.known=['Frog','Snail'];old.current=0;

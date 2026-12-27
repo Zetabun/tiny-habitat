@@ -21,7 +21,12 @@ function run(){
  let t=fresh(kind,at),p=t.pet;
  p.seed=seed;
  const obj=(i,o,w=0)=>Object.assign(t.cells[i],{o,at:clock-7*HR,w,dry:clock+DAY,vigour:100,yieldPct:100});
- if(kind==='Sand lizard'){
+ if(kind==='Spider'){
+ obj(1,'branch');obj(2,'twigs');obj(3,'heather');obj(4,'log');obj(5,'leaves');obj(6,'log')
+ }else if(kind==='Gecko'){
+ for(let i=0;i<3;i++)t.cells[i].g='sand';
+ obj(7,'slab');obj(1,'branch');obj(2,'burrow');obj(3,'rock');obj(4,'lamp');obj(5,'twigs');obj(6,'heather')
+ }else if(kind==='Sand lizard'){
  for(let i=0;i<8;i++)t.cells[i].g='sand';
  obj(1,'rock');obj(2,'log');obj(3,'twigs');obj(4,'lamp')
  }else{
