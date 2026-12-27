@@ -25,7 +25,7 @@ function run(){
  const crab='Hermit crab',day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const axo='Axolotl',lake=[18,20],near=(a,b,d=.01)=>Math.abs(a-b)<=d;
  function quiet(){until=0;if(panel)dismiss();state.moon&&(state.moon.news=[]);state.ribbons=[];greeting=reaction=finger=null}
- function grow(t){state.coins=max(state.coins,900);assert(enlarge(t));return t}
+ function grow(t){state.coins=max(state.coins,900);state.rack={n:6};assert(enlarge(t));return t}
  function filled(t,...at){for(let i of at)build(t,'pond',i);for(let i of at)build(t,'water',i,i,i,i,i,i)}
  // ---- Every tile has one place. The first 64 are exactly where they always were.
  {let t=fresh(),seen=new Set(),at=t.cells.map((_,i)=>[...tilePoint(i)]);for(let i=0;i<64;i++){assert.deepEqual(at[i],[X-70+i%8*20,Y-60+floor(i/8)*16]);assert.equal(tileAt(...at[i]),i)}
@@ -36,10 +36,10 @@ function run(){
  let edges=t.cells.reduce((n,_,i)=>n+neighbors(i,t).length,0);assert.equal(edges,2*(11*10+12*9));ok()}
  console.log('Tile positions, names and neighbours passed');
  // ---- Enlarging: once, paid for, and nothing inside moves.
- {let t=resident('Frog');build(t,'soil',0,7,8,27,28,56,63);build(t,'grass',7,27);build(t,'pond',36);build(t,'water',36,36,36);build(t,'log',63);let before=copy(t.cells),c0=stats(t),p=t.pet;state.coins=199;
+ {let t=resident('Frog');build(t,'soil',0,7,8,27,28,56,63);build(t,'grass',7,27);build(t,'pond',36);build(t,'water',36,36,36);build(t,'log',63);let before=copy(t.cells),c0=stats(t),p=t.pet;state.coins=199;state.rack={n:1};
  show('stats');tap('Tank size');assert(sees('12 by 10')&&has('Need 1 more'));tap('Need 1 more');assert(!large(t));for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();layout()}innerWidth=390;innerHeight=844;resize();
  state.coins=205;tap('Enlarge');assert(large(t)&&state.coins===5&&panel==='');assert.deepEqual(copy(t.cells.slice(0,64)),before);let c1=stats(t);assert.equal(c1.big,1);delete c0.big;delete c1.big;assert.deepEqual(copy(c1),copy(c0));assert.equal(t.pet,p);ok();
- state.coins=900;assert(!enlarge(t));assert.equal(state.coins,900,'Never charged twice');show('enlarge');assert(sees('already has the large tank')&&!has('Enlarge'));dismiss();
+ state.coins=900;assert(!enlarge(t));assert.equal(state.coins,900,'Never charged twice');show('enlarge');assert(sees('is a large tank')&&!has('Enlarge'));dismiss();
  state=restoreWorld(copy(state));t=tank();assert(large(t));assert.deepEqual(copy(t.cells.slice(0,64)),before);
  // Undo, packing and moving all work on the new tiles.
  let i=tileId(-2,-1),j=tileId(9,8);build(t,'soil',i,j);build(t,'log',j);assert(!moveError(t,j,i));moveItem(t,j,i);assert.equal(t.cells[i].o,'log');pack(t,i);assert(!t.cells[i].o);ok();

@@ -41,7 +41,7 @@ function run(){
  // ---- Critters are smaller, with even pixels at every size of canvas.
  {let t=resident('Frog'),art=petSprite,sizes=[];petSprite=(p,x,y,s,...a)=>{if(p===t.pet&&!panel)sizes.push([s,grain,fineness,eye?.s||1]);return art(p,x,y,s,...a)};
  let check=(name,want)=>{sizes=[];T+=3;draw();T+=.5;sizes=[];draw();assert(sizes.length,name);let [s,g,f,e]=sizes.at(-1);assert(near(s,want),name+' '+s);assert(near(s*g*e%1,0)||near(s*g*e%1,1),name+' has uneven pixels '+s*g*e)};
- check('small tank',1.5);enlarge(t);check('large tank',1.5);closeUp=true;check('close up',5/3);closeUp=false;scene='bays';check('shelf',2/3);scene='home';t.pet.growth=t.pet.grown=0;t.pet.born=clock;delete t.pet.grown;if(ageFactor(t.pet,clock)===0)check('young',1);
+ check('small tank',1.5);state.rack={n:1};assert(enlarge(t));check('large tank',1.5);closeUp=true;check('close up',5/3);closeUp=false;scene='bays';rackSide=true;check('rack',1);t.cells.length=64;state.rack=null;rackSide=false;check('shelf',2/3);scene='home';t.pet.growth=t.pet.grown=0;t.pet.born=clock;delete t.pet.grown;if(ageFactor(t.pet,clock)===0)check('young',1);
  petSprite=art;assert.equal(fineness,1,'Fine drawing always ends');try{fine(3,()=>{throw Error('x')})}catch{}assert.equal(fineness,1)}
  console.log('Critter sizes passed');
  // ---- Every supply has one aisle, and aisles and My supplies turn into pages when they are long.

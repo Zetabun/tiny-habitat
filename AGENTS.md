@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.20.1 · Phase 20 · 27 December 2026
+Game version 0.21.0 · Phase 21 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -535,6 +535,17 @@ The original pages could not be opened from the build environment. Check them di
 - **Critter size.** Adults are drawn at 1.5 times their sprite (`petScale`), babies at 1 and photo time at 2. On the shelf they are two thirds. `fine(n, fn)` snaps art to the finer canvas, so sizes must give whole canvas pixels. The home scene uses a canvas grain of 2, or 3 with a large tank. The shelf uses 3.
 - **Supplies.** `aisles` lists what each shop aisle sells: Basics, Homes, Plants and Extras. Add every new item to one aisle, and to `arrivals` if it comes with an area. `shelfPage` and `moreTile` add pages when an aisle, My supplies or a Furnish tab is too long. Decor counts its own pages. Open items with `openShop(k)` or `openSupplies(k)`, never by setting `tab`.
 
+## Phase 21 · The large tank rack
+
+Large tanks no longer share the tank shelf. They stand on their own rack, which is bought once and grows space by space.
+
+- **`state.tanks` is still one flat list.** A tank's size (`large(t)`) says where it stands, and its place there is its position among tanks of that size. `smallTanks()` and `largeTanks()` give list positions, and `shelfTank(slot)` turns a shelf bay into a list position. `state.slots` counts only small tanks. `state.rack` is absent or `{n}`, and `rackFree()` counts empty spaces.
+- **Never show `state.current+1` as a bay number.** Use `bayName(i)`, which gives **Bay 2** or **Rack 1**. Compare `smallTanks().length`, not `state.tanks.length`, with `state.slots`.
+- **Opening it:** 3 bays and 8 species (`rackGoals`), then 300 coins including the first space. The second and third cost 500 and 800 (`RACK`). `enlarge(t)` needs a free space as well as `ENLARGE` coins, and moving a tank frees its shelf bay. `newLargeTank()` starts an empty one for 220.
+- **Screens:** the sign on the Bays screen gains a **Large rack** or **Tank shelf** button from bay 3. `rackSide` picks which is drawn, and `changeView('bays')` follows the tank you came from. `bigRackView` (panel `bigrack`) explains and sells. `rackView` and panel `rack` belong to the live bait tanks, so keep the two apart.
+- **Shop floor:** `rack` is a built-in piece like `bays` (`builtIn`). `settleRack` places it, and it can be moved but not stored or sold. Without 3 clear tiles the shop floor asks for them.
+- **Old saves:** `restoreWorld` gives a rack with enough free spaces to anyone who enlarged tanks in 0.20, so `rack.n` can be as high as 6 and the rack then has pages.
+
 ## Phase 19 · A guided first catch, species needs, Back and the change log
 
 ### One spot to start
@@ -814,6 +825,7 @@ node phase181.cjs
 node phase19.cjs
 node phase20.cjs
 node phase201.cjs
+node phase21.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
