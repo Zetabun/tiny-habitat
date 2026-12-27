@@ -387,6 +387,7 @@ function blank(now){return {v:1,coins:100,tanks:[],slots:1,current:0,known:[],no
 function newTank(now){return {scraps:0,bin:[],fertiliser:0,cells:Array.from({length:64},()=>({})),bag:Object.fromEntries(materials.map(k=>[k,0])),paid:0,ever:false,last:now,plan:null,pet:null,chores:[],history:[],step:0,refund:0}}
 let state=blank(Date.now()),storageBad=false;
 const tank=()=>state.tanks[state.current],cell=(t,i)=>t.cells[t.cells[i]?.ref??i],neighbors=i=>[i-8,i+8,...(i%8?[i-1]:[]),...(i%8<7?[i+1]:[])].filter(x=>x>=0&&x<64);
+const goodPhoto=d=>typeof d==='string'&&d.length<=130000&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+\/=]+$/.test(d),photoId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id);
 // These fields are optional on saves from older builds. Keep validation safe at startup.
 function validExtras(s,num){
  const list=(a,f)=>Array.isArray(a)&&a.every(f),str=x=>typeof x==='string';
@@ -395,7 +396,7 @@ function validExtras(s,num){
  if(s.log!=null&&(!obj(s.log)||!Object.entries(s.log).every(([kind,e])=>
  kinds.includes(kind)&&obj(e)&&num(e.first)&&list(e.traits,str)&&list(e.stages,str)&&list(e.seen,num)&&
  list(e.awards,str)&&list(e.relics,r=>r&&str(r.name)&&str(r.gift))&&(!e.paid||list(e.paid,num))&&
- list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&str(p.data)&&p.data.length<=130000&&/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+\/=]+$/.test(p.data))&&e.pics.length<=4)))return false;
+ list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&(p.id==null||photoId(p.id))&&(p.data==null?photoId(p.id):goodPhoto(p.data)))&&e.pics.length<=4)))return false;
  if(s.decor&&(!list(s.decor.owned,str)||!list(s.decor.placed,str)))return false;
  if(s.dayBook&&(!record(s.dayBook)||!num(s.dayBook.digs)||!num(s.dayBook.plays)))return false;
  if(s.weekBook&&!record(s.weekBook))return false;
@@ -411,9 +412,97 @@ function valid(s){
  return s&&s.v===1&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&num(s.coins)&&[1,2,3].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.length<=s.slots&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===64&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&t.cells.length===64&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||['soil','sand'].includes(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
-try{let data=localStorage.getItem(KEY);if(data){let s=JSON.parse(data);if(valid(s))state=s;else storageBad=true}}catch{storageBad=true}
+// storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
+let hadSave=false,saveFailed=0,savingShown=false;
+try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=JSON.parse(data);if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
 let practice=null;
-function save(){if(practice||storageBad)return;try{if(!document.hidden)state.seenAt=now();localStorage.setItem(KEY,JSON.stringify(state))}catch{storageBad=true}}
+function save(){
+ if(practice||storageBad)return;
+ try{if(!document.hidden)state.seenAt=now();localStorage.setItem(KEY,packed(state));saveFailed=0;savingShown=false}catch{saveFailed||=now()}
+}
+// Photo pixels live in IndexedDB. The main save keeps the date, name and behaviour with an id.
+// photoIds holds only photos read back from IndexedDB. Any other photo keeps its pixels in the main save.
+const photoIds=new Set(),lostPhotos=new Set();
+let photoLink=null,photoBusy=null,photoAgain=false,photoOff=false,photosTidied=false;
+function packed(s){return JSON.stringify(s,function(k,v){return k==='data'&&photoIds.has(this.id)?undefined:v})}
+function photoList(s=practice||state){return Object.values(s.log||{}).flatMap(e=>e.pics)}
+function openPhotos(){
+ return photoLink??=new Promise((ok,no)=>{
+ let q=indexedDB.open('tinyHabitat',1);setTimeout(()=>no(Error('No reply')),8000);
+ q.onupgradeneeded=()=>q.result.createObjectStore('photos');
+ q.onerror=()=>no(q.error);
+ q.onsuccess=()=>{let db=q.result;db.onversionchange=()=>{db.close();photoLink=null};db.onclose=()=>photoLink=null;ok(db)}
+ })
+}
+// Resolves only once the whole transaction is complete.
+function photoWork(mode,fn){
+ return openPhotos().then(db=>new Promise((ok,no)=>{
+ let tx=db.transaction('photos',mode,{durability:'strict'}),out=[];
+ tx.oncomplete=()=>ok(out);tx.onabort=tx.onerror=()=>no(tx.error);fn(tx.objectStore('photos'),out)
+ }))
+}
+function readPhotos(ids){return photoWork('readonly',(store,out)=>ids.forEach((id,i)=>{store.get(id).onsuccess=e=>out[i]=e.target.result?.data}))}
+async function movePhotos(){
+ let pics=photoList(),fresh=pics.filter(p=>p.data&&!photoIds.has(p.id)),away=pics.filter(p=>!p.data);
+ if(fresh.length){
+ for(let p of fresh)p.id??=now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ let copies=fresh.map(p=>[p.id,p.data]);
+ await photoWork('readwrite',store=>copies.forEach(([id,data])=>store.put({data,at:now()},id)));
+ let back=await readPhotos(copies.map(a=>a[0]));
+ copies.forEach(([id,data],i)=>{if(back[i]===data)photoIds.add(id)});save()
+ }
+ if(away.length){
+ let found=await readPhotos(away.map(p=>p.id));
+ away.forEach((p,i)=>{if(goodPhoto(found[i])){p.data=found[i];photoIds.add(p.id);lostPhotos.delete(p.id)}else lostPhotos.add(p.id)})
+ }
+ if(!photosTidied&&hadSave&&!storageBad&&!saveFailed){photosTidied=true;await tidyPhotos()}
+ return true
+}
+// Remove photos that no save mentions. A day's grace protects one being taken in another tab.
+async function tidyPhotos(){
+ let used=new Set(photoList().map(p=>p.id)),raw=localStorage.getItem(KEY)||'';
+ await photoWork('readwrite',store=>{store.openCursor().onsuccess=e=>{
+ let c=e.target.result;if(!c)return;
+ if(!used.has(c.key)&&!raw.includes('"'+c.key+'"')&&now()-c.value.at>DAY)c.delete();
+ c.continue()
+ }})
+}
+function syncPhotos(){
+ if(typeof indexedDB==='undefined'){photoOff=true;return Promise.resolve(false)}
+ if(photoBusy){photoAgain=true;return photoBusy}
+ return photoBusy=movePhotos().catch(()=>{photoLink=null;return false}).then(ok=>{
+ photoOff=!ok;photoBusy=null;let again=photoAgain;photoAgain=false;
+ return ok&&again?syncPhotos():ok
+ })
+}
+// A backup is complete by itself, so it always carries the pixels.
+function backupText(s=state){return JSON.stringify(s,function(k,v){return k==='pics'&&Array.isArray(v)?v.filter(p=>p.data).map(({id,...p})=>p):v})}
+function download(text,name){
+ let el=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ el.href=url;el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+function exportSave(){
+ let s=state,waiting=()=>photoList(s).filter(p=>!p.data).length,finish=()=>{
+ download(backupText(s),'Tiny-Habitat.json');let n=waiting();
+ notify(n?'Saved without '+n+' missing photo'+(n===1?'':'s'):'Backup saved with your photos')
+ };
+ return waiting()?syncPhotos().then(finish):finish()
+}
+function savingView(){
+ let y=modalBox(236,storageBad?'Save not readable':'Game not saving');
+ spr('book',X-66,y+24,2);
+ txt(storageBad?'Progress is not kept':'Storage problem',X+14,y+20,'r');
+ textBlock(storageBad?'Your saved game could not be read. It has been left untouched and new progress is not being saved. Download it, then import a backup or start a new game in Settings.':'New progress is not being saved. Storage for this site may be full or switched off. Download a backup now, and avoid closing the game until saving works again.',X,y+50,156,'b');
+ btn(storageBad?'Download old save':'Download backup',X-82,y+130,164,27,()=>{
+ if(!storageBad)return exportSave();
+ try{download(localStorage.getItem(KEY)||'','Tiny-Habitat-old-save.json')}catch{notify('The old save is locked')}
+ },'green');
+ btn(storageBad?'Settings':'Try again',X-82,y+162,80,26,()=>{
+ if(storageBad)return show('settings');
+ save();if(!saveFailed){dismiss();notify('Saving again')}else notify('Still not saving')
+ },'gold');
+ btn('Keep playing',X+2,y+162,80,26,dismiss,'gold')
+}
 function stats(t){
  let c={moist:0,warm:2,light:2,green:0,cover:0,wet:0,pool:0,damp:0,mud:0,humus:0,...Object.fromEntries(materials.map(k=>[k,0]))};
  for(let a of t.cells){
@@ -2203,9 +2292,10 @@ function capture(t,g){
  e.pics.unshift({data,when:now(),act:a,name:p.name});
  let bonus=first&&!(e.paid||[]).includes(a);
  if(bonus){(e.paid??=[]).push(a);state.coins+=5}
- progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';fx('shutter');save()
+ progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';fx('shutter');save();if(!practice)syncPhotos()
 }
 function printPic(pic,x,y){
+ if(!pic.data){spr('camera',x+70,y+42,2);textBlock(lostPhotos.has(pic.id)?'This photo is no longer on this device.':photoOff?'Photo storage is unavailable just now.':'Finding your photo...',x+70,y+65,120);return}
  if(!prints.has(pic.data)){let img=new Image();img.src=pic.data;prints.set(pic.data,img)}
  let img=prints.get(pic.data);if(img.complete&&img.naturalWidth)ctx.drawImage(img,x,y,140,112)
 }
@@ -2412,15 +2502,15 @@ function detailView(){
 function settings(){
  let y=modalBox(317,'Settings');
  btn(state.muted?'Sound off':'Sound on',X-76,y,152,24,()=>{toggleAudio()},'gold','sound');
- btn('Export save',X-76,y+30,152,24,()=>{let el=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));el.href=url;el.download='Tiny-Habitat.json';el.click();setTimeout(()=>URL.revokeObjectURL(url),5000)},'gold');
+ btn('Export save',X-76,y+30,152,24,exportSave,'gold');
  btn('Import save',X-76,y+60,152,24,()=>{file.value='';file.click()},'gold');
  btn('New game',X-76,y+90,152,24,()=>ask('Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset(blank(now()))),'red');
- textBlock(storageBad?'Local saving unavailable. Export a backup before you leave.':'Autosaves on this device. Export a backup to move your habitat.',X,y+126,150,'b');
+ textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. Export a backup to move your habitat.',X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.6.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.6.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
-function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();save()}
+function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
  let t=tank(),c=stats(t),y=modalBox(346,'Tank status');
@@ -2534,7 +2624,7 @@ function overlay(){
  else if(panel==='object')itemPanel(tank());else if(panel==='supplyWater')supplyWater(tank());else if(panel==='ground')groundPanel(tank());else if(panel==='finds')findsView();else if(panel==='find')findView();else if(panel==='colours')coloursView();else if(panel==='log')logView(tank()?.pet);else if(panel==='away')awayView();else if(panel==='goals')goalsView();else if(panel==='diary'){if(tank()?.pet)diary(tank().pet);else dismiss()}else if(panel==='decor')decorView();else if(panel==='barrel')barrelView();else if(panel==='explore')explore();else if(panel==='bay')bayView();else if(panel==='bin')binView();else if(panel==='journal')journal();else if(panel==='celebrate')celebration();
  else if(panel==='shop'||panel==='crate')store();
  else if(panel==='book')fieldBook();else if(panel==='detail')detailView();
- else if(panel==='settings')settings();else if(panel==='stats')statsView();
+ else if(panel==='saving')savingView();else if(panel==='settings')settings();else if(panel==='stats')statsView();
  else if(panel==='pet')petView();else if(panel==='care')careView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
@@ -3558,7 +3648,7 @@ function background(){
 function foreground(){
  if(document.hidden)return;
  let n=now();watchStamp=n;hiddenAt=0;
- unlockAudio(false);resumeWorld(n);
+ unlockAudio(false);resumeWorld(n);if(photoOff)syncPhotos();
  if(!absence&&!watching&&tank()?.pet&&!tank().pet.name){scene='home';tool='';show('pet')}
  draw()
 }
@@ -4934,7 +5024,11 @@ function draw(){
  overlay();zoomFrame();
  particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
- if(storageBad)txt('Export to save',X,H-11,'r');
+ let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
+ if(trouble&&!panel&&!game&&!down&&!absence){
+ if(!savingShown){savingShown=true;show('saving')}
+ else if(until<=now()){frame(X-84,36,168,20,'r','k','o');txt('!  Not saving. Tap for help',X,42,'w');hit('Saving problem',X-84,36,168,20,()=>show('saving'))}
+ }
  syncUI()
 }
 let last=0;
@@ -4974,5 +5068,5 @@ canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}do
 window.onkeydown=e=>{if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
-restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);
+restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();
 </script></body></html>

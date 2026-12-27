@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.6.0 · Phase 6 · 27 December 2026
+Game version 0.6.1 · Phase 6 patch 1 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -271,6 +271,16 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 - `drawing` paints the large pictures: the frog, log and rock on the welcome screen, and Mabel, the book and the compost at the counter. Never enlarge a small icon to fill a scene.
 - `phase6.cjs` checks sprite shapes, closed eyes for every species, coat and age in five views, both new arrivals and their behaviours, the bay three unlock, three-bay layouts at eight sizes, book pages and older saves.
 
+## Phase 6 patch 1 · Photo storage and save warnings
+
+- Photo pixels live in IndexedDB, database `tinyHabitat`, store `photos`, as `{data, at}` under an id. The main save keeps each photo's id, date, name and behaviour. `localStorage` holds about 5 MB for the whole site, shared with every other page on the same address, so keep large data out of it.
+- `movePhotos` writes, reads back and compares each photo. Only a confirmed photo joins `photoIds`, and only those lose their pixels in `packed`, which `save` uses. If IndexedDB is missing, blocked, full or faulty, the photo stays in the main save as before. Never drop pixels earlier than this.
+- In memory a photo gains `data` once it loads. A photo that cannot be found stays on record with a message. It returns if storage does. Check `pic.data` before drawing.
+- `tidyPhotos` runs once per visit and removes photos over a day old that no save mentions. It does not run after an unreadable, failed or missing save.
+- **Export save** waits for the photos and writes a complete file. **Import save** gives the photos new ids. Use `backupText` for files and `packed` for the main save. A plain copy of the main save has no pictures. Versions before 0.6.1 cannot read a moved save, but they leave it untouched.
+- `saveFailed` means writing failed. Saving is retried and recovers by itself. `storageBad` means the existing save could not be read, so nothing overwrites it. Either one opens a warning with a download, then leaves a red bar on screen that reopens it.
+- `phase61.cjs` tests these with a stand-in database that can fail in four ways. After changing this area, also upgrade a save from the previous release in a real browser.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -295,13 +305,13 @@ Use the existing shared controller for every species. Give it meaningful behavio
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be found. For wild eggs, update the local species pool, trap weights, food weights, shell art, egg requirements, basket pagination and hatching tests. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. Before adding a ninth species, make room for more egg types in the nursery basket. Each species keeps up to four photos in browser storage, so check the total size as the collection grows. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. Before adding a ninth species, make room for more egg types in the nursery basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
 The complete game is `dist/index.html`. It is a self-contained classic script with hand-authored Canvas graphics, DOM controls for labels and Web Audio. No compile step or external asset server is required. Edit the checkout of the `Zetabun/tiny-habitat` GitHub repository. Keep this guide and the Node tests at the repository root, outside the static folder. GitHub Pages serves `dist` at https://zetabun.github.io/tiny-habitat/. A push to `main` runs every root `.cjs` suite and deploys only if they all pass, using `.github/workflows/pages.yml`. `.openai/hosting.json` identifies the original Site and is not used by Pages. Saves belong to the browser and address, so moving between the original Site and Pages needs a Settings export and import. Keep the Pages address stable so local saves remain available.
 
-- Persistence uses localStorage key `tinyHabitat.v1`. Settings exports and imports JSON. There is no cloud save. Keep old keys and species names stable. Check optional data with `valid` and `validExtras` before accepting a save. Initialise missing values in `restoreWorld`. Import only bounded embedded PNG photos. Preserve the stored game on failed validation. Practice must never overwrite it.
+- Persistence uses localStorage key `tinyHabitat.v1`, with photo pixels in IndexedDB. Settings exports and imports JSON. There is no cloud save. Keep old keys and species names stable. Check optional data with `valid` and `validExtras` before accepting a save. Initialise missing values in `restoreWorld`. Import only bounded embedded PNG photos. Preserve the stored game on failed validation. Practice must never overwrite it.
 - Global state includes coins, barrel, discovered kinds, notes, awards, decor, journal, daily and weekly records and reputation. Keep cells, supplies, snacks, resident, chores, compost, placement history and clocks separate per tank. Animation, open menus, camera, audio, particles and drag state are transient.
 - `advance` simulates elapsed time in steps up to 15 minutes, capped at 32 days of catch-up. Use elapsed timestamps for care and rewards. Use animation time for rendering and gestures. Keep simulation independent of frame rate. Never award money in repeated draw calls.
 - Run the following from the project root on each change, then do a second review and run them again before deploying.
@@ -320,6 +330,7 @@ node phase5.cjs
 node phase51.cjs
 node phase52.cjs
 node phase6.cjs
+node phase61.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all eight habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
