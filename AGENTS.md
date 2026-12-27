@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.11.0 · Phase 11 · 27 December 2026
+Game version 0.12.0 · Phase 12 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -472,6 +472,27 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 12 · The shop interior
+
+### Player controls
+
+- **Shop floor** opens from the counter and from My shop. A New flag shows until the first visit, which explains the controls once.
+- Tap the floor and Mabel walks there, round the furniture. Tap a piece to use it: lamps and the stove switch on and off, the bookcase opens the Field book, the music box plays, seats are for sitting. Arrows or a swipe change room.
+- **Arrange** shows the grid. Drag a piece, or tap it and then tap an empty tile. Turn, Store and Undo (12 steps) sit along the bottom. Arrow keys and Escape work too. With nothing picked up, **Furnish** buys, places and sells, and **Style** changes that room's walls and floor.
+- The Sun room costs 250 coins at rank 2. The Snug costs 450 at rank 3. They open in order.
+- Each day one shiny button (4 coins) waits on a free tile in one open room.
+
+### Rules and data
+
+- `state.interior` appears on the first visit. It holds `rooms` (wallpaper, floor and `items`), `owned` counts and the day of the last find. Older saves have none and stay valid. `validInterior` checks every piece, its place, overlaps and that no more are on show than are owned. Its constants are declared before `valid` first runs.
+- `shopPieces` lists 30 pieces: name, coins, rank, tiles wide, tiles deep, tab, description and whether turning shows. Depth 0 hangs on the wall at `y` -1. Rugs form their own layer under the furniture, and turning one swaps its sides. Add a piece there, draw it in `furnishArt` within 44 pixels of height, and give it a use in `usePiece` if it has one.
+- Rooms are 10 by 9 tiles. `floorPlan` fits the tile height to the screen and gives the rest to the wall.
+- Pieces sell for half price. The five starter pieces cannot be sold. Buying or selling money never goes through undo: selling clears it.
+- Each different piece on show counts once towards five cosy hearts, at 4, 8, 13, 19 and 26. Two hearts add 1 coin to every visitor request and four hearts add 2. `extraPay` is the only place that works this out.
+- `folk` is never saved. Mabel is always in the room you are in. The current visitor waits on the Shop floor and can be served there. Someone helped before may browse by day. `walkTo` finds the way, and anyone who ends up under a new piece moves to the nearest free tile.
+- The bays, counter and tanks still use Style your shop. Only Trim is shared with the rooms.
+- `phase12.cjs` checks buying, ranks, real drags, undo, rooms, styles, walking, visitors, tips, the daily find, damaged saves, practice and every arranged view at seven sizes.
+
 ## Phase 11 · The Orchard, field mouse, toad and visitor questions
 
 ### The Orchard
@@ -530,7 +551,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 
 ## Source, saves and release checks
 
-The complete game is `dist/index.html`. It is a self-contained classic script with hand-authored Canvas graphics, DOM controls for labels and Web Audio. No compile step or external asset server is required. Edit the checkout of the `Zetabun/tiny-habitat` GitHub repository. Keep this guide and the Node tests at the repository root, outside the static folder. GitHub Pages serves `dist` at https://zetabun.github.io/tiny-habitat/. A push to `main` runs every root `.cjs` suite and deploys only if they all pass, using `.github/workflows/pages.yml`. `.openai/hosting.json` identifies the original Site and is not used by Pages. Saves belong to the browser and address, so moving between the original Site and Pages needs a Settings export and import. Keep the Pages address stable so local saves remain available.
+The complete game is `dist/index.html`. It is a self-contained classic script with hand-authored Canvas graphics, DOM controls for labels and Web Audio. No compile step or external asset server is required. Edit the checkout of the `Zetabun/tiny-habitat` GitHub repository. Keep this guide and the Node tests at the repository root, outside the static folder. GitHub Pages serves `dist` at https://zetabun.github.io/tiny-habitat/. A push to `main` runs every root `.cjs` suite and deploys only if they all pass, using `.github/workflows/pages.yml`. If only the deploy step fails, GitHub is usually at fault. Re-run the failed job. Each attempt uploads under its own name so that works. `.openai/hosting.json` identifies the original Site and is not used by Pages. Saves belong to the browser and address, so moving between the original Site and Pages needs a Settings export and import. Keep the Pages address stable so local saves remain available.
 
 - Persistence uses localStorage key `tinyHabitat.v1`, with photo pixels in IndexedDB. Settings exports and imports JSON. There is no cloud save. Keep old keys and species names stable. Check optional data with `valid` and `validExtras` before accepting a save. Initialise missing values in `restoreWorld`. Import only bounded embedded PNG photos. Preserve the stored game on failed validation. Practice must never overwrite it.
 - Global state includes coins, barrel, discovered kinds, notes, awards, decor, journal, daily and weekly records and reputation. Keep cells, supplies, snacks, resident, chores, compost, placement history and clocks separate per tank. Animation, open menus, camera, audio, particles and drag state are transient.
@@ -559,6 +580,7 @@ node phase81.cjs
 node phase9.cjs
 node phase10.cjs
 node phase11.cjs
+node phase12.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

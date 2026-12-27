@@ -473,6 +473,71 @@ function validReserve(s){
  obj(r.pop)&&Object.entries(r.pop).every(([k,n])=>id(k)&&nat(n)&&n<=notices.find(q=>q.id===k).need)&&(r.follow===null||id(r.follow))&&Array.isArray(r.news)&&r.news.length<=notices.length&&r.news.every(id)
 }
 // Each helper works in one bay: key, name, icon, price, what it holds, description, goal text, progress, target.
+// The shop interior. Rooms open in order: name, coins, shop rank, starting wallpaper and floor, blurb.
+const interiorRooms=[
+ ['Shop floor',0,1,0,0,'Where visitors come in.'],
+ ['Sun room',250,2,5,4,'A glass room at the back, full of light and plants.'],
+ ['Snug',450,3,2,5,'A quiet corner for books, music and a warm stove.']
+];
+const ROOM_W=10,ROOM_D=9;
+// Name, coins, shop rank, tiles wide, tiles deep (0 hangs on the wall), tab, description, and whether turning it shows.
+const shopPieces={
+ stool:['Stool',10,1,1,1,0,'A little round seat. Tap it and Mabel will sit down.'],
+ bench:['Bench',24,1,2,1,0,'Room for one visitor and their bags.'],
+ armchair:['Armchair',45,1,2,1,0,'The softest seat in the shop.'],
+ tea:['Tea table',28,1,2,1,0,'A pot of tea is always on.',true],
+ lamp:['Floor lamp',30,1,1,1,0,'Tap to switch it on or off. It glows after dark.'],
+ stove:['Stove',140,3,2,1,0,'Tap to light it. Everyone gathers round.'],
+ table:['Table',26,1,2,1,1,'Shows off jars and cuttings from the shop.',true],
+ books:['Bookcase',60,1,2,1,1,'Tap to open your Field book.'],
+ finds:['Treasures',80,2,2,1,1,'Displays the rare finds you have collected.'],
+ easel:['Easel',45,1,1,1,1,'Shows the newest photo you have taken.'],
+ music:['Music box',90,2,1,1,1,'Tap for a tune.',true],
+ pen:['Playpen',120,2,3,2,1,'The resident of your current bay has a wander while it is awake.'],
+ fern:['Fern',14,1,1,1,2,'Easy to please.'],
+ palm:['Palm',32,1,1,1,2,'Tall and leafy.',true],
+ tub:['Flowers',20,1,2,1,2,'A trough of bright blooms.'],
+ stand:['Stand',48,2,2,1,2,'Two shelves of seedlings.',true],
+ glow:['Glowcaps',36,2,1,1,2,'These light up after dark.'],
+ fountain:['Fountain',160,3,2,2,2,'Tap for a splash.'],
+ mat:['Door mat',10,1,2,1,3,'Wipe your feet!',true],
+ runner:['Runner',18,1,4,1,3,'A long, narrow rug.',true],
+ moss:['Moss rug',26,1,3,2,3,'Soft and green.',true],
+ round:['Round rug',34,1,4,3,3,'A woven circle.',true],
+ leafy:['Leaf rug',44,2,4,3,3,'One enormous leaf.',true],
+ patch:['Patchwork',52,3,5,3,3,'Sewn from old seed sacks.',true],
+ window:['Window',40,1,3,0,4,'Shows the sky and weather outside.'],
+ clock:['Clock',25,1,1,0,4,'Keeps the right time.'],
+ photo:['Photo',30,1,2,0,4,'Frames the newest photo you have taken.'],
+ chart:['Chart',24,1,2,0,4,'Tap to see how every species is doing.'],
+ herbs:['Herb shelf',34,2,2,0,4,'Bunches of herbs, hung up to dry.'],
+ moon:['Moon flag',48,3,2,0,4,'For anyone who dreams of a Moonlit critter.']
+};
+const starterPieces={window:1,moss:1,bench:1,table:1,fern:1};
+function newInterior(){
+ return {rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:[{k:'window',x:3,y:-1},{k:'moss',x:4,y:4},{k:'bench',x:1,y:1},{k:'table',x:6,y:0},{k:'fern',x:0,y:0}]}],owned:{...starterPieces},found:''}
+}
+// A turned rug swaps its sides. Everything else keeps its footprint.
+function pieceSize(a){let [,,,w,d,tab]=shopPieces[a.k];return tab===3&&a.f?[d,w]:[w,d]}
+function pieceLayer(a){return shopPieces[a.k][5]===3?0:shopPieces[a.k][4]?1:2}
+function pieceFits(items,a,skip=-1){
+ let [w,d]=pieceSize(a),layer=pieceLayer(a);
+ if(a.x<0||a.x+w>ROOM_W||(layer===2?a.y!==-1:a.y<0||a.y+d>ROOM_D))return false;
+ return items.every((b,i)=>{
+ if(i===skip||pieceLayer(b)!==layer)return true;
+ let [u,v]=pieceSize(b);return a.x+w<=b.x||b.x+u<=a.x||layer<2&&(a.y+d<=b.y||b.y+v<=a.y)
+ })
+}
+function validInterior(s){
+ let d=s.interior;if(d==null)return true;
+ const nat=x=>Number.isSafeInteger(x)&&x>=0;
+ if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||!d.owned||typeof d.owned!=='object')return false;
+ if(!Object.entries(d.owned).every(([k,n])=>Object.hasOwn(shopPieces,k)&&nat(n)&&n<=99))return false;
+ let count={};
+ return d.rooms.every(r=>r&&nat(r.paper)&&r.paper<6&&nat(r.floor)&&r.floor<6&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&Object.hasOwn(shopPieces,a.k)&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true))&&r.items.every((a,i)=>{
+ count[a.k]=(count[a.k]||0)+1;return pieceFits(r.items,a,i)
+ }))&&Object.entries(count).every(([k,n])=>n<=(d.owned[k]||0))
+}
 const helperInfo=[
  ['mist','Auto-mister','mister',250,5,'Keeps damp soil damp. One pour lasts about a day.','Discover 3 species',s=>s.known.length,3],
  ['crew','Clean-up crew','crew',250,0,'Tiny bugs clear droppings and mould, one an hour.','Discover 5 species',s=>s.known.length,5],
@@ -574,7 +639,7 @@ function validGone(s){
 }
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&num(s.coins)&&[1,2,3].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.length<=s.slots&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===64&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&t.cells.length===64&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||['soil','sand'].includes(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -2853,6 +2918,7 @@ function visitCounter(){
  leaveGame();dismiss();scene='room';tool='';zoom=null
 }
 function raining(n=now()){let slot=floor(n/(20*60000));return (slot*7+floor(slot/4))%5===0}
+function bunting(y){for(let i=0;i<11;i++){let x=X-70+i*14,v=y+3+round(8*sin(i*.315));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}}
 function roomWindow(y,h){
  let night=clockPhase()==='Night',rain=raining(),sunset=['Dusk','Dawn'].includes(clockPhase());
  frame(X-79,y,158,h,'b','k','d');let l=X-74;
@@ -2871,7 +2937,7 @@ function roomWindow(y,h){
  rect(l,y+28,148,4,'b');rect(l,y+29,148,1,'e');ctx.restore();
  plank(X-82,y+h-6,164,8,38);
  if(fitted('ivy'))for(let d of [-1,1]){vine(X+69*d,y,50,5);vine(X+63*d,y,36,6)}
- if(fitted('bunting'))for(let i=0;i<11;i++){let x=X-70+i*14,v=y+3+round(8*sin(i*.315));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}
+ if(fitted('bunting'))bunting(y);
  if(fitted('lamp'))for(let d of [-1,1]){let x=X+51*d,v=y+24;rect(x,y,1,24,'k');alpha(.19,()=>oval(x,v,17,18,'f'));oval(x,v,9,12,'b');oval(x,v,8,10,'o');oval(x,v,6,9,'g');for(let j=-2;j<3;j++)rect(x-7,v+4*j,15,1,'e')}
  if(fitted('lily'))for(let j=0;j<3;j++)spr('lily',X+38+j*10,y+h-17+sin(T+j)*2,2)
 }
@@ -2912,7 +2978,8 @@ function room(){
  label('Compost',X+57,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
  label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop('soil')});
  hit('Talk to Mabel',X-28,desk-65,56,54,()=>show('goals'));
- btn('Tank bays',X-91,H-40,89,32,()=>changeView('bays'),'gold','bays');btn('Habitat',X+2,H-40,89,32,()=>changeView('home'),'green','leaf')
+ btn('Tank bays',X-91,H-40,60,32,()=>changeView('bays'),'gold');btn('Shop floor',X-29,H-40,62,32,openFloor,'green');btn('Habitat',X+35,H-40,56,32,()=>changeView('home'),'gold');
+ if(!state.interior){frame(X+8,H-47,29,14,'r','k','o');txt('New',X+22,H-43,'w')}
 }
 function decorView(){
  let y=modalBox(310,'Decor'),s=design(),rank=reputation();
@@ -3181,7 +3248,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.11.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.12.0',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
@@ -4009,6 +4076,7 @@ let browsingBay=0,visitResult=null,wrongTry={turn:-1,list:[]};
 function meetCustomer(){
  let id=caller();browsingBay=id>=0?bestBay(id):0;visitResult=null;show('visitor')
 }
+function extraPay(id){return (shopData().regulars[id]>0?2:0)+cosyTip()}
 function serve(id,t,turn,answer){
  let n=now(),s=refreshStreet(n);
  if(visitResult||caller(n)!==id||turn!==s.turn||!state.tanks.includes(t)||!t.pet?.name)return;
@@ -4019,7 +4087,7 @@ function serve(id,t,turn,answer){
  wrongTry.list.push(answer);s.miss=turn;fx('tap');save();return notify(task.clue)
  }
  if(id===4)t.bag.twigs--;
- let bonus=s.regulars[id]>0?2:0,pay=task.price+bonus+task.bonus;
+ let bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
  visitResult={id,pay,first:!!task.bonus};earnVisitMemory(t,id,n);earns(1);fx('win');save()
 }
@@ -4043,7 +4111,7 @@ function remark(id,t){
 }
 // A wrong answer is struck out. The visitor still waits and still pays the usual price.
 function quizButtons(y,id,t,turn,task,repeat){
- let pay=task.price+(repeat?2:0);
+ let pay=task.price+extraPay(id);
  txt(task.bonus?'Right first time  +'+(pay+task.bonus)+' coins   +1 star':'Not quite. Still  +'+pay+' coins   +1 star',X,y+155,task.bonus?'j':'r');
  task.options.forEach((a,i)=>{let out=wrongTry.turn===turn&&wrongTry.list.includes(a);btn(a,X-84,y+169+i*25,168,23,()=>out?notify(task.clue):serve(id,t,turn,a),out?'off':'green')});
  btn('Visit bay',X-84,y+246,82,24,()=>changeView('home',browsingBay),'gold');
@@ -4071,7 +4139,7 @@ function visitorView(){
  },'gold',icon);
  textBlock(task.goal,X,y+(task.options.length?122:125),158);
  if(task.options.length)return quizButtons(y,id,t,turn,task,repeat);
- txt('+'+(task.price+(repeat?2:0))+' coins   +1 star',X,y+168,'j');
+ txt('+'+(task.price+extraPay(id))+' coins   +1 star',X,y+168,'j');
  btn(task.ok?task.action:'Visit bay to prepare',X-84,y+186,168,29,()=>task.ok?serve(id,t,turn,''):changeView('home',browsingBay),'green');
  btn('Visit bay',X-84,y+224,82,26,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+224,82,26,()=>passVisit(turn),'gold');
@@ -4101,8 +4169,8 @@ function timber(x,y,w,h,seed){
  frame(x,y,w,h,a[0],a[3],a[2],1);
  for(let j=0;j<w/8;j++)rect(x+r(w-10)+2,y+3+r(h-5),3+r(5),1,r(2)?a[1]:a[3])
 }
-function paper(x,y,w,h){
- let k=pick(1),a=swatches[k];
+function paper(x,y,w,h,k=pick(1)){
+ let a=swatches[k];
  rect(x,y,w,h,a[3]);
  for(let i=0;i<w-5;i+=10){
  rect(x+i,y,8,h,a[4]);rect(x+i,y,1,h,a[0]);
@@ -4113,8 +4181,8 @@ function paper(x,y,w,h){
  }
  }
 }
-function tiles(x,y,w,h){
- let k=pick(2),a=[['c','d'],['#4c746c','#b7d4ac'],['#bc6761','#d88b70'],['#373c57','#586080']][k];
+function tiles(x,y,w,h,k=pick(2)){
+ let a=[['c','d'],['#4c746c','#b7d4ac'],['#bc6761','#d88b70'],['#373c57','#586080']][k];
  rect(x,y,w,h,'b');
  for(let j=0;j<h;j+=9)for(let i=0;i<w;i+=18){
  rect(x+i,y+j,min(17,w-i),min(8,h-j),a[(i/18+j/9)%2]);rect(x+i,y+j,min(17,w-i),1,k?'D':'e')
@@ -4145,8 +4213,9 @@ function seasonal(x,y,w,h){
  for(let i=0;i<34;i++){let u=x+4+(i*29+w+sin(T+i)*4)%(w-8),v=y+(i*17+T*(8+i%12))%h;
  rect(u,v,k===2?3:2,2,k===1?'w':'i');if(k===2)dot(u+2,v-1,'w')}
 }
+const mabelLook=['Mabel','','','j','#74422f','p'];
 function customerArt(id,x,y,stride=0,dir=1){
- let [,,,coat,hair,skin]=locals[id],s=round(stride*3),b=abs(s)>1?1:0;
+ let [,,,coat,hair,skin]=locals[id]||mabelLook,s=round(stride*3),b=abs(s)>1?1:0;
  x=round(x);y=round(y);
  oval(x,y-1,14,3,'#2d172872');
  for(let d of [-1,1]){
@@ -4172,6 +4241,7 @@ function customerArt(id,x,y,stride=0,dir=1){
  if(id===2){oval(x-9,y-41,6,5,'k');oval(x-9,y-41,5,4,'A');rect(x-11,y-42,5,1,'B')}
  if(id===3||id===4)rect(x,y-30,3,1,'k');
  if(id===4)bloom(x+9,y-36,'i',2);
+ if(id===6){for(let d of [-1,1])rect(x+d*10-2,y-27,5,9,hair);oval(x,y-39,17,3,'k');oval(x,y-40,16,2,'g');box(x-9,y-47,19,8,'k',3);box(x-8,y-46,17,7,'y',3);rect(x-8,y-41,17,2,'j');bloom(x+8,y-41,'w');rect(x-5,y-18,11,9,'h')}
  if(id===1||id===3){rect(x-8,y-24,4,3,hair);rect(x+6,y-24,4,3,hair);rect(x-5,y-22,12,2,hair)}
 }
 let enteredAt=0,lastCaller=-1;
@@ -4223,7 +4293,7 @@ function frontView(){
  btn('Regulars',X-84,y+189,82,27,()=>show('regulars'),'gold');
  btn('Decor',X+2,y+189,82,27,()=>show('decor'),'gold','leaf');
  btn('Scrapbook'+(s.unread?'  +'+s.unread:''),X-84,y+223,168,28,openMemories,'green','book');
- btn('Tank bays',X-84,y+258,168,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
+ btn('Shop floor',X-84,y+258,82,26,openFloor,'dark');btn('Tank bays',X+2,y+258,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
 }
 function renameShop(){
  let s=shopData(),name=prompt('Shop name (up to 16 letters)',s.name);if(name===null)return;
@@ -4344,6 +4414,409 @@ function validStreet(s){
  (p.bedLog==null||nat(p.bedLog.count)&&typeof p.bedLog.key==='string')))
  })
 }
+
+// ---- The shop interior. Rooms hold shopPieces on a 10 by 9 grid, seen from the front.
+// state.interior keeps the rooms, how many of each piece is owned and the day of the last shiny find.
+let roomID=0,arranging=null,folk=[],floorStamp=0,tuneUntil=0,furnishTab=0,furnishPick='stool',roomSlide=null;
+const wallpapers=['Timber','Herringbone','Berry leaf','Fern print','Sky stripe','Garden glass'],floorings=['Pine','Chequer','Rose tiles','Slate','Grass mat','Parquet'];
+const paperRank=[1,1,2,3,2,2],floorRank=[1,1,2,3,2,3],furnishTabs=['Seats','Show','Plants','Rugs','Wall'];
+function interiorData(){return state.interior??=newInterior()}
+function roomNow(){return interiorData().rooms[roomID]}
+function floorPlan(){
+ let base=H-48,th=clamp(floor((base-128)/ROOM_D),16,22);
+ return {top:36,base,th,y:base-th*ROOM_D}
+}
+function cellPoint(x,y){let g=floorPlan();return [X-90+round(18*(x+.5)),g.y+round(g.th*(y+1))-3]}
+function cellAt(x,y){let g=floorPlan();return [clamp(floor((x-X+90)/18),0,ROOM_W-1),clamp(floor((y-g.y)/g.th),0,ROOM_D-1)]}
+// Where a piece is drawn from: the middle of its front edge.
+function piecePoint(a){
+ let g=floorPlan(),[w,d]=pieceSize(a);
+ return [X-90+18*a.x+9*w,a.y<0?g.y-58:g.y+g.th*(a.y+d)-2]
+}
+function pieceBox(a){
+ let g=floorPlan(),[w,d]=pieceSize(a),[x,y]=piecePoint(a),l=X-90+18*a.x;
+ if(a.y<0)return [l,y-18,18*w,37];
+ if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
+ let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44}[a.k]||26);
+ return [l,y+2-h,18*w,h]
+}
+// ---- How cosy it is. Each different piece on show counts once, so variety matters more than numbers.
+const cosySteps=[4,8,13,19,26];
+function cosyScore(){return new Set((state.interior?.rooms||[]).flatMap(r=>r.items.map(a=>a.k))).size}
+function cosyLevel(){let n=cosyScore();return cosySteps.filter(a=>n>=a).length}
+function cosyTip(){let n=cosyLevel();return n>=4?2:n>=2?1:0}
+function hearts(x,y,n){for(let i=0;i<5;i++)spr('heart',x+i*10,y,1,false,i<n?{}:{r:'C',o:'D',i:'D',b:'B'})}
+// ---- Pieces. Everything is drawn from the middle of its front edge upwards.
+function legs(x,y,w,h,c='c'){for(let d of [-1,1]){let u=x+d*w-(d>0?3:0);rect(u-1,y-h,5,h+1,'k');rect(u,y-h,3,h,c);rect(u,y-h,1,h,'e')}}
+function newestPhoto(){return photoList().filter(q=>q.data).sort((a,b)=>b.when-a.when)[0]}
+function photoIn(x,y,w,h){
+ let pic=newestPhoto();rect(x,y,w,h,'x');
+ if(pic){if(!prints.has(pic.data)){let img=new Image();img.src=pic.data;prints.set(pic.data,img)}let img=prints.get(pic.data);if(img.complete&&img.naturalWidth){ctx.drawImage(img,x,y,w,h);return}}
+ rect(x,y+h-5,w,5,'j');rect(x,y+h-6,w,1,'l');oval(x+w-6,y+5,2,2,'g');spr('leaf',x+floor(w/2)-1,y+floor(h/2)+1)
+}
+function litPiece(a){return a.k==='lamp'&&!a.off||a.k==='stove'&&!a.off||a.k==='glow'}
+function rugArt(k,x,y,w,h){
+ let l=x-floor(w/2),t=y-h;
+ if(k==='round'){oval(x,t+h/2+1,floor(w/2)-1,floor(h/2)-1,'k');[['r',2],['h',5],['t',7],['h',12],['r',14]].forEach(([c,i])=>{if(w/2-i>2&&h/2-i*.8>1)oval(x,t+h/2,floor(w/2)-i,round(h/2-i*.8),c)});return}
+ if(k==='leafy'){
+ let m=t+floor(h/2);for(let i=0;i<w-4;i++){let f=i/(w-5),q=round((h/2-2)*Math.pow(sin(Math.PI*min(1,f*.94+.03)),.7));rect(l+2+i,m-q-1,1,2*q+3,'k');rect(l+2+i,m-q,1,2*q+1,i%2?'j':'#3a7d4a');rect(l+2+i,m-q,1,max(1,floor(q*.55)),'l')}
+ rect(l+4,m,w-10,1,'m');for(let i=10;i<w-14;i+=9)for(let d of [-1,1])for(let j=0;j<h/3-1;j++){let u=i+j-2,q=(h/2-2)*Math.pow(max(0,sin(Math.PI*min(1,u/(w-5)*.94+.03))),.7);if(j<q-1)dot(l+i+j,m+d*j,'m')}return
+ }
+ let [edge,body,pat]={mat:['c','e','d'],runner:['#2f5f7d','s','x'],moss:['a','j','l'],patch:['b','h','d']}[k];
+ for(let j=2;j<h-1;j+=3){rect(l,t+j,2,1,'h');rect(x+floor(w/2)-2,t+j,2,1,'h')}
+ rect(l+2,t+1,w-4,h-1,'k');rect(l+3,t+2,w-6,h-3,edge);rect(l+5,t+4,w-10,h-7,body);
+ if(k==='moss'){let r=rng(w*7+h);for(let i=0;i<w*h/26;i++){let u=l+6+r(w-14),v=t+5+r(h-10);rect(u,v,2,1,r(2)?pat:'m')}for(let i=0;i<4;i++)bloom(l+10+r(w-20),t+8+r(max(1,h-14)),'w')}
+ else if(k==='runner')for(let i=0;i<max(w,h)-16;i+=9){let u=w>h?l+10+i:x,v=w>h?t+floor(h/2):t+10+i;for(let j=0;j<4;j++)rect(u-j,v-3+j,2*j+1,1,pat);for(let j=0;j<3;j++)rect(u-2+j,v+1+j,5-2*j,1,pat)}
+ else if(k==='mat'){for(let i=0;i<w-12;i+=3)rect(l+6+i,t+5,1,h-9,pat);spr('leaf',x,t+h/2)}
+ else for(let i=0;i<w-10;i+=10)for(let j=0;j<h-7;j+=10){let u=l+5+i,v=t+4+j,p=min(9,l+w-5-u),q=min(9,t+h-3-v),c=['#c9744f','g','t','i','l','#8d79b8'][(i/10*2+j/10*5)%6];rect(u,v,p,q,c);if(p>6&&q>6){rect(u+1,v+1,p-2,1,'w');rect(u+3,v+4,3,1,'w')}}
+}
+function furnishArt(a,x,y,mini=false){
+ let k=a.k,dir=a.f?-1:1,night=clockPhase()==='Night';
+ if(pieceLayer(a)===0){
+ let g=floorPlan(),[w,d]=pieceSize(a),q=mini?min(1,46/(18*w),38/(18*d)):1;
+ return rugArt(k,x,mini?y-floor((44-18*d*q)/2):y+2,round(18*w*q),round((mini?18:g.th)*d*q))
+ }
+ if(pieceLayer(a)===1&&k!=='pen')oval(x,y,9*shopPieces[k][3]-1,3,'#24152f55');
+ switch(k){
+ case 'stool':legs(x,y,7,11);oval(x,y-11,9,4,'k');oval(x,y-12,8,3,'r');oval(x-1,y-13,6,1,'o');break;
+ case 'bench':legs(x,y,15,24);frame(x-17,y-25,34,8,'d','b','e');legs(x,y,16,11);frame(x-18,y-14,36,7,'e','c','f');for(let i=0;i<4;i++)rect(x-13+i*8,y-11,5,1,'d');box(x+3,y-20,11,8,'k');box(x+4,y-19,9,6,'t');rect(x+5,y-18,4,1,'u');break;
+ case 'armchair':legs(x,y,13,4);box(x-13,y-31,27,28,'k',5);box(x-12,y-30,25,26,'#8f4050',4);box(x-11,y-29,23,11,'#b8596a',4);rect(x-7,y-27,8,2,'#d98491');box(x-10,y-15,21,9,'k');box(x-9,y-14,19,7,'#d98491');rect(x-7,y-13,13,1,'i');for(let d of [-1,1]){box(x+d*13-4,y-19,9,16,'k',3);box(x+d*13-3,y-18,7,14,'#b8596a',3);rect(x+d*13-2,y-17,4,2,'#d98491')}break;
+ case 'tea':rect(x-3,y-11,7,11,'k');rect(x-2,y-11,5,10,'c');oval(x,y-1,7,2,'k');oval(x,y-2,6,1,'d');oval(x,y-12,17,5,'k');oval(x,y-13,16,4,'e');oval(x,y-14,14,3,'f');{let u=x-5*dir;oval(u,y-18,6,5,'k');oval(u,y-18,5,4,'x');oval(u,y-20,3,1,'w');rect(u-1,y-24,3,2,'k');line(u+5*dir,y-18,u+8*dir,y-21,'k',2);for(let i=0;i<3;i++)alpha(.5-.13*i,()=>rect(u+8*dir+sin(T*3+i)*2,y-25-i*4,2,2,'w'));oval(x+8*dir,y-15,4,2,'k');rect(x+8*dir-3,y-18,6,4,'w');rect(x+8*dir-2,y-18,4,1,'c')}break;
+ case 'lamp':oval(x,y-1,6,2,'k');oval(x,y-2,5,1,'d');rect(x-1,y-30,3,28,'k');rect(x,y-30,1,28,'f');for(let j=0;j<12;j++){let w=5+floor(j*.4);rect(x-w-1,y-42+j,2*w+3,1,'k');rect(x-w,y-42+j,2*w+1,1,a.off?(j<3?'C':'B'):j<3?'w':j<8?'g':'f')}rect(x-10,y-30,21,1,'k');break;
+ case 'stove':rect(x-4,y-42,9,16,'k');rect(x-3,y-42,7,15,'A');rect(x-2,y-42,2,15,'B');for(let d of [-1,1])rect(x+d*11-2,y-4,4,5,'k');frame(x-16,y-29,32,26,'A','k','B');rect(x-17,y-30,34,3,'k');rect(x-16,y-30,32,1,'C');box(x-10,y-23,21,14,'k');rect(x-9,y-22,19,12,a.off?'n':'#7a2a24');if(!a.off)for(let i=0;i<5;i++){let h=4+round(3*sin(T*7+i*2)+2);rect(x-7+i*3,y-10-h,3,h,'o');rect(x-6+i*3,y-10-max(1,h-3),2,max(1,h-3),'g')}rect(x+8,y-17,2,4,'f');break;
+ case 'table':legs(x,y,16,12);frame(x-18,y-16,36,7,'e','c','f');rect(x-14,y-11,28,2,'d');jar(x-10*dir,y-14,'l',16);jar(x+1*dir,y-14,'o',13);spr('flower',x+11*dir,y-20);break;
+ case 'books':case 'finds':frame(x-18,y-44,36,43,k==='books'?'c':'d','b','e');for(let j=0;j<3;j++){let v=y-41+j*13;rect(x-15,v,30,11,k==='books'?'b':'#dff3ee');if(k==='books'){let r=rng(71+j*13);for(let u=0;u<27;){let w=2+r(3),h=6+r(4);rect(x-14+u,v+11-h,w,h,['r','t','g','s','h','#8d79b8','m'][r(7)]);rect(x-14+u,v+12-h,w,1,'w');u+=w+(r(5)?0:2)}}rect(x-16,v+11,32,2,'e')}
+ if(k==='finds'){(state.finds||[]).slice(0,6).forEach((id,i)=>findIcon(id,x-7+i%2*15,y-34+floor(i/2)*13));alpha(.35,()=>{line(x-12,y-32,x-4,y-40,'w',2);line(x+2,y-8,x+12,y-20,'w',2)});rect(x-1,y-42,2,38,'e')}break;
+ case 'easel':line(x-3,y-34,x-10,y-1,'b',3);line(x+3,y-34,x+9,y-1,'b',3);line(x,y-34,x,y-4,'c',2);frame(x-12,y-36,25,21,'h','c','f');photoIn(x-9,y-33,19,14);rect(x-11,y-14,23,3,'k');rect(x-10,y-14,21,1,'f');break;
+ case 'music':legs(x,y,7,5);frame(x-9,y-17,18,14,'d','b','e');rect(x-5,y-12,10,5,'c');dot(x,y-10,'g');rect(x-8,y-19,16,2,'k');oval(x-1,y-20,6,1,'n');{let u=x-4*dir;line(u,y-20,u-1*dir,y-25,'k',2);for(let j=0;j<11;j++){let w=1+floor(j*.55);rect(u+(j-1)*dir-(dir<0?1:0),y-26-w,1,2*w+1,'k');rect(u+(j-1)*dir-(dir<0?1:0),y-25-w,1,max(1,2*w-1),j>8?'h':j%3?'g':'f')}}
+ if(tuneUntil>T&&!mini)for(let i=0;i<3;i++){let f=(T*.6+i/3)%1;alpha(1-f,()=>{let u=x+6+sin(f*6+i*2)*6,v=y-32-f*18;rect(u,v,1,6,'k');oval(u-1,v+6,1,1,'k');rect(u,v,3,1,'k')})}break;
+ case 'pen':{let w=54,h=mini?26:floorPlan().th*2-8,l=x-27,t=y-h;
+ if(mini){w=46;l=x-23}
+ rect(l+1,t,w-2,h,'j');rect(l+2,t+1,w-4,h-3,'l');for(let i=0;i<16;i++)rect(l+4+(i*17)%(w-9),t+4+(i*11)%(h-8),2,1,i%2?'m':'j');bloom(l+8,t+7,'w');spr('log',l+w-10,t+7);
+ let f=(u,v)=>{rect(u-1,v-10,5,11,'k');rect(u,v-9,3,9,'h');rect(u,v-9,1,9,'w')};for(let i=0;i<w-2;i+=7)f(l+i,t+2);rect(l,t-4,w,1,'k');
+ let t0=tank(),p=t0?.pet;if(!mini&&p?.name&&!sleepAt(p,now())&&p.health>=40){let q=sin(T*.35+p.seed%9),u=x+q*15,v=t+h*.52+sin(T*.6)*3;oval(u,v+7,7,2,'#24472c88');petSprite(p,u,v-abs(sin(T*4))*1.5,1,cos(T*.35+p.seed%9)<0,{},false)}
+ for(let i=0;i<w-2;i+=7)f(l+i,y);rect(l,y-6,w,2,'k');rect(l+1,y-6,w-2,1,'w')}break;
+ case 'fern':pot(x,y,6);break;
+ case 'palm':frame(x-8,y-13,16,12,'d','b','e');rect(x-9,y-14,18,3,'k');rect(x-8,y-14,16,1,'f');for(let j=0;j<15;j++){rect(x-2+round(sin(j/6)*2*dir),y-15-j,4,1,'k');rect(x-1+round(sin(j/6)*2*dir),y-15-j,2,1,j%3?'c':'e')}{let u=x+round(sin(14/6)*2*dir),v=y-29,b=sin(T*.9)*.8;for(let d of [-1,1])for(let j=0;j<4;j++)for(let i=0;i<11;i++){let px=u+d*i,py=v-round((9-j*4)*sin(i/10*2.4)-i*j*.32+b*i/11);rect(px,py-1,1,3,'n');rect(px,py-1,1,2,i%3===0?'m':j%2?'l':'j')}}break;
+ case 'tub':frame(x-17,y-12,34,11,'d','b','e');for(let i=0;i<4;i++)rect(x-13+i*8,y-8,1,6,'c');for(let i=0;i<11;i++)leaf(x-14+i*3,y-12-i%3*2,i%2?1:-1,6,'j','l');['r','w','g','i','w','r'].forEach((c,i)=>bloom(x-13+i*5+round(sin(T+i)*.6),y-18-(i%2)*4,c));break;
+ case 'stand':for(let d of [-1,1]){rect(x+d*15-1,y-37,4,37,'k');rect(x+d*15,y-37,2,36,'d')}for(let j=0;j<2;j++){let v=y-7-j*18;rect(x-18,v,37,4,'k');rect(x-17,v,35,2,'e');['grass','flower','reeds'].forEach((q,i)=>{let u=x+(i-1)*11*dir;frame(u-4,v-6,8,6,j%2?'t':'d','b',j%2?'v':'e',1);spr(j?q:['flower','moss','grass'][i],u,v-11)})}break;
+ case 'glow':frame(x-8,y-11,16,10,'A','k','B');[[-4,8],[4,10],[0,15]].forEach(([d,h],i)=>{rect(x+d-1,y-10-h+3,3,h-2,'w');oval(x+d,y-10-h+2,5,4,'k');oval(x+d,y-11-h+2,4,3,night?'u':'q');rect(x+d-2,y-13-h+3,2,1,'w')});break;
+ case 'fountain':oval(x,y-6,18,8,'k');oval(x,y-8,17,8,'C');oval(x,y-9,16,7,'B');oval(x,y-10,14,5,'s');oval(x,y-11,12,3,'q');for(let i=0;i<3;i++){let f=(T*.7+i/3)%1;alpha(1-f,()=>{rect(x-3-f*9,y-10+i%2,3,1,'w');rect(x+1+f*9,y-10+i%2,3,1,'w')})}
+ rect(x-3,y-29,7,19,'k');rect(x-2,y-29,5,18,'C');rect(x-2,y-29,2,18,'D');oval(x,y-29,10,3,'k');oval(x,y-30,9,2,'C');oval(x,y-31,7,1,'q');spr('Frog',x,y-37);for(let d of [-1,1])for(let i=0;i<5;i++){let f=((T*1.2+i/5)%1);rect(x+d*(9+f*3),y-29+f*18,1,3,i%2?'w':'x')}break;
+ case 'window':{let l=x-26,t=y-17,w=52,h=34,q=clockPhase(),rain=raining();frame(l,t,w,h,'b','k','e');ctx.save();ctx.beginPath();ctx.rect(l+4,t+4,w-8,h-9);ctx.clip();rect(l+4,t+4,w-8,h,q==='Night'?'z':rain?'B':q==='Day'?'q':'i');rect(l+4,t+16,w-8,h,q==='Night'?'A':q==='Day'?'x':'f');
+ if(!rain){oval(l+38,t+11,4,4,q==='Night'?'w':'g');oval(l+4+(T*2+9)%64-6,t+10,6,2,q==='Night'?'A':'w')}for(let i=0;i<7;i++)oval(l+3+i*8,t+h-5,7,6+i%3*2,q==='Night'?'n':i%2?'j':'t');if(rain)for(let i=0;i<14;i++){let u=l+4+i*17%46,v=t+(i*11+T*70)%h;line(u,v,u-1,v+3,'x')}ctx.restore();
+ rect(x-1,t+3,3,h-6,'b');rect(x,t+3,1,h-6,'e');rect(l+3,t+15,w-6,2,'b');rect(l-1,t+h-3,w+2,4,'k');rect(l,t+h-3,w,2,'e')}break;
+ case 'clock':{oval(x,y,9,9,'k');oval(x,y,8,8,'d');oval(x,y,6,6,'w');let d=new Date(now()),q=(d.getHours()%12+d.getMinutes()/60)*Math.PI/6,m=d.getMinutes()*Math.PI/30;line(x,y,x+sin(q)*3,y-cos(q)*3,'k');line(x,y,x+sin(m)*5,y-cos(m)*5,'r');dot(x,y,'k')}break;
+ case 'photo':frame(x-16,y-14,32,27,'g','c','h');photoIn(x-13,y-11,26,20);break;
+ case 'chart':frame(x-16,y-17,32,34,'h','c','w');rect(x-17,y-18,34,4,'k');rect(x-16,y-18,32,2,'e');['Snail','Frog','Ladybird','Newt'].forEach((q,i)=>spr(q,x-7+i%2*15,y-6+floor(i/2)*13));rect(x-12,y+13,24,1,'d');break;
+ case 'herbs':rect(x-17,y+3,34,5,'k');rect(x-16,y+3,32,3,'e');jar(x-10,y+3,'m',15);jar(x+1,y+3,'f',13);frame(x+7,y-7,9,10,'t','n','u',1);leaf(x+11,y-8,1,7,'j','m');leaf(x+11,y-8,-1,7,'j','l');for(let i=0;i<4;i++){rect(x-13+i*9,y+7,1,4,'h');for(let j=0;j<5;j++)rect(x-14+i*9-(j>1&&j<4?1:0),y+10+j,j>1&&j<4?5:3,1,i%2?'l':'#8d79b8')}break;
+ case 'moon':rect(x-16,y-17,33,3,'k');rect(x-15,y-17,31,1,'g');for(let j=0;j<30;j++){let c=j>22?j-22:0;rect(x-14,y-14+j,29,1,'k');if(c<8){rect(x-13,y-14+j,13-c,1,'#33407c');rect(x+c+1,y-14+j,13-c,1,'#33407c')}}oval(x,y-3,7,7,'w');oval(x+3,y-5,6,6,'#33407c');for(let [u,v] of [[-9,-9],[9,3],[-8,6]])rect(x+u,y+v+round(sin(T*2+u)),2,2,'g');break
+ }
+}
+// ---- Drawing a room
+function roomPaper(k,x,y,w,h){
+ if(k<4)return paper(x,y,w,h,k);
+ if(k===4){rect(x,y,w,h,'#9fd3dd');for(let i=0;i<w;i+=16){rect(x+i,y,min(8,w-i),h,'#c4e7e3');rect(x+i,y,1,h,'w')}for(let i=4;i<w-6;i+=16)for(let j=6+(i%32?9:0);j<h-6;j+=18)bloom(x+i,y+j,'w');return}
+ // Garden glass looks out on the trees and the real weather.
+ let q=clockPhase(),night=q==='Night',rain=raining();rect(x,y,w,h,night?'z':rain?'B':q==='Day'?'q':'i');rect(x,y+h*.45,w,h*.55,night?'A':q==='Day'?'x':'f');
+ if(!rain)oval(x+w-34,y+17,7,7,night?'w':'g');
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ for(let j=0;j<3;j++){let u=x+(T*(j+1)*1.5+67*j)%(w+40)-20,v=y+10+j*9;oval(u,v,11,3,night?'A':'w');oval(u+3,v-2,5,3,night?'A':'w')}
+ for(let i=0;i<14;i++){oval(x+i*15,y+h-9,14,16+i%4*4,night?'n':'t');grove(x+i*15,y+h-6,9,500+i)}
+ if(night)alpha(.4,()=>rect(x,y,w,h,'#201947'));if(rain)for(let i=0;i<40;i++){let u=x+i*41%w,v=y+(i*17+T*84)%h;line(u,v,u-2,v+5,'x')}ctx.restore();
+ for(let i=0;i<=w;i+=31){rect(x+min(i,w-4)-1,y,5,h,'k');rect(x+min(i,w-4),y,3,h,'w');rect(x+min(i,w-4),y,1,h,'D')}
+ for(let j of [round(h*.42)]){rect(x,y+j,w,4,'k');rect(x,y+j,w,2,'w')}
+}
+function roomFloor(k,x,y,w,h){
+ if(k<4)return tiles(x,y,w,h,k);
+ if(k===4){rect(x,y,w,h,'#7da05a');let r=rng(91);for(let j=0;j<h;j+=6)for(let i=(j/6)%2*6;i<w;i+=12)rect(x+i,y+j,min(6,w-i),min(6,h-j),'#8caf63');for(let i=0;i<150;i++)rect(x+r(w-3),y+r(h-2),2,1,r(2)?'#a4c675':'#6b8d4c');return}
+ rect(x,y,w,h,'b');for(let j=0;j*9<h;j++)for(let i=0;i*18<w;i++){let u=x+i*18,v=y+j*9,c=(i+j)%2;rect(u,v,min(17,w-i*18),min(8,h-j*9),c?'d':'#9b5238');if(c)for(let q=0;q<3;q++)rect(u,v+q*3,min(17,w-i*18),1,'e');else for(let q=0;q<4;q++)if(i*18+q*5<w)rect(u+q*5,v,1,min(8,h-j*9),'e')}
+}
+function roomShell(r){
+ let g=floorPlan(),a=swatches[pick(0)],l=X-93;
+ rect(l-2,g.top-2,190,g.base-g.top+4,'k');roomPaper(r.paper,l,g.top,186,g.y-g.top);
+ rect(l,g.y-9,186,9,'k');rect(l,g.y-8,186,7,a[0]);rect(l,g.y-8,186,2,a[2]);
+ roomFloor(r.floor,l,g.y,186,g.base-g.y);alpha(.2,()=>rect(l,g.y,186,4,'k'));
+ for(let d of [-1,1]){let x=X+d*92-(d>0?3:1);rect(x-1,g.top,5,g.base-g.top,'k');rect(x,g.top,3,g.base-g.top,a[0]);rect(x,g.top,1,g.base-g.top,a[2])}
+}
+function arrow(x,y,d){for(let j=0;j<5;j++)rect(d>0?x-2+j:x+2-j,y-4+j,1,9-2*j,'k')}
+function roomPlate(){
+ let d=interiorData(),name=interiorRooms[roomID][0];
+ frame(X-62,38,124,20,'a','n','t');txt(name,X-55,44,'w','left');hearts(X+11,48,cosyLevel());hit('How cosy it is',X-62,37,124,22,()=>show('cosy'));
+ for(let s of [-1,1]){
+ let i=roomID+s;if(i<0||i>=interiorRooms.length||i>d.rooms.length)continue;
+ let x=X+s*77-12;frame(x,38,24,20,'g','c','h');if(i<d.rooms.length)arrow(x+12,48,s);else spr('lock',x+12,48);hit(s<0?'Previous room':'Next room',x-2,34,28,28,()=>changeRoom(s))
+ }
+}
+function interior(){
+ let d=interiorData(),g=floorPlan();
+ compactClock();btn('My shop',X-5,8,47,22,openShopfront,'green');
+ if(roomID>=d.rooms.length)return lockedRoom();
+ let r=d.rooms[roomID],night=clockPhase()==='Night';
+ roomShell(r);if(fitted('bunting'))bunting(g.top+23);
+ stepFolk();
+ if(arranging)for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)alpha(.16,()=>rect(X-89+18*i,g.y+g.th*j+1,16,g.th-2,'w'));
+ let held=arranging?.at,shown=r.items.map((a,i)=>({a:arranging?.pick===i&&held?{...a,x:held.x,y:held.y}:a,i}));
+ hit(arranging?'Empty floor':'Walk around',X-92,g.top+24,184,g.base-g.top-24,floorTap,'floor');
+ let put=({a,i})=>{
+ let on=arranging?.pick===i,[x,y]=piecePoint(a);
+ if(on){let [l,t,w,h]=pieceBox(a),bad=held&&!pieceFits(r.items,a,i);let q=pieceLayer(a)===1?g.y+g.th*a.y:t,qh=pieceLayer(a)===1?g.th*pieceSize(a)[1]:h;alpha(.55,()=>rect(l,q,w,qh,bad?'r':'y'))}
+ furnishArt(a,x,y);
+ if(on){let [l,t,w,h]=pieceBox(a),c=held&&!pieceFits(r.items,a,i)?'r':'w';for(let u of [l,l+w-5])for(let v of [t,t+h-1])rect(u,v,5,1,c);for(let u of [l,l+w-1])for(let v of [t,t+h-5])rect(u,v,1,5,c)}
+ let [l,t,w,h]=pieceBox(a),name=shopPieces[a.k][0];
+ if(arranging)hit(name+' '+(i+1),l,t,w,h,()=>arranging.pick=arranging.pick===i?-1:i,'piece'),hits.at(-1).piece=i;
+ else if(pieceLayer(a))hit(name,l,t,w,h,()=>usePiece(a),'floor')
+ };
+ shown.filter(q=>pieceLayer(q.a)===2).forEach(put);shown.filter(q=>pieceLayer(q.a)===0).forEach(put);
+ let sparkle=shinyAt(),list=shown.filter(q=>pieceLayer(q.a)===1).map(q=>({y:piecePoint(q.a)[1],draw:()=>put(q)}));
+ if(!arranging){
+ for(let f of folk)if(f.room===roomID){let [x,y]=cellPoint(f.x,f.y);list.push({y:f.sit?y+1:y,draw:()=>person(f,x,y)})}
+ if(sparkle){let [x,y]=cellPoint(...sparkle);list.push({y:y-6,draw:()=>{let s=1+round(abs(sin(T*3)));oval(x,y-1,3,1,'#24152f55');rect(x-1,y-4,3,3,'g');dot(x,y-4,'w');rect(x-3-s,y-3,2,1,'w');rect(x+2+s,y-3,2,1,'w');rect(x,y-7-s,1,2,'w');hit('Something shiny',x-9,y-12,19,18,takeShiny,'floor')}})}
+ }
+ list.sort((a,b)=>a.y-b.y).forEach(q=>q.draw());
+ if(night)alpha(.34,()=>rect(X-93,g.top,186,g.base-g.top,'#141a44'));
+ for(let a of r.items)if(litPiece(a)&&(night||a.k!=='glow')){let [x,y]=piecePoint(a),v=y-(a.k==='lamp'?32:a.k==='stove'?14:18);for(let j=0;j<3;j++)alpha(night?.1:.045,()=>oval(x,v,13+j*9,11+j*7,a.k==='glow'?'u':a.k==='stove'?'o':'g'))}
+ roomPlate();
+ if(!arranging){
+ for(let f of folk)if(f.room===roomID&&f.id===caller()){let [x,y]=cellPoint(f.x,f.y);frame(x-7,y-66+round(sin(T*3)*1.5),15,15,'w','d','h');txt('!',x+1,y-62+round(sin(T*3)*1.5),'r')}
+ btn('Counter',X-92,H-40,58,32,()=>{arranging=null;visitCounter()},'gold');btn('Arrange',X-32,H-40,64,32,startArranging,'green');btn('Tank bays',X+34,H-40,58,32,()=>changeView('bays'),'gold')
+ }else arrangeBar(r);
+ if(roomSlide){let f=(T-roomSlide.at)/.22;if(f>=1||f<0)roomSlide=null;else alpha(1-f,()=>rect(X-93,g.top,186,g.base-g.top,'k'))}
+}
+function lockedRoom(){
+ let g=floorPlan(),[name,cost,rank,paperID,floorID,blurb]=interiorRooms[roomID],ready=reputation()>=rank;
+ roomShell({paper:paperID,floor:floorID});alpha(.62,()=>rect(X-93,g.top,186,g.base-g.top,'#1d1730'));
+ // Dust sheets and boxes, waiting for someone to clear them.
+ for(let [x,y,w,h] of [[-62,g.th*9-8,30,28],[52,g.th*9-14,40,22],[-14,g.th*9-4,24,18],[-70,16,28,34],[64,14,30,26]]){let u=X+x,v=g.y+y;oval(u,v,w/2+2,3,'#00000066');for(let j=0;j<h;j++){let q=round(w/2-6+6*(j/h)+sin(j/3)*1.2);rect(u-q-1,v-h+j,2*q+3,1,'k');rect(u-q,v-h+j,2*q+1,1,j<4?'w':'D')}for(let i=-1;i<2;i++)rect(u+i*w/4,v-h+6,1,h-7,'C')}
+ roomPlate();
+ let y=round((g.top+g.base)/2)-38;frame(X-80,y,160,102,'h','c','w');spr('lock',X,y+13);txt(name,X,y+24,'j');textBlock(blurb,X,y+38,146,'c');
+ btn(ready?'Open the '+name.toLowerCase():'Needs shop rank '+rank,X-74,y+68,148,26,()=>{if(!ready)return notify('Help visitors to rank up');openRoom()},ready&&state.coins>=cost?'green':'off','',cost);
+ btn('Counter',X-92,H-40,91,32,visitCounter,'gold');btn('Back to '+interiorRooms[roomID-1][0].toLowerCase(),X+1,H-40,91,32,()=>changeRoom(-1),'green')
+}
+function openRoom(){
+ let d=interiorData(),i=d.rooms.length,q=interiorRooms[i];
+ if(!q||roomID!==i||reputation()<q[2])return;
+ if(state.coins<q[1])return notify('Save '+(q[1]-state.coins)+' more coins');
+ state.coins-=q[1];d.rooms.push({paper:q[3],floor:q[4],items:[]});folk=[];chime(990);fx('win');notify(q[0]+' is open!');save()
+}
+function openFloor(){
+ let first=!state.interior;leaveGame();dismiss();interiorData();scene='floor';tool='';zoom=null;arranging=null;roomID=min(roomID,state.interior.rooms.length-1);folk=[];floorStamp=T;save();
+ if(first)show('newfloor')
+}
+function changeRoom(s){
+ let i=roomID+s;if(i<0||i>=interiorRooms.length||i>interiorData().rooms.length)return;
+ arranging=null;roomID=i;roomSlide={at:T};fx('tap');
+ let m=folk.find(f=>f.id===6);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:ROOM_W-1,5),path:[],sit:false,seat:null})
+}
+function newFloorView(){
+ let y=modalBox(236,'Your shop floor');
+ [['shop','Tap the floor and Mabel walks there. Tap things to use them.'],['crate','Tap Arrange to move, turn or store furniture, and to buy more.'],['heart','A cosier shop earns bigger thank-yous from visitors.']].forEach(([k,s],i)=>{frame(X-84,y+i*46,168,43,'w','d','h');spr(k,X-68,y+21+i*46);textBlock(s,X-52,y+7+i*46,130,'b','left',10)});
+ btn('Look around',X-74,y+148,148,30,dismiss)
+}
+function cosyView(){
+ let y=modalBox(222,'How cosy it is'),n=cosyScore(),l=cosyLevel();
+ hearts(X-20,y+10,l);txt(n+' different piece'+(n===1?'':'s')+' on show',X,y+24,'j');
+ txt(l<5?(cosySteps[l]-n)+' more to the next heart':'As cosy as can be!',X,y+38,'c');
+ [['2 hearts','+1 coin from each visitor',2],['4 hearts','+2 coins from each visitor',4]].forEach(([a,b,q],i)=>{frame(X-84,y+55+i*29,168,26,l>=q?'y':'w','d','h');txt(a,X-77,y+64+i*29,l>=q?'j':'c','left');txt(b,X+77,y+64+i*29,'b','right')});
+ textBlock('A second copy of the same piece does not count.',X,y+119,154,'c');btn('Done',X-74,y+148,148,26,dismiss)
+}
+// ---- People. Mabel goes where you tap. Visitors wander, look at things and sit down.
+function blocked(r,x,y){return x<0||y<0||x>=ROOM_W||y>=ROOM_D||r.items.some(a=>{if(pieceLayer(a)!==1)return false;let [w,d]=pieceSize(a);return x>=a.x&&x<a.x+w&&y>=a.y&&y<a.y+d})}
+function nearestFree(room,x,y){
+ let r=interiorData().rooms[room],best=null,score=99;
+ for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)if(!blocked(r,i,j)){let q=abs(i-x)+abs(j-y);if(q<score){score=q;best={x:i,y:j}}}
+ return best||{x:4,y:ROOM_D-1}
+}
+// The shortest way round the furniture. If nothing gets there, stop at the closest spot.
+function walkTo(f,x,y){
+ let r=interiorData().rooms[f.room],sx=round(f.x),sy=round(f.y);if(!r)return [];
+ let key=(a,b)=>b*ROOM_W+a,from=new Map([[key(sx,sy),-1]]),queue=[[sx,sy]],best=[sx,sy],score=abs(sx-x)+abs(sy-y);
+ for(let i=0;i<queue.length&&score;i++){let [a,b]=queue[i];for(let [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){let p=a+u,q=b+v;if(blocked(r,p,q)||from.has(key(p,q)))continue;from.set(key(p,q),key(a,b));queue.push([p,q]);let n=abs(p-x)+abs(q-y);if(n<score){score=n;best=[p,q]}}}
+ let path=[],k=key(...best);while(from.get(k)!==-1){path.unshift([k%ROOM_W,floor(k/ROOM_W)]);k=from.get(k)}
+ return path
+}
+const seats=['stool','bench','armchair'];
+function headFor(f,a){
+ let [w,d]=pieceSize(a);f.sit=false;f.seat=seats.includes(a.k)&&!folk.some(q=>q!==f&&q.seat===a)?a:null;
+ f.path=walkTo(f,a.x+floor((w-1)/2),min(ROOM_D-1,a.y+(a.y<0?1:d)))
+}
+function person(f,x,y){
+ let walking=f.path.length>0,seat=f.sit&&f.seat;
+ if(seat){let [u,v]=piecePoint(seat);x=u;y=v-5}
+ customerArt(f.id,x,y,walking?sin(T*12):0,f.dir||1);
+ if(f.id===caller())hit('Talk to '+locals[f.id][0],x-14,y-62,29,62,meetCustomer,'floor');
+ else if(f.id===6)hit('Mabel',x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
+ else hit(locals[f.id][0],x-13,y-46,27,46,()=>notify(folkSays(f)),'floor')
+}
+function mabelSays(){let n=cosyLevel();return state.interior.found!==dateKey(now())?'I dropped something shiny':n>=5?'It feels like home!':n?'What shall we add next?':'Let us make it cosy'}
+function folkSays(f){
+ let l=roomNow().items.filter(a=>!starterPieces[a.k]),a=l[(f.id*7+floor(now()/9e5))%max(1,l.length)];
+ return a?locals[f.id][0]+' likes the '+shopPieces[a.k][0].toLowerCase():locals[f.id][0]+' is just looking'
+}
+// Someone you have helped before may drop in to browse. Who and where changes every ten minutes.
+function browser(n=now()){
+ let s=shopData(),slot=floor(n/6e5),list=[0,1,2,3,4,5].filter(i=>s.regulars[i]>0&&i!==caller(n));
+ if(!list.length||slot%3===2||clockPhase(n)==='Night')return null;
+ return {id:list[slot%list.length],room:slot%interiorData().rooms.length}
+}
+function stepFolk(){
+ let dt=clamp(T-floorStamp,0,.2);floorStamp=T;
+ let guest=browser(),want=[[6,roomID],...(caller()>=0?[[caller(),0]]:[]),...(guest?[[guest.id,guest.room]]:[])];
+ for(let [id,room] of want)if(!folk.some(f=>f.id===id))folk.push({id,room,...nearestFree(room,id===6?5:4,id===6?5:ROOM_D-1),path:[],dir:1,wait:T+(id===6?0:1),seat:null,sit:false});
+ for(let f of folk){
+ let r=state.interior.rooms[f.room];if(!r)continue;
+ let staying=want.some(([id,room])=>id===f.id&&(id===6||room===f.room));
+ if(!staying&&!f.leaving){f.leaving=true;f.sit=false;f.seat=null;f.path=walkTo(f,4,ROOM_D-1)}
+ if(f.seat&&!r.items.includes(f.seat)){f.seat=null;f.sit=false}
+ if(!f.path.length&&!f.sit&&blocked(r,round(f.x),round(f.y)))Object.assign(f,nearestFree(f.room,round(f.x),round(f.y)));
+ let go=dt*(f.id===6?5:2.6);
+ while(go>0&&f.path.length){
+ let [x,y]=f.path[0];if(blocked(r,x,y)){f.path=[];break}
+ let dx=x-f.x,dy=y-f.y,l=abs(dx)+abs(dy);if(dx)f.dir=dx>0?1:-1;
+ if(l<=go){f.x=x;f.y=y;go-=l;f.path.shift();if(!f.path.length){f.wait=T+4+(f.id*3+floor(T))%5;if(f.seat){let [w,d]=pieceSize(f.seat);f.sit=abs(f.x-f.seat.x-floor((w-1)/2))+abs(f.y-f.seat.y-d)<=1;if(f.sit)f.wait+=10;else f.seat=null}}}
+ else{f.x+=Math.sign(dx)*min(go,abs(dx));f.y+=Math.sign(dy)*min(go,abs(dy));go=0}
+ }
+ if(!f.path.length&&f.leaving)f.gone=true;
+ else if(!f.path.length&&f.id!==6&&T>f.wait){
+ let list=r.items.filter(a=>pieceLayer(a)),n=floor(T*7)+f.id*5;f.wait=T+6;
+ if(list.length&&n%4)headFor(f,list[n%list.length]);else{f.sit=false;f.seat=null;f.path=walkTo(f,(n*3)%ROOM_W,2+(n*5)%(ROOM_D-2))}
+ }
+ }
+ folk=folk.filter(f=>!f.gone&&f.room<state.interior.rooms.length)
+}
+function floorTap(x,y){
+ let g=floorPlan();
+ if(arranging){
+ let r=roomNow(),a=r.items[arranging.pick];if(!a||x==null){arranging.pick=-1;return}
+ let [w]=pieceSize(a),[u,v]=cellAt(x,y);movePiece(arranging.pick,clamp(u-floor((w-1)/2),0,ROOM_W-w),a.y<0?-1:v);return
+ }
+ let m=folk.find(f=>f.id===6);if(!m||x==null)return;
+ m.sit=false;m.seat=null;m.path=walkTo(m,...(y<g.y?[cellAt(x,y)[0],0]:cellAt(x,y)))
+}
+// ---- One small thing to find each day, on a free tile in any open room.
+function shinyAt(room=roomID){
+ let d=interiorData(),day=dateKey(now());if(d.found===day)return null;
+ let seed=[...day].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7);if(seed%d.rooms.length!==room)return null;
+ let free=[];for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)if(!blocked(d.rooms[room],i,j))free.push([i,j]);
+ return free.length?free[(seed>>>3)%free.length]:null
+}
+function takeShiny(){
+ let at=shinyAt();if(!at)return;let [x,y]=cellPoint(...at);floorTap(x,y);
+ interiorData().found=dateKey(now());state.coins+=4;dust(x,y);chime(1180);notify('A lost button!  +4 coins');save()
+}
+function playTune(){
+ if(tuneUntil>T){tuneUntil=0;return}
+ tuneUntil=T+7;if(state.muted||!audio||audio.state!=='running')return;
+ try{[392,494,587,784,659,587,494,440,494,587,523,494,440,392].forEach((n,i)=>blip(n,n*.998,.42,.045,i*.46,'triangle'))}catch{}
+}
+function usePiece(a){
+ let m=folk.find(f=>f.id===6),name=shopPieces[a.k][0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
+ switch(a.k){
+ case 'lamp':case 'stove':if(a.off)delete a.off;else a.off=true;fx('tap');save();return;
+ case 'books':tab=0;return show('book');
+ case 'finds':return show('finds');
+ case 'chart':return show('status');
+ case 'music':return playTune();
+ case 'fountain':fx('pour');dust(x,y-20);return;
+ case 'fern':case 'palm':case 'tub':case 'stand':fx('leaves');for(let i=0;i<2;i++)dust(x,y-18);return;
+ case 'clock':return notify('It is '+clockText());
+ case 'window':return notify(raining()?'Rain on the glass':{Night:'A quiet night',Dawn:'The sun is coming up',Day:'A lovely day out',Dusk:'The sun is going down'}[clockPhase()]);
+ case 'easel':case 'photo':return notify(newestPhoto()?'Your newest photo':'Take a photo in Explore');
+ case 'pen':return notify(!p?.name?'Nobody to play here yet':sleepAt(p,now())?p.name+' is asleep in its bay':p.name+' is having a wander');
+ case 'stool':case 'bench':case 'armchair':return;
+ default:notify(name+(a.k==='tea'?'  /  A nice cup of tea':a.k==='glow'?'  /  Brightest at night':''))
+ }
+}
+// ---- Arrange mode
+function startArranging(){arranging={pick:-1,at:null,undo:[]};fx('tap')}
+function rememberRoom(){let u=arranging?.undo;if(!u)return;u.push(JSON.stringify(roomNow().items));if(u.length>12)u.shift()}
+function movePiece(i,x,y){
+ let r=roomNow(),a=r.items[i];if(!a||a.x===x&&a.y===y)return false;
+ let [w,d]=pieceSize(a),b={...a,x:clamp(x,0,ROOM_W-w),y:a.y<0?-1:clamp(y,0,ROOM_D-d)};
+ if(!pieceFits(r.items,b,i)){notify('No room there');return false}
+ rememberRoom();a.x=b.x;a.y=b.y;chime(560);save();return true
+}
+function dragPiece(d,x,y){
+ let r=roomNow(),a=r?.items[d.piece];if(!a)return;let g=floorPlan(),[w,q]=pieceSize(a);
+ if(!d.moved)return;arranging.pick=d.piece;
+ arranging.at={x:clamp(a.x+round((x-d.sx)/18),0,ROOM_W-w),y:a.y<0?-1:clamp(a.y+round((y-d.sy)/g.th),0,ROOM_D-q)}
+}
+function dropPiece(d){let at=arranging?.at;if(!at)return;arranging.at=null;movePiece(d.piece,at.x,at.y)}
+function turnPiece(){
+ let r=roomNow(),i=arranging.pick,a=r.items[i];if(!a)return;
+ if(!shopPieces[a.k][7])return notify('It looks the same turned');
+ let b={...a};if(b.f)delete b.f;else b.f=true;
+ let [w,d]=pieceSize(b);b.x=clamp(b.x,0,ROOM_W-w);if(b.y>=0)b.y=clamp(b.y,0,ROOM_D-d);
+ if(!pieceFits(r.items,b,i))return notify('No room to turn');
+ rememberRoom();r.items[i]=b;chime(620);save()
+}
+function storePiece(){let r=roomNow(),i=arranging.pick;if(!r.items[i])return;rememberRoom();let [a]=r.items.splice(i,1);arranging.pick=-1;fx('tap');notify(shopPieces[a.k][0]+' stored');save()}
+function undoRoom(){let u=arranging.undo.pop();if(!u)return;roomNow().items=JSON.parse(u);arranging.pick=-1;chime(440);save()}
+function arrangeBar(r){
+ let on=!!r.items[arranging.pick],y=H-40;
+ if(on){btn('Turn',X-92,y,44,32,turnPiece,shopPieces[r.items[arranging.pick].k][7]?'gold':'off');btn('Store',X-46,y,44,32,storePiece,'gold')}
+ else{btn('Furnish',X-92,y,48,32,()=>show('furnish'),'green');btn('Style',X-42,y,40,32,()=>show('roomstyle'),'gold')}
+ btn('Undo',X,y,44,32,undoRoom,arranging.undo.length?'gold':'off');btn('Done',X+46,y,46,32,()=>{arranging=null;fx('tap')},on?'green':'dark')
+}
+function floorKey(k){
+ if(k==='Escape'){if(!arranging)return false;if(arranging.pick>=0)arranging.pick=-1;else arranging=null;return true}
+ let step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!step||roomID>=interiorData().rooms.length)return false;
+ if(arranging){let a=roomNow().items[arranging.pick];if(!a)return false;movePiece(arranging.pick,a.x+step[0],a.y<0?-1:a.y+step[1]);return true}
+ let m=folk.find(f=>f.id===6);if(!m)return false;m.sit=false;m.seat=null;let x=round(m.x)+step[0],y=round(m.y)+step[1];if(!blocked(roomNow(),x,y))m.path=[[x,y]];return true
+}
+// ---- Buying, selling and storage
+function onShow(k){return interiorData().rooms.reduce((n,r)=>n+r.items.filter(a=>a.k===k).length,0)}
+function inStore(k){return (interiorData().owned[k]||0)-onShow(k)}
+// Try the open middle of the room first, then anywhere it fits.
+function freeSpot(r,k){
+ let a={k,x:0,y:0},[w,d]=pieceSize(a),list=[],wall=pieceLayer(a)===2;
+ for(let y=wall?-1:0;y<=(wall?-1:ROOM_D-d);y++)for(let x=0;x+w<=ROOM_W;x++)list.push([abs(x+w/2-5)+abs(y+d/2-4),x,y]);
+ list.sort((p,q)=>p[0]-q[0]);let at=list.find(([,x,y])=>pieceFits(r.items,{k,x,y}));return at&&{x:at[1],y:at[2]}
+}
+function placePiece(k){
+ let r=roomNow();if(!r||inStore(k)<1)return false;let at=freeSpot(r,k);if(!at){notify('No room for it here');return false}
+ arranging??={pick:-1,at:null,undo:[]};rememberRoom();r.items.push({k,...at});arranging.pick=r.items.length-1;dismiss();chime(830);notify('Drag it into place');save();return true
+}
+function buyPiece(k){
+ let [name,cost,rank]=shopPieces[k],d=interiorData();
+ if(reputation()<rank)return notify('Opens at shop rank '+rank);
+ if(state.coins<cost)return notify('Save '+(cost-state.coins)+' more coins');
+ if((d.owned[k]||0)>=99)return;
+ state.coins-=cost;d.owned[k]=(d.owned[k]||0)+1;fx('win');if(!placePiece(k))notify(name+' is in storage');save()
+}
+// Pieces sell for half price. The ones that came with the shop are not for sale.
+function sellPiece(k){
+ let d=interiorData();if(inStore(k)<1||d.owned[k]<=(starterPieces[k]||0))return notify(inStore(k)<1?'Store it first':'It came with the shop');
+ d.owned[k]--;state.coins+=floor(shopPieces[k][1]/2);if(arranging)arranging.undo=[];chime(920);save()
+}
+function furnishView(){
+ let y=modalBox(312,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
+ spr('coin',X-79,y+6);txt(state.coins,X-70,y+2,'b','left');hearts(X+32,y+6,cosyLevel());
+ furnishTabs.forEach((s,i)=>btn(s,X-86+[0,35,67,105,139][i],y+16,[34,31,37,33,33][i],21,()=>{furnishTab=i;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));
+ list.forEach((q,i)=>{
+ let x=X-86+i%3*58,v=y+41+floor(i/3)*73,[name,cost,rank]=shopPieces[q],shut=reputation()<rank,n=inStore(q);
+ frame(x,v,56,70,q===k?'y':'w',q===k?'j':'d',q===k?'m':'g');
+ if(shut)alpha(.35,()=>furnishArt({k:q,x:0,y:shopPieces[q][4]?0:-1},x+28,shopPieces[q][4]?v+45:v+26,true));else furnishArt({k:q,x:0,y:shopPieces[q][4]?0:-1},x+28,shopPieces[q][4]?v+45:v+26,true);
+ txt(name,x+28,v+49,'b');if(shut)txt('Rank '+rank,x+28,v+59,'r');else if(n)txt('Stored '+n,x+28,v+59,'j');else{spr('coin',x+19,v+63);txt(cost,x+27,v+59,'c','left')}
+ hit(name,x,v,56,70,()=>furnishPick=q)
+ });
+ let [name,cost,rank,,,,desc]=shopPieces[k],n=inStore(k),shut=reputation()<rank,sell=n>0&&interiorData().owned[k]>(starterPieces[k]||0);
+ textBlock(desc,X,y+190,170,'b','center',10);
+ btn(shut?'Rank '+rank+' needed':'Buy',X-86,y+218,n?84:172,25,()=>buyPiece(k),shut||state.coins<cost?'off':n?'gold':'green','',cost);
+ if(n)btn('Place',X+2,y+218,84,25,()=>placePiece(k),'green');
+ btn(sell?'Sell':'On show '+onShow(k),X-86,y+247,84,25,()=>sell?sellPiece(k):notify(onShow(k)?'Store it first to sell it':'Buy one to put it on show'),sell?'gold':'off','',sell?floor(cost/2):0);
+ btn('Back',X+2,y+247,84,25,dismiss,'dark')
+}
+// Styling keeps the room in view, so the sheet sits at the bottom.
+function roomStyleView(){
+ let r=roomNow(),y=H-120;hits=[];if(!r)return dismiss();
+ frame(X-92,y,184,116,'h','c','g',4);
+ [['Walls',wallpapers[r.paper],()=>r.paper=nextStyle(r.paper,paperRank)],['Floor',floorings[r.floor],()=>r.floor=nextStyle(r.floor,floorRank)],['Trim',finishes[0][1+pick(0)],()=>cycleFinish(0)]].forEach(([s,v,fn],i)=>{
+ txt(s,X-84,y+13+i*26,'b','left');btn(v+'  +',X-48,y+6+i*26,132,23,()=>{fn();fx('tap');save()},'gold')
+ });
+ txt(reputation()<3?'More at rank '+(reputation()+1):'Trim changes every room',X-84,y+94,'c','left');btn('Done',X+38,y+85,46,24,dismiss)
+}
+function nextStyle(k,list){do k=(k+1)%6;while(list[k]>reputation());return k}
 
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
@@ -6198,7 +6671,7 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
  btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
 }
-const wildViews={wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,status:statusView,redcard:redView};
+const wildViews={furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -6550,7 +7023,7 @@ function syncUI(){
 }
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
- hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else bays();
+ hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');
@@ -6582,6 +7055,7 @@ function updateDrag(x,y){
  if(!down)return;let d=down;gameMove(d,x,y);if(d.job){choreDrag(d,x,y);return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
+ if(d.drag==='piece'&&arranging)dragPiece(d,x,y);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
  if(['tile','held','choose'].includes(d.drag))hover=tileAt(x,y)
 }
@@ -6593,13 +7067,15 @@ canvas.onpointerup=e=>{
  if(!down||down.id!==e.pointerId)return;
  let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
+ if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
+ if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
  if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){
  if(place(tank(),tool,hover)){fx(tool==='water'?'pour':'leaves');dust(...tilePoint(hover));chime(620);if(tool!=='pack'&&!left(tank(),tool))tool=''}
  }else if(!d.moved||x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)d.fn(x,y);
  hover=-1;save();draw()
 }
-canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}down=null;hover=-1};
-window.onkeydown=e=>{if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
+canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if(arranging)arranging.at=null;down=null;hover=-1};
+window.onkeydown=e=>{if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
 restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
