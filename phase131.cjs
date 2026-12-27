@@ -39,7 +39,7 @@ function run(){
  }
 
  const places={Goals:'goals',Book:'book',Supplies:'crate',Decor:'decor',Compost:'bin','Talk to Mabel':'goals','My shop':'front'},all=[...keys(places),'Water 0/3','Shop','Bays','Shop floor','Habitat'];
- const setHour=h=>{clock=new Date(2026,11,26,h,5).getTime();while(raining()!==wet)clock+=20*60000};let wet=false,views=0;
+ const setHour=h=>{clock=new Date(2026,11,26,h,5).getTime();while(raining()!==wet)clock+=24*HR};let wet=false,views=0;
  // Every button opens its own screen, with a tank and without one.
  fresh();visitCounter();for(let l of all)assert(has(l),l+' is on the counter');
  for(let l in places){visitCounter();tap(l);assert.equal(panel,places[l],l)}

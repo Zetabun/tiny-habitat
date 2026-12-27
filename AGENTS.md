@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.24.4 · Phase 24 · 27 December 2026
+Game version 0.25.0 · Phase 25 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -19,7 +19,7 @@ Keep the build and care loop appealing as species are added. There are now twent
 - Begin with 100 coins. A tank costs 20. Spread soil or sand, then place objects and water on the 8 by 8 grid, or 12 by 10 once a tank is enlarged. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
 - Catch a critter first, then build what it needs. Soil, leaf litter and twigs suit a woodlouse. The hints walk through every need of the critter in the carrier. First discovery of each species pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
 - Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Keep feeding and playing accessible for free. The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
-- Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather is decorative. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
+- Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather decides who comes to traps: see Phase 25. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
 - Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
 - Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and makes bay two available for 150 coins plus the tank. Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
 - Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Both views should use the same resident and habitat state.
@@ -558,6 +558,18 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 25 · Weather
+
+- Four kinds: sun, cloud, rain and wind. The user chose this smaller plan over a version with fog, snow and a forecast board. Seasons are a possible later update.
+- **When it changes.** At 9 am and 9 pm local time, when critters wake or settle. `weatherPart` numbers the spells, even by day and odd by night, and `partStart` gives the start of one. `weatherOf` deals each set of four spells as a shuffled hand, so every kind comes round within four days and none runs on. Nothing is saved, so the forecast is always right.
+- **Who likes what.** `skyLikes` has one favourite for each species that comes to traps. `suits` multiplies its pull by `SKYBOOST` (3, the same as fresh tracks) in `chances`. The chance of catching anything does not change. Expect 1.3 to 2.2 times the usual odds, and check that no spot holds only one kind's fans, or the weather does nothing there. That is why the scorpion likes cloud.
+- No species is ever locked to a kind of weather. The user agreed to this.
+- **Nothing counts before the third species** (`weatherOpen`). The pictures still change, but odds, sign, hints and barrel wait.
+- **The rain barrel.** `rainFill` fills it once for each spell of rain, seen or not. `state.wet` is the last spell counted. Weather does nothing else to tanks, food or pairs.
+- **On the map.** `weatherSign` stands in the corner and opens the forecast (`weatherView`). `state.wild.sky` records that it was read. Liked species carry the icon in the spot card and in the odds.
+- **Pictures.** `weatherOver` lays shade, rain or leaves over the map, trap spots and the outdoors. `gardenView` takes a kind and a time of day, so the forecast can draw tomorrow. Windows and glass walls follow along. Rain only falls above the workbench.
+- `phase250.cjs` covers 1600 spells, a year of dates, every spot, trap and bait, the barrel, all pictures at seven sizes and damaged saves.
+
 ## Phase 24 patch 4 · A quick second catch
 
 - In a new game the second trap takes 8 to 10 minutes and always brings a species the player has not met, so the first visit has a second surprise. The user asked for this. Every later trap keeps its 2 hours and its odds.
@@ -918,6 +930,7 @@ node phase241.cjs
 node phase242.cjs
 node phase243.cjs
 node phase244.cjs
+node phase250.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
