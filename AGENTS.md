@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.24.1 · Phase 24 · 27 December 2026
+Game version 0.24.2 · Phase 24 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -524,7 +524,7 @@ The original pages could not be opened from the build environment. Check them di
 ### The axolotl
 | Critter | Needs | Active | Where to look |
 |---|---|---|---|
-| Axolotl, Coral | A large tank, a large pond and at most 1 warmth | Night | Quiet pool, rare: 1 to 15% depending on trap and bait. Grubs in a reed box are best |
+| Axolotl, Coral | A large tank, a large pond and at most 1 warmth | Night | Quiet pool, rare: 2 to 25% depending on trap and bait. Grubs in a willow basket are best |
 
 - `swimmer` species never leave the water. `roam` picks places inside `poolOf`, and `motion` keeps every other behaviour, partner and finger trail inside it too.
 - It eats water snails, water fleas and live worms, keeps the lake clean, and plays Worm wriggle.
@@ -558,6 +558,19 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 24 patch 2 · Balance check and breakfast
+
+- **What was simulated.** `tools/balance.cjs` now plays all 20 species, six bays, the large rack, the old stories, shop furniture and habitat work. It adds an evening player who only visits after 9 pm. Rerun it after changing prices, odds, needs or sleep.
+- **Found: evening players.** Patch 1 stopped feeding during sleep. For someone who only plays after 9 pm, the first adult then took 15 days instead of 7, health averaged 37% and no pair had young.
+- **Breakfast.** `leaveBreakfast(t)` puts out one meal for a tank where `dozing(t)` is true and sets `t.breakfast`. `eatBreakfast` runs in `advance` at the first waking step, before the timed feeder, so it works while the game is closed. It fills food and water for everyone in the tank and counts as one feed.
+- While breakfast is waiting, a sleeper rests as if fed: it heals, grows, courts (`tuckedIn`) and cannot leave. Removing that makes breakfast worse than no breakfast, because the night is when a hungry critter recovers.
+- With it, the evening player matches one who visits once by day: first adult on about day 6, and average health of 66%.
+- **Found: the axolotl.** Its best chance was 14%, and 10 of 16 slow players still lacked it after eight weeks. Grubs now suit it better and the best chance is 24%, the same as the hedgehog. After that, 14 of 16 had every species.
+- **Found: spare coins.** Normal and keen players had bought everything by weeks six to eight, then held 8,500 to 27,000 coins. Two more stages of habitat work take 35,000 across the seven groups. `POP_TOP` rose to 230 to fit them on the graph.
+- Unchanged because the pace held up: bays, helpers, large tanks, shop furniture, area unlocks, old stories and Moonlit odds.
+- These are simulated players. They always build a home that suits, and they do not play well or badly at mini-games.
+- `phase242.cjs` covers breakfast, rest, pairs, the feeder, damaged saves, the five stages and seven screen sizes.
+
 ## Phase 24 patch 1 · Night critters and leaving sleepers alone
 
 - **The guide.** Panel `night` opens from **Night critters** on the Wildlife map. How it works explains the hours, the signs, trapping and sleep. Where to look lists every nocturnal species from `nightOwls()`, so a new one appears by itself. Unknown species stay "Mystery critter", including in button labels.
@@ -582,7 +595,7 @@ The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite
 - **Shared arrival.** `bringHome` adds any wild find to the carrier and records it. `collectTrap` and `meetTale` both use it.
 - **Saving.** `state.tales` is absent until the wood is first visited, then `{kind:{out, n, last}}`. `validTales` runs while the script is loading, so it must stay a function declaration and use only constants defined before it.
 - **Jobs.** The earthworm feeds two plants and adds a compost scrap every fourth hour. The moss sprite freshens the tank and feeds its moss and three plants. The ember drake burns away dirt and warms a plant.
-- `phase24.cjs` covers the odds, lock, counting in large and small steps, pauses, trails, a full carrier, damaged saves, a cold start and seven screen sizes. The odds, waits and food values have not been checked against long play.
+- `phase24.cjs` covers the odds, lock, counting in large and small steps, pauses, trails, a full carrier, damaged saves, a cold start and seven screen sizes. Pace was checked in patch 2.
 
 ## Phase 23 · Species cards
 
@@ -707,7 +720,7 @@ Milestones earn collectable cards. They live in a folder and can be put on show 
 - **Graphs:** `state.reserve.past[id]` holds the date of each release that counted, plus later arrivals once a group is thriving (up to 99). `populationAt` works the line out from those dates, so nothing is simulated or stored and a graph cannot disagree with `popLevel`. `naturalPop` is the dashed "Without you" line.
 - Each status fills an equal quarter of the graph, so height reads as status, not headcount. The count is written underneath. Never draw a second scale.
 - These are game numbers and both graph screens say so. They must never change or be mixed with `redList`, which is real.
-- **Habitat work:** a thriving group has three paid jobs (250, 500 and 1,000 coins). Each adds 25 to what the group can grow to and one more critter to the reserve scene. It exists because simulated regular players had over 14,000 spare coins after six weeks. It is also the last thing `nextGoal` suggests.
+- **Habitat work:** a thriving group has five paid jobs (250, 500, 1,000, 2,000 and 3,000 coins, `workCosts`). Each adds 25 to what the group can grow to and one more critter to the reserve scene. It exists because simulated regular players had over 14,000 spare coins after six weeks. It is also the last thing `nextGoal` suggests.
 - Tips about partners, eggs, helpers and the reserve wait until they can be used.
 - Saves from before 0.14.0 date their releases from keepsakes, then from the day the reserve opened.
 - `phase14.cjs` covers growth, dates, graph readings, habitat work, older saves, early tips and every graph at seven sizes.
@@ -881,6 +894,7 @@ node phase22.cjs
 node phase23.cjs
 node phase24.cjs
 node phase241.cjs
+node phase242.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

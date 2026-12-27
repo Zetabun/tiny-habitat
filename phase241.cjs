@@ -28,7 +28,7 @@ function run(){
  // ---- Nobody is fed by hand while it sleeps, whichever way it is tried.
  {let t=asleepFrog(),p=t.pet;assert(sleepAt(p,clock)&&dozing(t));let bag=insectary();bag.jar=[2,2,2];t.snacks=2;p.awards=['Well fed'];let was=JSON.stringify([p.food,p.drink,p.feeds,p.bond,bag.jar,t.snacks]),same=()=>assert.equal(JSON.stringify([p.food,p.drink,p.feeds,p.bond,bag.jar,t.snacks]),was);
  for(let k of ['food','drink','treat']){care(t,k,20);same();assert(toast.includes('Pip sleeps until 9 am'),toast)}assert(!offerBait(t,2));same();startGame('feed');assert(!game);same();
- show('care');assert(sees('Asleep until 9 am'));for(let l of ['Feed','Drink','Offer a treat']){tool='';show('care');tap(l);assert(!['food','drink'].includes(tool),l);same()}
+ show('care');assert(sees('Asleep until 9 am'));for(let l of ['Drink','Offer a treat']){tool='';show('care');tap(l);assert(!['food','drink'].includes(tool),l);same()}
  dismiss();show('explore');assert(sees('Asleep'));tap('Hand feed');assert(!game);same();dismiss();show('jars');draw();assert(!hits.some(h=>h.label.startsWith('Feed ')));dismiss();
  show('back');assert(sees('Pip is asleep until 9 am')&&!has('Feed Pip'));dismiss();tool='food';let [a,b]=[X,Y];care(t,'food',tileAt(a,b));same();assert.equal(tool,'');
  // Play and cleaning still work, and it looks awake while you play.

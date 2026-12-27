@@ -357,7 +357,7 @@ const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
 // One weight per species, used by the pools in sites. The last two never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,4,1,0,0]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0]];
 const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
@@ -690,7 +690,7 @@ function validReserve(s){
  return r==null||obj(r)&&nat(r.at)&&obj(r.homes)&&Object.entries(r.homes).every(([k,n])=>kinds.includes(k)&&nat(n))&&
  obj(r.pop)&&Object.entries(r.pop).every(([k,n])=>id(k)&&nat(n)&&n<=notices.find(q=>q.id===k).need)&&
  // Dates of each release and of paid habitat work. Only a finished notice can have more releases than its count, or any work.
- [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?3:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||id(r.follow))&&Array.isArray(r.news)&&r.news.length<=notices.length&&r.news.every(id)
+ [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||id(r.follow))&&Array.isArray(r.news)&&r.news.length<=notices.length&&r.news.every(id)
 }
 // Each helper works in one bay: key, name, icon, price, what it holds, description, goal text, progress, target.
 // The shop interior. Rooms open in order: name, coins, shop rank, starting wallpaper and floor, blurb.
@@ -813,9 +813,9 @@ function validHelpers(s){
  const nat=x=>Number.isSafeInteger(x)&&x>=0,w=s.incubator;
  if(w!=null&&(!w||typeof w!=='object'||![1,2,3].includes(w.n)||!nat(w.last)||!Array.isArray(w.eggs)||w.eggs.length!==3||!w.eggs.every((e,i)=>e===null||
  i<w.n&&!!e&&typeof e==='object'&&validGenes(e.child,true)&&nat(e.ms)&&e.ms<=INCUBATE&&nat(e.wet)&&e.wet<=MIST&&[1,2,3,4,5].includes(e.dial)&&nat(e.turns)&&e.turns<=3&&nat(e.turnMs)&&e.turnMs<=e.ms)))return false;
- return s.tanks.every(t=>t.help==null||typeof t.help==='object'&&helperInfo.every(([k,,,,cap])=>{
+ return s.tanks.every(t=>(t.breakfast==null||nat(t.breakfast))&&(t.help==null||typeof t.help==='object'&&helperInfo.every(([k,,,,cap])=>{
  let a=t.help[k];return a==null||typeof a==='object'&&typeof a.on==='boolean'&&nat(a.level)&&a.level<=cap&&nat(a.n)&&Number.isFinite(a.work)&&a.work>=0&&a.work<=1&&nat(a.at)
- }))
+ })))
 }
 const statOf=(p,i)=>p?.stats?.[i]??5,average=(a,b,i)=>(statOf(a,i)+statOf(b,i))/2;
 const lifeSpan=(kind,vitality)=>round(lifeDays[kind]*(.7+.06*vitality));
@@ -906,8 +906,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.24.1';
+const VERSION='0.24.2';
 const CHANGES=[
+ ['0.24.2','Breakfast in bed',['Leave breakfast out for a sleeping critter. It eats and drinks when it wakes, even while you are away.','The axolotl is easier to catch with the right trap and bait.','Two more stages of habitat work at the nature reserve.','Checked the pace of the game for people who play a little, a lot, or only at night.']],
  ['0.24.1','Night critters',['A guide to critters that wake at night, on the Wildlife map. It shows the best spot, trap and bait for each.','A moon or a sun on the map shows when each critter is awake.','Sleeping critters can no longer be given food or water.','Hunger does no harm while they sleep.']],
  ['0.24.0','Old stories',['The earthworm, at the Brook and the Moss bog.','A new place on the map, the Deep wood, opens at 12 species. It has two old stories to tell.','Live up to a story and somebody may leave you a trail to follow.','20 species to find, and 92 cards.']],
  ['0.23.0','Collectable cards',['80 cards to earn: four for each species, and 12 for shop achievements.','Keep them in your card folder, under More.','Show them off with frames, stands, a board and a glass case.','You get cards for milestones you have already reached.']],
@@ -1240,7 +1241,7 @@ function joinReserve(t,p,n){
 }
 // ---------- Populations over time. Nothing is stored but dates, so a graph can never disagree with the notices.
 // The numbers belong to the game's reserve. They are not real counts and never change a species' Red List status.
-const popBands=[0,10,25,50],POP_TOP=180,workCosts=[250,500,1000],
+const popBands=[0,10,25,50],POP_TOP=230,workCosts=[250,500,1000,2000,3000],
 workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather'};
 const worksOf=q=>state.reserve?.work?.[q.id]?.length||0;
 function reserveEvents(q){
@@ -1292,9 +1293,10 @@ const grown=(p,n)=>stage(p,n)==='Adult';
 // What a pair needs, in the order shown to the player.
 function pairNeeds(t,c,n=now()){
  let a=t.pet,b=t.mate,low=k=>min(a[k],b[k]);
- return [[grown(a,n)&&grown(b,n),'Both are adults'],[!isElder(a,n)&&!isElder(b,n),'Neither is an elder'],[low('food')>=25&&low('drink')>=25,'Fed and watered'],
+ return [[grown(a,n)&&grown(b,n),'Both are adults'],[!isElder(a,n)&&!isElder(b,n),'Neither is an elder'],[tuckedIn(t,n)||low('food')>=25&&low('drink')>=25,'Fed and watered'],
  [low('health')>=60&&comfort(t,c)>=60,'Healthy in a tidy tank'],[!!species[a.kind][4](c),'The habitat suits them']]
 }
+const tuckedIn=(t,n=now())=>!!t.breakfast&&sleepAt(t.pet,n);
 const courting=(t,c,n)=>!!t.mate&&!t.brood&&n>=(t.restAt||0)&&pairNeeds(t,c,n).every(a=>a[0]);
 // Happy pairs court twice as fast. Each full bar is one chance of an egg.
 // Only announce what happens in front of the player. The away report and the hint cover the rest.
@@ -1311,8 +1313,8 @@ function pairStatus(t,c,n=now()){
  let young=[a,b].filter(p=>!grown(p,n)),old=[a,b].find(p=>isElder(p,n)),low=k=>a[k]<=b[k]?a:b;
  if(young.length){let p=young.reduce((x,y)=>(x.healthy||0)<=(y.healthy||0)?x:y),d=max(1,Math.ceil((120-(p.healthy||0))/24));return pause('Too young',petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'.')}
  if(old)return pause('Too old',petName(old)+' is an elder and has stopped raising young.');
- if(low('drink').drink<25)return pause('Thirsty',petName(low('drink'))+(napping(a)?' will want a drink when it wakes.':' needs a drink. Open Care.'));
- if(low('food').food<25)return pause('Hungry',petName(low('food'))+(napping(a)?' will want a meal when it wakes.':' needs a meal. Open Care.'));
+ let fed=tuckedIn(t,n);if(!fed&&low('drink').drink<25)return pause('Thirsty',petName(low('drink'))+(napping(a)?' will want a drink when it wakes.':' needs a drink. Open Care.'));
+ if(!fed&&low('food').food<25)return pause('Hungry',petName(low('food'))+(napping(a)?' will want a meal when it wakes.':' needs a meal. Open Care.'));
  if(low('health').health<60)return pause('Unwell','Food, water and a clean home will help '+petName(low('health'))+'.');
  if(!species[a.kind][4](c))return pause('Habitat','This home no longer suits them. Tap Fit to see why.');
  if(comfort(t,c)<60)return pause('Untidy',t.chores.length?'Clean the yellow markers in the tank.':'The tank is too muddy or stale. Give it time.');
@@ -1489,8 +1491,9 @@ function backView(p){
  box(X-46,y+3,92,66,'a');box(X-45,y+4,90,63,'t');oval(X,y+57,32,6,'j');
  let nap=dozing(tank());petSprite(p,X,y+37-(nap?0:abs(sin(T*4))*5),stage(p)==='Baby'?2:3,false,{},nap);
  if(nap)txt('z',X+26,y+12+sin(T*2)*2,'w');else for(let j=0;j<3;j++)spr('heart',X-28+j*28,y+13+sin(T*3+j)*3);
- textBlock(p.name+(nap?' is asleep until '+wakeHour(p)+'.':' remembers you. Offer a meal now.')+' A filled dish and plants to eat help while you are away.',X,y+80,156,'b');
+ textBlock(p.name+(nap?' is asleep until '+wakeHour(p)+'. '+(tank().breakfast?'Breakfast is out.':'Leave breakfast out for it?'):' remembers you. Offer a meal now.')+(nap?'':' A filled dish and plants to eat help while you are away.'),X,y+80,156,'b');
  if(!nap)btn('Feed '+p.name,X-82,y+129,164,29,()=>{dismiss();tool='food'},'green','food');
+ else if(!tank().breakfast)btn('Leave breakfast',X-82,y+129,164,29,()=>{leaveBreakfast(tank());dismiss()},'green','food');
  btn('Welcome home',X-82,y+163,164,25,dismiss,'gold')
 }
 function note(id){if(!state.notes.includes(id)){state.notes.push(id);notify('Field note added!')}}
@@ -1610,10 +1613,10 @@ function drain(p,wake){
  p.food=max(0,p.food-rate*25);p.drink=max(0,p.drink-rate*25);p.fun=max(0,p.fun-wake*100/3)
 }
 function thrive(t,p,c,end,h,wake){
- let cosy=comfort(t,c),bored=p.fun<10,starved=min(p.food,p.drink)<10,hard=starved&&wake>0||cosy<10;
+ let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,hard=starved&&wake>0||cosy<10;
  p.low=starved?p.low+h:0;p.glum=bored?(p.glum||0)+wake:0;p.health=clamp(p.health+(hard?-4:bored||starved?0:5)*h,0,100);
  if(cosy>=70)p.good+=h;
- goodTime(p,h,cosy);
+ goodTime(p,h,cosy,rest);
  if(p.good>=24)careAward(p,'Settled in',30);
  if((p.healthy||0)>=120)careAward(p,'Growing up',100);
  if(end-p.born>=7*DAY)careAward(p,'First week',75);
@@ -1628,9 +1631,9 @@ function forage(t,p,end,wake){
 }
 // Growing up needs health and a decent home. Meals and fun run out within four waking hours, so any unmet need only slows it.
 // Real neglect still stops it, because health falls while a critter goes hungry or thirsty.
-function goodTime(p,h,cosy=100){
+function goodTime(p,h,cosy=100,rest=false){
  if(p.health<60||cosy<40)return;
- p.healthy=(p.healthy||0)+h*(min(p.food,p.drink,p.fun)<10||cosy<70?.6:1)
+ p.healthy=(p.healthy||0)+h*(min(rest?100:min(p.food,p.drink),p.fun)<10||cosy<70?.6:1)
 }
 function ageWorld(t,c,end,h,wake){
  t.fog=c.moist>=7?(t.fog||0)+h:0;
@@ -1687,17 +1690,18 @@ function advance(t,n){
  // Everything that happens is dated with this time, and saves only accept whole milliseconds.
  end=Math.ceil(end);
  let h=(end-at)/HR,sleep=p&&sleepAt(p,at),wake=p&&!sleep?h:0;
+ if(!p)delete t.breakfast;
  ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);taleTime(t,c,at,end);
  if(p){
  drain(p,wake);
- growGarden(t,fit,growing,at,end,h);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,n);
+ growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,n);
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}
  serveMeal(t,end,wake);thrive(t,p,c,end,h,wake);
  let m=t.mate;
  if(m){drain(m,wake);forage(t,m,end,wake);m.energy=clamp(m.energy+(sleep?h*12:-h*8),0,100);thrive(t,m,c,end,h,wake);courtship(t,c,end,h)}
- if(max(p.low,m?.low||0)>=LEAVE_HOURS)leaveBay(t,end);
+ if(max(p.low,m?.low||0)>=LEAVE_HOURS&&!t.breakfast)leaveBay(t,end);
  else for(let a of [p,m])if(a)growOld(t,a,end)
  }
  tidyCrew(t,end,h);misting(t,c,end);
@@ -2052,7 +2056,7 @@ function nextGoal(){
  if(found<kinds.length)return {s:'Find all '+kinds.length+' species.',n:found,of:kinds.length,icon:'book',go:book};
  let pal=state.slots===3&&closestFriend();
  if(pal)return {s:'Raise '+petName(pal.p)+' to Best friend to unlock bay 4.',n:pal.n,of:10,unit:'d',icon:'heart',go:()=>{bayID=3;show('bay')}};
- let grow=state.reserve&&notices.filter(q=>noticeDone(q)&&worksOf(q)<3).sort((a,b)=>worksOf(a)-worksOf(b))[0];
+ let grow=state.reserve&&notices.filter(q=>noticeDone(q)&&worksOf(q)<workCosts.length).sort((a,b)=>worksOf(a)-worksOf(b))[0];
  if(grow){let c=workCosts[worksOf(grow)];return {s:workNames[grow.id]+' to help the reserve '+plural(grow.kind,2)+'.',n:min(state.coins,c),of:c,icon:'coin',go:()=>openHistory(grow)}}
  return null
 }
@@ -2148,8 +2152,9 @@ function guideStep(t,c){
  let beat=floor(T/10),goal=t.step>=8&&state.guide&&beat%4===0&&nextGoal();
  if(goal)return ['Next goal ('+goalCount(goal)+'): '+goal.s,goal.go];
  if(state.guide&&beat%5===0)return ['Tap Tank status to see habitat fit, personal likes and bay history.',()=>show('stats')];
+ if(dozing(t)&&!t.breakfast&&min(q.food,q.drink)<50&&floor(T/10)%3!==1)return [(t.mate?'They are':p.name+' is')+' asleep. Tap here to leave breakfast out.',care];
  if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
- if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. Needs pause during sleep.',()=>show('clock')];
+ if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
  let tips=[['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
  // Goals and Tank status take every fourth and fifth beat, so count only the beats left for tips.
@@ -2466,6 +2471,18 @@ function shareCare(t,m,k){
 function napping(p){return !!p&&sleepAt(p,now())&&(p.feeds||0)>0&&!leaving(p)}
 function dozing(t){let list=[t?.pet,t?.mate].filter(Boolean);return list.length>0&&list.every(napping)}
 function napNote(t){return 'Shh! '+(t.mate?'They sleep':petName(t.pet)+' sleeps')+' until '+wakeHour(t.pet)}
+// Food and water can be left out for a sleeper. It is eaten at the first waking moment, in ageing time, so it works while the game is closed.
+function leaveBreakfast(t){
+ if(!dozing(t)||t.breakfast)return false;
+ t.breakfast=now();tool='';historyEvent(t,now(),'food','Breakfast was left out.');fx('feed');
+ notify('Breakfast is out for '+wakeHour(t.pet)+'!');save();return true
+}
+function eatBreakfast(t,end,wake){
+ if(!t.breakfast||!wake)return;
+ delete t.breakfast;
+ for(let p of [t.pet,t.mate])if(p){p.food=p.drink=100;p.lastMeal=floor(end);p.low=0;recordMeal(t,p);bondGain(p,1);thought(p,end,'I woke up to breakfast. You thought of me!','food')}
+ historyEvent(t,end,'food',(t.mate?'They':petName(t.pet))+' ate the breakfast you left.')
+}
 function care(t,k,i,live=''){
  let p=t.pet;if(!p)return;
  if(!p.name)return show('pet');
@@ -2639,6 +2656,7 @@ function animal(t){
  let stageID=ageFactor(p,now()),s=petScale(p),big=stageID===0?1:2,art=fn=>fine(s%1?grain*(eye?.s||1):1,fn),ill=p.health<40;
  // Keep the whole animal inside the glass.
  let half=sprites[k][0].length*s/2;x=round(clamp(x,A.l+2+half,A.l+A.w-2-half));
+ if(t.breakfast&&sleep){let u=x+half+9>A.l+A.w-8?x-half-9:x+half+9;oval(u,y+9,8,2,'#12232e64');spr('food',u,y+4)}
  let z=round(y-lift+(active?sin(T*13)*2:sleep?sin(T*2):sin(T*3)*.6));
  if(k==='Snail'&&!sleep)for(let i=4;i<20;i++)alpha(.54-i*.018,()=>rect(x+i*(flip?1:-1),y+6+sin(i*.4)*2,2,1,'u'));
  oval(x,y+5*s,6*s,2*s,'#12232e64');
@@ -4501,12 +4519,14 @@ function petView(){
 function rename(p){let s=prompt('Name your '+p.kind.toLowerCase()+' (12 letters)',p.name||species[p.kind][2]);if(s!==null){s=s.replace(/[^a-zA-Z0-9 '-]/g,'').trim().slice(0,12);if(!s)return notify('Please use letters or numbers');p.name=s;entry(p);dismiss();meetPair(tank())}}
 function careView(){
  let t=tank(),p=t.pet,y=modalBox(337,'Care belt');compost(t,now());
- if(p){petSprite(p,X,y+24,2);txt(p.name||p.kind,X,y+45,'c');txt(dozing(t)?'Asleep until '+wakeHour(p)+'. Needs are paused.':'Forage - '+favouriteFood(p),X,y+62,dozing(t)?'j':'b')}
+ if(p){petSprite(p,X,y+24,2);txt(p.name||p.kind,X,y+45,'c');txt(dozing(t)?t.breakfast?'Asleep. Breakfast is out for '+wakeHour(p)+'.':'Asleep until '+wakeHour(p)+'. Needs are paused.':'Forage - '+favouriteFood(p),X,y+62,dozing(t)?'j':'b')}
  else if(t.egg)btn('Check egg',X-84,y+20,166,32,openBasket,'green','shellEgg');
  else textBlock('When a critter moves in, you can feed it and play here.',X,y+20,146);
  ['food','drink','play','brush'].forEach((k,i)=>{
  let x=X-84+i%2*85,v=y+84+floor(i/2)*43;
- btn(['Feed','Drink','Play','Clean'][i],x,v,82,38,()=>{if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(i<2&&dozing(t))return notify(napNote(t));task=i===3?t.chores[0]:null;tool=k;dismiss()},!p&&i<3||i<2&&dozing(t)?'off':'gold',['food','drop','heart','brush'][i])
+ let rest=i<2&&dozing(t),meal=rest&&!i;
+ btn(meal?'Breakfast':['Feed','Drink','Play','Clean'][i],x,v,82,38,()=>{if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(meal)return t.breakfast?notify('Breakfast is already out'):leaveBreakfast(t);if(rest)return notify(napNote(t));task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
+ if(meal&&t.breakfast)spr('tick',x+72,v+8)
  });
  btn('Inspect tank items',X-84,y+174,166,22,()=>{dismiss();tool='inspect'},'gold','leaf');
  btn('Compost '+(t.fertiliser?'×'+t.fertiliser:t.bin.length?'on':t.scraps+'/3'),X-84,y+201,103,25,()=>show('bin'),'gold','feedplant');
@@ -8019,7 +8039,7 @@ function nightView(){
   [[v=>daySign('Snail',x+8,v),'Night critters wake at 9 pm and sleep from 9 am. The word for this is nocturnal.'],
    [v=>daySign('Frog',x+8,v),'On the map, a moon marks a night critter. A sun marks one that is up by day.'],
    [v=>spr('basketTrap',x+14,v+6),'You can catch either kind at any hour. The spot, trap and bait are what matter.'],
-   [v=>spr('food',x+14,v+6),'A sleeping critter cannot be given food or water, but it does not get hungrier.']].forEach(([art,s],i)=>{
+   [v=>spr('food',x+14,v+6),'Sleeping critters cannot be fed. Leave breakfast out and they eat it when they wake.']].forEach(([art,s],i)=>{
    let v=y+107+i*41;frame(x,v,170,39,'w','d','g');art(v+14);textBlock(s,x+28,v+5,138,'b','left',10)});
  }else{
   let list=owls.slice(nightPage*5,nightPage*5+5),found=owls.filter(met).length;txt(found+' of '+owls.length+' found',X,y+28,'c');
@@ -8526,7 +8546,7 @@ function reserveScene(y,star=null,since=0){
  let seen=[];for(let k of kinds)if(homes[k])for(let j=0;j<(noticeFor(k)?min(1+min(1,popLevel(noticeFor(k))),homes[k])+worksOf(noticeFor(k)):1);j++){
  if(star&&star.p.kind===k&&!j&&homes[k]<2)continue;
  let [u,v,w]=reserveSpots[k],a=T*(.22+.05*j)+kinds.indexOf(k)*2.1+j*3.1,fly=['Butterfly','Firefly','Ladybird'].includes(k);
- seen.push([v+(j?6:0),{kind:k,coat:0,seed:j*3},x+u+round(sin(a)*w),y+v+(j?6:0)+(fly?round(sin(a*5)*4)-4:['Frog','Cricket'].includes(k)?-round(max(0,sin(a*9))*4):0),cos(a)<0])
+ let low=[0,6,-5,9,-2,4][j%6],side=[0,3,-4,-13,12,-8][j%6];seen.push([v+low,{kind:k,coat:0,seed:j*3},x+clamp(u+side+round(sin(a)*w),8,158),y+v+low+(fly?round(sin(a*5)*4)-4:['Frog','Cricket'].includes(k)?-round(max(0,sin(a*9))*4):0),cos(a)<0])
  }
  seen.sort((a,b)=>a[0]-b[0]).forEach(([,p,u,v,flip])=>{if(!['Butterfly','Firefly','Ladybird'].includes(p.kind))alpha(.3,()=>oval(u,v+6,7,2,'k'));petSprite(p,u,v,1,flip,{},false)});
  if(star){let q=min(1,(T-since)/2.6),u=x+4+q*79,v=y+68-abs(round(sin(q*15.7)*9));alpha(.3,()=>oval(u,y+79,14,3,'k'));petSprite(star.p,u,v,2,false,{},false);if(q===1)for(let j=0;j<3;j++)spr('heart',u-16+j*16,v-20-round((T*9+j*5)%10))}
@@ -8665,13 +8685,13 @@ function historyView(){
  let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when,list)),lone=round(naturalPop(when)),f=e?.go&&(state.friends||[]).find(a=>a.kind===q.kind&&floor(a.at)===e.at);
  frame(X-62,y+151,124,45,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+156,'c');
  txt('About '+pop+' '+(known?plural(q.kind,pop):'living here'),X,y+169,'j');
- txt(e?.work?'Habitat work '+e.work+' of 3':e?(f?.name||oneKind(q.kind).replace('a','A'))+' joined them':'Without you:  '+lone,X,y+182,'b');
+ txt(e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(q.kind).replace('a','A'))+' joined them':'Without you:  '+lone,X,y+182,'b');
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+151,21,45,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+173-j,1,1+2*j,'b')}
  txt('Game numbers, not real counts',X,y+203,'c');
  let done=worksOf(q),left=q.need-popOf(q);
  if(level<3)btn('Release '+left+' more to thrive',X-85,y+216,170,29,()=>openNotice(q),'green','leaf');
- else if(done<3)btn(workNames[q.id]+'  '+(done+1)+'/3',X-85,y+216,170,29,()=>{if(state.coins<workCosts[done])return notify('Need '+(workCosts[done]-state.coins)+' more coins');ask(workNames[q.id]+' for '+workCosts[done]+' coins? The '+plural(q.kind,2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<workCosts[done]?'off':'green','',workCosts[done]);
+ else if(done<workCosts.length)btn(workNames[q.id]+'  '+(done+1)+'/'+workCosts.length,X-85,y+216,170,29,()=>{if(state.coins<workCosts[done])return notify('Need '+(workCosts[done]-state.coins)+' more coins');ask(workNames[q.id]+' for '+workCosts[done]+' coins? The '+plural(q.kind,2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<workCosts[done]?'off':'green','',workCosts[done]);
  else btn('Home complete!',X-85,y+216,170,29,openReserve,'green','heart');
  btn('All graphs',X-85,y+250,84,25,()=>show('trends'),'gold');btn('Real life',X+1,y+250,84,25,()=>openRed(q.kind),'gold')
 }

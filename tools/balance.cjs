@@ -1,9 +1,11 @@
-// Plays the shipped game for several weeks as three kinds of player and reports the pace.
+// Plays the shipped game for several weeks as several kinds of player and reports the pace.
 // Run with: node tools/balance.cjs [days] [runs] [file]. It only reads the game. It is a tool, not a test.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFile}=require('node:child_process');
 const players={
  // Hours of the day they open the game, minutes they stay, pet games each time.
- light:{at:[18.5],stay:4,games:1},normal:{at:[9.5,13,18.5],stay:8,games:2},keen:{at:[9.25,11,13,15,17,19,20.5],stay:12,games:3}
+ light:{at:[18.5],stay:4,games:1},normal:{at:[9.5,13,18.5],stay:8,games:2},evening:{at:[21.5],stay:8,games:2},
+ // Evening only ever plays after 9 pm, when day critters are asleep.
+ keen:{at:[9.25,11,13,15,17,19,20.5],stay:12,games:3}
 };
 const [,,days='42',runs='10',file=path.join(__dirname,'../dist/index.html'),who]=process.argv;
 if(!who){
@@ -12,10 +14,10 @@ if(!who){
  const mid=a=>{a=a.slice().sort((x,y)=>x-y);return a.length?a[floor((a.length-1)/2)]:null},floor=Math.floor,cell=(s,n=16)=>String(s).padEnd(n);
  const line=(name,f)=>console.log(cell(name,24)+all.map(r=>cell(f(r))).join(''));
  console.log(cell('Middle of '+runs+' runs',24)+all.map(r=>cell(r[0].who)).join(''));
- const steps=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.first))))].sort((a,b)=>{let d=k=>mid(all[2].map(q=>q.first[k]??999));return d(a)-d(b)});
+ const steps=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.first))))].sort((a,b)=>{let d=k=>mid(all.at(-1).map(q=>q.first[k]??999));return d(a)-d(b)});
  for(const k of steps)line(k,r=>{let got=r.filter(q=>q.first[k]!=null);return got.length*2<r.length?'- ('+got.length+'/'+r.length+')':'day '+mid(r.map(q=>q.first[k]??999)).toFixed(1)});
- for(const d of [1,3,7,14,21,28,42].filter(d=>d<=days))line('coins, day '+d,r=>mid(r.map(q=>q.coins[d-1])));
- for(const d of [7,14,28,42].filter(d=>d<=days))line('species, day '+d,r=>mid(r.map(q=>q.known[d-1])));
+ for(const d of [1,3,7,14,21,28,42,56,70].filter(d=>d<=days))line('coins, day '+d,r=>mid(r.map(q=>q.coins[d-1])));
+ for(const d of [7,14,28,42,56,70].filter(d=>d<=days))line('species, day '+d,r=>mid(r.map(q=>q.known[d-1])));
  const src=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.flow))))];
  for(const k of src)line('coins/day: '+k,r=>(r.reduce((n,q)=>n+(q.flow[k]||0),0)/r.length/days).toFixed(1));
  for(const k of Object.keys(all[0][0].count))line(k,r=>(r.reduce((n,q)=>n+q.count[k],0)/r.length).toFixed(1));
@@ -34,14 +36,18 @@ function play(){
  Math.random=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
  Date.now=()=>clock;save=()=>{};draw=()=>{};notify=()=>{};fx=()=>{};chime=()=>{};
  state=blank(clock);state.muted=true;state.guide=false;
- const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0};
+ const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0,'packed to leave':0,'hungry on arrival, %':0,'health, average':0,'cosy hearts':0,'coins spent on extras':0,'Moonlit species':0};let seen=0;
  const mark=k=>first[k]??=(clock-start)/DAY,track=(k,f)=>{let c=state.coins,r=f();flow[k]=(flow[k]||0)+state.coins-c;return r};
  // Finished homes: they suit the species, its notice where it has one, and give it a drink.
  const dish={dish:[40],water:[40]},homes={
  Woodlouse:{soil:[1,2,3],leaves:[1],twigs:[2],...dish},Snail:{soil:[1,2,3,4],leaves:[1],twigs:[5],dish:[40],water:[1,2,3,4,40]},Cricket:{soil:[1,2,3,4],grass:[1,2,3,4],twigs:[12],lamp:[13],...dish},
  Ladybird:{soil:[1,2,3,4],flower:[1,2,3],grass:[4],...dish},Frog:{soil:[1,2,3,4],pond:[33],moss:[1],leaves:[2],twigs:[3],water:[33,33,33,33,33,33,1,2,3,4]},'Sand lizard':{sand:[1,2,3,4],lamp:[1],rock:[2],twigs:[3,4],...dish},
  Butterfly:{soil:[1,2,3,4,5],flower:[1,2,3],grass:[4,5],lamp:[12],...dish},Hedgehog:{soil:[1,2,3,4],leaves:[1,2,3],log:[4],...dish},Newt:{soil:[1,2],pond:[33],reeds:[1],moss:[2],water:[33,33,33,33,33,33]},
- Firefly:{soil:[1,2,3,4,5,6,7,9,10,11],reeds:[1],moss:[2],dish:[40],water:[1,2,3,4,5,6,7,9,10,11,40]},'Field mouse':{soil:[1,2,3,4],log:[12],grass:[1,2,3],seeds:[4],...dish},Toad:{pond:[33],log:[12],water:[33,33,33,33,33,33]}};
+ Firefly:{soil:[1,2,3,4,5,6,7,9,10,11],reeds:[1],moss:[2],dish:[40],water:[1,2,3,4,5,6,7,9,10,11,40]},'Field mouse':{soil:[1,2,3,4],log:[12],grass:[1,2,3],seeds:[4],...dish},Toad:{pond:[33],log:[12],water:[33,33,33,33,33,33]},
+ Spider:{soil:[1,2],branch:[4],twigs:[5,6],heather:[1,2],log:[9],...dish},Gecko:{sand:[1,2,3,4],lamp:[1],burrow:[9],branch:[5],heather:[11],...dish},'Hermit crab':{sand:[17,18,19,20],shell:[18],rock:[21,30],lamp:[33],...dish},Scorpion:{sand:[17,18,19,20],rock:[18,28],lamp:[33]},
+ Axolotl:{pond:[18,20],reeds:[1],water:[18,18,18,18,18,18,20,20,20,20,20,20]},Earthworm:{soil:[8,9,10,11,12,13],leaves:[9,10],moss:[11,12,13],dish:[40],water:[8,9,10,11,12,13,40]},
+ 'Moss sprite':{moss:[1,2,3,4,5,6],log:[12],...dish},'Ember drake':{sand:[1,2,3,4],lamp:[1,7],rock:[2],slab:[9],twigs:[3,4],...dish}};
+ const large120=t=>t.cells.length>64;
  const wanted=k=>{let q=noticeFor(k);return q&&!noticeDone(q)?q.need-popOf(q):0},living=k=>state.tanks.reduce((n,t)=>n+[t.pet,t.mate].filter(p=>p?.kind===k).length,0)+carried().filter(p=>p.kind===k).length;
  const price=(t,k)=>{let need={};for(let [m,at] of Object.entries(homes[k]))need[m]=at.length;let n=0;for(let m in need){let short=need[m]-left(t,m);if(short>0)n+=Math.ceil(short/stock[m][2])*stock[m][1]}return n};
  function clear(t){for(let i=0;i<64;i++)for(let j=0;j<2;j++)if(!canPlace(t,'pack',i))place(t,'pack',i,clock);t.chores=[]}
@@ -57,6 +63,7 @@ function play(){
  function visit(){
  let before=state.coins,tips=state.street?.tips||0,awards=0;
  for(let t of state.tanks)if(t.gone)t.was=true;
+ for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&p.feeds){seen++;count['hungry on arrival, %']+=min(p.food,p.drink)<10;count['health, average']+=p.health}
  let real=careAward;careAward=(p,id,c)=>{let a=state.coins;real(p,id,c);awards+=state.coins-a};
  tick(clock);careAward=real;let tip=(state.street?.tips||0)-tips;flow['bay tips']=(flow['bay tips']||0)+tip;flow.ribbons=(flow.ribbons||0)+awards;flow['daily visit']=(flow['daily visit']||0)+state.coins-before-tip-awards;
  for(let t of state.tanks)if(t.gone&&!t.was){count['went exploring']++;t.was=true}else if(!t.gone)t.was=false;
@@ -69,7 +76,7 @@ function play(){
  track('chores',()=>{for(let g=0;t.chores.length&&g<20;g++)clean(t,0,clock)});
  track('supplies',()=>top(t,p.kind));
  real=careAward;careAward=(q,id,c)=>track('ribbons',()=>real(q,id,c));
- let c=state.coins,r=flow.ribbons||0;care(t,'food');care(t,'drink');let day=ledger();
+ let c=state.coins,r=flow.ribbons||0;care(t,'food');care(t,'drink');if(typeof leaveBreakfast==='function')leaveBreakfast(t);let day=ledger();
  for(let g=0;g<(n?1:opt.games);g++){care(t,'play');clock+=61000;if(day.plays++<5)state.coins+=2+floor(Math.random()*3);progress('games')}
  careAward=real;flow['gifts and games']=(flow['gifts and games']||0)+state.coins-c-(flow.ribbons||0)+r;
  if(t.brood){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
@@ -81,42 +88,56 @@ function play(){
  trap();unlock();
  // Release adults that count, or that have had their time while another species waits.
  for(let [n,t] of state.tanks.entries())for(let p of [t.pet,t.mate]){
- if(!p||!canLeave(p))continue;state.current=n;let counts=countsFor(t,p),friend=!state.awards.includes('Best friend')&&n===0,queue=carried().some(q=>q.kind!==p.kind&&!state.tanks.some(b=>b.pet?.kind===q.kind));
- if(p.farewell||counts&&!friend||queue&&!friend&&!wanted(p.kind)&&clock-p.born>7*DAY){if(t.pet!==p)[t.pet,t.mate]=[t.mate,t.pet];count.released++;if(counts)count['released for a notice']++;let done=notices.filter(noticeDone).length;track('releases and notices',()=>retire(t,p,clock));mark('first release');let now=notices.filter(noticeDone).length;if(now>done)mark(now===6?'all six notices':'notice '+now)}
+ if(!p||!canLeave(p))continue;state.current=n;let counts=countsFor(t,p),friend=p.kind==='Sand lizard'&&!lizardLove()||!state.awards.includes('Best friend')&&n===0,queue=carried().some(q=>q.kind!==p.kind&&!state.tanks.some(b=>b.pet?.kind===q.kind));
+ if(p.farewell)count.retired=(count.retired||0)+1;if(p.farewell||counts&&!friend||queue&&!friend&&!mythic(p.kind)&&!wanted(p.kind)&&clock-p.born>7*DAY){if(t.pet!==p)[t.pet,t.mate]=[t.mate,t.pet];count.released++;if(counts)count['released for a notice']++;let done=notices.filter(noticeDone).length;track('releases and notices',()=>retire(t,p,clock));mark('first release');let now=notices.filter(noticeDone).length;if(now>done)mark(now===6?'all six notices':'notice '+now)}
  }
  // Spare coins go on habitat work in the reserve.
- for(let q of notices)if(state.slots>3&&noticeDone(q)&&worksOf(q)<3&&state.coins>workCosts[worksOf(q)]+300)track('habitat work',()=>{doWork(q);count['habitat work']++;if(worksOf(q)===3)mark('first home finished')});
+ for(let q of notices)if(state.slots>5&&noticeDone(q)&&worksOf(q)<workCosts.length&&state.coins>workCosts[worksOf(q)]+300)track('habitat work',()=>{doWork(q);count['habitat work']++;if(worksOf(q)===workCosts.length)mark('first home finished')});
  // Move waiting critters in, new species first, then partners.
- for(let t of state.tanks)if(!t.pet&&!t.gone){
- let list=carried().filter(p=>homes[p.kind]).sort((a,b)=>(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));
+ stories();
+ for(let t of state.tanks)if(!t.pet&&!t.gone&&!t.kept){
+ let list=carried().filter(p=>homes[p.kind]&&(p.kind==='Axolotl'?large120(t):true)).sort((a,b)=>(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));
  for(let p of list){t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);p.feeds||=1;care(t,'food');if(p.farewell)delete p.farewell;break}}
  }
  for(let t of state.tanks)if(t.pet&&!t.mate&&(wanted(t.pet.kind)||state.known.length>=5)){let p=carried().find(p=>canPair(t,p)&&(grown(p)||wanted(p.kind)));if(p&&settle(t,p,clock)){named(t,p);mark('first pair')}}
  while(carried().length>=5){let p=carried().find((p,i)=>living(p.kind)>1+wanted(p.kind))||carried()[0];count['free critters']++;track('set free',()=>setFree(p))}
- for(let k of [4,6])if(state.known.length>=k)mark(k===4?'Wetland opens':'Orchard opens');
- if(state.known.length===kinds.length)mark('all species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
+ for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(talesOpen())mark('Deep wood opens');
+ if(state.awards.includes('Growing up'))mark('first adult raised');for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&leaving(p))count['packed to leave']++;if(state.known.length===kinds.length)mark('all 20 species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
  if(first['SAVE REFUSED']==null&&!valid(JSON.parse(JSON.stringify(state))))mark('SAVE REFUSED')
+ }
+ // Old stories: an empty tank is kept ready for each one until something leaves a trail.
+ function stories(){
+ if(!talesOpen())return;
+ for(let k in tales)if(state.tales?.[k]?.out&&!met(k)&&!carrierFull()){track('discoveries',()=>meetTale(k));dismiss();mark(k);for(let t of state.tanks)if(t.kept===k)delete t.kept}
+ if(lizardLove())mark('lizard Best friend');
+ for(let k in tales)if(!met(k)&&state.known.length>=TALES+2&&(k!=='Ember drake'||lizardLove())&&!state.tanks.some(t=>t.kept===k)){let t=state.tanks.find(t=>!t.pet&&!t.gone&&!t.kept&&!large120(t));if(!t)continue;t.aim=k;if(track('supplies',()=>furnish(t,k)||homes[k]&&tales[k].rows(stats(t),t).every(taleMet)))t.kept=k}
+ for(let t of state.tanks)if(t.kept){t.chores=[];t.aim=t.kept}
  }
  function trap(){
  let w=wildStock();checkTrap(clock);if(w.set?.ready){if(!carrierFull()){track('discoveries',collectTrap);caught=null;dismiss();if(state.known.length)mark(state.known.length+' species')}}
  if(w.set||carried().length>4)return;
  let best=null,zero=!state.known.length;
- for(let s=0;s<openAreas()*3;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
+ for(let s=0;s<openAreas()*3;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
  if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)
  }
  function unlock(){
- let bay=()=>{if(state.slots<4&&bayReady(state.slots)){let c=bayCosts[state.slots];mark('bay '+(state.slots+1)+' can be bought');if(state.coins>=c+60){state.coins-=c;flow.bays=(flow.bays||0)-c;state.slots++;mark('bay '+state.slots+' bought')}}};
- bay();if(state.tanks.length<state.slots&&state.coins>=60){flow.bays=(flow.bays||0)-20;startTank();dismiss()}
+ let bay=()=>{if(state.slots<6&&bayReady(state.slots)){let c=bayCosts[state.slots];mark('bay '+(state.slots+1)+' can be bought');if(state.coins>=c+60){state.coins-=c;flow.bays=(flow.bays||0)-c;state.slots++;mark('bay '+state.slots+' bought')}}};
+ bay();if(smallTanks().length<state.slots&&state.coins>=60){flow.bays=(flow.bays||0)-20;startTank();dismiss()}
  // Helpers and cups wait until the next bay is paid for.
- let saving=state.slots<4&&bayReady(state.slots);if(saving)return;
+ let saving=state.slots<6&&bayReady(state.slots);if(saving)return;
  for(let q of helperInfo)for(let t of state.tanks)if(t.pet&&!t.help?.[q[0]]&&helperReady(q)&&state.coins>=q[3]+80){track('helpers',()=>buyHelper(t,q));mark('first '+q[1].toLowerCase())}
  for(let t of state.tanks)if(t.help?.feed&&t.help.feed.level<6&&state.coins>60)track('helpers',()=>fillHelper(t,'feed'));
  if(state.incubator&&state.incubator.n<3&&state.coins>500){track('helpers',buyCup)}
+ // A large tank for the axolotl, then something new for the shop floor with half of what is left.
+ if(rackReady()){mark('large tanks can be bought');if(!state.rack&&state.coins>=600)track('large tanks',buyRack);if(state.rack&&rackFree()&&state.coins>=300)track('large tanks',()=>{newLargeTank();mark('first large tank')});if(state.rack&&!rackFree()&&state.rack.n<3&&state.coins>=RACK[state.rack.n]+600)track('large tanks',buyRackSpace)}
+ for(let g=0;g<2&&state.coins>400;g++){let d=interiorData(),room=interiorRooms[d.rooms.length],was=state.coins;if(room&&reputation()>=room[2]&&state.coins>=room[1]+250){roomID=d.rooms.length;track('shop extras',openRoom);roomID=0}
+ else{let k=keys(shopPieces).filter(k=>!d.owned[k]&&reputation()>=shopPieces[k][2]).sort((a,b)=>shopPieces[a][1]-shopPieces[b][1])[0];if(!k)break;track('shop extras',()=>{for(roomID=0;roomID<d.rooms.length-1&&!freeSpot(d.rooms[roomID],k);roomID++);buyPiece(k);arranging=null;roomID=0});if(!keys(shopPieces).some(k=>!d.owned[k]))mark('every shop piece')}count['coins spent on extras']+=was-state.coins}
+ count['cosy hearts']=cosyLevel();count['Moonlit species']=moonCount()
  }
  // The first hour is played in one sitting.
  track('bays',startTank);dismiss();
  {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
  visit();
  for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit()}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);known.push(state.known.length)}
- delete count.n;send(JSON.stringify({who:opt.who,first,coins,known,flow,count}))
+ delete count.n;delete count.retired;for(let k of ['hungry on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k[0]==='h'&&k[1]==='u'?100:1);send(JSON.stringify({who:opt.who,first,coins,known,flow,count}))
 }

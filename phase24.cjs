@@ -9,6 +9,8 @@ vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 assert(sandbox.closed,'A save with a story under way');data=sandbox.closed;const later={...sandbox,closed:undefined};
 vm.runInNewContext(src+"\nassert.equal(storageBad,false);assert(state.tales['Moss sprite'].out>0);assert.equal(trailOut(),'Moss sprite');assert(!state.tanks.some(t=>t.tale?.['Moss sprite']));assert(valid(JSON.parse(JSON.stringify(state))));draw();console.log('A trail found while away passed')",later);
 function run(){
+ // A Moonlit arrival has a different title, so leave that to phase17.cjs.
+ moonChance=()=>0;
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
