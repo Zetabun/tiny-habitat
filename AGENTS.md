@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.13.1 · Phase 13 · 27 December 2026
+Game version 0.13.2 · Phase 13 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -472,6 +472,14 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 13.2 · Saves that were refused
+
+- A tile drying in a warm tank could end a simulation step part way through a millisecond. Anything dated with that step, such as a memory in Little moments, then failed `valid`, and the next visit opened to "Save not readable". In simulated play it happened within two weeks.
+- `advance` now ends every step on a whole millisecond and `evap` returns one. Keep it that way: `end` dates most events.
+- `mendTimes` runs before `valid` at startup and on import, so saves that were refused for this open again. It only rounds times. Damaged saves are still refused and left untouched.
+- `node tools/balance.cjs [days] [runs] [file]` plays the shipped game as a light, a normal and a keen player, and reports when things unlock, coins and refused saves. It is a tool, not a test. It plays through the real functions, so rerun it after changing prices, odds or needs.
+- `phase132.cjs` covers three weeks of drying in three homes, startup, import and damaged saves.
+
 ## Phase 13.1 · The counter redrawn
 
 - `room()` draws the counter from back to front: papered wall, window, stocked wall shelves, panelling, Mabel, worktop, painted front, drawers and the floor items. No button moved to another screen or changed what it does.
@@ -613,6 +621,7 @@ node phase11.cjs
 node phase12.cjs
 node phase13.cjs
 node phase131.cjs
+node phase132.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

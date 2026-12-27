@@ -616,6 +616,11 @@ function validExtras(s,num){
  ['restHours','visits','lastMeal'].every(k=>num(t.pet?.[k]??0))&&
  list(t.cells,a=>a&&['trail','mossAge','caps','bud','litter','wild'].every(k=>num(a[k]??0))))
 }
+// Before 0.13.2 a drying tile could date a memory part way through a millisecond, and the save was then refused.
+function mendTimes(v){
+ if(v&&typeof v==='object')for(let k of keys(v)){let x=v[k];if(typeof x==='number'){if(x>1e11&&!Number.isInteger(x))v[k]=floor(x)}else mendTimes(x)}
+ return v
+}
 function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)}
 // Traits, partners, carried critters and eggs. Every one is checked like a resident at home.
 function validGenes(c,wild=false){
@@ -650,7 +655,7 @@ function validCore(s){
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
 let hadSave=false,saveFailed=0,savingShown=false;
-try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=JSON.parse(data);if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
+try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=mendTimes(JSON.parse(data));if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
 let practice=null;
 function save(){
  if(practice||storageBad)return;
@@ -1087,7 +1092,7 @@ function tick(n=Date.now()){
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
  state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n)
 }
-function evap(c,a){return HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22)}
+function evap(c,a){return round(HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22))}
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel,t.dew||0]));if(t.history.length>80)t.history.shift()}
 function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.dew=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
 function buy(t,k){if(k==='lily'&&!state.awards.includes('First week'))return false;let [name,cost,n]=stock[k];if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}remember(t);state.coins-=cost;t.bag[k]+=n;t.paid+=cost;return true}
@@ -1264,6 +1269,8 @@ function advance(t,n){
  if(at<p.born+HR/4)end=min(end,p.born+HR/4)
  }
  for(let a of t.cells)if(a.w&&a.dry>at)end=min(end,a.dry);
+ // Everything that happens is dated with this time, and saves only accept whole milliseconds.
+ end=Math.ceil(end);
  let h=(end-at)/HR,sleep=p&&sleepAt(p,at),wake=p&&!sleep?h:0;
  ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);
  if(p){
@@ -3394,10 +3401,10 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.13.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.13.2',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
-file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
+file.onchange=async()=>{try{if(!file.files.length)return;let data=mendTimes(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
  let t=tank(),c=stats(t),y=modalBox(346,'Tank status');
  let who=t.pet?.name||t.pet?.kind||t.title;
