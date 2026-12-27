@@ -18,13 +18,13 @@ const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:
  let water=c+20;rect(0,water,n,n-water,'z');rect(0,water,n,2,'x');rect(0,water+2,n,5,'q');rect(0,water+7,n,8,'s');
  let ran=rng(11);for(let v=water+5;v<n;v+=3)for(let i=0;i<2;i++)rect(ran(n),v+i,5+ran(6),1,ran(3)?'q':'x');
  oval(c,c+29,41,9,'n');oval(c,c+27,40,8,'j');oval(c-2,c+26,36,6,'l');oval(c-6,c+25,25,3,'m');
- drawing('bigFrog',c,c+4);
+ drawing('bigFrog',c,c+2);
  for(let [u,k] of [[c-35,'w'],[c+35,'i']]){bloom(u,c+25,k,3)}
  const big=document.createElement('canvas');big.width=big.height=size;const g=big.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#2f8f6e';g.fillRect(0,0,size,size);g.drawImage(small,0,0,size,size);out=big.toDataURL('image/png')
  }finally{ctx=main}
  return out},[size,n]);
  // A page screenshot is saved without an alpha channel, which is what iOS expects.
- const q=await b.newPage({viewport:{width:size,height:size}});await q.setContent('<style>*{margin:0;display:block}</style><img src="'+url+'">');
+ const q=await b.newPage({viewport:{width:size,height:size}});await q.setContent('<style>body{margin:0}img{display:block}</style><img src="'+url+'">');
  await q.screenshot({path:path.join(dist,size===180?'apple-touch-icon.png':'icon-'+size+'.png')});await q.close()
  }
  await b.close()

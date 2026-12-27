@@ -8,7 +8,10 @@ vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 // The home screen icon: every linked file exists, is the size it claims and is an opaque PNG.
 {const html=fs.readFileSync(__dirname+'/dist/index.html','utf8'),manifest=JSON.parse(fs.readFileSync(__dirname+'/dist/manifest.webmanifest','utf8'));
 for(const link of ['rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"','rel="manifest" href="manifest.webmanifest"','name="apple-mobile-web-app-title" content="Tiny Habitat"'])assert(html.includes(link),link);
-for(const [file,size] of [['apple-touch-icon.png',180],...manifest.icons.map(a=>[a.src,parseInt(a.sizes)])]){const png=fs.readFileSync(__dirname+'/dist/'+file);assert.equal(png.toString('latin1',1,4),'PNG');assert.equal(png.readUInt32BE(16),size,file);assert.equal(png.readUInt32BE(20),size,file);assert.equal(png[25],2,file+' has no transparency')}
+for(const [file,size] of [['apple-touch-icon.png',180],...manifest.icons.map(a=>[a.src,parseInt(a.sizes)])]){const png=fs.readFileSync(__dirname+'/dist/'+file);assert.equal(png.toString('latin1',1,4),'PNG');assert.equal(png.readUInt32BE(16),size,file);assert.equal(png.readUInt32BE(20),size,file);assert.equal(png[25],2,file+' has no transparency');
+ const parts=[];for(let i=8;i<png.length;){const n=png.readUInt32BE(i);if(png.toString('latin1',i+4,i+8)==='IDAT')parts.push(png.subarray(i+8,i+8+n));i+=n+12}
+ // Leaves fill the top corner. White there means something was printed over the art.
+ const [,r,g,b]=require('node:zlib').inflateSync(Buffer.concat(parts));assert(r<120&&g<160&&b<140,file+' starts with leaves '+[r,g,b])}
 assert.equal(manifest.start_url,'./');console.log('Home screen icons and manifest passed')}
 function run(){
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();

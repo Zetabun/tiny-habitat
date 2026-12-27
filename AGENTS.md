@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.10.1 · Phase 10 patch 1 · 27 December 2026
+Game version 0.10.2 · Phase 10 patch 2 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -466,9 +466,10 @@ The original pages could not be opened from the build environment. Check them di
 
 - `dist` also holds `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. The game still runs from `index.html` alone. These files only supply the icon and name when it is added to a home screen.
 - iOS needs a real, opaque PNG and rounds the corners itself. Never add transparency or rounded corners.
-- `node tools/make-icons.cjs` redraws all three from the splash frog. It needs Playwright, so it is not part of the tests. Run it after changing `bigFrog`.
+- `node tools/make-icons.cjs` redraws all three from the splash frog. It needs Playwright, so it is not part of the tests. Run it after changing `bigFrog`, then look at all three images.
 - On iOS a home screen app keeps its own storage, apart from Safari. A player moves a save with Settings, Export in Safari, then Import in the app.
-- `phase10.cjs` checks the links, sizes and opacity.
+- `phase10.cjs` checks the links, sizes, opacity and top corner.
+- The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
 ## Every new critter must have a personality
 
