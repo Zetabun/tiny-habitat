@@ -48,7 +48,8 @@ async function oldSave(n=4){
  const old=await oldSave(),before=pics(old).map(p=>p.data);
  {// Move, reload, look, reload again.
  const b=browser();b.save=JSON.stringify(old);let g=boot(b);await g.boot;await g.wait();
- assert.equal(b.db.size,8);assert(pics(saved(b)).every(p=>p.id&&!('data' in p)));{const size=s=>JSON.stringify({...s,menus:0}).length;assert(size(saved(b))<size(old)-8*380)}
+ assert.equal(b.db.size,8);assert(pics(saved(b)).every(p=>p.id&&!('data' in p)));// Weigh the photos alone. The rest of a save varies with names and traits.
+ {const size=s=>JSON.stringify(pics(s)).length,gap=size(old)-size(saved(b));if(process.env.GAP)console.log('GAP',gap);assert(gap>8*340,gap+' characters saved')}
  assert.deepEqual(pics(saved(b)).map(p=>b.db.get(p.id).data),before);
  assert.deepEqual(pics(saved(b)).map(p=>[p.when,p.act,p.name]),pics(old).map(p=>[p.when,p.act,p.name]));
  for(let i=0;i<2;i++){g=boot(b);assert(!g.bad);g.page('Frog');g.save();await g.boot;await g.wait();assert.deepEqual(pics(g.state).map(p=>p.data),before);g.page('Frog',3);assert.equal(b.writes,8,'Nothing is rewritten')}
