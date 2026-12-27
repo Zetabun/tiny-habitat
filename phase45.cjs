@@ -59,7 +59,7 @@ function run(){
  visitCounter();tap('Goals');let coins=state.coins;tap('Claim');assert.equal(state.coins,coins+6);tap('Paid');assert.equal(state.coins,coins+6);
  dismiss();scene='home';show('diary');tap('Release locked');assert.ok(t.pet);
  t.pet.born=n-6*DAY;t.pet.awards.push('Growing up');coins=state.coins;
- tap('Release into the wild');tap('Cancel');assert.ok(t.pet);tap('Release into the wild');tap('Confirm');
+ tap('Release into the wild');tap('Not yet');assert.ok(t.pet);show('diary');tap('Release into the wild');tap('Release anyway');assert.equal(panel,'released');assert.ok(state.reserve);dismiss();
  assert.equal(state.coins,coins+60);assert.ok(!t.pet);assert.equal(state.log.Cricket.relics.length,1);assert.ok(valid(state));
  t=loadPet('Snail');t.pet.bond=99;bondGain(t.pet,3);assert.equal(t.pet.bond,100);assert.ok(state.heart);
  t.pet.bondAt=0;bondGain(t.pet,3);assert.equal(state.log.Snail.relics.length,1);assert.ok(valid(state));

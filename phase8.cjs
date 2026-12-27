@@ -98,7 +98,7 @@ function run(){
  console.log('Courtship, eggs, hatching, inheritance and travelling pairs passed');
  // ---- A full life ends with a goodbye, never a death.
  {let t=pairHome(),p=t.pet;p.born-=p.life*DAY;hours(t,1);assert(p.farewell);assert(t.pet===p);ok();assert(guide(t,stats(t)).includes('ready to return'));assert.equal(bayAlert(t)[1],'Goodbye');tap('Hint');assert.equal(panel,'farewell');layout();
- let coins=state.coins;tap('Say goodbye');assert.equal(panel,'friends');assert(sees('Fern'));assert.equal(state.coins,coins+60);assert.equal(t.pet.name,'Pip');assert(!t.mate);assert.equal(state.friends[0].name,'Fern');assert.equal(state.log.Woodlouse.relics.at(-1).name,'Fern');ok();dismiss();
+ let coins=state.coins;tap('Say goodbye');assert.equal(panel,'released');assert(sees('Fern is settling in'));tap('Old friends');assert.equal(panel,'friends');assert(sees('Fern'));assert.equal(state.coins,coins+60);assert.equal(t.pet.name,'Pip');assert(!t.mate);assert.equal(state.friends[0].name,'Fern');assert.equal(state.log.Woodlouse.relics.at(-1).name,'Fern');ok();dismiss();
  let q=t.pet;q.born-=40*DAY;hours(t,1);assert(q.farewell);hours(t,70);assert.equal(t.pet,q,'It waits three days');hours(t,4);assert(!t.pet&&t.note.includes('back in the wild'));assert.equal(state.friends.length,2);ok();tap('Hint');assert.equal(panel,'wild')}
  // Away: an egg, a hatching and a goodbye are all reported.
  {let t=pairHome();Math.random=()=>0;let h=0;while(COURT-(t.court||0)>2*HR&&h++<30)hours(t,1);spoil(t);assert(!t.brood);const away=h=>{state.ribbons=[];state.seenAt=t.last=clock;clock+=h*HR;resumeWorld(clock);let rows=absence.pages.flatMap(p=>p.rows.map(r=>r[1])).join('|');layout();dismiss();return rows};

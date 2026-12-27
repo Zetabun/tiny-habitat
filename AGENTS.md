@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.9.0 · Phase 9 · 27 December 2026
+Game version 0.10.0 · Phase 10 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -417,6 +417,51 @@ The breeding rules, odds and timers are unchanged. The game now explains them wh
 - `validHelpers` checks both systems. The fields are optional, so older saves stay valid.
 - `phase9.cjs` covers the nest, cups, warmth for every species, mist, turning, candling, full carriers, older eggs, helper prices and rules, moving, refills, time away, damaged saves and the panels at seven sizes.
 
+## Phase 10 · Conservation status and the nature reserve
+
+### Conservation status
+
+- Status belongs to the species, never to one critter, so it is not a sixth trait. It changes no odds, prices or stats.
+- `redList` holds the category, the real species a critter stands for, the place and year, one fact and one way to help. `redLevels` holds the wording and colours. **Never guess a category.** Find a source, and use NE (Not evaluated) if there is none.
+- It shows as a badge in the Field book, a line on the Traits tab at home and in the carrier, a Status page for each species, and the **Species status** list in the reserve.
+
+| Critter | Stands for | Category | Source, read from search results on 27 December 2026 |
+| --- | --- | --- | --- |
+| Woodlouse | Common rough woodlouse | LC, Great Britain | British Myriapod and Isopod Group species page |
+| Snail | Garden snail | LC, Europe | IUCN European assessment, cited by Wikipedia |
+| Cricket | Field cricket | VU, Great Britain 2015 | Sutton 2015, cited by Back from the Brink and NBN Atlas |
+| Ladybird | Seven-spot ladybird | NE | Buglife species page |
+| Frog | Common frog | LC, Great Britain 2021 | JNCC SSSI guidelines 2022 and NatureScot |
+| Sand lizard | Sand lizard | EN, Great Britain 2021 | Amphibian and Reptile Conservation |
+| Butterfly | Peacock | LC, Great Britain 2022 | Butterfly Conservation Red List |
+| Hedgehog | European hedgehog | VU, Great Britain 2020. NT worldwide 2024 | Natural England and the Mammal Society |
+| Newt | Great crested newt | LC, Great Britain 2021 | JNCC SSSI guidelines 2022 and NatureScot |
+| Firefly | Common glow-worm | NT, 2024 | IUCN Firefly Specialist Group, reported by Buglife |
+
+The original pages could not be opened from the build environment. Check them directly before relying on a category outside the game, and recheck when a list is revised.
+
+### The nature reserve
+
+- `state.reserve` appears with the first release. It holds `homes` (everyone released, by species), `pop` (releases that counted, by notice), `follow` and `news` (finished notices not yet shown). Saves from before 0.10.0 count earlier releases from their keepsakes, without the Golden heart, towards `homes` only.
+- `retire` is the only way in. It calls `joinReserve` before the critter leaves, so a release, a goodbye and an elder that leaves while the player is away all follow the same rules. Freeing a critter from the carrier does not count.
+- Release still needs an adult that has lived in a tank for five days. `letgo` replaces the old confirmation and shows exactly what will count.
+
+| Notice | Releases | The tank it leaves from | Reward |
+| --- | --- | --- | --- |
+| Frog pond rescue | 3 frogs | Full pond, moss, no algae | Pond garden |
+| Hedgehog haven | 2 hedgehogs | Cover 9, a log | 300 coins |
+| Pollinator patch | 4 butterflies | 3 flowers, Light 4 | Golden flowers |
+| Bring back the glow | 4 fireflies | Moisture 6, Light 2 or less | Glow mushrooms |
+| Sandy bank | 3 sand lizards | 4 sand, Warmth 7 | 300 coins |
+| Field song | 3 crickets | 4 grass tufts, Warmth 4 | 200 coins |
+
+- Every notice also needs Health 70. The first four are from the design document. Sandy bank and Field song were added because those two species are at real risk in Britain.
+- The design has one challenge open at a time. Here one notice is followed, which sets the goal and hints, but any notice can progress. A release is never wasted because the wrong notice was open.
+- Populations climb Critical, Struggling, Recovering, Thriving through `popLevel`. This is the reserve in the game. Keep it clearly apart from the real category, which is always labelled Real life.
+- `reserveScene` draws six corners that recover with their notices. Gifts live in `decor` on page two and change ponds, flowers and fungi in every tank.
+- Reach it from the reserve tile on the Wildlife map, the Noticeboard and the hints.
+- `phase10.cjs` finishes all six notices from tanks built with shop supplies, and covers statuses, refusals, gifts, following, pairs, elders, time away, older and damaged saves, and the panels day and night at seven sizes.
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -441,7 +486,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays` and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. Before adding an eleventh species, add a row to the old egg basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -474,6 +519,7 @@ node phase71.cjs
 node phase8.cjs
 node phase81.cjs
 node phase9.cjs
+node phase10.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -484,4 +530,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

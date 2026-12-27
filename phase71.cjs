@@ -73,7 +73,7 @@ function run(){
  // Every hint a settled resident can show has a working action.
  {let t=starter();Object.assign(t.pet,{food:90,drink:90,fun:90,feeds:1});t.chores=[];let seen=new Set;
  for(T=0;T<900;T+=10){let [s,go]=guideStep(t,stats(t));seen.add(s);assert.equal(typeof go,'function');go();draw();if(watching)watchMode(false);panel=tool='';scene='home';zoom=null}
- assert(seen.size===15,[...seen].join('\n'));assert([...seen].some(s=>s.startsWith('Next goal')))}
+ assert(seen.size===17,[...seen].join('\n'));assert([...seen].some(s=>s.startsWith('Next goal')))}
  // The first habitat ends with a goal, and goals move on with the game.
  {let t=starter();t.step=7;t.pet.feeds=1;changeView('bays');zoom=null;assert.equal(panel,'next');assert(sees('Keep Morsel comfortable for'));tap("Let's go!");zoom=null;assert.equal(scene,'home');assert.equal(panel,'');
  let goal=()=>nextGoal()?.s||'';state.awards.push('Settled in');state.coins=20;assert(goal().includes('Save 150'));state.coins=200;assert(goal().includes('Bay 2 is ready'));state.slots=2;assert(goal().includes('habitat in bay 2'));
