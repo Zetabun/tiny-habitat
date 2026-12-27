@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.5.1 · Phase 5.1 · 27 December 2026
+Game version 0.5.2 · Phase 5.1 patch 1 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -227,6 +227,17 @@ Once a habitat is selected, **Explore → Wildlife map → Catch bait** opens th
 - `phase51.cjs` checks all three tools, missed and duplicate catches, pair and habitat gates, capacity, moisture loss and recovery, active versus offline growth, individual storage, six diets, resident genders, old and malformed saves, reloads, and the controls at six screen sizes. Check the shelf, tool prices, sighting marker, setup instructions, jar and gender label in a mobile browser layout before release.
 
 
+## Phase 5.1 patch 1 · Clear trap status
+
+Setting an egg trap used to change little more than a line of text, and nothing outside the Forest showed a trap was out. The rules, odds, prices, timers and save format are unchanged.
+
+- The Forest scene always carries a sign: **No trap set**, **Trap set** or **Trap ready!** Before setting, missing gear is red and a line below the odds names what to buy. When everything is owned it says the trap is ready to set.
+- **Set trap** drops the chosen trap into the scene with a bounce, dust, a landing sound and a waving flag. A green **Trap set!** panel names the trap, spot and bait used. Below it are the countdown, a progress bar and the local time the search will be finished by.
+- While a trap is out, a small basket badge sits on Explore and the Forest hex. The Explore menu shows the time left on the map button, the map shows the actual trap with a progress bar, and Wildlife supplies marks that trap **In forest**. The red alert replaces the basket badge when the trap is ready.
+- `trapSign`, `trapBadge`, `trapBar` and `trapLeft` read `state.wild.set` and never change it. `trapDrop` is a transient animation time and must not be saved. The bar, countdown and finish time use the whole two-hour window. Never derive them from `due`, which would reveal the hidden catch time. The map button keeps the accessible label Wildlife map while its visible countdown changes.
+- `phase52.cjs` checks each status, all nine trap and spot pairs, missing gear, the hidden catch time, the unsaved animation, a reload and the layouts at six sizes.
+
+
 ## Every new critter must have a personality
 
 Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
@@ -272,6 +283,7 @@ node shelf.cjs
 node phase492.cjs
 node phase5.cjs
 node phase51.cjs
+node phase52.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all six habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

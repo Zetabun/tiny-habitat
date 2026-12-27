@@ -313,6 +313,8 @@ art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk...
 art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
 art('shellEgg','....kkk.... ...khwwk... ..khwggwk.. .khwwghwwk. .khwwwwgwk. khggwwggwhk khggwwwwwhk khhwwgghhfk .kfhhhhffk. ..kfffffk.. ...kkkkk...')
 art('basketTrap','...kkkkkkk... ..kfdddddfk.. .kek.....kek. .kdk.....kdk. kgggggggggggk kddfddfddfddk .kffeffefffk. .kdedddededk. ..keefeefek.. ...kkkkkkk...')
+art('trapMini','.kkkkk. k.....k kgggggk kedededk .kdedk. ..kkk..'.replace('kedededk','kededek'))
+art('tick','.......kk ......kwk k....kwk. kk..kwk.. kwkkwk... .kwwk.... ..kk.....')
 art('meshTrap','...kkkkkkk... ..kxtxtxtxk.. .ktxtxtxtxtk. kxtxtkkktxtxk ktxtkbbbktxtk kxtxkbbbkxtxk ktxtkbbbktxtk kgggggggggggk .kdddddddddk. ..kkkkkkkkk..')
 art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkkefk. .kekbbbbkddk. .kekbbbbkddk. .kekbbbbkddk. kdegfffffgdek .kkkkkkkkkkk.')
 
@@ -936,7 +938,7 @@ function home(){
  if(!game){
  btn('Watch',X-45,4,39,22,()=>watchMode(true),'dark');
  btn('Explore',X-4,4,46,22,()=>{tool='';show('explore')},'green');
- if(trapReady()){frame(X+34,2,11,12,'r','k','o');txt('!',X+39,4,'w')}
+ trapBadge(X+34,2)
  }else{frame(X-34,8,68,22,'c','b','e');txt('Habitat '+(state.current+1),X,15,'w')}
  if(!game)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
 }
@@ -1914,7 +1916,9 @@ function explore(){
  hit(name,x,v,84,51,()=>{if(locked)return notify('Name a resident first');startGame(type)})
  });
  txt('Snacks  ×'+(t.snacks||0),X-42,y+199,'b');txt('Water  ×'+left(t,'water'),X+43,y+199,'b');
- btn(trapReady()?'Check forest trap':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green','basketTrap');
+ let z=state.wild?.set,out=z&&!z.ready;
+ btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check forest trap':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ if(out)hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+252);
  btn('Goals',X-85,y+218,82,32,()=>show('goals'),'green','ribbon');
  btn('Counter',X+1,y+218,84,32,()=>visitCounter(),'gold','shop')
 }
@@ -2279,6 +2283,7 @@ function fx(key){
  else if(key==='Frog'){for(let i=0;i<8;i++)blip(200+i*18,93,.11,.027,i*.044,'triangle')}
  else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
  else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
+ else if(key==='trap'){hiss(900,.16,.16,.3);blip(190,85,.16,.12,.3,'triangle');blip(660,665,.12,.06,.5);blip(990,995,.24,.06,.62)}
  else if(key==='win'){blip(910,2110,.28,.07);blip(1270,2800,.18,.09,.1)}
  else if(key==='feed'||key==='pet')blip(490,710,.23,.06);
  else if(key==='tap')blip(1470,970,.13,.045);
@@ -2364,7 +2369,7 @@ function settings(){
  textBlock(storageBad?'Local saving unavailable. Export a backup before you leave.':'Autosaves on this device. Export a backup to move your habitat.',X,y+126,150,'b');
  btn('Test sound',X-76,y+165,152,24,soundTest,'green','sound');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v0.5.1',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
+ txt('Tiny Habitat  v0.5.2',X,y+221,'c');btn('Resume',X-76,y+236,152,25,dismiss)
 }
 function reset(s){absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();save()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=JSON.parse(await file.files[0].text());if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
@@ -4211,6 +4216,23 @@ function collectTrap(){
  else chime(420);
  save();return true
 }
+// Presentation only. The countdown and bar cover the whole search window, never the hidden catch time.
+let trapDrop=-99;
+function trapLeft(z,n=now()){return clamp(z.start+WINDOW_MS-n,0,WINDOW_MS)}
+function trapBadge(x,y){
+ let z=state.wild?.set;if(!z)return;
+ if(z.ready){frame(x,y,11,12,'r','k','o');txt('!',x+5,y+2,'w')}
+ else{frame(x-1,y,13,12,'g','d','h');spr('trapMini',x+5,y+6)}
+}
+function trapSign(y,z){
+ let label=!z?'No trap set':z.ready?'Trap ready!':'Trap set',w=tw(label)+(z?22:14);
+ frame(X-82,y+4,w,19,!z?'D':z.ready?'r':'j',!z?'C':z.ready?'b':'n',!z?'w':z.ready?'o':'m');
+ if(z)z.ready?txt('!',X-74,y+10,'w'):spr('tick',X-73,y+13);
+ txt(label,X-82+(z?16:7),y+10,z?'w':'b','left')
+}
+function trapBar(z,x,y,w){
+ rect(x,y,w,6,'k');rect(x+1,y+1,w-2,4,'a');rect(x+1,y+1,(w-2)*(1-trapLeft(z)/WINDOW_MS),4,'m')
+}
 function wildTime(ms){
  let t=max(0,Math.ceil(ms/1000));
  return floor(t/3600)+':'+String(floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
@@ -4284,9 +4306,20 @@ function woodland(y,s=-1,z=null){
  if(wet){spr('reeds',X-21,y+61);spr('reeds',X+26,y+56)}
  for(let i=0;i<11;i++){let u=x+r(160)+sin(T+i)*3,v=y+12+r(44)+sin(T*1.4+i)*3;rect(u,v,2,2,'h')}
  if(z){
- oval(X,y+69,18,4,'n');spr(trapTypes[z.trap][1],X,y+59,2);
+ let a=z.ready?99:T-trapDrop,fall=a<.3?round(78*(1-(a/.3)**2)):a<.5?round(7*sin((a-.3)/.2*Math.PI)):0;
+ oval(X,y+69,fall>20?10:18,fall>20?2:4,'n');
+ if(!z.ready&&a>=.5){
+ let up=round(26*min(1,(a-.5)/.2));
+ rect(X+17,y+70-up,4,up+1,'k');rect(X+18,y+71-up,2,up-1,'g');
+ for(let j=0;j<12;j++){
+ let len=max(2,17-round(abs(j-5.5)*1.6)+round(sin(T*5+j*.6)));
+ rect(X+21,y+70-up+j,len+1,1,'k');if(j&&j<11)rect(X+21,y+70-up+j,len,1,j<5?'o':'r')
+ }
+ }
+ spr(trapTypes[z.trap][1],X,y+59-fall,2);
  if(z.ready&&z.kind)eggArt(z.kind,X,y+51,2);
- else if(!z.ready)spr(lures[z.bait][1],X,y+60)
+ else if(!z.ready)spr(lures[z.bait][1],X,y+60-fall);
+ if(a>=.3&&a<.8)for(let j=0;j<12;j++){let q=(a-.3)*2,d=j%2?1:-1;rect(X+d*(12+(5+j*2)*q),y+69-(j%4)*5*q+5*q*q,3,3,j%3?'h':'d')}
  }else if(s<0){spr('keeper',X-10,y+54);spr('basketTrap',X+8,y+64,2)}
  ctx.restore()
 }
@@ -4306,7 +4339,7 @@ function hexTile(u,v,i){
 
 function mapView(){
  let y=modalBox(348,'Wildlife map'),w=wildStock(),z=w.set,n=Object.values(w.eggs).reduce((a,b)=>a+b,0);
- forestBanner(y,-1,null);
+ forestBanner(y,-1,z);if(z)trapSign(y,z);
  txt('Choose a wildlife area',X,y+91,'c');
  rect(X-68,y+124,136,3,'d');
  for(let i=0;i<5;i++){
@@ -4314,9 +4347,11 @@ function mapView(){
  hexTile(u,y+125,i);txt(i?i+1:'Forest',u,y+149,i?'c':'j');
  hit(i?'Locked area '+(i+1):'Forest',u-16,y+105,33,56,()=>{if(i)return notify('Area '+(i+1)+' is locked');openForest()})
  }
+ trapBadge(X-61,y+104);
  frame(X-85,y+169,170,56,'w','d','g');
- spr(z?.ready&&z.kind?'shellEgg':'basketTrap',X-66,y+196,2);
- txt(z?.ready?'Check your trap':z?'Trap set in the forest':'Forest',X-45,y+178,'j','left');
+ spr(z?.ready&&z.kind?'shellEgg':z?trapTypes[z.trap][1]:'basketTrap',X-66,y+196,2);
+ if(z&&!z.ready)trapBar(z,X-45,y+209,122);
+ txt(z?.ready?'Check your trap':z?'Trap set at '+sites[z.spot][0]:'Forest',X-45,y+178,'j','left');
  textBlock(z?.ready?'Your trip is complete. Tap to check.':z?'Time left  '+wildTime(z.start+WINDOW_MS-now()):'Set a trap with bait for a chance at a wild egg.',X-45,y+194,122,'b','left');
  hit('Enter forest',X-85,y+169,170,56,openForest);
  btn('Wildlife supplies',X-85,y+230,97,31,()=>show('outfit'),'gold');
@@ -4339,7 +4374,7 @@ function outfitView(){
  frame(X-85,v,170,34,owned?'#e2f0bc':'w','d','g');spr(icon,X-72,v+16);
  txt(label,X-60,v+6,'b','left');
  txt(b?'In bag  ×'+w.bait[i]:'Best in '+spot,X-60,v+19,'c','left');
- if(owned)txt('Owned',X+54,v+13,'j');
+ if(owned)txt(w.set?.trap===i?'In forest':'Owned',X+54,v+13,'j');
  else{btn('Buy',X+25,v+3,57,27,()=>buyGear(i,b),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Buy '+label}
  }
  for(let i=0;i<3;i++)product(i,false);
@@ -4351,21 +4386,26 @@ function outfitView(){
 }
 function forestView(){
  let w=wildStock(),z=w.set,y=modalBox(350,'Forest'),s=z?.spot??spotID;
- forestBanner(y,s,z);
+ forestBanner(y,s,z);trapSign(y,z);
  btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
  if(z){
- txt(sites[s][0]+'   /   '+trapTypes[z.trap][0],X,y+93,'c');
  if(!z.ready){
- textBlock('The trap has been set, please come back later.',X,y+117,152,'j','center',13);
- frame(X-81,y+151,162,57,'n','a','t');txt('Time left',X,y+159,'u');
- txt(wildTime(z.start+WINDOW_MS-now()),X,y+176,'w','center',2);
-  textBlock('An egg can appear while away. Check Explore for a red alert.',X,y+212,155);
+ let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
+ frame(X-85,y+87,170,51,fresh?'l':'j','n',fresh?'y':'m');
+ spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);
+ txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');
+ txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
+ frame(X-85,y+142,170,64,'n','a','t');txt('Time left',X,y+148,'u');
+ txt(wildTime(trapLeft(z)),X,y+161,'w','center',2);
+ trapBar(z,X-73,y+181,146);txt('Finished by '+clockText(z.start+WINDOW_MS),X,y+192,'u');
+ textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+212,160);
  let home=tank();
  if(!home.pet&&!home.egg)btn(home.nursery?'Bay reserved for eggs':'Reserve bay for eggs',X-85,y+238,170,24,()=>{if(!home.nursery)reserveBay(home,true);openBasket()},'gold','shellEgg');
  else txt('Eggs stay safe in the trap.',X,y+246,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)
  }else{
+ txt(sites[s][0]+'   /   '+trapTypes[z.trap][0],X,y+93,'c');
  frame(X-83,y+114,166,81,'w','d','g');
  if(z.kind)eggArt(z.kind,X,y+140,3);else spr('leaves',X,y+140,2);
  txt(z.kind?z.kind+' egg!':'The trap is empty',X,y+170,'j');
@@ -4375,28 +4415,29 @@ function forestView(){
  return
  }
  let {rate,pool,weights}=chances(s,trapID,lureID),best=kinds[pool[weights.indexOf(max(...weights))]];
- function choice(row,title,icon,label,step){
+ function choice(row,title,icon,label,step,ok=true){
  let v=y+88+row*34;
  frame(X-85,v,170,32,'w','d','g');
  btn('-',X-83,v+2,25,27,()=>step(2),'gold');hits.at(-1).label='Previous '+title.split(' ')[0];
  btn('+',X+58,v+2,25,27,()=>step(1),'gold');hits.at(-1).label='Next '+title.split(' ')[0];
  spr(icon,X-44,v+15);
- txt(title,X+10,v+4,'c');txt(label,X+10,v+16,'b');
+ txt(title,X+10,v+4,ok?'c':'r');txt(label,X+10,v+16,'b');
  hit(title,X-58,v,116,32,()=>step(1))
  }
  choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=(s+d)%3);
- choice(1,w.traps[trapID]?'Trap / owned':'Trap / buy first',trapTypes[trapID][1],trapTypes[trapID][0],d=>trapID=(trapID+d)%3);
- choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3);
+ choice(1,w.traps[trapID]?'Trap / owned':'Trap / buy first',trapTypes[trapID][1],trapTypes[trapID][0],d=>trapID=(trapID+d)%3,w.traps[trapID]);
+ choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
  txt(rate+'% egg chance in 2 hours',X,y+203,'w');
  txt('Likely find   '+best,X,y+219,'y');
  hit('See egg odds',X-85,y+195,170,48,()=>show('odds'));
- txt('Tap the odds for all possible eggs',X,y+249,'c');
- let ready=w.traps[trapID]&&w.bait[lureID]>0;
+ txt('Tap for all possible eggs',X,y+232,'u');
+ let ready=w.traps[trapID]&&w.bait[lureID]>0,need=[!w.traps[trapID]&&trapTypes[trapID][0],!w.bait[lureID]&&lures[lureID][0]].filter(Boolean);
+ txt(ready?'Ready! Tap Set trap to begin':'Buy first / '+need.join(', '),X,y+250,ready?'j':'r');
  btn('Shop',X-85,y+266,57,32,()=>show('outfit'),'gold','shop');
  btn(ready?'Set trap':'Get supplies',X-24,y+266,109,32,()=>{
  if(!ready)return show('outfit');
- if(setTrap(spotID,trapID,lureID)){chime(730);show('forest')}
+ if(setTrap(spotID,trapID,lureID)){trapDrop=T;fx('trap');show('forest')}
  },'green','basketTrap')
 }
 function oddsView(){
