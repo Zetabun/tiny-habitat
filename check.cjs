@@ -6,7 +6,8 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- let n=new Date(2026,11,26,12,0).getTime();
+ let n=new Date(2026,11,26,12,0).getTime();Date.now=()=>n;
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,grown:false,aged:0,...o},now());p.held=now();(wildStock().carrier??=[]).push(p);return p}
  function fresh(){state=blank(n);startTank();let t=tank();t.last=n;return t}
  function build(t,k,...a){for(let i of a){if(!left(t,k))assert.ok(buy(t,k),k);assert.ok(place(t,k,i,n),k+' @ '+i);assert.ok(valid(state))}}
  for(let [name,price,list] of [
@@ -18,8 +19,8 @@ function run(){
  ['Sand lizard',100,[['sand',0,1,2,3],['rock',1,2],['lamp',3]]]
  ]){
  let t=fresh();for(let [k,...a] of list)build(t,k,...a);
- assert.equal(t.plan?.kind,name);assert.ok(100-state.coins<=price);console.log(name,100-state.coins);
- advance(t,n+39000);assert.ok(!t.pet);advance(t,n+41000);assert.equal(t.pet.kind,name);
+ assert.ok(100-state.coins<=price);console.log(name,100-state.coins);
+ advance(t,n+41000);assert.ok(!t.pet&&!t.plan,'Nobody moves in without being caught');assert.ok(settle(t,caughtOne(name),n+41000));assert.equal(t.pet.kind,name);discover(name);
  assert.ok(valid(JSON.parse(JSON.stringify(state))));assert.equal(state.known.length,1);
  t.pet.name='Fern';care(t,'food');care(t,'play');care(t,'drink');assert.ok(t.chores.length);clean(t,0);
  let target=t.cells.map(a=>a.w||0);for(let i=1;i<=48;i++){let at=n+3*HR*i;tick(at);target.forEach((w,j)=>{while((t.cells[j].w||0)<w){if(!left(t,'water'))assert.ok(buy(t,'water'));assert.ok(place(t,'water',j,at))}});assert.ok(t.pet);care(t,'food');care(t,'play');care(t,'drink');while(t.chores.length)clean(t,0)}
@@ -32,7 +33,7 @@ function run(){
  build(t,'soil',2);build(t,'water',2);advance(t,n+25*HR);assert.equal(stats(t).damp,0);
  tick(n+25*HR);assert.equal(state.barrel,3);
  t=fresh();build(t,'soil',1);build(t,'leaves',1);build(t,'twigs',2);
- advance(t,n+HR);t.last=n+9*HR;t.pet.food=90;advance(t,n+21*HR);assert.equal(t.pet.food,90);
+ assert.ok(settle(t,caughtOne('Woodlouse'),n));advance(t,n+HR);t.last=n+9*HR;t.pet.food=90;advance(t,n+21*HR);assert.equal(t.pet.food,90);
  for(let [w,h] of [[390,844],[375,667],[430,932],[1363,936],[320,568]]){
  innerWidth=w;innerHeight=h;resize();
  for(let id of ['home','bays']){scene=id;for(let p of ['','settings','shop','crate','care','stats','pet','book']){panel=p;for(tab=0;tab<=(p==='book'?2:1);tab++){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,p+'/'+b.label)}}}

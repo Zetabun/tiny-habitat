@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.7.1 · Phase 7 patch 1 · 27 December 2026
+Game version 0.8.0 · Phase 8 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -10,14 +10,14 @@ Read this file first. Every game change must update AGENTS.md in the same commit
 
 ## The game Adam wants
 
-Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop with an empty bay. Build tiny ecosystems, discover who chooses to move in, name each arrival and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
+Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now ten. The player influences who arrives through the habitat. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A visitor can move out after 24 continuous hours of serious neglect. The tank remains, and the player can invite another guest.
+Keep the build and care loop appealing as species are added. There are now ten. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
 ## Playable baseline
 
 - Begin with 100 coins. A tank costs 20. Spread soil or sand, then place objects and water on the 8 by 8 grid. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
-- Try soil, leaf litter and twigs for a woodlouse. Watch for tracks. A first arrival takes 40 seconds under suitable conditions. Later arrivals take 10 minutes. First discovery of each species pays 25 coins. See `species`, `stats`, `matches`, `recheck` and `arrive` for the actual rules.
+- Catch a critter first, then build what it needs. Soil, leaf litter and twigs suit a woodlouse. The hints walk through every need of the critter in the carrier. First discovery of each species pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
 - Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Keep feeding and playing accessible for free. The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
 - Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather is decorative. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
 - Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
@@ -31,7 +31,7 @@ Keep the build and care loop appealing as species are added. There are now ten. 
 3. Tap the glass, drag a snack, take photos, manipulate objects and do chores in the tank itself. Preserve the simple Care controls too.
 4. Explore offers Bug hunt, Forage, Catch dew, Hand feed, Play and Photo. Three daily forage finds unlock a river crystal. Daily limits control income while leaving play available. Photos are small in-game PNG crops. Keep four per species, with a one-time five-coin bonus for each special behaviour.
 5. Bays → Counter opens Mabel's shop. The jar leads to Goals, the book opens the journal, the drawers hold supplies and decor, and the barrel and compost bin show resources. Six decorations, weather and earned items change the scene.
-6. Book tracks discoveries, observations, personalities, growth, photos, awards and keepsakes. Daily and weekly goals pay once each. The original five goal ranks now feed into the six-rank system below. Bond levels at 0, 12, 32, 65 and 100 are Visitor, Familiar, Friend, Best friend and Companion. Benefits include responding to taps, a trick and better gifts, a gold nameplate and greeting, and a golden heart at the counter. Bond gains have a one-minute cooldown and an eight-point daily limit. Release is optional, requires an adult with at least five days in residence and confirmation, pays 60 coins, records a keepsake and preserves the habitat. A player can keep their favourite indefinitely.
+6. Book tracks discoveries, observations, personalities, growth, photos, awards and keepsakes. Daily and weekly goals pay once each. The original five goal ranks now feed into the six-rank system below. Bond levels at 0, 12, 32, 65 and 100 are New face, Familiar, Friend, Best friend and Companion. Benefits include responding to taps, a trick and better gifts, a gold nameplate and greeting, and a golden heart at the counter. Bond gains have a one-minute cooldown and an eight-point daily limit. Release is optional, requires an adult with at least five days in residence and confirmation, pays 60 coins, records a keepsake and preserves the habitat. A player can keep their favourite indefinitely.
 7. Web Audio supplies rain, rustling, pond sounds, creature calls and gesture feedback. Start sound from a gesture, respect mute and visibility, and tolerate suspended or unavailable audio.
 
 ## Phase 4.6 · Resident routines and the living habitat
@@ -187,11 +187,11 @@ This release develops the six existing residents. Species seven and eight and ba
 
 ## Phase 5 · Forest eggs and habitat furnishings
 
-The existing six species now have a second arrival route. Players can still build to attract visitors, or bring home an egg and prepare its habitat. Keep both paths playable. Other wildlife zones, additional species and more playable bays remain future work.
+**Phase 8 replaces parts of this section.** Traps now catch critters instead of eggs, the map is a full hex landscape, nobody arrives by wandering in, and bays are no longer reserved. The shop, odds, timers and hidden outcomes below still apply. The nursery rules apply only to wild eggs collected before 0.8.0.
 
 ### Wildlife trips
 
-- Start with a tank. **Explore → Wildlife map** opens one horizontal row of exactly five hexes. Forest is open from the start and the Wetland opens later, see Phase 7. Leave the other three locked. Enter Forest and choose Leaf litter, Clearing or Brook. Each has its own scenery, three or four possible eggs and different odds for each trap and food combination. Tap the odds panel to inspect the approximate chances.
+- **Explore → Wildlife map** opens the map. Forest is open from the start and the Wetland opens later, see Phase 7. Choose Leaf litter, Clearing or Brook. Each has its own scenery, three or four possible critters and different odds for each trap and food combination. Tap the odds panel to inspect the approximate chances.
 - **Shop → Wildlife supplies** sells the reusable Willow basket, Silk net and Reed box for 10, 14 and 16 coins. Berries, Seeds and Grubs cost 2, 3 and 4 per attempt. These supplies and eggs belong to the player across every bay. Keep them outside the refundable tank inventory and undo history.
 - Choosing **Set trap** consumes one matching bait. One trap can be active across the shop. The catch chance ranges from 48% to 93% based on all three selections. The trap type and bait also weight species in the local pool. A successful attempt resolves at a uniformly random millisecond within two real hours. A miss resolves at two hours. The countdown shows the time left in the whole search window, never the hidden catch time.
 - Save the outcome and absolute deadline when the trap is set. The clock, startup and return paths call the same completion check. Preserve an unclaimed egg indefinitely. The Explore alert and away recap point players to the result. Collect or reset exactly once before reusing the trap. Avoid awarding anything on redraw or rerolling when reopening a save.
@@ -199,7 +199,7 @@ The existing six species now have a second arrival route. Players can still buil
 ### Nurseries
 
 - Use **Explore → Wildlife map → Egg basket** or **Crate → Traps and eggs**. Eggs are stored by species until used. Each card checks the active bay against the same requirements used for wild visitors. Match the values in `eggNeeds` and the admission predicate in `species`. An occupied bay cannot receive an egg. Spare eggs stay safe while the player works towards a free bay.
-- **Reserve bay for eggs** cancels pending tracks and pauses wandering arrivals while building. **Allow visitors** releases an empty reservation and checks for tracks again. Placing an egg automatically reserves the tank. Reservation alone never spends an egg. Show the incubating egg and progress on both the shelf and the full tank. Tap the egg, keeper hint or Care to check progress.
+- Placing an egg fills the tank until it hatches. Show the incubating egg and progress on both the shelf and the full tank. Tap the egg, keeper hint or Care to check progress.
 - Earn ten real minutes in suitable conditions to hatch. Conditions can change during offline simulation, including water evaporation. Pause without losing progress and resume when suitable. Returning an egg resets its timer. A whole build refund also returns the egg. Hatching calls the ordinary arrival and personality code, preserves the exact birth time, and adds a habitat history event. First discovery still pays just once.
 - Global `wild` data holds owned traps, bait counts, eggs and the current attempt. Optional tank fields are `nursery` and `egg` with species and accrued milliseconds. `validWild` runs at cold startup. All constants it needs must already be initialised. Keep the v1 save key and initialise new bag slots on restore and undo. The timers use the device clock like the rest of the simulation.
 
@@ -316,12 +316,12 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 - Low fun never sends a resident away or lowers health. After `SULK_HOURS` (8) waking hours below 10 fun it sulks. `p.glum` counts them. Any play ends the sulk at once.
 - From `WARN_HOURS` (24) the hint, tank bubble, profile, shelf and return report all say how long is left. Use `leaving`, `leaveTime` and `lacking` for any new place.
 - A resident who leaves is kept whole in `t.gone`. No stranger takes the bay while it is away. The hint opens the recall panel, which asks for a suitable habitat and no chores. Calling it brings the same resident back after a minute with its name, age, bond, coat and memories. A return pays no discovery coins.
-- `letGo` is the only way to lose an explorer, and it always asks first. Reserving the bay for an egg also goes through it.
+- `letGo` is the only way to lose an explorer, and it always asks first.
 - `validGone` checks an explorer with the same rules as a resident at home. The new fields are optional, so older saves stay valid.
 
 ### First day
 
-- Watch, Explore, Wildlife supplies and Traps and eggs stay hidden until the first visitor arrives. `openedUp` is the only check.
+- Watch, Explore, Wildlife supplies and Traps and map stay hidden until the first trip into the wild. `openedUp` is the only check.
 - `guideStep` returns each hint with its action. Every new hint needs an action that does what the words say. `guide` returns only the words.
 - Damp-soil hints count the tiles still missing and notice when the leaves themselves are dry.
 - Opening Bays at the end of the tutorial shows **First habitat complete!** with the next goal. `nextGoal` also feeds every fourth hint. Extend it when a new bay, area or species opens. Keep the hint cycles free of common factors with the number of tips, or some tips never show.
@@ -329,8 +329,54 @@ Setting an egg trap used to change little more than a line of text, and nothing 
 ### Backups
 
 - `keepStorage` asks the browser to keep the save. The browser may refuse.
-- `backupDue` offers a backup one day after the first visitor, then a week after the last backup or reminder. Settings shows the last backup.
+- `backupDue` offers a backup one day after the first resident, then a week after the last backup or reminder. Settings shows the last backup.
 - `phase71.cjs` checks neglect times, sulking, warnings, return and refusal paths, damaged saves, every hint action, goals, backups and the new panels at seven sizes.
+
+## Phase 8 · Catching, traits, pairs and the hex map
+
+This changes the order of the game. **Catch, build, move in, raise, pair.** Building a habitat no longer brings a stranger in. `recheck` only watches an explorer's way home.
+
+### First trip
+
+- A new player starts at **Find a critter**. Mabel lends a Willow basket and berries through `startTrip`. The first trap ever set (`firstTrip`, `wild.trips` is 0) always succeeds and is due in 4.5 to 8.5 seconds. Keep it below ten. With nothing discovered it only offers `starters`, whose homes cost less than the starting coins.
+- The first trap has its own screen with no countdown. Every later trap keeps the two-hour window and hidden catch time.
+- The welcome card then asks for a tank, and `homeStep` turns each unmet need of the carried critter into one hint with a working action. `phase8.cjs` builds a home for all ten species by following hints alone. Keep that check when adding a need.
+
+### Critters and traits
+
+- `rollCritter` decides the whole critter when the trap is set, so reloading cannot change a catch. `makePet` turns the roll into a resident.
+- Five traits run from 1 to 10, in `statNames` order. Wild critters have 1 to 8. **Vitality** sets the lifespan, **Fertility** the egg chance, **Hardiness** slows hunger and thirst, **Charm** raises tips and **Luck** finds treasure and helps Moonlit young. `rating` shows them as one to five stars.
+- `lifeDays` is the average life of each species in days. Vitality moves it from 76% to 130%. A caught adult has already lived 6 to 10 days in `aged`.
+- **Moonlit** is the rare look, about 1 wild catch in 50 (`MOONLIT`). It is separate from the six coats and drawn by `furOf` and `moonDust`. Colours shows a moon once one is found.
+
+### The carrier
+
+- `wild.carrier` holds six critters. Time stands still for them through `p.held`, and `settle` shifts their dates when they move in. A full carrier leaves the catch in the trap and pauses a hatching egg. Nothing is ever lost.
+- `settle` moves a critter into a suitable tank, `pickUp` takes it out, `setFree` releases it for 8 coins after asking.
+- **Set a trap here**, the forest screen, the carrier and each critter's Home tab all lead to one another.
+
+### Pairs, eggs and young
+
+- Two of one species, one male and one female, can share a tank. `t.pet` is the one shown in panels and `t.mate` is its partner. Tap either one, or **Swap**, to change over with `swapPair`. Meals, drinks, play and care reach both. `partnerView` draws the partner with the ordinary movement code.
+- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%. A miss starts again. After an egg the pair rests for a day.
+- The egg sits in the nest for `BROOD` (2 hours) of suitable conditions, then the baby goes to the carrier. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
+- A neglected pair goes exploring together and comes home together.
+
+### A full life
+
+- `growOld` marks a resident when its life is complete. It waits `FAREWELL` (3 days) for a goodbye, then goes by itself. `retire` leaves the species keepsake, 60 coins and a page in **Old friends**, which holds 60. Nothing dies.
+- Residents from older saves get traits once in `giveStats`, with at least 14 more days. Wild eggs already collected still hatch from the basket.
+
+### The map
+
+- `hexes` lists each tile with a column, row, terrain and a trap spot or locked area. `terrain` and `ground` hold the art. `mapLand` caches the picture and redraws it eight times a second. It follows the time of day.
+- Six tiles are trap spots, three are locked areas under mist (Heather hill, Old orchard and Rocky shore) and Mabel's camp opens Wildlife supplies. To open an area, add its sites and an entry in `areas`, then give its tiles spot numbers.
+- One spot has fresh tracks each day. Its marked species is three times as likely there. `freshTracks` derives it from the date.
+
+### Checks
+
+- `validCritters` checks partners, carried critters, nests, traits and old friends with the same rules as a resident at home. New history icons must also be allowed in `validGardenBook`, or the save is refused.
+- `phase8.cjs` covers the first catch at every Forest spot, hint-only homes, trait and Moonlit rates, the carrier, pairing, eggs, inheritance, goodbyes, away reports, damaged and older saves, map tiles and the new panels at seven sizes.
 
 ## Every new critter must have a personality
 
@@ -349,16 +395,16 @@ Use the existing shared controller for every species. Give it meaningful behavio
 | Newt | Raises its crest and paddles in ponds | Ripple trail | River charm |
 | Firefly | Flashes signals and flies at night | Light signals | Tiny lamp |
 
-1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability, overlapping matches and loss of conditions during the wait.
+1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability and that hints alone can build its home.
 2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
 3. Route every arrival and migrated resident through `personality`. Preserve its seed, bond and one of Timid, Curious, Lazy, Playful or Adventurous across reloads, renames, bay changes and upgrades. Do not reroll on draw. Species controls what it does. Temperament changes how quickly, where and how boldly it does it. Test all five traits, including an unbonded timid and curious individual side by side.
 4. Extend `motion`, `tapGlass`, `specialArt`, `animal` and `miniTank` as needed. Handle hunger, sleep, care, display scale and habitats missing the preferred object. Provide two reachable observations and keep their indices stable because older saves store those indices. Check `observe`, `entry` and `capture` with a real photo. Give the critter a fitting sound or deliberate quiet behaviour.
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be found. For wild eggs, update the local species pool, trap weights, food weights, shell art, egg requirements, basket pagination and hatching tests. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `lifeDays` and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. Before adding an eleventh species, make room for more egg types in the nursery basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. Before adding an eleventh species, add a row to the old egg basket. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
@@ -386,6 +432,7 @@ node phase6.cjs
 node phase61.cjs
 node phase7.cjs
 node phase71.cjs
+node phase8.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -396,4 +443,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Helpers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+The wider design targets 20 discoverable species. The remaining 10 species, three locked wildlife areas, larger tanks and bays four to six are future expansion work. Traits, pairs and Moonlit critters are in the game. Helpers, additional customer stories and conservation challenges are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

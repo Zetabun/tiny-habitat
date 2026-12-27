@@ -11,7 +11,7 @@ function run(){
  // Measure only what is drawn on the open panel, not the shop behind it.
  let inside=false;const open=modalBox,paint=draw;modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
  const print=txt;txt=(s,x,...rest)=>{words.push(String(s));let w=tw(String(s))*(rest[3]||1),l=rest[2]==='left'?x:rest[2]==='right'?x-w:x-w/2;if(inside)assert(l>=X-92&&l+w<=X+92,panel+' text too wide: '+s);return print(s,x,...rest)};
- function fresh(){clock=n;state=blank(n);state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=0;trapDrop=-99;startTank();state.coins=500;spotID=trapID=lureID=0}
+ function fresh(){clock=n;state=blank(n);state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=0;trapDrop=-99;startTank();state.coins=500;wildStock().trips=1;spotID=trapID=lureID=0}
  function look(){words=[];draw();return words}
  const sees=s=>look().some(w=>w.includes(s));
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+hits.map(h=>h.label));b.fn();draw()}
@@ -26,7 +26,7 @@ function run(){
  assert(sees('Finished by '+clockText(n+WINDOW_MS)));assert(sees('2:00:00'));
  assert(!('trapDrop' in state));assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at '+sites[s][0]));
- tap('Wildlife supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap set 2:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
+ tap('Supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap set 2:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
  }
  console.log('Nine trap and spot pairs, missing gear, deployment, map, shop and Explore status passed');
  let frames=[];
@@ -36,7 +36,7 @@ function run(){
  assert.deepEqual(copy(state.wild.set),before);frames.push(seen.join())
  }
  assert.equal(frames[0],frames[1],'Status must not reveal the hidden catch time');
- checkTrap(n+WINDOW_MS);openForest();assert(sees('Trap ready!'));assert(!sees('Trap set!'));tap('Collect egg');openForest();assert(sees('No trap set'));
+ checkTrap(n+WINDOW_MS);openForest();assert(sees('Trap ready!'));assert(!sees('Trap set!'));tap('Open the trap');openForest();assert(sees('No trap set'));
  fresh();buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.999999);checkTrap(n+WINDOW_MS);openForest();
  assert(sees('Trap ready!'));assert(sees('The trap is empty'));tap('Reset trap');assert(sees('No trap set'));
  console.log('Hidden catch time, ready alert, empty trap and reset passed');

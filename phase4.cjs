@@ -9,7 +9,7 @@ function run(){
  const n=new Date(2026,11,26,9,0).getTime();
  function fresh(){state=blank(n);state.muted=true;startTank();let t=tank();t.last=n;return t}
  function grow(t,i,k,g='soil',water=0){t.cells[i]={o:k,g,w:water,dry:n+DAY*5,at:n,placed:n}}
- function resident(t,kind){t.plan={kind};arrive(t,n);t.pet.name='Test';t.pet.food=t.pet.drink=t.pet.fun=100;t.pet.feeds=2;return t.pet}
+ function resident(t,kind){t.plan={kind,critter:{...rollCritter(kind),stats:[5,5,5,5,5],grown:false,aged:0}};arrive(t,n);t.pet.name='Test';t.pet.food=t.pet.drink=t.pet.fun=100;t.pet.feeds=2;return t.pet}
  function button(label){draw();let h=hits.find(a=>a.label===label);assert.ok(h,label);h.fn();draw()}
  let t=fresh(),old=JSON.parse(JSON.stringify(state));delete old.tanks[0].bag.lily;delete old.tanks[0].bin;
  assert.ok(valid(old));reset(old);assert.equal(tank().bag.lily,0);
@@ -53,5 +53,5 @@ function run(){
  for(let h of [3,7,11,19]){let dt=new Date(2026,11,26,h);assert.equal(clockPhase(+dt),({3:'Night',7:'Dawn',11:'Day',19:'Dusk'})[h])}
  console.log('Growth, five milestones, rewards, second bay, tutorial isolation and day cycle passed');
  t=fresh();let i=0;function add(k,j){if(!left(t,k))assert.ok(buy(t,k));assert.ok(place(t,k,j,n))}
- for(i=0;i<6;i++)add('soil',i);add('water',0);add('leaves',0);add('twigs',1);advance(t,n+41000);assert.ok(t.pet);t.pet.name='Fern';care(t,'food');gesture(t,'Scoop',[]);button('Bays');assert.equal(t.step,8);assert.equal(scene,'bays');console.log('Tutorial build, visitor, first feeding, first clean and shelf passed')
+ for(i=0;i<6;i++)add('soil',i);add('water',0);add('leaves',0);add('twigs',1);let c=makePet(rollCritter('Woodlouse'),n);c.held=n;wildStock().carrier=[c];assert.ok(settle(t,c,n+41000));assert.ok(t.pet);t.pet.name='Fern';care(t,'food');gesture(t,'Scoop',[]);button('Bays');assert.equal(t.step,8);assert.equal(scene,'bays');console.log('Tutorial build, moving in, first feeding, first clean and shelf passed')
 }

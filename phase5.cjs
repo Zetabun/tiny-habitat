@@ -10,7 +10,7 @@ function run(){
  let clock=n;Date.now=()=>clock;
  function fresh(){
  clock=n;state=blank(n);state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;
- startTank();state.coins=500;spotID=trapID=lureID=eggID=0;return tank()
+ startTank();state.coins=500;wildStock().trips=1;spotID=trapID=lureID=eggID=0;return tank()
  }
  function tap(label){
  draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+hits.map(h=>h.label));b.fn();draw()
@@ -33,15 +33,16 @@ function run(){
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();state.known=['Woodlouse'];tap('Explore');tap('Wildlife map');
- let hex=hits.filter(h=>['Forest','Wetland'].includes(h.label)||h.label.startsWith('Locked area'));assert.equal(hex.length,5);
- for(let x of hex.slice(1)){assert.equal(x.y,hex[0].y);tap(x.label);assert.equal(panel,'wild')}
- tap('Forest');tap('See egg odds');tap('Back to forest');tap('Next Spot');tap('Previous Spot');
+ let names=sites.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ',''))||later.includes(h.label.replace('Locked ','')));assert.equal(hex.length,9);
+ assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,6);
+ for(let a of hex)for(let b of hex)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' overlaps '+b.label);
+ for(let x of hex){tap(x.label);assert.equal(panel,'wild');assert(!x.label.startsWith('Locked')||spotID<3)}
+ tap('Leaf litter');assert.equal(spotID,0);tap('Critters at Leaf litter');tap('To the forest');tap('See catch odds');tap('To the forest');tap('Next Spot');tap('Previous Spot');
  tap('Get supplies');tap('Buy Willow basket');tap('Buy Berries');assert.equal(state.coins,488);
  assert(!buyGear(0,false));assert.equal(state.coins,488);tap('Go to forest');tap('Set trap');
  assert.equal(state.wild.bait[0],0);assert(state.wild.set);assert(!setTrap(0,0,0));assert(!collectTrap());
- tap('Reserve bay for eggs');assert(t.nursery);tap('Allow visitors');assert(!t.nursery);
  t=fresh();state.coins=0;assert(!buyGear(0,true));assert(!setTrap(0,0,0));
- console.log('Five horizontal zones, locks, shop, no double charge, trap setup and reserve controls passed');
+ console.log('Nine map tiles, locks, shop, no double charge and trap setup passed');
  let outcomes=new Set(),rates=new Set();
  for(let s=0;s<6;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
@@ -55,19 +56,19 @@ function run(){
  assert(z.due>n&&z.due<=n+2*HR);assert(valid(copy(state)));
  state=restoreWorld(copy(state));checkTrap(z.due-1);assert(!trapReady());assert.deepEqual(z,state.wild.set);
  checkTrap(z.due);assert(trapReady());assert(collectTrap());checkTrap(n+DAY);assert(!collectTrap());
- assert.equal(state.wild.eggs[z.kind],1);assert(state.wild.traps[j]);assert(valid(copy(state)))
+ assert.equal(carried().length,1);assert.equal(carried()[0].kind,z.kind);assert.deepEqual(copy(carried()[0].stats),z.critter.stats);assert.equal(carried()[0].gender,z.critter.gender);assert.equal(state.wild.tally[z.kind],1);assert(state.known.includes(z.kind));assert(state.wild.traps[j]);assert(valid(copy(state)))
  }
  fresh();buyGear(j,false);buyGear(b,true);setTrap(s,j,b,n,()=>.999999);
  assert.equal(state.wild.set.kind,null);checkTrap(n+2*HR-1);assert(!trapReady());checkTrap(n+2*HR);
- assert(collectTrap());assert.deepEqual(keys(state.wild.eggs),[]);assert(state.wild.traps[j])
+ assert(collectTrap());assert.equal(carried().length,0);assert(state.wild.traps[j])
  }
  assert.equal(outcomes.size,10);assert(rates.size>=5);
- console.log('All 27 spot, trap and bait choices passed for every possible egg, early and late catches, misses, persistence and one-time collection');
+ console.log('All 27 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);
- reserveBay(t,true);prepare(t,k);assert(!t.plan&&eggFits(t,k),k+JSON.stringify(stats(t)));
+ prepare(t,k);assert(!t.plan&&eggFits(t,k),k+JSON.stringify(stats(t)));
  assert(eggNeeds(k,stats(t)).every(([,v,g,low])=>low?v<=g:v>=g));
- advance(t,clock=n+HR);assert(!t.pet&&!t.plan);assert(placeEgg(t,k));assert(!placeEgg(t,k));assert(!reserveBay(t,false));
+ advance(t,clock=n+HR);assert(!t.pet&&!t.plan);assert(placeEgg(t,k));assert(!placeEgg(t,k));assert(!reserveBay(t));
  assert.equal(state.wild.eggs[k],1);draw();scene='bays';draw();scene='home';
  advance(t,clock+=HATCH-1);assert(!t.pet);assert(valid(copy(state)));
  state=restoreWorld(copy(state));t=tank();let before=state.coins;advance(t,++clock);
@@ -75,16 +76,16 @@ function run(){
  assert(!t.nursery&&!t.egg);assert(!placeEgg(t,k));assert.equal(state.wild.eggs[k],1);
  advance(t,clock);assert.equal(state.coins,before+25);assert(valid(copy(state)));show('pet');layout()
  }
- t=fresh();prepare(t,'Woodlouse');assert(t.plan);wildStock().eggs.Woodlouse=1;openBasket();tap('Place egg');assert(!t.plan);
+ t=fresh();prepare(t,'Woodlouse');wildStock().eggs.Woodlouse=1;openBasket();tap('Place egg');assert(!t.plan);
  advance(t,clock=n+150000);pack(t,1);advance(t,clock+=HR);assert.equal(t.egg.ms,150000);assert.equal(bayAlert(t)[1],'Paused');
  add(t,'nest',1);advance(t,clock+=449999);assert(!t.pet);advance(t,++clock);assert(t.pet.hatched);
- t=fresh();reserveBay(t,true);prepare(t,'Frog');wildStock().eggs.Frog=1;placeEgg(t,'Frog');
+ t=fresh();prepare(t,'Frog');wildStock().eggs.Frog=1;placeEgg(t,'Frog');
  t.cells[0].dry=n+120000;advance(t,clock=n+HR);assert.equal(t.egg.ms,120000);assert(!t.pet);
  add(t,'water',0);advance(t,clock+=480000);assert.equal(t.pet.kind,'Frog');
  t=fresh();prepare(t,'Woodlouse');wildStock().eggs.Woodlouse=1;placeEgg(t,'Woodlouse');returnEgg(t);returnEgg(t);
  assert.equal(state.wild.eggs.Woodlouse,1);assert(placeEgg(t,'Woodlouse'));openShop('nest');tap('Refund build');tap('Confirm');
  assert.equal(state.wild.eggs.Woodlouse,1);assert(!tank().egg);assert.equal(state.coins,500);
- console.log('Species checks, occupied bays, reservations, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
+ console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
  t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=16,k);
  add(t,k,18);assert.equal(t.cells[18].o,k);assert(valid(copy(state)));draw();examine(t,18);layout();dismiss();
@@ -101,14 +102,14 @@ function run(){
  let bad=copy(state);mutate(bad);assert(!valid(bad))
  }
  resumeWorld(clock=n+3*HR);assert(trapReady());assert(absence.pages[0].rows.some(([,s])=>s.includes('your trap')));
- assert(collectTrap());resumeWorld(clock);assert(!collectTrap());assert.equal(wildStock().eggs.Woodlouse,1);
+ assert(collectTrap());resumeWorld(clock);assert(!collectTrap());assert.equal(carried().length,1);assert.equal(carried()[0].kind,'Woodlouse');
  console.log('18 furnishing sprites, placement, inspection, movement, effects, packing, shelter, save upgrades and away recap passed');
  for(let [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[1200,900]]){
  t=fresh();innerWidth=width;innerHeight=height;resize();
  for(let name of ['shop','crate'])for(let i=0;i<4;i++){selected=materials[i*8];tab=i;show(name);layout()}
  for(let name of ['explore','wild','outfit','forest','odds','basket']){show(name);layout()}
  for(eggID=0;eggID<kinds.length;eggID++)layout();eggID=0;
- buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.1);openForest();layout();checkTrap(n+2*HR);layout();tap('Collect egg');layout()
+ buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.1);openForest();layout();checkTrap(n+2*HR);layout();tap('Open the trap');layout();T+=2;layout();tap('Find it a home');layout();dismiss()
  }
  t=fresh();state.slots=2;state.tanks.push(newTank(n));let two=state.tanks[1];
  prepare(t,'Woodlouse');wildStock().eggs.Woodlouse=1;placeEgg(t,'Woodlouse');

@@ -9,6 +9,7 @@ function run(){
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime(),night=noon+11*HR;
  const sizes=[[320,568],[375,667],[390,844],[393,852],[430,932],[844,390],[852,393],[1363,936]];
  let clock=noon,used=[];Date.now=()=>clock;
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,grown:false,aged:0,...o},now());p.held=now();(wildStock().carrier??=[]).push(p);return p}
  const stamp=spr;spr=(id,...a)=>{assert(sprites[id],'No sprite '+id);used.push(id);return stamp(id,...a)};
  function fresh(){clock=noon;state=blank(noon);state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=0;startTank();let t=tank();t.last=noon;state.coins=900;return t}
  function look(){used=[];draw();return used}
@@ -55,8 +56,8 @@ function run(){
  ['Hedgehog','Bramble',[['leaves',0,1,2,8],['log',3],['twigs',4]]]
  ]){
  let t=fresh(),before=state.coins;for(let [k,...at] of parts)build(t,k,...at);
- assert.equal(t.plan?.kind,kind,JSON.stringify(t.plan));console.log(kind,'habitat',before-state.coins,'coins');
- advance(t,noon+39000);assert(!t.pet);advance(t,noon+41000);assert.equal(t.pet.kind,kind);assert.equal(species[kind][2],name);
+ console.log(kind,'habitat',before-state.coins,'coins');
+ advance(t,noon+41000);assert(!t.pet&&!t.plan);assert(settle(t,caughtOne(kind),noon+41000));assert.equal(t.pet.kind,kind);assert.equal(species[kind][2],name);
  assert(['Male','Female'].includes(t.pet.gender));assert(valid(copy(state)));
  for(let set of [species,profiles,diets,influences,speciesFacts,tastes,relics])assert(set[kind],kind)
  }
