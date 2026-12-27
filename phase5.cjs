@@ -35,6 +35,7 @@ function run(){
  case 'Spider':add(t,'branch',0);add(t,'twigs',1,2);add(t,'log',3);break;
  case 'Gecko':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'burrow',4);add(t,'branch',5);break;
  case 'Hermit crab':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'shell',1);add(t,'dish',5);add(t,'water',5);break;
+ case 'Axolotl':state.coins+=500;assert(enlarge(t));add(t,'pond',0,2);add(t,'water',0,0,0,0,0,0,2,2,2,2,2,2);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}

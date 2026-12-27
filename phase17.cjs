@@ -38,7 +38,7 @@ function run(){
  // ---- Every new species pays once, however it was found.
  {fresh();let c=state.coins;tick();c=state.coins;find('Frog');moonRewards();assert.equal(state.coins,c+100);assert.deepEqual(copy(state.moon.news),['Frog','moonvine']);assert(fitted('moonvine'));for(let i=0;i<5;i++)moonRewards();assert.equal(state.coins,c+100,'Paid once');
  state=restoreWorld(copy(state));moonRewards();assert.equal(state.coins,c+100,'Not again after a reload');assert.deepEqual(copy(state.moon.got),['Frog']);ok();
- let tiers={3:'moonpool',16:'goldmoon'};kinds.forEach(k=>{let had=moonCount();find(k);moonRewards();let n=moonCount();if(n===had)return;assert.equal(fitted('moonpool'),n>=3);assert.equal(fitted('goldmoon'),n>=16);assert.equal(moonOpen('nightsky'),n>=6);assert.equal(pieceOwned('telescope'),n>=10?1:0);ok()});assert.equal(state.coins,c+1600);
+ let tiers={3:'moonpool',16:'goldmoon'};kinds.forEach(k=>{let had=moonCount();find(k);moonRewards();let n=moonCount();if(n===had)return;assert.equal(fitted('moonpool'),n>=3);assert.equal(fitted('goldmoon'),n>=16);assert.equal(moonOpen('nightsky'),n>=6);assert.equal(pieceOwned('telescope'),n>=10?1:0);ok()});assert.equal(state.coins,c+100*kinds.length);
  // A stored decoration stays stored.
  design().placed=design().placed.filter(k=>k!=='moonpool');tick();moonRewards();assert(!fitted('moonpool'));ok()}
  {let t=resident('Frog',{moonlit:true});let c=state.coins;moonRewards();assert.equal(state.coins,c+100,'A Moonlit resident counts');
@@ -64,9 +64,9 @@ function run(){
  openAlbum('','nightsky');tap('Use it');assert.equal(roomNow().paper,6);assert.equal(roomNow().floor,6);ok();dismiss();draw();assert.equal(wallpapers.length,7);assert.equal(floorings.length,7);assert.equal(paperRank.length,7);assert.equal(floorRank.length,7)}
  console.log('Statues, telescope and night sky rooms passed');
  // ---- The pages say what is true.
- {found(2);moonBook().miss=33;openMoon('odds');assert(sees('Now 16%'),look());assert(sees('You have found 2 of 16'));tap('Moonlit album');assert(sees('2 of 16 found')&&sees('Next catch  16%')&&sees('1 more for the Moon pool'));tap('What Moonlit means');assert.equal(panel,'moonlit');tap('Moonlit album');tap('Back');assert.equal(panel,'moonlit');tap('Back');assert.equal(panel,'odds');assert(sees('up to 16%'));moonBook().miss=0;assert(sees('1 catch in 50 is Moonlit'));
+ {found(2);moonBook().miss=33;openMoon('odds');assert(sees('Now 16%'),look());assert(sees('You have found 2 of '+kinds.length));tap('Moonlit album');assert(sees('2 of 17 found')&&sees('Next catch  16%')&&sees('1 more for the Moon pool'));tap('What Moonlit means');assert.equal(panel,'moonlit');tap('Moonlit album');tap('Back');assert.equal(panel,'moonlit');tap('Back');assert.equal(panel,'odds');assert(sees('up to 16%'));moonBook().miss=0;assert(sees('1 catch in 50 is Moonlit'));
  tab=0;show('book');tap('Moonlit album');tap('Back');assert.equal(panel,'book');show('decor');decorPage=1;assert(sees('3 Moonlit species'));tap('Find');draw();ok();
- openAlbum('decor','goldmoon');assert(sees('14 more'));tap('Back');assert.equal(panel,'decor');found(16);openAlbum();assert(sees('You found them all!'));tap('Moon pool');tap('Decor');assert.equal(panel,'decor');assert(sees('Golden moon'))}
+ openAlbum('decor','goldmoon');assert(sees('14 more'));tap('Back');assert.equal(panel,'decor');found(kinds.length);openAlbum();assert(sees('You found them all!'));tap('Moon pool');tap('Decor');assert.equal(panel,'decor');assert(sees('Golden moon'))}
  // The real moon: new on 6 January 2000, full on 21 January 2000 and on 29 July 2026.
  {let q=(...a)=>moonAge(Date.UTC(...a));assert(q(2000,0,6,18,14)<.001);for(let a of [[2000,0,21,5],[2026,6,29,15],[2024,8,18,3]])assert(Math.abs(q(...a)-.5)<.03,'Full '+q(...a));assert(q(1999,5,1)>=0&&q(1999,5,1)<1)
  for(let k of kinds){let m=starMap(k);assert(m.length>=6&&m.length<=11,k+' has '+m.length+' stars')}}

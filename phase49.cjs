@@ -18,12 +18,13 @@ function run(){
  function tap(label){draw();let b=hits.find(q=>q.label===label);assert.ok(b,label+' absent '+hits.map(h=>h.label));b.fn();draw()}
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  function setup(t){
- let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock'}[k];
+ let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond'}[k];
  let a=t.cells[9]={o:main,at:clock,g:'soil',w:1,dry:clock+DAY,vigour:60};
  let b=t.cells[8]={g:'soil',o:'grass',at:clock,vigour:60};
  if(k==='Cricket'){delete b.o;t.cells[10].o='twigs'}
  if(k==='Snail')b.o='rock';
  if(k==='Frog'||k==='Newt'){a.w=6;t.soiling=20;for(let i of [10,17,18])t.cells[i]={ref:9}}
+ if(k==='Axolotl'){while(t.cells.length<120)t.cells.push({});a.w=6;t.soiling=20;for(let i of [10,17,18])t.cells[i]={ref:9};t.cells[11]={o:'pond',at:clock,w:6,dry:clock+DAY};for(let i of [12,19,20])t.cells[i]={ref:11}}
  if(k==='Butterfly')t.cells[10].o='lantern';
  if(k==='Toad'){t.cells[20]={o:'dish',w:1,dry:clock+DAY};t.soiling=20}
  if(k==='Spider'){t.cells[10].o='twigs';t.soiling=20}
@@ -77,13 +78,13 @@ function run(){
  for(let k of kinds){
  let n=profileOf(k).nocturnal?noon+12*HR:noon;
  t=fresh(k,n);p=t.pet;assert.equal(workSite(t,n),-1);let a=setup(t),b=t.cells[8];
- assert.equal(workSite(t,n),9,k);T=28-p.seed%23+3;assert.equal(motion(t).role,1,k);
+ assert([9,11].includes(workSite(t,n)),k);if(k==='Axolotl')for(p.seed=0;plannedSite(t,n)!==9;)p.seed++;T=28-p.seed%23+3;assert.equal(motion(t).role,1,k);
  advance(t,n+HR-1);assert.ok(!p.mind.effect);advance(t,n+HR);
  assert.equal(t.totals.tended,1,k);assert.equal(p.mind.effect.i,9,k);
  tend(t,p,n+HR);assert.equal(t.totals.tended,1);
- if(k==='Woodlouse'||k==='Frog'||k==='Ladybird'||k==='Butterfly'||k==='Hedgehog'||k==='Newt'||k==='Firefly'||k==='Field mouse'||k==='Toad'||k==='Spider'||k==='Gecko'||k==='Hermit crab'||k==='Scorpion')assert.equal(b.boostUntil,n+2*HR,k);
+ if(k==='Woodlouse'||k==='Frog'||k==='Ladybird'||k==='Butterfly'||k==='Hedgehog'||k==='Newt'||k==='Firefly'||k==='Field mouse'||k==='Toad'||k==='Spider'||k==='Gecko'||k==='Hermit crab'||k==='Scorpion'||k==='Axolotl')assert.equal(b.boostUntil,n+2*HR,k);
  if(k==='Snail')assert.ok(b.mossAge>=3);
- if(['Frog','Hedgehog','Newt','Toad'].includes(k))assert.ok(t.soiling<12);
+ if(['Frog','Hedgehog','Newt','Axolotl','Toad'].includes(k))assert.ok(t.soiling<12);
  if(['Spider','Hermit crab','Scorpion'].includes(k))assert.ok(t.soiling<20);
  if(k==='Hermit crab')assert.ok(t.cells[10].trail>=2);
  if(k==='Ladybird'||k==='Butterfly')assert.ok(a.bud>=2);

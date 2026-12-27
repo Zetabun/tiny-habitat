@@ -32,6 +32,9 @@ function run(){
  }else if(kind==='Scorpion'){
  for(let i=0;i<8;i++)t.cells[i].g='sand';
  obj(1,'rock');obj(2,'rock');obj(3,'driftwood');obj(4,'lamp');obj(5,'slab');obj(6,'seaglass')
+ }else if(kind==='Axolotl'){
+ while(t.cells.length<120)t.cells.push({});for(let i of [18,20]){obj(i,'pond',6);for(let j of [i+1,i+8,i+9])t.cells[j]={ref:i}}
+ obj(1,'reeds',1);obj(2,'moss',1);obj(3,'flower');obj(4,'log');obj(5,'leaves')
  }else if(kind==='Sand lizard'){
  for(let i=0;i<8;i++)t.cells[i].g='sand';
  obj(1,'rock');obj(2,'log');obj(3,'twigs');obj(4,'lamp')

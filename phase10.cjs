@@ -46,7 +46,7 @@ function run(){
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};
  // ---- Every species has one honest status, shown the same way everywhere.
  {assert.deepEqual(keys(redList).sort(),kinds.slice().sort());for(let k of kinds){let [code,name,where,fact,tip]=redList[k];assert(redLevels[code]&&name&&where&&fact&&tip);assert(wrap(fact,150).length<=3&&wrap(tip,146).length<=2,k)}
- fresh();caughtOne('Newt');show('status');layout();for(let k of kinds){show('status');tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}
+ fresh();caughtOne('Newt');show('status');layout();for(let k of kinds){show('status');statusPage=floor(kinds.indexOf(k)/10);tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}
  openCritter(carried()[0],0);assert(sees('Real life:  Least concern'));tap('Red List status');tap('Back from status');assert.equal(panel,'critter');
  detail='Newt';show('detail');leafPage=0;tap('Status');assert(sees('Great crested newt'));detail='Hedgehog';show('detail');tap('Status');assert.equal(redID,'Hedgehog');tap('Back from status');assert.equal(panel,'detail');
  tab=0;show('book');for(let q of ['LC','VU','NE','EN'])assert(sees(q),q)}
