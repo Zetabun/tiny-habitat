@@ -65,7 +65,7 @@ function run(){
  for(let n=0;n<4;n++){tap('Bay '+(n+1));assert.equal(scene,'home');assert.equal(state.current,n);zoom=null;show('stats');dismiss();tap('Bays');assert.equal(scene,'bays');zoom=null}
  tap('Floor');assert.equal(scene,'floor');assert.equal(roomID,to);assert.deepEqual([folk[0].x,folk[0].y],at);assert(zoom&&!zoom.into);zoom=null;assert.equal(cameFrom,null)
  }
- {shop(2);tap('Tank bays');zoom=null;assert(has('Floor'));visitCounter();changeView('bays');zoom=null;assert(has('Counter')&&!has('Floor'),'The counter forgets the floor');
+ {shop(2);tap('Bays');zoom=null;assert(has('Floor'));visitCounter();changeView('bays');zoom=null;assert(has('Counter')&&!has('Floor'),'The counter forgets the floor');
  openFloor();changeView('bays');reset(copy(state));assert.equal(cameFrom,null);changeView('bays');zoom=null;assert(has('Counter'));
  openFloor();changeView('bays');zoom=null;beginPractice();assert.equal(cameFrom,null);startTank();visitCounter();openFloor();dismiss();whole();changeView('bays');endPractice();whole();changeView('bays');zoom=null;assert(has('Counter'))}
  console.log('Opening the shelf and coming back passed');

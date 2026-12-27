@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.14.0 · Phase 14 · 27 December 2026
+Game version 0.15.0 · Phase 15 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -472,6 +472,18 @@ The original pages could not be opened from the build environment. Check them di
 - `phase10.cjs` checks the links, sizes, opacity and top corner.
 - The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
 
+## Phase 15 · One bar everywhere
+
+- `nav()` draws the same six buttons in the tank, bays, counter and shop floor: Shop, Care, Map, Book, Bays and More. In the bays, Bays becomes Tank. Only the shop floor's Arrange mode replaces the bar.
+- **More** opens `menuView`, a drawer that slides up behind the bar with sixteen places and records from `menuGroups`. A new screen that players open often belongs there, not only behind another panel. Keep it to four rows of four and labels under 38 pixels wide.
+- A closed tile stays visible with a lock and says why when tapped.
+- `navCalls` decides the red marks. The number on More counts marked tiles inside the drawer. Bays keeps its own count of other bays.
+- Shop and Crate are two tabs of `store()`. There is no separate Crate button.
+- Every menu can now open in every scene, so nothing may assume the player is at the tank. `draw` returns there whenever a tool or game starts elsewhere.
+- Buttons at the top belong to the scene: Watch and Explore at the tank, clock and Counter in the bays, Tank and Floor at the counter, Arrange and Counter on the floor. The hanging sign at the counter opens My shop.
+- `state.menu` records that the drawer has been opened, which clears its New mark.
+- `phase15.cjs` covers the bar in every scene, all sixteen tiles from every scene, locks, marks, tabs, tools picked up elsewhere, practice and seven sizes.
+
 ## Phase 14 · Balance and populations over time
 
 - **Growing up:** `goodTime` used to stop whenever fun was below 10, and fun empties in three waking hours, so "5 good days" took a simulated once-a-day player about 12 days and a three-visit player about 10. They now take about 8.5 and 6.7. Any need below 10, or comfort of 40 to 69, now slows growth to 60%. Health below 60 or comfort below 40 stops it, so real neglect still does.
@@ -634,6 +646,7 @@ node phase13.cjs
 node phase131.cjs
 node phase132.cjs
 node phase14.cjs
+node phase15.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

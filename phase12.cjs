@@ -42,10 +42,10 @@ function run(){
  canvas.onpointerdown(ex(sx,sy));canvas.onpointermove(ex(sx+dx/2,sy+dy/2));canvas.onpointermove(ex(sx+dx,sy+dy));if(cancel)canvas.onpointercancel();else canvas.onpointerup(ex(sx+dx,sy+dy))
  }
  // ---- Older saves have no interior until the first visit, which explains itself once.
- fresh();assert.equal(state.interior,undefined);ok();assert.equal(cosyTip(),0);visitCounter();assert(sees('New'));tap('Shop floor');assert.equal(panel,'newfloor');assert(sees('Tap the floor and Mabel walks'));tap('Look around');assert.equal(scene,'floor');ok();
+ fresh();state.menu=true;assert.equal(state.interior,undefined);ok();assert.equal(cosyTip(),0);visitCounter();assert(sees('New'));tap('Shop floor');assert.equal(panel,'newfloor');assert(sees('Tap the floor and Mabel walks'));tap('Look around');assert.equal(scene,'floor');ok();
  visitCounter();assert(!sees('New'));tap('Shop floor');assert.equal(panel,'');assert.equal(state.interior.rooms.length,1);assert.equal(state.interior.rooms[0].items.length,5);
  {fresh();shopData().styles[1]=2;shopData().styles[2]=3;openFloor();assert.equal(roomNow().paper,2);assert.equal(roomNow().floor,3)}
- show('front');tap('Shop floor');assert.equal(scene,'floor');show('front');tap('Tank bays');assert.equal(scene,'bays');
+ show('front');tap('Shop floor');assert.equal(scene,'floor');show('front');tap('Tank bays');assert.equal(scene,'bays');openFloor();dismiss();tap('Bays');assert.equal(scene,'bays');zoom=null;
  console.log('First visit, ways in and matching first styles passed');
  // ---- Every piece can be bought, shown, moved, stored and sold, and money always adds up.
  for(let k of pieces){
