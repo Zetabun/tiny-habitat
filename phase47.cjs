@@ -37,7 +37,7 @@ function run(){
  ecosystem(t,stats(t),n+7*HR,7);assert.ok(t.soiling>50&&rate()<healthy);
  while(t.chores.length)clean(t,0);assert.ok(t.soiling<50&&rate()===healthy);
  t.cells[8].vigour=20;assert.equal(rate(),0);
- console.log('All six diets, ripeness, regrowth, clean water, sleep, habitat bonuses and dirt passed');
+ console.log('All eight diets, ripeness, regrowth, clean water, sleep, habitat bonuses and dirt passed');
  t=fresh('Frog');p=t.pet;
  t.bag.pond=1;t.bag.water=3;t.bag.soil=4;t.bag.flower=1;
  assert.ok(place(t,'pond',0));examine(t,9);assert.equal(focusTile,0);tap('Fill pond  ×3');assert.equal(t.cells[0].w,3);assert.equal(left(t,'water'),0);

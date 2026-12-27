@@ -30,6 +30,8 @@ function run(){
  if(kind==='Frog'){
  obj(36,'pond',6);for(let j of [37,44,45])t.cells[j]={ref:36}
  }}
+ if(kind==='Butterfly'){obj(13,'lantern');obj(14,'clover')}
+ if(kind==='Hedgehog'){obj(8,'leaves');obj(10,'leaves')}
  obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
  routine(t,p);return t
  }

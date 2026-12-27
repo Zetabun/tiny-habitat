@@ -26,6 +26,8 @@ function run(){
  case 'Cricket':add(t,'soil',0,1);add(t,'grass',0,1);add(t,'tent',2);break;
  case 'Ladybird':add(t,'flower',0);add(t,'frond',1,2);add(t,'dish',3);add(t,'water',3);break;
  case 'Frog':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'reeds',3,4);add(t,'stump',5);break;
+ case 'Butterfly':add(t,'soil',0,1,2,3,4);add(t,'flower',0,1,2);add(t,'grass',3,4);add(t,'lantern',5);break;
+ case 'Hedgehog':add(t,'leaves',0,1,2);add(t,'log',3);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();tap('Explore');tap('Wildlife map');
@@ -43,9 +45,9 @@ function run(){
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
  assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
  let offset=0;
- for(let i=0;i<3;i++){
+ for(let i=0;i<pool.length;i++){
  fresh();buyGear(j,false);buyGear(b,true);
- let r=[0,(offset+weights[i]*.5)/sum,[0,.5,.999999999][i]];offset+=weights[i];
+ let r=[0,(offset+weights[i]*.5)/sum,[0,.5,.999999999,.25][i]];offset+=weights[i];
  assert(setTrap(s,j,b,n,()=>r.shift()));let z=copy(state.wild.set);
  assert.equal(z.kind,kinds[pool[i]]);outcomes.add(z.kind);
  assert(z.due>n&&z.due<=n+2*HR);assert(valid(copy(state)));
@@ -57,7 +59,7 @@ function run(){
  assert.equal(state.wild.set.kind,null);checkTrap(n+2*HR-1);assert(!trapReady());checkTrap(n+2*HR);
  assert(collectTrap());assert.deepEqual(keys(state.wild.eggs),[]);assert(state.wild.traps[j])
  }
- assert.equal(outcomes.size,6);assert(rates.size>=5);
+ assert.equal(outcomes.size,8);assert(rates.size>=5);
  console.log('All 27 spot, trap and bait choices passed for every possible egg, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);

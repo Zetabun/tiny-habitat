@@ -18,12 +18,14 @@ function run(){
  function tap(label){draw();let b=hits.find(q=>q.label===label);assert.ok(b,label+' absent '+hits.map(h=>h.label));b.fn();draw()}
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  function setup(t){
- let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock'}[k];
+ let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves'}[k];
  let a=t.cells[9]={o:main,at:clock,g:'soil',w:1,dry:clock+DAY,vigour:60};
  let b=t.cells[8]={g:'soil',o:'grass',at:clock,vigour:60};
  if(k==='Cricket'){delete b.o;t.cells[10].o='twigs'}
  if(k==='Snail')b.o='rock';
  if(k==='Frog'){a.w=6;t.soiling=20;for(let i of [10,17,18])t.cells[i]={ref:9}}
+ if(k==='Butterfly')t.cells[10].o='lantern';
+ if(k==='Hedgehog'){t.cells[10].o='log';t.soiling=20}
  if(k==='Sand lizard'){t.cells[10].o=t.cells[11].o='lamp';t.cells[8]={g:'sand'}}
  return a
  }
@@ -68,16 +70,16 @@ function run(){
  let old=copy(state);delete old.tanks[0].pet.mind;assert.ok(valid(old));state=restoreWorld(old);assert.equal(tank().pet.trait,p.trait);assert.ok(valid(state));
  console.log('Meal learning, preferred item moves, packing, recognition, migration and malformed imports passed');
  for(let k of kinds){
- let n=k==='Snail'?noon+12*HR:noon;
+ let n=profileOf(k).nocturnal?noon+12*HR:noon;
  t=fresh(k,n);p=t.pet;assert.equal(workSite(t,n),-1);let a=setup(t),b=t.cells[8];
  assert.equal(workSite(t,n),9,k);T=28-p.seed%23+3;assert.equal(motion(t).role,1,k);
  advance(t,n+HR-1);assert.ok(!p.mind.effect);advance(t,n+HR);
  assert.equal(t.totals.tended,1,k);assert.equal(p.mind.effect.i,9,k);
  tend(t,p,n+HR);assert.equal(t.totals.tended,1);
- if(k==='Woodlouse'||k==='Frog'||k==='Ladybird')assert.equal(b.boostUntil,n+2*HR,k);
+ if(k==='Woodlouse'||k==='Frog'||k==='Ladybird'||k==='Butterfly'||k==='Hedgehog')assert.equal(b.boostUntil,n+2*HR,k);
  if(k==='Snail')assert.ok(b.mossAge>=3);
- if(k==='Frog')assert.ok(t.soiling<12);
- if(k==='Ladybird')assert.ok(a.bud>=2);
+ if(k==='Frog'||k==='Hedgehog')assert.ok(t.soiling<12);
+ if(k==='Ladybird'||k==='Butterfly')assert.ok(a.bud>=2);
  if(k==='Cricket')assert.ok(b.sprout>=1);
  if(k==='Sand lizard')assert.ok(b.trail>=2);
  if(k!=='Frog')assert.equal(a.boostUntil,n+2*HR,k);
@@ -85,7 +87,7 @@ function run(){
  t=fresh(k,n+12*HR);setup(t);advance(t,clock+HR);assert.ok(!t.pet.mind.effect);
  t=fresh(k,n);advance(t,clock+HR);assert.ok(!t.pet.mind.effect)
  }
- console.log('All six habitat tasks, movement, local effects, sleep and missing conditions passed');
+ console.log('All eight habitat tasks, movement, local effects, sleep and missing conditions passed');
  t=fresh();setup(t);p=t.pet;p.mind.trust=51;
  state.slots=2;state.tanks.push(copy(t));state.tanks[1].pet.mind.trust=12;
  let initial=copy(state);
