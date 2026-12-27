@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.22.0 · Phase 22 · 27 December 2026
+Game version 0.23.0 · Phase 23 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -555,6 +555,19 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 23 · Species cards
+
+Milestones earn collectable cards. They live in a folder and can be put on show around the shop.
+
+- **80 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
+- **Species milestones.** 0 Field card: found. 1 Keeper card: the Growing up ribbon. 2 Friend card: the Best friend ribbon. 3 Moonlit card: a Moonlit one caught or hatched. `cardInfo(id)` returns the title, what to do and the progress.
+- **Achievements** read the save, so most need no counter. Only hatched eggs are counted, in `state.cards.hatched` by `hatchCount()`.
+- **Saving.** `state.cards` is absent until the first card, then `{got:{id:when}, news:[ids not opened], hatched}`. A card is never taken back. `validCards` and `validHolder` run while the script is loading, so they and everything they use stay above `validReserve`.
+- **Earning.** `checkCards()` runs from `draw()` a few times a second, but never in practice or before the first home is done. Older saves get everything they have earned in one banner. `cardBanner()` waits behind messages and panels, and its tap area must stay below the top buttons.
+- **Folder.** Panel `cards` shows four species to a page and then the achievements. `card` is the full card, `cardhint` a missing one with its progress. Unknown species stay "Mystery card" everywhere, including button labels.
+- **On show.** `cardSlots` lists the frame, gold frame, stand, board and case with how many cards each holds. A piece keeps its cards in `c`, for example `['Frog:0', null, null]`. A card can only be in one place: `hangCard` takes it down from anywhere else and `tidyCards` clears copies after Undo.
+- **Menu.** More now has a fifth group, Collection: Cards, Moonlit, Finds and Friends. Status joined Records.
+
 ## Phase 19 · A guided first catch, species needs, Back and the change log
 
 ### One spot to start
@@ -836,6 +849,7 @@ node phase20.cjs
 node phase201.cjs
 node phase21.cjs
 node phase22.cjs
+node phase23.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

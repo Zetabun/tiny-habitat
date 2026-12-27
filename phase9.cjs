@@ -50,7 +50,7 @@ function run(){
  let bond=p.bond;e=cup();e.child.stats=[6,3,7,3,9];go(MIST);mistEgg(e);dismiss();go(HR);let q=carried().at(-1);assert(q&&q!==p&&q.fresh);assert.deepEqual(copy(q.stats),[6,3,7,3,9]);assert(q.lift==null);assert.equal(bond-q.bond,9,'Care builds early trust');
  e=cup({turns:3});e.child.stats=[10,10,10,10,10];go(MIST);e.wet=MIST;go(HR);assert.deepEqual(copy(carried().at(-1).stats),[10,10,10,10,10])}
  // ---- Candling changes nothing.
- for(let f of [0,.2,.5,.9])for(let moonlit of [true,false]){let e=cup({ms:round(INCUBATE*f)});e.child.moonlit=moonlit;openIncubator(0);let was=JSON.stringify(state);tap('Candle');for(let i=0;i<8;i++){T+=.4;layout()}assert.equal(JSON.stringify(state),was)}
+ for(let f of [0,.2,.5,.9])for(let moonlit of [true,false]){let e=cup({ms:round(INCUBATE*f)});e.child.moonlit=moonlit;openIncubator(0);cardsAt=-9;draw();let was=JSON.stringify(state);tap('Candle');for(let i=0;i<8;i++){T+=.4;layout()}assert.equal(JSON.stringify(state),was)}
  // ---- A full carrier holds the finished egg.
  {let e=cup({ms:INCUBATE-1000});for(let i=0;i<CARRIER;i++)caughtOne('Frog');go(DAY);assert.equal(state.incubator.eggs[0],e);assert(eggStatus(e).full);spoil(tank());for(let p of carried())delete p.fresh;assert(guide(tank(),stats(tank())).includes('carrier is full'));tap('Hint');assert.equal(panel,'carrier');layout();setFree(carried()[0]);go(1000);assert(!state.incubator.eggs[0]);ok()}
  // ---- Eggs begun in a 0.8 nest keep their progress and the incubator arrives on loading.

@@ -81,6 +81,10 @@ art('sun','.....e..... .e.......e. ....eee.... ...eggge... ..egghgge.. e.egghgge
 art('temp','...bbb... ..bwwDb.. ..bwDDb.. ..bwrob.. ..bwrob.. ..bwrob.. .bwwroob. .bwooorb. .boorrrb. ..bbbbb..')
 art('brush','.........kk. ........kfk. .......kek.. ......kek... .....kek.... ..kkkfk..... .kdddk...... kfffffk..... kyhyygyk.... .kyygyk..... ..kkkk......')
 art('food','...jj..jj... ..jmmjjmmj.. .jmymlmymlj. kkkkkkkkkkkk kgffffffffdk .kfeeeeeedk. .kkeeeeddkk. ..kkkkkkkk..')
+art('cardIcon','..kkkkkkk... ..kqqqqqqkk. ..kqkkkkqkqk ..kqkmmkqkqk ..kqkmmkqkqk ..kqkkkkqkqk ..kqqqqqqkqk ..kqwwwwqkqk ..kqwwwqqkqk ..kkkkkkkkqk ...kqqqqqqqk ...kkkkkkkkk')
+art('jarIcon','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxxwwxxxxqk kxwqiiqxxqk kxwirriqxqk kxxqiiqggqk kxqqqqgfggk kqqggqqggqk kkqqqqqqqkk .kkkkkkkkk.')
+art('moonIcon','...kkkkk... ..kbbbbbkk. .kbbnnkkbk. kbbnkyykkbk kbnkyykbnbk kbnkyykbbbk kbnkyyykkbk kbbnkyyykbk .kbbnkkkbk. ..kbbbbbk.. ...kkkkk...')
+art('badgeIcon','...kkkkk... .kkyyymmkk. .kyyllllmk. kyylwwwllmk kylwwllwlmk kmlwllllljk kmlwwllwljk kmmlwwwlljk .kmmlllljk. .kkmmjjjkk. ...kkkkk...')
 art('keeper',`
 .............kk..kk.....
 ...........kkmk.kmk.....
@@ -536,6 +540,34 @@ const notices=[
 ];
 const popNames=['Critical','Struggling','Recovering','Thriving'],popColours=['r','f','m','l'],noticeFor=k=>notices.find(q=>q.kind===k);
 function newReserve(n){return {at:floor(n),homes:{},pop:{},follow:null,news:[],past:{},work:{}}}
+// ---- Cards. Every species has four, one for each milestone, and shop achievements earn special ones.
+// state.cards is absent until the first is earned: {got:{id:when}, news:[ids not opened yet], hatched}. Ids are "Frog:0" or "star:walker".
+// Saves are checked while the script is still loading, so everything validCards needs stays above that point.
+const editions=[
+ ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5']
+];
+const starCards=[
+ ['home','First home','ribbon','Keep a critter comfortable for its first 24 hours.',s=>+s.awards.includes('Settled in'),1],
+ ['walker','Nature walker','map','Find 10 different species.',s=>s.known.length,10],
+ ['full','Full field book','book','Find every species in the game.',s=>s.known.length,()=>kinds.length],
+ ['paths','Every path','basketTrap','Open all five wildlife areas.',()=>openAreas(),5],
+ ['shelf','Full shelf','bays','Open all six bays on the tank shelf.',s=>s.slots,6],
+ ['roam','Room to roam','tankIcon','Give a critter a large tank.',s=>s.tanks.filter(t=>large(t)&&t.pet).length,1],
+ ['little','Little ones','shellEgg','Hatch 5 eggs.',s=>s.cards?.hatched||0,5],
+ ['wild','Back to the wild','leaf','Release 10 grown critters.',s=>Object.values(s.reserve?.homes||{}).reduce((a,b)=>a+b,0),10],
+ ['hero','Red List hero','goalList','Finish 3 notices at the nature reserve.',()=>notices.filter(noticeDone).length,3],
+ ['moons','Moon collector','moon','Find 5 different Moonlit species.',()=>moonCount(),5],
+ ['cosy','Cosy corner','armchair','Reach 5 cosy hearts on the shop floor.',()=>cosyLevel(),5],
+ ['town','Town favourite','shop','Reach shop rank 6.',()=>reputation(),6]
+];
+const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0])];
+const cardSlots={cardframe:1,goldframe:1,cardstand:1,cardcase:3,cardboard:4};
+function validCards(s){
+ let c=s.cards;if(c==null)return true;const nat=x=>Number.isSafeInteger(x)&&x>=0;
+ return typeof c==='object'&&!!c.got&&typeof c.got==='object'&&!Array.isArray(c.got)&&Object.entries(c.got).every(([id,at])=>cardIds.includes(id)&&nat(at))&&nat(c.hatched)&&Array.isArray(c.news)&&new Set(c.news).size===c.news.length&&c.news.every(id=>Object.hasOwn(c.got,id))
+}
+// A frame, stand or case remembers its cards in c, one for each place.
+function validHolder(a,s){return a.c==null||Object.hasOwn(cardSlots,a.k)&&Array.isArray(a.c)&&a.c.length===cardSlots[a.k]&&a.c.every(id=>id===null||typeof id==='string'&&!!s.cards?.got&&Object.hasOwn(s.cards.got,id))}
 function validReserve(s){
  const r=s.reserve,nat=x=>Number.isSafeInteger(x)&&x>=0,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>notices.some(q=>q.id===x);
  return r==null||obj(r)&&nat(r.at)&&obj(r.homes)&&Object.entries(r.homes).every(([k,n])=>kinds.includes(k)&&nat(n))&&
@@ -582,7 +614,12 @@ const shopPieces={
  photo:['Photo',30,1,2,0,4,'Frames the newest photo you have taken.'],
  chart:['Chart',24,1,2,0,4,'Tap to see how every species is doing.'],
  herbs:['Herb shelf',34,2,2,0,4,'Bunches of herbs, hung up to dry.'],
- moon:['Moon flag',48,3,2,0,4,'For anyone who dreams of a Moonlit critter.']
+ moon:['Moon flag',48,3,2,0,4,'For anyone who dreams of a Moonlit critter.'],
+ cardframe:['Card frame',24,1,1,0,5,'Hang one of your cards on the wall.'],
+ cardstand:['Card stand',36,1,1,1,5,'A little wooden stand for one card.'],
+ cardboard:['Card board',95,2,3,0,5,'A cork board with room for four cards.'],
+ goldframe:['Gold frame',110,3,1,0,5,'The finest frame, for your proudest card.'],
+ cardcase:['Card case',160,4,2,1,5,'A glass cabinet that shows three cards.']
 };
 const starterPieces={window:1,moss:1,bench:1,table:1,fern:1};
 // The tank shelf stands in one room of every shop. It is never bought, stored or sold.
@@ -646,7 +683,7 @@ function validInterior(s){
  if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||!d.owned||typeof d.owned!=='object')return false;
  if(!Object.entries(d.owned).every(([k,n])=>Object.hasOwn(shopPieces,k)&&nat(n)&&n<=99))return false;
  let count={};
- return d.rooms.every(r=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true))&&r.items.every((a,i)=>{
+ return d.rooms.every(r=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true)&&validHolder(a,s))&&r.items.every((a,i)=>{
  count[a.k]=(count[a.k]||0)+1;return pieceFits(r.items,a,i)
  }))&&Object.entries(count).every(([k,n])=>n<=(builtIn(k)?1:pieceOwned(k,s)))
 }
@@ -723,6 +760,10 @@ const menuInfo={
  Eggs:['shellEgg','Keep eggs warm and damp here until they hatch.',()=>!!state.incubator||state.tanks.some(t=>t.mate||t.brood),'Pair two critters first'],
  Reserve:['leaf','Release healthy adults here to help their species recover.',()=>!!state.reserve||state.known.length>1&&adultHere(),()=>adultHere()?'Find 2 species first':'Raise a critter to adult first'],
  Graphs:['graphIcon','See how each species does over time, with your help.',()=>!!state.reserve,'Release an adult to start the graphs'],
+ Cards:['cardIcon','',()=>cardsHeld()>0,firstCare],
+ Moonlit:['moonIcon','',()=>state.known.length>2,'Find 3 species first'],
+ Finds:['jarIcon','',()=>(state.finds||[]).length>0,'Forage in Explore first'],
+ Status:['badgeIcon','',()=>state.known.length>1,'Find 2 species first'],
  Friends:['heart','Old friends who went back to the wild are remembered here.',()=>state.friends?.length>0,'Opens after your first goodbye']
 };
 const barMenus=['Shop','Care','Bays','Map','Book','More'],newMenus=()=>({open:[],fresh:[],news:[]});
@@ -731,7 +772,7 @@ function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let w
 function menuSeen(k){let m=state.menus;if(m)m.fresh=m.fresh.filter(a=>a!==k)}
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
-const menuPanels={shop:'Shop',crate:'Shop',care:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+const menuPanels={shop:'Shop',crate:'Shop',care:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
@@ -748,8 +789,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.22.0';
+const VERSION='0.23.0';
 const CHANGES=[
+ ['0.23.0','Collectable cards',['80 cards to earn: four for each species, and 12 for shop achievements.','Keep them in your card folder, under More.','Show them off with frames, stands, a board and a glass case.','You get cards for milestones you have already reached.']],
  ['0.22.0','Your shopkeeper',['Choose a male or female shopkeeper at the start of a new game, and name them.','Already playing? Tap Shopkeeper in Settings or My shop.','They greet you, give hints and walk the shop floor.']],
  ['0.21.0','The large tank rack',['Large tanks have a rack of their own, separate from the tank shelf.','It opens with 3 bays and 8 species, and starts with one space.','Moving a tank there frees its bay for a new one.','Tanks you had already enlarged keep their place for free.']],
  ['0.20.1','Tidier and clearer',['Undiscovered species keep their name and status secret.','Critters no longer show how many days they will stay.','Critters are a little smaller in the tank and on the shelf.','Crate is now My supplies, a list of what you own.','The shop has four aisles, with pages as they grow.']],
@@ -861,7 +903,7 @@ function validGone(s){
 }
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&validKeeper(s.keeper)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&validKeeper(s.keeper)&&validCards(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&(s.rack?s.tanks.filter(t=>!large(t)).length<=s.slots&&s.tanks.filter(large).length<=s.rack.n:s.tanks.length<=s.slots)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||['soil','sand'].includes(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -1188,7 +1230,7 @@ function hatchCup(i,n,live){
  let w=state.incubator,e=w.eggs[i];if(carrierFull())return;
  let c={...e.child,stats:[...e.child.stats]};
  if(e.turns>=3){let k=c.stats.indexOf(min(...c.stats));if(c.stats[k]<10){c.stats[k]++;c.lift=k}}
- let p=makePet(c,floor(n));w.eggs[i]=null;p.held=floor(n);p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);
+ let p=makePet(c,floor(n));w.eggs[i]=null;hatchCount();p.held=floor(n);p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);
  (wildStock().carrier??=[]).push(p);entry(p);thought(p,n,e.turns?'I felt you turning my egg. Hello!':'I hatched in the incubator!','heart');
  if(!live||watching||game||document.hidden)return;
  if(panel==='incubator'&&cupID===i){fx('win');meetBaby(p)}else if(!panel)notify('An egg has hatched!')
@@ -1661,7 +1703,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['pet','fit','likes','log','diary','advice','pair'],needsTank=['enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -1776,7 +1818,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!sleepAt(p,n)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(state.reserve?.news.length)out.add('Reserve');
+ if(state.reserve?.news.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');
  if(carried().some(a=>a.fresh))out.add('Carrier');
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
@@ -1791,7 +1833,8 @@ function menuGroups(){
  ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],['Reserve','leaf',openReserve]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
  ['Your shop',[['Goals','goalList',()=>show('goals')],['Decor','gem',()=>show('decor')],['My shop','shop',openShopfront],['Visitors','caller',()=>show('regulars')]]],
- ['Records',[['Guide','book',()=>{tab=2;show('book')}],['Graphs','graphIcon',()=>show('trends'),!state.reserve&&'Release an adult to start the graphs'],['Friends','heart',()=>{friendPage=0;show('friends')}],['Routine','clockIcon',openClock]]]
+ ['Collection',[['Cards','cardIcon',openFolder],['Moonlit','moonIcon',()=>openAlbum('')],['Finds','jarIcon',()=>show('finds')],['Friends','heart',()=>{friendPage=0;show('friends')}]]],
+ ['Records',[['Guide','book',()=>{tab=2;show('book')}],['Graphs','graphIcon',()=>show('trends'),!state.reserve&&'Release an adult to start the graphs'],['Status','badgeIcon',()=>{statusPage=0;show('status')}],['Routine','clockIcon',openClock]]]
  ]
 }
 function callMark(x,y,s='!'){let w=max(13,tw(s)+7);frame(x-round(w/2),y,w,13,'r','k','o',2);txt(s,x+1,y+3,'w')}
@@ -1840,7 +1883,7 @@ function menuNewsView(){
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')
 }
 function menuView(){
- let h=203,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor'}[scene];
+ let h=252,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor'}[scene];
  hits=[];alpha(.45*f,()=>rect(0,0,W,H,'k'));hit('Close menu',0,0,W,top-2,dismiss);
  frame(X-92,y,184,h+8,'h','c','g',4);
  menuGroups().forEach(([title,list],g)=>{
@@ -1986,7 +2029,7 @@ function guideStep(t,c){
  if(state.guide&&beat%5===0)return ['Tap Tank status to see habitat fit, personal likes and bay history.',()=>show('stats')];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+(profileOf(p.kind).nocturnal?'9 pm':'9 am')+'. Needs pause during sleep.',()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
- let tips=[['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
+ let tips=[['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
  // Goals and Tank status take every fourth and fifth beat, so count only the beats left for tips.
  return tips[(beat-floor(beat/4)-floor(beat/5)+floor(beat/20))%tips.length]
  }
@@ -5548,7 +5591,7 @@ function validStreet(s){
 // state.interior keeps the rooms, how many of each piece is owned and the day of the last shiny find.
 let roomID=0,arranging=null,folk=[],floorStamp=0,tuneUntil=0,furnishTab=0,furnishPick='stool',roomSlide=null;
 const wallpapers=['Timber','Herringbone','Berry leaf','Fern print','Sky stripe','Garden glass','Night sky'],floorings=['Pine','Chequer','Rose tiles','Slate','Grass mat','Parquet','Starlight'];
-const paperRank=[1,1,2,3,2,2,1],floorRank=[1,1,2,3,2,3,1],furnishTabs=['Seats','Show','Plants','Rugs','Wall'];
+const paperRank=[1,1,2,3,2,2,1],floorRank=[1,1,2,3,2,3,1],furnishTabs=['Seats','Show','Plants','Rugs','Wall','Cards'];
 function interiorData(){return state.interior??=newInterior()}
 function roomNow(){return interiorData().rooms[roomID]}
 function floorPlan(){
@@ -5567,7 +5610,7 @@ function pieceBox(a){
  if(a.y<0)return [l,y-18,18*w,37];
  if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
  if(builtIn(a.k)){let h=shelfHeight();return [l,y+1-h,18*w,h]}
- let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42}[a.k]||(moonPieces[a.k]?34:26));
+ let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42,cardstand:34,cardcase:42}[a.k]||(moonPieces[a.k]?34:26));
  return [l,y+2-h,18*w,h]
 }
 // ---- How cosy it is. Each different piece on show counts once, so variety matters more than numbers.
@@ -5691,6 +5734,7 @@ function furnishArt(a,x,y,mini=false){
  return rugArt(k,x,mini?y-floor((44-18*d*q)/2):y+2,round(18*w*q),round((mini?18:g.th)*d*q))
  }
  if(pieceLayer(a)===1&&k!=='pen')oval(x,y,9*pieceInfo(k)[3]-1,3,'#24152f55');
+ if(Object.hasOwn(cardSlots,k))return holderArt(a,x,y);
  if(k==='bays')return shelfArt(x,y);if(k==='rack')return bigRackArt(x,y);
  if(k==='telescope')return telescopeArt(x,y,dir);
  if(moonPieces[k])return statueArt(k.slice(7),x,y,1,a.f);
@@ -5882,6 +5926,161 @@ function cosyView(){
  [['2 hearts','+1 coin from each visitor',2],['4 hearts','+2 coins from each visitor',4]].forEach(([a,b,q],i)=>{frame(X-84,y+55+i*29,168,26,l>=q?'y':'w','d','h');txt(a,X-77,y+64+i*29,l>=q?'j':'c','left');txt(b,X+77,y+64+i*29,'b','right')});
  textBlock('A second copy of the same piece does not count.',X,y+119,154,'c');btn('Done',X-74,y+148,148,26,dismiss)
 }
+// ---------- The card folder, the cards themselves and the pieces that show them.
+let cardID='',cardPage=0,cardAt=-9,cardNew=false,bannerAt=-99,cardsAt=-9,picking=null,holding=null,holdSlot=0;
+function cardBook(){return state.cards??={got:{},news:[],hatched:[...state.tanks.flatMap(t=>[t.pet,t.mate]),...carried()].filter(p=>p?.hatched).length}}
+const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.hasOwn(state.cards?.got||{},id);
+function hatchCount(){if(!practice)cardBook().hatched++}
+function cardInfo(id){
+ let [k,e]=id.split(':');
+ if(k==='star'){let a=starCards.find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[t.pet,t.mate]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
+ let [how,n,of]=[()=>['Find this species in the wild.',+known,1],()=>['Give one 5 good days of care, so it earns its Growing up ribbon.',won('Growing up')?5:min(4,floor(best(p=>p.healthy||0)/24)),5],()=>['Become Best friends with one by visiting on 10 days.',won('Best friend')?10:min(9,best(p=>p.daysPlayed||0)),10],()=>['Catch or hatch a Moonlit one.',+!!(log?.moonlit||state.moon?.got.includes(k)),1]][e]();
+ return {kind:k,e,title:known?k:'Mystery card',how:known||!e?how:'Find this species first. The Field book has clues.',n,of,known}
+}
+// Runs a few times a second. Several at once, as when an older save first meets cards, share one banner.
+function checkCards(){
+ if(practice||!state.known.length||!homeDone()||abs(T-cardsAt)<.4)return;cardsAt=T;
+ let won=cardIds.filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
+ let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id)}
+ bannerAt=T;chime(1050);save()
+}
+function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}
+const CARDROWS=4,cardPages=()=>Math.ceil(kinds.length/CARDROWS)+1,pageOf=id=>id.startsWith('star')?cardPages()-1:floor(kinds.indexOf(id.split(':')[0])/CARDROWS);
+function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fx('win');save()}show('card')}
+function cardBanner(){
+ let c=state.cards;if(!c?.news.length||T-bannerAt>6||T<bannerAt)return;
+ // It waits its turn behind anything already on the screen.
+ if(panel||game||tool||down||arranging||zoom||until>now()){bannerAt=T;return}
+ let n=c.news.length,s=n>1?'You earned '+n+' cards!':'New card!  '+cardInfo(c.news[0]).title,w=min(182,tw(s)+42),y=33-round(max(0,1-(T-bannerAt)*5)*30);
+ frame(X-w/2,y,w,27,'y','j','w');miniCard(c.news[0],X-w/2+6,y+4,13,18);txt(s,X-w/2+25,y+9,'b','left');spr('goto',X+w/2-9,y+13);
+ hit('New cards',X-w/2,33,w,27,()=>n>1?openFolder():openCard(c.news[0]))
+}
+// ---- Drawing. Small cards use half-size pictures made from the ordinary sprites.
+const tinyArt={};
+function tiny(id){
+ return tinyArt[id]??=(()=>{let a=sprites[id],w=Math.max(...a.map(r=>r.length)),out=[];
+ for(let y=0;y<a.length;y+=2){let row='';for(let x=0;x<w;x+=2){let c=[a[y][x],a[y][x+1],a[y+1]?.[x],a[y+1]?.[x+1]].filter(q=>q&&q!=='.'),b=c.filter(q=>q!=='k');row+=c.length<2?'.':(b.length>1||c.length<4&&b.length?b:c)[0]}out.push(row)}return out})()
+}
+const inkOf=keys(P).reduce((o,c)=>({...o,[c]:'c'}),{});
+function miniCard(id,x,y,w=13,h=18){
+ let q=cardInfo(id),[,,edge,top,sheet]=editions[q.e];rect(x,y,w,h,'k');rect(x+1,y+1,w-2,h-2,top);rect(x+1,y+h-2,w-2,1,edge);
+ let ah=floor(h*.6);rect(x+2,y+2,w-4,ah,q.e===3?'#1c1f4d':q.star?'#f3dff5':'#a9d3b0');rect(x+2,y+ah,w-4,2,q.e===3?'#3d4590':edge);
+ let rows=tiny(q.star?q.icon:q.kind),fur=q.e===3?furOf({kind:q.kind,coat:0,moonlit:true}):{},l=x+floor((w-rows[0].length)/2),t=y+2+floor((ah-rows.length)/2);
+ rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.'&&l+i>x&&l+i<x+w-1)rect(l+i,t+j,1,1,fur[r[i]]||r[i])});
+ rect(x+2,y+ah+3,w-4,1,sheet);if(h>17)rect(x+2,y+ah+5,w-6,1,sheet)
+}
+// A pocket in the folder: the card itself, or an outline of what is still to come.
+function pocket(id,x,y,w=38,h=50){
+ let has=hasCard(id),q=cardInfo(id),[,,edge,top,sheet]=editions[q.e];
+ if(!has){frame(x,y,w,h,'D','C','p');if(q.known||q.star)alpha(.4,()=>spr(q.star?q.icon:q.kind,x+w/2,y+19,1,false,inkOf));else txt('?',x+w/2,y+11,'c','center',2);
+ rect(x+6,y+h-11,w-12,5,'c');rect(x+7,y+h-10,w-14,3,'p');rect(x+7,y+h-10,round((w-14)*q.n/q.of),3,'l');return}
+ frame(x,y,w,h,top,edge,'w');rect(x+3,y+4,w-6,28,q.e===3?'#1c1f4d':q.star?'#f3dff5':'#bfe3c4');rect(x+3,y+27,w-6,5,q.e===3?'#3d4590':q.star?'I':'l');
+ if(q.e===3)for(let i=0;i<5;i++)dot(x+5+i*11%(w-10),y+6+i*7%17,'w');
+ if(q.star)spr(q.icon,x+w/2,y+18);else petSprite({kind:q.kind,coat:0,moonlit:q.e===3,seed:3},x+w/2,y+19,1,false,{},false);
+ rect(x+3,y+34,w-6,h-39,sheet);for(let i=0;i<min(4,q.e+1);i++)rect(x+w/2-(min(4,q.e+1)*5-1)/2+i*5,y+39,3,3,edge);
+ if(state.cards.news.includes(id))callMark(x+w-5,y-3,'New')
+}
+function cardScene(q,x,y,w,h){
+ let c=q.kind&&profileOf(q.kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(q.kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab'].includes(q.kind),g=y+h-24;
+ rect(x,y,w,h,dark?'#1c1f4d':'#8fd6de');rect(x,y+16,w,h,dark?'#2b3a70':'#b8ead9');
+ if(dark){for(let i=0;i<16;i++)if(sin(T*2+i)>-.6)dot(x+4+i*31%(w-8),y+4+i*17%34,i%3?'x':'w');oval(x+w-18,y+13,7,7,'w');oval(x+w-15,y+11,6,6,'#1c1f4d')}else{oval(x+w-18,y+13,7,7,'g');oval(x+24,y+13,11,3,'w');oval(x+32,y+17,9,2,'w')}
+ for(let i=0;i<8;i++)oval(x+i*20,g+2,14,8+i%3*4,dark?'n':i%2?'t':'v');
+ rect(x,g,w,24,dry?'g':'m');rect(x,g+4,w,20,dry?'f':'l');for(let i=0;i<22;i++)rect(x+3+i*37%(w-8),g+6+i*7%15,2,1,dry?'e':'j');
+ if(wet){oval(x+w/2,g+14,46,8,'z');oval(x+w/2,g+13,45,7,'s');for(let i=0;i<4;i++)rect(x+w/2-32+i*17+round(sin(T+i)*2),g+11+i%2*4,8,1,'x')}
+ else if(!dry)for(let i of [0,1])bloom(x+10+i*(w-22),g+4,i?'i':'w');
+ if(dark)alpha(.28,()=>rect(x,g,w,24,'n'))
+}
+function starScene(q,x,y,w,h){
+ rect(x,y,w,h,'#4b2a57');for(let k=0;k<14;k++){let r=k*Math.PI/7+T*.12;for(let j=12;j<78;j+=2)alpha(.2,()=>rect(x+w/2+cos(r)*j,y+h/2+sin(r)*j,2,2,'I'))}
+ oval(x+w/2,y+h/2,27,27,'#6b3a78');oval(x+w/2,y+h/2,24,24,'#f3dff5');spr(q.icon,x+w/2,y+h/2,2)
+}
+const cardNo=id=>cardIds.indexOf(id)+1+'/'+cardIds.length;
+// The full card, 146 by 208.
+function bigCard(id,x,y){
+ let q=cardInfo(id),[name,,edge,top,sheet]=editions[q.e],w=146,k=q.kind,red=k&&redList[k],lit=q.e===3?'w':'b';
+ box(x+3,y+4,w,208,'#24152f66',4);box(x,y,w,208,'k',4);box(x+1,y+1,w-2,206,edge,4);box(x+3,y+3,w-6,202,top,3);box(x+5,y+5,w-10,198,sheet,2);
+ rect(x+5,y+5,w-10,17,edge);txt(q.title,x+11,y+10,'w','left');for(let i=0;i<min(4,q.e+1);i++){let u=x+w-13-i*8;rect(u-1,y+11,5,5,'k');rect(u,y+12,3,3,q.e===4?'I':'g');dot(u,y+12,'w')}
+ let ax=x+8,ay=y+25,aw=w-16,ah=66,old=ctx;rect(ax-1,ay-1,aw+2,ah+2,'k');ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
+ if(q.star)starScene(q,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:k,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
+ // A slow gleam crosses the rarer cards.
+ if(q.e>1){let u=ax-40+(T*42)%(aw+170);alpha(.2,()=>{for(let j=0;j<ah;j++)rect(u-j*.5,ay+j,13,1,'w')})}
+ ctx.restore();ctx=old;let v=y+96;
+ if(q.star){txt('Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+58,'j')}
+ else{
+ let [level,colour]=redLevels[red[0]];txt(red[1],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
+ txt('Awake',x+11,v+34,'c','left');txt(profileOf(k).nocturnal?'Night':'Day',x+w-11,v+34,'b','right');txt('Loves',x+11,v+45,'c','left');txt(species[k][3],x+w-11,v+45,'b','right');
+ let s=[species[k][1],speciesFacts[k][0],speciesFacts[k][1],red[3]][q.e===2?3:q.e===3?2:q.e];rect(x+11,v+55,w-22,1,edge);let lines=wrap(s,128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
+ }
+ rect(x+5,y+191,w-10,12,edge);txt(name,x+10,y+193,'w','left');txt(cardNo(id),x+w-10,y+193,'w','right')
+}
+function folderView(){
+ let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let last=cardPage===pages-1,y=modalBox(300,picking?'Pick a card':'Card folder'),news=state.cards?.news||[];
+ txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?'Achievements':'Species '+(cardPage+1)+'/'+(pages-1),X+83,y+1,'c','right');
+ if(last)starCards.forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
+ else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
+ if(!last&&kinds.length-cardPage*CARDROWS<3)textBlock('More species are on their way.',X,y+130,150,'c');
+ function slot(id,x,v,name){
+ pocket(id,x,v);if(name){let l=wrap(name,42);l.slice(0,2).forEach((s,i)=>txt(s,x+19,v+52+i*8,hasCard(id)?'j':'c'))}
+ let q=cardInfo(id);hit((hasCard(id)?'':'Missing ')+(q.star?q.title:q.known?q.kind+' '+editions[q.e][0]:'mystery card '+cardNo(id)),x,v,38,50,()=>{if(!hasCard(id)){cardID=id;return show('cardhint')}if(picking)return hangCard(id);openCard(id)})
+ }
+ let v=y+229;for(let d of [-1,1]){let u=d<0?X-85:X+57;btn('',u,v,28,27,()=>cardPage=(cardPage+pages+d)%pages,'gold');hits.at(-1).label=d<0?'Previous page':'Next page';for(let j=0;j<5;j++)rect(u+13-d*(j-2),v+12-j,2,1+2*j,'b')}
+ if(picking)btn('Cancel',X-54,v,108,27,()=>{picking=null;show(holding?'holder':'')},'dark');
+ else if(news.length)btn('Open new  '+news.length,X-54,v,108,27,()=>openCard(news[0]),'green');
+ else btn(last?'See species':'Achievements',X-54,v,108,27,()=>cardPage=last?0:pages-1,'green')
+}
+function cardView(){
+ let id=cardID;if(!hasCard(id))return show('cards');
+ let q=cardInfo(id),y=modalBox(284,cardNew?'New card!':q.title),a=T-cardAt,news=state.cards.news,at=findCard(id);
+ bigCard(id,X-73,y-1);if(cardNew&&a>=0&&a<.45)alpha(1-a/.45,()=>box(X-73,y-1,146,208,'w',4));
+ let v=y+214;
+ btn(news.length?'Next  '+news.length:'Folder',X-85,v,84,28,()=>{if(news.length)return openCard(news[0]);cardPage=pageOf(id);picking=null;show('cards')},news.length?'green':'gold');
+ btn(at?'Take down':'Put on show',X+1,v,84,28,()=>{
+ if(at){at.a.c[at.i]=null;fx('tap');notify('Back in the folder');return save()}
+ let to=emptyPlace();if(!to){show('needframe');return}
+ to.a.c??=Array(cardSlots[to.a.k]).fill(null);to.a.c[to.i]=id;fx('win');notify('In the '+pieceInfo(to.a.k)[0].toLowerCase()+' in the '+interiorRooms[to.room][0].toLowerCase());save()
+ },at?'gold':'green')
+}
+function hintView(){
+ if(!cardIds.includes(cardID))return show('cards');
+ let id=cardID,q=cardInfo(id),y=modalBox(226,q.star?q.title:q.known?q.kind:'Mystery card'),x=X-85;
+ frame(x,y,170,116,'n','a','t');pocket(id,X-68,y+33);txt(editions[q.e][0],X+28,y+16,'y');if(!q.star)txt(editions[q.e][1],X+28,y+29,'h');textBlock(q.how,X+28,y+(q.star?38:48),98,'w');
+ txt('Progress',x+4,y+125,'c','left');txt(q.n+' / '+q.of,X+81,y+125,'j','right');rect(x,y+137,170,9,'b');rect(x+1,y+138,168,7,'p');rect(x+1,y+138,round(168*q.n/q.of),7,'l');
+ btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.kind;leafPage=0;show('detail')},'green','book');else btn('Done',X+1,y+155,84,28,dismiss,'green')
+}
+function needFrameView(){
+ let y=modalBox(188,'Show off your cards');frame(X-85,y,170,72,'#7ea98a','j','m');[['cardframe',-55],['cardstand',0],['cardboard',52]].forEach(([k,d])=>furnishArt({k,x:0,y:shopPieces[k][4]?0:-1},X+d,shopPieces[k][4]?y+58:y+35,true));
+ textBlock('You need an empty frame, stand or case on the shop floor. Buy them under Furnish.',X,y+80,160,'b');
+ btn('Back',X-85,y+118,84,28,()=>show('card'),'gold');btn('Shop floor',X+1,y+118,84,28,()=>{if(menuShut('Floor'))return notify(menuShut('Floor'));openFloor();dismiss();arranging={pick:-1,at:null,undo:[]};furnishTab=5;furnishPage=0;furnishPick='cardframe';show('furnish')},'green')
+}
+// ---- On show. A card can only be in one place, so hanging it somewhere takes it down from anywhere else.
+function holders(){return (state.interior?.rooms||[]).flatMap((r,room)=>r.items.filter(a=>Object.hasOwn(cardSlots,a.k)).map(a=>({a,room})))}
+function findCard(id){for(let {a,room} of holders()){let i=a.c?.indexOf(id)??-1;if(i>=0)return {a,room,i}}}
+function emptyPlace(){for(let {a,room} of holders())for(let i=0;i<cardSlots[a.k];i++)if(!a.c?.[i])return {a,room,i}}
+function tidyCards(){let seen=new Set;for(let {a} of holders())a.c?.forEach((id,i)=>{if(!id)return;if(seen.has(id)||!hasCard(id))a.c[i]=null;seen.add(id)})}
+function openHolder(a){holding=a;holdSlot=0;picking=null;if(!cardsHeld())return notify('Earn a card first');if(cardSlots[a.k]===1&&!a.c?.[0])pickCard(0);else show('holder')}
+function pickCard(i){holdSlot=i;picking={a:holding,i};show('cards')}
+function hangCard(id){
+ let {a,i}=picking,was=findCard(id);if(was)was.a.c[was.i]=null;a.c??=Array(cardSlots[a.k]).fill(null);a.c[i]=id;picking=null;fx('win');save();show('holder')
+}
+function holderView(){
+ let a=holding;if(!a||!holders().some(q=>q.a===a))return show('');
+ let n=cardSlots[a.k],id=a.c?.[holdSlot],y=modalBox(214,pieceInfo(a.k)[0]),q=id&&cardInfo(id);frame(X-85,y,170,76,'#8a5a3c','b','e');
+ for(let i=0;i<n;i++){let u=X-n*21+i*42+2,c=a.c?.[i];if(c)pocket(c,u,y+12);else{frame(u,y+12,38,50,'D','C','p');spr('leaf',u+19,y+31);txt('Add',u+19,y+44,'c')}if(n>1&&i===holdSlot)rect(u+4,y+65,30,3,'g');hit('Place '+(i+1),u,y+10,38,56,()=>{if(a.c?.[i])holdSlot=i;else pickCard(i)})}
+ txt(q?q.title+'  /  '+editions[q.e][0]:'An empty place',X,y+85,'b');
+ btn(id?'See card':'Add a card',X-85,y+100,84,28,()=>id?openCard(id):pickCard(holdSlot),'green');btn('Swap',X+1,y+100,84,28,()=>pickCard(holdSlot),id?'gold':'off');
+ btn('Take down',X-85,y+133,84,28,()=>{if(id){a.c[holdSlot]=null;fx('tap');save()}},id?'gold':'off');btn('Done',X+1,y+133,84,28,dismiss,'dark')
+}
+function holderArt(a,x,y){
+ let c=i=>a.c?.[i],put=(i,u,v,w=13,h=18)=>{if(c(i))miniCard(c(i),u,v,w,h);else{rect(u,v,w,h,'b');rect(u+1,v+1,w-2,h-2,'D');rect(u+floor(w/2),v+floor(h/2)-2,1,5,'C');rect(u+floor(w/2)-2,v+floor(h/2),5,1,'C')}};
+ switch(a.k){
+ case 'cardframe':frame(x-9,y-12,18,25,'d','b','e',1);put(0,x-6,y-9);break;
+ case 'goldframe':frame(x-9,y-13,18,27,'g','d','h',1);for(let [u,v] of [[-9,-13],[6,-13],[-9,10],[6,10]])rect(x+u,y+v,3,3,'f');put(0,x-6,y-9);if(sin(T*2+x)>.7){rect(x+5,y-14,1,5,'w');rect(x+3,y-12,5,1,'w')}break;
+ case 'cardstand':oval(x,y-1,7,2,'k');oval(x,y-2,6,1,'d');rect(x-1,y-14,3,13,'k');rect(x,y-14,1,12,'e');frame(x-8,y-33,17,21,'c','b','e',1);put(0,x-6,y-32);rect(x-9,y-14,19,3,'k');rect(x-8,y-14,17,1,'f');break;
+ case 'cardcase':frame(x-18,y-15,36,14,'d','b','e');rect(x-13,y-10,26,1,'c');rect(x-18,y-39,36,25,'k');rect(x-17,y-38,34,23,'#dff3ee');for(let i=0;i<3;i++)put(i,x-16+i*11,y-34,10,17);rect(x-17,y-17,34,2,'e');alpha(.35,()=>{line(x-13,y-19,x-3,y-37,'w',2);line(x+5,y-19,x+13,y-33,'w',2)});rect(x-19,y-41,38,3,'k');rect(x-18,y-41,36,1,'f');break;
+ case 'cardboard':frame(x-27,y-14,54,28,'#b98a5a','b','e',1);for(let i=0;i<20;i++)dot(x-24+i*17%48,y-10+i*11%19,'d');for(let i=0;i<4;i++){put(i,x-25+i*13,y-8+i%2,11,17);dot(x-20+i*13,y-9+i%2,['r','q','m','g'][i])}
+ }
+}
 // ---- People. Mabel goes where you tap. Visitors wander, look at things and sit down.
 function blocked(r,x,y){return x<0||y<0||x>=ROOM_W||y>=ROOM_D||r.items.some(a=>{if(pieceLayer(a)!==1)return false;let [w,d]=pieceSize(a);return x>=a.x&&x<a.x+w&&y>=a.y&&y<a.y+d})}
 function nearestFree(room,x,y){
@@ -5980,6 +6179,7 @@ function playTune(){
 function usePiece(a){
  if(builtIn(a.k)){changeView('bays');rackSide=a.k==='rack';if(cameFrom)zoom={start:T,...shelfMiddle(a.k),into:true};return}
  let m=folk.find(f=>f.id===6),name=pieceInfo(a.k)[0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
+ if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+q.toLowerCase())}
  switch(a.k){
  case 'lamp':case 'stove':if(a.off)delete a.off;else a.off=true;fx('tap');save();return;
@@ -6021,7 +6221,7 @@ function turnPiece(){
  rememberRoom();r.items[i]=b;settleShelf();chime(620);save()
 }
 function storePiece(){let r=roomNow(),i=arranging.pick;if(!r.items[i]||builtIn(r.items[i].k))return;rememberRoom();let [a]=r.items.splice(i,1);settleShelf();settleRack();arranging.pick=-1;fx('tap');notify(pieceInfo(a.k)[0]+' stored');save()}
-function undoRoom(){let u=arranging.undo.pop();if(!u)return;roomNow().items=JSON.parse(u);settleShelf();arranging.pick=-1;chime(440);save()}
+function undoRoom(){let u=arranging.undo.pop();if(!u)return;roomNow().items=JSON.parse(u);tidyCards();settleShelf();arranging.pick=-1;chime(440);save()}
 function arrangeBar(r){
  let on=!!r.items[arranging.pick],y=H-40;
  if(builtIn(r.items[arranging.pick]?.k)){let to=nextShelfRoom(r.items[arranging.pick].k);btn(to<0?'Move room':'To '+interiorRooms[to][0].toLowerCase(),X-92,y,90,32,sendShelf,to<0?'off':'gold')}
@@ -6064,7 +6264,7 @@ let furnishPage=0;
 function furnishView(){
  let y=modalBox(312,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
  spr('coin',X-79,y+6);txt(state.coins,X-70,y+2,'b','left');hearts(X+32,y+6,cosyLevel());
- furnishTabs.forEach((s,i)=>btn(s,X-86+[0,30,57,90,116][i],y+16,[29,26,32,25,25][i],21,()=>{furnishTab=i;furnishPage=0;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));btn('',X+56,y+16,30,21,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
+ furnishTabs.forEach((s,i)=>btn(s,X-86+[0,30,57,90,116,142][i],y+16,[29,26,32,25,25,30][i],21,()=>{furnishTab=i;furnishPage=0;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));btn('',X-14,y-3,28,17,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
  let page=shelfPage(list,6,furnishPage);if(page.pages>1)moreTile(X+30,y+114,56,70,page,()=>{furnishPage=page.page+1;furnishPick=shelfPage(list,6,furnishPage).items[0]});
  page.items.forEach((q,i)=>{
  let x=X-86+i%3*58,v=y+41+floor(i/3)*73,[name,cost,rank]=shopPieces[q],shut=reputation()<rank,n=inStore(q);
@@ -7079,7 +7279,7 @@ function returnEgg(t){
 }
 function hatchEgg(t,n){
  let kind=t.egg.kind;delete t.egg;t.nursery=false;t.plan={kind,egg:true,critter:{...rollCritter(kind),grown:false,aged:0}};arrive(t,n);
- t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
+ hatchCount();t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 function eggArt(k,x,y,size=1){
@@ -8232,7 +8432,7 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
  btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
 }
-const wildViews={keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -8599,10 +8799,10 @@ function draw(){
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');
- checkMenus();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&!zoom){show('menunews');fx('win')}
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&!zoom){show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fx('win')}
- overlay();zoomFrame();
+ cardBanner();overlay();zoomFrame();
  particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;

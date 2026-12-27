@@ -50,7 +50,7 @@ function run(){
  state=restoreWorld(saved);assert.deepEqual([...rest()],['Map','Book','More'],'A card survives closing the app');tap('Open Map');assert.equal(panel,'wild');assert(!isFresh('Map')&&isFresh('Book'));assert.deepEqual([...rest()],[]);
  changeView('home');panel='';quiet();for(let [l,p] of [['Book','book'],['More','menu']]){bar().find(h=>h.label===l).fn();draw();assert.equal(panel,p);assert(!isFresh(l));dismiss()}
  assert(has('Watch')&&has('Explore'));
- assert.deepEqual([...shut()],['Bait','Carrier','Counter','Decor','Eggs','Floor','Friends','Graphs','Helpers','My shop','Reserve','Visitors'])}
+ assert.deepEqual([...shut()],['Bait','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Graphs','Helpers','Moonlit','My shop','Reserve','Status','Visitors'])}
  // ---- Every closed tile keeps its place and says how to open it.
  {for(let k of all()){let why=menuShut(k);if(!why)continue;assert(tw(why)+14<=W,why);openMenu();quiet();tap(k);assert.equal(toast,why);assert.equal(panel,'menu')}everywhere();dismiss();
  show('explore');quiet();for(let l of ['Counter','Carrier']){tap(l);assert.equal(panel,'explore');assert.equal(toast,menuShut(l))}everywhere();
@@ -69,7 +69,7 @@ function run(){
  for(let k in menuInfo)if(['Bait','Carrier','Helpers'].includes(k)){state.menus.open=state.menus.open.filter(a=>a!==k)}
  state.incubator=newIncubator(clock);assert.equal(rest().length,NEWS);everywhere();tap('Got it');assert.equal(rest().length,1);tap('Got it');assert.deepEqual([...rest()],[]);
  state.menus.open=state.menus.open.filter(a=>a!=='Reserve');t.pet.good=0;t.pet.grown=false;assert(!adultHere());assert.equal(menuShut('Reserve'),'Raise a critter to adult first');t.pet.good=40*DAY;t.pet.grown=true;assert(adultHere(),'An adult lives here');assert.deepEqual([...rest()],['Reserve']);tap('Got it');
- state.reserve??=newReserve(clock);assert(rest().includes('Graphs'));tap('Got it');(state.friends??=[]).push({kind:'Snail',name:'Moss',at:clock});draw();assert.equal(menuShut('Friends'),'');assert.deepEqual([...shut()],[]);state.friends=[];ok();
+ state.reserve??=newReserve(clock);assert(rest().includes('Graphs'));tap('Got it');(state.friends??=[]).push({kind:'Snail',name:'Moss',at:clock});draw();assert.equal(menuShut('Friends'),'');assert.deepEqual([...shut()],['Finds']);state.finds=[0];draw();assert.deepEqual([...shut()],[]);state.friends=[];ok();
  // Nothing closes again.
  state.incubator=undefined;state.known=state.known.slice(0,1);draw();assert.deepEqual([...shut()],[])}
  // ---- A hint or a link that leads somewhere opens it.
