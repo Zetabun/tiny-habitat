@@ -104,7 +104,8 @@ function run(){
 }
 // No internet APIs, build dependencies, or external assets. Re-open with a running saved habitat.
 const html=fs.readFileSync(__dirname+'/dist/index.html','utf8');
-assert.ok(!/(?:<script[^>]+src=|<link|<img|\bfetch\(|\bimport\(|https?:\/\/)/.test(html));
+const icons=/<link rel="(?:apple-touch-icon|icon|manifest)"[^>]* href="[a-z0-9-]+\.(?:png|webmanifest)">/g;assert.equal(html.match(icons).length,3);
+assert.ok(!/(?:<script[^>]+src=|<link|<img|\bfetch\(|\bimport\(|https?:\/\/)/.test(html.replace(icons,'')));
 vm.runInNewContext('let stored=JSON.parse(localStorage.getItem("tinyHabitat.v1"));Date.now=()=>stored.seenAt+3600000;\n'+src+'\nassert.ok(!storageBad);assert.equal(panel,"away");assert.equal(tank().totals.ate,1);assert.equal(shopData().name,"Juniper");assert.equal(pick(0),1);assert.equal(shopData().visits,2);', {...sandbox});
 vm.runInNewContext('let stored=JSON.parse(localStorage.getItem("tinyHabitat.v1"));Date.now=()=>stored.seenAt;\n'+src+'\nassert.ok(!storageBad);assert.ok(!absence);assert.equal(tank().totals.ate,1);assert.equal(shopData().visits,2);', {...sandbox});
 console.log('Self-contained file, offline reload and second cold start passed');

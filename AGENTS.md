@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.10.0 · Phase 10 · 27 December 2026
+Game version 0.10.1 · Phase 10 patch 1 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -461,6 +461,14 @@ The original pages could not be opened from the build environment. Check them di
 - `reserveScene` draws six corners that recover with their notices. Gifts live in `decor` on page two and change ponds, flowers and fungi in every tank.
 - Reach it from the reserve tile on the Wildlife map, the Noticeboard and the hints.
 - `phase10.cjs` finishes all six notices from tanks built with shop supplies, and covers statuses, refusals, gifts, following, pairs, elders, time away, older and damaged saves, and the panels day and night at seven sizes.
+
+### Home screen icon (0.10.1)
+
+- `dist` also holds `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. The game still runs from `index.html` alone. These files only supply the icon and name when it is added to a home screen.
+- iOS needs a real, opaque PNG and rounds the corners itself. Never add transparency or rounded corners.
+- `node tools/make-icons.cjs` redraws all three from the splash frog. It needs Playwright, so it is not part of the tests. Run it after changing `bigFrog`.
+- On iOS a home screen app keeps its own storage, apart from Safari. A player moves a save with Settings, Export in Safari, then Import in the app.
+- `phase10.cjs` checks the links, sizes and opacity.
 
 ## Every new critter must have a personality
 
