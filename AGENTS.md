@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.24.0 · Phase 24 · 27 December 2026
+Game version 0.24.1 · Phase 24 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,6 +558,18 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 24 patch 1 · Night critters and leaving sleepers alone
+
+- **The guide.** Panel `night` opens from **Night critters** on the Wildlife map. How it works explains the hours, the signs, trapping and sleep. Where to look lists every nocturnal species from `nightOwls()`, so a new one appears by itself. Unknown species stay "Mystery critter", including in button labels.
+- **Best choice.** `bestTrip(k)` compares every open spot, trap and bait with `chances`, so fresh tracks and tides count. Go fills in all three on the trap screen. If a trap is already out it shows the map instead. Species from old stories lead to their story.
+- **Signs.** `daySign` draws the moon or sun on each map card. The time of day does not change catch odds. If that ever changes, correct the guide.
+- **First look.** `state.wild.owls` is set once the guide has been opened. Until then the button says New, and a sleeping day critter sometimes gives a hint. Neither shows during the first trip.
+- **Sleeping critters** cannot be given food, water, treats, live bait or snacks. `dozing(t)` is the one check, used by `care`, `offerBait`, `startGame` and every button. Play, cleaning and photos still work, and the critter opens its eyes for a moment.
+- **Exceptions.** `napping(p)` is false before a critter's first meal, so the first steps can always be finished. It is also false once `leaving(p)` shows its warning, so a player who only visits while it sleeps can still save it. In a pair, one that is still awake gets both of them fed.
+- **Hunger while asleep** no longer lowers health, because the player cannot help. The 72 hour leaving clock still runs. Hungry and Thirsty alerts wait until it wakes.
+- Sleep hours are unchanged: 9 pm to 9 am, or 9 am to 9 pm for night critters.
+- `phase241.cjs` covers all of this. Tests that feed critters must set the clock, so they do not depend on the time of day they run.
+
 ## Phase 24 · The last three species and the Deep wood
 
 The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite and ember drake come from folk tales and never come to a trap.
@@ -868,6 +880,7 @@ node phase21.cjs
 node phase22.cjs
 node phase23.cjs
 node phase24.cjs
+node phase241.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

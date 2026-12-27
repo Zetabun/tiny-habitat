@@ -6,7 +6,7 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const n=new Date(2026,11,26,9,0).getTime();
+ const n=new Date(2026,11,26,9,0).getTime();let clock=n;Date.now=()=>clock;
  function fresh(){state=blank(n);state.muted=true;startTank();let t=tank();t.last=n;return t}
  function grow(t,i,k,g='soil',water=0){t.cells[i]={o:k,g,w:water,dry:n+DAY*5,at:n,placed:n}}
  function resident(t,kind){t.plan={kind,critter:{...rollCritter(kind),stats:[5,5,5,5,5],grown:false,aged:0}};arrive(t,n);t.pet.name='Test';t.pet.food=t.pet.drink=t.pet.fun=100;t.pet.feeds=2;return t.pet}
@@ -39,13 +39,13 @@ function run(){
  t=fresh();grow(t,0,'leaves');grow(t,2,'twigs');p=resident(t,'Woodlouse');
  assert.equal(stage(p,n),'Baby');assert.equal(stage(p,n+HR),'Young');
  for(let i=1;i<=81;i++){
- let at=n+3*i*HR;advance(t,at);assert.ok(t.pet);
+ let at=n+3*i*HR;clock=at;advance(t,at);assert.ok(t.pet);
  while(t.chores.length)clean(t,0,at);
  care(t,'food');care(t,'play');care(t,'drink');
  if(i%8===0)p.playDay=null;
  if(i===8)assert.equal(stage(p,at),'Juvenile')
  }
- assert.equal(stage(p,t.last),'Adult');assert.ok(keys(rewards).every(id=>p.awards.includes(id)));assert.equal(state.ribbons.length,5);
+ clock=n;assert.equal(stage(p,t.last),'Adult');assert.ok(keys(rewards).every(id=>p.awards.includes(id)));assert.equal(state.ribbons.length,5);
  assert.ok(buy(t,'lily'));assert.ok(place(t,'lily',3,t.last));assert.equal(stats(t).green,2);
  state.ribbons=[];state.coins=200;scene='bays';panel='';button('Bay 2');button('Unlock bay');assert.equal(state.coins,50);assert.equal(state.slots,2);
  button('Bay 2');button('Buy tank');assert.equal(state.coins,30);assert.equal(state.tanks.length,2);assert.ok(valid(state));

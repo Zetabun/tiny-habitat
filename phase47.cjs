@@ -6,7 +6,8 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const n=now(),copy=o=>JSON.parse(JSON.stringify(o));
+ const n=new Date(2026,11,26,12).getTime(),copy=o=>JSON.parse(JSON.stringify(o));
+ Date.now=()=>n;
  function fresh(kind='Cricket'){
  state=blank(n);state.muted=true;absence=null;startTank();let t=tank();t.last=n;t.plan={kind};arrive(t,n);t.pet.name='Twig';t.step=8;return t
  }

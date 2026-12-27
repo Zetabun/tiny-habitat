@@ -6,7 +6,7 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const n=Math.floor(Date.now()/8500)*8500,copy=o=>JSON.parse(JSON.stringify(o));
+ const n=Math.floor(new Date(2026,11,26,12).getTime()/8500)*8500,copy=o=>JSON.parse(JSON.stringify(o));
  let clock=n;Date.now=()=>clock;
  function fresh(kind){
  clock=n;state=blank(n);state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;spotID=0;
@@ -60,7 +60,7 @@ function run(){
  let s=copy(state);bad(s.insects);assert(!valid(s))
  }
  for(let kind of kinds){
- t=fresh(kind);let p=t.pet,gender=p.gender;assert(['Male','Female'].includes(gender));
+ t=fresh(kind);if(profileOf(kind).nocturnal)clock=n+12*HR;let p=t.pet,gender=p.gender;assert(['Male','Female'].includes(gender));
  p.name='Ivy';personality(p);assert.equal(p.gender,gender);
  let old=copy(state);delete old.tanks[0].pet.gender;delete old.insects;
  assert(valid(old));restoreWorld(old);assert.equal(old.tanks[0].pet.gender,gender);old.tanks[0].pet.gender='invalid';assert(!valid(old));

@@ -6,7 +6,8 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const n=now(),copy=a=>JSON.parse(JSON.stringify(a));
+ const n=new Date(2026,11,26,12).getTime(),copy=a=>JSON.parse(JSON.stringify(a));
+ Date.now=()=>n;
  function fresh(k='Woodlouse'){
  state=blank(n);state.muted=true;startTank();let t=tank();
  t.cells=Array.from({length:64},()=>({g:'soil',placed:n}));
