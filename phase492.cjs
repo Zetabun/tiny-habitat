@@ -32,6 +32,12 @@ function run(){
  }else if(kind==='Scorpion'){
  for(let i=0;i<8;i++)t.cells[i].g='sand';
  obj(1,'rock');obj(2,'rock');obj(3,'driftwood');obj(4,'lamp');obj(5,'slab');obj(6,'seaglass')
+ }else if(kind==='Ember drake'){
+ for(let i=0;i<8;i++)t.cells[i].g='sand';
+ obj(1,'rock');obj(2,'rock');obj(3,'log');obj(4,'lamp');obj(5,'slab');obj(6,'twigs')
+ }else if(kind==='Ember drake'){
+ for(let i=0;i<8;i++)t.cells[i].g='sand';
+ obj(1,'rock');obj(2,'rock');obj(3,'log');obj(4,'lamp');obj(5,'slab');obj(6,'twigs')
  }else if(kind==='Axolotl'){
  while(t.cells.length<120)t.cells.push({});for(let i of [18,20]){obj(i,'pond',6);for(let j of [i+1,i+8,i+9])t.cells[j]={ref:i}}
  obj(1,'reeds',1);obj(2,'moss',1);obj(3,'flower');obj(4,'log');obj(5,'leaves')
@@ -48,6 +54,10 @@ function run(){
  if(kind==='Newt'){delete t.cells[11].o;obj(13,'reeds',1)}
  if(kind==='Firefly'){obj(13,'reeds',1);obj(14,'reeds',1);obj(16,'moss',1);obj(17,'moss',1)}
  if(kind==='Field mouse')obj(13,'seeds');
+ if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
+ if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');
+ if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
+ if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');
  if(kind==='Hedgehog'){obj(8,'leaves');obj(10,'leaves')}
  if(kind!=='Scorpion')obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
  routine(t,p);return t

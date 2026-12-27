@@ -131,6 +131,13 @@ art('Hermit crab','....kkkkk............. ..kkhhDDDkk........... .khhDeeeDDCk..k
 art('Hidden crab','....kkkkk...... ..kkhhDDDkk.... .khhDeeeDDCk... .khDeDDDeDCk... khDeDkkDDeDCk.. khDeDkDDDeDCk.. kDDeDDkkkeDCkk. kDDDeDDDDeDbbbk .kDCDeeeeDDbwbk .kCDDDDDDDCbkbk ..kCCDDDDCCkook ...kkCCCCCkkrok .....kkkkkkkkk.')
 art('Scorpion','.....kkkkkk........... ...kkfggggfkk......... ..kffekkkkefgk........ ..kfekk..kkefgk..kkk.. .kfekk.....kkhk.keegk. .kfek.......kkk.kegkkk .kdek...........kekegk .kdekkkkkkkkkkkkkdkekk .kdeefkfekfekfeegekkk. ..kdeefeefeefeewwewwk. ...kdeddeddedeewkewkkk ....kkdcddcddceeeeeeek ...kdkkdkkdkkddkkkkfgk ..kdk.kdk.kdk.kdkkeekk ..kk..kk..kk..kk.kkkk.')
 art('Axolotl','........G........G.... ......G.GokkkkkkoG.G.. .kk...GoGkEEEEEEkGoG.. kFFk.GG.kEEEEEEEEk.GG. kFEFk.GokEkEEEEkEkoG.. .kFEFkkkkEkEEEEkEkk... ..kEFEEEkEEEkkEEEk.... ...kkEEEkFiEEEEiFk.... .....kEEEkFEEEEFk..... .....kFEFFkkkkkk...... .....kFkkFkkFk........ .....kk..kk.kk........')
+art('Earthworm','...............kkkkk. ..............kEEEEFk .....kkkkk....kEkFkFk ....kEEEEFk...kFkFkGk ...kEFFFFFGk..kiFFFik ...kFGFGFhpk..kFFkFGk ..kEFkkkkkhpk.kEFFGk. ..kFGk...kphpkEFFGk.. .kEFk.....kppFFFGk... kEFGk......kkFGGk.... kkkk.........kkk.....')
+art('Earthworm long','...............kkkkk. ..............kEEEEFk ..............kEkFkFk ..............kFkFkGk ..............kiFFFik ..............kFFkFGk ..kkkkkkkkkkkkkEFFGk. .kEEEEEEEEEhhpEFFFGk. kEFGFGFGFGFpppFFFGk.. kFGGGGGGGGGdddGGGk... .kkkkkkkkkkkkkkkk....')
+art('Moss sprite','......kk..kkk...... .....kymkkmylk..... .....kmllklmlk..... ......kklklkk...... ....kkkkkjkkkkk.... ..kkymmkjkmymllkk.. .kymmmlmmmmmmlmljk. .kmmlllhhhhhllllmk. kmmlhhhhhhhhhhhlljk kmlhhwkhhhhhwkhhljk klmhhkkhhhhhkkhhjlk klmhiiihhkhhiiihljk .kllhhhhhhhhhhhljk. .kjmlmhhhhhhhlmjlk. ..kjlmjlmljlmjljk.. ...kkjkkjkjkkjkk... ....kckk...kkck.... ....kkk.....kkk....')
+art('Ember drake','...............k..k... .k............kgkkgk.. kgk..........kgekkgek. kogk......kk.kkeeeeekk krok....kkfkkeoooeeeek .krk...kfffkkooowkoook .kek..kfeffkkooookkoik kerk.kfeeefkkroooooiik kerkkkeeeeekkrooooohhk .keekroeeekrookhhhhhhk .kreeooooorooookkkkkk. ..kreoooooooohhhk..... ...krroohhhhhhhk...... ....krrkkkhhrrkk...... ....kgkgk.kgkgk....... .....k.k...k.k........')
+art('flame','....k... ...kok.. ..kook.k ..kofkok .koffook kofggfok kofhgfok .kofhfok ..kkkkk.')
+art('Worm head','.kkkkk.. kEEEEFk. kEkFkFk. kFkFkGk. kiFFFik. kFFkFGk. kEFFGk.. EFFGk... .kFFGk.. .kFFGk..')
+art('note','..kkk. ..kwwk ..kwkk ..kwk. kkkwk. kwwwk. kwwk.. .kk...')
 art('Curled hedgehog','......k..k..k...... ...k.kek.kek.k..... ...kekdekkdekek.k.. .kkkdekdekdekdkek.. ..kdekcdekdekdekk.. kkekdekcdekdekdck.. .kdekcdekdekcdekkk. kkcdekcdkkkkkdekdk. .kdekcdkphhhpkdekk. ..kcdekkhkkhhkcdk.. .kkkcdekphhhikdkkk. ...kkcdekkkkkdck... ....kkkcdcdckkk.... .......kkkkk.......')
 // Closed eyes replace a few pixels, listed as row, column and text. Every resident needs an entry.
 const lids={
@@ -151,7 +158,10 @@ const lids={
  'Gecko':[[2,12,'DDDD'],[3,12,'kDDk'],[4,12,'DkkD']],
  'Hermit crab':[[3,14,'oo'],[3,18,'oo'],[4,14,'kk'],[4,18,'kk']],
  'Scorpion':[[9,15,'ee'],[9,18,'ee'],[10,15,'kk'],[10,18,'kk']],
- 'Axolotl':[[4,10,'E'],[4,15,'E'],[5,9,'kkk'],[5,14,'kkk']]
+ 'Axolotl':[[4,10,'E'],[4,15,'E'],[5,9,'kkk'],[5,14,'kkk']],
+ 'Earthworm':[[2,16,'F'],[2,18,'F'],[3,15,'kk'],[3,18,'kk']],
+ 'Moss sprite':[[9,5,'hh'],[9,12,'hh'],[10,5,'kk'],[10,12,'kk']],
+ 'Ember drake':[[5,16,'oo'],[6,17,'kk']]
 };
 for(let [k,edits] of Object.entries(lids)){
  let rows=sprites[k].slice();
@@ -328,8 +338,8 @@ const lures=[['Berries','berry',2],['Seeds','clover',3],['Grubs','bug',4]];
 const sites=[
  ['Leaf litter','leaves',[0,1,2],[0,1,3,7]],
  ['Clearing','flower',[1,2,0],[2,3,5,6]],
- ['Brook','pond',[2,0,1],[4,1,2]],
- ['Moss bog','moss',[0,1,2],[1,9,8]],
+ ['Brook','pond',[2,0,1],[4,1,2,17]],
+ ['Moss bog','moss',[0,1,2],[1,9,8,17]],
  ['Reed bed','reeds',[1,0,2],[3,9,4]],
  ['Quiet pool','pond',[2,0,1],[4,8,6,16]],
  ['Windfalls','windfall',[0,1,2],[10,7,6,0]],
@@ -346,9 +356,9 @@ const sites=[
 const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:8,key:'heather'},{name:'Rocky shore',need:10,key:'shore'}],areaOf=s=>floor(s/3);
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
-// The species weights correspond to the local pool in sites.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,4]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2]];
+// One weight per species, used by the pools in sites. The last two never come to a trap, so theirs are 0.
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,4,1,0,0]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -494,21 +504,24 @@ const species={
  Gecko:['A warm branch and a dry den suit a wall climber.','A branch, a burrow and 7 warmth.','Pebble','Moths',c=>c.branch&&c.burrow&&c.warm>=7,7],
  'Hermit crab':['Warm sand, a drink and a spare shell to try on.','Sand, a shell, water and 5 warmth.','Pinch','Seaweed',c=>c.sand&&c.shell&&c.wet&&c.warm>=5,7],
  Scorpion:['Hot, dry stones hide a shy night hunter.','Sand, two rocks, 8 warmth and no moisture.','Ember','Beetles',c=>c.sand&&c.rock>=2&&c.warm>=8&&!c.moist,8],
- Axolotl:['Deep, cool water hides a rare smile.','A large tank, a large pond and at most 1 warmth.','Coral','Water snails',c=>c.big&&c.lake&&c.warm<=1,9]
+ Axolotl:['Deep, cool water hides a rare smile.','A large tank, a large pond and at most 1 warmth.','Coral','Water snails',c=>c.big&&c.lake&&c.warm<=1,9],
+ Earthworm:['Deep, dark, damp soil hides a quiet gardener.','Three soil, 6 moisture and at most 3 light.','Wriggle','Old leaves',c=>c.soil>=3&&c.moist>=6&&c.light<=3,4],
+ 'Moss sprite':['A mossy, spotless home may draw an old friend.','Six moss and a log.','Tuft','Moss tea',c=>c.moss>=6&&c.log,10],
+ 'Ember drake':['Stones that stay hot may wake an old fire.','Two rocks or slabs and 10 warmth.','Cinder','Hot embers',c=>c.rock+c.slab>=2&&c.warm>=10,10]
 };
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
-const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60};
+const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75};
 const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,MOONLIT=.02;
 // Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
 const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[0,150,300];
-const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1};
+const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5};
 // Real Red List categories. Each critter stands for one real species, with the place and year of its assessment.
-// Never guess one: AGENTS.md lists the sources. NE means nobody has assessed it.
-const redLevels={LC:['Least concern','#8bc34a','Not close to dying out at the moment.'],NT:['Near threatened','#d6cf3f','Close to being at risk of dying out.'],VU:['Vulnerable','#f7ac59','At high risk of dying out in the wild.'],EN:['Endangered','#ee7d43','At very high risk of dying out in the wild.'],CR:['Critically endangered','#dd4f3d','At extreme risk of dying out in the wild.'],NE:['Not evaluated','#C6b8ac','We found no Red List assessment for it.']};
+// Never guess one: AGENTS.md lists the sources. NE means nobody has assessed it. FT marks a creature from folk tales, and is not a Red List category.
+const redLevels={LC:['Least concern','#8bc34a','Not close to dying out at the moment.'],NT:['Near threatened','#d6cf3f','Close to being at risk of dying out.'],VU:['Vulnerable','#f7ac59','At high risk of dying out in the wild.'],EN:['Endangered','#ee7d43','At very high risk of dying out in the wild.'],CR:['Critically endangered','#dd4f3d','At extreme risk of dying out in the wild.'],NE:['Not evaluated','#C6b8ac','We found no Red List assessment for it.'],FT:['Only in stories','#c9a6e8','It is not a real animal, so it has no Red List status.']};
 const redList={
  Woodlouse:['LC','Common rough woodlouse','Great Britain','Very common. It helps to turn dead wood and leaves into soil.','Leave a pile of old logs to rot in a quiet corner.'],
  Snail:['LC','Garden snail','Europe','At home in most gardens, parks and hedges.','Skip the slug pellets. They harm other wildlife too.'],
@@ -526,7 +539,10 @@ const redList={
  Gecko:['LC','Moorish gecko','Red List','It lives around the Mediterranean, often on walls near lights. It is not a wild British species.','If you meet one on holiday, enjoy the show and let it be.'],
  'Hermit crab':['NE',"St Piran's hermit crab",'South-west England','It vanished from Britain in the 1980s and was found in Cornwall again in 2016.','Leave empty shells on the beach. One could be a crab\'s next home.'],
  Scorpion:['NE','Yellow-tailed scorpion','Southern Europe','A colony has lived in the walls of Sheerness docks in Kent for over 150 years.','If you spot one, look but do not touch. It would rather hide.'],
- Axolotl:['CR','Mexican axolotl','Red List, 2019','Wild only in southern Mexico City. Counts fell from 6,000 per square km in 1998 to 36 in 2014.','Never set a pet one free. It could spread disease.']
+ Axolotl:['CR','Mexican axolotl','Red List, 2019','Wild only in southern Mexico City. Counts fell from 6,000 per square km in 1998 to 36 in 2014.','Never set a pet one free. It could spread disease.'],
+ Earthworm:['NE','Common earthworm','No assessment yet','A 2023 study estimated that the UK lost about a third of its earthworms in 25 years.','Leave fallen leaves on the soil and dig less. Worms do the digging.'],
+ 'Moss sprite':['FT','Moss folk','German forest legends','The Brothers Grimm wrote of little men and women dressed in green moss.','Real moss shelters tiny animals. Leave some on walls and stones.'],
+ 'Ember drake':['FT','Fire dragon','Old English legends','In Beowulf, a poem over 1,000 years old, a dragon guards a hoard of treasure.','Real lizards need wild, sunny places. Keep to paths on heaths.']
 };
 // The warden's notices: id, title, critter, releases needed, coins, gift, the habitat it must leave from.
 const notices=[
@@ -568,6 +584,107 @@ function validCards(s){
 }
 // A frame, stand or case remembers its cards in c, one for each place.
 function validHolder(a,s){return a.c==null||Object.hasOwn(cardSlots,a.k)&&Array.isArray(a.c)&&a.c.length===cardSlots[a.k]&&a.c.every(id=>id===null||typeof id==='string'&&!!s.cards?.got&&Object.hasOwn(s.cards.got,id))}
+// ---- Old stories. Two species never come to a trap. A home that matches a story, kept that way for long enough,
+// leaves a trail in the Deep wood. Each tank keeps its own count, which waits while the home does not match.
+const TALES=12;
+const tales={
+ 'Moss sprite':{title:'The green folk',span:3*DAY,sign:'Green lights are dancing in the Deep wood',light:['m','y'],
+  story:'A small green someone visits mossy homes, but only where the floor is spotless. Keep one so for three days.',
+  rows:(c,t)=>{let mess=t.chores.filter(j=>['Scoop','Algae','Mould','Weed'].includes(j.name)).length;return [['Moss',c.moss,6,'moss'],['Log',c.log,1,'log'],['Spotless',mess?mess+' to clean':(t.soiling||0)>=25?'Airing':'Yes',!mess&&(t.soiling||0)<25,'brush']]}},
+ 'Ember drake':{title:'The old fire',span:DAY,sign:'Sparks are drifting over the Deep wood',light:['o','g'],
+  story:'Old fire wakes where stones stay hot for a day and a night. It trusts only a keeper that a lizard loves.',
+  rows:c=>[['Hot stones',c.rock+c.slab,2,'rock'],['Warmth',c.warm,10,'temp'],[met('Sand lizard')?'Sand lizard':'A basking friend',lizardLove()?'Best friend':'Not yet',lizardLove(),'heart']]}
+};
+const mythic=k=>redList[k][0]==='FT',talesOpen=()=>state.known.length>=TALES,lizardLove=()=>!!state.log?.['Sand lizard']?.awards.includes('Best friend');
+const taleMet=([,n,goal])=>typeof goal==='boolean'?goal:n>=goal,trailOut=()=>keys(tales).find(k=>state.tales?.[k]?.out);
+function validTales(s){
+ const nat=x=>Number.isSafeInteger(x)&&x>=0,obj=a=>a==null||typeof a==='object'&&!Array.isArray(a),known=k=>kinds.includes(k)&&redList[k][0]==='FT';
+ return obj(s.tales)&&Object.entries(s.tales||{}).every(([k,a])=>known(k)&&a&&nat(a.out)&&nat(a.n)&&(a.last==null||['Male','Female'].includes(a.last)))&&
+  s.tanks.every(t=>obj(t.tale)&&Object.entries(t.tale||{}).every(([k,n])=>known(k)&&nat(n)&&n<=3*DAY))
+}
+function taleTime(t,c,at,end){
+ if(practice||!talesOpen())return;
+ for(let k in tales){
+  let q=tales[k];if(state.tales?.[k]?.out||!q.rows(c,t).every(taleMet))continue;
+  let a=t.tale??={};a[k]=min(q.span,floor((a[k]||0)+end-at));
+  if(a[k]<q.span)continue;
+  let b=(state.tales??={})[k]??={out:0,n:0};b.out=end;for(let o of state.tanks)if(o.tale)delete o.tale[k];
+  historyEvent(t,end,'leaf','Something came to look, then slipped away to the Deep wood.')
+ }
+}
+// The home that is closest to a story, so its checklist always shows the best one.
+function taleTank(k){
+ let best=null;state.tanks.forEach((t,i)=>{let rows=tales[k].rows(stats(t),t),n=rows.filter(taleMet).length*10+9*(t.tale?.[k]||0)/tales[k].span+(i===state.current?.1:0);if(!best||n>best.n)best={t,i,rows,n}});return best
+}
+let taleKind='Moss sprite',trailStep=0,trailAt=0;
+function openTales(k=trailOut()){if(menuShut('Map'))return notify(menuShut('Map'));if(!talesOpen())return notify('Find '+TALES+' species first');state.tales??={};if(tales[k])taleKind=k;show('tales');save()}
+function holdTime(ms){let h=floor(ms/HR);return h>=24?floor(h/24)+'d '+h%24+'h':h+'h '+floor(ms%HR/60000)+'m'}
+// Tall trunks, mist and the lights of whoever is out there. Each step of a trail goes deeper in.
+function deepWood(x,y,w,h,k,step=0){
+ let r=rng(41+step*97+(k==='Moss sprite'?0:13)),fire=k==='Ember drake',tone=fire?['#2a1c33','#46273c','#6b3341']:['#14303a','#1d4a48','#2b6a55'];
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+ rect(x,y,w,h,tone[0]);oval(x+w/2,y+h*.7,w*.52,h*.52,tone[1]);oval(x+w/2,y+h*.76,w*.34,h*.36,tone[2]);
+ for(let i=0;i<11;i++){let u=x+i*w/10+r(9)-4,a=2+r(3);rect(u,y,a,h*.8,tone[1]);rect(u,y,1,h*.8,tone[2])}
+ for(let i=0;i<7;i++){let u=x+i*w/6+r(13)-6,a=5+r(5);if(abs(u-x-w/2)<24)continue;rect(u,y,a,h,'k');rect(u+1,y,a-2,h,'#4a3040');rect(u+1,y,1,h,'#7a4c4e');for(let j=0;j<h;j+=9)rect(u+2,y+j+r(5),2,3,'#352433');if(!fire){rect(u+a-2,y+h*.5+r(9),2,14,'j');rect(u+a-2,y+h*.5+r(9),1,9,'l')}}
+ oval(x+w/2,y+h+5,w*.62,17,'k');oval(x+w/2,y+h+7,w*.62,17,fire?'#6b3f3a':'a');for(let i=0;i<13;i++)fern(x+6+i*w/12,y+h,2+i%2,40+i+step);
+ for(let i=0;i<4;i++){let u=x+((i*53+T*(4+i))%(w+50))-25;alpha(.13,()=>oval(u,y+h*.62+i*7,27,5,fire?'i':'w'))}
+ for(let i=0;i<12+step*4;i++){let a=(T*.13+r(97)/97)%1,u=x+r(w),v=fire?y+h-a*h:y+12+r(max(1,h-28))+sin(T+i)*4;if(sin(T*2+i)>-.4)rect(u+sin(T*1.4+i)*3,v,fire&&i%3===0?2:1,fire&&i%3===0?2:1,tales[k].light[i%2])}
+ ctx.restore()
+}
+function wisp(x,y,k,s=1){let [a,b]=tales[k].light,q=1+.12*sin(T*4);alpha(.16,()=>oval(x,y,13*s*q,13*s*q,a));alpha(.3,()=>oval(x,y,8*s*q,8*s*q,a));oval(x,y,4*s,4*s,b);oval(x,y-1,2*s,2*s,'w')}
+function talesView(){
+ if(!talesOpen())return show('wild');
+ let k=taleKind,q=tales[k],known=met(k),book=state.tales?.[k],out=!!book?.out,y=modalBox(344,'Old stories'),x=X-85;
+ keys(tales).forEach((a,i)=>{btn(tales[a].title,x+i*86,y,84,22,()=>taleKind=a,a===k?'green':'gold');if(state.tales?.[a]?.out)callMark(x+i*86+81,y-6,'!')});
+ frame(x,y+27,170,72,'k','n','t');deepWood(x+3,y+30,164,66,k);
+ if(out)wisp(X-48+sin(T*.9)*7,y+66+sin(T*1.7)*5,k);
+ petSprite({kind:k,coat:0},X+(out?30:0),y+69,2,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'k'])),false);if(!known)txt('?',X+(out?30:0),y+62,q.light[1],'center',2);
+ let tag=known?k+(book?.n?'   ×'+book.n:''):'Never seen',w=tw(tag)+12;box(x+4,y+31,w,13,'k');txt(tag,x+4+w/2,y+34,'w');
+ textBlock(q.story,X,y+106,162,'b');
+ if(out){
+  frame(x,y+146,170,83,known?'#e1f3bc':'y','j','w');wisp(X,y+166,k);textBlock(q.sign+'!',X,y+183,150,'b');
+  txt(known?'It has come back to see you.':'Somebody is out there.',X,y+212,'j');
+  btn('Follow the lights',x,y+235,170,32,()=>followTrail(k),'green','leaf')
+ }else{
+  let best=taleTank(k),all=best?.rows.every(taleMet),ms=best?.t.tale?.[k]||0;
+  if(best){
+   txt(all?'All is ready in '+bayName(best.i).toLowerCase():'Closest home:  '+bayName(best.i),X,y+145,all?'j':'c');
+   best.rows.forEach((row,i)=>{let [label,n,goal,icon]=row,ok=taleMet(row),v=y+157+i*21;frame(x,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');spr(icon,x+13,v+10);txt(label,x+26,v+6,'b','left');txt(typeof goal==='boolean'?n:n+' / '+goal,X+(ok?64:78),v+6,ok?'j':'r','right');if(ok)spr('tick',X+75,v+10)});
+   rect(x,y+221,170,14,'b');rect(x+1,y+222,168,12,'p');rect(x+1,y+222,round(168*ms/q.span),12,'m');txt(ms||all?'Kept for '+holdTime(ms)+' of '+holdTime(q.span).replace(' 0h',''):'Waiting for a home like this',X,y+225,'k');
+   btn(best.i===state.current&&scene==='home'?'Back to the tank':'Go to '+bayName(best.i).toLowerCase(),x,y+238,170,28,()=>{state.current=best.i;scene='home';dismiss();save()},'green','leaf')
+  }
+ }
+ btn('Wildlife map',x,y+272,84,26,()=>show('wild'),'gold');btn('Field book',X+1,y+272,84,26,()=>{tab=0;show('book')},'gold','book')
+}
+function followTrail(k){
+ if(!state.tales?.[k]?.out)return openTales(k);
+ if(carrierFull())return notify('Make room in your carrier first');
+ taleKind=k;trailStep=0;trailAt=T;show('trail');chime(620)
+}
+// Three lights lead the way. There is no wrong turn and no hurry.
+function trailView(){
+ let k=taleKind;if(!state.tales?.[k]?.out)return openTales(k);
+ let y=modalBox(270,'The Deep wood'),x=X-85,s=trailStep,a=min(1,(T-trailAt)/.7);
+ frame(x,y,170,166,'k','n','t');deepWood(x+3,y+3,164,160,k,s+1);
+ let [u,v]=[[X-44,y+66],[X+46,y+92],[X-6,y+48]][s],[p,q]=s?[[X-44,y+66],[X+46,y+92]][s-1]:[X,y+176],e=a*a*(3-2*a),bx=p+(u-p)*e+sin(T*1.7)*3,by=q+(v-q)*e+sin(T*2.6)*3;
+ for(let j=1;j<5;j++)alpha(.5-j*.1,()=>oval(p+(u-p)*max(0,e-j*.09),q+(v-q)*max(0,e-j*.09),2,2,tales[k].light[0]));
+ if(s===2)alpha(.5*a,()=>spr(k,X,y+112,3,false,Object.fromEntries(keys(P).map(c=>[c,'k']))));
+ wisp(bx,by,k,1+s*.15);
+ for(let j=0;j<3;j++)box(X-17+j*12,y+150,9,7,j<s?tales[k].light[1]:'#6d5a72','k');
+ textBlock(['A light bobs between the trees. Tap it to follow.','It stopped to wait for you. Keep going.','Something is right behind it. One more step.'][s],X,y+177,150,'b');
+ // Buttons below are a second way to take each step.
+ let go=()=>{if(T-trailAt<.45)return;if(trailStep<2){trailStep++;trailAt=T;chime(620+trailStep*140)}else meetTale(k)};
+ hit('Follow the light',x,y,170,166,go);
+ btn(s<2?'Follow it':'Say hello',x,y+212,112,28,go,'green','leaf');btn('Later',X+31,y+212,54,28,()=>openTales(k),'gold')
+}
+function meetTale(k){
+ let b=state.tales?.[k],n=now();if(!b?.out||carrierFull())return false;
+ let c=rollCritter(k,moonChance());
+ // The next one to visit can always pair with the last.
+ if(b.last)c.gender=b.last==='Male'?'Female':'Male';
+ b.out=0;b.n++;b.last=c.gender;bringHome(makePet(c,n),n,'I came to see if the stories about you were true.');
+ revealAt=T-1.5;show('catch');fx(k);save();return true
+}
 function validReserve(s){
  const r=s.reserve,nat=x=>Number.isSafeInteger(x)&&x>=0,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>notices.some(q=>q.id===x);
  return r==null||obj(r)&&nat(r.at)&&obj(r.homes)&&Object.entries(r.homes).every(([k,n])=>kinds.includes(k)&&nat(n))&&
@@ -772,7 +889,7 @@ function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let w
 function menuSeen(k){let m=state.menus;if(m)m.fresh=m.fresh.filter(a=>a!==k)}
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
-const menuPanels={shop:'Shop',crate:'Shop',care:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+const menuPanels={shop:'Shop',crate:'Shop',care:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
@@ -789,8 +906,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.23.0';
+const VERSION='0.24.0';
 const CHANGES=[
+ ['0.24.0','Old stories',['The earthworm, at the Brook and the Moss bog.','A new place on the map, the Deep wood, opens at 12 species. It has two old stories to tell.','Live up to a story and somebody may leave you a trail to follow.','20 species to find, and 92 cards.']],
  ['0.23.0','Collectable cards',['80 cards to earn: four for each species, and 12 for shop achievements.','Keep them in your card folder, under More.','Show them off with frames, stands, a board and a glass case.','You get cards for milestones you have already reached.']],
  ['0.22.0','Your shopkeeper',['Choose a male or female shopkeeper at the start of a new game, and name them.','Already playing? Tap Shopkeeper in Settings or My shop.','They greet you, give hints and walk the shop floor.']],
  ['0.21.0','The large tank rack',['Large tanks have a rack of their own, separate from the tank shelf.','It opens with 3 bays and 8 species, and starts with one space.','Moving a tank there frees its bay for a new one.','Tanks you had already enlarged keep their place for free.']],
@@ -874,7 +992,7 @@ function mendTimes(v){
  if(v&&typeof v==='object')for(let k of keys(v)){let x=v[k];if(typeof x==='number'){if(x>1e11&&!Number.isInteger(x))v[k]=floor(x)}else mendTimes(x)}
  return v
 }
-function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)}
+function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)}
 // Traits, partners, carried critters and eggs. Every one is checked like a resident at home.
 function validGenes(c,wild=false){
  const nat=x=>Number.isSafeInteger(x)&&x>=0;
@@ -1034,7 +1152,7 @@ function discover(kind){
 }
 function arrive(t,now){
  let {kind,critter,egg}=t.plan,p=makePet(critter||{kind},now);
- if(!egg)historyEvent(t,now,'leaf','A '+kind.toLowerCase()+' moved into this bay.');
+ if(!egg)historyEvent(t,now,'leaf',oneKind(kind).replace('a','A')+' moved into this bay.');
  if(discover(kind))p.reward=25;
  homeWith(t,p,now)
 }
@@ -1074,7 +1192,7 @@ function settle(t,p,n=now()){
  let old=t.pet;t.mate=old;t.pet=p;t.court=0;t.introduce=true;delete t.missed;tidyPlaces(t,old);routine(t,p);entry(p);
  thought(p,n,'I moved in with '+(old.name||'a friend')+'.','heart');thought(old,n,'I have company now!','heart')
  }
- historyEvent(t,n,'leaf',(p.name||'A '+p.kind.toLowerCase())+' moved in.');save();return true
+ historyEvent(t,n,'leaf',(p.name||oneKind(p.kind).replace('a','A'))+' moved in.');save();return true
 }
 // The profile, games and photos follow one partner at a time.
 function swapPair(t){if(!t.mate)return;[t.pet,t.mate]=[t.mate,t.pet];tidyPlaces(t,t.pet);den(t,t.pet);reaction=null;finger=null}
@@ -1568,7 +1686,7 @@ function advance(t,n){
  // Everything that happens is dated with this time, and saves only accept whole milliseconds.
  end=Math.ceil(end);
  let h=(end-at)/HR,sleep=p&&sleepAt(p,at),wake=p&&!sleep?h:0;
- ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);
+ ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);taleTime(t,c,at,end);
  if(p){
  drain(p,wake);
  growGarden(t,fit,growing,at,end,h);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,n);
@@ -1703,7 +1821,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['pet','fit','likes','log','diary','advice','pair'],needsTank=['enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -1818,7 +1936,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!sleepAt(p,n)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(state.reserve?.news.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');
+ if(state.reserve?.news.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');
  if(carried().some(a=>a.fresh))out.add('Carrier');
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
@@ -1929,6 +2047,7 @@ function nextGoal(){
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
  if(found<areas[4].need)return {s:'Find '+areas[4].need+' species to open the Rocky shore.',n:found,of:areas[4].need,icon:'leaf',go:book};
  if(up===5&&found<15)return {s:'Find 15 species to unlock bay 6.',n:found,of:15,icon:'leaf',go:book};
+ if(found<kinds.length&&kinds.every(k=>met(k)||mythic(k)))return {s:trailOut()?'Follow the lights in the Deep wood.':'Follow the old stories of the Deep wood.',n:found,of:kinds.length,icon:'book',go:()=>openTales()};
  if(found<kinds.length)return {s:'Find all '+kinds.length+' species.',n:found,of:kinds.length,icon:'book',go:book};
  let pal=state.slots===3&&closestFriend();
  if(pal)return {s:'Raise '+petName(pal.p)+' to Best friend to unlock bay 4.',n:pal.n,of:10,unit:'d',icon:'heart',go:()=>{bayID=3;show('bay')}};
@@ -1958,7 +2077,7 @@ function homeStep(t,c,p,get){
  let k=p.kind,own=p.name||'your '+k.toLowerCase(),who=own[0].toUpperCase()+own.slice(1),floorTiles=t.cells.filter(a=>a.g==='soil'&&!a.w&&a.ref==null).length,plot=t.cells.some(a=>a.g==='soil'&&!a.o&&a.ref==null);
  if(eggFits(t,k))return ['This home is just right for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
  if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop('soil')];
- let ground=['Sand lizard','Gecko','Hermit crab','Scorpion'].includes(k)?'sand':'soil';
+ let ground=['Sand lizard','Gecko','Hermit crab','Scorpion','Ember drake'].includes(k)?'sand':'soil';
  if(!c.soil&&!c.sand&&k!=='Axolotl')return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Shop and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
  let list=eggNeeds(k,c).filter(([,n,goal,low])=>low?n>goal:n<goal),[label,n,goal,low]=list[0],more=goal-n,add=(item,text)=>[text,get(item)];
  if(low)return [label==='Light'?who+' likes it dim. Pack up a lamp or a lantern.':label==='Warmth'?who+' likes it cool. Pack up a rock or a lamp.':who+' likes it dry. Pack wet items or wait for the soil to dry.',()=>{tool='pack'}];
@@ -1983,8 +2102,8 @@ function homeStep(t,c,p,get){
  Warmth:()=>c.sand<4?add('sand','Spread four sand tiles to add warmth.'):add(more>=3?'lamp':'rock',who+' loves heat. Add '+(more>=3?'a heat lamp.':'a rock.')),
  Light:()=>add('lantern',who+' needs more light. Add a lantern.'),Log:()=>add('log',who+(k==='Hedgehog'?' looks for beetles under a log.':' likes to hide under a log.')+' Add one.'),'Seed pile':()=>add('seeds',who+' nibbles seeds all day. Put down a seed pile.'),
  Branch:()=>add('branch',who+(k==='Spider'?' hangs its web from a branch.':' loves to climb.')+' Add a branch.'),Burrow:()=>add('burrow',who+' hides in a dry den. Add a burrow.'),Twigs:()=>add('twigs',who+' ties its web to twigs. Add some.'),
- Reeds:()=>add('reeds',who+' feels safe among reeds. Plant some.'),Moss:()=>add('moss',who+' rests on moss. Add some.'),
- Shell:()=>add('shell',who+' likes a spare shell to try on. Add one.'),Rocks:()=>add('rock',who+' squeezes under rocks. Add '+(more>1?'two.':'one more.')),Water:()=>c.dish?add('water','Fill the dish for '+own+' with one pour of water.'):add('dish',who+' needs a drink. Put down a dish.')
+ Reeds:()=>add('reeds',who+' feels safe among reeds. Plant some.'),Moss:()=>add('moss',goal>1?who+' lives in deep moss. Add '+more+' more patch'+(more===1?'':'es')+'.':who+' rests on moss. Add some.'),
+ Shell:()=>add('shell',who+' likes a spare shell to try on. Add one.'),'Hot stones':()=>add('rock',who+' sleeps on hot stones. Add '+(more>1?'two rocks.':'one more rock.')),Rocks:()=>add('rock',who+' squeezes under rocks. Add '+(more>1?'two.':'one more.')),Water:()=>c.dish?add('water','Fill the dish for '+own+' with one pour of water.'):add('dish',who+' needs a drink. Put down a dish.')
  }[label]()
 }
 // Every hint comes with the action it describes, so tapping it always helps.
@@ -2021,6 +2140,7 @@ function guideStep(t,c){
  if(baby)return ['A baby '+baby.kind.toLowerCase()+' has hatched! Tap here to meet it.',()=>meetBaby(baby)];
  if(state.reserve?.news.length)return [notices.find(q=>q.id===state.reserve.news[0]).title+' is complete! Tap here to see the reserve.',openReserve];
  let egg=eggHint(t)||helperHint(t);if(egg)return egg;
+ if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
  let nudge=state.guide&&t.step>=8&&floor(T/10)%2===1&&menuNudge();if(nudge)return nudge;
@@ -2039,6 +2159,7 @@ function guideStep(t,c){
  let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  let z=state.wild?.set,next=carriedOne();
  if(next)return homeStep(t,c,next,get);
+ if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
  return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
 }
@@ -2067,7 +2188,7 @@ const needInfo={
  Warmth:['temp','Warmth','Add rocks, sand or a lamp','rock','Keep it cool'],Light:['sun','Light','Add a lamp or a lantern','lantern','Keep it dim'],
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
- Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],Water:['dish','Water','Fill a water dish','dish']
+ Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
 };
 // The carried critter an empty tank is being built for.
 const moving=t=>t&&!t.pet&&!t.egg&&!t.plan&&!t.gone&&!t.nursery?carriedOne():null;
@@ -2516,7 +2637,7 @@ function animal(t){
  oval(x,y+5*s,6*s,2*s,'#12232e64');
  if(['Ladybird','Firefly'].includes(k)&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
  if(stageID===3)alpha(.17,()=>oval(x,z,17,14,'y'));
- art(()=>{if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3&&!['Field mouse','Toad','Spider','Gecko','Hermit crab','Scorpion','Axolotl'].includes(k)?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep)});
+ art(()=>{if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3&&!['Field mouse','Toad','Spider','Gecko','Hermit crab','Scorpion','Axolotl','Earthworm','Moss sprite','Ember drake'].includes(k)?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep)});
  if(stageID===3||stageID===2)rect(x-2,z+3,4,1,stageID===3?'g':'h');
  if(!active&&!sleep&&(p.bond>=65||p.awards.includes('Best friend'))&&T%12<2.2){for(let j=0;j<2;j++)spr('heart',x+sin(T*3+j)*10,z-12-j*7-round(T%12*3))}
  if(!sleep&&k==='Cricket'&&T%8<1.4)for(let j=0;j<2;j++)line(x+10+j*3,z-3,x+13+j*3,z-6,'h');
@@ -2715,7 +2836,10 @@ const profiles={
  Gecko:{home:['slab','branch','burrow'],haunt:'branch',pace:4.5,mode:'dash',acts:['Climbing glass','Licking its eye'],game:'Moth snap',style:'catch',token:'moth'},
  'Hermit crab':{home:['shell','driftwood','sand'],haunt:'shell',pace:6,mode:'walk',acts:['Trying a shell','Tucked in'],game:'Shell shuffle',style:'memory',token:'shell'},
  Scorpion:{nocturnal:true,home:['rock','driftwood','slab'],haunt:'rock',pace:5.5,mode:'dash',acts:['Glowing','Tail up'],game:'Moon watch',style:'sun',token:'moon'},
- Axolotl:{nocturnal:true,home:['pond'],haunt:'pond',pace:7,mode:'slide',acts:['Gill wave','Gulp of air'],game:'Worm wriggle',style:'catch',token:'worm'}
+ Axolotl:{nocturnal:true,home:['pond'],haunt:'pond',pace:7,mode:'slide',acts:['Gill wave','Gulp of air'],game:'Worm wriggle',style:'catch',token:'worm'},
+ Earthworm:{nocturnal:true,home:['leaves','moss','soil'],haunt:'leaves',pace:9,mode:'slide',acts:['Making a cast','Down its burrow'],game:'Worm charming',style:'sequence',token:'drop'},
+ 'Moss sprite':{home:['moss','log','shroom'],haunt:'moss',pace:5,mode:'walk',acts:['Growing flowers','Singing'],game:'Hide and seek',style:'memory',token:'leaf'},
+ 'Ember drake':{nocturnal:true,home:['rock','slab','sand'],haunt:'rock',pace:6,mode:'dash',acts:['Breathing fire','Curled up warm'],game:'Spark chase',style:'catch',token:'flame'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -2784,9 +2908,9 @@ function roam(t,close=true){
  if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
- else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion'].includes(k)||to===pr.haunt)&&k!=='Gecko')action=0;
+ else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
  if(k==='Hedgehog'&&q===1&&s%4===3)action=1;
- if(['Field mouse','Toad','Spider','Hermit crab','Scorpion'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
+ if(['Field mouse','Toad','Spider','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;
@@ -2849,6 +2973,13 @@ function specialArt(t,m,x,z,s){
  // Real scorpions shine blue green under ultraviolet light.
  if(k==='Scorpion'&&m.action===0){let q=.5+.5*sin(T*2.4);alpha(.14+.12*q,()=>{oval(x,z,17*s,12*s,'q');oval(x,z,12*s,8*s,'u')});spr('Scorpion',x,z,s,m.flip,{c:'#1c7f8c',d:'#27a9b0',e:'#47d6cb',f:'#8ff3df',g:'#d9fff1'});for(let j=0;j<4;j++){let b=(T*.6+j/4)%1;alpha(1-b,()=>rect(x+(j-1.5)*8*s,z+(3-b*13)*s,1,1,j%2?'u':'w'))}return true}
  if(k==='Scorpion'&&m.action===1){let a=round(sin(T*7));petSprite(p,x+a,z-round(abs(sin(T*7))*2),s,m.flip);for(let j=0;j<3;j++)rect(x-d*(1-j*4)*s+a,z-(11+j%2*2)*s,1,2,j%2?'g':'h');return true}
+ if(k==='Earthworm'&&m.action===0){for(let j=0;j<5;j++){let q=min(1,((T*.35)%1.6)*2-j*.2);if(q>0){oval(x-d*13*s+(j%2?1:-1)*s,z+(5-j*1.6)*s,(4-j*.6)*s,1.2*s,'b');oval(x-d*13*s+(j%2?1:-1)*s,z+(4.6-j*1.6)*s,(3-j*.5)*s,.8*s,'c')}}}
+ if(k==='Earthworm'&&m.action===1){let up=round((.55+.45*sin(T*1.7))*7),h=11*s;ctx.save();ctx.beginPath();ctx.rect(x-20*s,z-40*s,40*s,44*s);ctx.clip();spr('Worm head',x,z+(7-up)*s,s,m.flip,furOf(p));if(p.moonlit)moonDust(x,z-2*s,s,(p.seed||0)%7);ctx.restore();oval(x,z+5*s,9*s,2*s,'b');oval(x,z+5*s,7*s,1*s,'k');for(let j=0;j<4;j++)rect(x+(j*5-9)*s,z+(6+j%2)*s,2*s,s,'d');return true}
+ if(k==='Earthworm'&&!m.sleep&&m.action<0&&T%1.4>.7){if(p.moonlit)petSprite(p,x,z,s,m.flip);else spr('Earthworm long',x,z,s,m.flip,furOf(p));return true}
+ if(k==='Moss sprite'&&m.action===0){for(let j=0;j<5;j++){let q=min(1,max(0,((T*.4+j*.13)%1.5)*1.6)),u=x+(j-2)*8*s,v=z+(9+j%2*2)*s;rect(u,v-q*5*s,s,q*5*s,'l');if(q>.6)bloom(u,v-q*5*s,['w','F','g','I','x'][j],s)}petSprite(p,x,z-round(abs(sin(T*3))*2)*s,s,m.flip);return true}
+ if(k==='Moss sprite'&&m.action===1){petSprite(p,x+round(sin(T*4))*s,z,s,m.flip);for(let j=0;j<3;j++){let q=(T*.45+j/3)%1;alpha(1-q,()=>spr('note',x+d*(10+j*3)*s+sin(T*3+j)*3,z-(6+q*15)*s,s))}return true}
+ if(k==='Ember drake'&&m.action===0){let q=max(0,sin(T*2.3));petSprite(p,x-d*round(q*2)*s,z,s,m.flip);if(q>.15)for(let j=0;j<6;j++){let a=j/5,u=x+d*(12+a*13*q)*s,w=(1+a*3*q)*s;oval(u,z-s+sin(T*17+j)*s,w,w,j<2?'h':j<4?'g':'o')}else rect(x+d*12*s,z-(3+floor(T*5)%4)*s,s,s,'C');return true}
+ if(k==='Ember drake'&&m.action===1){let q=.5+.5*sin(T*1.8);alpha(.13+.12*q,()=>{oval(x,z+2*s,17*s,11*s,'o');oval(x,z+2*s,11*s,7*s,'g')});petSprite(p,x,z+round(q),s,m.flip,{},true);for(let j=0;j<3;j++){let b=(T*.35+j/3)%1;alpha(.6*(1-b),()=>oval(x+d*9*s+sin(b*7+j)*3*s,z-(4+b*15)*s,(1+b*2)*s,(1+b*2)*s,'w'))}return true}
  if(m.action===1&&k==='Hedgehog'){spr('Curled hedgehog',x,z,s,false,furOf(p));return true}
  if(m.action===0&&k==='Hedgehog')for(let j=0;j<3;j++){let u=(T*1.5+j/3)%1;alpha(.8-u*.6,()=>rect(x+d*(9*s+2+u*7),z+s+(j-1)*3-u*3,2,1,'w'))}
  if(m.action===0&&k==='Firefly')for(let j=0;j<3;j++){let q=(T*.8+j/3)%1,a=(6+q*13)*s;alpha((1-q)*.8,()=>{for(let b=0;b<26;b++)dot(x-d*7*s+cos(b*.242)*a,z+3*s+sin(b*.242)*a*.8,'y')})}
@@ -3687,22 +3818,22 @@ function activityLayer(t){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
  }else if(mode==='bugs'||mode==='catch'||mode==='dew'){
- help=mode==='dew'?'Catch five falling drops for a free pour.':mode==='catch'?p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Gecko'?'Tap the moths before they flutter off.':'Tap the flies before they dart away.':'Find three little insects for two snacks.';
+ help=mode==='dew'?'Catch five falling drops for a free pour.':mode==='catch'?p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':'Tap the flies before they dart away.':'Find three little insects for two snacks.';
  let count=mode==='dew'?4:mode==='bugs'?3:1;
  for(let i=0;i<count;i++){
  let dx=r(110)-55,dv=r(90)-45,ph=(a+r(10))%3/3;
  let x=X+dx+sin(a*3+i)*(mode==='catch'?14:5),v=Y+(mode==='dew'?ph*102-53:dv+sin(a*4+i)*5);
  if(mode==='catch'){x=X+sin(a*2)*48;v=Y+cos(a*3.4)*33}
- spr(mode==='dew'?'drop':mode==='catch'?{Gecko:'moth',Axolotl:'worm'}[p.kind]||'bug':'bug',x,v,2);
+ spr(mode==='dew'?'drop':mode==='catch'?{Gecko:'moth',Axolotl:'worm','Ember drake':'flame'}[p.kind]||'bug':'bug',x,v,2);
  playHit('Catch '+i,x,v,()=>good(x,v),28)
  }
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;
- help=sequence?p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':'Tap the flowers in the order they flash.':'Remember which '+(p.kind==='Hermit crab'?'shell':'leaf')+' hides the '+({Hedgehog:'beetle','Field mouse':'seeds','Hermit crab':'crab'}[p.kind]||'woodlouse')+'. Tap it once covered.';
+ help=sequence?p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':p.kind==='Earthworm'?'Drum like rain. Tap the drops in the order they fall.':'Tap the flowers in the order they flash.':'Remember which '+(p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'mushroom':'leaf')+' hides the '+({'Moss sprite':'sprite',Hedgehog:'beetle','Field mouse':'seeds','Hermit crab':'crab'}[p.kind]||'woodlouse')+'. Tap it once covered.';
  let order=[g.pick,(g.pick+1+g.seed%2)%4,(g.pick+3)%4];
  g.points.forEach(([x,v],i)=>{
  let flash=study&&(sequence?order[floor(a/.53)]===i:g.pick===i);
- oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?({Hedgehog:'bug','Field mouse':'seeds','Hermit crab':'Hermit crab'}[p.kind]||'Woodlouse'):sequence?p.kind==='Butterfly'?'lily':p.kind==='Firefly'?flash||g.lit===i&&T-g.litAt<.3?'glow':'dimGlow':'flower':p.kind==='Hermit crab'?'shell':'leaf',x,v,p.kind==='Hermit crab'&&flash?1:2);
+ oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?({Hedgehog:'bug','Field mouse':'seeds','Hermit crab':'Hermit crab','Moss sprite':'Moss sprite'}[p.kind]||'Woodlouse'):sequence?p.kind==='Butterfly'?'lily':p.kind==='Firefly'?flash||g.lit===i&&T-g.litAt<.3?'glow':'dimGlow':p.kind==='Earthworm'?'drop':'flower':p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'shroom':'leaf',x,v,['Hermit crab','Moss sprite'].includes(p.kind)&&flash?1:2);
  if(!study)playHit('Choose '+i,x,v,()=>{
  g.lit=i;g.litAt=T;if(i===(sequence?order[g.streak]:g.pick)){if(!sequence||++g.streak===3){g.streak=0;good(x,v)}else chime(850)}
  else{g.streak=0;rollRound();notify('Watch once more')}
@@ -4019,7 +4150,7 @@ function bondGain(p,points){
  }
  if(p.bond>=65&&now()-p.born>=10*DAY)careAward(p,'Best friend',150)
 }
-const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb'};
+const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale'};
 function releaseResident(t,p){
  if(t.pet!==p||!canLeave(p))return;
  retire(t,p,now());
@@ -4132,6 +4263,9 @@ function fx(key){
  else if(key==='Hermit crab'){for(let i=0;i<4;i++)blip(1900-i%2*500,1300,.03,.02,i*.1,'triangle')}
  else if(key==='Scorpion'){for(let i=0;i<5;i++)hiss(3400,.04,.04,i*.08)}
  else if(key==='Axolotl'){for(let i=0;i<4;i++)blip(420+i*60,900+i*160,.09,.028,i*.13)}
+ else if(key==='Earthworm'){for(let i=0;i<3;i++)hiss(380+i*90,.12,.05,i*.16)}
+ else if(key==='Moss sprite'){for(let i=0;i<5;i++)blip([660,880,990,1320,1100][i],[660,880,990,1320,1100][i]*1.01,.16,.02,i*.11)}
+ else if(key==='Ember drake'){hiss(900,.35,.06);blip(150,95,.3,.03,.05,'triangle')}
  else if(key==='Butterfly'){for(let i=0;i<3;i++)hiss(5200,.05,.016,i*.09)}
  else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
  else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
@@ -4242,9 +4376,9 @@ function fieldBook(){
 function detailView(){
  if(state.log?.[detail])return keepsakePage(detail);
  let a=species[detail],seen=state.known.includes(detail),y=modalBox(262,seen?detail:'Mystery critter');
- let id=kinds.indexOf(detail),at=sites.filter(s=>s[3].includes(id));txt('Look in the wild',X,y+157,'c');textBlock(at.map(s=>s[0]).join(', '),X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
+ let id=kinds.indexOf(detail),old=mythic(detail),at=sites.filter(s=>s[3].includes(id));txt(old?'Never comes to a trap':'Look in the wild',X,y+157,'c');textBlock(old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':at.map(s=>s[0]).join(', '),X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
  textBlock(a[0],X,y+64,150);frame(X-83,y+94,166,55,'w');txt('Habitat clues',X,y+100,'c');textBlock(a[1],X,y+114,151);
- if(seen){btn('Back to book',X-85,y+194,84,25,()=>show('book'));btn('Status',X+1,y+194,84,25,()=>openRed(detail),'gold','leaf')}else btn('Back to book',X-85,y+194,170,25,()=>show('book'))
+ if(seen){btn('Back to book',X-85,y+194,84,25,()=>show('book'));btn('Status',X+1,y+194,84,25,()=>openRed(detail),'gold','leaf')}else if(old&&talesOpen()){btn('Back to book',X-85,y+194,84,25,()=>show('book'));btn('Its story',X+1,y+194,84,25,()=>openTales(detail),'gold','book')}else btn('Back to book',X-85,y+194,170,25,()=>show('book'))
 }
 function settings(){
  let y=modalBox(345,'Settings');
@@ -4409,7 +4543,10 @@ const diets={
  Gecko:{heather:'Moths',branch:'Moths',slab:'Small insects',rock:'Small insects',cactus:'Small insects'},
  'Hermit crab':{kelp:'Seaweed',driftwood:'Seaweed',shell:'Tasty scraps',leaves:'Old leaves',pond:'Seaweed'},
  Scorpion:{rock:'Beetles',driftwood:'Beetles',slab:'Beetles',log:'Beetles'},
- Axolotl:{pond:'Water snails',reeds:'Water fleas',moss:'Tiny worms',leaves:'Tiny worms'}
+ Axolotl:{pond:'Water snails',reeds:'Water fleas',moss:'Tiny worms',leaves:'Tiny worms'},
+ Earthworm:{leaves:'Old leaves',moss:'Crumbly soil',grass:'Old roots',log:'Soft bark',windfall:'Soft fruit'},
+ 'Moss sprite':{moss:'Moss tea',log:'Toasted fungi',shroom:'Toasted fungi',berry:'Berries',flower:'Petal cake'},
+ 'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -4445,7 +4582,10 @@ const influences={
  Gecko:'Warm branches draw more moths.',
  'Hermit crab':'Scraps wash up around shells faster.',
  Scorpion:'Hot rocks shelter more beetles.',
- Axolotl:'Water snails breed faster in a pond with an axolotl.'
+ Axolotl:'Water snails breed faster in a pond with an axolotl.',
+ Earthworm:'Old leaves rot down faster here.',
+ 'Moss sprite':'Moss grows faster near a sprite.',
+ 'Ember drake':'Hot stones hold their embers longer.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -4463,7 +4603,7 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
- if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock')bonus*=1.35;
+ if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o))bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){
@@ -4724,6 +4864,7 @@ function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,n
  let id=p.kind,alive=p.born!=null,beat=T+(p.seed||0)%7;
  if(id==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id='Butterfly rest';
  if(asleep||alive&&beat%5.3<.15)id+=' eyes shut';
+ if(p.kind==='Ember drake'&&alive&&!asleep)alpha((clockPhase()==='Day'?.07:.15)+.04*sin(T*5),()=>{oval(x,y,round(14*s),round(10*s),'o');oval(x,y,round(9*s),round(7*s),'g')});
  if(p.kind==='Firefly'&&alive)glowArt(x+(flip?7:-7)*s,y+3*s,s,asleep?0:.55+.45*sin(T*2.2+(p.seed||0)));
  if(p.moonlit)alpha(.3+.08*sin(T*2),()=>{oval(x,y,round(11*s),round(8*s),'#c9d4ff');oval(x,y,round(8*s),round(6*s),'#f4fbff')});
  spr(id,x,y,s,flip,{...swap,...furOf(p),...(p.kind==='Firefly'&&asleep?{h:'e',w:'f'}:{})});
@@ -4989,7 +5130,10 @@ const speciesFacts={
  Gecko:['I warm up by day, then tuck into my burrow.','My toes stick to anything. I lick my eyes to clean them!'],
  'Hermit crab':['I borrow my home. When I grow, I look for a bigger shell.','I tuck right inside if you tap the glass. I nibble seaweed and scraps.'],
  Scorpion:['I hide under a hot rock by day and glow after dark.','I get my water from the beetles I catch, so keep my sand dry.'],
- Axolotl:['I never leave the water. Two ponds side by side make my lake.','I wave my gills to say hello. Keep my water cool and clean.']
+ Axolotl:['I never leave the water. Two ponds side by side make my lake.','I wave my gills to say hello. Keep my water cool and clean.'],
+ Earthworm:['I spend the day underground and come up after dark.','I pull old leaves into my burrow and turn them into rich soil.'],
+ 'Moss sprite':['I nap in deep moss and sing when I think nobody can hear.','Flowers come up where I dance. Please keep the floor tidy.'],
+ 'Ember drake':['I sleep on hot stones by day and glow after dark.','I toast my supper with one small puff. I am always careful.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];
@@ -5086,7 +5230,7 @@ function resumeWorld(n=now()){
  if(!rows.length)rows.push(['leaf','No big changes in this bay']);
  return {name:bayName(j)+(a.name?'  /  '+a.name:''),rows,urgent,j}
  });
- let common=[];if(trapReady())common.push(['basketTrap','Check your trap']);
+ let common=[];for(let k in tales)if(s.tales?.[k]?.out>from)common.push(['leaf','Lights in the Deep wood!']);if(trapReady())common.push(['basketTrap','Check your trap']);
  let hatched=carried().filter(p=>p.fresh).length-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);
  let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to turn':call.s.full?'An egg is ready to hatch':'An egg is '+call.s.word.toLowerCase()]);
  for(let f of (s.friends||[]).slice(0,friends?s.friends.indexOf(friends):undefined))common.push(['leaf',tw(f.name+' went home to the wild')>142?'A critter went home':f.name+' went home to the wild']);
@@ -5212,7 +5356,9 @@ function quizFor(id,t){
  let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);clue='Try the Habits tab for a clue';
  wrong=[...own,...shuffle(quizBeds.filter(a=>!own.includes(a)))].map(shortItem).filter(a=>a!==answer)
  }else if(topic==='wake'){
- let night=profileOf(p.kind).nocturnal;goal='When does a '+p.kind.toLowerCase()+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];clue='Tap the clock for a clue'
+ let night=profileOf(p.kind).nocturnal;goal='When does '+oneKind(p.kind)+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];clue='Tap the clock for a clue'
+ }else if(topic==='status'&&mythic(p.kind)){
+ goal='Where would you find a real '+p.kind.toLowerCase()+'?';answer=redLevels.FT[0];wrong=other(p.kind==='Moss sprite'?['In damp woods','Under old logs','On mossy walls']:['Near volcanoes','In hot deserts','Deep in caves'],[]);clue='Look up its status in the Field book'
  }else if(topic==='status'){
  let name=redList[p.kind][1];goal='We are learning about real wildlife. How is the '+name[0].toLowerCase()+name.slice(1)+' doing?';answer=redLevels[redList[p.kind][0]][0];wrong=other(['LC','NT','VU','EN'].map(k=>redLevels[k][0]),[]);clue='Look up its status in the Field book'
  }else{
@@ -5982,7 +6128,7 @@ function pocket(id,x,y,w=38,h=50){
  if(state.cards.news.includes(id))callMark(x+w-5,y-3,'New')
 }
 function cardScene(q,x,y,w,h){
- let c=q.kind&&profileOf(q.kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(q.kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab'].includes(q.kind),g=y+h-24;
+ let c=q.kind&&profileOf(q.kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(q.kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab','Ember drake'].includes(q.kind),g=y+h-24;
  rect(x,y,w,h,dark?'#1c1f4d':'#8fd6de');rect(x,y+16,w,h,dark?'#2b3a70':'#b8ead9');
  if(dark){for(let i=0;i<16;i++)if(sin(T*2+i)>-.6)dot(x+4+i*31%(w-8),y+4+i*17%34,i%3?'x':'w');oval(x+w-18,y+13,7,7,'w');oval(x+w-15,y+11,6,6,'#1c1f4d')}else{oval(x+w-18,y+13,7,7,'g');oval(x+24,y+13,11,3,'w');oval(x+32,y+17,9,2,'w')}
  for(let i=0;i<8;i++)oval(x+i*20,g+2,14,8+i%3*4,dark?'n':i%2?'t':'v');
@@ -6019,8 +6165,7 @@ function folderView(){
  txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?'Achievements':'Species '+(cardPage+1)+'/'+(pages-1),X+83,y+1,'c','right');
  if(last)starCards.forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
- if(!last&&kinds.length-cardPage*CARDROWS<3)textBlock('More species are on their way.',X,y+130,150,'c');
- function slot(id,x,v,name){
+  function slot(id,x,v,name){
  pocket(id,x,v);if(name){let l=wrap(name,42);l.slice(0,2).forEach((s,i)=>txt(s,x+19,v+52+i*8,hasCard(id)?'j':'c'))}
  let q=cardInfo(id);hit((hasCard(id)?'':'Missing ')+(q.star?q.title:q.known?q.kind+' '+editions[q.e][0]:'mystery card '+cardNo(id)),x,v,38,50,()=>{if(!hasCard(id)){cardID=id;return show('cardhint')}if(picking)return hangCard(id);openCard(id)})
  }
@@ -6521,7 +6666,10 @@ const work={
  Gecko:['Moth patrol','A branch and 7 warmth','Eats moths and protects two nearby plants.','moth'],
  'Hermit crab':['Beachcombing','A shell on or beside sand','Sifts the sand for scraps and freshens the tank.','shell'],
  Scorpion:['Night watch','A rock and 8 warmth','Catches pests under the rocks and freshens the tank.','moon'],
- Axolotl:['Lake keeping','A large, clean pond','Eats wrigglers, freshens the tank and helps plants on the bank.','drop']
+ Axolotl:['Lake keeping','A large, clean pond','Eats wrigglers, freshens the tank and helps plants on the bank.','drop'],
+ Earthworm:['Turning soil','Damp leaves or moss','Feeds two plants, and makes a scrap for compost every few hours.','leaf'],
+ 'Moss sprite':['Growing moss','A patch of moss','Freshens the tank and helps the moss and three nearby plants.','note'],
+ 'Ember drake':['Heating stones','A hot stone and 10 warmth','Burns away dirt and helps a nearby plant.','flame']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -6542,6 +6690,9 @@ function projectTile(t,i,n,c){
  case 'Gecko':return a.o==='branch'&&c.warm>=7;
  case 'Hermit crab':return a.o==='shell'&&(a.g==='sand'||neighbors(i,t).some(j=>t.cells[j].g==='sand'));
  case 'Axolotl':return a.o==='pond'&&a.w===6&&waterSource(t,i)&&inLake(t,i);
+ case 'Earthworm':return ['leaves','moss'].includes(a.o)&&irrigated(t,i,n)&&!hasJob(t,'Mould',i);
+ case 'Moss sprite':return a.o==='moss';
+ case 'Ember drake':return ['rock','slab'].includes(a.o)&&c.warm>=10;
  case 'Scorpion':return a.o==='rock'&&c.warm>=8
  }
 }
@@ -6634,6 +6785,17 @@ function tend(t,p,end){
  let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);a.boostUntil=end+HR;near.forEach(enrich);
  text=near.length?'I chased moths away from the plants.':'I snapped up moths by my branch.';break
  }
+ case 'Earthworm':{
+ let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);enrich(a);near.forEach(enrich);if(floor(end/HR)%4===0){t.scraps=(t.scraps||0)+1;compost(t,end)}
+ text=near.length?'I turned the soil around some roots.':'I pulled a leaf down into my burrow.';break
+ }
+ case 'Moss sprite':{
+ let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,3);t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);near.forEach(enrich);
+ text=near.length?'I sang to the plants around my moss.':'I combed my moss until it shone.';break
+ }
+ case 'Ember drake':
+ t.soiling=max(0,(t.soiling||0)-3);a.boostUntil=end+HR;if(plant)enrich(plant);
+ text=plant?'I warmed the roots of a plant.':'I burned the dust off my stones.';break;
  case 'Hermit crab':case 'Scorpion':{
  let patch=[a,...others].find(b=>b.g==='sand'),crab=p.kind==='Hermit crab';t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(patch)patch.trail=min(12,(patch.trail||0)+2);if(plant)enrich(plant);
  text=crab?patch?'I sifted the sand and left tiny tracks.':'I tidied up around my shell.':patch?'I left tracks on my night patrol.':'I caught the pests under my rock.';break
@@ -6786,7 +6948,10 @@ const tastes={
  Gecko:[['branch','heather'],['burrow','slab'],['rock','twigs'],[7,8]],
  'Hermit crab':[['kelp','driftwood'],['shell','driftwood'],['thrift','coral'],[5,6]],
  Scorpion:[['rock','driftwood'],['rock','slab'],['driftwood','seaglass'],[8,9]],
- Axolotl:[['pond','reeds'],['pond','pond'],['moss','flower'],[0,1]]
+ Axolotl:[['pond','reeds'],['pond','pond'],['moss','flower'],[0,1]],
+ Earthworm:[['leaves','moss'],['leaves','moss'],['log','grass'],[2,3]],
+ 'Moss sprite':[['moss','log'],['moss','log'],['flower','rock'],[2,3]],
+ 'Ember drake':[['rock','twigs'],['rock','log'],['lamp','twigs'],[10,11]]
 };
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
@@ -6865,14 +7030,23 @@ function bayFit(t,c=stats(t),n=now()){
  case 'Scorpion':
  requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.rock>=2,'Add two rocks to hide under. You have '+c.rock+'.','rock');
  requirement(c.warm>=8,'Reach eight warmth with a lamp or a rock. Now '+c.warm+'.',c.lamp?'rock':'lamp');
- requirement(!c.moist,'Keep it completely dry. Pack water, moss and damp soil.','pack');break
+ requirement(!c.moist,'Keep it completely dry. Pack water, moss and damp soil.','pack');break;
+ case 'Earthworm':
+ requirement(c.soil>=3,'Lay soil on three tiles. You have '+c.soil+'.','soil');moisture(6);requirement(c.leaves,'Put down leaf litter to pull underground.','leaves');
+ requirement(c.light<=3,'Too bright for me. Pack a lamp or lantern.','pack');break;
+ case 'Moss sprite':
+ requirement(c.moss>=6,'Lay six patches of moss. You have '+c.moss+'.','moss');requirement(c.log,'Add an old log.','log');
+ requirement(c.light<=4,'Too bright for me. Pack a lamp or lantern.','pack');requirement(c.warm<=4,'Too warm for moss. Pack rocks or lamps to reach four warmth. Now '+c.warm+'.','pack');break;
+ case 'Ember drake':
+ requirement(c.rock+c.slab>=2,'Add two rocks or slabs. You have '+(c.rock+c.slab)+'.','rock');requirement(c.warm>=10,'Reach ten warmth with a lamp, slabs or rocks. Now '+c.warm+'.',c.lamp?'slab':'lamp');
+ requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.moist<=3,'Too damp for my fire. Pack wet items or let soil dry.','pack');break
  }
  function row(group,title,icon,points,cap,tip,item='',index=-1){
  let a={title,icon,points,cap,tip,item,index,done:points===cap};group.push(a);return a
  }
  let need=needs[0],native=!!species[k][4](c);
  row(rows,'Terrain','soil',28-7*needs.length,28,need?.tip||'The terrain and shelter suit this species.',need?.item,need?.index);
- let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond'}[k];
+ let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock'}[k];
  let inspect=typeTile(t,task),workHint='Set up '+work[k][1].toLowerCase()+'.';
  if(['Ladybird','Butterfly'].includes(k)&&inspect<0)inspect=typeTile(t,'lily');
  if(wi<0&&inspect>=0){
@@ -6887,6 +7061,7 @@ function bayFit(t,c=stats(t),n=now()){
  else if(k==='Hermit crab')workHint='Set sand beside the shell. Move one next to the other.';
  else if(k==='Axolotl')workHint=c.lake?'Clear the algae from this pond.':'Fill two ponds that touch, side by side.';
  else if(k==='Scorpion'){workHint='Add a heat lamp for eight warmth.';task='lamp';inspect=-1}
+ else if(k==='Ember drake'){workHint='Add a heat lamp for ten warmth.';task='lamp';inspect=-1}
  else workHint=k==='Frog'||k==='Newt'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
  }
  row(rows,'Habitat task','leaf',wi<0?0:12,12,wi<0?workHint:work[k][2],task,wi<0?inspect:wi);
@@ -6981,7 +7156,7 @@ function localVisit(t,m,f){
  let [x,y]=residentPoint(t,i),r=clamp(min(f,9-f)/2,0,1);
  if(act==='Showing off'){
  let w=sin(f*3),h=abs(sin(f*3));
- x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog','Newt','Axolotl','Toad','Field mouse','Spider','Gecko','Hermit crab','Scorpion'].includes(p.kind)?3:10)
+ x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog','Newt','Axolotl','Toad','Field mouse','Spider','Gecko','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake'].includes(p.kind)?3:10)
  }
  if(act==='Nestling'||act==='Hiding'||act==='Cooling off')y-=4;
  if(act==='Basking'||act==='Warming up')y+=3;
@@ -7225,15 +7400,18 @@ function checkTrap(n){
  else if(!watching&&!game&&!panel&&!document.hidden)notify(z.kind?'Something is in your trap!':'Your trap is ready to check')
 }
 let caught=null,caughtNew=false,revealAt=-99;
+// Every wild find ends here, whether it came to a trap or was met on a trail.
+function bringHome(p,n,words){
+ let w=wildStock(),m=moonBook();p.held=n;caughtNew=discover(p.kind);
+ (w.carrier??=[]).push(p);(w.tally??={})[p.kind]=(w.tally[p.kind]||0)+1;entry(p);thought(p,n,words,'leaf');m.miss=p.moonlit?0:m.miss+1;moonRewards();
+ caught=p;carryID=w.carrier.length-1
+}
 function collectTrap(){
  let w=wildStock(),z=w.set,n=now();
  if(!z?.ready||z.kind&&carrierFull())return false;
  w.set=null;spotID=z.spot;
  if(z.kind){
- let m=moonBook();
- let p=makePet(z.critter||rollCritter(z.kind),n);p.held=n;p.from=z.spot;caughtNew=discover(z.kind);
- (w.carrier??=[]).push(p);(w.tally??={})[z.kind]=(w.tally[z.kind]||0)+1;entry(p);thought(p,n,'I came in from the wild.','leaf');m.miss=p.moonlit?0:m.miss+1;moonRewards();
- caught=p;carryID=w.carrier.length-1;revealAt=T
+ let p=makePet(z.critter||rollCritter(z.kind),n);p.from=z.spot;bringHome(p,n,'I came in from the wild.');revealAt=T
  }else chime(420);
  save();return true
 }
@@ -7283,7 +7461,7 @@ function hatchEgg(t,n){
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 function eggArt(k,x,y,size=1){
- let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b'][kinds.indexOf(k)];
+ let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f'][kinds.indexOf(k)];
  spr('shellEgg',x,y,size,false,{g:c,h:'w',w:'h'})
 }
 function broodArt(t){
@@ -7518,7 +7696,7 @@ function forestBanner(y,s,z,area=max(0,areaOf(s))){
 // ---------- The wildlife map. Each hex is a drawn tile: column, row, terrain, then a trap spot or a locked area.
 const hexes=[
  [0,0,'peak',10],[1,0,'heather',9],[2,0,'pines',11],[3,0,'cliff',14],[4,0,'rockpool',12],
- [0,1,'leaves',0],[1,1,'wood'],[2,1,'pool',5],[3,1,'reeds',4],
+ [0,1,'leaves',0],[1,1,'wood','tales'],[2,1,'pool',5],[3,1,'reeds',4],
  [0,2,'clearing',1],[1,2,'brook',2],[2,2,'camp','camp'],[3,2,'bog',3],[4,2,'cove',13],
  [0,3,'reserve','reserve'],[1,3,'orchard',6],[2,3,'longgrass',7],[3,3,'well',8]
 ];
@@ -7613,7 +7791,7 @@ function hexTile(u,v,kind,shut,lift=0,glow=false){
 // The land moves slowly, so it is redrawn eight times a second and reused in between.
 let mapImage=null,mapKey='';
 function mapLand(){
- let open=openAreas(),key=[floor(T*8),spotID,open,oneSpot(),clockPhase(),round(seaAt().level*6),...notices.map(popOf)].join();
+ let open=openAreas(),key=[floor(T*8),spotID,open,oneSpot(),clockPhase(),round(seaAt().level*6),...notices.map(popOf),talesOpen()].join();
  mapImage??=document.createElement('canvas');
  if(key===mapKey)return mapImage;
  mapKey=key;mapImage.width=166;mapImage.height=130;let main=ctx;
@@ -7623,7 +7801,7 @@ function mapLand(){
  for(let a of hexes){let [u,v]=hexAt(a);oval(u,v+5,18,18,'#5fb9c9')}
  for(let a of hexes){let [u,v]=hexAt(a);oval(u,v+4,17,17,'#a8e0dd')}
  {let a=157+round(sin(T*.3)*2),v=46;rect(a-5,v+4,11,1,'k');rect(a-4,v+5,9,2,'#81443a');rect(a,v-7,1,11,'k');for(let j=0;j<8;j++)rect(a+1,v-6+j,1+j*.6,1,'w');ripple(a-6,v+8,5,1)}
- for(let a of hexes){let [u,v]=hexAt(a),s=a[3],spot=s>=0&&s!=='camp',shut=spot&&spotShut(s,open)&&(areaOf(s)>=open?areas[areaOf(s)].need:true);hexTile(u,v,a[2],shut,spot&&s===spotID?3:0,spot&&s===spotID)}
+ for(let a of hexes){let [u,v]=hexAt(a),s=a[3],spot=s>=0&&s!=='camp',shut=spot&&spotShut(s,open)&&(areaOf(s)>=open?areas[areaOf(s)].need:true)||s==='tales'&&!talesOpen()&&TALES;hexTile(u,v,a[2],shut,spot&&s===spotID?3:0,spot&&s===spotID)}
  let phase=clockPhase();if(phase!=='Day')alpha(phase==='Night'?.38:.14,()=>rect(0,0,166,130,phase==='Night'?'#141b4d':'#f3834b'))
  }finally{ctx=main}
  return mapImage
@@ -7640,25 +7818,29 @@ function mapPin(s,u,v){
 }
 // What a misty tile hides, and what opens it. Everyone found only there is shown as a shadow.
 function lockedCard(v){
- let id=mapPeek,park=id==='reserve',a=park?0:areaOf(id),far=!park&&a>=openAreas(),have=state.known.length;
- let who=park?[]:kinds.map((k,i)=>i).filter(i=>far?areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[0][3].includes(i)).slice(0,2);
- txt(park?'Nature reserve':far?areas[a].name:sites[id][0],X-78,v+6,'j','left');spr('lock',X+36,v+9);txt('Locked',X+78,v+6,'c','right');
+ let id=mapPeek,park=id==='reserve',old=id==='tales',a=park||old?0:areaOf(id),far=old||!park&&a>=openAreas(),have=state.known.length;
+ let who=park?[]:kinds.map((k,i)=>i).filter(i=>old?mythic(kinds[i]):far?areas[a]&&!mythic(kinds[i])&&areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[0][3].includes(i)).slice(0,2);
+ txt(park?'Nature reserve':old?'Deep wood':far?areas[a].name:sites[id][0],X-78,v+6,'j','left');spr('lock',X+36,v+9);txt('Locked',X+78,v+6,'c','right');
  if(park){frame(X-80,v+18,39,43,'p','d','h');spr('leaf',X-61,v+39,2)}
  who.forEach((i,k)=>{let u=X-80+k*40;frame(u,v+18,39,43,'p','d','h');spr(kinds[i],u+19,v+33,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])));txt('???',u+19,v+47,'b')});
  let l=X-80+40*max(1,who.length)+4,w=X+80-l;
  if(!far)return textBlock(park?menuShut('Reserve')+'.':'Opens after your first catch.',l,v+24,w,'b','left');
- let need=areas[a].need,n=textBlock('Find '+need+' species to open it.',l,v+20,w,'b','left');
+ let need=old?TALES:areas[a].need,n=textBlock('Find '+need+' species to '+(old?'hear its stories.':'open it.'),l,v+20,w,'b','left');
  rect(l,v+51,w-26,8,'b');rect(l+1,v+52,w-28,6,'p');rect(l+1,v+52,round((w-28)*min(1,have/need)),6,'l');txt(have+'/'+need,X+79,v+51,'j','right')
 }
 function mapView(){
  let y=modalBox(349,'Wildlife map'),w=wildStock(),z=w.set,fresh=newArea(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
  if(spotShut(s,open))s=spotID=0;
- txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':open<areas.length?areas[open].name+(open>3?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':fresh&&!z?'j':'c');
+ txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':talesOpen()&&!state.tales?'The Deep wood has old stories to tell':open<areas.length?areas[open].name+(open>3?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
  for(let a of hexes){
  let [u,v]=hexAt(a),id=a[3];if(id==null)continue;
  u+=x;v+=top;
  if(id==='camp')hit('Wildlife supplies',u-14,v-13,29,27,()=>calm?notify(keeperName()+' lent you all you need'):show('outfit'));
+ else if(id==='tales'){
+ if(talesOpen()){let k=trailOut();hit('Deep wood',u-14,v-13,29,27,()=>openTales());if(k){let b=round(sin(T*4)*1.5);for(let j=0;j<4;j++)if(sin(T*3+j*1.6)>-.2)dot(u+sin(T*.9+j*1.7)*11,v-2+cos(T*1.1+j*2.1)*8,tales[k].light[j%2]);frame(u-7,v-19+b,15,15,tales[k].light[0],'k','w');txt('!',u,v-16+b,'k')}else if(!state.tales)callMark(u+9,v-15,'New')}
+ else{let w=tw(TALES)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(TALES,u,v+6,'g');if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}hit('Locked Deep wood',u-14,v-13,29,27,()=>{mapPeek=id;chime(330)})}
+ }
  else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
  else{
  let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(areaOf(id)>=open){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
@@ -7666,7 +7848,7 @@ function mapView(){
  }
  }
  let v=y+149;frame(X-85,v,170,66,'w','d','g');
- if(mapPeek!=null&&(mapPeek==='reserve'||spotShut(mapPeek,open)))lockedCard(v);
+ if(mapPeek!=null&&(mapPeek==='reserve'||mapPeek==='tales'&&!talesOpen()||spotShut(mapPeek,open)))lockedCard(v);
  else if(z){
  spr(z.ready&&z.kind?'paw':trapTypes[z.trap][1],X-65,v+33,2);txt(z.ready?'Check your trap':'Trap set at '+sites[z.spot][0],X-45,v+10,'j','left');
  if(z.ready)textBlock('Something happened at '+sites[z.spot][0]+'!',X-45,v+27,122,'b','left');
@@ -7856,7 +8038,10 @@ function eggNeeds(k,c){
  Gecko:[['Branch',c.branch,1],['Burrow',c.burrow,1],['Warmth',c.warm,7]],
  'Hermit crab':[['Sand',c.sand,1],['Shell',c.shell,1],['Water',c.wet,1],['Warmth',c.warm,5]],
  Scorpion:[['Sand',c.sand,1],['Rocks',c.rock,2],['Warmth',c.warm,8],['Moisture',c.moist,0,true]],
- Axolotl:[['Large tank',c.big,1],['Large pond',c.lake,1],['Warmth',c.warm,1,true]]
+ Axolotl:[['Large tank',c.big,1],['Large pond',c.lake,1],['Warmth',c.warm,1,true]],
+ Earthworm:[['Soil',c.soil,3],['Moisture',c.moist,6],['Light',c.light,3,true]],
+ 'Moss sprite':[['Moss',c.moss,6],['Log',c.log,1]],
+ 'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.warm,10]]
  })[k]
 }
 function basketView(){
@@ -7981,7 +8166,7 @@ function cupScene(e,x,y){
  let hop=s?.full||e&&e.ms>INCUBATE*.85?round(sin(T*13)*(T%2<.7?2:0)):round(sin(spin*6.28)*7);
  if(e){
  if(dark)alpha(.35,()=>oval(cx,cy,34,32,'g'));
- let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b'][kinds.indexOf(k)];
+ let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f'][kinds.indexOf(k)];
  spr('shellEgg',cx+hop,cy,dark?5:3,spin>.5,dark?{k:'#5a2c1e',g:'#ffc169',h:'#ffd98a',w:'#ffe7ad',f:'#ef9b4b'}:{g:c,h:'w',w:'h'});
  if(dark){
  let f=e.ms/INCUBATE,u=cx+hop,beat=sin(T*6)>.3?1:0;
@@ -8085,7 +8270,7 @@ function meetBaby(p){delete p.fresh;caught=p;caughtNew=false;revealAt=T;carryID=
 function catchView(){
  let p=caught;if(!p||!carried().includes(p))return show('wild');
  let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;
- let y=modalBox(open?326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+p.kind.toLowerCase()+'!':baby?'Hello, little one!':'You caught a '+p.kind.toLowerCase()+'!'));
+ let y=modalBox(open?326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+p.kind.toLowerCase()+'!':baby?'Hello, little one!':(mythic(p.kind)?'You met ':'You caught ')+oneKind(p.kind)+'!'));
  let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
  frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
  rect(x,y,170,94,sky[0]);oval(X,v+4,78,46,sky[1]);oval(X,v+4,52,34,sky[2]);
@@ -8126,7 +8311,7 @@ function pairView(){
  textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could share this tank. Happy adult pairs may lay an egg, and young take after both parents.',X,y+74,164,'b');
  let list=[];carried().forEach(a=>{if(canPair(t,a))list.push([a,'carrier'])});
  state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
- if(!list.length){let at=sites.flatMap((s,i)=>i<openAreas()*3&&s[3].includes(kinds.indexOf(p.kind))?[s[0]]:[]);textBlock('No '+other.toLowerCase()+' '+low+' yet. Look in: '+(at.join(', ')||'areas you have not opened')+'.',X,y+126,160,'j')}
+ if(!list.length){let at=sites.flatMap((s,i)=>i<openAreas()*3&&s[3].includes(kinds.indexOf(p.kind))?[s[0]]:[]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
  list.slice(0,3).forEach(([a,from,b],i)=>{
  let v=y+118+i*36;frame(x,v,170,34,'w','d','g');petSprite(a,X-67,v+16,1,false,{},false);txt(a.name||a.kind,X-51,v+6,'b','left');starRow(a,X-34,v+23);txt('In '+from,X-8,v+20,'c','left');
  btn('Pair',X+45,v+5,37,24,()=>{
@@ -8199,7 +8384,7 @@ function openNotice(q){noticeID=q.id;show('notice')}
 const met=k=>state.known.includes(k),noticeTitle=q=>met(q.kind)?q.title:'Mystery notice';
 function openRed(k,from=panel){if(!met(k))return notify('Find this critter first');redID=k;redFrom=from==='redcard'?'':from;show('redcard')}
 const redOf=k=>redLevels[redList[k][0]];
-function redBadge(k,x,y){frame(x,y,17,15,redOf(k)[1],'b','w',1);txt(redList[k][0],x+8,y+4,'k')}
+function redBadge(k,x,y){frame(x,y,17,15,redOf(k)[1],'b','w',1);if(!mythic(k))return txt(redList[k][0],x+8,y+4,'k');let u=x+8,v=y+7;rect(u,v-3,1,7,'#5a3c80');rect(u-3,v,7,1,'#5a3c80');rect(u-1,v-1,3,3,'#5a3c80');dot(u,v,'w')}
 function redChip(k,y){
  let s='Real life:  '+redOf(k)[0],w=tw(s)+26,x=X-round(w/2);frame(x,y,w,16,'w','d','h');rect(x+5,y+4,7,6,'b');rect(x+6,y+5,5,4,redOf(k)[1]);txt(s,x+17,y+4,'b','left');
  hit('Red List status',x,y-2,w,18,()=>openRed(k))
@@ -8208,7 +8393,8 @@ function redChip(k,y){
 function redCard(k,y){
  let [code,name,where,fact,tip]=redList[k],[label,colour,meaning]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
  txt(name,X,y,'j');frame(X-64,y+12,128,18,colour,'b','w');txt(label,X,y+17,'k');
- scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||code!=='NE'?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
+ if(code==='FT'){frame(X-75,y+36,150,19,'#efe3fb','#7d5aa6','w',1);txt('Not on the Red List',X,y+42,'#5a3c80')}
+ else scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||code!=='NE'?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
  txt(where,X,y+62,'c');textBlock(meaning,X,y+74,156,'b');
  let n=wrap(fact,150).length;textBlock(fact,X,y+101-(n>3?5:0),150,'j');
  frame(X-79,y+138,158,51,'#e1f3bc','j','w');txt('You can help',X,y+143,'j');textBlock(tip,X,y+156,146,'b')
@@ -8233,7 +8419,7 @@ function statusView(){
  btn('Field book',X-85,y+268,60,26,()=>{tab=0;show('book')},'gold');btn('Page '+(statusPage+1)+'/'+pages,X-23,y+268,52,26,()=>statusPage++,'gold');btn('Reserve',X+31,y+268,54,26,openReserve,'green')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;
@@ -8318,7 +8504,7 @@ function noticeView(){
  rows.forEach((row,i)=>{let [s,n,goal,low]=row,ok=n!=null&&rowMet(row),v=y+104+i*21;frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(s,X-76,v+6,'b','left');txt((n==null?'':n+' / ')+(low?goal?'max '+goal:'none':goal),X+76,v+6,ok?'j':'c','right')});
  frame(X-85,y+191,170,23,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-71,y+202);txt((done?'Earned:  ':'Reward:  ')+giftText(q),X+6,y+198,'b');
  if(done)btn('It is thriving!',X-85,y+218,170,29,openReserve,'green','heart');
- else if(!a)btn(known?'Find a '+q.kind.toLowerCase():'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','paw');
+ else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','paw');
  else{let go=canLeave(a.p);btn(go?'Release '+petName(a.p):'Visit '+petName(a.p),X-85,y+218,170,29,()=>{state.current=a.i;if(a.t.pet!==a.p)swapPair(a.t);if(go){scene='home';show('letgo')}else changeView('home',a.i)},'green',go?'heart':'leaf')}
  let on=followed()===q;btn(done?'Complete':on?'Following':'Follow',X-85,y+251,84,25,()=>{if(done||!state.reserve)return notify(done?'This notice is complete':'Release a critter to open the reserve');state.reserve.follow=q.id;save()},done||on&&state.reserve?'off':'gold');
  btn('Reserve',X+1,y+251,84,25,openReserve,'gold')
@@ -8411,7 +8597,7 @@ function historyView(){
  let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when,list)),lone=round(naturalPop(when)),f=e?.go&&(state.friends||[]).find(a=>a.kind===q.kind&&floor(a.at)===e.at);
  frame(X-62,y+151,124,45,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+156,'c');
  txt('About '+pop+' '+(known?plural(q.kind,pop):'living here'),X,y+169,'j');
- txt(e?.work?'Habitat work '+e.work+' of 3':e?(f?.name||'A '+q.kind.toLowerCase())+' joined them':'Without you:  '+lone,X,y+182,'b');
+ txt(e?.work?'Habitat work '+e.work+' of 3':e?(f?.name||oneKind(q.kind).replace('a','A'))+' joined them':'Without you:  '+lone,X,y+182,'b');
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+151,21,45,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+173-j,1,1+2*j,'b')}
  txt('Game numbers, not real counts',X,y+203,'c');
@@ -8432,7 +8618,7 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
  btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
 }
-const wildViews={cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

@@ -36,6 +36,9 @@ function run(){
  case 'Gecko':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'burrow',4);add(t,'branch',5);break;
  case 'Hermit crab':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'shell',1);add(t,'dish',5);add(t,'water',5);break;
  case 'Axolotl':state.coins+=500;state.rack={n:6};assert(enlarge(t));add(t,'pond',0,2);add(t,'water',0,0,0,0,0,0,2,2,2,2,2,2);break;
+ case 'Earthworm':add(t,'soil',0,1,2,3,4,5);add(t,'leaves',0);add(t,'water',0,1,2,3,4,5);add(t,'moss',1,2);break;
+ case 'Moss sprite':add(t,'moss',0,1,2,3,4,5);add(t,'log',16);break;
+ case 'Ember drake':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);add(t,'slab',16);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
@@ -69,7 +72,7 @@ function run(){
  assert.equal(state.wild.set.kind,null);checkTrap(n+2*HR-1);assert(!trapReady());checkTrap(n+2*HR);
  assert(collectTrap());assert.equal(carried().length,0);assert(state.wild.traps[j])
  }
- assert.equal(outcomes.size,kinds.length);assert(rates.size>=5);
+ assert.equal(outcomes.size,kinds.filter(k=>!mythic(k)).length);assert(rates.size>=5);
  console.log('All 108 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);

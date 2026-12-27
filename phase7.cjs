@@ -23,7 +23,7 @@ function run(){
  assert.equal(sites.length,3*areas.length);
  for(let s=0;s<sites.length;s++){assert(areas[areaOf(s)]);let best=[0,1,2].sort((a,b)=>chances(s,b,0).rate-chances(s,a,0).rate)[0];assert.equal(best,s%3);assert(sites[s][3].length<=4)}
  for(let table of [foodBias,trapBias])for(let row of table)assert.equal(row.length,kinds.length);
- for(let k of kinds)assert(sites.some(a=>a[3].includes(kinds.indexOf(k))),k+' has a wild egg');
+ for(let k of kinds)assert.equal(sites.some(a=>a[3].includes(kinds.indexOf(k))),!mythic(k),k+' has a wild egg, unless it is from a story');
  // Locked below four species, announced once, then open for good.
  fresh();state.known=kinds.slice(0,3);show('wild');assert(sees('Wetland opens at 4 species'));tap('Locked Moss bog');assert.equal(panel,'wild');assert.equal(spotID,0);assert(sees('3/4')&&sees('Locked'));assert.equal(openAreas(),1);
  state.known.push(kinds[3]);assert(newArea());assert(sees('The Wetland is open!'));show('explore');assert(sees('Wetland open!'));

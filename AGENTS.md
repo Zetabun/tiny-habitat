@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.23.0 · Phase 23 · 27 December 2026
+Game version 0.24.0 · Phase 24 · 27 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -12,7 +12,7 @@ Read this file first. Every game change must update AGENTS.md in the same commit
 
 Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now seventeen. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
+Keep the build and care loop appealing as species are added. There are now twenty, which is every species in the design. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
 ## Playable baseline
 
@@ -443,6 +443,9 @@ The breeding rules, odds and timers are unchanged. The game now explains them wh
 | Hermit crab | St Piran's hermit crab, *Clibanarius erythropus* | NE, no assessment found | MarLIN species page, the Wildlife Trusts and Marine Biodiversity Records 2016 (rediscovery in Cornwall) |
 | Scorpion | Yellow-tailed scorpion, *Tetratrichobothrius flavicaudis* | NE, no assessment found | British Arachnological Society, Animal Diversity Web and Wikipedia |
 | Axolotl | Mexican axolotl, *Ambystoma mexicanum* | CR, Red List 2019 | San Diego Zoo Wildlife Alliance factsheet. Densities from AP reporting of the UNAM census. Sources differ on the exact 2014 figure |
+| Earthworm | Common earthworm, *Lumbricus terrestris* | NE | Buglife and National Geographic species pages. The estimated decline is from Barnes and others, 2023, PLOS ONE (PMC10069791). A later preprint disputes its method, so always say "estimated" |
+| Moss sprite | Moss folk of German legend | FT, not a real animal | The Brothers Grimm, *Deutsche Sagen*, described on Wikipedia under Moss people |
+| Ember drake | The dragon in *Beowulf* | FT, not a real animal | World History Encyclopedia and Wikipedia |
 
 The original pages could not be opened from the build environment. Check them directly before relying on a category outside the game, and recheck when a list is revised.
 
@@ -555,11 +558,25 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 24 · The last three species and the Deep wood
+
+The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite and ember drake come from folk tales and never come to a trap.
+
+- **Folk tales.** Their `redList` code is `FT`, which `mythic(k)` tests. It is our own label and not a Red List category, so badges show a star, the status card shows "Not on the Red List", and visitors ask where you would find a real one. Never give either a conservation status.
+- **The Deep wood** is the `tales` tile on the map. It opens at `TALES` (12) species. Below that it shows a lock, the number and the condition, like every other locked tile.
+- **Old stories.** `tales` holds each story's words, checklist and how long a home must match it. The moss sprite needs 6 moss, a log and no mess for 3 days. The ember drake needs 2 hot stones, 10 warmth and a Best friend Sand lizard for 1 day. An empty tank counts.
+- **Counting.** `taleTime` runs inside `advance`, so time away counts. Each tank keeps its own time in `t.tale[kind]`. It pauses while the home does not match and never goes back. Practice does not count.
+- **Trails.** A finished story sets `state.tales[kind].out` and clears that count in every tank. Lights show on the map, in Mabel's hint, on the Map button and in the away report. A trail waits for as long as the player likes. `trailView` takes three steps, then `meetTale` puts the critter in the carrier. It always works, needs carrier space and can be repeated. The next visitor is always the opposite gender to the last, so a pair is possible.
+- **Shared arrival.** `bringHome` adds any wild find to the carrier and records it. `collectTrap` and `meetTale` both use it.
+- **Saving.** `state.tales` is absent until the wood is first visited, then `{kind:{out, n, last}}`. `validTales` runs while the script is loading, so it must stay a function declaration and use only constants defined before it.
+- **Jobs.** The earthworm feeds two plants and adds a compost scrap every fourth hour. The moss sprite freshens the tank and feeds its moss and three plants. The ember drake burns away dirt and warms a plant.
+- `phase24.cjs` covers the odds, lock, counting in large and small steps, pauses, trails, a full carrier, damaged saves, a cold start and seven screen sizes. The odds, waits and food values have not been checked against long play.
+
 ## Phase 23 · Species cards
 
 Milestones earn collectable cards. They live in a folder and can be put on show around the shop.
 
-- **80 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
+- **92 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
 - **Species milestones.** 0 Field card: found. 1 Keeper card: the Growing up ribbon. 2 Friend card: the Best friend ribbon. 3 Moonlit card: a Moonlit one caught or hatched. `cardInfo(id)` returns the title, what to do and the progress.
 - **Achievements** read the save, so most need no counter. Only hatched eggs are counted, in `state.cards.hatched` by `hatchCount()`.
 - **Saving.** `state.cards` is absent until the first card, then `{got:{id:when}, news:[ids not opened], hatched}`. A card is never taken back. `validCards` and `validHolder` run while the script is loading, so they and everything they use stay above `validReserve`.
@@ -799,7 +816,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught. Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -850,6 +867,7 @@ node phase201.cjs
 node phase21.cjs
 node phase22.cjs
 node phase23.cjs
+node phase24.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -860,4 +878,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-The wider design targets 20 discoverable species. The remaining 3 species (earthworm, moss sprite and ember drake) are future expansion work. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+All 20 species in the wider design are in the game. Adding more means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
