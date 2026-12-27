@@ -52,7 +52,7 @@ function run(){
  let saved=copy(state);assert(valid(saved));tap('Got it');assert.equal(state.menus.news.length,0);assert.deepEqual([...rest()],[],'A card is shown once');
  state=restoreWorld(saved);assert.deepEqual([...rest()],['Map'],'A card survives closing the app');tap('Open Map');assert.equal(panel,'wild');assert(!isFresh('Map'));assert.deepEqual([...rest()],[]);
  reasons2({Book:'Set another trap first',More:'Set another trap first'});assert(!has('Watch')&&!has('Explore'));
- wildStock().bait[0]=max(1,wildStock().bait[0]);assert(setTrap(0,0,0,clock,()=>.9999));assert.equal(state.wild.set.kind,null);assert.deepEqual([...rest()],['Book']);tap('Got it');reasons2({More:'Play with your critter first'});
+ wildStock().bait[0]=max(1,wildStock().bait[0]);assert(setTrap(0,0,0,clock,()=>.9999));assert(state.wild.set.short&&!met(state.wild.set.kind),'The second trap is quick and brings someone new');assert.deepEqual([...rest()],['Book']);tap('Got it');reasons2({More:'Play with your critter first'});
  changeView('home');panel='';quiet();for(let [l,p] of [['Book','book']]){bar().find(h=>h.label===l).fn();draw();assert.equal(panel,p);assert(!isFresh(l));dismiss()}
  assert(has('Watch')&&has('Explore'));
  assert.deepEqual([...shut()],['Bait','Cards','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Goals','Graphs','Guide','Helpers','Moonlit','More','My shop','Reserve','Routine','Status','Visitors'])}

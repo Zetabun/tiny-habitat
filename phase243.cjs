@@ -35,8 +35,8 @@ function run(){
  for(let [kind,at] of [['Woodlouse',noon],['Snail',noon],['Woodlouse',noon+11*HR],['Snail',noon+11*HR],['Ladybird',evening]]){let t=starter(kind,at);assert.equal(t.step,5);assert(guide(t,stats(t)).startsWith('Tap Care and feed Pip'));
  tool='food';assert(sees('Tap where to put the food.'));care(t,'food',20);assert.equal(t.pet.feeds,1,kind+' takes its first meal at any hour');assert.equal(t.step,6);assert(guide(t,stats(t)).startsWith('Pip left a dropping.'));clean(t,0);assert.equal(t.step,7);ok();
  // ---- One place opens, and Mabel says one thing until it is done.
- changeView('bays');zoom=null;assert.equal(panel,'next');assert(sees('set the next one now'));assert(has('Set another trap'));every(layout);let kept=copy(state);
- dismiss();assert.deepEqual(pop(),['Map']);dismiss();changeView('home');dismiss();assert(!has('Explore')&&!has('Watch'));assert.equal(shut('Book'),'Set another trap first');assert.equal(shut('More'),'Set another trap first');assert.equal(shut('Counter'),'Set another trap first');assert.equal(state.cards,undefined,'Cards wait for the drawer they are kept in');only(t,'Traps can take two hours.');ok();
+ changeView('bays');zoom=null;assert.equal(panel,'next');assert(sees('meet someone new in about ten minutes'));assert(has('Set another trap'));every(layout);let kept=copy(state);
+ dismiss();assert.deepEqual(pop(),['Map']);dismiss();changeView('home');dismiss();assert(!has('Explore')&&!has('Watch'));assert.equal(shut('Book'),'Set another trap first');assert.equal(shut('More'),'Set another trap first');assert.equal(shut('Counter'),'Set another trap first');assert.equal(state.cards,undefined,'Cards wait for the drawer they are kept in');only(t,'Let\'s find Pip a neighbour!');ok();
  state=restoreWorld(kept);t=tank();quiet();changeView('bays');show('next');tap('Set another trap');assert.equal(panel,'wild');assert(!state.menus.news.includes('Map'),'No card for a place already visited');assert(!isFresh('Map'));
  // The map opens on the spot with the best chance of somebody new.
  {let odds=i=>{let {rate,pool,weights,sum}=chances(i,0,0);return rate*pool.reduce((a,k,n)=>a+(met(kinds[k])?0:weights[n]),0)/sum};for(let i=0;i<3;i++)assert(odds(i)<=odds(spotID)+1e-9);assert(spotID<3)}
@@ -56,7 +56,7 @@ function run(){
  // A second species or a second bay is enough as well.
  {let t=starter();t.step=8;draw();assert(shut('Book'));discover('Frog');draw();assert(!shut('Book')&&!shut('More'));t=starter();t.step=8;state.slots=2;draw();assert(!shut('Book')&&!shut('More'))}
  // Games begun before this version keep what they had open. Games with no menus record are untouched.
- {let t=starter();t.step=8;state.menus.open=['Shop','Care','Bays','Map','Book','More','Tank','Goals','Guide','Routine'];draw();assert(!shut('Book')&&has('Explore')&&has('Watch'));ok();delete state.menus;assert(has('Explore'));assert(!say(t).some(s=>s.startsWith('Traps can take')));show('next');assert(has("Let's go!"))}
+ {let t=starter();t.step=8;state.menus.open=['Shop','Care','Bays','Map','Book','More','Tank','Goals','Guide','Routine'];draw();assert(!shut('Book')&&has('Explore')&&has('Watch'));ok();delete state.menus;assert(has('Explore'));assert(!say(t).some(s=>s.startsWith('Let\'s find')||s.startsWith('Traps can take')));show('next');assert(has("Let's go!"))}
  // The first-home lessons do not come back for the next critter.
  {let t=starter();care(t,'food',20);clean(t,0);t.step=8;state.slots=2;let u=newTank(clock);state.tanks.push(u);state.current=1;let p=makePet({...rollCritter('Woodlouse'),moonlit:false},clock);state.coins=500;build(u,'soil',1,2,3);build(u,'leaves',1,2);build(u,'twigs',9);p.held=clock;state.wild.carrier=[p];assert(settle(u,p,clock));p.name='Dot';assert.equal(u.step,8);care(u,'food',5);assert.equal(u.step,8);clean(u,0);assert.equal(u.step,8);changeView('bays');assert.notEqual(panel,'next');ok()}
  // Practice is as it was.
