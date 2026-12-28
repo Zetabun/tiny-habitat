@@ -23,7 +23,8 @@ function run(){
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
- let answer=null,asked=0;globalThis.prompt=(q,v)=>{asked++;assert(q&&v);return answer};
+ globalThis.prompt=()=>assert.fail('The device box must never open');
+ const type=s=>{assert.equal(panel,'naming');for(let k of s)window.onkeydown({key:k})},named=s=>{tap('Change name');if(!s)rubOut();type(s);tap('Use this name');if(panel==='naming')tap('Cancel');assert.equal(panel,'keeper')};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  let drawnArt=[];const spr0=spr,drawing0=drawing;spr=(id,...a)=>{drawnArt.push(id);return spr0(id,...a)};drawing=(id,...a)=>{drawnArt.push(id);return drawing0(id,...a)};
  const art=()=>{drawnArt=[];draw();return drawnArt},begin=()=>{clock=noon;reset(blank(noon));state.muted=true;T=5;quiet();draw()};
@@ -31,8 +32,8 @@ function run(){
  {begin();assert(unstaffed());every(layout);assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Choose shopkeeper']);assert(!sees('Mabel')&&!art().includes('keeper'));
  tap('Choose shopkeeper');assert.equal(panel,'keeper');assert(sees('Who runs the shop?'));every(layout);dismiss();assert(!state.keeper&&has('Choose shopkeeper'),'Closing it asks again');tap('Choose shopkeeper');
  tap('Male shopkeeper');assert(sees('Alfie'));assert(!state.keeper,'Nothing is kept until it is confirmed');tap('Female shopkeeper');assert(sees('Mabel'));tap('Male shopkeeper');
- answer=null;tap('Change name');assert.equal(hiring.name,'Alfie');for(let bad of ['','123','   ','WWWWWWWWWW']){answer=bad;tap('Change name');assert.equal(hiring.name,'Alfie',bad)}until=0;
- answer='  R0wan!<b>';tap('Change name');assert.equal(hiring.name,'Rwanb');answer='Rowan';tap('Change name');tap('Female shopkeeper');assert.equal(hiring.name,'Rowan','A chosen name is kept');tap('Male shopkeeper');
+ tap('Change name');every(layout);tap('Cancel');assert.equal(hiring.name,'Alfie');for(let bad of ['','123','   ']){named(bad);assert.equal(hiring.name,'Alfie',bad)}until=0;named('WWWWWWWWWW');assert(tw(hiring.name)<=52&&hiring.name.startsWith('WW'));
+ named('  R0wan!<b>');assert.equal(hiring.name,'Rwanb');named('Rowan');assert.equal(hiring.name,'Rowan');tap('Female shopkeeper');assert.equal(hiring.name,'Rowan','A chosen name is kept');tap('Male shopkeeper');
  tap('Open the shop');assert.deepEqual(copy(state.keeper),{man:true,name:'Rowan'});assert.equal(panel,'');until=0;ok();assert(sees("I'm Rowan!"));assert(has('Find a critter')&&!has('Choose shopkeeper'));assert(art().includes('keeperMan')&&!drawnArt.includes('keeper'));every(layout);
  state=restoreWorld(copy(state));assert.equal(keeperName(),'Rowan')}
  console.log('New game choice passed');

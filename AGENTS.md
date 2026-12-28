@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.26.0 · Phase 26 · 28 December 2026
+Game version 0.27.0 · Phase 27 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,9 +558,33 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 27 · The Sun shelf, a bigger rain barrel and typing in the game
+
+### The Sun shelf
+- A shelf by the glass in the Sun room, for up to three ordinary tanks. The room there is 26°C instead of 20°C (`SUNPOINTS`, three points of warmth), day and night. Only this shelf is warm: the tank shelf and the rack stay at 20°C even if the player moves them into the Sun room.
+- **Data.** `t.sun` is `true` for a tank that stands there. `state.sunny` is absent or `{n}`, the number of spaces. `state.tanks` is still one flat list, and `smallTanks()`, `largeTanks()` and `sunTanks()` split it. A tank on the Sun shelf does not use a bay, so `state.slots` never counts it. `bayName` calls it **Sun 1**. Large tanks cannot go there, and enlarging one takes it to the rack.
+- **Buying.** The Sun room must be open (`sunRoomOpen`). The shelf costs 200 with its first space, then 350 and 500 (`SUNSHELF`). Moving a tank either way is free and needs a free place at the other end (`moveSun`). If the new temperature would be wrong for whoever lives there, `afterMove` sets the tank's own heater or cooler again. `movedDeg` shows the result before the move. `newSunTank` starts an empty one for 20.
+- Anything that changes how warm a tank is must go through `shiftWarm`, so its water keeps the share of time it had left.
+- **Advice.** `heatTip` offers the other shelf only when that alone would put the temperature right and there is a space. Its item is `sunshelf`, which opens the panel.
+- **Screens.** The sign on the Bays screen has three small tabs once the Sun room is open: Tank shelf, Large rack and Sun shelf. `setSide` picks which is drawn. Use it instead of setting `rackSide` or `sunSide`. `rackScene` draws both the rack and the Sun shelf. `sunView` (panel `sunshelf`) lists every ordinary tank with its temperature now and after a move.
+- **Shop floor.** `sunshelf` is built in like `bays` and `rack`, but only ever stands in room 1. `settleSun` places it.
+- `tempTag` puts the temperature on every tank on the Bays screen, once the thermometer is open. Blue is too cold for whoever lives there, red too warm.
+
+### Rain barrel
+- `state.bigBarrel` costs 200 from bay 2 (`BARREL`). It holds seven more pours and gathers two every four hours. The price and bay come from the design document.
+
+### Typing
+- **Never use `prompt`, `alert`, `confirm` or a text input.** The user asked for every name to be typed inside the game. `askName` opens the `naming` panel with keys drawn by the game, so the device keyboard never appears. A real keyboard works too, through `nameKeyed`.
+- Pass `title`, `text`, `max`, `allow` (a pattern for one character), `ideas` and `done`, and optionally `wide` (longest width), `first` (what a name may start with), `kind` or `man` for the picture. `done` runs after the panel has gone back to where it came from.
+- The three names are the shopkeeper's, a critter's and the shop's.
+
+### Tips
+- The hint line used to skip some tips for good at certain list lengths. Each full round now starts one further on.
+- `phase270.cjs` covers all of this. A new history icon must be added to the list in `validGardenBook`, or the save is refused.
+
 ## Phase 26 · Tank temperature
 
-- The user asked for a thermometer on the tank, ranges that are fairly true to life, and heaters and coolers. The Sun room as a naturally warm place for tanks is the planned next step (0.27.0).
+- The user asked for a thermometer on the tank, ranges that are fairly true to life, and heaters and coolers. The Sun room as a naturally warm place for tanks followed in Phase 27.
 - **Degrees.** `c.warm` is still counted in points. `degrees` turns them into real ones: 16 + 2 per point, so an ordinary tank is 20°C. `stats` returns both `c.warm` and `c.deg`. Show players degrees only, never points.
 - **Ranges.** `tempRange` holds a low and high for every species. `tempOff` says too cold (-1), right (0) or too hot (1). `homeFits(kind, c, critter)` is the only test for "does this home suit it": use it instead of `species[k][4]`, which now leaves out the upper limits.
 - **Older homes.** Saves without `state.temps` are from before ranges. On loading, anybody whose home is outside its range gets `p.used`, the temperature they are used to, and `rangeOf` stretches to include it. Nobody's home failed because of the update. New arrivals in the same tank follow the normal range.
@@ -961,6 +985,7 @@ node phase243.cjs
 node phase244.cjs
 node phase250.cjs
 node phase260.cjs
+node phase270.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
@@ -971,4 +996,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-All 20 species in the wider design are in the game. Adding more means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The design's bigger rain barrel and algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+All 20 species in the wider design are in the game. Adding more means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The bigger rain barrel is in the game. The design's algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
