@@ -45,8 +45,8 @@ function run(){
  // An empty tank keeps nothing, and damaged saves are refused.
  {let t=asleepFrog();assert(leaveBreakfast(t));let s=copy(state);assert(valid(s));for(let bad of ['x',-1,1.5,{}]){let q=copy(s);q.tanks[0].breakfast=bad;assert(!valid(q),String(bad))}delete s.tanks[0].breakfast;assert(valid(s));t.pet=null;clock+=HR;advance(t,clock);assert(!t.breakfast)}
  // ---- Every way in.
- {let t=asleepFrog({food:20});show('care');assert(sees('Asleep until 9 am'));tap('Breakfast');assert(t.breakfast);show('care');assert(sees('Breakfast is out for 9 am'));let at=t.breakfast;tap('Breakfast');assert.equal(t.breakfast,at);dismiss();draw();
- t=asleepFrog({food:20});show('back');assert(sees('Leave breakfast out'));tap('Leave breakfast');assert(t.breakfast&&!panel);show('back');assert(sees('Breakfast is out')&&!has('Leave breakfast'));dismiss();
+ {let t=asleepFrog({food:20});show('care');assert(sees('Asleep until 9 am'));tap('Breakfast');assert(!t.breakfast&&panel==='feed');tap('Leave foraged scraps');assert(t.breakfast&&!panel);show('care');assert(sees('Breakfast is out for 9 am'));let at=t.breakfast;tap('Breakfast');assert.equal(t.breakfast,at);dismiss();draw();
+ t=asleepFrog({food:20});show('back');assert(sees('Leave breakfast out'));tap('Leave breakfast');assert.equal(panel,'feed');tap('Leave foraged scraps');assert(t.breakfast&&!panel);show('back');assert(sees('Breakfast is out')&&!has('Leave breakfast'));dismiss();
  t=asleepFrog({food:20,drink:20});t.chores=[];let words=()=>{let a=[];for(T=0;T<200;T+=10)a.push(guide(t,stats(t)));T=5;return a.join(' ')};build(t,'pond',0);build(t,'water',0,0,0,0,0,0);build(t,'log',20);build(t,'soil',30,31,32,33);build(t,'water',30,31,32,33);t.chores=[];
  if(species.Frog[4](stats(t))){assert(words().includes('leave breakfast out'),words());leaveBreakfast(t);assert(!words().includes('leave breakfast out'))}}
  console.log('Breakfast, rest, pairs, night critters, the feeder and saves passed');

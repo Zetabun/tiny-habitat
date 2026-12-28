@@ -65,7 +65,7 @@ function run(){
  // ---- Shop and crate are one screen. A tool or game started anywhere continues at the tank.
  {let t=ready();openShop('twigs');if(!left(t,'twigs'))buy(t,'twigs');assert(has('My supplies'));tap('My supplies');assert.equal(panel,'crate');assert.equal(selected,'twigs');layout();tap('Buy supplies');assert.equal(panel,'shop');assert.equal(selected,'twigs');
  for(let k of ['bays','room','floor']){enter(k);show('crate');selected='twigs';if(!left(t,'twigs'))buy(t,'twigs');tap('Place');assert.equal(scene,'home',k);assert.equal(tool,'twigs');assert(has('Place twigs'));tool='';
- enter(k);if(k==='floor'){startArranging();draw()}show('care');tap('Feed');assert.equal(scene,'home',k);assert.equal(tool,'food');assert.equal(arranging,null);tool=''}
+ enter(k);if(k==='floor'){startArranging();draw()}t.pet.food=40;delete t.pet.scrapAt;show('care');tap('Feed');assert.equal(panel,'feed');tap('Give foraged scraps');assert.equal(scene,'home',k);assert.equal(tool,'food');assert.equal(arranging,null);tool=''}
  enter('floor');tap('Arrange');assert(!has('More')&&has('Done'),'Arranging has its own bar');tap('Done');assert(has('More'));
  let q=caughtOne('Woodlouse',{gender:t.pet.gender==='Male'?'Female':'Male'});enter('room');tap('More');tap('Carrier');layout()}
  // ---- Every size: the bar and drawer fit, never overlap each other and every button can be tapped.

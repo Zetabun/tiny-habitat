@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.33.0 · Phase 33 · 28 December 2026
+Game version 0.34.0 · Phase 34 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -18,7 +18,7 @@ Keep the build and care loop appealing as species are added. There are now twent
 
 - Begin with 100 coins. A tank costs 20. Spread soil or sand, then place objects and water on the 8 by 8 grid, or 12 by 10 once a tank is enlarged. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
 - Catch a critter first, then build what it needs. Soil, leaf litter and twigs suit a woodlouse. The hints walk through every need of the critter in the carrier. First discovery of each species pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
-- Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Keep feeding and playing accessible for free. The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
+- Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Playing is always free, and so are a first meal and foraged scraps (see Phase 34). The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
 - Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather decides who comes to traps: see Phase 25. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
 - Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
 - Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and makes bay two available for 150 coins plus the tank. Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
@@ -582,6 +582,25 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 34 · Real meals
+
+Feed and Drink use what the player has. Adam asked for this, with free scraps and a sip as the safety net.
+
+- **`care` only does the eating.** `giveMeal(t,id,i)` and `giveDrink(t)` pay first, then call it. Anything a player taps goes through those two. The pet games, the timed feeder and tests may call `care` directly.
+- **`mealRows(t)`** lists the choices, and `feedView` (panel `feed`) draws them. `openFeed` is the only way in. The pick is held in `serving` until the food is put down, so nothing is used before that.
+  - Live bait: a full meal, one from the jar, only for species in `baitKinds[].eats`.
+  - Food from its tank: a full meal. It takes the ripe tile `foodTile` would pick, which then grows back.
+  - Foraged scraps: always free, fill to `SCRAP` (55) and come round every `SCRAPWAIT` (2 hours). Hunger empties a critter from 55 in about two hours, so a longer wait would leave it with nothing.
+- For a day after scraps, hunger alone does not lower health (`kept` in `thrive`). Without this, people who play once a day saw average health fall from 75 to 48. Thirst and dirt still count.
+- The first meal of any critter is free and goes straight to the tank.
+- **`drinkFrom(t)`** gives the next source: its dish or pond, the shop's first free drink (`state.drunk`), a jug, the barrel, then a sip to `SIP` (50). A scorpion drinks from its prey. `drinkNote` puts it on the Care button.
+- **Breakfast** uses the same meals and water. `t.plate` holds how full each will leave them. Without one, both are full, which is how older saves read.
+- **A treat** is a snack: 20% food and full fun, once every `TREATWAIT` (4 hours). It used to be a free full meal.
+- A pair shares one meal and one pour. `scrapAt` is set on both, so swapping them does not reset the wait.
+- `untilNext` never waits longer than one full round, so a clock that was moved back cannot lock anything.
+- In simulated play the pace of collecting stayed the same. Gifts and games pay about a third to a half less, because half a meal is not enough for a gift. Growing food and raising bait earns that back. `tools/balance.cjs` counts meals and drinks by source. It never raises bait.
+- `phase340.cjs` covers all of this for every species.
+
 ## Phase 33 · Families sooner
 
 The aim is that a new player meets a pair and a baby in the first few days, before the later areas compete for attention.
@@ -1107,6 +1126,7 @@ node phase300.cjs
 node phase310.cjs
 node phase320.cjs
 node phase330.cjs
+node phase340.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

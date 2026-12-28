@@ -34,7 +34,7 @@ function run(){
  // Play and cleaning still work, and it looks awake while you play.
  assert(motion(t).sleep);care(t,'play');assert.equal(p.fun,100);assert(!motion(t).sleep,'Up for a game');actionUntil=0;assert(motion(t).sleep);ok()}
  // ---- The same critter eats as normal once it is up.
- {let t=asleepFrog();clock+=11*HR;assert(!dozing(t));t.last=clock;t.pet.food=t.pet.drink=40;care(t,'food',20);care(t,'drink');assert.equal(t.pet.food,100);assert.equal(t.pet.drink,100);show('care');tap('Feed');assert.equal(tool,'food');tool='';ok()}
+ {let t=asleepFrog();clock+=11*HR;assert(!dozing(t));t.last=clock;t.pet.food=t.pet.drink=40;care(t,'food',20);care(t,'drink');assert.equal(t.pet.food,100);assert.equal(t.pet.drink,100);t.pet.food=40;show('care');tap('Feed');assert.equal(panel,'feed');tap('Give foraged scraps');assert.equal(tool,'food');tool='';ok()}
  // Night critters are the other way round.
  {let t=resident('Snail');Object.assign(t.pet,{name:'Sid',feeds:2,food:40});clock=noon;t.last=clock;care(t,'food',20);assert.equal(t.pet.food,40);assert(toast.includes('until 9 pm'));clock=night;care(t,'food',20);assert.equal(t.pet.food,100)}
  // ---- A first meal and an emergency are always possible, so no one can be stuck or lost.
