@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -29,7 +29,7 @@ function run(){
  moonBook().miss=0;let w=wildStock();w.trips=3;w.bait=[99,99,99];w.traps=[true,true,true];
  // Roll against the chance itself, so nothing here depends on luck.
  for(let miss of [0,19,20,45]){moonBook().miss=miss;let c=moonChance();Math.random=()=>c-.0001;assert(rollCritter('Frog',moonChance()).moonlit);Math.random=()=>c+.0001;assert(!rollCritter('Frog',moonChance()).moonlit);Math.random=dice}
- moonBook().miss=0;let p=0;for(let shiny of [false,false,true,false]){state.wild.carrier=[];let kind='Snail';state.wild.set=null;setTrap(0,0,0);let z=state.wild.set;assert(z,'Trap is set');z.kind=kind;z.critter={...rollCritter(kind),moonlit:shiny};clock+=3*DAY;tick();spotID=0;collectTrap();assert.equal(carried().length,1,'Caught');p=shiny?0:p+1;assert.equal(state.moon.miss,p,'Misses after '+shiny);ok()}
+ moonBook().miss=0;let p=0;for(let shiny of [false,false,true,false]){state.wild.carrier=[];let kind='Snail';state.wild.set=null;setTrap(0,0,0);let z=state.wild.set;assert(z,'Trap is set');z.kind=kind;z.critter={...rollCritter(kind),breed:0,moonlit:shiny};clock+=3*DAY;tick();spotID=0;collectTrap();assert.equal(carried().length,1,'Caught');p=shiny?0:p+1;assert.equal(state.moon.miss,p,'Misses after '+shiny);ok()}
  assert.deepEqual(copy(state.moon.got),['Snail']);
  // An empty trap is not a catch, so it does not count.
  state.wild.carrier=[];state.wild.set=null;setTrap(0,0,0);state.wild.set.kind=null;delete state.wild.set.critter;clock+=3*DAY;tick();let m=state.moon.miss;collectTrap();assert.equal(state.moon.miss,m)
@@ -42,7 +42,7 @@ function run(){
  // A stored decoration stays stored.
  design().placed=design().placed.filter(k=>k!=='moonpool');tick();moonRewards();assert(!fitted('moonpool'));ok()}
  {let t=resident('Frog',{moonlit:true});let c=state.coins;moonRewards();assert.equal(state.coins,c+100,'A Moonlit resident counts');
- let baby=makePet({...rollCritter('Snail'),moonlit:true},clock);entry(baby);moonRewards();assert.equal(moonCount(),2,'So does a baby');
+ let baby=makePet({...rollCritter('Snail'),breed:0,moonlit:true},clock);entry(baby);moonRewards();assert.equal(moonCount(),2,'So does a baby');
  let c2=state.coins;beginPractice();find('Newt');moonRewards();tick();assert.equal(moonCount(),0,'Practice earns nothing');endPractice();assert.equal(moonCount(),2);assert.equal(state.coins,c2)}
  // ---- Saves from before the collection.
  {fresh();['Frog','Newt','Toad'].forEach(find);state.wild.tally={Frog:30};delete state.moon;tank().ever=true;assert(valid(copy(state)));let c=state.coins;state=restoreWorld(copy(state));tick();assert.equal(state.coins,c+300);assert.equal(state.moon.miss,0);assert(fitted('moonvine')&&fitted('moonpool'));ok();

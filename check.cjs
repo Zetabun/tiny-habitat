@@ -7,7 +7,7 @@ const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAn
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
  let n=new Date(2026,11,26,12,0).getTime();Date.now=()=>n;
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,grown:false,aged:0,...o},now());p.held=now();(wildStock().carrier??=[]).push(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,grown:false,aged:0,...o},now());p.held=now();(wildStock().carrier??=[]).push(p);return p}
  function fresh(){state=blank(n);startTank();let t=tank();t.last=n;return t}
  function build(t,k,...a){for(let i of a){if(!left(t,k))assert.ok(buy(t,k),k);assert.ok(place(t,k,i,n),k+' @ '+i);assert.ok(valid(state))}}
  for(let [name,price,list] of [

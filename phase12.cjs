@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -97,7 +97,7 @@ function run(){
  {floorOpen();let r=roomNow();r.items=[];for(let y=0;y<9;y++)for(let x=0;x<10;x++)r.items.push({k:'stool',x,y});folk=[];for(let i=0;i<40;i++){T+=.1;draw()}assert.equal(shinyAt(),null)}
  console.log('Walking, sitting and crowded rooms passed');
  // ---- Visitors come in, wander, can be served here, and leave.
- {floorOpen();let t=tank(),p=makePet({...rollCritter('Woodlouse'),stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);
+ {floorOpen();let t=tank(),p=makePet({...rollCritter('Woodlouse'),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);
  let s=refreshStreet(clock);s.next=0;s.turn=0;folk=[];for(let i=0;i<900;i++){T+=.1;draw();let f=folk.find(f=>f.id===0);assert(f);assert(!blocked(roomNow(),round(f.x),round(f.y)))}
  assert(folk.find(f=>f.id===0).room===0);tap('Talk to Poppy');assert.equal(panel,'visitor');tap(jobFor(0,t).answer);assert.equal(s.served,1);dismiss();assert.equal(caller(),-1);
  s.regulars[0]=0;for(let i=0;i<200;i++){T+=.1;draw()}assert(!folk.some(f=>f.id===0),'Poppy went home');
@@ -106,7 +106,7 @@ function run(){
  // A cosier shop pays a little more, and the offer always matches the payment.
  for(let [n,tip] of [[0,0],[7,0],[8,1],[18,1],[19,2],[30,2]]){
  let d=floorOpen();d.rooms.push({paper:0,floor:0,items:[]},{paper:0,floor:0,items:[]});d.rooms[0].items=[];roomID=0;for(let k of pieces.slice(0,n)){d.owned[k]=1;for(let r of d.rooms){let at=freeSpot(r,k);if(at){r.items.push({k,...at});break}}}ok();assert.equal(cosyScore(),n);assert.equal(cosyTip(),tip,n+' pieces');
- let t=tank(),p=makePet({...rollCritter('Cricket'),stats:[8,2,3,4,5]},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);let s=refreshStreet(clock);s.next=0;s.turn=0;meetCustomer();let c=state.coins;assert(sees('+'+(8+tip)+' coins'));tap(jobFor(0,t).answer);assert.equal(state.coins,c+8+tip);dismiss()
+ let t=tank(),p=makePet({...rollCritter('Cricket'),breed:0,stats:[8,2,3,4,5]},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);let s=refreshStreet(clock);s.next=0;s.turn=0;meetCustomer();let c=state.coins;assert(sees('+'+(8+tip)+' coins'));tap(jobFor(0,t).answer);assert.equal(state.coins,c+8+tip);dismiss()
  }
  {let d=floorOpen();d.owned.stool=5;d.rooms[0].items=[0,1,2,3,4].map(x=>({k:'stool',x,y:3}));assert.equal(cosyScore(),1,'Copies count once');show('cosy');assert(sees('1 different piece on show'))}
  console.log('Visitors, browsers and cosy tips passed');
@@ -119,7 +119,7 @@ function run(){
  for(let [k,p] of [['books','book'],['finds','finds'],['chart','status']]){put(k);tap(shopPieces[k][0]);assert.equal(panel,p);dismiss();assert.equal(scene,'floor')}
  put('clock');tap('Clock');assert(toast.includes('12:00'));put('music');tap('Music box');assert(tuneUntil>T);draw();tap('Music box');assert.equal(tuneUntil,0);
  for(let k of pieces)if(pieceLayer({k})&&!['books','finds','chart'].includes(k)){put(k);tap(shopPieces[k][0]);assert.equal(panel,'',k)}
- let t=tank(),p=makePet({...rollCritter('Frog')},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);put('pen');tap('Playpen');assert(toast.includes('wander'));clock=noon+11*HR;draw();tap('Playpen');assert(toast.includes('asleep'));clock=noon}
+ let t=tank(),p=makePet({...rollCritter('Frog'),breed:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);put('pen');tap('Playpen');assert(toast.includes('wander'));clock=noon+11*HR;draw();tap('Playpen');assert(toast.includes('asleep'));clock=noon}
  console.log('Daily find and every use passed');
  // ---- Damaged saves are refused, and good ones come back exactly.
  {let d=floorOpen({coins:9999});buyPiece('books');buyPiece('runner');turnPiece();ok();let s=copy(state),bad=f=>{let q=copy(s);f(q.interior);assert(!valid(q),String(f))};

@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -39,7 +39,7 @@ function run(){
  }
 
  const names=['Pip','Fern','Basil','Dot'];
- function resident(t,kind,name){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name,born:clock-3*DAY,feeds:2,food:90,drink:90,fun:90,health:100,good:90,healthy:90});discover(kind);t.pet=p;t.ever=true;t.step=8;entry(p);routine(t,p);initLife(p);t.last=clock;return p}
+ function resident(t,kind,name){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name,born:clock-3*DAY,feeds:2,food:90,drink:90,fun:90,health:100,good:90,healthy:90});discover(kind);t.pet=p;t.ever=true;t.step=8;entry(p);routine(t,p);initLife(p);t.last=clock;return p}
  // Bays with a woodlouse each in a home that suits it.
  function shop(n=4,rooms=1){
  fresh();state.coins=5000;state.rep=18;state.guide=false;state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));

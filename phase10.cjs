@@ -25,7 +25,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -45,8 +45,8 @@ function run(){
  let p=caughtOne(kind,o);assert(settle(t,p),kind+' fits its own home');p.name='Fern';p.feeds=1;p.born=clock-6*DAY;t.step=8;spoil(t);state.ribbons=[];panel='';return t}
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};
  // ---- Every species has one honest status, shown the same way everywhere.
- {assert.deepEqual(keys(redList).sort(),kinds.slice().sort());for(let k of kinds){let [code,name,where,fact,tip]=redList[k];assert(redLevels[code]&&name&&where&&fact&&tip);assert(wrap(fact,150).length<=3&&wrap(tip,146).length<=2,k)}
- fresh();caughtOne('Newt');show('status');layout();let kept=state.known;state.known=kinds.slice();for(let k of kinds){show('status');statusPage=floor(kinds.indexOf(k)/10);tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}state.known=kept;
+ {assert.deepEqual(keys(redList).sort(),[...kinds,...breedNames].sort());for(let k of keys(redList)){let [code,name,where,fact,tip]=redList[k];assert(redLevels[code]&&name&&where&&fact&&tip);assert(wrap(fact,150).length<=3&&wrap(tip,146).length<=2,k)}
+ fresh();caughtOne('Newt');show('status');layout();let kept=state.known;state.known=kinds.slice();for(let k of kinds){show('status');statusPage=floor(kinds.flatMap(a=>breeds[a]?sortIds(a):[a]).indexOf(k)/10);tap(k+' status');assert.equal(panel,'redcard');assert(sees(redLevels[redList[k][0]][0])&&sees(redList[k][1]));layout();tap('Back from status');assert.equal(panel,'status')}state.known=kept;
  openCritter(carried()[0],0);assert(sees('Real life:  Least concern'));tap('Red List status');tap('Back from status');assert.equal(panel,'critter');
  detail='Newt';show('detail');leafPage=0;tap('Status');assert(sees('Great crested newt'));state.known.push('Hedgehog');detail='Hedgehog';show('detail');tap('Status');assert.equal(redID,'Hedgehog');tap('Back from status');assert.equal(panel,'detail');
  state.known=kinds.slice();tab=0;show('book');for(let q of ['LC','VU','NE','EN'])assert(sees(q),q)}

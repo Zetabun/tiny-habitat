@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -71,7 +71,7 @@ function run(){
  // What the page promises is what the rules do.
  {let kin=n=>moonOdds({moonlit:n>0,stats:[5,5,5,5,5]},{moonlit:n>1,stats:[5,5,5,5,5]});assert.deepEqual([0,1,2].map(n=>Math.round(kin(n)*100)),[3,12,35]);
  let hits=0,seed=7;Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647;for(let i=0;i<20000;i++)if(rollCritter('Frog').moonlit)hits++;Math.random=dice;assert(hits>320&&hits<480,'One in fifty: '+hits);
- let tips=(a,b)=>{let t=resident('Snail',{moonlit:a});if(b!=null)t.mate=makePet({...rollCritter('Snail'),moonlit:b,grown:true},clock);let c=t.visitorTips||0,m=state.coins;state.street=undefined;for(let i=0;i<48;i++){clock+=HR/2;t.pet.food=t.pet.drink=t.pet.health=100;visitTip(t,t.pet,clock,clock+1)}return state.coins-m};
+ let tips=(a,b)=>{let t=resident('Snail',{moonlit:a});if(b!=null)t.mate=makePet({...rollCritter('Snail'),breed:0,moonlit:b,grown:true},clock);let c=t.visitorTips||0,m=state.coins;state.street=undefined;for(let i=0;i<48;i++){clock+=HR/2;t.pet.food=t.pet.drink=t.pet.health=100;visitTip(t,t.pet,clock,clock+1)}return state.coins-m};
  let plain=tips(false),moon=tips(true);if(plain)assert(moon>plain,'Moonlit tips are bigger: '+plain+' '+moon);assert.equal(tips(false,true),tips(true,false),'Either of a pair counts, once');assert.equal(tips(true,true),tips(true,false))}
  console.log('Seventh notice, old reserves and the Moonlit page passed');
  // ---- Everything fits at every size with every species.

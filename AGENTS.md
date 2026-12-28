@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.37.0 · Phase 37 · 28 December 2026
+Game version 0.38.0 · Phase 38 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -582,6 +582,34 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 38 · Four of a kind
+
+- **Spiders, lizards, butterflies and frogs each come in four kinds, and every kind is a real species.** `breeds` lists the three extra ones. `p.kind` is still the group (`Frog`). `p.breed` is 1 to 3 for an extra kind and is left out for the first one, so every critter from before 0.38.0 stays exactly what it was. `validGenes` turns away anything else.
+- `idOf(p)` gives the id to look up in `sprites`, `redList`, `nature`, `hide`, `tints`, `groups` and `reserve.homes`. `baseOf` and `breedOf` go the other way. **Homes, food, needs, habits, games, eggs and temperature always come from `p.kind`.** A kind never needs its own care rules.
+- **Names.** `kindOf(p)` is the name to show. The first kind is just "Frog" until another kind is found, and then "Common frog". Saves keep names to 12 characters, so fallbacks there use `p.kind`.
+- **Finding them.** `rollBreed` always gives the first kind until that critter is known. After that any trap that can catch the critter may bring another: weight 45 for the first, 20 for each one still to find, 13 for each one found. A new kind pays 25 coins and all four pay `SORTPAY` (100) more. `state.sorts` keeps when each was found and whether it has been met Moonlit.
+- **Pairs.** `sameKind` guards pairs, partners and young. The partner search brings the same kind, and young are always the kind of their parents. Coats, markings, shades and Moonlit work on every kind as they do in Phase 36.
+- **Colours.** Kinds have natural colours in `tints`, which a coat replaces. A grown male moor frog is blue in spring only.
+- **Reserve.** Every kind has its own status, map, facts, habitat work and graph, so there are 30 real species in `groups`. Letting one go helps that kind alone. The seven notices still ask for the first kind, and the release screen says so.
+- **The Kinds screen** (`sortsView`) is the fourth tab in the Reserve. It opens at four species, with a card, once one of the four critters is known. Kinds not found yet stay secret everywhere.
+- To add a kind: art of the same size as its group (and a rest pose for butterflies), `lids`, `tints`, a `hide` override if its body differs, sourced `redList` and `nature` rows, a `workNames` entry and a `reserveSpots` place. Kinds are fixed at four a group because the Kinds screen, the rewards and `rollBreed` count on it.
+- `phase380.cjs` covers art, colours, chances, rewards, pairs, young, old and damaged saves, Moonlit, stories and every page at seven sizes.
+
+| Kind | Status shown | Source, read from search results on 28 December 2026 |
+| --- | --- | --- |
+| Garden spider | Least concern, Germany | Rote-Liste-Zentrum. Range: araneae.nmbe.ch. Swiss fall: PMC7240396. Size: Wildlife Trusts, British Spiders |
+| Wasp spider | Not evaluated | No assessment was found. Spread and size: British Arachnological Society, Buglife |
+| Zebra spider | Least concern, Great Britain | British Spiders recording scheme, NBN Atlas. Facts: Kent Wildlife Trust |
+| Common lizard | Least concern, 2010 | EUNIS on the Red List, Wildlife Trusts, BTO |
+| Wall lizard | Least concern | EUNIS, Wikipedia. Jersey: gov.je. Diet: Urban Naturalist notes 9 |
+| Green lizard | Least concern, 2009 | IUCN Mediterranean, Wikipedia. Range and Jersey: Naturalis. Reports of its trend disagree, so it says Not known |
+| Small tortoiseshell | Near threatened, Europe 2025 | Butterfly Conservation Ireland on the European list. Great Britain listed it as least concern in 2022. Fall of 86%: JNCC 2024 |
+| Large blue | Near threatened, Great Britain 2022 | Butterfly Conservation. It is endangered in Europe. Return: University of Oxford, Sussex Research Online |
+| Swallowtail | Vulnerable, Great Britain 2022 | Butterfly Conservation, Norfolk Wildlife Trust. It is least concern in Europe |
+| Pool frog | Critically endangered, Great Britain 2021 | Amphibian and Reptile Conservation. Range: AmphibiaWeb. It is least concern worldwide |
+| Tree frog | Least concern | Latvian red list project page, AmphibiaWeb |
+| Moor frog | Least concern, 2009 | AmphibiaWeb, Discover Wildlife |
+
 ## Phase 37 · Real lives, your story
 
 ### Fact pages
@@ -1155,7 +1183,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), its `nature` row and habitat work name (see Phase 37), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. If it should come in kinds, see Phase 38. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
 ## Source, saves and release checks
 
@@ -1225,6 +1253,7 @@ node phase350.cjs
 node phase351.cjs
 node phase360.cjs
 node phase370.cjs
+node phase380.cjs
 ```
 
 **No test may depend on today's date.** A test that opens a save a second time must set `Date.now` for that run too. Otherwise it reads the real clock, passes for a few days and then blocks a release. To check, run the suite with the clock moved ahead, such as `faketime '2027-02-20 03:00:00' node phase47.cjs`.
@@ -1237,4 +1266,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-All 20 species in the wider design are in the game. Adding more means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The bigger rain barrel is in the game. The design's algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+All 20 species in the wider design are in the game, and four of them come in four kinds (see Phase 38). Adding more species means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The bigger rain barrel is in the game. The design's algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.

@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -89,7 +89,7 @@ function run(){
  let t=pairHome(o,o);change(t);assert(!courting(t,stats(t),clock),name);show('pair');layout();dismiss()}
  // Young take after both parents, and good parents give better young.
  {let mean=(a,b)=>{let s=0,n=3000,moon=0;for(let i=0;i<n;i++){let c=childOf(a,b);assert(c.stats.every(v=>Number.isInteger(v)&&v>=1&&v<=10));s+=avg(c.stats);moon+=!!c.moonlit}return [s/n,moon/n]};
- let P=(v,m=false,coat=0)=>makePet({...rollCritter('Frog'),stats:Array(5).fill(v),moonlit:m,coat},clock);
+ let P=(v,m=false,coat=0)=>makePet({...rollCritter('Frog'),breed:0,stats:Array(5).fill(v),moonlit:m,coat},clock);
  let [low]=mean(P(2),P(2)),[high]=mean(P(8),P(8)),[,plain]=mean(P(5),P(5)),[,one]=mean(P(5,true),P(5)),[,both]=mean(P(5,true),P(5,true));
  assert(low<3.5&&high>7,'Traits pass on '+[low,high]);assert(plain<one&&one<both,'Moonlit parents help '+[plain,one,both]);console.log('Young of weak and strong parents',low.toFixed(1),high.toFixed(1),' Moonlit',[plain,one,both].map(v=>(v*100).toFixed(1)+'%').join(' '));
  assert(eggOdds(P(10),P(10))>eggOdds(P(1),P(1)));let coats=new Set;for(let i=0;i<400;i++)coats.add(childOf(P(5,false,2),P(5,false,3)).coat);assert(coats.has(2)&&coats.has(3))}

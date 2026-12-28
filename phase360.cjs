@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -30,7 +30,7 @@ function run(){
  const grow=(t,o,i=20,pct=100)=>{t.cells[i]={g:'soil',o,at:clock-DAY,growth:100,vigour:100,yieldPct:pct,w:1,dry:clock+DAY}};
  const partner=t=>{let m=caughtOne(t.pet.kind,{name:'Moss',gender:t.pet.gender==='Male'?'Female':'Male'});state.wild.carrier=[];delete m.held;m.feeds=2;m.born=clock-6*DAY;m.food=m.drink=30;routine(t,m);initLife(m);t.mate=m;return m};
  function starter(kind='Woodlouse',at=noon){clock=at;state=blank(at);state.keeper={name:'Mabel',man:false};state.menus=newMenus();state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=5;until=0;spotID=trapID=lureID=carryID=0;mapPeek=null;
- startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
+ startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
  for(let n=0;n<40&&!eggFits(t,c.kind);n++){let k,[,go]=homeStep(t,stats(t),c,a=>()=>{k=a});go();if(!left(t,k))assert(buy(t,k));let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(place(t,k,i,clock),k)}
  assert(settle(t,c));t.pet.name='Pip';dismiss();quiet();return t}
  const second=(kind,at=noon)=>{let t=starter(kind,at);care(t,'food',20);clean(t,0);t.step=8;quiet();draw();dismiss();return t};
@@ -65,11 +65,11 @@ function run(){
  // A critter from before markings keeps none, for good.
  let c=copy(state);delete c.tanks[0].pet.look;assert(valid(c));state=restoreWorld(c);resumeWorld(clock);clock+=HR;resumeWorld(clock);assert.equal(tank().pet.look,undefined);assert.equal(lookName(tank().pet),'Plain');ok();
  // Traps and eggs set before the update still work.
- let g={...rollCritter('Newt')};delete g.look;assert(validLook(makePet(g,clock).look))}
+ let g={...rollCritter('Newt'),breed:0};delete g.look;assert(validLook(makePet(g,clock).look))}
  // ---- The look page and the links to it.
  {let t=second('Snail');delete state.menus;let p=t.pet;p.name='Wwwwwwwwwwww';state.known=kinds.slice();
  for(let l of [undefined,[0,0,2,0],[0,1,0,2],[4,2,4,1],[4,3,3,2],[5,4,1,3]])for(let moonlit of [false,true])for(let coat of [0,5]){if(l)p.look=l;else delete p.look;p.moonlit=moonlit;p.coat=coat;openLook(p);every(layout);assert(sees(coats[coat]));if(moonlit){tap('See its real colours');layout();tap('See by moonlight')}tap('Done')}
- for(let k of kinds){openLook({...rollCritter(k),look:[4,3,1,2]});layout()}dismiss();
+ for(let k of kinds){openLook({...rollCritter(k),breed:0,look:[4,3,1,2]});layout()}dismiss();
  p.moonlit=false;p.look=[2,1,1,1];show('pet');every(layout);tap('See its look');assert.equal(panel,'look');assert(sees('Striped with Socks')&&sees('Rust'));tap('Go back');assert.equal(panel,'pet');p.moonlit=true;assert(has('About Moonlit')&&has('See its look'));every(layout);dismiss();
  let q=caughtOne('Hermit crab',{look:[4,0,2,2]});openCritter(q,0);every(layout);tap('See its look');assert(sees('Dappled with a Mask'));tap('Go back');assert.equal(panel,'critter');dismiss();
  caught=q;caughtNew=true;revealAt=T-9;carryID=0;show('catch');assert(sees('Dappled with a Mask'));every(layout);q.moonlit=true;every(layout);dismiss();show('carrier');every(layout);dismiss();

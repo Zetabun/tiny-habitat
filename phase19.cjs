@@ -57,7 +57,7 @@ function run(){
  assert(sees('Every species needs')&&sees('How to find this again')&&sees('These are for a snail.'));everywhere();tap('Tank status');tap('Go back');assert.equal(panel,'basics');tap('Start building');assert.equal(panel,'');quiet();draw();everywhere()}
  {meet('Woodlouse');panel='';let saved=copy(state);state=restoreWorld(saved);draw();assert(sees('I have a spare tank'));everywhere();tap('Set up its home');assert.equal(state.tanks.length,1);firstHome();assert.equal(state.tanks.length,1,'Only one gift')}
  // ---- The bar and the shop follow the build of every species, then hand over to moving in.
- for(let kind of kinds){let p=meet('Snail');state.wild.carrier=[];p=makePet({...rollCritter(kind),moonlit:false},clock);p.held=clock;state.wild.carrier.push(p);carryID=0;discover(kind);entry(p);state.known=kinds.slice();state.coins=5000;wildStock();panel='';startTank();delete state.menus;
+ for(let kind of kinds){let p=meet('Snail');state.wild.carrier=[];p=makePet({...rollCritter(kind),breed:0,moonlit:false},clock);p.held=clock;state.wild.carrier.push(p);carryID=0;discover(kind);entry(p);state.known=kinds.slice();state.coins=5000;wildStock();panel='';startTank();delete state.menus;
  let t=tank(),steps=0;const bar=()=>{draw();return hits.find(h=>h.label.startsWith(kind+' needs.'))};
  for(let [l,,,low] of eggNeeds(kind,stats(t))){assert(needInfo[l]&&sprites[needInfo[l][0]]&&(l==='Large tank'||materials.includes(needInfo[l][3])),l);if(low)assert(needInfo[l][4],l)}
  openBasics();everywhere();dismiss();quiet();
@@ -79,7 +79,7 @@ function run(){
  show('carrier');openCritter(carriedOne());show('odds');state.wild.carrier=[];draw();tap('Go back');assert.equal(panel,'carrier');dismiss();
  show('settings');ask('Sure?',()=>{});assert(!has('Go back'));tap('Cancel');assert.equal(panel,'settings');assert(!has('Go back'));dismiss();
  // Any two screens in a row can be left without an error.
- let list=[...needsTank,...noTank].filter(k=>!['critter','rack','bed'].includes(k));let p=makePet({...rollCritter('Snail')},clock);p.held=clock;state.wild.carrier=[p];state.reserve=newReserve(clock);state.incubator=newIncubator(clock);t.pet=null;
+ let list=[...needsTank,...noTank].filter(k=>!['critter','rack','bed'].includes(k));let p=makePet({...rollCritter('Snail'),breed:0},clock);p.held=clock;state.wild.carrier=[p];state.reserve=newReserve(clock);state.incubator=newIncubator(clock);t.pet=null;
  for(let a of list)for(let b of ['book','goals','carrier','settings','wild']){dismiss();quiet();show(a);draw();if(panel!==a)continue;show(b);draw();if(panel!==b||a===b||hubOf(a)&&hubOf(a)===hubOf(b))continue;assert(has('Go back')||b==='menu',a+' > '+b);tap('Go back');assert.equal(panel,a,a+' > '+b)}
  dismiss()}
  console.log('Back buttons passed');

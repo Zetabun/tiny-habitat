@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -83,7 +83,7 @@ function run(){
  {shop(5);state.known=kinds.slice(0,14);state.rack={n:1};assert(nextGoal().s.includes('15 species to unlock bay 6'));state.coins=9999;bayID=5;show('bay');assert(!has('Unlock bay'))}
  // Six tanks everywhere: the summary, visitors, eggs, helpers and a day away.
  {shop();state.seenAt=clock;clock+=30*HR;resumeWorld(clock);assert.equal(panel,'away');let names=new Set;for(let i=0;i<absence.pages.length;i++){let s=look();for(let j=1;j<7;j++)if(s.includes('Bay '+j+'  /'))names.add(j);awayPage=(awayPage+1)%absence.pages.length}assert.equal(names.size,6);absence=null;panel='';ok()}
- {shop();state.current=5;for(let p of ['care','stats','fit','helpers','clock','away']){if(p!=='away'){show(p);layout()}}dismiss();state.incubator=newIncubator(clock);state.incubator.n=3;state.tanks.forEach((t,i)=>{let a=t.pet,b=makePet({...rollCritter(a.kind),grown:true},clock);b.name='Mate';b.feeds=1;b.born=clock-6*DAY;routine(t,b);initLife(b);a.gender='Male';b.gender='Female';t.mate=b;t.brood={ms:BROOD,at:clock,child:childOf(a,b)}});ok();for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();openIncubator();layout();changeView('bays');zoom=null;layout()}innerWidth=390;innerHeight=844;resize()}
+ {shop();state.current=5;for(let p of ['care','stats','fit','helpers','clock','away']){if(p!=='away'){show(p);layout()}}dismiss();state.incubator=newIncubator(clock);state.incubator.n=3;state.tanks.forEach((t,i)=>{let a=t.pet,b=makePet({...rollCritter(a.kind),breed:0,grown:true},clock);b.name='Mate';b.feeds=1;b.born=clock-6*DAY;routine(t,b);initLife(b);a.gender='Male';b.gender='Female';t.mate=b;t.brood={ms:BROOD,at:clock,child:childOf(a,b)}});ok();for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();openIncubator();layout();changeView('bays');zoom=null;layout()}innerWidth=390;innerHeight=844;resize()}
  console.log('Bays five and six passed');
  // ---- The golden moon needs sixteen species, but nobody loses one they earned.
  {fresh();state.known=kinds.slice();let find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true};kinds.slice(0,14).forEach(find);moonRewards();assert(!fitted('goldmoon'));openAlbum();assert(sees('14 of 20 found')&&sees('2 more for the Golden moon'));

@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -58,7 +58,7 @@ function run(){
  assert.equal(doWork(frog),false);assert(has('Home complete!'));near(populationAt(frog,clock+90*DAY)-populationAt(frog,clock+90*DAY,reserveEvents(frog).filter(e=>!e.work)),125,1);assert(populationAt(frog,clock+40*DAY)>before)}
  // ---- Reading the graph: arrows, taps, names and the 30 day view.
  {let r=state.reserve;r.at=clock-50*DAY;r.past.frog=[clock-45*DAY,clock-20*DAY,clock-6*DAY];r.work.frog=[clock-2*DAY];r.homes.Frog=3;entry(caughtOne('Frog')).relics=[45,20,6].map(d=>({name:'Fern',at:clock-d*DAY,gift:'Lily pad'}));state.friends=[{name:'Fern',kind:'Frog',coat:0,gender:'Female',trait:'Shy',stats:[5,5,5,5,5],gen:0,at:clock-6*DAY,days:9}];ok();
- show('reserve');tap('Graphs tab');assert.equal(panel,'trends');layout();tap('Page 1/3');layout();tap('Page 2/3');layout();tap('Frogs graph');assert.equal(panel,'history');assert(sees('Without:  '));
+ show('reserve');tap('Graphs tab');assert.equal(panel,'trends');layout();tap('Page 1/5');layout();tap('Page 2/5');layout();tap('Page 3/5');layout();tap('Frogs graph');assert.equal(panel,'history');assert(sees('Without:  '));
  tap('Earlier');assert(sees('Habitat work 1 of 5'));tap('Earlier');assert(sees('Fern joined them'));tap('Earlier');assert(sees('A frog joined them'));tap('Earlier');tap('Earlier');assert.equal(historyAt,clock-45*DAY);for(let i=0;i<4;i++)tap('Later');assert.equal(historyAt,null);
  let g=()=>{draw();return hits.find(h=>h.label.startsWith('Population graph'))},b=g();b.fn(b.x+1,b.y+5);near(historyAt,historySpan()[0],DAY);assert(!sees('joined'));b=g();b.fn(b.x+b.w-1,b.y+5);assert.equal(historyAt,null);
  let [from,to]=historySpan(),x=b.x+(clock-20*DAY-from)/(to-from)*(b.w-1);b.fn(x+3,b.y+9);assert.equal(historyAt,clock-20*DAY);tap('Change dates');near(historySpan(false)[0],clock-30*DAY,1);assert.equal(historyAt,null);for(let i=0;i<6;i++)tap('Earlier');assert.equal(historyAt,clock-20*DAY);

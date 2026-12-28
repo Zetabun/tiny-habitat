@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -27,7 +27,7 @@ function run(){
  const evening=new Date(2026,11,26,18,30).getTime(),bar=()=>{draw();return hits.filter(h=>h.y===H-43)},shut=k=>menuShut(k),pop=()=>{for(let i=0;i<4&&(!i||!panel&&until>clock);i++){panel=tool='';until=0;zoom=null;state.ribbons=[];draw()}return panel==='menunews'?[...state.menus.news.slice(0,NEWS)]:[]};
  // A first home, finished as a new player leaves it: fed, tidied and about to look at the bays.
  function starter(kind='Woodlouse',at=noon){clock=at;state=blank(at);state.keeper={name:'Mabel',man:false};state.menus=newMenus();state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=5;until=0;spotID=trapID=lureID=carryID=0;mapPeek=null;
- startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
+ startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
  for(let n=0;n<40&&!eggFits(t,c.kind);n++){let k,[,go]=homeStep(t,stats(t),c,a=>()=>{k=a});go();if(!left(t,k))assert(buy(t,k));let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(place(t,k,i,clock),k)}
  assert(settle(t,c));t.pet.name='Pip';dismiss();quiet();return t}
  const say=t=>{let k=T,a=[];for(let i=0;i<20;i++){T=i*10+1;a.push(guide(t,stats(t)))}T=k;return [...new Set(a)]},only=(t,s)=>{let a=say(t);assert.equal(a.length,1,a.join(' | '));assert(a[0].startsWith(s),a[0])};
@@ -37,7 +37,7 @@ function run(){
  const press=(key,o={})=>{let used=false;window.onkeydown({key,...o,preventDefault(){used=true}});return used},type=s=>{for(let k of s)press(k)},lay=(t,k,...at)=>{for(let i of at){t.bag[k]=9;assert(place(t,k,i,clock),k+i)}};
  // Four tanks: a snail, a lizard that is cold on the shelf, an empty one and a newt.
  function shop(n=2){let t=home('Snail',9);state.menus=null;delete state.menus;state.slots=4;state.rep=18;state.temps=2;state.coins=5000;state.awards=['Settled in','Best friend'];state.interior=newInterior();state.interior.rooms.push({paper:5,floor:4,items:[]});
- let add=(k,f)=>{let q=newTank(clock);state.tanks.push(q);if(k){f(q);let p=makePet({...rollCritter(k),stats:[5,5,5,5,5],moonlit:false,grown:true},clock-6*DAY);p.name=k.slice(0,5);p.feeds=3;q.pet=p;q.step=8;q.ever=true;routine(q,p);initLife(p);entry(p)}return q};
+ let add=(k,f)=>{let q=newTank(clock);state.tanks.push(q);if(k){f(q);let p=makePet({...rollCritter(k),breed:0,stats:[5,5,5,5,5],moonlit:false,grown:true},clock-6*DAY);p.name=k.slice(0,5);p.feeds=3;q.pet=p;q.step=8;q.ever=true;routine(q,p);initLife(p);entry(p)}return q};
  add('Sand lizard',q=>{lay(q,'sand',...Array(16).keys());lay(q,'rock',3);lay(q,'cave',20)});add();add('Newt',q=>{lay(q,'pond',16);for(let i=0;i<6;i++)lay(q,'water',16);lay(q,'reeds',20);lay(q,'moss',21)});
  for(let q of state.tanks)q.last=clock;if(n)state.sunny={n};state.ribbons=[];quiet();ok();return state.tanks}
  // ---- Buying: only with the Sun room open, once per space, never for less.

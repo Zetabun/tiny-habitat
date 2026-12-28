@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -27,7 +27,7 @@ function run(){
  const evening=new Date(2026,11,26,18,30).getTime(),bar=()=>{draw();return hits.filter(h=>h.y===H-43)},shut=k=>menuShut(k),pop=()=>{for(let i=0;i<4&&(!i||!panel&&until>clock);i++){panel=tool='';until=0;zoom=null;state.ribbons=[];draw()}return panel==='menunews'?[...state.menus.news.slice(0,NEWS)]:[]};
  // A first home, finished as a new player leaves it: fed, tidied and about to look at the bays.
  function starter(kind='Woodlouse',at=noon){clock=at;state=blank(at);state.keeper={name:'Mabel',man:false};state.menus=newMenus();state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=5;until=0;spotID=trapID=lureID=carryID=0;mapPeek=null;
- startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
+ startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
  for(let n=0;n<40&&!eggFits(t,c.kind);n++){let k,[,go]=homeStep(t,stats(t),c,a=>()=>{k=a});go();if(!left(t,k))assert(buy(t,k));let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(place(t,k,i,clock),k)}
  assert(settle(t,c));t.pet.name='Pip';dismiss();quiet();return t}
  const say=t=>{let k=T,a=[];for(let i=0;i<20;i++){T=i*10+1;a.push(guide(t,stats(t)))}T=k;return [...new Set(a)]},only=(t,s)=>{let a=say(t);assert.equal(a.length,1,a.join(' | '));assert(a[0].startsWith(s),a[0])};
@@ -39,14 +39,14 @@ function run(){
  function pair(kind='Snail',ms=0,o={}){
   clock=noon;T=5;let t=home('Snail',20);delete state.menus;for(let a of areas)if(a.key)wildStock()[a.key]=true;if(kind==='Axolotl'){let q=newTank(clock,LARGE);state.tanks[0]=Object.assign(q,{ever:true,step:8})}t=tank();t.pet=null;t.mate=null;delete t.mate;delete t.introduce;
   t.cells.forEach((c,i)=>{c.o=null;c.g=i%2?'soil':'sand'});if(kind==='Axolotl'){for(let i of [tileId(3,3),tileId(5,3)]){t.bag.pond=9;t.bag.water=99;assert(place(t,'pond',i,clock));t.cells[i].w=6}}else{lay(t,'leaves',10);lay(t,'rock',30);lay(t,'log',50);if(o.pond!==false){t.bag.pond=9;let i=36;assert(place(t,'pond',i,clock));t.cells[i].w=6}}
-  for(let [name,gender,seed] of [['Pip','Male',101],['Moss','Female',205]]){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,trait:'Curious',gender,seed,grown:true,aged:0},clock-6*DAY);Object.assign(p,{name,feeds:3,food:90,drink:90,fun:90});routine(t,p);initLife(p);if(t.pet)t.mate=p;else t.pet=p;entry(p)}
+  for(let [name,gender,seed] of [['Pip','Male',101],['Moss','Female',205]]){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,trait:'Curious',gender,seed,grown:true,aged:0},clock-6*DAY);Object.assign(p,{name,feeds:3,food:90,drink:90,fun:90});routine(t,p);initLife(p);if(t.pet)t.mate=p;else t.pet=p;entry(p)}
   setPals(t.pet,t.mate,ms);t.last=clock;t.chores=[];greeting=reaction=finger=investigation=feast=null;actionUntil=0;tool=panel='';resize();quiet();return t}
  const asleep=p=>profileOf(p.kind).nocturnal?noon:night,awake=k=>profileOf(k).nocturnal?night:noon,wakeUp=t=>{clock=awake(t.pet.kind);t.last=clock;for(let p of [t.pet,t.mate])p.born=clock-6*DAY;quiet()};
  const both=t=>[motion(t),motion(partnerView(t))],seek=(t,id,a=4)=>{for(let i=1;i<60;i++){T=i*DUO-20+t.pet.seed%5+a;if(duoNow(t)?.id===id)return true}return false};
  // A baby in its parents' tank, for looking at.
- function family(kind='Snail',ms=PALS[1],o={}){let t=pair(kind,ms);wakeUp(t);let b=makePet({...rollCritter(kind),stats:[4,5,6,7,8],moonlit:false,coat:1,seed:303,grown:false,...o},clock);b.raise=0;b.hatched=true;t.young=b;state.family=true;entry(b);return t}
+ function family(kind='Snail',ms=PALS[1],o={}){let t=pair(kind,ms);wakeUp(t);let b=makePet({...rollCritter(kind),breed:0,stats:[4,5,6,7,8],moonlit:false,coat:1,seed:303,grown:false,...o},clock);b.raise=0;b.hatched=true;t.young=b;state.family=true;entry(b);return t}
  // A pair in a home that truly suits them, for growing up in.
- function house(){let t=starter('Woodlouse'),a=t.pet;state.known=kinds.slice(0,6);state.menu=true;Object.assign(a,{gender:'Male',seed:101,grown:true,born:clock-6*DAY,feeds:3});let b=makePet({...rollCritter('Woodlouse'),stats:[5,5,5,5,5],moonlit:false,gender:'Female',seed:205,grown:true},clock-6*DAY);
+ function house(){let t=starter('Woodlouse'),a=t.pet;state.known=kinds.slice(0,6);state.menu=true;Object.assign(a,{gender:'Male',seed:101,grown:true,born:clock-6*DAY,feeds:3});let b=makePet({...rollCritter('Woodlouse'),breed:0,stats:[5,5,5,5,5],moonlit:false,gender:'Female',seed:205,grown:true},clock-6*DAY);
   Object.assign(b,{name:'Moss',feeds:3});routine(t,b);initLife(b);t.mate=b;t.step=8;t.introduce=false;t.last=clock;state.coins=2000;delete state.menus;state.incubator=newIncubator(clock);good(t);quiet();return t}
  function good(t){for(let p of [t.pet,t.mate])if(p)Object.assign(p,{food:95,drink:95,fun:95,health:100,low:0,glum:0});t.chores=[];t.soiling=0;for(let c of t.cells)if(c.g==='soil'&&c.dry){c.w=max(c.w||0,1);c.dry=clock+DAY}}
  function hours(t,n){for(let i=0;i<n;i++){good(t);clock+=HR;advance(t,clock)}quiet()}

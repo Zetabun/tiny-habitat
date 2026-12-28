@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  // A steady home: food, drink, health and chores are kept perfect, so only time and pairs matter.
@@ -30,7 +30,7 @@ function run(){
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],spec=k=>helperInfo.find(q=>q[0]===k);
  const night=noon+11*HR;
  function visit(id,t,n=0,turn){let s=refreshStreet(clock);s.turn=turn??id;s.next=0;s.served=0;s.regulars[id]=n;meetCustomer();return jobFor(id,t)}
- function resident(kind,o={}){let t=fresh(),p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY},o);t.pet=p;entry(p);routine(t,p);initLife(p);state.known=[kind];return t}
+ function resident(kind,o={}){let t=fresh(),p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY},o);t.pet=p;entry(p);routine(t,p);initLife(p);state.known=[kind];return t}
  // ---- The Orchard opens at six species, says so once, and never closes again.
  fresh();state.known=kinds.slice(0,5);wildStock().wetland=true;show('wild');assert(sees('Orchard opens at 6 species  /  5 found'));tap('Locked Old well');assert(sees('5/6')&&sees('Orchard'));assert.equal(openAreas(),2);assert.equal(newArea(),0);
  state.known.push(kinds[5]);assert.equal(newArea(),2);assert(sees('The Orchard is open!'));show('explore');assert(sees('Orchard open!'));show('wild');tap('Long grass');tap('Set a trap here');assert(sees('Long grass'));assert.equal(newArea(),0);assert.equal(state.wild.orchard,true);

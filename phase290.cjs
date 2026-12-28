@@ -17,7 +17,7 @@ function run(){
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
  function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
  function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
- function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
@@ -27,7 +27,7 @@ function run(){
  const evening=new Date(2026,11,26,18,30).getTime(),bar=()=>{draw();return hits.filter(h=>h.y===H-43)},shut=k=>menuShut(k),pop=()=>{for(let i=0;i<4&&(!i||!panel&&until>clock);i++){panel=tool='';until=0;zoom=null;state.ribbons=[];draw()}return panel==='menunews'?[...state.menus.news.slice(0,NEWS)]:[]};
  // A first home, finished as a new player leaves it: fed, tidied and about to look at the bays.
  function starter(kind='Woodlouse',at=noon){clock=at;state=blank(at);state.keeper={name:'Mabel',man:false};state.menus=newMenus();state.muted=true;panel=tool='';scene='home';absence=game=zoom=null;watching=false;T=5;until=0;spotID=trapID=lureID=carryID=0;mapPeek=null;
- startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
+ startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
  for(let n=0;n<40&&!eggFits(t,c.kind);n++){let k,[,go]=homeStep(t,stats(t),c,a=>()=>{k=a});go();if(!left(t,k))assert(buy(t,k));let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(place(t,k,i,clock),k)}
  assert(settle(t,c));t.pet.name='Pip';dismiss();quiet();return t}
  const say=t=>{let k=T,a=[];for(let i=0;i<20;i++){T=i*10+1;a.push(guide(t,stats(t)))}T=k;return [...new Set(a)]},only=(t,s)=>{let a=say(t);assert.equal(a.length,1,a.join(' | '));assert(a[0].startsWith(s),a[0])};
@@ -59,7 +59,7 @@ function run(){
  const favour=(id,make)=>{let t=open6();state.known=['Snail'];state.log={};state.awards=[];t.pet.grown=false;met6(9);force(id,2);yarnBook().ok=[];checkFavours();assert(!favourDone(id),id+' is not done yet');assert(!yarnReady(id));openRegular(id);every(layout);assert(sees(yarns[id].favour[0])&&sees('0/'+yarns[id].favour[2])||sees('1/'+yarns[id].favour[2]),'Progress is shown');dismiss();
  until=0;let undoIt=make(t);tick(clock);assert(favourDone(id),id+' is done');assert(toast.includes(locals[id][0]+' will love this!'));assert(yarnReady(id));undoIt?.(t);tick(clock);assert(favourDone(id),'It stays done');assert.equal(yarnBook().ok.length,1);ok()};
  favour(0,()=>{state.known=kinds.slice(0,8)});favour(1,t=>{for(let i of [40,41,42,43])if(!canPlace(t,'soil',i))lay(t,'soil',i);lay(t,'frond',40,41,42,43);assert(stats(t).green>=8);return t=>{for(let i of [40,41,42,43]){t.cells[i].o='';t.cells[i].h=0}}});
- favour(2,()=>{for(let k of ['Snail','Frog','Newt'])entry(makePet({...rollCritter(k),moonlit:false},clock)).pics=[{when:clock,name:'Pip',act:0,id:'p1'}];return()=>{state.log={}}});
+ favour(2,()=>{for(let k of ['Snail','Frog','Newt'])entry(makePet({...rollCritter(k),breed:0,moonlit:false},clock)).pics=[{when:clock,name:'Pip',act:0,id:'p1'}];return()=>{state.log={}}});
  favour(3,t=>{t.pet.grown=true;t.pet.name='Pip';return t=>{t.pet.grown=false}});favour(4,t=>{for(let i of [40,41,42])if(!canPlace(t,'soil',i))lay(t,'soil',i);lay(t,'flower',40,41,42);return t=>{for(let i of [40,41,42])t.cells[i].o=''}});
  favour(5,t=>{t.pet.kind='Toad';return t=>{t.pet.kind='Snail'}});
  console.log('Favours passed');
