@@ -1102,8 +1102,9 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.44.0';
+const VERSION='0.45.0';
 const CHANGES=[
+ ['0.45.0','Twenty true habits',['Every species now has a habit all its own, taken from real life. Watch while it is awake, fed and watered.','Woodlice drink with their tails, frogs swallow with their eyes and hedgehogs froth over their spines.','Each page in the Field book has a clue until you have seen it. The first photo earns 5 coins.','Some habits need a plant, sand or water in the tank. Two are only done by females.']],
  ['0.44.0','Family trees',['Critters with parents or young now have a family tree. Tap the family line under Traits.','See parents, grandparents and young, even after they leave.','Passed down shows which looks and traits came from each parent.','Families lists everybody. Long family lines earn coins.','Rain and wind no longer sound like a broom.','Meeting a new critter now explains its colour and stars.']],
  ['0.43.0','Patient traps',['Traps can now stay out for up to three hours. A critter can turn up at any moment.','The odds climb the longer you wait, so an empty trap is much rarer.','Trap pages now show how long the trap has been out, instead of a countdown.','If a spider, lizard, butterfly or frog of yours is single, traps no longer always bring a new kind first. Only the same kind can pair.']],
  ['0.42.0','Better every day',['One good visit a day now keeps your critters well.','The first trap each day takes two minutes and always works.','Your first repeat spider, lizard, butterfly or frog is now always a new kind.','A short break no longer opens a page about it, unless something important happened.','Large tanks should run more smoothly.']],
@@ -1198,7 +1199,7 @@ function validExtras(s,num){
  kinds.includes(kind)&&obj(e)&&num(e.first)&&list(e.traits,str)&&list(e.stages,str)&&list(e.seen,num)&&
  list(e.awards,str)&&list(e.relics,r=>r&&str(r.name)&&str(r.gift))&&(!e.paid||list(e.paid,num))&&[e.duo,e.duoPaid].every(q=>q==null||list(q,i=>Number.isInteger(i)&&i>=0&&i<5)&&q.length<=5)&&(e.close==null||[0,1,2].includes(e.close))&&
  list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&(p.duo==null||Number.isInteger(p.duo)&&p.duo>=0&&p.duo<5)&&(p.id==null||photoId(p.id))&&(p.data==null?photoId(p.id):goodPhoto(p.data))&&(p.sort==null||kin(kind,p.sort)))&&(breeds[kind]?[kind,...breeds[kind]]:[kind]).every(id=>e.pics.filter(p=>(p.sort||kind)===id).length<=4)&&
- (e.kin==null||obj(e.kin)&&Object.entries(e.kin).every(([id,q])=>kin(kind,id)&&obj(q)&&num(q.first)&&Number.isInteger(q.coat)&&q.coat>=0&&q.coat<6&&(q.bond==null||num(q.bond))&&(q.sign==null||num(q.sign))&&[q.name,q.trait].every(a=>a==null||str(a)))))))return false;
+ (e.sign==null||num(e.sign))&&(e.kin==null||obj(e.kin)&&Object.entries(e.kin).every(([id,q])=>kin(kind,id)&&obj(q)&&num(q.first)&&Number.isInteger(q.coat)&&q.coat>=0&&q.coat<6&&(q.bond==null||num(q.bond))&&(q.sign==null||num(q.sign))&&[q.name,q.trait].every(a=>a==null||str(a)))))))return false;
  if(s.sound!=null&&(!obj(s.sound)||['music','nature','fx'].some(k=>!Number.isInteger(s.sound[k])||s.sound[k]<0||s.sound[k]>3)))return false;
  if(s.backupAt!=null&&!num(s.backupAt)||s.backupAsked!=null&&!num(s.backupAsked))return false;
  if(s.decor&&(!list(s.decor.owned,str)||!list(s.decor.placed,str)))return false;
@@ -4669,8 +4670,8 @@ function roam(t,close=true){
  x=clamp(x+(a-x)*smooth,A.l+12,A.l+A.w-12);y=clamp(y+(b-y)*smooth,A.top+11,A.top+A.h-9);
  let action=-1,sign=null;
  if(!sleep){
- if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
- else if(idOf(p)==='Tree frog'&&signTurn(s+1)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
+ if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35&&!(signTurn(s+1,p)&&(to==='sign'||signAnywhere(p)))){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
+ else if(idOf(p)==='Tree frog'&&signTurn(s+1,p)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
  else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
@@ -4679,7 +4680,7 @@ function roam(t,close=true){
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;
- if(q===1&&(to==='sign'||idOf(p)==='Zebra spider'&&signTurn(s+1)&&canSign(p))){let e=pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56;action=2;sign=(u-e)/(1-e)}
+ if(q===1&&(to==='sign'||signTurn(s+1,p)&&signAnywhere(p))){let e=pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56;action=2;sign=(u-e)/(1-e)}
  if(responding){
  sign=null;let f=T-reaction.at,m=min(1,f*2),r=min(1,(2.7-f)*2);
  let curled=roll&&f<({Timid:2.2-min(1,p.bond/8),Lazy:1.9,Playful:.38,Curious:.46,Adventurous:.8}[p.trait]??1)*(p.bond>=12?.5:1);
@@ -4857,10 +4858,31 @@ function spotMarker(t){
  }}
  spr(marker.key==='Food spot'?'food':'leaf',x,y-16+sin(T*5)*2)
 }
-// Each extra kind of spider, lizard, butterfly and frog has one habit of its own, true to life. Seeing it fills in that kind's page.
+// Every species, and each extra kind of spider, lizard, butterfly and frog, has one habit of its own, true to life. Seeing it fills in its page.
+// The first twenty are drawn in habits.js and the extra kinds at the end of this file. only: the gender that does it.
 // at: things in the tank where it happens, best first. Without a list it can happen anywhere. up: how far above the ground each one is.
-// Every fact needs a source, listed in Phase 41 of docs/HISTORY.md.
+// Every fact needs a source, listed in Phase 41 and Phase 45 of docs/HISTORY.md.
 const signatures={
+ Woodlouse:{name:'Drinks with its tail',at:['dish'],hint:'Give it a dish with water in it.',fact:'It can sip up water with two little spikes at its back end.'},
+ Snail:{name:'Rasps a leaf',at:['leaves','clover'],hint:'Give it leaf litter or clover to eat.',fact:'Its tongue is covered in tiny teeth and works like a file.'},
+ Cricket:{name:'Cleans its feelers',hint:'It needs nothing special. Watch its feelers.',fact:'It bends each feeler down to its mouth to keep it clean.'},
+ Ladybird:{name:'Climbs to the top',at:['grass','reeds','clover'],hint:'Give it a grass tuft, reeds or clover to climb.',fact:'It walks up a stem to the very top, then flies away.'},
+ Frog:{name:'Swallows with its eyes',hint:'It needs nothing special. Watch its eyes after a meal.',fact:'It pulls its eyes down to help push food to its throat.'},
+ 'Sand lizard':{name:'Digs in the sand',at:['sand'],hint:'Give it sand to dig in.',fact:'It digs its own burrows. Females dig a few to test before laying.'},
+ Butterfly:{name:'Flashes its eyes',at:['flower','nettle','thrift','lily'],hint:'Give it a flower or nettles to rest on.',fact:'Snapping open four big eye marks startles hungry birds.'},
+ Hedgehog:{name:'Froths over its spines',hint:'It needs nothing special. Watch it meet a new smell.',fact:'A new smell can make it froth and lick its spines. Why is a puzzle.'},
+ Newt:{name:'Wraps an egg',only:'Female',at:['reeds','lily','cotton'],hint:'Only females do this. Give her reeds or a star lily.',fact:'She folds a leaf over every egg with her back feet.'},
+ Firefly:{name:'Lights up a stem',only:'Female',at:['reeds','grass','branch'],hint:'Only females do this. Give her reeds or a grass tuft.',fact:'A female glow-worm climbs a stem and holds up her light.'},
+ 'Field mouse':{name:'Builds a signpost',hint:'It needs nothing special. Watch it carry things about.',fact:'It piles up leaves and twigs to mark a place to come back to.'},
+ Toad:{name:'Eats its old skin',hint:'It needs nothing special. Watch it when it is awake.',fact:'Its old skin comes away in rags, and it eats them.'},
+ Spider:{name:'Waits at its door',at:['heather','twigs','branch'],hint:'Give it heather, twigs or a branch to dig beside.',fact:'It hides in a burrow lined with silk, with trip threads outside.'},
+ Gecko:{name:'Changes its shade',hint:'It needs nothing special. Watch its skin.',fact:'It turns paler or darker to match the ground beneath it.'},
+ 'Hermit crab':{name:'Grazes on seaweed',at:['rock','driftwood','cobbles','shell'],hint:'Give it a rock or driftwood where weed can grow.',fact:'It likes to graze where fine, hairy seaweed grows.'},
+ Scorpion:{name:'Combs the ground',hint:'It needs nothing special. Watch beneath its body.',fact:'Two combs under its body taste and feel the ground.'},
+ Axolotl:{name:'Gulps down its food',at:['pond'],hint:'Keep its pond full of water.',fact:'It opens its mouth so fast that food rushes in with the water.'},
+ Earthworm:{name:'Pulls in a leaf',at:['leaves'],hint:'Give it leaf litter.',fact:'It pulls leaves into its burrow, mostly by the tip.'},
+ 'Moss sprite':{name:'Hangs dew lanterns',at:['moss','shroom','log'],hint:'Give it moss, a mushroom or a log.',fact:'They say it hangs up drops of dew to light the way home.'},
+ 'Ember drake':{name:'Warms a stone',at:['rock','slab'],hint:'Give it a rock or a flat slab.',fact:'They say it keeps one stone warm for each of its friends.'},
  'Garden spider':{name:'Waits in its web',at:['sage','heather','branch','twigs'],hint:'Give it sage, heather, a branch or twigs to hang a web on.',fact:'It waits head down in the middle and feels for a tremble.'},
  'Wasp spider':{name:'Weaves a zigzag',at:['grass','reeds','heather'],hint:'Give it a grass tuft, reeds or heather for its web.',fact:'It weaves a thick white zigzag down its web, low in long grass.'},
  'Zebra spider':{name:'Pounces',hint:'It spins no web, so it needs nothing special. Watch it hunt.',fact:'It creeps up, then leaps on its prey with a safety thread.'},
@@ -4874,24 +4896,31 @@ const signatures={
  'Tree frog':{name:'Climbs the glass',hint:'It needs nothing special. Watch the glass near the back.',fact:'Sticky pads on its toes help it climb high up into trees.'},
  'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'}
 };
-const signatureOf=p=>p?.breed?signatures[idOf(p)]:null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
+const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
 // A habit's own name, or one of the two that every kind shares.
 const actName=(p,a)=>a===2?signatureOf(p)?.name:profileOf(p.kind).acts[a];
-const canSign=p=>!!signatureOf(p)&&p.food>=35&&p.drink>=25&&(idOf(p)!=='Moor frog'||!p.moonlit&&tintId(p)==='Moor frog');
-const seenSign=id=>state.log?.[baseOf(id)]?.kin?.[id]?.sign;
-// Every fourth stop is for its own habit, when the tank has somewhere to do it.
-const signTurn=n=>((n%4)+4)%4===2;
+const canSign=p=>!!signatureOf(p)&&[undefined,p.gender].includes(signatureOf(p).only)&&p.food>=35&&p.drink>=25&&(idOf(p)!=='Moor frog'||!p.moonlit&&tintId(p)==='Moor frog');
+// A species with several kinds keeps this for each kind. The others keep it on the species page.
+const signPage=p=>breeds[p.kind]?entry(p).kin[idOf(p)]:entry(p),seenSign=id=>{let e=state.log?.[baseOf(id)];return breeds[baseOf(id)]?e?.kin?.[id]?.sign:e?.sign};
+// With no place of its own, a habit happens wherever it stops. The tree frog has its own path up the glass.
+const signAnywhere=p=>!!signatureOf(p)&&!signatureOf(p).at&&idOf(p)!=='Tree frog'&&canSign(p);
+// Some stops are for its own habit, when the tank has somewhere to do it: every fourth for the extra kinds.
+// For the first twenty it is every eighth, or it could take the only stop where somebody does one of the ordinary two.
+// The seventh of the eight was measured as the one that delays those the least.
+const signTurn=(n,p)=>p.breed?((n%4)+4)%4===2:((n%8)+8)%8===7;
 function signTile(t,p,n=2){
- for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>a.o===o&&(o!=='pond'||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
+ for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(o==='sand'?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
  return -1
 }
 // Where it stands for its habit, or null when this stop is an ordinary one.
 function signPoint(t,p,n){
- if(!signTurn(n)||!signatureOf(p)?.at||!canSign(p))return null;
+ if(!signTurn(n,p)||!signatureOf(p)?.at||!canSign(p))return null;
  let i=signTile(t,p,n);if(i<0)return null;
  let A=area(t),[x,y,o]=residentPoint(t,i),id=idOf(p);
+ if(id==='Axolotl')return [x,y,'sign'];
+ if(id==='Woodlouse')return [x+(x>A.l+A.w-36?-21:21),y-2,'sign'];
  if(o==='pond'){let low=y+18<A.top+A.h-9;return [x+(p.seed%2?6:-6),low?y+18:y-20,'sign']}
- if(id==='Garden spider')y-=15;else if(id==='Wasp spider')y-=8;else y-=signUp[o]||0;
+ if(id==='Garden spider')y-=15;else if(id==='Wasp spider')y-=8;else if(p.breed||['Butterfly','Hermit crab','Ember drake'].includes(id))y-=signUp[o]||0;
  return [clamp(x,A.l+20,A.l+A.w-20),max(A.top+16,y),'sign']
 }
 // A whole sprite turned a quarter, so that every pixel stays square. 1 points its head down, -1 up.
@@ -4901,6 +4930,11 @@ function sunGlow(x,y,s){let q=.5+.5*sin(T*1.6);alpha(.1+.07*q,()=>{oval(x,y+3*s,
 // Draws the habit and the critter. m.sign runs from 0 to 1 while it lasts.
 function signArt(t,m,x,z,s){
  let p=t.pet,id=idOf(p),d=m.flip?-1:1,v=m.sign??.5;
+ if(habitArt[id]){
+ // Room for whatever is in front of it. A woodlouse always turns its back to the dish.
+ let A=area(t);if(id==='Woodlouse'){let i=signTile(t,p,2);if(i>=0)d=residentPoint(t,i)[0]<x?1:-1}else if(x>A.l+A.w-30)d=-1;else if(x<A.l+30)d=1;
+ return habitArt[id](p,x,z,s,d,v,t)
+ }
  if(id==='Garden spider'||id==='Wasp spider'){
  let wasp=id==='Wasp spider',shake=v>.55&&v<.8?round(sin(T*30)):0,r=(wasp?13:16)*s;x+=shake;
  // Two threads hold the web to the plant.
@@ -4959,9 +4993,145 @@ function signArt(t,m,x,z,s){
 }
 // A nudge towards a habit nobody has seen yet, for anyone at home in this tank.
 function signTip(t){
- let p=[t.pet,t.mate].find(a=>a?.name&&signatureOf(a)&&!seenSign(idOf(a)));if(!p)return [];
+ let p=[t.pet,t.mate].find(a=>a?.name&&signatureOf(a)&&!seenSign(idOf(a))&&(a.breed||state.known.length>2));if(!p)return [];
  return [['A '+kindOf(p).toLowerCase()+' has a habit all its own. Tap here for a clue.',()=>{detail=idOf(p);leafPage=photoIndex=0;show('detail')}]]
 }
+// How the first twenty species show the habit that is all their own. The rules and words for each are in signatures.js.
+// x and z are the middle of the critter, s its size, d is 1 when it faces right, and v runs from 0 to 1 while the habit lasts.
+const ease=(v,a,b)=>clamp((v-a)/(b-a),0,1),puff=(u,w,s,c='w')=>{rect(u-s,w,3*s,s,c);rect(u,w-s,s,3*s,c)};
+// One tall stem with a few leaves, for anybody who climbs.
+function stemArt(x,base,h,s){for(let i=0;i<h;i++)rect(x+round(sin(i/9+T*.9)*i/18),base-i,max(1,s),1,i%6?'j':'l');for(let j=0;j<3;j++)leaf(x,base-round(h*(.18+j*.24)),j%2?-1:1,round(6*s),j%2?'j':'l','m')}
+const habitArt={
+ Woodlouse(p,x,z,s,d,v){
+ // Its tail end is over the dish, and drops climb up it.
+ petSprite(p,x,z-(sin(T*5)>.4?1:0),s,d<0);for(let e of [0,2])rect(x-d*(12+e*1.5)*s-(d<0?0:s),z+(3+e*.5)*s,3*s,s,'k');
+ if(v>.12)for(let j=0;j<3;j++){let q=(T*.8+j/3)%1;alpha(1-q*.7,()=>oval(x-d*(19-q*9)*s,z+(6-q*4)*s,s,s,j%2?'x':'q'))}
+ },
+ Snail(p,x,z,s,d,v){
+ // Bites come out of the near edge of the leaf, one after another.
+ let bites=floor(min(1,v*1.15)*8),bob=round(max(0,sin(T*6)))*s,u=x+d*17*s;
+ for(let i=bites;i<13;i++){let h=round(4.6*sin((i+1.2)*Math.PI/15)**.8),cut=i===bites?1:i===bites+1&&bites?0:-1;rect(u+d*(i-6)*s-(d<0?s:0),z+(4-h+(cut===1?2:0))*s,s,(h*2-(cut===1?3:0))*s,i%4===2?'j':'l');if(i>1&&i<11)rect(u+d*(i-6)*s-(d<0?s:0),z+4*s,s,s,'m')}
+ rect(u+d*7*s,z+3*s,3*s,s,'j');let near=x+d*(bob+bites*.9*s);petSprite(p,near,z,s,d<0);if(v<.9)for(let j=0;j<2;j++){let q=(T*1.7+j/2)%1;rect(near+d*(10+q*3)*s,z+(1+q*6)*s,s,s,'m')}
+ },
+ Cricket(p,x,z,s,d,v){
+ petSprite(p,x,z,s,d<0);
+ // One feeler at a time comes down to its mouth, with a front leg to hold it.
+ let q=.5+.5*sin(T*3.4),tip=[x+d*(17-q*5)*s,z-(9-q*10)*s];line(x+d*8*s,z-5*s,x+d*(14+q)*s,z-(8-q*3)*s,'k',max(1,s));line(x+d*(14+q)*s,z-(8-q*3)*s,...tip,'k',max(1,s));if(q>.35)line(x+d*7*s,z+4*s,x+d*12*s,z+(3-q*2)*s,'j',max(1,s));
+ if(v>.35)for(let j=0;j<2;j++){let w=(T*.7+j/2)%1;alpha(1-w,()=>puff(x+d*(13+j*5)*s,z-(8+w*7)*s,1,'h'))}
+ },
+ Ladybird(p,x,z,s,d,v){
+ let h=26*s,base=z+8*s,up=ease(v,0,.62),off=ease(v,.8,1);stemArt(x,base,h,s);
+ let y=base-(2*s+up*(h-1*s))-sin(off*1.57)*5*s;if(off>0)for(let e of [-1,1])alpha(.75,()=>oval(x+e*8*s,y,round((3+abs(sin(T*14))*3)*s),4*s,'w'));
+ off>0?petSprite(p,x,y-round(abs(sin(T*9))),s,d<0):turned(p,x,y+(up<1?round(sin(T*9)*.6):0),s,-1);if(up===1&&!off)for(let e of [-1,1])rect(x+e*7*s,y-(11+floor(T*4)%2)*s,1,3,'w')
+ },
+ Frog(p,x,z,s,d,v){
+ // Each blink pushes its supper further down.
+ let gulp=v>.12&&v<.86?max(0,sin((v-.12)*4*Math.PI*2/.74-1.2)):0,down=gulp>.35;shade(x,z,s);petSprite(p,x,z+(down?s:0),s,false,{},down);
+ let left=ease(v,.86,.1);if(left>0){let l=round(4*left);for(let e of [-1,1]){line(x+e*s,z+(down?1:0)*s,x+e*(2+l)*s,z+(2+(down?1:0))*s,'k',max(1,s));line(x+e*(2+l)*s,z+(2+(down?1:0))*s,x+e*(3+l)*s,z+4*s,'k',max(1,s))}}
+ if(down){oval(x,z+6*s,5*s,2*s,'h');oval(x,z+6*s,3*s,s,'w')}else if(v>.86)for(let j=0;j<2;j++){let w=(T*.8+j/2)%1;alpha(1-w,()=>puff(x+(j?9:-9)*s,z-(6+w*8)*s,1,'h'))}
+ },
+ 'Sand lizard'(p,x,z,s,d,v){
+ let dig=v>.08&&v<.88,deep=ease(v,.08,.8);oval(x+d*13*s,z+6*s,round((2+deep*6)*s),round((1+deep*2)*s),'d');oval(x+d*13*s,z+6.4*s,round((1+deep*4.6)*s),round((.6+deep*1.4)*s),'b');
+ oval(x-d*15*s,z+6*s,round((1+deep*7)*s),round((1+deep*3)*s),'e');oval(x-d*15*s,z+5.4*s,round((1+deep*5)*s),round((1+deep*2)*s),'g');
+ petSprite(p,x+(dig?round(sin(T*16)):0)*s,z+(dig?s+round(abs(sin(T*8)))*s:0),s,d<0);
+ if(dig)for(let j=0;j<7;j++){let q=(T*1.5+j/7)%1;rect(x+d*(8-q*24)*s,z+(6-sin(q*Math.PI)*(9+j%3*3))*s,s*(1+j%2),s,j%3?'g':'f')}
+ },
+ Butterfly(p,x,z,s,d,v){
+ // Shut and dull like a dead leaf, then four eyes at once.
+ let beat=(v*3)%1,open=beat>.36,flare=open?1-ease(beat,.36,.9):0;petSprite({...p,pose:open?'':' rest'},x,z-(open&&beat<.45?s:0),s,d<0);if(!open)return;
+ // Each eye has a pale rim, a dark ring, a blue middle and a glint.
+ for(let e of [-1,1])for(let [a,b,r] of [[7,-3,3],[6,5,2]]){let u=x+e*a*s,w=z+b*s,g=r+(flare>.7?1:0);oval(u,w,g*s,g*s,'g');oval(u,w,(g-1)*s,(g-1)*s,'k');if(g>2)oval(u,w,(g-2)*s,(g-2)*s,'q');rect(u-e*s*.5-s*.5,w-s,s,s,g>2?'w':'q')}
+ for(let j=0;j<8;j++){let a=j*Math.PI/4,r=(13+(1-flare)*9)*s;alpha(flare,()=>line(x+cos(a)*r,z+sin(a)*r*.8,x+cos(a)*(r+4*s),z+sin(a)*(r+4*s)*.8,'h',max(1,s)))}
+ },
+ Hedgehog(p,x,z,s,d,v){
+ // It sniffs something new, froths, then twists round to lick its spines on one side and the other.
+ let froth=ease(v,.22,.45),lick=v>.45&&v<.94,side=lick&&floor(v*11)%2?-d:d,n=floor(ease(v,.45,.92)*7);
+ oval(x+d*17*s,z+6*s,3*s,2*s,'k');oval(x+d*17*s,z+5.6*s,2*s,s,'F');petSprite(p,x+(lick?side*s:0),z-(lick?round(abs(sin(T*11)))*s:sin(T*12)>0?s:0),s,side<0);
+ for(let j=0;j<4;j++)if(froth>j/4)oval(x+side*(10+j%2*2)*s,z+(3+j-floor(T*5+j)%2)*s,(j%2?1:2)*s,(j%2?1:2)*s,j%3?'w':'x');
+ for(let j=0;j<n;j++){let a=x+[-6,3,-1,-8,1,-4,5][j]*s*d,b=z+[-3,-5,-7,1,-2,-6,-3][j]*s;oval(a,b,s*2,s,'x');rect(a-s,b-s,2*s,s,'w')}
+ if(v<.22)for(let j=0;j<2;j++){let q=(T*1.3+j/2)%1;alpha(1-q,()=>rect(x+d*(16-q*4)*s,z+(2-q*5+j*2)*s,s,s,'F'))}
+ },
+ Newt(p,x,z,s,d,v){
+ // Behind her, a leaf closes over one white egg.
+ let u=x-d*13*s,fold=ease(v,.3,.75);for(let i=0;i<24*s;i++)rect(u+round(sin(i/7+T)*1.4),z+9*s-i,max(1,s),1,i%5?'j':'l');
+ oval(u-d*2*s,z+3*s,6*s,3*s,'j');oval(u-d*2*s,z+2.6*s,5*s,2*s,'l');if(v>.18&&fold<1){oval(u-d*3*s,z+s,3*s,3*s,'j');oval(u-d*3*s,z+s,2*s,2*s,'w');rect(u-d*3*s,z+s,s,s,'k')}
+ if(fold>0){let w=round(5*fold);oval(u-d*2*s,z+(3-fold)*s,6*s,max(1,round(3*fold))*s,'j');oval(u-d*2*s,z+(2.6-fold)*s,w*s,max(1,round(2*fold))*s,'m')}
+ let push=fold>0&&fold<1?round(abs(sin(T*7)))*s:0;petSprite(p,x-d*push,z,s,d<0);line(x-d*6*s,z+4*s,x-d*(10+push/s)*s,z+(3-fold)*s,'k',max(1,s))
+ },
+ Firefly(p,x,z,s,d,v){
+ // A steady light, held high. It is not a flash.
+ let h=24*s,base=z+8*s,up=ease(v,0,.4),y=base-2*s-up*(h-7*s),lit=ease(v,.4,.55);stemArt(x,base,h,s);
+ glowArt(x+2*s,y+8*s,s*1.25,.35+lit*(.6+.08*sin(T*2)));turned({...p,born:null},x,y,s,-1);if(lit){oval(x+3*s,y+8*s,2*s,3*s,'m');oval(x+3*s,y+8*s,s,2*s,'h')}
+ if(lit===1)for(let j=0;j<3;j++){let q=(T*.35+j/3)%1;alpha((1-q)*.7,()=>{for(let b=0;b<26;b++)dot(x+2*s+cos(b*.242)*(7+q*13)*s,y+8*s+sin(b*.242)*(6+q*10)*s,'y')})}
+ },
+ 'Field mouse'(p,x,z,s,d,v){
+ // Two leaves and a twig make one signpost.
+ let u=x+d*17*s,n=floor(min(.99,v*1.25)*4),carry=v<.72&&(v*1.25*4)%1<.62;
+ if(n>0){oval(u,z+7*s,6*s,s,'b');line(u,z+7*s,u,z-6*s,'c',max(1,s));line(u,z-2*s,u+d*4*s,z-6*s,'c',max(1,s))}if(n>1)leaf(u,z-1*s,-d,round(7*s),'o','g');if(n>2)leaf(u,z-5*s,d,round(7*s),'l','m');
+ let hop=round(abs(sin(T*8))*(carry?2:0))*s;petSprite(p,x+(carry?-d*2*s:0),z-hop,s,d<0);if(carry){let a=x+d*8*s,b=z+2*s-hop;n<1?line(a-d*2*s,b,a+d*6*s,b-3*s,'c',max(1,s)):leaf(a,b,d,round(7*s),n>1?'l':'o',n>1?'m':'g')}
+ else if(v>.72)for(let j=0;j<2;j++){let w=(T*.7+j/2)%1;alpha(1-w,()=>puff(u+(j?5:-5)*s,z-(8+w*7)*s,1,'h'))}
+ },
+ Toad(p,x,z,s,d,v){
+ // The old skin wrinkles, comes away in rags and goes in at the corners of its mouth.
+ let off=ease(v,.15,.85),gulp=max(0,sin(T*6))>.5&&off<1;shade(x,z,s);petSprite(p,x,z+(gulp?s:0),s,false,{},gulp);
+ for(let e of [-1,1])for(let j=0;j<5;j++){let q=clamp(off*1.5-j*.1,0,1);if(q>=1)continue;let a=x+e*((9-j%2*3)*(1-q)+4*q)*s,b=z+((j*3-7)*(1-q)+2*q)*s;alpha(.85,()=>{rect(a-s*1.5,b,3*s,s,'h');rect(a-s*.5+round(sin(T*9+j))*s*.5,b+s,2*s,s,'w');if(q>.1)line(a,b,x+e*4*s,z+2*s,'w')})}
+ if(off===1)for(let j=0;j<2;j++){let w=(T*.7+j/2)%1;alpha(1-w,()=>puff(x+(j?10:-10)*s,z-(4+w*8)*s,1,'h'))}
+ },
+ Spider(p,x,z,s,d,v){
+ // A silk-lined door with threads all round it. Something trips one, and out it comes.
+ let out=v<.5?.25+(v>.4?0:.05*sin(T*2)):v<.6?.25+.75*ease(v,.5,.58):v<.8?1:1-.75*ease(v,.8,.95),trip=v>.34&&v<.55,far=x+d*23*s;
+ for(let j=0;j<9;j++){let a=j*.7,r=(j%2?17:23)*s;line(x+cos(a)*8*s,z+7*s+sin(a)*3*s,x+cos(a)*r+(trip&&j===0?round(sin(T*40)):0),z+7*s+sin(a)*r*.4,'w')}
+ oval(x,z+7*s,11*s,4*s,'x');oval(x,z+7*s,9*s,3*s,'b');oval(x,z+7*s,8*s,2*s,'k');
+ if(v<.62)spr('bug',v<.34?far+d*(1-v/.34)*9*s:far-d*(v>.5?6:0)*s,z+4*s+(trip?round(sin(T*30)):0),s,d>0);
+ ctx.save();ctx.beginPath();ctx.rect(x-40*s,z-40*s,80*s,48*s);ctx.clip();petSprite(p,x+d*max(0,out-.6)*14*s,z+round((1-out)*13)*s,s,d<0);ctx.restore();for(let j=0;j<5;j++)rect(x+(j*4-9)*s,z+(8+j%2)*s,3*s,s,j%2?'w':'x')
+ },
+ Gecko(p,x,z,s,d,v,t){
+ // Paler on sand and stone, darker on soil and moss, and back again.
+ let q=min(ease(v,.1,.4),1-ease(v,.8,1)),i=nearTile(t,x,z),pale=['sand','slab','rock','cobbles'].includes(t.cells[i]?.g)||['sand','slab','rock','cobbles'].includes(t.cells[i]?.o),to=pale?['#e9d9a4','#fff3cf','#d2bb80']:['#5c4a45','#7a6358','#413238'];
+ oval(x,z+5*s,13*s,4*s,to[2]);petSprite(p,x,z,s,d<0);
+ if(q>0)alpha(q*.85,()=>spr('Gecko',x,z,s,d<0,Object.fromEntries([...new Set(sprites.Gecko.join(''))].filter(c=>!'.kbcwi'.includes(c)).map((c,j)=>[c,to[j%3]]))));
+ for(let j=0;j<5;j++){let w=(T*.6+j/5)%1;alpha(q*(1-w),()=>rect(x+(j*5-10)*s,z-(6+w*8)*s,s,s,to[1]))}
+ },
+ 'Hermit crab'(p,x,z,s,d,v){
+ let u=x+d*14*s,a=sin(T*5),n=max(0,6-floor(v*6));
+ // Its two small claws take turns, and the weed gets shorter.
+ for(let j=0;j<6;j++)if(j<=n)for(let i=0;i<4+j%3;i++)rect(u+d*(j*2-4)*s+round(sin(i*.8+T*2+j))*s,z+(8-i)*s,s,s,i>2?'m':j%2?'l':'F');
+ petSprite(p,x,z+(abs(a)>.8?s:0),s,d<0);for(let j=0;j<2;j++){let q=j?max(0,a):max(0,-a),c=x+d*(8+q*4)*s,b=z+(2+j*3+q*2)*s;oval(c,b,2*s,2*s,'k');rect(c-s*.5,b-s*.5,2*s,s,'o');if(q<.5&&v<.95)rect(x+d*(8+q*3)*s,z+(1+q*4)*s,s,s,'m')}
+ },
+ Scorpion(p,x,z,s,d,v){
+ // Two combs brush the ground and light up a trail that only it can follow.
+ let q=sin(T*6);for(let j=0;j<7;j++){let on=v*8>j;alpha(on?.95:.35,()=>oval(x+d*(4+j*4)*s,z+(9+sin(j*1.1)*2)*s,s,s,on?'q':'d'));if(on&&sin(T*4+j)>.5)rect(x+d*(4+j*4)*s,z+(6+sin(j*1.1)*2)*s,1,1,'u')}
+ petSprite(p,x,z-s,s,d<0);for(let e of [-1,1]){let a=x+e*2*s,b=z+5*s,c=a+(e*4+q*2)*s;line(a,b,c,b+3*s,'k',max(1,s));for(let j=0;j<4;j++)rect(a+(c-a)*j/3-(e<0?s:0),b+(1+j)*s,s,2*s,j%2?'h':'g')}
+ },
+ Axolotl(p,x,z,s,d,v){
+ let gape=v<.42?0:v<.5?ease(v,.42,.5):v<.62?1:1-ease(v,.62,.7),pull=ease(v,.46,.6),u=x+d*(24-(v<.42?v*8:3.4)-pull*17)*s,up=z+round(sin(T*1.6));
+ petSprite(p,x+(v<.42?0:round(gape*2)*d*s),up,s,d<0);rect(x-9*s,up+4*s,17*s,2*s,'#308db2a8');
+ if(gape>0){let a=x+d*4*s+d*round(gape*2)*s;oval(a,up+s,round((1+gape*1.4)*s),round((1+gape*2)*s),'k');oval(a,up+s,round(gape*1.4*s),round(gape*1.6*s),'r');for(let j=0;j<7;j++){let q=(T*3+j/7)%1;alpha(.85*q,()=>rect(a+d*(4+(1-q)*17)*s,up+s+(j-3)*(1-q)*3*s,2*s,s,j%2?'x':'w'))}}
+ if(pull<1)for(let j=0;j<5;j++)rect(u+d*(j-2)*s,up+s+round(sin(T*8+j*1.3))*s,s,s*2,j%2?'F':'r');
+ if(v>.66)for(let j=0;j<3;j++){let q=(T*.8+j/3)%1;oval(x+d*(5+j*2)*s,up-(6+q*10)*s,j%2?1:2,j%2?1:2,'x')}
+ },
+ Earthworm(p,x,z,s,d,v){
+ // It leans out of its burrow, takes a leaf by the tip and backs down with it.
+ let tug=ease(v,.3,.85),jerk=v>.3&&v<.85?round(max(0,sin(T*7)))*s:0,far=(19-tug*15)*s-jerk,u=x+d*(6*s+far);
+ oval(x,z+6*s,9*s,3*s,'b');oval(x,z+6*s,7*s,2*s,'k');
+ if(v<.86){for(let i=0;i<14;i++){let h=round(3.6*sin((i+.4)*Math.PI/15));rect(u+d*(i-5)*s-(d<0?s:0),z+(5-h)*s,s,(h*2+1)*s,i%4===3?'d':'o')}for(let i=0;i<13;i++)rect(u+d*(i-5)*s-(d<0?s:0),z+5*s,s,s,'f')}
+ else for(let i=0;i<11;i++){let h=round(3.6*sin((i+3)*Math.PI/15));rect(x-h*s,z+(5-i)*s,(h*2+1)*s,s,i%4===3?'d':'o');rect(x,z+(5-i)*s,s,s,'f')}
+ ctx.save();ctx.beginPath();ctx.rect(x-30*s,z-40*s,60*s,46*s);ctx.clip();if(v<.86)spr('Worm head',x+d*(v>.2?2:0)*s-d*jerk*.5,z+(v<.2?6-v*25:1+tug*5)*s,s,d<0,furOf(p));ctx.restore();if(v>.2&&v<.86)rect(min(x+d*3*s,u-d*5*s),z+4*s,abs(u-d*5*s-x-d*3*s),s,'F');
+ for(let j=0;j<4;j++)rect(x+(j*5-9)*s,z+(7+j%2)*s,2*s,s,'d')
+ },
+ 'Moss sprite'(p,x,z,s,d,v){
+ petSprite(p,x,z-round(abs(sin(T*2.4)))*s,s,d<0);
+ for(let j=0;j<5;j++){let a=(j-2)*8*s,b=z-(17-(j-2)**2*1.6)*s;if(j<4){let e=(j-1)*8*s,f=z-(17-(j-1)**2*1.6)*s;line(x+a,b,x+e,f,'l')}let lit=v>.12+j*.13,q=.6+.4*sin(T*3+j);oval(x+a,b+4*s,2*s,3*s,lit?'q':'n');oval(x+a,b+4.4*s,s,2*s,lit?'x':'t');if(lit)alpha(.22*q,()=>{oval(x+a,b+4*s,7*s,7*s,'h');oval(x+a,b+4*s,4*s,4*s,'w')})}
+ },
+ 'Ember drake'(p,x,z,s,d,v){
+ let u=x+d*18*s,hot=ease(v,.1,.7),puffing=v<.7&&sin(T*4)>-.2;alpha(.1+hot*.25,()=>{oval(u,z+4*s,10*s,8*s,'o');oval(u,z+4*s,7*s,5*s,'g')});
+ oval(u,z+4*s,5*s,4*s,'k');oval(u,z+4*s,4*s,3*s,hot>.66?'o':hot>.33?'r':'A');oval(u-s,z+3*s,2*s,s,hot>.66?'g':hot>.33?'o':'B');
+ petSprite(p,x,z+(puffing?round(abs(sin(T*4)))*s:0),s,d<0);if(puffing)for(let j=0;j<4;j++){let q=(T*1.8+j/4)%1;alpha(1-q*.6,()=>oval(x+d*(9+q*5)*s,z+(1+q*2+sin(T*9+j))*s,s,s,j%2?'g':'o'))}
+ if(v>.72)spr('heart',u,z-(5+(v-.72)*22)*s,s)
+ }
+};
+// The tile under a point in the tank.
+function nearTile(t,x,y){let best=-1,far=1e9;t.cells.forEach((a,i)=>{let [u,w]=tilePoint(i),q=(u-x)**2+(w-y)**2;if(q<far){far=q;best=i}});return best}
 // Moments a pair share, and families living together.
 // ---- Things a pair does together. Every moment is worked out from T, so both critters, the shelf and photos always agree.
 // Moments: 0 play, 1 a shared meal, 2 asleep together, 3 the species' own way of showing affection, 4 side by side.
@@ -5239,7 +5409,7 @@ function specialArt(t,m,x,z,s){
 }
 function observe(p,a){
  if(a===2){
- let q=entry(p).kin[idOf(p)],name=signatureOf(p).name;if(q.sign)return;
+ let q=signPage(p),name=signatureOf(p).name;if(q.sign)return;
  q.sign=floor(now());thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+kindOf(p).toLowerCase()+' habit - '+name);fx('win');save();return
  }
  let page=entry(p);if(!page.seen.includes(a)){page.seen.push(a);thought(p,now(),'Spotted! '+profileOf(p.kind).acts[a]+'.','book');if(!watching)notify('Field book - '+profileOf(p.kind).acts[a]);save()}
@@ -6359,7 +6529,7 @@ let leafPage=0,photoIndex=0;
 // Species with several kinds keep a short record of each one: its latest name and look, and when it was first seen.
 function kinNote(e,p){let q=(e.kin??={})[idOf(p)]??={first:p.born};q.first=min(q.first,p.born);q.coat=p.coat||0;q.bond=max(q.bond||0,p.bond||0);if(p.trait)q.trait=p.trait;if(p.name)q.name=p.name}
 function kinOf(id){
- let k=baseOf(id),e=state.log[k];if(!breeds[k]||!e.kin)return {name:e.name,coat:e.coat,first:e.first,trait:e.traits.at(-1),bond:e.bond};
+ let k=baseOf(id),e=state.log[k];if(!breeds[k]||!e.kin)return {name:e.name,coat:e.coat,first:e.first,trait:e.traits.at(-1),bond:e.bond,sign:e.sign};
  return e.kin[id]||{first:id===k?e.first:state.sorts?.[id]?.at??e.first,coat:0}
 }
 // Photos from before 0.39.0 did not say which kind they show. One that cannot be worked out stays with the first kind.
@@ -6398,7 +6568,7 @@ function capture(t,g){
  let p=t.pet;if(!p||g.done)return;
  let shot=document.createElement('canvas');shot.width=160;shot.height=128;
  let pen=shot.getContext('2d');pen.imageSmoothingEnabled=false;pen.drawImage(canvas,(X-80)*grain,(Y-68)*grain,160*grain,128*grain,0,0,160,128);
- let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||q.sort===idOf(p))),mark=a===2?2+p.breed:a;
+ let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||(q.sort||p.kind)===idOf(p))),mark=a===2?2+(p.breed||0):a;
  let data=shot.toDataURL('image/png'),mine=picsOf(idOf(p),e);if(mine.length>=4){let old=mine.at(-1);prints.delete(old.data);e.pics.splice(e.pics.indexOf(old),1)}
   e.pics.unshift({data,when:now(),act:a,name:p.name,...(breeds[p.kind]&&{sort:idOf(p)})});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
  let bonus=first&&!(e.paid||[]).includes(mark);

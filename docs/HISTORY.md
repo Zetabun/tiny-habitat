@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 45 · Twenty true habits
+
+- Every one of the first twenty species has a third habit, like the twelve extra kinds in Phase 41. The words and places are in `signatures`, and each is drawn by its own function in `habits.js` (`habitArt`). `only` names the gender that does it (newt and glow-worm: females).
+- **When:** every eighth stop (`signTurn`), against every fourth for the extra kinds. At every fourth, some personalities never reached the one stop where they do an ordinary habit. Each of the eight stops was tried with 800 combinations of species, nature and seed. The seventh delays no ordinary habit by more than a minute.
+- **Seen:** `signPage` keeps `sign` on the species page, or under `kin` for species with several kinds. Older saves need nothing.
+- The hint about a habit waits until three species are known.
+- `phase450.cjs` covers all twenty.
+- **Sources** for the facts: woodlouse (Spencer, Journal of Experimental Biology 31, 1954), snail (Wikipedia, Cornu aspersum), cricket (Robinson, antennal grooming in PMC4632583), ladybird (Weiss, 1913, and UC Agriculture), frog (Levine, Monroy and Brainerd, Journal of Experimental Biology, 2004), sand lizard (Surrey Amphibian and Reptile Group, from an ARC advice note), peacock (PMC3518204, on eyespots and sound), hedgehog (Wildlife Online), great crested newt (Country Living, March 2021, on UK newts), glow-worm (Natural History Museum), wood mouse (Stopka and Macdonald, BMC Ecology, 2003), toad (Wikipedia, Bufo bufo), ladybird spider (Buglife), gecko (Fulgione and others, Journal of Zoology, 2014), hermit crab (Benvenuto, Sartoni and Gherardi, JMBA 83, 2003), scorpion (Gaffin and others, PMC8537158), axolotl (Lauder and Shaffer, 1985), earthworm (Darwin, 1881). The moss sprite and ember drake are from stories, and their facts say so.
+
 ## Phase 44 · Family trees
 
 - `state.tree` holds one record for every critter that has had an egg or was born to a pair: looks, traits, generation, name, `kin` (the numbers of its parents) and `went` (when it left). A critter holds only its record number, `tid`. Records are made when an egg is laid (`kinFor`) and when it hatches (`joinTree`). Critters caught in the wild have none until then.

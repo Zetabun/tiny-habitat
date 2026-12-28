@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.44.0';
+const VERSION='0.45.0';
 const CHANGES=[
+ ['0.45.0','Twenty true habits',['Every species now has a habit all its own, taken from real life. Watch while it is awake, fed and watered.','Woodlice drink with their tails, frogs swallow with their eyes and hedgehogs froth over their spines.','Each page in the Field book has a clue until you have seen it. The first photo earns 5 coins.','Some habits need a plant, sand or water in the tank. Two are only done by females.']],
  ['0.44.0','Family trees',['Critters with parents or young now have a family tree. Tap the family line under Traits.','See parents, grandparents and young, even after they leave.','Passed down shows which looks and traits came from each parent.','Families lists everybody. Long family lines earn coins.','Rain and wind no longer sound like a broom.','Meeting a new critter now explains its colour and stars.']],
  ['0.43.0','Patient traps',['Traps can now stay out for up to three hours. A critter can turn up at any moment.','The odds climb the longer you wait, so an empty trap is much rarer.','Trap pages now show how long the trap has been out, instead of a countdown.','If a spider, lizard, butterfly or frog of yours is single, traps no longer always bring a new kind first. Only the same kind can pair.']],
  ['0.42.0','Better every day',['One good visit a day now keeps your critters well.','The first trap each day takes two minutes and always works.','Your first repeat spider, lizard, butterfly or frog is now always a new kind.','A short break no longer opens a page about it, unless something important happened.','Large tanks should run more smoothly.']],

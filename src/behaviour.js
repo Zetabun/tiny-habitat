@@ -87,8 +87,8 @@ function roam(t,close=true){
  x=clamp(x+(a-x)*smooth,A.l+12,A.l+A.w-12);y=clamp(y+(b-y)*smooth,A.top+11,A.top+A.h-9);
  let action=-1,sign=null;
  if(!sleep){
- if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
- else if(idOf(p)==='Tree frog'&&signTurn(s+1)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
+ if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35&&!(signTurn(s+1,p)&&(to==='sign'||signAnywhere(p)))){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
+ else if(idOf(p)==='Tree frog'&&signTurn(s+1,p)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
  else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
@@ -97,7 +97,7 @@ function roam(t,close=true){
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;
- if(q===1&&(to==='sign'||idOf(p)==='Zebra spider'&&signTurn(s+1)&&canSign(p))){let e=pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56;action=2;sign=(u-e)/(1-e)}
+ if(q===1&&(to==='sign'||signTurn(s+1,p)&&signAnywhere(p))){let e=pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56;action=2;sign=(u-e)/(1-e)}
  if(responding){
  sign=null;let f=T-reaction.at,m=min(1,f*2),r=min(1,(2.7-f)*2);
  let curled=roll&&f<({Timid:2.2-min(1,p.bond/8),Lazy:1.9,Playful:.38,Curious:.46,Adventurous:.8}[p.trait]??1)*(p.bond>=12?.5:1);

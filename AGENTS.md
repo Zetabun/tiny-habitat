@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.44.0 · Phase 44 · 28 December 2026
+Game version 0.45.0 · Phase 45 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -32,6 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Areas: Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |
 | The habit each extra kind has of its own | signatures watching fieldbook | `signatures` `signPoint` `signArt` `observe` `seenSign` | Phase 41 | phase410 |
+| The habit each of the first twenty species has of its own | signatures habits behaviour | `signatures` `habitArt` `signTurn` `signPage` `signAnywhere` | Phase 45 | phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |

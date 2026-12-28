@@ -37,7 +37,7 @@ function play(){
  Math.random=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
  Date.now=()=>clock;save=()=>{};draw=()=>{};notify=()=>{};fx=()=>{};chime=()=>{};
  state=blank(clock);state.muted=true;state.guide=false;
- const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0,'packed to leave':0,'hungry on arrival, %':0,'thirsty on arrival, %':0,'health, average':0,'cosy hearts':0,'coins spent on extras':0,'Moonlit species':0,'meals from the tank':0,'meals of scraps':0,'nothing to give':0,'drinks from the tank':0,'drinks from the barrel':0,'sips':0,'extra kinds, of 12':0,'sets of four':0,'habits seen, of 12':0,'cards, of all':0,'share of catches already known, %':0,'lamps bought':0,'rare notices done':0,'waiting in the carrier':0};let seen=0,visits=0,catches=0;const cards=[],fresh=p=>!!p.breed&&typeof signatureOf==='function'&&!seenSign(idOf(p))&&!state.tanks.some(t=>[t.pet,t.mate].some(q=>q&&idOf(q)===idOf(p)));
+ const first={},coins=[],known=[],flow={},count={released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0,'packed to leave':0,'hungry on arrival, %':0,'thirsty on arrival, %':0,'health, average':0,'cosy hearts':0,'coins spent on extras':0,'Moonlit species':0,'meals from the tank':0,'meals of scraps':0,'nothing to give':0,'drinks from the tank':0,'drinks from the barrel':0,'sips':0,'extra kinds, of 12':0,'sets of four':0,'habits seen, of 32':0,'cards, of all':0,'share of catches already known, %':0,'lamps bought':0,'rare notices done':0,'waiting in the carrier':0};let seen=0,visits=0,catches=0;const cards=[],fresh=p=>!!p.breed&&typeof signatureOf==='function'&&!seenSign(idOf(p))&&!state.tanks.some(t=>[t.pet,t.mate].some(q=>q&&idOf(q)===idOf(p)));
  const rare=p=>typeof rescueOpen==='function'&&!!rescueOpen(p);
  const mark=k=>first[k]??=(clock-start)/DAY,track=(k,f)=>{let c=state.coins,r=f();flow[k]=(flow[k]||0)+state.coins-c;return r};
  // Finished homes: they suit the species, its notice where it has one, and give it a drink.
@@ -119,8 +119,8 @@ function play(){
  if(typeof signatureOf==='function'){for(let t of state.tanks)for(let p of [t.pet,t.mate]){
  if(!p||!signatureOf(p)||seenSign(idOf(p)))continue;
  if(signatureOf(p).at&&signTile(t,p)<0){let k=signatureOf(p).at.find(k=>k!=='pond'&&(stock[k]||furnishings[k])),i=t.cells.findIndex((c,i)=>i>40&&!c.o&&c.ref==null&&!canPlace(t,k,i));if(i>=0&&state.coins>60)track('habit plants',()=>{if(left(t,k)||buy(t,k)){place(t,k,i,clock);if(!eggFits(t,p.kind))count['homes a habit plant spoilt']=(count['homes a habit plant spoilt']||0)+1}})}
- else if(canSign(p)&&!sleepAt(p,clock)){entry(p).kin[idOf(p)].sign=clock;mark('first habit seen')}}
- count['habits seen, of 12']=keys(signatures).filter(k=>seenSign(k)).length}
+ else if(canSign(p)&&!sleepAt(p,clock)){signPage(p).sign=clock;mark('first habit seen')}}
+ count['habits seen, of 32']=keys(signatures).filter(k=>seenSign(k)).length}
  if(typeof buyLamp==='function'&&state.coins>240)for(let t of state.tanks)if(t.pet&&!t.moonlamp&&profileOf(t.pet.kind).nocturnal){let done=track('moonlight lamps',()=>buyLamp(t));if(done)count['lamps bought']++;break}
  if(typeof rescues!=='undefined')count['rare notices done']=rescues.filter(noticeDone).length;
  }

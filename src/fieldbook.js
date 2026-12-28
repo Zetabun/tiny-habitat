@@ -5,7 +5,7 @@ let leafPage=0,photoIndex=0;
 // Species with several kinds keep a short record of each one: its latest name and look, and when it was first seen.
 function kinNote(e,p){let q=(e.kin??={})[idOf(p)]??={first:p.born};q.first=min(q.first,p.born);q.coat=p.coat||0;q.bond=max(q.bond||0,p.bond||0);if(p.trait)q.trait=p.trait;if(p.name)q.name=p.name}
 function kinOf(id){
- let k=baseOf(id),e=state.log[k];if(!breeds[k]||!e.kin)return {name:e.name,coat:e.coat,first:e.first,trait:e.traits.at(-1),bond:e.bond};
+ let k=baseOf(id),e=state.log[k];if(!breeds[k]||!e.kin)return {name:e.name,coat:e.coat,first:e.first,trait:e.traits.at(-1),bond:e.bond,sign:e.sign};
  return e.kin[id]||{first:id===k?e.first:state.sorts?.[id]?.at??e.first,coat:0}
 }
 // Photos from before 0.39.0 did not say which kind they show. One that cannot be worked out stays with the first kind.
@@ -44,7 +44,7 @@ function capture(t,g){
  let p=t.pet;if(!p||g.done)return;
  let shot=document.createElement('canvas');shot.width=160;shot.height=128;
  let pen=shot.getContext('2d');pen.imageSmoothingEnabled=false;pen.drawImage(canvas,(X-80)*grain,(Y-68)*grain,160*grain,128*grain,0,0,160,128);
- let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||q.sort===idOf(p))),mark=a===2?2+p.breed:a;
+ let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||(q.sort||p.kind)===idOf(p))),mark=a===2?2+(p.breed||0):a;
  let data=shot.toDataURL('image/png'),mine=picsOf(idOf(p),e);if(mine.length>=4){let old=mine.at(-1);prints.delete(old.data);e.pics.splice(e.pics.indexOf(old),1)}
   e.pics.unshift({data,when:now(),act:a,name:p.name,...(breeds[p.kind]&&{sort:idOf(p)})});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
  let bonus=first&&!(e.paid||[]).includes(mark);

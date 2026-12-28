@@ -38,7 +38,7 @@ function run(){
  }
  // Every moment of ten minutes when the habit is on.
  function moments(t,secs=600,step=.1){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
- const ids=keys(signatures);
+ const ids=breedNames;
  // ---- One theme for every mood: the hook comes back in each piece, note for note, and only what is around it changes.
  {assert.deepEqual(copy(keys(moods)),['day','evening','night','rain','shop']);
  for(let n of [4,3]){assert.equal(theme[n].bars.length,8);for(let set of [theme[n],...bridges[n]]){assert.equal(set.chords.length,set.bars.length);assert(set.chords.every(c=>harmony[c]));for(let b of set.bars)for(let j=0;j<b.length;j+=2)assert(b[j]>=0&&b[j]<n&&(!j||b[j]>b[j-2])&&[0,2,4,5,7,9,11,12,14,16].includes(b[j+1]),b.join())}
@@ -64,7 +64,6 @@ function run(){
  for(let [k,v] of [['food',20],['drink',15]]){let t=home(id);t.pet[k]=v;assert.equal(moments(t,120,.2).length,0,id+' '+k)}
  assert.equal(moments(home(id,{at:spring(nightly(id)?12:22)}),120,.2).length,0,id+' asleep')}
  assert.equal(names.size,12);
- for(let k of keys(breeds)){let t=home(breeds[k][0]);delete t.pet.breed;assert.equal(moments(t,240,.2).length,0,'Not the first kind')}
  let dry=home('Pool frog');dry.cells[26].w=0;assert.equal(moments(dry,240,.2).length,0,'A dry pond will not do');
  // The moor frog is only blue as a grown male in spring.
  for(let [o,yes] of [[{},1],[{gender:'Female'},0],[{moonlit:true},0],[{at:new Date(2026,6,14,12).getTime()},0]]){let t=home('Moor frog',o);assert.equal(moments(t,240,.2).length>0,!!yes,JSON.stringify(o))}
@@ -81,8 +80,6 @@ function run(){
  // The first photo of a habit pays once for each kind.
  T=at;coins=state.coins;let old=document.createElement;let snap=g=>{document.createElement=()=>({getContext:()=>({drawImage(){}}),toDataURL:()=>'data:image/png;base64,iVBORw0KGgo'});capture(t,g);document.createElement=old};t.pet=p;clock-=HR;T=at;assert.equal(motion(t).action,2);let g1={mode:'photo'};game=null;snap(g1);assert.equal(g1.result,'Rare moment!  +5 coins',id);assert.equal(state.coins,coins+5);let e=entry(p),pic=e.pics[0];assert.equal(pic.act,2);assert.equal(pic.sort,id);
  let g2={mode:'photo'};T=at;snap(g2);assert.equal(g2.result,'Photo saved');assert.equal(state.coins,coins+5);for(let q of e.pics)q.data='data:image/png;base64,iVBORw0KGgo=';detail=id;leafPage=1;photoIndex=0;show('detail');assert(sees(g.name));every(layout);leafPage=0;dismiss();e.pics=[];ok()}
- // The first kind keeps its page as it was.
- let t=resident('Frog');detail='Frog';show('detail');assert(sees('Observed'));assert(!sees('habit'));every(layout);dismiss();assert.equal(signTip(t).length,0);
  let bad=home('Tree frog');entry(bad.pet).kin['Tree frog'].sign='x';assert(!valid(copy(state)));console.log('Pages passed')}
  // ---- Two notices for rare kinds. Any home counts, they pay once, and nothing about the older seven has changed.
  {assert.equal(notices.length,7);assert.deepEqual(copy(pins.map(q=>q.id).slice(7)),['Pool frog','Swallowtail']);assert.equal(groups.length,realKinds.length);

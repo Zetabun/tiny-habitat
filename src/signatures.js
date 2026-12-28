@@ -1,7 +1,28 @@
-// Each extra kind of spider, lizard, butterfly and frog has one habit of its own, true to life. Seeing it fills in that kind's page.
+// Every species, and each extra kind of spider, lizard, butterfly and frog, has one habit of its own, true to life. Seeing it fills in its page.
+// The first twenty are drawn in habits.js and the extra kinds at the end of this file. only: the gender that does it.
 // at: things in the tank where it happens, best first. Without a list it can happen anywhere. up: how far above the ground each one is.
-// Every fact needs a source, listed in Phase 41 of docs/HISTORY.md.
+// Every fact needs a source, listed in Phase 41 and Phase 45 of docs/HISTORY.md.
 const signatures={
+ Woodlouse:{name:'Drinks with its tail',at:['dish'],hint:'Give it a dish with water in it.',fact:'It can sip up water with two little spikes at its back end.'},
+ Snail:{name:'Rasps a leaf',at:['leaves','clover'],hint:'Give it leaf litter or clover to eat.',fact:'Its tongue is covered in tiny teeth and works like a file.'},
+ Cricket:{name:'Cleans its feelers',hint:'It needs nothing special. Watch its feelers.',fact:'It bends each feeler down to its mouth to keep it clean.'},
+ Ladybird:{name:'Climbs to the top',at:['grass','reeds','clover'],hint:'Give it a grass tuft, reeds or clover to climb.',fact:'It walks up a stem to the very top, then flies away.'},
+ Frog:{name:'Swallows with its eyes',hint:'It needs nothing special. Watch its eyes after a meal.',fact:'It pulls its eyes down to help push food to its throat.'},
+ 'Sand lizard':{name:'Digs in the sand',at:['sand'],hint:'Give it sand to dig in.',fact:'It digs its own burrows. Females dig a few to test before laying.'},
+ Butterfly:{name:'Flashes its eyes',at:['flower','nettle','thrift','lily'],hint:'Give it a flower or nettles to rest on.',fact:'Snapping open four big eye marks startles hungry birds.'},
+ Hedgehog:{name:'Froths over its spines',hint:'It needs nothing special. Watch it meet a new smell.',fact:'A new smell can make it froth and lick its spines. Why is a puzzle.'},
+ Newt:{name:'Wraps an egg',only:'Female',at:['reeds','lily','cotton'],hint:'Only females do this. Give her reeds or a star lily.',fact:'She folds a leaf over every egg with her back feet.'},
+ Firefly:{name:'Lights up a stem',only:'Female',at:['reeds','grass','branch'],hint:'Only females do this. Give her reeds or a grass tuft.',fact:'A female glow-worm climbs a stem and holds up her light.'},
+ 'Field mouse':{name:'Builds a signpost',hint:'It needs nothing special. Watch it carry things about.',fact:'It piles up leaves and twigs to mark a place to come back to.'},
+ Toad:{name:'Eats its old skin',hint:'It needs nothing special. Watch it when it is awake.',fact:'Its old skin comes away in rags, and it eats them.'},
+ Spider:{name:'Waits at its door',at:['heather','twigs','branch'],hint:'Give it heather, twigs or a branch to dig beside.',fact:'It hides in a burrow lined with silk, with trip threads outside.'},
+ Gecko:{name:'Changes its shade',hint:'It needs nothing special. Watch its skin.',fact:'It turns paler or darker to match the ground beneath it.'},
+ 'Hermit crab':{name:'Grazes on seaweed',at:['rock','driftwood','cobbles','shell'],hint:'Give it a rock or driftwood where weed can grow.',fact:'It likes to graze where fine, hairy seaweed grows.'},
+ Scorpion:{name:'Combs the ground',hint:'It needs nothing special. Watch beneath its body.',fact:'Two combs under its body taste and feel the ground.'},
+ Axolotl:{name:'Gulps down its food',at:['pond'],hint:'Keep its pond full of water.',fact:'It opens its mouth so fast that food rushes in with the water.'},
+ Earthworm:{name:'Pulls in a leaf',at:['leaves'],hint:'Give it leaf litter.',fact:'It pulls leaves into its burrow, mostly by the tip.'},
+ 'Moss sprite':{name:'Hangs dew lanterns',at:['moss','shroom','log'],hint:'Give it moss, a mushroom or a log.',fact:'They say it hangs up drops of dew to light the way home.'},
+ 'Ember drake':{name:'Warms a stone',at:['rock','slab'],hint:'Give it a rock or a flat slab.',fact:'They say it keeps one stone warm for each of its friends.'},
  'Garden spider':{name:'Waits in its web',at:['sage','heather','branch','twigs'],hint:'Give it sage, heather, a branch or twigs to hang a web on.',fact:'It waits head down in the middle and feels for a tremble.'},
  'Wasp spider':{name:'Weaves a zigzag',at:['grass','reeds','heather'],hint:'Give it a grass tuft, reeds or heather for its web.',fact:'It weaves a thick white zigzag down its web, low in long grass.'},
  'Zebra spider':{name:'Pounces',hint:'It spins no web, so it needs nothing special. Watch it hunt.',fact:'It creeps up, then leaps on its prey with a safety thread.'},
@@ -15,24 +36,31 @@ const signatures={
  'Tree frog':{name:'Climbs the glass',hint:'It needs nothing special. Watch the glass near the back.',fact:'Sticky pads on its toes help it climb high up into trees.'},
  'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'}
 };
-const signatureOf=p=>p?.breed?signatures[idOf(p)]:null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
+const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
 // A habit's own name, or one of the two that every kind shares.
 const actName=(p,a)=>a===2?signatureOf(p)?.name:profileOf(p.kind).acts[a];
-const canSign=p=>!!signatureOf(p)&&p.food>=35&&p.drink>=25&&(idOf(p)!=='Moor frog'||!p.moonlit&&tintId(p)==='Moor frog');
-const seenSign=id=>state.log?.[baseOf(id)]?.kin?.[id]?.sign;
-// Every fourth stop is for its own habit, when the tank has somewhere to do it.
-const signTurn=n=>((n%4)+4)%4===2;
+const canSign=p=>!!signatureOf(p)&&[undefined,p.gender].includes(signatureOf(p).only)&&p.food>=35&&p.drink>=25&&(idOf(p)!=='Moor frog'||!p.moonlit&&tintId(p)==='Moor frog');
+// A species with several kinds keeps this for each kind. The others keep it on the species page.
+const signPage=p=>breeds[p.kind]?entry(p).kin[idOf(p)]:entry(p),seenSign=id=>{let e=state.log?.[baseOf(id)];return breeds[baseOf(id)]?e?.kin?.[id]?.sign:e?.sign};
+// With no place of its own, a habit happens wherever it stops. The tree frog has its own path up the glass.
+const signAnywhere=p=>!!signatureOf(p)&&!signatureOf(p).at&&idOf(p)!=='Tree frog'&&canSign(p);
+// Some stops are for its own habit, when the tank has somewhere to do it: every fourth for the extra kinds.
+// For the first twenty it is every eighth, or it could take the only stop where somebody does one of the ordinary two.
+// The seventh of the eight was measured as the one that delays those the least.
+const signTurn=(n,p)=>p.breed?((n%4)+4)%4===2:((n%8)+8)%8===7;
 function signTile(t,p,n=2){
- for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>a.o===o&&(o!=='pond'||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
+ for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(o==='sand'?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
  return -1
 }
 // Where it stands for its habit, or null when this stop is an ordinary one.
 function signPoint(t,p,n){
- if(!signTurn(n)||!signatureOf(p)?.at||!canSign(p))return null;
+ if(!signTurn(n,p)||!signatureOf(p)?.at||!canSign(p))return null;
  let i=signTile(t,p,n);if(i<0)return null;
  let A=area(t),[x,y,o]=residentPoint(t,i),id=idOf(p);
+ if(id==='Axolotl')return [x,y,'sign'];
+ if(id==='Woodlouse')return [x+(x>A.l+A.w-36?-21:21),y-2,'sign'];
  if(o==='pond'){let low=y+18<A.top+A.h-9;return [x+(p.seed%2?6:-6),low?y+18:y-20,'sign']}
- if(id==='Garden spider')y-=15;else if(id==='Wasp spider')y-=8;else y-=signUp[o]||0;
+ if(id==='Garden spider')y-=15;else if(id==='Wasp spider')y-=8;else if(p.breed||['Butterfly','Hermit crab','Ember drake'].includes(id))y-=signUp[o]||0;
  return [clamp(x,A.l+20,A.l+A.w-20),max(A.top+16,y),'sign']
 }
 // A whole sprite turned a quarter, so that every pixel stays square. 1 points its head down, -1 up.
@@ -42,6 +70,11 @@ function sunGlow(x,y,s){let q=.5+.5*sin(T*1.6);alpha(.1+.07*q,()=>{oval(x,y+3*s,
 // Draws the habit and the critter. m.sign runs from 0 to 1 while it lasts.
 function signArt(t,m,x,z,s){
  let p=t.pet,id=idOf(p),d=m.flip?-1:1,v=m.sign??.5;
+ if(habitArt[id]){
+ // Room for whatever is in front of it. A woodlouse always turns its back to the dish.
+ let A=area(t);if(id==='Woodlouse'){let i=signTile(t,p,2);if(i>=0)d=residentPoint(t,i)[0]<x?1:-1}else if(x>A.l+A.w-30)d=-1;else if(x<A.l+30)d=1;
+ return habitArt[id](p,x,z,s,d,v,t)
+ }
  if(id==='Garden spider'||id==='Wasp spider'){
  let wasp=id==='Wasp spider',shake=v>.55&&v<.8?round(sin(T*30)):0,r=(wasp?13:16)*s;x+=shake;
  // Two threads hold the web to the plant.
@@ -100,6 +133,6 @@ function signArt(t,m,x,z,s){
 }
 // A nudge towards a habit nobody has seen yet, for anyone at home in this tank.
 function signTip(t){
- let p=[t.pet,t.mate].find(a=>a?.name&&signatureOf(a)&&!seenSign(idOf(a)));if(!p)return [];
+ let p=[t.pet,t.mate].find(a=>a?.name&&signatureOf(a)&&!seenSign(idOf(a))&&(a.breed||state.known.length>2));if(!p)return [];
  return [['A '+kindOf(p).toLowerCase()+' has a habit all its own. Tap here for a clue.',()=>{detail=idOf(p);leafPage=photoIndex=0;show('detail')}]]
 }
