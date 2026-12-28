@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.34.0 · Phase 34 · 28 December 2026
+Game version 0.34.1 · Phase 34.1 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -62,7 +62,7 @@ Shipped scope for 26 December 2026. This phase shipped with six starters and two
 - Finish an equipped tool with Done. Tap soil, a plant, a water source or a placed object. If a visitor or a chore blocks the spot, use Care → Inspect tank items, then tap the exact square. Tap the upper glass or an empty patch to interact with the visitor. Drag to invite a curious resident to follow.
 - Water soil and Water plant spend one pour. Fill dish takes one and Fill pond takes up to six, limited to the missing amount and available supplies. Get water offers a six-coin jug of eight pours and a way to the rain barrel. Damp soil stays on the ground when a plant is moved. Move transfers an item's growth, health, relevant chores and stored water. Pack up returns supplies and resets the item's progress. Use Inspect ground to check the substrate.
 - Plants have health and growth percentages. Damp roots, compost, nearby clean ponds and the right conditions help growth. Mud, mould and poor health can stop it. The time shown estimates growth at the current rate. Recovery is possible by watering or feeding a plant. Plant height and the Trim timer remain separate. A sparkle or insect marks a usable food source.
-- An awake resident at 42 or less food automatically takes one compatible, healthy, mature yield at 100%, gains up to 54 food and leaves the source to regrow. At 50 or less drink it drinks from a clean filled pond or dish. Sips do not spend a whole pour. Evaporation depletes water. Autonomous meals count in Habits and the activity log. Direct feeds still teach favourite spots and unlock treats. Play and cleaning still need the player.
+- An awake resident at 42 or less food automatically takes one compatible, healthy, mature yield at 100%, gains up to 54 food and leaves the source to regrow. At 50 or less drink it drinks from a clean filled pond or dish. A sip brings the next drop in level half an hour nearer (Phase 34.1), on top of evaporation. Autonomous meals count in Habits and the activity log. Direct feeds still teach favourite spots and unlock treats. Play and cleaning still need the player.
 - Conditions now shows dirt and a habitat tip. Unresolved scooping, mould, weeds and algae build dirt. Gnats and haze appear from 25%, growth drops to 45% of its rate from 50%, and comfort suffers. Cleaning and time without these jobs reverse the changes. Algae blocks drinking and pond flies. Mould blocks foraging on the affected tile.
 
 | Resident | Renewable sources | Habitat effect |
@@ -581,6 +581,15 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 34.1 · Water that goes down
+
+- `a.w` still counts whole pours and `a.dry` is still when the next one is gone. `drinkSome` moves `a.dry` nearer by `DRINK` (half an hour) for each critter that drinks, whether by itself, by hand or at breakfast. Nothing new is saved.
+- A dish for one lasts about 21 hours at 20°C instead of 24, and a little less for a pair. An hour per drink was tried first. Someone who only plays late in the evening then found thirsty critters on 65% of visits instead of 30%. With half an hour it is about 53%, with the same health.
+- `waterLevel(t,a)` gives the level with its fraction. `dishLook` picks `dish`, `dishHalf` or `dishLow`, on the tank and on the item page.
+- A dish can be topped up for one pour once it is at `TOPUP` (75%) or below. Ponds still take whole pours. Packing up a dish that is under half full gives no pour back.
+- `waterLasts` estimates how long is left, counting the drinkers of the first dish or pond, since that is the one they use.
+- `phase341.cjs` covers this. `tools/balance.cjs` reports thirst on arrival.
 
 ## Phase 34 · Real meals
 
@@ -1127,6 +1136,7 @@ node phase310.cjs
 node phase320.cjs
 node phase330.cjs
 node phase340.cjs
+node phase341.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

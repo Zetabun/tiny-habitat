@@ -79,6 +79,8 @@ art('tuft','.....jjj.... ..jjjymmj.j. .jymymmmljmj jymmmlmllmlj jmlllllljlla .jl
 art('log','.......kk.... ......kdk.... ..kkkkkdkkkk. .kfgfkeddeddk kfeddgkddccck kfdgcdkccccck kfdggdkbbccbk .kdddkccbbbk. ..kkkkkkkkk..')
 art('lamp','......kk...... .....kBBk..... .....kCAk..... ....kkkkkk.... ...ktvtttak... ..kvuvtttaak.. .kvuvtttttaak. .kvvttttttaak. kttttttttaaaak kkkkkkkkkkkkkk .kghhwwwhhggk. ..kkghwwhgkk.. ....kkkkkk....')
 art('dish','...kkkkkkkk... .kkwwDDDDDDkk. kwDsssssssssDk kDsqxxxxqqqsDk kDsqqxwqqqqsCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
+art('dishHalf','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBsqxwqqqsBCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
+art('dishLow','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBBBBBBBBBBCk kDCCsqxqsCCCCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
 art('pond','...kkkkkkk... ..kCCCCCBCk.. .kCxxxxxxqCk. kCqxqqqqqsqBk kCqqqqxxqsqBk kBqssqqqsssBk .kBBBBBBBBBk. ..kkkkkkkkk..')
 art('sand','...kkkkk.... ..kgffffk... ..keeeeek... .khhhhhhgk.. .khghghggk.. khggggggggk. khggfgfgfgk. kgggfgfgfgk. kggfffefffk. kffffffffek. .keeeeeeek.. ..kkkkkkk...')
 art('sun','.....e..... .e.......e. ....eee.... ...eggge... ..egghgge.. e.egghgge.e ..eggggge.. ...eggge... ....eee.... .e.......e. .....e.....')
@@ -1056,8 +1058,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.34.0';
+const VERSION='0.34.1';
 const CHANGES=[
+ ['0.34.1','Water goes down',['Each drink from a dish or pond now uses a little water, as well as what dries up.','You can see a dish getting lower, and top it up before it is empty.','Tap a dish or pond to see about how long its water will last.']],
  ['0.34.0','Real meals',['Feed now shows what you have. Live bait and food from the tank make a full meal.','Foraged scraps are always free. They are half a meal, but they keep a critter well for a day.','A drink comes from the dish or pond, then a jug or your barrel. If you run out, there is still a sip.','Breakfast uses the same food and water. A treat is now a small snack, every four hours.']],
  ['0.33.0','Families sooner',['Tap a lone adult, then Find a partner. Its own bedding goes in the trap, so only a match will come.','The first search always works, and takes about ten minutes.','A first pair lay an egg sooner, and it hatches in about an hour.','The first critter in a new game is already grown up.','Heather hill, the Rocky shore and the Deep wood open a little later. Any you had open stay open.']],
  ['0.32.0','Families',['A baby now spends its first two days with its parents. It follows them, copies them and naps with them.','They feed it, so it needs nothing from you, and it grows the whole time.','After a day it learns a habit from one of its parents. Tap the baby to see how it is doing, and to name it.','Then it moves to your carrier. The pair wait until it has gone before they try for another egg.']],
@@ -1775,6 +1778,18 @@ function tick(n=Date.now()){
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
  state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);moonRewards();checkFavours();announceSeason()
 }
+// ---- Water in a dish or pond. a.w counts whole pours, and a.dry is when the next one is gone. Each drink brings that nearer.
+const DRINK=HR/2,TOPUP=.75;
+function waterLevel(t,a,n=now()){return a.w?a.w-1+clamp((a.dry-n)/evap(stats(t),a),0,1):0}
+function drinkSome(t,i,n,times=1){let a=t.cells[i];if(a?.w&&waterSource(t,i))a.dry=max(floor(n),a.dry-DRINK*times)}
+// Everyone drinks from the first dish or pond with water, about six times a day each.
+function waterLasts(t,i,n=now()){
+ let a=t.cells[i],each=evap(stats(t),a),sips=t.cells.findIndex((_,j)=>waterSource(t,j))===i?both(t).length*6:0;
+ return a.w?(max(0,a.dry-n)+(a.w-1)*each)/(1+sips*DRINK/DAY):0
+}
+const dryDish={x:'C',q:'C',s:'B',w:'D'};
+function dishLook(t,a){let f=a.w?waterLevel(t,a):1;return f>TOPUP?'dish':f>.4?'dishHalf':'dishLow'}
+function lastsFor(ms){let h=max(1,round(ms/HR));return h<2?'about an hour':h<36?'about '+h+' hours':'about '+(round(h/12)/2+'').replace('.5','½')+' days'}
 function evap(c,a){return round(HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22))}
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel]));if(t.history.length>80)t.history.shift()}
 function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.bag.water+=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
@@ -1787,7 +1802,8 @@ function canPlace(t,k,i){
  if(k==='pack')return a.g||b.o?'':'Nothing here';
  if(!left(t,k))return 'Your supply is empty';
  if(k==='water'){
- if(b.o==='pond'||b.o==='dish')return b.w>=(b.o==='dish'?1:6)?'Already full':'';
+ if(b.o==='dish')return waterLevel(t,b)>TOPUP?'Already full':'';
+ if(b.o==='pond')return b.w>=6?'Already full':'';
  if(leafy(a)&&a.g!=='soil')return a.soaked>now()?'Already watered':'';
  if(a.g==='sand')return 'Sand drains instantly';
  if(a.g!=='soil')return 'Water soil, a dish or a pond';
@@ -1807,7 +1823,7 @@ function pack(t,i){
  let a=cell(t,i),k=a.o||a.g;
  if(a.o){transferMemory(t,t.cells.indexOf(a),null,now());delete a.boostUntil}
  if(k==='pond')for(let j of footprint(k,t.cells.indexOf(a)).slice(1))delete t.cells[j].ref;
- if(['pond','dish','soil'].includes(k)){t.bag.water+=a.w||0;delete a.w;delete a.dry}
+ if(['pond','dish','soil'].includes(k)){t.bag.water+=k==='dish'&&waterLevel(t,a)<.5?0:a.w||0;delete a.w;delete a.dry}
  delete a.soaked;delete a.vigour;delete a.yieldPct;delete a.mossAge;delete a.caps;delete a.bud;delete a.wild;delete a.trail;delete a.litter;
  if(a.o){for(let prop of ['o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.weed;delete a.scuff}t.bag[k]++;if(t.pet)den(t,t.pet);
  t.chores=t.chores.filter(j=>j.i!==t.cells.indexOf(a)||j.name==='Scoop')
@@ -1823,7 +1839,7 @@ function place(t,k,i,now=Date.now()){
  else if(k==='water'){
  if(leafy(b)){b.vigour=min(100,(b.vigour??90)+12)}
  if(leafy(b)&&b.g!=='soil')b.soaked=now+evap(stats(t),b);
- else{b.w=(b.w||0)+1;b.dry=now+evap(stats(t),b);
+ else{b.w=b.o==='dish'?1:(b.w||0)+1;b.dry=now+evap(stats(t),b);
  }if(b.o==='pond'&&b.w===6)b.wasFull=true;
  if(b.o==='pond')notify(b.w===6&&inLake(t,t.cells.indexOf(b))?'A large pond! It keeps the tank cool':'Pond  '+b.w+'/6 pours');
  if(b.o==='dish'||b.o==='pond'&&b.w===6){let j=t.chores.findIndex(j=>j.name==='Refill'&&j.i===t.cells.indexOf(b));if(j>=0)clean(t,j)}
@@ -1899,7 +1915,7 @@ function thrive(t,p,c,end,h,wake){
 function forage(t,p,end,wake){
  if(!wake)return;
  if(p.food<=42){let i=foodTile(t,p);if(i>=0){t.cells[i].yieldPct=0;p.food=min(100,p.food+54);p.lastMeal=p.snackAt=end;p.snackTile=i;p.grazed=(p.grazed||0)+1}}
- if(p.drink<=50){let i=t.cells.findIndex((_,j)=>waterSource(t,j));if(i<0&&dryLife(p.kind))i=juicy(t);if(i>=0){p.drink=100;p.sipAt=end;p.sipTile=i}}
+ if(p.drink<=50){let i=t.cells.findIndex((_,j)=>waterSource(t,j)),pool=i>=0;if(!pool&&dryLife(p.kind))i=juicy(t);if(i>=0){if(pool)drinkSome(t,i,end);p.drink=100;p.sipAt=end;p.sipTile=i}}
 }
 // Growing up needs health and a decent home. Meals and fun run out within four waking hours, so any unmet need only slows it.
 // Real neglect still stops it, because health falls while a critter goes hungry or thirsty.
@@ -2970,6 +2986,7 @@ function pourDrink(t){
  if(!thirsty(t))return 0;
  let from=drinkFrom(t);
  if(from==='first')state.drunk=true;
+ if(from==='dish')drinkSome(t,t.cells.findIndex((_,i)=>waterSource(t,i)),now(),both(t).filter(p=>p.drink<=95).length);
  if(from==='pour'){if(t.bag.water)t.bag.water--;else state.barrel--}
  return from==='sip'?SIP:100
 }
@@ -3180,7 +3197,7 @@ function objectArt(t,i,a,mini=false){
  return
  }
  if(k==='leaves'||k==='twigs')spr(k,x-3,y+2,1,true,{e:'d',f:'e'});
- spr(k,x+1,y-1,1,i%3===1,k==='dish'&&!a.w?{x:'C',q:'C',s:'B',w:'D'}:{});
+ spr(k==='dish'?dishLook(t,a):k,x+1,y-1,1,i%3===1,k==='dish'&&!a.w?dryDish:{});
  if(k==='dish'&&a.w&&fitted('moonpool')&&clockPhase()==='Night'){alpha(.3,()=>oval(x+1,y-2,6,4,'x'));rect(x,y-3,2,1,'w');dot(x,y-2,'w');if(sin(T*2+i)>.3)dot(x+4,y-4,'w')}
 }
 // Adults are drawn at one and a half times their sprite, or the nearest size with even pixels. Photo time is a close-up.
@@ -5672,7 +5689,7 @@ function freeRange(t,p,end,wake){
  if(p.drink<=50){
  let i=t.cells.findIndex((a,i)=>waterSource(t,i)),dry=i<0&&dryLife(p.kind);if(dry)i=juicy(t);
  if(i>=0){
- p.drink=100;p.sipAt=end;p.sipTile=i;
+ p.drink=100;p.sipAt=end;p.sipTile=i;if(!dry)drinkSome(t,i,end);
  thought(p,end,dry?'A juicy beetle at '+tileName(t,i)+' was as good as a drink.':'I had a drink at '+tileName(t,i)+'.','drop');countEvent(t,'drank')
  }}
 }
@@ -5738,7 +5755,7 @@ function tileTap(t,x,y){
  else openShop('soil')
 }
 function quickWater(t,i){
- let a=t.cells[i],maxWater=a.o==='pond'?6:1,need=maxWater-(a.w||0);
+ let a=t.cells[i],need=a.o==='dish'?+(waterLevel(t,a)<=TOPUP):(a.o==='pond'?6:1)-(a.w||0);
  if(need<=0)return;
  if(!left(t,'water'))return show('supplyWater');
  let n=min(need,left(t,'water'));
@@ -5765,9 +5782,9 @@ function itemPanel(t){
  let i=focusTile,a=t.cells[i],k=a.o||a.g;
  if(!k)return dismiss();
  let y=modalBox(321,({soil:'Soil',sand:'Sand',pond:'Pond'})[k]||stock[k][0]),plant=leafy(a),drink=['pond','dish'].includes(k),food=source(t,a),c=stats(t);
- let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water');
- let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':drink?n+' of '+cap+' pours':n>1?'Muddy':a.g==='soil'||plant?wet?'Watered':'Dry':stock[k][0];
- frame(X-85,y,170,43,'w','d','g');spr(k,X-62,y+22,2);
+ let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water'),level=drink?waterLevel(t,a):0;
+ let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':k==='dish'?!n?'Empty':level>TOPUP?'Full':level>.4?'Half full':'Nearly empty':drink?n+' of '+cap+' pours':n>1?'Muddy':a.g==='soil'||plant?wet?'Watered':'Dry':stock[k][0];
+ frame(X-85,y,170,43,'w','d','g');if(k==='dish')spr(dishLook(t,a),X-62,y+22,2,false,n?{}:dryDish);else spr(k,X-62,y+22,2);
  txt(status,X+19,y+9,bad?'r':'j');txt('Water you have  '+free,X+19,y+25,'c');
  let desc='',rate=bedRate(t,c,a,i,now());
  if(plant||food){
@@ -5781,8 +5798,8 @@ function itemPanel(t){
  txt(bad?'Clean to resume':n>1&&!drink?'Wait for mud to dry':rate<=0?'Growth paused':value>=100?'Fully grown':'Ready in about '+timeToGrow((100-value)/rate),X,y+124,'j')
  }else{
  if(drink){
- barLine('Water',100*n/cap,X-79,y+54,'q');
- desc=bad?'Algae blocks drinking. Scrub the pond to restore it.':k==='pond'&&inLake(t,i)?'Part of a large pond, which keeps the tank 2°C cooler. Water evaporates over time.':n?'Your resident can drink here automatically. Water evaporates over time.':'Fill with water so a thirsty resident can drink here.'
+ barLine('Water',100*level/cap,X-79,y+54,'q');
+ desc=bad?'Algae blocks drinking. Scrub the pond to restore it.':k==='pond'&&inLake(t,i)?'Part of a large pond, which keeps the tank 2°C cooler. Drinks and warmth use up the water.':n?'Your resident drinks here by itself. Each drink uses a little, and some dries up.':'Fill with water so a thirsty resident can drink here.'
  }else if(k==='soil')desc=n>1?'Muddy soil slows plants. Let the extra water dry out.':n?'Damp soil helps plants grow. Every two damp tiles add one moisture.':'Tap Water soil to add one pour. Damp soil helps plants grow and keeps the tank moist.';
  else desc=stock[k][3];
  textBlock(desc,X,y+(drink?76:54),155);
@@ -5791,13 +5808,13 @@ function itemPanel(t){
  if(a.boostUntil>now())txt('Growth +30% until '+clockText(a.boostUntil),X,y+141,'j');
  else if(t.soiling>=50)txt('Clean up for faster growth',X,y+141,'r');
  else if(plant&&!wet)txt('Water for healthier growth',X,y+141,'c');
- else if(drink&&n&&!bad)txt('Safe to drink',X,y+141,'j');
+ else if(drink&&n&&!bad)txt('Lasts '+lastsFor(waterLasts(t,i)),X,y+141,'j');
  else if(a.o&&a.g)txt('On '+stock[a.g][0].split(' ')[0].toLowerCase(),X,y+141,'c');
- let waterable=drink||plant||a.g==='soil',full=n>=cap||!drink&&a.soaked>now();
+ let waterable=drink||plant||a.g==='soil',full=k==='dish'?level>TOPUP:n>=cap||!drink&&a.soaked>now();
  let label=drink?k==='pond'?'Fill pond':'Fill dish':plant?'Water plant':'Water soil';
  if(waterable){
  if(full)label=drink?'Full':n>1?'Muddy':'Already watered';
- else if(!free)label='Get water';else label+='  ×'+min(cap-n,free);
+ else if(!free)label='Get water';else label=k==='dish'&&n?'Top up  ×1':label+'  ×'+min(cap-n,free);
  btn(label,X-84,y+156,168,26,()=>{if(!full)quickWater(t,i)},full?'off':'green','drop')
  }else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
  btn('Move',X-84,y+188,82,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
