@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 43 · Patient traps
+
+- **Why:** the user wanted a trap that can catch somebody at any moment within three hours, with odds that climb, and a clock that counts up. Catches already came at a hidden random moment, but the countdown to two hours hid that.
+- `WINDOW_MS` is now three hours. `chances().rate` still means the chance within two hours (`RATE_MS`), so trap, bait and spot matter as before. `chanceBy(rate, ms)` is the chance after any time, and grows with the power `CLIMB` (1.5). `catchTime` turns a random number into the moment. `fullRate` is the three hour chance that pages show, 70 to 99%.
+- A typical trap catches 13% of the time in the first half hour, 33% in one hour, 68% in two and 88% in three. The average wait for a catch is 55 to 92 minutes (it was 60), and far fewer traps come back empty.
+- `trapOut` and `trapClock` give the time out. `trapBar` draws six steps that climb, and `trapMood` names the step. They use only the time that has passed. Quick traps say that they are sure to work.
+- Empty traps set by an older version still end after two hours, and stay valid.
+- Partner trips use the same curve: 85% in two hours, 97% in three.
+- **New kinds and pairs.** The user asked if repeats of a different kind would make pairing harder. Only the same kind can pair, so the rule from Phase 42 (`rollBreed`) now waits while somebody of that species is `single`, at home or in the carrier. A partner trip always looks for the same kind.
+- Middle of 14 simulated runs, against 0.42.0: species found by day 14 stay within one, first pairs are the same or sooner, and the first extra kind comes on day 6.6 with three visits a day (4.0 in 0.42.0, 9.8 before that).
+- `phase430.cjs` covers all of this.
+
 ## Phase 42 · The first two weeks
 
 A check of the pace after ten updates, with `tools/balance.cjs`, a played first hour and frame times. No new features.

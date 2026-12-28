@@ -125,7 +125,7 @@ function explore(){
  });
  txt('Snacks  ×'+(t.snacks||0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ btn(out?'Map  /  Trap out '+trapClock(z):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
  if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+198);
  doorBtn('Goals','Goals',X-85,y+164,48,32,()=>show('goals'));
  doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());

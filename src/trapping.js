@@ -6,7 +6,7 @@ function validWild(s){
  if(a!=null){
  if(a.sky!=null&&typeof a.sky!=='boolean'||!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
  let z=a.set;
- if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?z.due===z.start+WINDOW_MS:sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
+ if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
  }
  return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&(!t.egg||!t.pet)&&
  (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
@@ -61,6 +61,11 @@ function chances(s,j,b,n=now()){
  let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b);
  return {rate,pool,weights,sum}
 }
+// A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
+// two hours, and the third hour adds to it. chanceBy gives the chance (0 to 1) after a time, and catchTime turns a random number into a moment.
+const RATE_MS=7200000,CLIMB=1.5;
+const chanceBy=(rate,ms=WINDOW_MS)=>1-(1-rate/100)**((ms/RATE_MS)**CLIMB),fullRate=rate=>round(chanceBy(rate)*100);
+const catchTime=(rate,u)=>clamp(Math.ceil(RATE_MS*(Math.log(1-u*chanceBy(rate))/Math.log(1-rate/100))**(1/CLIMB)),1,WINDOW_MS);
 // The first trip always works within ten seconds. A brand new player meets a critter that is easy to house.
 const starters=['Woodlouse','Snail','Cricket'];
 const firstTrip=()=>!state.wild?.trips&&!state.wild?.set;
@@ -71,19 +76,19 @@ const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.
 const DAWN_MS=120000,dawnTrip=(n=now())=>!practice&&!firstTrip()&&!soonTrip()&&state.known.length>0&&state.wild?.dawn!==dateKey(n);
 const trapSpan=z=>z.dawn?DAWN_MS:z.short?SOON_MS:WINDOW_MS;
 function oddsAt(s,j,b,n=now()){
- let q=chances(s,j,b,n);if(!soonTrip())return dawnTrip(n)?{...q,rate:100}:q;
+ let q=chances(s,j,b,n);if(!soonTrip())return {...q,rate:dawnTrip(n)?100:fullRate(q.rate)};
  let weights=q.weights.map((v,i)=>met(kinds[q.pool[i]])?0:v);return {...q,rate:100,weights,sum:weights.reduce((a,b)=>a+b)}
 }
 function setTrap(s,j,b,n=now(),random=Math.random){
  let w=wildStock();
  if(w.set||!w.traps[j]||!w.bait[b])return false;
- let {rate,pool,weights,sum}=oddsAt(s,j,b,n),kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
+ let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
  if(quick&&!state.known.length){weights=weights.map((v,i)=>starters.includes(kinds[pool[i]])?v:0);sum=weights.reduce((a,b)=>a+b)}
- if(quick||dawn||random()*100<rate){
+ if(quick||dawn||short||random()<chanceBy(base)){
  let v=random()*sum,i=0;
  while(i<pool.length-1&&v>=weights[i]){v-=weights[i];i++}
  while(!weights[i])i--;
- kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+1+floor(random()*WINDOW_MS)
+ kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+catchTime(base,random())
  }
  w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:b,start:n,due,kind,ready:false};
  if(kind)w.set.critter=rollCritter(kind,moonChance());
@@ -110,7 +115,7 @@ function seekPlan(t){
 const seekers=()=>state.tanks.filter(t=>seekPlan(t)&&!suitors(t).length);
 function setSeek(t,n=now()){
  let w=wildStock(),q=seekPlan(t),p=t?.pet;if(!q||w.set||q.trap<0)return false;
- let kind=q.sure||Math.random()*100<SEEK?p.kind:null,due=!kind?n+WINDOW_MS:q.sure?n+SOON_MS*.8+floor(Math.random()*SOON_MS*.2):n+1+floor(Math.random()*WINDOW_MS);
+ let kind=q.sure||Math.random()<chanceBy(SEEK)?p.kind:null,due=!kind?n+WINDOW_MS:q.sure?n+SOON_MS*.8+floor(Math.random()*SOON_MS*.2):n+catchTime(SEEK,Math.random());
  w.trips=(w.trips||0)+1;w.seeks=(w.seeks||0)+1;w.set={spot:q.spot,trap:q.trap,bait:0,start:n,due,kind,ready:false,pair:p.seed};
  if(kind){
  let c=rollCritter(kind,moonChance());c.gender=p.gender==='Male'?'Female':'Male';if(p.breed)c.breed=p.breed;else delete c.breed;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}
@@ -147,9 +152,11 @@ function collectTrap(){
  }else chime(420);
  save();return true
 }
-// Presentation only. The countdown and bar cover the whole search window, never the hidden catch time.
+// Presentation only. The clock counts up, and the steps cover the whole search window. Neither may ever give away the hidden catch time.
 let trapDrop=-99;
-function trapLeft(z,n=now()){return clamp(z.start+trapSpan(z)-n,0,trapSpan(z))}
+const trapOut=(z,n=now())=>clamp(n-z.start,0,trapSpan(z)),trapClock=z=>wildTime(floor(trapOut(z)/1000)*1000);
+const trapSure=z=>!!(z.quick||z.short||z.dawn),trapStep=z=>min(5,floor(trapOut(z)/trapSpan(z)*6));
+const trapMood=z=>trapSure(z)?'Sure to catch somebody':'Catch chance now:  '+['low','fair','good','high','very high','the best'][trapStep(z)];
 function trapBadge(x,y){
  let z=state.wild?.set;if(!z)return;
  if(z.ready){frame(x,y,11,12,'r','k','o');txt('!',x+5,y+2,'w')}
@@ -161,8 +168,13 @@ function trapSign(y,z){
  if(z)z.ready?txt('!',X-74,y+10,'w'):spr('tick',X-73,y+13);
  txt(label,X-82+(z?16:7),y+10,z?'w':'b','left')
 }
-function trapBar(z,x,y,w){
- rect(x,y,w,6,'k');rect(x+1,y+1,w-2,4,'a');rect(x+1,y+1,(w-2)*(1-trapLeft(z)/trapSpan(z)),4,'m')
+// Six steps that climb with the odds, h pixels tall at the end. Each fills as its time passes.
+function trapBar(z,x,y,w,h=14){
+ let part=(w+2)/6,at=trapOut(z)/trapSpan(z)*6;
+ for(let i=0;i<6;i++){
+ let u=round(x+i*part),v=round(x+(i+1)*part)-2-u,q=round(5+(h-5)*i/5),f=clamp(at-i,0,1);
+ rect(u,y+h-q,v,q,'k');rect(u+1,y+h-q+1,v-2,q-2,'a');if(f){let r=max(1,round((v-2)*f));rect(u+1,y+h-q+1,r,q-2,i>3?'o':i>1?'y':'m');rect(u+1,y+h-q+1,r,1,'w')}
+ }
 }
 function wildTime(ms){
  let t=max(0,Math.ceil(ms/1000));

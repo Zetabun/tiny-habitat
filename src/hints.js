@@ -14,7 +14,7 @@ function nextTrap(){spotID=likelySpot();openMap()}
 // One steady hint at a time, from the first home to the first visitor.
 function firstHour(t){
  if(!state.menus||!state.guide||practice||t.step<8)return null;
- if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take two hours. Tap here to set another now, and play while you wait.',nextTrap];
+ if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take up to three hours. Tap here to set another now, and play while you wait.',nextTrap];
  if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
  return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
 }

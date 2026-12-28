@@ -53,12 +53,12 @@ function run(){
  for(let i=0;i<200;i++){let g=i%2?'Male':'Female',t=lone(['Snail','Frog','Woodlouse','Cricket'][i%4],{gender:g});let coins=state.coins;assert(setSeek(t));let z=state.wild.set;
  assert(z.short&&z.kind===t.pet.kind&&z.pair===t.pet.seed);assert(z.due-z.start>=8*60000&&z.due-z.start<=10*60000);assert.equal(z.critter.gender,g==='Male'?'Female':'Male');assert(z.critter.grown&&z.critter.aged>=6);assert.equal(state.coins,coins);assert.deepEqual(copy(state.wild.bait),[0,0,0]);assert(!setSeek(t),'One trap at a time');if(i<8)ok()}
  // Later ones are ordinary waits with a known chance.
- {let n=0;for(let i=0;i<3000;i++){let t=i%50?tank():lone();state.wild.set=null;state.wild.seeks=1;assert(setSeek(t));let z=state.wild.set;assert(!z.short);if(z.kind){n++;assert(z.due>z.start&&z.due<=z.start+WINDOW_MS)}else assert.equal(z.due,z.start+WINDOW_MS);if(i<12)ok()}assert(near(n/3000,SEEK/100,.03),n/3000);
- state.wild.set=null;show('pair');assert(sees('85% chance in two hours'));every(layout);dismiss()}
+ {let n=0;for(let i=0;i<3000;i++){let t=i%50?tank():lone();state.wild.set=null;state.wild.seeks=1;assert(setSeek(t));let z=state.wild.set;assert(!z.short);if(z.kind){n++;assert(z.due>z.start&&z.due<=z.start+WINDOW_MS)}else assert.equal(z.due,z.start+WINDOW_MS);if(i<12)ok()}assert(near(n/3000,chanceBy(SEEK),.02),n/3000);
+ state.wild.set=null;show('pair');assert(sees('97% chance in 3 hours'));every(layout);dismiss()}
  // ---- From the hint to the pair, by tapping only.
  const cosy=t=>{build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);for(let i of [26,27,28,34]){t.bag.water=9;place(t,'water',i,clock)}assert(eggFits(t,'Snail'));Object.assign(t.pet,{food:90,drink:90,fun:90})};
  for(let away of [false,true]){let t=lone();cosy(t);quiet();T=20;assert(guide(t,stats(t)).startsWith('Pip is all grown up'));tap('Hint');assert.equal(panel,'pair');assert(sees("Pip's bedding")&&sees('only a grown male will come')&&sees('Sure to work in ten minutes'));every(layout);
- tap('Set the trap');assert.equal(panel,'forest');assert(sees('With bedding from Pip')&&sees('Later ones can take up to two hours'));every(layout);show('pair');assert(sees('The trap is out')&&sees('Time left'));every(layout);tap('Watch your trap');assert.equal(panel,'forest');dismiss();
+ tap('Set the trap');assert.equal(panel,'forest');assert(sees('With bedding from Pip')&&sees('Later ones can take up to 3 hours'));every(layout);show('pair');assert(sees('The trap is out')&&sees('Out for'));every(layout);tap('Watch your trap');assert.equal(panel,'forest');dismiss();
  T=20;assert(!guide(t,stats(t)).includes('might like a partner'),'Not while a trap is out');ok();
  if(away){state=restoreWorld(copy(state));t=tank()}clock+=10*60000;t.last=clock;checkTrap(clock);assert(trapReady());quiet();show('pair');assert(sees('Go and see who came'));tap('Check your trap');assert(sees('Could this be a partner for Pip?'));every(layout);
  state.wild.set.critter.moonlit=false;tap('Open the trap');revealAt=T-9;let p=caught;assert.equal(p.meant,t.pet.seed);assert.equal(meantFor(p),t);assert(has('Take it to Pip'));every(layout);ok();
@@ -70,7 +70,7 @@ function run(){
  // The heart on the trap screen leads to the one who is asking, in whichever bay.
  {let t=lone();state.slots=2;state.tanks.push(newTank(clock));state.current=1;tank().last=clock;show('forest');assert(has('Find a partner'));every(layout);tap('Find a partner');assert.equal(state.current,0);assert.equal(panel,'pair');dismiss();state.current=0;t.pet.grown=false;show('forest');assert(!has('Find a partner'));dismiss()}
  // Nobody came, or the one it was for has gone.
- {let t=lone();state.wild.seeks=1;Math.random=()=>.99;assert(setSeek(t));Math.random=dice;assert.equal(state.wild.set.kind,null);clock+=2*HR;t.last=clock;checkTrap(clock);show('forest');assert(sees('Bedding costs nothing'));every(layout);tap('Reset trap');assert(!state.wild.set);ok();
+ {let t=lone();state.wild.seeks=1;Math.random=()=>.99;assert(setSeek(t));Math.random=dice;assert.equal(state.wild.set.kind,null);clock+=3*HR;t.last=clock;checkTrap(clock);show('forest');assert(sees('Bedding costs nothing'));every(layout);tap('Reset trap');assert(!state.wild.set);ok();
  t=lone();setSeek(t);clock+=HR;checkTrap(clock);t.pet=null;assert(!seekFor(state.wild.set));show('forest');assert(sees('Two bright eyes'));state.wild.set.critter.moonlit=false;tap('Open the trap');revealAt=T-9;assert(!meantFor(caught));assert(!has('Take it to Pip'));every(layout);ok();dismiss()}
  console.log('Partner trips passed');
  // ---- A first family: two hours at most, a certain egg and an hour in the incubator. Then the usual rules.

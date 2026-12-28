@@ -378,7 +378,7 @@ function mapView(){
  spr(z.ready&&z.kind?'paw':trapTypes[z.trap][1],X-65,v+33,2);txt(z.ready?'Check your trap':'Trap set at '+sites[z.spot][0],X-45,v+10,'j','left');
  if(z.ready)textBlock('Something happened at '+sites[z.spot][0]+'!',X-45,v+27,122,'b','left');
  else if(z.quick)textBlock('Something is coming. Go and watch!',X-45,v+27,122,'b','left');
- else{txt('Time left  '+wildTime(trapLeft(z)),X-45,v+27,'b','left');trapBar(z,X-45,v+43,122)}
+ else{txt('Out for  '+trapClock(z),X-45,v+25,'b','left');trapBar(z,X-45,v+40,122,16)}
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
  let [name,icon,,pool]=sites[s],track=freshTracks(),seen=pool.filter(i=>state.known.includes(kinds[i])).length;
@@ -445,7 +445,7 @@ function forestView(){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
  frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
- textBlock('Traps usually take up to two hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
+ textBlock('Later traps can take up to three hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
@@ -453,11 +453,11 @@ function forestView(){
  spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);
  txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');
  let whose=seekFor(z);txt(z.pair!=null?whose?'With bedding from '+petName(whose):'Looking for a partner':lures[z.bait][0]+' used as bait',X,y+125,'w');
- frame(X-85,y+142,170,64,'n','a','t');txt('Time left',X,y+148,'u');
- txt(wildTime(trapLeft(z)),X,y+161,'w','center',2);
- trapBar(z,X-73,y+181,146);txt('Finished by '+clockText(z.start+trapSpan(z)),X,y+192,'u');
- textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+212,160);
- txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to two hours.':z.dawn?'The first trap each day is a quick one.':'Your catch stays safe in the trap.',X,y+246,'j');
+ frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
+ txt(trapClock(z),X,y+158,'w','center',2);
+ trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
+ textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+220,160);
+ txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to 3 hours.':z.dawn?'The first trap each day is a quick one.':'The odds climb as you wait.',X,y+250,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)
  }else{
@@ -486,7 +486,7 @@ function forestView(){
  choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
- txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 2 hours',X,y+203,'w');
+ txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 3 hours',X,y+203,'w');
  txt(first?'In less than ten seconds!':soon?'In about ten minutes':'Likely find   '+(known?best:'someone new'),X,y+219,'y');
  if(calm)txt('Who will it be?',X,y+232,'u');
  else{hit('See catch odds',X-85,y+195,170,48,()=>show('odds'));txt('Tap to see who lives here',X,y+232,'u')}

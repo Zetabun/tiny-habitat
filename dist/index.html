@@ -453,7 +453,7 @@ function displayTank(){
 }
 // Traps, places to catch critters, and everything the shop sells for a tank.
 // Wildlife supplies are shared, separate from refundable bay inventories.
-const HATCH=600000,WINDOW_MS=7200000;
+const HATCH=600000,WINDOW_MS=10800000;
 const trapTypes=[
  ['Willow basket','basketTrap',10,'Leaf litter'],
  ['Silk net','meshTrap',14,'Clearing'],
@@ -978,11 +978,14 @@ function rollCritter(kind,moonlit=MOONLIT){
  let grown=Math.random()<.45,breed=rollBreed(kind);
  return {kind,...(breed&&{breed}),gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),look:rollLook(kind),moonlit:Math.random()<moonlit,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
 }
+// Is somebody of this species, at home or in the carrier, still without a partner?
+const single=kind=>[...state.tanks.filter(t=>!t.mate).map(t=>t.pet),...carried()].some(p=>p?.kind===kind&&!isElder(p,now())&&!p.farewell);
 // Any trap that can bring one of the four can bring any of its kinds, once the first has been met. Kinds still to be found are likelier.
 function rollBreed(kind){
  if(!breeds[kind]||!state.known.includes(kind))return 0;
  // The first repeat of any species that has other kinds always brings one of them, so a new player soon learns that they exist.
- let w=[breedNames.some(k=>state.sorts?.[k])?45:0,...breeds[kind].map(k=>state.sorts?.[k]?13:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
+ // That waits while somebody of the species is single, because only the same kind can pair.
+ let w=[single(kind)||breedNames.some(k=>state.sorts?.[k])?45:0,...breeds[kind].map(k=>state.sorts?.[k]?13:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
 }
 function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,
@@ -1099,8 +1102,9 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.42.0';
+const VERSION='0.43.0';
 const CHANGES=[
+ ['0.43.0','Patient traps',['Traps can now stay out for up to three hours. A critter can turn up at any moment.','The odds climb the longer you wait, so an empty trap is much rarer.','Trap pages now show how long the trap has been out, instead of a countdown.','If a spider, lizard, butterfly or frog of yours is single, traps no longer always bring a new kind first. Only the same kind can pair.']],
  ['0.42.0','Better every day',['One good visit a day now keeps your critters well.','The first trap each day takes two minutes and always works.','Your first repeat spider, lizard, butterfly or frog is now always a new kind.','A short break no longer opens a page about it, unless something important happened.','Large tanks should run more smoothly.']],
  ['0.41.0','A tune and twelve habits',['The music now has a theme of its own. The same tune plays day, evening, night and rain, and as a waltz in the shop.','Each newer kind of spider, lizard, butterfly and frog has a habit all its own. A zebra spider pounces, and a tree frog climbs the glass.','See one and it is added to that kind\'s page in the Field book. Until then, the page has a clue.','Two new reserve notices, for the pool frog and the swallowtail. Each pays 400 coins.']],
  ['0.40.0','Moonlight lamps',['A new lamp for your tanks. It gives a soft blue light from 9 pm to 6 am, so you can see who is up.','Buy one for 40 coins in Tank status. Tap the lamp to turn it on or off.','It only helps you see. It never changes how your critters feel.']],
@@ -1969,10 +1973,10 @@ function seekCard(t,q,z,out,v){
  let p=t.pet,x=X-85,other=p.gender==='Male'?'female':'male';
  frame(x,v,170,114,'w','d','g');
  if(out){spr(trapTypes[z.trap][1],x+22,v+24,2);textBlock(z.ready?'Your trap at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The trap is out at the '+sites[z.spot][0].toLowerCase()+' with bedding from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
- if(!z.ready){txt('Time left  '+wildTime(trapLeft(z)),X,v+66,'j');trapBar(z,x+12,v+82,146)}return}
+ if(!z.ready){txt('Out for  '+trapClock(z),X,v+58,'j');trapBar(z,x+12,v+72,146,18);txt(trapMood(z),X,v+97,'c')}return}
  frame(x+5,v+6,36,34,'l','j','m');spr('nest',x+23,v+27);spr('heart',x+23,v+14+round(sin(T*3)));
  textBlock('Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
- [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':SEEK+'% chance in two hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
+ [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
 function pairView(){
  let t=tank(),p=t?.pet;if(!p)return dismiss();
@@ -3294,7 +3298,7 @@ function nextView(){
  if(p)petSprite(p,X,y+33+sin(T*2),2,false,{},false);
  for(let i=0;i<12;i++)rect(X-42+i*37%84,y+7+(i*11+T*9)%46,2,2,['g','r','q','m'][i%4]);
  let trap=state.menus&&!practice&&!settledIn();
- textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. Set another trap, and meet someone new in about ten minutes.':' is settling in. A trap can take two hours, so set the next one now and play while you wait.':' is settling in. Catch more critters, play games and hunt for bugs in Explore.'),X,y+69,158,'b');
+ textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. Set another trap, and meet someone new in about ten minutes.':' is settling in. A trap can take three hours, so set the next one now and play while you wait.':' is settling in. Catch more critters, play games and hunt for bugs in Explore.'),X,y+69,158,'b');
  if(g){
  frame(X-85,y+112,170,62,'w','j','m');txt('Next goal',X,y+118,'j');
  textBlock(g.s,X,y+130,154,'b');
@@ -3320,7 +3324,7 @@ function nextTrap(){spotID=likelySpot();openMap()}
 // One steady hint at a time, from the first home to the first visitor.
 function firstHour(t){
  if(!state.menus||!state.guide||practice||t.step<8)return null;
- if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take two hours. Tap here to set another now, and play while you wait.',nextTrap];
+ if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take up to three hours. Tap here to set another now, and play while you wait.',nextTrap];
  if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
  return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
 }
@@ -5903,7 +5907,7 @@ function explore(){
  });
  txt('Snacks  ×'+(t.snacks||0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ btn(out?'Map  /  Trap out '+trapClock(z):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
  if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+198);
  doorBtn('Goals','Goals',X-85,y+164,48,32,()=>show('goals'));
  doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());
@@ -9858,7 +9862,7 @@ function validWild(s){
  if(a!=null){
  if(a.sky!=null&&typeof a.sky!=='boolean'||!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
  let z=a.set;
- if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?z.due===z.start+WINDOW_MS:sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
+ if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
  }
  return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&(!t.egg||!t.pet)&&
  (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
@@ -9913,6 +9917,11 @@ function chances(s,j,b,n=now()){
  let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b);
  return {rate,pool,weights,sum}
 }
+// A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
+// two hours, and the third hour adds to it. chanceBy gives the chance (0 to 1) after a time, and catchTime turns a random number into a moment.
+const RATE_MS=7200000,CLIMB=1.5;
+const chanceBy=(rate,ms=WINDOW_MS)=>1-(1-rate/100)**((ms/RATE_MS)**CLIMB),fullRate=rate=>round(chanceBy(rate)*100);
+const catchTime=(rate,u)=>clamp(Math.ceil(RATE_MS*(Math.log(1-u*chanceBy(rate))/Math.log(1-rate/100))**(1/CLIMB)),1,WINDOW_MS);
 // The first trip always works within ten seconds. A brand new player meets a critter that is easy to house.
 const starters=['Woodlouse','Snail','Cricket'];
 const firstTrip=()=>!state.wild?.trips&&!state.wild?.set;
@@ -9923,19 +9932,19 @@ const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.
 const DAWN_MS=120000,dawnTrip=(n=now())=>!practice&&!firstTrip()&&!soonTrip()&&state.known.length>0&&state.wild?.dawn!==dateKey(n);
 const trapSpan=z=>z.dawn?DAWN_MS:z.short?SOON_MS:WINDOW_MS;
 function oddsAt(s,j,b,n=now()){
- let q=chances(s,j,b,n);if(!soonTrip())return dawnTrip(n)?{...q,rate:100}:q;
+ let q=chances(s,j,b,n);if(!soonTrip())return {...q,rate:dawnTrip(n)?100:fullRate(q.rate)};
  let weights=q.weights.map((v,i)=>met(kinds[q.pool[i]])?0:v);return {...q,rate:100,weights,sum:weights.reduce((a,b)=>a+b)}
 }
 function setTrap(s,j,b,n=now(),random=Math.random){
  let w=wildStock();
  if(w.set||!w.traps[j]||!w.bait[b])return false;
- let {rate,pool,weights,sum}=oddsAt(s,j,b,n),kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
+ let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
  if(quick&&!state.known.length){weights=weights.map((v,i)=>starters.includes(kinds[pool[i]])?v:0);sum=weights.reduce((a,b)=>a+b)}
- if(quick||dawn||random()*100<rate){
+ if(quick||dawn||short||random()<chanceBy(base)){
  let v=random()*sum,i=0;
  while(i<pool.length-1&&v>=weights[i]){v-=weights[i];i++}
  while(!weights[i])i--;
- kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+1+floor(random()*WINDOW_MS)
+ kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+catchTime(base,random())
  }
  w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:b,start:n,due,kind,ready:false};
  if(kind)w.set.critter=rollCritter(kind,moonChance());
@@ -9962,7 +9971,7 @@ function seekPlan(t){
 const seekers=()=>state.tanks.filter(t=>seekPlan(t)&&!suitors(t).length);
 function setSeek(t,n=now()){
  let w=wildStock(),q=seekPlan(t),p=t?.pet;if(!q||w.set||q.trap<0)return false;
- let kind=q.sure||Math.random()*100<SEEK?p.kind:null,due=!kind?n+WINDOW_MS:q.sure?n+SOON_MS*.8+floor(Math.random()*SOON_MS*.2):n+1+floor(Math.random()*WINDOW_MS);
+ let kind=q.sure||Math.random()<chanceBy(SEEK)?p.kind:null,due=!kind?n+WINDOW_MS:q.sure?n+SOON_MS*.8+floor(Math.random()*SOON_MS*.2):n+catchTime(SEEK,Math.random());
  w.trips=(w.trips||0)+1;w.seeks=(w.seeks||0)+1;w.set={spot:q.spot,trap:q.trap,bait:0,start:n,due,kind,ready:false,pair:p.seed};
  if(kind){
  let c=rollCritter(kind,moonChance());c.gender=p.gender==='Male'?'Female':'Male';if(p.breed)c.breed=p.breed;else delete c.breed;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}
@@ -9999,9 +10008,11 @@ function collectTrap(){
  }else chime(420);
  save();return true
 }
-// Presentation only. The countdown and bar cover the whole search window, never the hidden catch time.
+// Presentation only. The clock counts up, and the steps cover the whole search window. Neither may ever give away the hidden catch time.
 let trapDrop=-99;
-function trapLeft(z,n=now()){return clamp(z.start+trapSpan(z)-n,0,trapSpan(z))}
+const trapOut=(z,n=now())=>clamp(n-z.start,0,trapSpan(z)),trapClock=z=>wildTime(floor(trapOut(z)/1000)*1000);
+const trapSure=z=>!!(z.quick||z.short||z.dawn),trapStep=z=>min(5,floor(trapOut(z)/trapSpan(z)*6));
+const trapMood=z=>trapSure(z)?'Sure to catch somebody':'Catch chance now:  '+['low','fair','good','high','very high','the best'][trapStep(z)];
 function trapBadge(x,y){
  let z=state.wild?.set;if(!z)return;
  if(z.ready){frame(x,y,11,12,'r','k','o');txt('!',x+5,y+2,'w')}
@@ -10013,8 +10024,13 @@ function trapSign(y,z){
  if(z)z.ready?txt('!',X-74,y+10,'w'):spr('tick',X-73,y+13);
  txt(label,X-82+(z?16:7),y+10,z?'w':'b','left')
 }
-function trapBar(z,x,y,w){
- rect(x,y,w,6,'k');rect(x+1,y+1,w-2,4,'a');rect(x+1,y+1,(w-2)*(1-trapLeft(z)/trapSpan(z)),4,'m')
+// Six steps that climb with the odds, h pixels tall at the end. Each fills as its time passes.
+function trapBar(z,x,y,w,h=14){
+ let part=(w+2)/6,at=trapOut(z)/trapSpan(z)*6;
+ for(let i=0;i<6;i++){
+ let u=round(x+i*part),v=round(x+(i+1)*part)-2-u,q=round(5+(h-5)*i/5),f=clamp(at-i,0,1);
+ rect(u,y+h-q,v,q,'k');rect(u+1,y+h-q+1,v-2,q-2,'a');if(f){let r=max(1,round((v-2)*f));rect(u+1,y+h-q+1,r,q-2,i>3?'o':i>1?'y':'m');rect(u+1,y+h-q+1,r,1,'w')}
+ }
 }
 function wildTime(ms){
  let t=max(0,Math.ceil(ms/1000));
@@ -10400,7 +10416,7 @@ function mapView(){
  spr(z.ready&&z.kind?'paw':trapTypes[z.trap][1],X-65,v+33,2);txt(z.ready?'Check your trap':'Trap set at '+sites[z.spot][0],X-45,v+10,'j','left');
  if(z.ready)textBlock('Something happened at '+sites[z.spot][0]+'!',X-45,v+27,122,'b','left');
  else if(z.quick)textBlock('Something is coming. Go and watch!',X-45,v+27,122,'b','left');
- else{txt('Time left  '+wildTime(trapLeft(z)),X-45,v+27,'b','left');trapBar(z,X-45,v+43,122)}
+ else{txt('Out for  '+trapClock(z),X-45,v+25,'b','left');trapBar(z,X-45,v+40,122,16)}
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
  let [name,icon,,pool]=sites[s],track=freshTracks(),seen=pool.filter(i=>state.known.includes(kinds[i])).length;
@@ -10467,7 +10483,7 @@ function forestView(){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
  frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
- textBlock('Traps usually take up to two hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
+ textBlock('Later traps can take up to three hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
@@ -10475,11 +10491,11 @@ function forestView(){
  spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);
  txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');
  let whose=seekFor(z);txt(z.pair!=null?whose?'With bedding from '+petName(whose):'Looking for a partner':lures[z.bait][0]+' used as bait',X,y+125,'w');
- frame(X-85,y+142,170,64,'n','a','t');txt('Time left',X,y+148,'u');
- txt(wildTime(trapLeft(z)),X,y+161,'w','center',2);
- trapBar(z,X-73,y+181,146);txt('Finished by '+clockText(z.start+trapSpan(z)),X,y+192,'u');
- textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+212,160);
- txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to two hours.':z.dawn?'The first trap each day is a quick one.':'Your catch stays safe in the trap.',X,y+246,'j');
+ frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
+ txt(trapClock(z),X,y+158,'w','center',2);
+ trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
+ textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+220,160);
+ txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to 3 hours.':z.dawn?'The first trap each day is a quick one.':'The odds climb as you wait.',X,y+250,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)
  }else{
@@ -10508,7 +10524,7 @@ function forestView(){
  choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
- txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 2 hours',X,y+203,'w');
+ txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 3 hours',X,y+203,'w');
  txt(first?'In less than ten seconds!':soon?'In about ten minutes':'Likely find   '+(known?best:'someone new'),X,y+219,'y');
  if(calm)txt('Who will it be?',X,y+232,'u');
  else{hit('See catch odds',X-85,y+195,170,48,()=>show('odds'));txt('Tap to see who lives here',X,y+232,'u')}

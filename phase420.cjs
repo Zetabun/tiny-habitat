@@ -41,9 +41,9 @@ function run(){
  // ---- The first ordinary trap of each day is quick and sure. The rest are as they were.
  const stocked=()=>{let t=resident('Snail');clock=day(3);t.last=clock;state.known=kinds.slice(0,6);let w=wildStock();w.trips=5;w.traps=[true,true,true];w.bait=[50,50,50];w.set=null;delete w.dawn;return w};
  {for(let r of [0,.3,.6,.999]){let w=stocked();assert(dawnTrip());for(let s=0;s<3;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++)assert.equal(oddsAt(s,j,b).rate,100);
- assert(setTrap(0,0,0,clock,()=>r));let z=w.set;assert(z.dawn&&z.kind&&!z.quick&&!z.short);assert(Number.isInteger(z.due)&&z.due-z.start>=60000&&z.due-z.start<=DAWN_MS);assert.equal(trapLeft(z,clock),DAWN_MS);ok();
+ assert(setTrap(0,0,0,clock,()=>r));let z=w.set;assert(z.dawn&&z.kind&&!z.quick&&!z.short);assert(Number.isInteger(z.due)&&z.due-z.start>=60000&&z.due-z.start<=DAWN_MS);assert.equal(trapSpan(z),DAWN_MS);ok();
  clock+=DAWN_MS;checkTrap(clock);assert(z.ready);assert(collectTrap());assert(!dawnTrip());ok();
- assert(setTrap(0,0,0,clock,()=>.999));assert(!w.set.dawn&&!w.set.kind,'The second can come back empty');assert.equal(trapLeft(w.set,clock),WINDOW_MS);assert(oddsAt(0,0,0).rate<100);ok();
+ assert(setTrap(0,0,0,clock,()=>.999));assert(!w.set.dawn&&!w.set.kind,'The second can come back empty');assert.equal(trapSpan(w.set),WINDOW_MS);assert(oddsAt(0,0,0).rate<100);ok();
  w.set=null;clock=day(4,0)+60000;assert(dawnTrip(),'A new day');ok()}
  let w=stocked();setTrap(0,0,0,clock,()=>.5);for(let bad of [z=>z.dawn=1,z=>z.dawn=false,z=>{z.kind=null;delete z.critter;z.due=z.start+WINDOW_MS},z=>z.due=z.start+HR]){let s=copy(state);bad(s.wild.set);assert(!valid(s),String(bad))}
  for(let bad of [5,'x'.repeat(30),{}]){let s=copy(state);s.wild.dawn=bad;assert(!valid(s))}

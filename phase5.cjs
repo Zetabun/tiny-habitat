@@ -63,13 +63,13 @@ function run(){
  let r=[0,(offset+weights[i]*.5)/sum,[0,.5,.999999999,.25][i]];offset+=weights[i];
  assert(setTrap(s,j,b,n,()=>r.shift()));let z=copy(state.wild.set);
  assert.equal(z.kind,kinds[pool[i]]);outcomes.add(z.kind);
- assert(z.due>n&&z.due<=n+2*HR);assert(valid(copy(state)));
+ assert(z.due>n&&z.due<=n+3*HR);assert(valid(copy(state)));
  state=restoreWorld(copy(state));checkTrap(z.due-1);assert(!trapReady());assert.deepEqual(z,state.wild.set);
  checkTrap(z.due);assert(trapReady());assert(collectTrap());checkTrap(n+DAY);assert(!collectTrap());
  assert.equal(carried().length,1);assert.equal(carried()[0].kind,z.kind);assert.deepEqual(copy(carried()[0].stats),z.critter.stats);assert.equal(carried()[0].gender,z.critter.gender);assert.equal(state.wild.tally[z.kind],1);assert(state.known.includes(z.kind));assert(state.wild.traps[j]);assert(valid(copy(state)))
  }
  fresh();buyGear(j,false);buyGear(b,true);setTrap(s,j,b,n,()=>.999999);
- assert.equal(state.wild.set.kind,null);checkTrap(n+2*HR-1);assert(!trapReady());checkTrap(n+2*HR);
+ assert.equal(state.wild.set.kind,null);checkTrap(n+3*HR-1);assert(!trapReady());checkTrap(n+3*HR);
  assert(collectTrap());assert.equal(carried().length,0);assert(state.wild.traps[j])
  }
  assert.equal(outcomes.size,kinds.filter(k=>!mythic(k)).length);assert(rates.size>=5);
@@ -119,7 +119,7 @@ function run(){
  for(let name of ['shop','crate'])for(let i=0;i<4;i++){openShop(aisles[aisleNames[i]][0]);show(name);layout()}
  for(let name of ['explore','wild','outfit','forest','odds','basket']){show(name);layout()}
  for(eggID=0;eggID<kinds.length;eggID++)layout();eggID=0;
- buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.1);openForest();layout();checkTrap(n+2*HR);layout();tap('Open the trap');layout();T+=2;layout();tap('Find it a home');layout();dismiss()
+ buyGear(0,false);buyGear(0,true);setTrap(0,0,0,n,()=>.1);openForest();layout();checkTrap(n+3*HR);layout();tap('Open the trap');layout();T+=2;layout();tap('Find it a home');layout();dismiss()
  }
  t=fresh();state.slots=2;state.tanks.push(newTank(n));let two=state.tanks[1];
  prepare(t,'Woodlouse');wildStock().eggs.Woodlouse=1;placeEgg(t,'Woodlouse');

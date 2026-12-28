@@ -23,10 +23,10 @@ function run(){
  T=100;tap('Set trap');assert.equal(trapDrop,100);
  for(let d of [0,.1,.3,.4,.5,.6,.8,1.3,5]){T=100+d;assert(sees('Trap set!'));assert(words.includes('Trap set'));assert(!words.includes('No trap set'));layout()}
  assert(sees(trapTypes[j][0]+' at '+sites[s][0]));assert(sees(lures[s%3][0]+' used as bait'));
- assert(sees('Finished by '+clockText(n+WINDOW_MS)));assert(sees('2:00:00'));
+ assert(sees('Out for'));assert(sees('0:00:00'));assert(sees('Catch chance now:  low'));
  assert(!('trapDrop' in state));assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at '+sites[s][0]));
- tap('Supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap set 2:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
+ tap('Supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap out 0:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
  }
  console.log('Nine trap and spot pairs, missing gear, deployment, map, shop and Explore status passed');
  let frames=[];

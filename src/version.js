@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.42.0';
+const VERSION='0.43.0';
 const CHANGES=[
+ ['0.43.0','Patient traps',['Traps can now stay out for up to three hours. A critter can turn up at any moment.','The odds climb the longer you wait, so an empty trap is much rarer.','Trap pages now show how long the trap has been out, instead of a countdown.','If a spider, lizard, butterfly or frog of yours is single, traps no longer always bring a new kind first. Only the same kind can pair.']],
  ['0.42.0','Better every day',['One good visit a day now keeps your critters well.','The first trap each day takes two minutes and always works.','Your first repeat spider, lizard, butterfly or frog is now always a new kind.','A short break no longer opens a page about it, unless something important happened.','Large tanks should run more smoothly.']],
  ['0.41.0','A tune and twelve habits',['The music now has a theme of its own. The same tune plays day, evening, night and rain, and as a waltz in the shop.','Each newer kind of spider, lizard, butterfly and frog has a habit all its own. A zebra spider pounces, and a tree frog climbs the glass.','See one and it is added to that kind\'s page in the Field book. Until then, the page has a clue.','Two new reserve notices, for the pool frog and the swallowtail. Each pays 400 coins.']],
  ['0.40.0','Moonlight lamps',['A new lamp for your tanks. It gives a soft blue light from 9 pm to 6 am, so you can see who is up.','Buy one for 40 coins in Tank status. Tap the lamp to turn it on or off.','It only helps you see. It never changes how your critters feel.']],

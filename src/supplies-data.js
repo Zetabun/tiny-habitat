@@ -1,6 +1,6 @@
 // Traps, places to catch critters, and everything the shop sells for a tank.
 // Wildlife supplies are shared, separate from refundable bay inventories.
-const HATCH=600000,WINDOW_MS=7200000;
+const HATCH=600000,WINDOW_MS=10800000;
 const trapTypes=[
  ['Willow basket','basketTrap',10,'Leaf litter'],
  ['Silk net','meshTrap',14,'Clearing'],
