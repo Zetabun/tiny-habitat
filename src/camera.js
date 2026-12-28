@@ -1,6 +1,6 @@
 // Tank sizes, zooming and moving around a large tank.
 function enlarge(t){
- if(!t||large(t)||state.coins<ENLARGE||rackFree()<1)return false;
+ if(!t||t.water||large(t)||state.coins<ENLARGE||rackFree()<1)return false;
  if(t.sun)swapShelf(t);
  state.coins-=ENLARGE;for(let i=64;i<LARGE;i++)t.cells.push({});t.history=[];
  if(t.ever)historyEvent(t,now(),'leaf','The tank grew to 12 by 10 tiles.');

@@ -1,13 +1,13 @@
 // What a tank measures (stats), its temperature, thermometer, heater and cooler.
 // ---- Temperature. Warmth is counted in points of 2 degrees, and an ordinary tank has two of them: 20 degrees.
 // Each species has the range it lives in. Figures follow care guides where there are any, and careful guesses elsewhere (see AGENTS.md).
-const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99]};
+const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18]};
 // The Sun shelf stands by the glass, where the room is three points (6 degrees) warmer.
 const SUNPOINTS=3,degrees=warm=>16+2*warm;
 // A critter that was already at home when ranges arrived keeps the temperature it is used to.
 function rangeOf(k,p){let [lo,hi]=tempRange[k],u=p?.used;return u==null?[lo,hi]:[min(lo,u),max(hi,u)]}
 const tempOff=(k,c,p)=>{let [lo,hi]=rangeOf(k,p);return c.deg<lo?-1:c.deg>hi?1:0};
-const homeFits=(k,c,p)=>!!species[k][4](c)&&!tempOff(k,c,p);
+const homeFits=(k,c,p)=>!!c.water===isFish(k)&&!!species[k][4](c)&&!tempOff(k,c,p);
 const rangeText=(k,p)=>{let [lo,hi]=rangeOf(k,p);return hi>90?lo+'°C or more':lo+'-'+hi+'°C'};
 // One heater or cooler per tank, stored as t.heat or t.cool with a setting from 0 (off) to 3.
 const climateInfo={
@@ -44,6 +44,7 @@ function moveClimate(from,t,k){
 }
 // What makes a tank warmer or cooler, in degrees.
 function heatParts(t,c=stats(t)){
+ if(t.water)return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Water',-2,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1]);
  return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Sand',c.sand>=4?2:0,1],['Gravel',c.gravel>=4?-2:0,1],['Rock',2*c.rock,c.rock],['Slab',4*c.slab,c.slab],['Heat lamp',6*c.lamp,c.lamp],['Cave',2*c.cave,c.cave],['Clay pot',2*c.pot,c.pot],['Cactus',2*c.cactus,c.cactus],['Burrow',2*c.burrow,c.burrow],['Large pond',-2*c.lake,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1])
 }
 // Why the temperature is wrong, what to do about it, and where to do it: a supply, the packing tool or the thermometer itself.
@@ -51,6 +52,7 @@ function heatTip(t,c,off,k,p){
  let [lo,hi]=rangeOf(k,p),at=c.deg+'°C',spare=c.rock||c.lamp||c.slab||c.cave||c.pot||c.cactus||c.burrow;
  if(off>0&&t.sun&&!t.heat?.lv&&smallTanks().length<state.slots&&suitsMove(t,k,p))return {tip:'Too warm at '+at+'. The tank shelf is 6°C cooler. Move this tank back there.',item:'sunshelf'};
  if(off<0&&!t.sun&&!t.cool?.lv&&sunFree()>0&&suitsMove(t,k,p))return {tip:'Too cool at '+at+'. The Sun shelf is 6°C warmer. Move this tank there.',item:'sunshelf'};
+ if(t.water)return off>0?{tip:'Too warm at '+at+'. '+(t.heat?.lv?'Turn the heater down':'A tank cooler will bring it down')+' to '+hi+'°C.',item:'climate'}:{tip:'Too cold at '+at+'. '+(t.cool?.lv?'Turn the cooler down':'A tank heater will bring it up')+' to '+lo+'°C.',item:'climate'};
  if(off>0)return t.heat?.lv?{tip:'Too warm at '+at+'. Turn the heater down to reach '+hi+'°C.',item:'climate'}:spare?{tip:'Too warm at '+at+'. Pack a rock or a lamp, or use a cooler, to reach '+hi+'°C.',item:'pack'}:c.deg-hi<=2&&c.gravel<4&&openAreas()>1?{tip:'Too warm at '+at+'. Spread four tiles of gravel to take off 2°C.',item:'gravel'}:{tip:'Too warm at '+at+'. A tank cooler will bring it down to '+hi+'°C.',item:'climate'};
  if(t.cool?.lv)return {tip:'Too cold at '+at+'. Turn the cooler down to reach '+lo+'°C.',item:'climate'};
  return {tip:'Too cool at '+at+'. Add rocks, a lamp or a tank heater to reach '+lo+'°C.',item:lo-c.deg>4?'lamp':'rock'}
@@ -69,7 +71,10 @@ function stats(t){
  if(furnishings[a.o])for(let [stat,n] of Object.entries(furnishings[a.o][2]))c[stat]+=n;
  if(a.w){c.wet++;if(a.o==='pond'){if(a.w>=6)c.pool++}else if(a.o==='dish')c.moist++;else if(loamy(a)){c.damp++;if(a.w>1)c.mud++;else if(a.o==='leaves')c.humus++}}
  }
- c.soil+=c.coir;c.moist+=floor(c.damp/2)+c.pool*3+c.moss+c.humus;c.cover+=floor(c.bark/3)+c.leaves*2+c.log*3+c.twigs+c.rock;c.green+=c.grass*2+c.flower+c.lily+c.moss;c.warm+=c.lamp*3+c.rock+(c.sand>=4?1:0)-(c.gravel>=4?1:0);c.light+=2*c.lamp;c.big=large(t)?1:0;c.lake=touching(t).length?1:0;c.warm-=c.lake;c.warm+=2*(t.heat?.lv||0)-(t.cool?.lv||0);c.deg=degrees(c.warm);return c
+ c.soil+=c.coir;c.moist+=floor(c.damp/2)+c.pool*3+c.moss+c.humus;c.cover+=floor(c.bark/3)+c.leaves*2+c.log*3+c.twigs+c.rock;c.green+=c.grass*2+c.flower+c.lily+c.moss;c.warm+=c.lamp*3+c.rock+(c.sand>=4?1:0)-(c.gravel>=4?1:0);c.light+=2*c.lamp;c.big=large(t)?1:0;c.lake=touching(t).length?1:0;c.warm-=c.lake;c.warm+=2*(t.heat?.lv||0)-(t.cool?.lv||0);
+ // Water takes its warmth from the room and the machines, never from a rock or a lamp in it.
+ c.water=t.water?1:0;if(c.water)Object.assign(c,{wet:1,moist:0,pool:0,lake:0,damp:0,mud:0,clean:100-round(t.soiling||0),warm:(t.sun?2+SUNPOINTS:2)-1+2*(t.heat?.lv||0)-(t.cool?.lv||0)});
+ c.deg=degrees(c.warm);return c
 }
 // How warm a tank is, small enough for the shelf: blue when too cold for its critter, red when too warm.
 function tempTag(t,x,y){

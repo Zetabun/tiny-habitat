@@ -22,7 +22,10 @@ const redList={
  Axolotl:['CR','Mexican axolotl','Red List, 2019','Wild only in southern Mexico City. Counts fell from 6,000 per square km in 1998 to 36 in 2014.','Never set a pet one free. It could spread disease.'],
  Earthworm:['NE','Common earthworm','No assessment yet','A 2023 study estimated that the UK lost about a third of its earthworms in 25 years.','Leave fallen leaves on the soil and dig less. Worms do the digging.'],
  'Moss sprite':['FT','Moss folk','German forest legends','The Brothers Grimm wrote of little men and women dressed in green moss.','Real moss shelters tiny animals. Leave some on walls and stones.'],
- 'Ember drake':['FT','Fire dragon','Old English legends','In Beowulf, a poem over 1,000 years old, a dragon guards a hoard of treasure.','Real lizards need wild, sunny places. Keep to paths on heaths.']
+ 'Ember drake':['FT','Fire dragon','Old English legends','In Beowulf, a poem over 1,000 years old, a dragon guards a hoard of treasure.','Real lizards need wild, sunny places. Keep to paths on heaths.'],
+ Stickleback:['LC','Three-spined stickleback','Red List, 2022','In spring the male turns red, builds a nest and guards the eggs until they hatch.','It loves a weedy pond. Never move fish from place to place.'],
+ Minnow:['LC','Eurasian minnow','Red List, 2024','A hurt minnow gives off a smell that warns the whole shoal of danger.','Never pour paint down an outside drain. It can reach a river.'],
+ Bullhead:['LC','European bullhead','Red List, 2023','It has no swim bladder, so it rests on the river bed. The male guards the eggs.','If you lift a stone in a stream, put it gently back where it was.']
 };
 // ---- Facts and native maps. Real information only: AGENTS.md lists every source. Say "Not known" rather than guess.
 // The grids come from Natural Earth's public domain outlines (tools/maps.py). Each pair is a country and how many squares it fills.
@@ -50,7 +53,10 @@ const nature={
  Axolotl:['Ambystoma mexicanum','Usually about 23 cm long','Worms, insects and small fish','down','in the wild','Fewer than 1,000 may be left in the wild. Many more live in tanks around the world.','Canals and lakes in the south of Mexico City','',[['@',19.28,-99.1]],'mexico'],
  Earthworm:['Lumbricus terrestris','Up to about 25 cm long','Dead leaves','down','in the UK','One study estimated that the UK lost 33% to 41% of its earthworms, of every kind, in 25 years.','Western Europe','People also took it to North America.',[[EU_WEST+' DK PL CZ SI '+BALTIC],['NO SE FI',0,63],['ES PT',40],['IT',43]]],
  'Moss sprite':['','','','','','','Stories from the forests of Germany','',[['DE']]],
- 'Ember drake':['','','','','','','Stories told in England long ago','',[['GB',49.9,55.2,-5.8,2]]]
+ 'Ember drake':['','','','','','','Stories told in England long ago','',[['GB',49.9,55.2,-5.8,2]]],
+ Stickleback:['Gasterosteus aculeatus','Usually 4 to 7 cm long','Insects, tadpoles and tiny fish','none','','Nobody has counted them all, but it lives in ponds, ditches, rivers and the sea.','Cool waters right around the north of the world','',[['GB IE FR BE NL LU DE DK IS PL LT LV EE CZ'],['NO SE FI',0,71],['ES PT',40],['IT GR AL HR',0,45.8],['BG RO UA',43,47],['RU',58,70,28,45],['~',42,71,-10,42],['~',35,66,127,180],['~',34,61,-170,-118],['~',37,66,-95,-52]]],
+ Minnow:['Phoxinus phoxinus','Usually about 7 cm long','Insects, shrimps and tiny plants','none','','Nobody has counted them all. Dirty water has hurt it in some places.','Rivers from France east to Korea','People probably took it to Ireland.',[['BE NL LU DE CH AT DK UA BY RO '+EU_MID+' '+BALTIC],['GB',0,57],['FR',43.5],['NO SE FI',0,70],['RU',50,70],['KZ',48],['MN',46],['CN',41,54,115,135],['KP KR']]],
+ Bullhead:['Cottus gobio','8 to 12 cm long','Larvae, shrimps and fish eggs','up','in rivers in Sweden','A good stream can hold about two in every square metre. Nobody has a full count.','Rivers across much of Europe','British ones may be Cottus perifretum.',[['BE LU DE CH AT DK UA BY RO MD HR BA RS '+EU_MID+' '+BALTIC],['GB',49.9,55,-5.4,2],['FR',43.5],['IT',44],['SE',0,66],['FI',0,66]]]
 };
 // The other kinds of spider, lizard, butterfly and frog. The same rules hold: real facts with a source, and never a guess.
 Object.assign(redList,{

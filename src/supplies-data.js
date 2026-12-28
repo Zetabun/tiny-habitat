@@ -4,7 +4,8 @@ const HATCH=600000,WINDOW_MS=10800000;
 const trapTypes=[
  ['Willow basket','basketTrap',10,'Leaf litter'],
  ['Silk net','meshTrap',14,'Clearing'],
- ['Reed box','boxTrap',16,'Brook']
+ ['Reed box','boxTrap',16,'Brook'],
+ ['Fish trap','fishTrap',18,'Brook']
 ];
 const lures=[['Berries','berry',2],['Seeds','clover',3],['Grubs','bug',4]];
 const sites=[
@@ -24,13 +25,17 @@ const sites=[
  ['Sandy cove','castle',[0,2,1],[14,5,2,11]],
  ['Sunny cliff','thrift',[2,1,0],[15,13,5,6]]
 ];
+// A fish trap only works where there is water, and only ever brings fish. The other traps never do.
+const FISHTRAP=3,fishPools={2:[20,21,22],5:[20,21]},fishPool=s=>fishPools[s]||[];
+// Who can come to a trap at a spot.
+const dwellers=(s,j)=>j===FISHTRAP?fishPool(s):sites[s][3],spotsFor=i=>sites.flatMap((q,s)=>q[3].includes(i)||fishPool(s).includes(i)?[s]:[]);
 // Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
 const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:9,key:'heather'},{name:'Rocky shore',need:12,key:'shore'}],areaOf=s=>floor(s/3);
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
-// One weight per species, used by the pools in sites. The last two never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0]];
+// One weight per species, used by the pools in sites. The Moss sprite and Ember drake never come to a trap, so theirs are 0.
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -75,9 +80,15 @@ const furnishings={
  cotton:['Cotton',11,{green:1,moist:1},'Cotton grass from the bogs. Adds 1 greenery and 1 moisture.'],
  ivy:['Ivy',14,{green:1,cover:2},'Adds 1 greenery and 2 cover. Tree frogs climb in it.'],
  cork:['Cork',11,{cover:2},'A curl of cork bark with 2 cover. Lizards doze on top.'],
- cobbles:['Cobbles',15,{cover:3},'A stack of round stones with 3 cover.']
+ cobbles:['Cobbles',15,{cover:3},'A stack of round stones with 3 cover.'],
+ pondweed:['Pondweed',9,{green:2},'Grows under water. Adds 2 greenery. Sticklebacks build nests of it.'],
+ crowfoot:['Crowfoot',12,{green:2},'A river plant with white flowers. Adds 2 greenery.'],
+ riverstones:['Den stones',13,{cover:3},'River stones with a hollow below. Adds 3 cover.'],
+ duckweed:['Duckweed',8,{green:1},'Tiny leaves that float on the surface. Adds 1 greenery.']
 };
-const dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork'],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy'];
+const dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones'],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed'];
+// What can go under water. The last four grow or belong only there.
+const waterOnly=['pondweed','crowfoot','riverstones','duckweed'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
@@ -89,6 +100,14 @@ function propArt(k,x,y,i){
  if(k==='lantern')dot(x,y-1,sin(T*4)>0?'w':'g');
  if(k==='prism'&&sin(T*2+i)>.4){rect(x+3,y-9,1,5,'w');rect(x+1,y-7,5,1,'w')}
 }
+// ---- What grows and lies in a river, and the gear for a water tank.
+art('pondweed','....kk....kk.. ...kmlk..kmlk. ..kkjlkkkkljk. .kmlkjkmlkjkk. .kkjlkkkjlkmlk kmlkjljlkkkjk. .kkjkkjkkmlkk. ..kmlkjkkjlkk. ..kkjljkjljmlk .kmlkjljjkkkk. ..kkjjljjk.... .kCBkjjkCBk... .kkkkkkkkkk...');
+art('crowfoot','...kk...kk.... ..kwwk.kwwkkk. .kwgwkkwgwkwwk ..kwwkkkwkwgwk ..kkjkkjkkkwk. .kmkjkjjkkjkk. kmlkkjkjkjjkk. .kjlkjjjkjkmlk ..kkjjkjjkkljk .kmlkjjjkmlkk. .kkjljjjljkk.. ..kBkjjjkCk... ..kkkkkkkkk...');
+art('riverstones','......kkkk..... ....kkDDCCkk... ...kDDCCCBBBk.. ..kDCCCBBBAAk.. .kkkkkkkkkkkkk. kDDCkbbbbbkDCCk kDCBkbbbbbkCCBk kCBBkbbbbbkCBAk kCBAkkbbbkkBBAk .kAAkmkkkmkAAk. ..kkkkkkkkkkk..');
+art('duckweed','............... ...kkk...kkkk.. .kkmmlkkkmylkk. kmyllkmmkkllkmk kllkkmyllkkkmlk .kkjkkllkkjkkk. ..kC.kkk.kC.k.. ..k...k...k.... ..k...C...C.... ......k........');
+art('fishTrap','....kkkkkkkkk.. ..kkfekfekfekk. .kfekddkddkddfk kgkekdekdekdkek kfbkdkdkdkdkdkk kfbbkekdkekdkek kfbkdkdkdkdkdkk kgkekdekdekdkek .kfekddkddkddfk ..kkfekfekfekk. ....kkkkkkkkk..');
+art('filterBox','..kkkkkk... .kwDDDDCk.. .kDkkkkCkkk .kDqqqqCkxk .kDkkkkCkkk .kDqqqqCk.. .kDkkkkCk.. .kDhghgCk.. .kCgfgfBk.. .kCCBBBBk.. ..kkkkkk...');
+art('waterTank','kkkkkkkkkkkkkkk kDDDDDDDDDDDDCk kwxxqqqqqqqqxwk kwqqsssjsssqqwk kwqkoksjjksssqk kwqoogkjljsslsk kwqkoksjjslklsk kwqssslljjsllsk kwssjsjljssjlsk kfhfgfhgffhfgfk kCCCCCCCCCCCCBk kkkkkkkkkkkkkkk');
 // ---- Basics for more kinds of home: three more grounds, six wild plants and two shelters.
 art('coir','...kkkkk.... ..kfeeefk... ..kdddddk... .keodeodek... .kdeodedok... kedeoddeodk. keodedeodek. kdedodeodek. keodeedodek. kdeddodeddk. .kcccccccck. ..kkkkkkkk..');
 art('gravel','...kkkkk.... ..kDCCCDk... ..kBBBBBk... .kCDBCCDBk.. .kDCkDCBCk.. kCBDCCkDCBk. kDCCkBDCCDk. kBkDCCBkCCk. kCDBkDCCBDk. kBCCDBkCDBk. .kAAAAAAAk.. ..kkkkkkk...');
@@ -154,9 +173,9 @@ art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkk
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
- {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl'],hint:'Look in the soil around the log.'},
+ {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Stickleback'],hint:'Look in the soil around the log.'},
  {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird'],hint:'Check the new leaves for nymphs.'},
- {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion'],hint:'Watch for larvae in the shallows.'}
+ {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead'],hint:'Watch for larvae in the shallows.'}
 ];
 const baitCapacity=6,moistSpan=6*3600000,spawnPeriod=8500;
 art('scrapBowl',`

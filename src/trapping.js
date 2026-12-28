@@ -4,9 +4,9 @@ function wildStats(){return statNames.map(()=>1+floor((Math.random()+Math.random
 function validWild(s){
  const a=s.wild,num=n=>Number.isSafeInteger(n)&&n>=0,list=(x,len,test)=>Array.isArray(x)&&x.length===len&&x.every(test);
  if(a!=null){
- if(a.sky!=null&&typeof a.sky!=='boolean'||!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
+ if(a.sky!=null&&typeof a.sky!=='boolean'||!(Array.isArray(a.traps)&&[3,4].includes(a.traps.length)&&a.traps.every(n=>typeof n==='boolean'))||a.fish!=null&&typeof a.fish!=='boolean'||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
  let z=a.set;
- if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
+ if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||!(num(z.trap)&&z.trap<a.traps.length&&num(z.bait)&&z.bait<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):dwellers(z.spot,z.trap).some(i=>kinds[i]===z.kind))))return false
  }
  return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&(!t.egg||!t.pet)&&
  (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
@@ -56,8 +56,8 @@ function tideTurns(n=now(),count=5){
 }
 function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);return q.low?(short?'Low tide to ':'Low tide until ')+t:(short?'Low tide ':'Next low tide at ')+t}
 function chances(s,j,b,n=now()){
- let site=sites[s],pool=site[3],fresh=freshTracks(n);
- let rate=48+[25,11,0][(j-s%3+3)%3]+[20,10,0][site[2].indexOf(b)];
+ let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
+ let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+[20,10,0][site[2].indexOf(b)];
  let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b);
  return {rate,pool,weights,sum}
 }
@@ -81,7 +81,7 @@ function oddsAt(s,j,b,n=now()){
 }
 function setTrap(s,j,b,n=now(),random=Math.random){
  let w=wildStock();
- if(w.set||!w.traps[j]||!w.bait[b])return false;
+ if(w.set||!w.traps[j]||!w.bait[b]||!dwellers(s,j).length)return false;
  let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
  if(quick&&!state.known.length){weights=weights.map((v,i)=>starters.includes(kinds[pool[i]])?v:0);sum=weights.reduce((a,b)=>a+b)}
  if(quick||dawn||short||random()<chanceBy(base)){
@@ -106,11 +106,11 @@ function suitors(t){
  state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
  return list
 }
-const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
+const lonely=t=>{let p=t?.pet;return !!p?.name&&!isFish(p.kind)&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
 function seekPlan(t){
  if(!seekOpen()||!lonely(t))return null;
  let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;
- return {spot:q.s,trap:w.traps[q.j]?q.j:w.traps.findIndex(Boolean),sure:!w.seeks}
+ return {spot:q.s,trap:w.traps[q.j]?q.j:w.traps.findIndex((a,i)=>a&&i!==FISHTRAP),sure:!w.seeks}
 }
 const seekers=()=>state.tanks.filter(t=>seekPlan(t)&&!suitors(t).length);
 function setSeek(t,n=now()){

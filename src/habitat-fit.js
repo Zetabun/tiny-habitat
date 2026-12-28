@@ -3,9 +3,10 @@
 function homeStep(t,c,p,get){
  let k=p.kind,own=p.name||'your '+k.toLowerCase(),who=own[0].toUpperCase()+own.slice(1),floorTiles=t.cells.filter(a=>loamy(a)&&!a.w&&a.ref==null).length,plot=t.cells.some(a=>loamy(a)&&!a.o&&a.ref==null);
  if(eggFits(t,k))return ['This home is just right for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
- if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop('soil')];
+ if(isFish(k)!==!!t.water)return [t.water?who+' needs a dry tank. Tap here to drain this one.':who+' lives under water. Tap here to turn this into a water tank.',openWaterTank];
+ if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop(t.water?'gravel':'soil')];
  let ground=['Sand lizard','Gecko','Hermit crab','Scorpion','Ember drake'].includes(k)?'sand':'soil';
- if(!c.soil&&!c.sand&&k!=='Axolotl')return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Shop and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
+ if(!c.soil&&!c.sand&&k!=='Axolotl'&&!t.water)return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Shop and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
  let list=eggNeeds(k,c).filter(([,n,goal,low])=>low?n>goal:n<goal),[label,n,goal,low]=list[0],more=goal-n,add=(item,text)=>[text,get(item)];
  if(low)return [label==='Light'?who+' likes it dim. Pack up a lamp or a lantern.':label==='Warmth'?heatTip(t,c,1,k).tip:who+' likes it dry. Pack wet items or wait for the soil to dry.',label==='Warmth'&&({gravel:get('gravel'),climate:openTemp,sunshelf:openSun})[heatTip(t,c,1,k).item]||(()=>{tool='pack'})];
  if(label==='Warmth'&&t.cool?.lv)return [heatTip(t,c,-1,k).tip,openTemp];
@@ -18,7 +19,9 @@ function homeStep(t,c,p,get){
  return add('water','Nearly there! Water '+tiles+' more soil tile'+(tiles===1?'':'s')+' for '+own+'.')
  }
  return {
- Soil:()=>add('soil',who+' needs a patch of soil.'),Sand:()=>add('sand',who+' needs dry sand to lie on.'),
+ Pondweed:()=>add('pondweed',who+' wants weed to hide in. Plant '+more+' more pondweed on the bed.'),'Water plants':()=>add('crowfoot',who+' likes plants that sway. Plant '+more+' more.'),Gravel:()=>add('gravel',who+' likes a stony bed. Lay '+more+' more gravel.'),
+ 'Den stones':()=>add('riverstones',who+' hides under stones. Add '+more+' more den stone'+(more===1?'':'s')+'.'),'Clean water':()=>['The water is too cloudy for '+own+'. Tap here to change some.',openWaterTank],
+ Soil:()=>add('soil',who+' needs a patch of soil.'),Sand:()=>add('sand',t.water?who+' likes a sandy bed. Lay '+more+' more sand.':who+' needs dry sand to lie on.'),
  'Leaf litter':()=>add('leaves',who+' hides under leaf litter. Add '+(goal>1?more+' more pile'+(more===1?'':'s'):'some on the soil')+'.'),
  Cover:()=>add(more===1?'twigs':'log',who+' wants '+more+' more cover. '+(more===1?'Twigs will do.':'Try a log.')),
  'Grass tufts':()=>add(plot?'grass':'soil',plot?who+' lives in tall grass. Plant '+more+' more tuft'+(more===1?'':'s')+'.':'Grass needs bare soil. Lay some more first.'),
@@ -96,7 +99,10 @@ const tastes={
  Axolotl:[['pond','reeds'],['pond','pond'],['moss','flower'],[0,1]],
  Earthworm:[['leaves','moss'],['leaves','moss'],['log','grass'],[2,3]],
  'Moss sprite':[['moss','log'],['moss','log'],['flower','rock'],[2,3]],
- 'Ember drake':[['rock','twigs'],['rock','log'],['lamp','twigs'],[10,11]]
+ 'Ember drake':[['rock','twigs'],['rock','log'],['lamp','twigs'],[10,11]],
+ Stickleback:[['pondweed','crowfoot'],['pondweed','crowfoot'],['driftwood','shell'],[1,1]],
+ Minnow:[['crowfoot','pondweed'],['crowfoot','pondweed'],['rock','duckweed'],[1,1]],
+ Bullhead:[['riverstones','cobbles'],['riverstones','cobbles'],['driftwood','slab'],[1,1]]
 };
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
@@ -126,6 +132,7 @@ function bayFit(t,c=stats(t),n=now()){
  function flowers(){requirement(c.flower,'Plant a flower for nectar and shelter.','flower')}
  function litter(){requirement(c.soil,'Lay a patch of soil.','soil');requirement(c.leaves,'Put down leaf litter.','leaves')}
  function grass(){requirement(c.grass>=2,'Plant two grass tufts on soil. You have '+c.grass+'.',c.soil>c.grass?'grass':'soil')}
+ function cloudy(){requirement(c.clean>=CLOUDY,'The water is cloudy. Change some of it in Care.','water tank')}
  switch(k){
  case 'Woodlouse':litter();cover(3);requirement(c.soil>=6,'Spread soil over six tiles for burrowing.','soil');break;
  case 'Snail':litter();moisture(3);requirement(c.damp>=2,'Water two soil tiles once each. Add more soil if needed.',c.soil<2?'soil':'water');break;
@@ -186,14 +193,23 @@ function bayFit(t,c=stats(t),n=now()){
  requirement(c.light<=4,'Too bright for me. Pack a lamp or lantern.','pack');warmth();break;
  case 'Ember drake':
  requirement(c.rock+c.slab>=2,'Add two rocks or slabs. You have '+(c.rock+c.slab)+'.','rock');warmth();
- requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.moist<=3,'Too damp for my fire. Pack wet items or let soil dry.','pack');break
+ requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.moist<=3,'Too damp for my fire. Pack wet items or let soil dry.','pack');break;
+ case 'Stickleback':
+ cloudy();requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.sand>=3,'Lay sand on three tiles of the bed. You have '+c.sand+'.','sand');warmth();
+ requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to weave between.','crowfoot');break;
+ case 'Minnow':
+ cloudy();requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.pondweed+c.crowfoot>=2,'Plant two water plants. You have '+(c.pondweed+c.crowfoot)+'.','crowfoot');warmth();
+ requirement(c.gravel>=6,'Lay gravel on six tiles for a clean, stony bed.','gravel');break;
+ case 'Bullhead':
+ cloudy();requirement(c.riverstones>=2,'Add two den stones to hide under. You have '+c.riverstones+'.','riverstones');requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
+ requirement(c.gravel>=6,'Lay gravel on six tiles so I can settle into it.','gravel');break
  }
  function row(group,title,icon,points,cap,tip,item='',index=-1){
  let a={title,icon,points,cap,tip,item,index,done:points===cap};group.push(a);return a
  }
  warmth();let need=needs[0],native=homeFits(k,c,p);
  row(rows,'Terrain','soil',28-7*needs.length,28,need?.tip||'The terrain and shelter suit this species.',need?.item,need?.index);
- let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock'}[k];
+ let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock',Stickleback:'pondweed',Minnow:'crowfoot',Bullhead:'riverstones'}[k];
  let inspect=typeTile(t,task),workHint='Set up '+work[k][1].toLowerCase()+'.';
  if(['Ladybird','Butterfly'].includes(k)&&inspect<0)inspect=typeTile(t,'lily');
  if(wi<0&&inspect>=0){
@@ -209,6 +225,7 @@ function bayFit(t,c=stats(t),n=now()){
  else if(k==='Axolotl')workHint=c.lake?'Clear the algae from this pond.':'Fill two ponds that touch, side by side.';
  else if(k==='Scorpion'){workHint='Add a lamp or a heater to reach 24°C.';task='lamp';inspect=-1}
  else if(k==='Ember drake'){workHint='Add a lamp or a heater to reach 36°C.';task='lamp';inspect=-1}
+ else if(k==='Bullhead')workHint='Lay gravel beside the den stones.';
  else workHint=k==='Frog'||k==='Newt'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
  }
  row(rows,'Habitat task','leaf',wi<0?0:12,12,wi<0?workHint:work[k][2],task,wi<0?inspect:wi);
@@ -216,8 +233,9 @@ function bayFit(t,c=stats(t),n=now()){
  let stuck=t.cells.findIndex(a=>source(t,a));
  row(rows,'Natural food','food',food<0?0:12,12,food>=0?tileName(t,food)+' feeds me at 100% growth.':stuck>=0?'Check this food source for mud, mould, water or poor health.':'Add '+shortItem(f.food).toLowerCase()+' for renewable meals.',f.food,food>=0?food:stuck);
  let dry=dryLife(k),drink=dry?juicy(t):t.cells.findIndex((_,i)=>waterSource(t,i)),bowl=t.cells.findIndex(a=>a.o==='dish'||a.o==='pond');
- row(rows,'Drinking water','drop',drink<0?0:12,12,dry?drink>=0?'I get all my water from the beetles I eat.':'Add a rock. I get my water from the beetles under it.':drink>=0?'I can drink from '+tileName(t,drink)+'.':bowl<0?'Add a dish and fill it with water.':'Fill or clean this water source.',dry?'rock':'dish',drink>=0?drink:dry?-1:bowl);
- let mess=t.chores.find(j=>['Algae','Scoop','Mould','Weed'].includes(j.name)),dirty=(t.soiling||0)>=25;
+ if(t.water)row(rows,'Clean water','drop',c.clean>=75?12:c.clean>=CLOUDY?8:0,12,c.clean>=75?'The water is lovely and clear.':t.filter?'Clean the yellow markers, or change some water.':'Change some water in Care. A filter helps too.','water tank');
+ else row(rows,'Drinking water','drop',drink<0?0:12,12,dry?drink>=0?'I get all my water from the beetles I eat.':'Add a rock. I get my water from the beetles under it.':drink>=0?'I can drink from '+tileName(t,drink)+'.':bowl<0?'Add a dish and fill it with water.':'Fill or clean this water source.',dry?'rock':'dish',drink>=0?drink:dry?-1:bowl);
+ let mess=t.chores.find(j=>['Algae','Scoop','Mould','Weed'].includes(j.name)),dirty=!t.water&&(t.soiling||0)>=25;
  row(rows,'Cleanliness','brush',mess||dirty?0:12,12,mess?'Clean the yellow marker at '+tileName(t,mess.i)+'.':dirty?'The air clears over time after chores are done.':'Fresh air keeps food growing.',mess?'clean':'',mess?.i);
  for(let [id,title] of [['food','Forage'],['bed','Bed'],['decor','Decor']]){
  let item=f[id],i=typeTile(t,item);
@@ -225,7 +243,7 @@ function bayFit(t,c=stats(t),n=now()){
  row(likes,title+' / '+shortItem(item),item,i>=0?6:0,6,tip,item,i)
  }
  let warm=c.warm>=f.lo&&c.warm<=f.hi;
- row(likes,'Warmth / '+degrees(f.lo)+'-'+degrees(f.hi)+'°C','temp',warm?6:0,6,'Now '+c.deg+'°C. '+(warm?'Just right for me.':c.warm<f.lo?'A rock adds 2°C, a lamp adds 6°C and a heater adds up to 12°C.':'Pack spare lamps or rocks, or use a cooler.'),warm?'':c.warm>f.hi?'pack':f.lo-c.warm>=3?'lamp':'rock');
+ row(likes,'Warmth / '+degrees(f.lo)+'-'+degrees(f.hi)+'°C','temp',warm?6:0,6,'Now '+c.deg+'°C. '+(warm?'Just right for me.':t.water?'Use a tank heater or cooler.':c.warm<f.lo?'A rock adds 2°C, a lamp adds 6°C and a heater adds up to 12°C.':'Pack spare lamps or rocks, or use a cooler.'),warm?'':t.water?'climate':c.warm>f.hi?'pack':f.lo-c.warm>=3?'lamp':'rock');
  let personal=likes.reduce((s,a)=>s+a.points,0);
  row(rows,'Personal likes','heart',personal,24,'My favourite food, bed, decor and warmth.','likes');
  let score=rows.reduce((s,a)=>s+a.points,0);
@@ -247,7 +265,7 @@ function bayAlert(t){
  if(t.brood)return ['shellEgg','Egg']
  }
  if(t.chores.length)return ['brush',t.chores.length+' job'+(t.chores.length>1?'s':'')];
- if(p){let c=stats(t),off=tempOff(p.kind,c,p);if(off&&bayFit(t,c).hot)return ['temp',off>0?'Too warm':'Too cold'];if(!homeFits(p.kind,c,p))return ['leaf','Habitat']}
+ if(p){let c=stats(t),off=tempOff(p.kind,c,p);if(off&&bayFit(t,c).hot)return ['temp',off>0?'Too warm':'Too cold'];if(t.water&&c.clean<CLOUDY)return ['drop','Cloudy'];if(!homeFits(p.kind,c,p))return ['leaf','Habitat']}
  if(t.plan)return ['leaf','Tracks']
 }
 
@@ -274,7 +292,7 @@ function localVisit(t,m,f){
  let [x,y]=residentPoint(t,i),r=clamp(min(f,9-f)/2,0,1);
  if(act==='Showing off'){
  let w=sin(f*3),h=abs(sin(f*3));
- x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog','Newt','Axolotl','Toad','Field mouse','Spider','Gecko','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake'].includes(p.kind)?3:10)
+ x+=w*9;y-=h*(['Snail','Woodlouse','Hedgehog','Newt','Axolotl','Toad','Field mouse','Spider','Gecko','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake',...fishKinds].includes(p.kind)?3:10)
  }
  if(act==='Nestling'||act==='Hiding'||act==='Cooling off')y-=4;
  if(act==='Basking'||act==='Warming up')y+=3;
@@ -286,6 +304,7 @@ function visitArt(t,m,x,z,s){
  if(r<.65)return;
  if(['Nestling','Hiding','Cooling off'].includes(act)){
  let [u,v]=residentPoint(t,i);
+ if(t.water){let [a,b]=tilePoint(i);if(k&&leafy(t.cells[i])&&!surfaceTile(i))wetPlant(t,i,t.cells[i],a,b);else if(k&&!surfaceTile(i))spr(k,a,b-2,1,i%2);return}
  ctx.save();ctx.beginPath();ctx.rect(u-15,z+1,30,18);ctx.clip();
  if(k==='grass'||k==='moss')plant(t,i,t.cells[i],u,v);
  else if(dens.includes(k))propArt(k,u,v,i);else if(k)spr(k,u,v,s);
@@ -395,8 +414,9 @@ function eggNeeds(k,c){
  if(off){let a=['Warmth',c.deg,...off>0?[hi,true]:[lo]];if(i<0)list.push(a);else list[i]=a}
  return list
 }
-const needUnit=label=>label==='Warmth'?'°C':'';
+const needUnit=label=>label==='Warmth'?'°C':label==='Clean water'?'%':'';
 function needRows(k,c){
+ if(isFish(k)!==!!c.water)return [[c.water?'Dry tank':'Water tank',0,1]];
  return ({
  Woodlouse:[['Soil',c.soil,1],['Leaf litter',c.leaves,1],['Cover',c.cover,3]],
  Snail:[['Soil',c.soil,1],['Leaf litter',c.leaves,1],['Moisture',c.moist,3]],
@@ -417,6 +437,9 @@ function needRows(k,c){
  Axolotl:[['Large tank',c.big,1],['Large pond',c.lake,1],['Warmth',c.deg,18,true]],
  Earthworm:[['Soil',c.soil,3],['Moisture',c.moist,6],['Light',c.light,3,true]],
  'Moss sprite':[['Moss',c.moss,6],['Log',c.log,1]],
- 'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.deg,36]]
+ 'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.deg,36]],
+ Stickleback:[['Pondweed',c.pondweed,2],['Sand',c.sand,3],['Clean water',c.clean,CLOUDY]],
+ Minnow:[['Gravel',c.gravel,4],['Water plants',c.pondweed+c.crowfoot,2],['Clean water',c.clean,CLOUDY]],
+ Bullhead:[['Den stones',c.riverstones,2],['Gravel',c.gravel,4],['Clean water',c.clean,CLOUDY]]
  })[k]
 }

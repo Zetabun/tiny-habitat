@@ -10,6 +10,7 @@ function specialArt(t,m,x,z,s){
  let p=t.pet,k=p.kind,d=m.flip?-1:1;
  if(m.action>=0&&scene==='home'&&!panel&&!tool&&!zoom&&p.name)observe(p,m.action);
  if(m.action===2){signArt(t,m,x,z,s);return true}
+ if(isFish(k))return fishMoves(t,m,x,z,s);
  if(k==='Newt'&&m.action===0){for(let j=0;j<3;j++){let h=round(3+2*sin(T*7+j));rect(x+d*(j*3-3)*s-1,z-5*s-h,2,h,j%2?'v':'t');rect(x+d*(j*3-3)*s-1,z-5*s-h-1,2,1,'u')}for(let j=0;j<2;j++)oval(x-d*(14+j*5+floor(T*4)%3)*s*.7,z+5*s,3,1,'#91fcff50')}
  if(k==='Newt'&&m.action===1){
  petSprite(p,x,z+sin(T*3),s,m.flip);
@@ -163,7 +164,10 @@ const speciesFacts={
  Axolotl:['I never leave the water. Two ponds side by side make my lake.','I wave my gills to say hello. Keep my water cool and clean.'],
  Earthworm:['I spend the day underground and come up after dark.','I pull old leaves into my burrow and turn them into rich soil.'],
  'Moss sprite':['I nap in deep moss and sing when I think nobody can hear.','Flowers come up where I dance. Please keep the floor tidy.'],
- 'Ember drake':['I sleep on hot stones by day and glow after dark.','I toast my supper with one small puff. I am always careful.']
+ 'Ember drake':['I sleep on hot stones by day and glow after dark.','I toast my supper with one small puff. I am always careful.'],
+ Stickleback:['Count the spines on my back. Most of us have three.','In spring a male turns red and builds a nest of weed. Then he guards the eggs.'],
+ Minnow:['I love cool, clear water with plenty of bubbles in it.','In the wild I swim in a crowd. If one of us is hurt, the rest can smell the danger.'],
+ Bullhead:['I hide under a stone by day and come out as it gets dark.','I cannot float like other fish, so I rest on the river bed.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];

@@ -26,6 +26,8 @@ function canPlace(t,k,i){
  if(k==='feedplant')return !t.fertiliser?'Compost is still brewing':!['grass','flower','moss','lily'].includes(a.o)?'Choose a plant':a.fed>now()?'Already fed':'';
  if(k==='pack')return a.g||b.o?'':'Nothing here';
  if(!left(t,k))return 'Your supply is empty';
+ if(t.water)return t.displays?.some(d=>d.i===i)&&!layable(k)?'Move the displayed find first':wetPlace(t,k,i);
+ if(waterOnly.includes(k))return 'Needs a water tank';
  if(k==='water'){
  if(b.o==='dish')return waterLevel(t,b)>TOPUP?'Already full':'';
  if(b.o==='pond')return b.w>=6?'Already full':'';
@@ -129,7 +131,7 @@ function tileTap(t,x,y){
  if(a.o||a.g||a.wild>=24)examine(t,i);
  else if(t.note)answerNote(t);
  else if(t.pet)tapGlass(t,x,y);
- else openShop('soil')
+ else openShop(t.water?'gravel':'soil')
 }
 function barLine(label,n,x,y,ink='l'){
  txt(label,x,y,'b','left');rect(x+44,y,78,8,'b');rect(x+45,y+1,76,6,'p');rect(x+45,y+1,floor(76*clamp(n,0,100)/100),6,ink);txt(floor(n)+'%',x+158,y,'b','right')
@@ -160,16 +162,16 @@ function itemPanel(t){
  barLine('Water',100*level/cap,X-79,y+54,'q');
  desc=bad?'Algae blocks drinking. Scrub the pond to restore it.':k==='pond'&&inLake(t,i)?'Part of a large pond, which keeps the tank 2°C cooler. Drinks and warmth use up the water.':n?'Your resident drinks here by itself. Each drink uses a little, and some dries up.':'Fill with water so a thirsty resident can drink here.'
  }else if(loamy(a)&&!a.o)desc=k==='coir'&&n<2?n?'Damp coir helps plants grow and stays damp for about two days.':'Works like soil and stays damp twice as long. Tap Water soil to add one pour.':n>1?'Muddy soil slows plants. Let the extra water dry out.':n?'Damp soil helps plants grow. Every two damp tiles add one moisture.':'Tap Water soil to add one pour. Damp soil helps plants grow and keeps the tank moist.';
- else desc=stock[k][3];
+ else desc=aboutItem(t,k);
  textBlock(desc,X,y+(drink?76:54),155);
- txt(t.soiling>=50?'Stale air slows growth':a.wild>=24?'A wildflower grew here':a.caps>=14?'Mushrooms growing':tileName(t,i),X,y+126,'j')
+ txt(t.soiling>=50?(t.water?'Cloudy water slows growth':'Stale air slows growth'):a.wild>=24?'A wildflower grew here':a.caps>=14?'Mushrooms growing':tileName(t,i),X,y+126,'j')
  }
  if(a.boostUntil>now())txt('Growth +30% until '+clockText(a.boostUntil),X,y+141,'j');
  else if(t.soiling>=50)txt('Clean up for faster growth',X,y+141,'r');
  else if(plant&&!wet)txt('Water for healthier growth',X,y+141,'c');
  else if(drink&&n&&!bad)txt('Lasts '+lastsFor(waterLasts(t,i)),X,y+141,'j');
  else if(a.o&&a.g)txt('On '+stock[a.g][0].split(' ')[0].toLowerCase(),X,y+141,'c');
- let waterable=drink||plant||loamy(a),full=k==='dish'?level>TOPUP:n>=cap||!drink&&a.soaked>now();
+ let waterable=!t.water&&(drink||plant||loamy(a)),full=k==='dish'?level>TOPUP:n>=cap||!drink&&a.soaked>now();
  let label=drink?k==='pond'?'Fill pond':'Fill dish':plant?'Water plant':'Water soil';
  if(waterable){
  if(full)label=drink?'Full':n>1?'Muddy':'Already watered';
@@ -186,7 +188,7 @@ function itemPanel(t){
 function groundPanel(t){
  let a=t.cells[focusTile],y=modalBox(203,'Ground');
  spr(a.g,X,y+13,2);
- textBlock(a.g==='sand'?'Sand adds warmth and drains quickly.':!loamy(a)?stock[a.g][3]:a.o==='pond'||a.o==='dish'?'The container covers this soil. Move the container to water the soil.':a.w?'Watered soil helps roots grow. Move the object to pack the ground.':'Use Water soil or Water plant in the item menu. Move the object to pack the soil.',X,y+39,155);
+ textBlock(t.water?aboutItem(t,a.g):a.g==='sand'?'Sand adds warmth and drains quickly.':!loamy(a)?stock[a.g][3]:a.o==='pond'||a.o==='dish'?'The container covers this soil. Move the container to water the soil.':a.w?'Watered soil helps roots grow. Move the object to pack the ground.':'Use Water soil or Water plant in the item menu. Move the object to pack the soil.',X,y+39,155);
  btn('Back to item',X-80,y+120,160,26,()=>show('object'))
 }
 const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud'];

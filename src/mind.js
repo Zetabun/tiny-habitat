@@ -184,7 +184,10 @@ const work={
  Axolotl:['Lake keeping','A large, clean pond','Eats wrigglers, freshens the tank and helps plants on the bank.','drop'],
  Earthworm:['Turning soil','Damp leaves or moss','Feeds two plants, and makes a scrap for compost every few hours.','leaf'],
  'Moss sprite':['Growing moss','A patch of moss','Freshens the tank and helps the moss and three nearby plants.','note'],
- 'Ember drake':['Heating stones','A hot stone and 36°C','Burns away dirt and helps a nearby plant.','flame']
+ 'Ember drake':['Heating stones','A hot stone and 36°C','Burns away dirt and helps a nearby plant.','flame'],
+ Stickleback:['Weed picking','Pondweed on the bed','Keeps the water clearer and helps a nearby plant.','leaf'],
+ Minnow:['Fly catching','Any plant in the water','Keeps the water clearer and helps two nearby plants.','drop'],
+ Bullhead:['Stone keeping','Den stones on gravel','Eats scraps between the stones and keeps the water clearer.','riverstones']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -208,7 +211,10 @@ function projectTile(t,i,n,c){
  case 'Earthworm':return ['leaves','moss'].includes(a.o)&&irrigated(t,i,n)&&!hasJob(t,'Mould',i);
  case 'Moss sprite':return a.o==='moss';
  case 'Ember drake':return ['rock','slab'].includes(a.o)&&c.deg>=36;
- case 'Scorpion':return a.o==='rock'&&c.deg>=24
+ case 'Scorpion':return a.o==='rock'&&c.deg>=24;
+ case 'Stickleback':return a.o==='pondweed';
+ case 'Minnow':return ['pondweed','crowfoot','duckweed'].includes(a.o);
+ case 'Bullhead':return a.o==='riverstones'&&(a.g==='gravel'||neighbors(i,t).some(j=>t.cells[j].g==='gravel'))
  }
 }
 function nextWork(p,n){
@@ -311,6 +317,12 @@ function tend(t,p,end){
  case 'Ember drake':
  t.soiling=max(0,(t.soiling||0)-3);a.boostUntil=end+HR;if(plant)enrich(plant);
  text=plant?'I warmed the roots of a plant.':'I burned the dust off my stones.';break;
+ case 'Stickleback':case 'Minnow':{
+ let near=others.filter(b=>leafy(b)).slice(0,p.kind==='Minnow'?2:1);t.soiling=max(0,(t.soiling||0)-1);enrich(a);near.forEach(enrich);
+ text=p.kind==='Minnow'?'I snapped up flies by the leaves.':'I picked the weed clean, leaf by leaf.';break
+ }
+ case 'Bullhead':
+ t.soiling=max(0,(t.soiling||0)-1);a.boostUntil=end+HR;if(plant)enrich(plant);text='I ate the scraps under my stones.';break;
  case 'Hermit crab':case 'Scorpion':{
  let patch=[a,...others].find(b=>b.g==='sand'),crab=p.kind==='Hermit crab';t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(patch)patch.trail=min(12,(patch.trail||0)+2);if(plant)enrich(plant);
  text=crab?patch?'I sifted the sand and left tiny tracks.':'I tidied up around my shell.':patch?'I left tracks on my night patrol.':'I caught the pests under my rock.';break
@@ -341,7 +353,8 @@ function roleArt(t,m,x,z){
  if(m.role!==1)return;
  let p=t.pet;for(let j=0;j<3;j++){
  let v=(T*1.3+j/3)%1,u=x+(j-1)*13+sin(T*3+j)*4;
- if(['Frog','Newt','Axolotl'].includes(p.kind))oval(x,z+7,4+floor(v*12),2,'#91fcff50');
+ if(isFish(p.kind))bubble(u,z-6-v*12,1+j%2);
+ else if(['Frog','Newt','Axolotl'].includes(p.kind))oval(x,z+7,4+floor(v*12),2,'#91fcff50');
  else if(p.kind==='Snail')rect(u,z+9+v*3,3,2,'u');
  else rect(u,z+6-v*11,2,2,p.kind==='Sand lizard'?'f':'y')
  }

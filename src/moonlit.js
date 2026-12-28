@@ -56,12 +56,12 @@ function albumView(){
  let y=hubBox(335,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>!tierDone(q)),pick=albumPick||next?.[1]||'goldmoon';
  txt(m.got.length+' of '+kinds.length+' found',x+2,y+1,'j','left');txt('Next catch  '+round(moonChance()*100)+'%',X+83,y+1,'c','right');hit('About Moonlit',X+5,y-4,80,17,()=>openMoon());
  kinds.forEach((k,i)=>{
- let u=x+1+i%7*24,v=y+14+floor(i/7)*37,has=m.got.includes(k),on=pick===k;
- frame(u,v,24,36,has?'#2b2f66':on?'y':'w',on?'g':has?'z':'d',has?'#7f8fdc':'g');
- if(has)petSprite({kind:moonFace(k),coat:0,moonlit:true,seed:i},u+12,v+17,1,false,{},false);else spr(k,u+12,v+17,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
- hit('Moonlit '+k,u,v,24,36,()=>albumPick=k)
+ let u=x+1+i%6*28,v=y+13+floor(i/6)*28,has=m.got.includes(k),on=pick===k;
+ frame(u,v,28,28,has?'#2b2f66':on?'y':'w',on?'g':has?'z':'d',has?'#7f8fdc':'g');
+ if(has)petSprite({kind:moonFace(k),coat:0,moonlit:true,seed:i},u+14,v+14,1,false,{},false);else spr(k,u+14,v+14,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
+ hit('Moonlit '+k,u,v,28,28,()=>albumPick=k)
  });
- {let u=x+145,v=y+88;frame(u,v,24,36,'c','b','e');spr('moon',u+12,v+11);txt('?',u+12,v+22,'w');hit('What Moonlit means',u,v,24,36,()=>openMoon())}
+ {let u=x+141,v=y+97;frame(u,v,28,28,'c','b','e');spr('moon',u+10,v+14);txt('?',u+20,v+10,'w');hit('What Moonlit means',u,v,28,28,()=>openMoon())}
  // The chosen species or reward.
  let q=moonTiers.find(a=>a[1]===pick),v=y+128;frame(x,v,170,50,'w','d','g');
  if(q){

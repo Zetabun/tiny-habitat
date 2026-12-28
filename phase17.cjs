@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true;if(!state.known.includes(k))state.known.push(k)},found=n=>{fresh();state.known=kinds.slice();kinds.slice(0,n).forEach(find);tick();moonBook().news=[]};
  const pct=()=>Math.round(moonChance()*100);
@@ -64,7 +64,7 @@ function run(){
  openAlbum('','nightsky');tap('Use it');assert.equal(roomNow().paper,6);assert.equal(roomNow().floor,6);ok();dismiss();draw();assert.equal(wallpapers.length,7);assert.equal(floorings.length,7);assert.equal(paperRank.length,7);assert.equal(floorRank.length,7)}
  console.log('Statues, telescope and night sky rooms passed');
  // ---- The pages say what is true.
- {found(2);moonBook().miss=33;openMoon('odds');assert(sees('Now 16%'),look());assert(sees('You have found 2 of '+kinds.length));tap('Moonlit album');assert(sees('2 of 20 found')&&sees('Next catch  16%')&&sees('1 more for the Moon pool'));tap('What Moonlit means');assert.equal(panel,'moonlit');tap('Moonlit album');tap('Back');assert.equal(panel,'moonlit');tap('Back');assert.equal(panel,'odds');assert(sees('up to 16%'));moonBook().miss=0;assert(sees('1 catch in 50 is Moonlit'));
+ {found(2);moonBook().miss=33;openMoon('odds');assert(sees('Now 16%'),look());assert(sees('You have found 2 of '+kinds.length));tap('Moonlit album');assert(sees('2 of 23 found')&&sees('Next catch  16%')&&sees('1 more for the Moon pool'));tap('What Moonlit means');assert.equal(panel,'moonlit');tap('Moonlit album');tap('Back');assert.equal(panel,'moonlit');tap('Back');assert.equal(panel,'odds');assert(sees('up to 16%'));moonBook().miss=0;assert(sees('1 catch in 50 is Moonlit'));
  tab=0;show('book');tap('Moonlit album');tap('Back');assert.equal(panel,'book');show('decor');decorPage=1;assert(sees('3 Moonlit species'));tap('Find');draw();ok();
  openAlbum('decor','goldmoon');assert(sees('14 more'));tap('Back');assert.equal(panel,'decor');found(kinds.length);openAlbum();assert(sees('You found them all!'));tap('Moon pool');tap('Decor');assert.equal(panel,'decor');assert(sees('Golden moon'))}
  // The real moon: new on 6 January 2000, full on 21 January 2000 and on 29 July 2026.

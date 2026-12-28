@@ -21,7 +21,10 @@ const diets={
  Axolotl:{pond:'Water snails',reeds:'Water fleas',moss:'Tiny worms',leaves:'Tiny worms'},
  Earthworm:{leaves:'Old leaves',moss:'Crumbly soil',grass:'Old roots',log:'Soft bark',windfall:'Soft fruit'},
  'Moss sprite':{moss:'Moss tea',log:'Toasted fungi',shroom:'Toasted fungi',berry:'Berries',flower:'Petal cake'},
- 'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'}
+ 'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'},
+ Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas'},
+ Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies'},
+ Bullhead:{riverstones:'Freshwater shrimps',cobbles:'Caddis larvae',rock:'Caddis larvae',driftwood:'Freshwater shrimps'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -31,6 +34,7 @@ function waterSource(t,i){
  let a=t.cells[i];return a.w>0&&(a.o==='dish'||a.o==='pond')&&!hasJob(t,'Algae',i)
 }
 function irrigated(t,i,n){
+ if(t.water)return true;
  let a=t.cells[i];return a.w===1||a.soaked>n||neighbors(i,t).some(j=>waterSource(t,t.cells[j].ref??j)&&cell(t,j).o==='pond')
 }
 function forageOK(t,a,i){
@@ -56,7 +60,10 @@ const influences={
  Axolotl:'Water snails breed faster in a pond with an axolotl.',
  Earthworm:'Old leaves rot down faster here.',
  'Moss sprite':'Moss grows faster near a sprite.',
- 'Ember drake':'Hot stones hold their embers longer.'
+ 'Ember drake':'Hot stones hold their embers longer.',
+ Stickleback:'Water fleas gather faster in the pondweed.',
+ Minnow:'Crowfoot shelters more mayfly larvae.',
+ Bullhead:'Shrimps gather faster under the den stones.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -74,15 +81,15 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
- if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o))bonus*=1.35;
+ if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones')bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){
  let dirt=t.chores.filter(j=>['Scoop','Algae','Mould','Weed'].includes(j.name)).length,old=t.soiling||0;
- t.soiling=clamp(old+h*(dirt?min(10,dirt*2.8):-8),0,100);
- if(t.pet&&old<50&&t.soiling>=50)historyEvent(t,end,'brush','Stale air slowed growth.','dirt',HR);
- if(t.pet&&old<50&&t.soiling>=50)thought(t.pet,end,'The air feels stale. Please clean up.','brush');
- if(t.pet&&old>=50&&t.soiling<50)thought(t.pet,end,'It feels fresher in here.','leaf');
+ t.soiling=clamp(old+h*(t.water?cloudRate(t,dirt):dirt?min(10,dirt*2.8):-8),0,100);
+ if(t.pet&&old<50&&t.soiling>=50)historyEvent(t,end,'brush',t.water?'Cloudy water slowed growth.':'Stale air slowed growth.','dirt',HR);
+ if(t.pet&&old<50&&t.soiling>=50)thought(t.pet,end,t.water?'The water is cloudy. Could you change some?':'The air feels stale. Please clean up.','brush');
+ if(t.pet&&old>=50&&t.soiling<50)thought(t.pet,end,t.water?'I can see right across again!':'It feels fresher in here.','leaf');
  for(let [i,a] of t.cells.entries()){
  if(!a.o||!leafy(a)&&!source(t,a))continue;
  initialiseBed(a);
@@ -140,7 +147,7 @@ function gardenArt(t){
  }
  if(forageOK(t,a,i)){
  let u=x+(a.o==='pond'?12:4),v=y+(a.o==='pond'?4:-9)+sin(T*2+i);
- if(['Frog','Ladybird','Sand lizard','Toad','Spider','Gecko','Scorpion'].includes(t.pet.kind))spr('bug',u+cos(T+i)*3,v);
+ if(['Frog','Ladybird','Sand lizard','Toad','Spider','Gecko','Scorpion',...fishKinds].includes(t.pet.kind))spr('bug',u+cos(T+i)*3,v);
  else {oval(u,v,3,3,'j');oval(u,v-1,2,2,'y');dot(u,v-2,'w')}
  if(!watching){rect(u+4,v-5,1,5,'w');rect(u+2,v-3,5,1,'w')}
  }

@@ -36,7 +36,10 @@ const hide={
  Axolotl:{keys:'EF',body:[[1,3,9,9],[9,2,16,3]],mask:[9,4,17,5],star:[12,3],feet:[[5,9,13,10]]},
  Earthworm:{keys:'EFG',body:[[1,1,13,9],[13,5,19,9]],mask:[15,2,19,3],star:[16,1],feet:[[1,7,4,9]]},
  'Moss sprite':{keys:'ymlj',body:[[1,4,17,14]],mask:null,star:[9,6],face:[[-1,0],[0,0],[1,0],[0,1]],feet:[[5,16,14,16]]},
- 'Ember drake':{keys:'oref',body:[[4,5,11,12]],mask:[12,5,20,6],star:[14,4],feet:[[4,13,13,14]]}
+ 'Ember drake':{keys:'oref',body:[[4,5,11,12]],mask:[12,5,20,6],star:[14,4],feet:[[4,13,13,14]]},
+ Stickleback:{keys:'mlBCjA',body:[[5,3,14,6]],mask:[15,5,20,6],star:[14,4],feet:[[9,7,14,9]]},
+ Minnow:{keys:'AeDh',body:[[5,3,14,6]],mask:[14,4,19,5],star:[14,3],feet:[[7,7,15,8]]},
+ Bullhead:{keys:'edc',body:[[3,3,12,6]],mask:[13,3,20,4],star:[12,4],feet:[[9,7,15,10]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
@@ -55,9 +58,9 @@ function childLook(a,b){
  let gene=(p,j)=>p.look?p.look[j]:Math.random()<.5?[0,rollPart(1,p.kind),2,0][j]:rollPart(j,p.kind);
  return [0,1,2,3].map(j=>{let r=Math.random();return r<.42?gene(a,j):r<.84?gene(b,j):rollPart(j,a.kind)})
 }
-const detailName=p=>p.look?.[3]?details[p.look[3]]:'';
+const detailWord=(p,d)=>d===1&&isFish(p.kind)?'Fin marks':details[d],detailName=p=>p.look?.[3]?detailWord(p,p.look[3]):'';
 // 'Spotted with Socks'. Short enough for a line beside a portrait.
-function lookName(p){let l=p.look;if(!l||!l[0]&&!l[3])return 'Plain';return !l[3]?patterns[l[0]]:!l[0]?(l[3]===1?'With Socks':'With a '+detailName(p)):patterns[l[0]]+' with '+(l[3]===1?'':'a ')+detailName(p)}
+function lookName(p){let l=p.look;if(!l||!l[0]&&!l[3])return 'Plain';return !l[3]?patterns[l[0]]:!l[0]?(l[3]===1?'With '+detailName(p):'With a '+detailName(p)):patterns[l[0]]+' with '+(l[3]===1?'':'a ')+detailName(p)}
 // Two tones each, for shaded and lit pixels. The second pair is used where the first would not show against the coat.
 const inkTones=[[['#e3c48f','#fff4d6'],['#a8743f','#cf9f63']],[['#8a3420','#c4562f'],['#54201d','#7a3022']],[['#2c2440','#4a3d66'],['#8d83ad','#b9b0d6']],[['#bd5276','#f093ab'],['#85305a','#ab4470']],[['#1f6470','#4db0ad'],['#a6e6dc','#d3faf0']]];
 const rgb=c=>{c=P[c]||c;return [1,3,5].map(i=>parseInt(c.slice(i,i+2),16))},hex=a=>'#'+a.map(v=>clamp(round(v),0,255).toString(16).padStart(2,'0')).join('');
@@ -139,10 +142,10 @@ function lookView(){
  let p=lookAt;if(!p)return dismiss();
  let y=modalBox(p.moonlit?330:304,(p.name?p.name+'\'s':'Its')+' look'),x=X-85,moon=p.moonlit&&!trueColours;
  frame(x,y,170,86,moon?'#2b2f66':'t',moon?'z':'n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,79);ctx.clip();
- oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j);
+ if(isFish(p.kind))riverScene(x+3,y+3,164,79,moon);else{oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j)}
  petSprite({kind:p.kind,breed:p.breed,coat:p.coat,look:p.look,seed:p.seed,...(moon&&{moonlit:true})},X,y+42+round(sin(T*2)),4,false,{},false);ctx.restore();
  txt((moon?'Moonlit':coats[p.coat||0])+' '+kindOf(p),X,y+93,'j');if(moon)moonLink(X,y+89);txt(lookName(p),X,y+105,'b');
- let l=p.look||[0,0,2,0],bare=!l[0],rows=[['Coat',coats[p.coat||0],oneIn(coatOdds[p.coat||0])],['Pattern',patterns[l[0]],oneIn(lookOdds[0][l[0]])],['Markings',bare?'Hidden '+inks[l[1]].toLowerCase():inks[l[1]],oneIn(20)],['Shade',shades[l[2]]||'Usual',oneIn(lookOdds[2][l[2]])],['Detail',details[l[3]]||'None',oneIn(lookOdds[3][l[3]])]];
+ let l=p.look||[0,0,2,0],bare=!l[0],rows=[['Coat',coats[p.coat||0],oneIn(coatOdds[p.coat||0])],['Pattern',patterns[l[0]],oneIn(lookOdds[0][l[0]])],['Markings',bare?'Hidden '+inks[l[1]].toLowerCase():inks[l[1]],oneIn(20)],['Shade',shades[l[2]]||'Usual',oneIn(lookOdds[2][l[2]])],['Detail',detailWord(p,l[3])||'None',oneIn(lookOdds[3][l[3]])]];
  if(!p.look)rows[2]=['Markings','Unknown','?'];
  rows.forEach(([a,b,c],i)=>{let v=y+118+i*18;frame(x,v,170,17,'w','d','g');txt(a,x+8,v+5,'c','left');txt(b,x+66,v+5,'b','left');txt(c,X+79,v+5,+c.slice(5)>10?'r':'j','right')});
  if(p.moonlit){

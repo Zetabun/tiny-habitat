@@ -44,7 +44,7 @@ const both=t=>[t.pet,t.mate].filter(Boolean),hungry=t=>both(t).some(p=>p.food<=9
 // A clock that was moved back never makes anyone wait longer than once round.
 function untilNext(at,wait){let ms=at==null?0:wait-(now()-at);return ms>0&&ms<=wait?ms:0}
 // The first thing in the shop today that grows food for this species, its favourite before the rest.
-function growsFood(kind,first){return [first,...keys(diets[kind])].find(k=>aisleNames.some((_,i)=>aisleItems(i).includes(k)))}
+function growsFood(kind,first){return [first,...keys(diets[kind])].find(k=>aisleNames.some((_,i)=>aisleItems(i).includes(k)))||first}
 function mealRows(t){
  let p=t.pet,rows=[];if(!p)return rows;
  if(!p.feeds)return [{id:'welcome',name:'Welcome meal',note:'The first one is free',icon:'food',ok:true}];
@@ -74,11 +74,12 @@ function giveMeal(t,id,i){
 }
 // Where the next drink comes from: its own dish or pond, a jug or the barrel, or a sip when there is nothing at all.
 function drinkFrom(t){
+ if(t.water)return 'pool';
  if(t.cells.some((_,i)=>waterSource(t,i)))return 'dish';
  if(t.pet&&dryLife(t.pet.kind)&&juicy(t)>=0)return 'prey';
  return !state.drunk?'first':left(t,'water')?'pour':'sip'
 }
-const drinkNote=t=>({dish:'From its tank',prey:'From its food',first:'First one free',pour:left(t,'water')+(left(t,'water')===1?' pour left':' pours left'),sip:'Only a sip'})[drinkFrom(t)];
+const drinkNote=t=>({pool:round(100-(t.soiling||0))+'% clean',dish:'From its tank',prey:'From its food',first:'First one free',pour:left(t,'water')+(left(t,'water')===1?' pour left':' pours left'),sip:'Only a sip'})[drinkFrom(t)];
 // Takes the water and says how full it leaves them.
 function pourDrink(t){
  if(!thirsty(t))return 0;
@@ -157,11 +158,11 @@ function controls(t,c){
  let y=Y+78,h=H-49-y;
  if(h>=95){
  let gap=h-59;h=57;
- let items=materials.filter(k=>left(t,k)>0).slice(0,5);
+ let items=materials.filter(k=>left(t,k)>0&&(t.water?aquatic:materials).includes(k)&&!(waterOnly.includes(k)&&!t.water)).slice(0,5);
  let v=y+h+round((gap-32)*.5);frame(X-91,v,182,32,'c','b','e');
- if(!items.length){txt('Supplies',X-81,v+12,'w','left');txt('Visit the shop',X+23,v+12,'h');hit('Shop supplies',X-90,v,152,32,()=>openShop('soil'))}
+ if(!items.length){txt('Supplies',X-81,v+12,'w','left');txt('Visit the shop',X+23,v+12,'h');hit('Shop supplies',X-90,v,152,32,()=>openShop(t.water?'gravel':'soil'))}
  items.forEach((k,i)=>{let x=X-87+i*30;frame(x,v+3,28,25,tool===k?'y':'h','d','w');spr(k,x+14,v+10);txt('×'+left(t,k),x+14,v+17);hit('Use '+k,x,v,29,31,()=>{tool=k},'item-'+k)});
- btn('+',X+63,v+3,24,25,()=>openShop('soil'),'green')
+ btn('+',X+63,v+3,24,25,()=>openShop(t.water?'gravel':'soil'),'green')
  }
  if(['move','display','inspect'].includes(tool))return placementHint(y,h);
  if(tool==='feedplant')return plantInfo(t,y,h);
@@ -196,9 +197,9 @@ function careView(){
  ['food','drink','play','brush'].forEach((k,i)=>{
  let x=X-84+i%2*85,v=y+84+floor(i/2)*43;
  let rest=i<2&&dozing(t),meal=rest&&!i;
- btn(meal?'Breakfast':['Feed','Drink','Play','Clean'][i],x,v,82,38,()=>{if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(!i)return openFeed(t);if(rest)return notify(napNote(t));if(k==='drink'&&!thirsty(t))return notify('Not thirsty');task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
+ btn(meal?'Breakfast':['Feed',t.water?'Water':'Drink','Play','Clean'][i],x,v,82,38,()=>{if(i===1&&t.water)return openWaterTank();if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(!i)return openFeed(t);if(rest)return notify(napNote(t));if(k==='drink'&&!thirsty(t))return notify('Not thirsty');task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':t.water&&i===1?'gold':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
  if(meal&&t.breakfast)spr('tick',x+72,v+8);
- if(i===1&&p?.name&&!rest)txt(drinkNote(t),x+41,v+27,'c')
+ if(i===1&&(t.water||p?.name&&!rest))txt(drinkNote(t),x+41,v+27,'c')
  });
  btn('Inspect tank items',X-84,y+174,103,22,()=>{dismiss();tool='inspect'},'gold');doorBtn('Routine','Routine',X+21,y+174,61,22,openClock);
  btn('Compost '+(t.fertiliser?'×'+t.fertiliser:t.bin.length?'on':t.scraps+'/3'),X-84,y+201,103,25,()=>show('bin'),'gold','feedplant');

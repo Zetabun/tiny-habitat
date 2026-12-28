@@ -101,7 +101,7 @@ function growEdges(t,h){
 }
 function frontage(t,c,build){
  let sand=c.sand>=4,dense=c.green+c.moist,rand=rng(8480),{l,top,w,h}=area(t),big=large(t),half=w/2,base=top+h-1;
- if(build||(!c.soil&&!c.sand&&!c.gravel&&!c.bark&&!c.green))return;
+ if(t.water||build||(!c.soil&&!c.sand&&!c.gravel&&!c.bark&&!c.green))return;
  // Roots hang below the last row, behind the front lip of glass.
  ctx.save();ctx.beginPath();ctx.rect(l-2,top,w+4,h+(big?18:10));ctx.clip();
  for(let dx=-half;dx<half;dx++){
@@ -126,7 +126,7 @@ function frontage(t,c,build){
  ctx.restore();
 }
 function underGlass(t,c,build){
- if(build)return;let {l,top:v,w,h}=area(t);
+ if(build||t.water)return;let {l,top:v,w,h}=area(t);
  for(let j=0;j<2;j++)alpha(.21,()=>{line(l+3+j*5,v+17,l+12+j*5,v+2,'w',2);line(l+w-13+j*4,v+h-12,l+w-6+j*4,v+h-24,'w')});
  if(c.moist>=2)for(let i=0;i<min(13,2*c.moist);i++){
  let f=(T*(.032+.014*(i%3))+.271*i)%1,x=l+5+(i*47)%(w-12),y=v+3+f*f*(h-14);
@@ -179,10 +179,11 @@ function succession(t,c,at,end,h,sleep){
  let prev=memoryStop(t,p,hr-1,at),next=memoryStop(t,p,hr,end);
  if(!isTile(prev))prev=p.nest;
  if(!isTile(next))next=(p.seed+hr*17)%t.cells.length;
- wornRoute(t,prev,next,profileOf(p.kind).mode==='fly'?.25:1);
+ if(!t.water)wornRoute(t,prev,next,profileOf(p.kind).mode==='fly'?.25:1);
  p.visits=(p.visits||0)+1
  }
  }
+ if(t.water)return;
  let wild=t.cells.some(a=>a.wild>=24);
  for(let [i,a] of t.cells.entries()){
  if(a.trail)a.trail=max(0,a.trail-h/24);

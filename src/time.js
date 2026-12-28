@@ -44,7 +44,7 @@ function recallView(t){
  let v=y+84+i*35;frame(X-85,v,170,33,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');spr(ok?'tick':icon,X-72,v+16);
  let lines=wrap(label,136);lines.forEach((l,j)=>txt(l,X-59,v+17-floor(lines.length*5.5)+j*11,'b','left'))
  });
- if(!fits)btn('Fix the habitat',X-85,y+161,170,31,()=>{dismiss();openShop('soil')},'green','shop');
+ if(!fits)btn('Fix the habitat',X-85,y+161,170,31,()=>{dismiss();t.water&&stats(t).clean<CLOUDY?openWaterTank():openShop(t.water?'pondweed':'soil')},'green','shop');
  else if(jobs)btn('Start cleaning',X-85,y+161,170,31,()=>{task=t.chores[0];tool='brush';dismiss()},'green','brush');
  else btn('Call '+(p.name||'it')+' home',X-85,y+161,170,31,()=>{if(callHome(t)){dismiss();notify('Tiny tracks! It heard you.')}},'green','heart');
  btn('Look at the tank',X-85,y+197,170,25,dismiss,'gold');
@@ -69,7 +69,7 @@ function addJob(t,name,i){
  t.chores.push({name,i})
 }
 function spot(t,i=27){
- for(let k=0,n=t.cells.length;k<n;k++){let j=(i+k*13)%n,a=t.cells[j];if(!a.o&&a.ref==null&&!t.chores.some(q=>q.i===j))return j}return i
+ for(let k=0,n=t.cells.length;k<n;k++){let j=(i+k*13)%n,a=t.cells[j];if(!(t.water&&!bedTile(j))&&!a.o&&a.ref==null&&!t.chores.some(q=>q.i===j))return j}return t.water?BED*8+i%24:i
 }
 function sleepAt(p,n){if(p.held)return false;let h=new Date(n).getHours();return n-p.born>=HR/4&&(profileOf(p.kind).nocturnal?h>=9&&h<21:h<9||h>=21)}
 function comfort(t,c=stats(t)){return max(0,(homeFits(t.pet.kind,c,t.pet)&&(!t.mate||!tempOff(t.mate.kind,c,t.mate))?100:57)-t.chores.length*8-c.mud*3-floor((t.soiling||0)/5))}
@@ -82,10 +82,10 @@ function careAward(p,id,cost){
 // Needs, health and milestones are shared by a resident and its partner.
 function drain(p,wake){
  let rate=wake*(1.15-.03*statOf(p,2));
- p.food=max(0,p.food-rate*25);p.drink=max(0,p.drink-rate*25);p.fun=max(0,p.fun-wake*100/3)
+ p.food=max(0,p.food-rate*25);p.drink=isFish(p.kind)?100:max(0,p.drink-rate*25);p.fun=max(0,p.fun-wake*100/3)
 }
 function thrive(t,p,c,end,h,wake){
- let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,filthy=cosy<10;
+ let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,filthy=!t.water&&cosy<10;
  p.low=starved?p.low+h:0;p.grim=filthy?(p.grim||0)+h:0;
  // One good visit a day keeps anyone well. Hunger, thirst and dirt only do harm after a whole day of it.
  let hard=starved&&wake>0&&p.low>=WARN_HOURS||p.grim>=WARN_HOURS;
@@ -112,6 +112,7 @@ function goodTime(p,h,cosy=100,rest=false){
  p.healthy=(p.healthy||0)+h*(min(rest?100:min(p.food,p.drink),p.fun)<10||cosy<70?.6:1)
 }
 function ageWorld(t,c,end,h,wake){
+ if(t.water)return agePool(t,c,h);
  t.fog=c.moist>=7?(t.fog||0)+h:0;
  if(t.fog>=8&&!hasJob(t,'Wipe'))addJob(t,'Wipe',13);
  if(t.pet?.kind==='Snail'){t.slime=(t.slime||0)+wake;if(t.slime>=6&&!hasJob(t,'Trail'))addJob(t,'Trail',spot(t,35))}
@@ -209,19 +210,19 @@ function clean(t,j,n=now()){
  let job=t.chores[j];if(!job)return;let a=t.cells[job.i],id=job.name;
  t.chores.splice(j,1);
  t.soiling=max(0,(t.soiling||0)-18);
- if(t.ever&&id!=='Refill')historyEvent(t,n,'brush',({Scoop:'Scooped the floor',Trim:'Trimmed the grass',Algae:'Cleared the pond',Wipe:'Polished the glass',Trail:'Cleared a snail trail',Mould:'Removed mould',Weed:'Pulled weeds',Rake:'Raked the ground'})[id]+'.','clean'+id,HR);
+ if(t.ever&&id!=='Refill')historyEvent(t,n,'brush',({Scoop:'Scooped the floor',Trim:'Trimmed the grass',Algae:t.water?'Cleaned the glass':'Cleared the pond',Wipe:'Polished the glass',Trail:'Cleared a snail trail',Mould:'Removed mould',Weed:'Pulled weeds',Rake:'Raked the ground'})[id]+'.','clean'+id,HR);
  if(t.pet&&id!=='Refill')thought(t.pet,n,'You tidied up. Much better!','brush',60000);
  if((id==='Weed'||id==='Rake')&&t.ever)searchFind(t,n,'clean');
  if(id==='Trim'||id==='Scoop'||id==='Weed'){t.scraps=(t.scraps||0)+1;compost(t,n)}
  if(id==='Trim')a.growth=0;
- if(id==='Algae')a.bloom=0;
+ if(id==='Algae'){a.bloom=0;if(t.water)t.fog=0}
  if(id==='Rake')t.cells.forEach(b=>b.scuff=0);
  if(id==='Wipe')t.fog=0;
  if(id==='Mould')a.rot=0;
  if(id==='Weed')a.weed=0;
  if(id==='Trail')t.slime=0;
  progress('jobs');fx(id);let amount=chores[id][1];state.coins+=amount;if(t.pet?.feeds)t.step=max(7,t.step);
- notify(({Scoop:'Scooped',Trim:'Trimmed',Weed:'Weed pulled',Algae:'Pond clear',Refill:'Filled',Wipe:'Glass clear',Rake:'Raked',Mould:'Mould gone',Trail:'Polished'})[id]+'!  +'+amount+' coins');chime(900);
+ notify(({Scoop:'Scooped',Trim:'Trimmed',Weed:'Weed pulled',Algae:t.water?'Glass clear':'Pond clear',Refill:'Filled',Wipe:'Glass clear',Rake:'Raked',Mould:'Mould gone',Trail:'Polished'})[id]+'!  +'+amount+' coins');chime(900);
  dust(...tileDust(job.i))
 }
 function clockPhase(n=now()){
@@ -230,7 +231,7 @@ function clockPhase(n=now()){
 }
 function jobFits(t,j){
  let a=t.cells[j.i];
- return ({Weed:loamy(a)&&!a.o&&a.ref==null,Trim:a.o==='grass',Mould:['leaves','log'].includes(a.o),Refill:a.o==='pond'||a.o==='dish',Rake:a.g==='sand'||a.o==='leaves',Algae:a.o==='pond'&&!!a.w})[j.name]??true
+ return ({Weed:loamy(a)&&!a.o&&a.ref==null,Trim:a.o==='grass',Mould:['leaves','log'].includes(a.o),Refill:a.o==='pond'||a.o==='dish',Rake:a.g==='sand'||a.o==='leaves',Algae:!!t.water||a.o==='pond'&&!!a.w})[j.name]??true
 }
 function initLife(p){
  p.coat??=0;p.events??=[];p.knowledge??=[];p.studied??=0;p.readyAt??=0

@@ -23,7 +23,7 @@ function run(){
  assert.equal(sites.length,3*areas.length);
  for(let s=0;s<sites.length;s++){assert(areas[areaOf(s)]);let best=[0,1,2].sort((a,b)=>chances(s,b,0).rate-chances(s,a,0).rate)[0];assert.equal(best,s%3);assert(sites[s][3].length<=4)}
  for(let table of [foodBias,trapBias])for(let row of table)assert.equal(row.length,kinds.length);
- for(let k of kinds)assert.equal(sites.some(a=>a[3].includes(kinds.indexOf(k))),!mythic(k),k+' has a wild egg, unless it is from a story');
+ for(let k of kinds)assert.equal(sites.some((a,s)=>[0,3].some(j=>dwellers(s,j).includes(kinds.indexOf(k)))),!mythic(k),k+' has a wild egg, unless it is from a story');
  // Locked below four species, announced once, then open for good.
  fresh();state.known=kinds.slice(0,3);show('wild');assert(sees('Wetland opens at 4 species'));tap('Locked Moss bog');assert.equal(panel,'wild');assert.equal(spotID,0);assert(sees('3/4')&&sees('Locked'));assert.equal(openAreas(),1);
  state.known.push(kinds[3]);assert(newArea());assert(sees('The Wetland is open!'));show('explore');assert(sees('Wetland open!'));
@@ -85,9 +85,9 @@ function run(){
  innerWidth=w;innerHeight=h;resize();
  for(let k of kinds){t.pet.kind=k;for(let p of ['pet','fit','likes','jars','care','impact','clock']){show(p);layout()}}
  t.pet.kind='Newt';for(spotID=0;spotID<sites.length;spotID++)for(let p of ['wild','forest','odds','outfit','basket','explore']){show(p);layout()}spotID=3;
- show('basket');draw();let tabs=hits.filter(b=>b.label.endsWith(' eggs'));assert.equal(tabs.length,kinds.length);
+ show('basket');draw();let tabs=hits.filter(b=>b.label.endsWith(' eggs'));assert.equal(tabs.length,kinds.filter(k=>!isFish(k)).length);
  for(let a of tabs)for(let b of tabs)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
- for(let k of kinds){tap(k+' eggs');assert.equal(kinds[eggID],k)}
+ for(let k of kinds.filter(k=>!isFish(k))){tap(k+' eggs');assert.equal(kinds[eggID],k)}
  for(tab=0;tab<3;tab++){show('book');layout()}tab=0;dismiss();T+=1
  }
  console.log('Pet games, every-species panels and seven sizes passed')

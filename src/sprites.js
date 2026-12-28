@@ -86,6 +86,9 @@ art('Earthworm','...............kkkkk. ..............kEEEEFk .....kkkkk....kEkFk
 art('Earthworm long','...............kkkkk. ..............kEEEEFk ..............kEkFkFk ..............kFkFkGk ..............kiFFFik ..............kFFkFGk ..kkkkkkkkkkkkkEFFGk. .kEEEEEEEEEhhpEFFFGk. kEFGFGFGFGFpppFFFGk.. kFGGGGGGGGGdddGGGk... .kkkkkkkkkkkkkkkk....')
 art('Moss sprite','......kk..kkk...... .....kymkkmylk..... .....kmllklmlk..... ......kklklkk...... ....kkkkkjkkkkk.... ..kkymmkjkmymllkk.. .kymmmlmmmmmmlmljk. .kmmlllhhhhhllllmk. kmmlhhhhhhhhhhhlljk kmlhhwkhhhhhwkhhljk klmhhkkhhhhhkkhhjlk klmhiiihhkhhiiihljk .kllhhhhhhhhhhhljk. .kjmlmhhhhhhhlmjlk. ..kjlmjlmljlmjljk.. ...kkjkkjkjkkjkk... ....kckk...kkck.... ....kkk.....kkk....')
 art('Ember drake','...............k..k... .k............kgkkgk.. kgk..........kgekkgek. kogk......kk.kkeeeeekk krok....kkfkkeoooeeeek .krk...kfffkkooowkoook .kek..kfeffkkooookkoik kerk.kfeeefkkroooooiik kerkkkeeeeekkrooooohhk .keekroeeekrookhhhhhhk .kreeooooorooookkkkkk. ..kreoooooooohhhk..... ...krroohhhhhhhk...... ....krrkkkhhrrkk...... ....kgkgk.kgkgk....... .....k.k...k.k........')
+art('Stickleback','.........k...k........ ........kDk.kDk.k..... .k......kDkkkDkkCk.... kCk..kkkAAAAAAAAAAkk.. kDCkkAAjAjjAjjAjjjjjkk .kDCCjlBlBlBlBllkwwjjk .kCCBBCmCmCmCmllkwkBBk kDCkkCDDDDCkkCDDirrBk. kDk..kkDDDkCDkDDiirk.. .k.....kkkCDkkkkkkk... .........kkk..........');
+art('Minnow','........kkk.......... .......kDDk.......... kk...kkkkkkkkkkk..... kDkkkeddeddeddeddkk.. .kDCeAeAeAeAeAeAwwkk. .kDCAAAAAAAAAAAAwkek. kDkkDhDhDhDhDCkDDDk.. kk..kkkDDDDDDhDCkk... ......kDkkkkkkk...... .......k.............');
+art('Bullhead','.....k.k.............. ....kfkfkkkkk......... .k..keekfkfkek.kkk.... kfkkkkkkkkkkkkkwwkk... kefedcdecdeddcdwkedk.. kfedeccedccedcedeeddk. kekkkdecdedkkkedccdek. .k...kkkddkgfgkhhbbbk. ........kkfgkgfkhhhk.. ..........kkfkkkkkk... ............k.........');
 art('flame','....k... ...kok.. ..kook.k ..kofkok .koffook kofggfok kofhgfok .kofhfok ..kkkkk.')
 art('Worm head','.kkkkk.. kEEEEFk. kEkFkFk. kFkFkGk. kiFFFik. kFFkFGk. kEFFGk.. EFFGk... .kFFGk.. .kFFGk..')
 art('note','..kkk. ..kwwk ..kwkk ..kwk. kkkwk. kwwwk. kwwk.. .kk...')
@@ -112,7 +115,10 @@ const lids={
  'Axolotl':[[4,10,'E'],[4,15,'E'],[5,9,'kkk'],[5,14,'kkk']],
  'Earthworm':[[2,16,'F'],[2,18,'F'],[3,15,'kk'],[3,18,'kk']],
  'Moss sprite':[[9,5,'hh'],[9,12,'hh'],[10,5,'kk'],[10,12,'kk']],
- 'Ember drake':[[5,16,'oo'],[6,17,'kk']]
+ 'Ember drake':[[5,16,'oo'],[6,17,'kk']],
+ Stickleback:[[5,16,'lBB'],[6,16,'kkk']],
+ Minnow:[[4,16,'eb'],[5,16,'kk']],
+ Bullhead:[[3,15,'ee'],[4,15,'kk']]
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
@@ -154,7 +160,7 @@ idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
-const tints={'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
+const tints={Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
  'Common lizard':{g:'#c9a06a',f:'#a3744a',e:'#825639',d:'#5d3b2c'},'Wall lizard':{g:'#d2c7a6',f:'#a59a7f',e:'#7d745f',d:'#514a42'},'Green lizard':{g:'#c6ee4e',f:'#84cf3c',e:'#4fa53a',d:'#2f7a3a'},
  'Small tortoiseshell':{e:'#c4452a',f:'#ff8a3a',g:'#ffd96b'},'Large blue':{e:'#3a6fc0',f:'#5fa8ea',g:'#a9dcff'},Swallowtail:{f:'#f2cf55',g:'#fff0a0'},
  'Pool frog':{y:'#d6d77e',m:'#a3a146',l:'#7c7d35',j:'#4c5227',g:'#f0ea96'},'Tree frog':{y:'#eaff8f',m:'#a9e83a',l:'#66bb35',j:'#3a8a3c'},'Moor frog':{y:'#c4f0ff',m:'#6fc0ee',l:'#4390cf',j:'#2a5f9e',d:'#4a5a86'},'Moor frog brown':{y:'#e6c79a',m:'#b98a5c',l:'#91653f',j:'#66442f',d:'#4e3128'}};

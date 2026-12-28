@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  // ---- A species that has not been found is never named or described by its status.
@@ -47,8 +47,9 @@ function run(){
  // ---- Every supply has one aisle, and aisles and My supplies turn into pages when they are long.
  {let t=fresh(),all=aisleNames.flatMap(a=>aisles[a]);assert.equal(new Set(all).size,all.length);assert.deepEqual(copy(all.slice().sort()),copy(materials.slice().sort()));
  openShop('soil');assert(!has('More items'));state.known=kinds.slice();state.awards.push('First week');
- for(let a of aisleNames){tap(a);let found=new Set,turns=0;do{layout();for(let k of aisles[a])if(has(stock[k][0]))found.add(k);assert(has(stock[selected][0]),'The chosen item is on this page');if(!has('More items'))break;tap('More items')}while(++turns<9&&storePage);assert.deepEqual([...found].sort(),aisles[a].slice().sort(),a)}
- for(let k of materials){openShop(k);assert(has(stock[k][0]),k);assert.equal(selected,k)}
+ for(let wet of [0,1]){t.water=wet;openShop(wet?'riverstones':'soil');for(let a of aisleNames.filter(a=>aisles[a].some(k=>forSale(k)))){tap(a);let found=new Set,turns=0;do{layout();for(let k of aisles[a])if(forSale(k)&&has(stock[k][0]))found.add(k);assert(has(stock[selected][0]),'The chosen item is on this page');if(!has('More items'))break;tap('More items')}while(++turns<9&&storePage);assert.deepEqual([...found].sort(),aisles[a].filter(k=>forSale(k)).sort(),a)}
+ for(let k of materials.filter(k=>forSale(k))){openShop(k);assert(has(stock[k][0]),k);assert.equal(selected,k)}}
+ t.water=0;assert(!forSale('riverstones')&&materials.every(k=>forSale(k)!==waterOnly.includes(k)));
  openSupplies();assert(sees('Nothing here yet')===!ownedItems(t).length);layout();state.barrel=0;t.dew=0;for(let k of materials)t.bag[k]=0;openSupplies();assert(sees('Nothing here yet'));layout();
  t.bag.log=2;t.bag.kelp=1;openSupplies();assert(has('Log')&&has('Kelp')&&!has('Twigs')&&sees('×2'));tap('Kelp');tap('Place');assert.equal(tool,'kelp');tap('Drag kelp');assert.equal(panel,'crate');assert.equal(selected,'kelp');assert(has('Kelp'));tool='';
  for(let k of materials)t.bag[k]=1;openSupplies('coral');assert(has('Coral')&&has('More items'));let n=new Set;for(let i=0;i<9;i++){for(let k of materials)if(has(stock[k][0]))n.add(k);layout();tap('More items')}assert.equal(n.size,materials.length);

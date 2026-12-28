@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -84,7 +84,7 @@ function run(){
  // Cards, odds and the hints.
  {year(0,20);cardPage=cardPages()-1;show('cards');every(layout);assert(sees('Spring')&&sees('Seasons'));tap('Seasons');assert.equal(panel,'season');dismiss();for(let i=0;i<sites.length;i++){spotID=i;show('odds');every(layout)}assert(assertOdds());dismiss();spotID=0}
  function assertOdds(){let hit=false;for(let i=0;i<sites.length;i++){spotID=i;show('odds');hit||=sees('Loves spring')}return hit}
- {let t=home('Snail',6);clock=noon;state.menus=null;delete state.menus;state.guide=true;wildStock().trips=9;let seen=new Set();for(let i=0;i<500;i++){T=i*10+.5;seen.add(guide(t,stats(t)))}let s=[...seen].join('|');for(let q of ['Something is lying on the Wildlife map','Tap the clock','Mind tab','Moonlit','Helpers can'])assert(s.includes(q),q)}
+ {let t=home('Snail',6);clock=noon;state.menus=null;delete state.menus;state.guide=true;wildStock().trips=9;let seen=new Set();for(let i=0;i<3000;i++){T=i*10+.5;seen.add(guide(t,stats(t)))}let s=[...seen].join('|');for(let q of ['Something is lying on the Wildlife map','Tap the clock','Mind tab','Moonlit','Helpers can'])assert(s.includes(q),q)}
  // ---- The map names the season and explains it, before and after the Seasons page opens.
  for(let s=0;s<4;s++)for(let known of [1,4,5,20])for(let egg of [0,1]){year(s,known);quiet();if(egg)wildStock().eggs.Snail=1;show('wild');every(layout);assert(sees(seasonNames[s]+' wildlife map'));assert(sees(known+'/'+kinds.length));assert(egg||sees(seasonNames[s]+' until '+dateWords(seasonEnds()-1)));
  tap('About the season');assert.equal(panel,'seasonwhy');every(layout);let words=look().replace(/\s+/g,' ');assert(words.includes(seasonNames[(s+1)%4]+' starts on'),words);assert.equal(has('Seasons'),known>4);tap('Wildlife map');assert.equal(panel,'wild');tap('Species found');assert(toast.includes(known+' of'));if(known>4){tap('About the season');tap('Seasons');assert.equal(panel,'season')}quiet()}

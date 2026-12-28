@@ -25,7 +25,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -36,10 +36,10 @@ function run(){
  const mossy=()=>{let t=fresh();state.coins=9000;build(t,'moss',0,1,2,3,4,5);build(t,'log',16);t.last=clock;return t};
  const stones=()=>{let t=fresh();state.coins=9000;build(t,'sand',0,1,2,3);build(t,'lamp',0);build(t,'rock',1,5);build(t,'slab',16);t.last=clock;return t};
  const loved=()=>{discover('Sand lizard');entry(caughtOne('Sand lizard',{name:'Sunny'}));state.wild.carrier=[];state.log['Sand lizard'].awards=['Best friend']};
- // ---- Every table knows all 20 species.
- {assert.equal(kinds.length,20);assert.deepEqual(copy(kinds.slice(17)),['Earthworm',sprite,drake]);assert.deepEqual(copy(kinds.filter(mythic)),[sprite,drake]);assert.deepEqual(copy(keys(tales)),[sprite,drake]);
+ // ---- Every table knows all 23 species.
+ {assert.equal(kinds.length,23);assert.deepEqual(copy(kinds.slice(17,20)),['Earthworm',sprite,drake]);assert.deepEqual(copy(kinds.filter(mythic)),[sprite,drake]);assert.deepEqual(copy(keys(tales)),[sprite,drake]);
  for(let k of kinds){assert(sprites[k]&&sprites[k+' eyes shut']&&relics[k]&&diets[k]&&speciesFacts[k].length===2&&lifeDays[k]&&eggWarmth[k]!=null&&redList[k].length===5&&profileOf(k).acts.length===2,k);assert(sprites[profileOf(k).token],k+' token');assert(eggNeeds(k,stats(newTank(noon))).length,k)}
- for(let k of ['Earthworm long','Worm head','flame','note'])assert(sprites[k],k);assert.equal(new Set(keys(relics).map(k=>relics[k])).size,20)}
+ for(let k of ['Earthworm long','Worm head','flame','note'])assert(sprites[k],k);assert.equal(new Set(keys(relics).map(k=>relics[k])).size,23)}
  // ---- The earthworm comes to traps by the water, at fair odds.
  {fresh();wood();let id=kinds.indexOf('Earthworm'),best=0,homes=sites.filter(a=>a[3].includes(id)).map(a=>a[0]);assert.deepEqual(copy(homes),['Brook','Moss bog']);
  for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++)for(let at of [noon,night]){let {pool,weights,rate,sum}=chances(s,j,b,at),i=pool.indexOf(id);if(i>=0){assert(weights[i]>0);best=max(best,rate*weights[i]/sum)}assert(!pool.some(i=>mythic(kinds[i])),'Nobody from a story comes to a trap')}assert(best>10&&best<70,'Best worm odds '+best);
@@ -86,9 +86,9 @@ function run(){
  console.log('The old fire, trails, homes, folklore labels and saves passed');
  // ---- Every new page fits every screen.
  every(()=>{let t=mossy();wood();for(let k of [sprite,drake]){for(let set of [()=>{delete state.tales;t.tale={}},()=>{t.tale={[sprite]:2*DAY+23*HR,[drake]:HR};t.chores=[{i:16,name:'Mould',at:clock}]},()=>{state.tales={[k]:{out:clock,n:0}}},()=>{discover(k);state.tales[k].n=3}]){set();openTales(k);layout();show('wild');layout()}followTrail(k);for(trailStep=0;trailStep<3;trailStep++)for(let d of [0,.4,2]){trailAt=T-d;layout()}trailStep=0;dismiss();state.wild.carrier=[];quiet()}
- state.known=kinds.slice();for(let k of kinds.slice(17)){for(let p of ['detail']){detail=k;show(p);layout()}openRed(k,'status');layout();dismiss()}for(bookPage=0;bookPage<4;bookPage++){tab=0;show('book');layout()}bookPage=0;show('changes');layout();dismiss()});
+ state.known=kinds.slice();for(let k of kinds.slice(17,20)){for(let p of ['detail']){detail=k;show(p);layout()}openRed(k,'status');layout();dismiss()}for(bookPage=0;bookPage<4;bookPage++){tab=0;show('book');layout()}bookPage=0;show('changes');layout();dismiss()});
  // Mini-games for the three newcomers start and draw.
- for(let k of kinds.slice(17)){let t=resident(k);t.pet.fun=30;dismiss();startGame('sport');assert(game,k);for(let i=0;i<40;i++){T+=.2;draw()}game=null;dismiss();ok()}
+ for(let k of kinds.slice(17,20)){let t=resident(k);t.pet.fun=30;dismiss();startGame('sport');assert(game,k);for(let i=0;i<40;i++){T+=.2;draw()}game=null;dismiss();ok()}
  console.log('Every size and the new games passed');
  // For the cold start above: two days and 23 hours already kept, and the shop shut for five hours.
  {let t=mossy();wood();t.tale={[sprite]:3*DAY-HR};t.last=clock;globalThis.closed=JSON.stringify(state)}

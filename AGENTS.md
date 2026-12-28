@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.45.0 · Phase 45 · 28 December 2026
+Game version 0.46.0 · Phase 46 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -26,6 +26,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
+| Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 46 | phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor tank-view | `lampLit` `buyLamp` `lampView` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
@@ -69,6 +70,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts, which sound like sweeping. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
+- A water tank (`t.water` is 1) is only for fish, and fish live nowhere else. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
 - The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.

@@ -97,7 +97,7 @@ function miniTank(t,x,y,pitch){
  tankWindow(t,image,l+3,v+4,66,h-8,[0,0,area(t).w,image.height]);
  rim(l,v,72,h,true);for(let a of [l+3,l+64])rect(a,y,6,2,'k');
  // The ground seen through the front pane, and a lit hood on top.
- let c=stats(t),sandy=c.sand>c.soil,g=v+h-9;rect(l+3,g,66,5,sandy?'#c98c4c':'#5b3a32');rect(l+3,g,66,1,sandy?'#f3d591':'#6fb356');for(let i=0;i<22;i++)dot(l+4+(i*13)%64,g+2+i%3,i%3?'k':'d');
+ let c=stats(t),sandy=c.sand>c.soil,g=v+h-9;rect(l+3,g,66,5,t.water?'#8a7d6c':sandy?'#c98c4c':'#5b3a32');rect(l+3,g,66,1,t.water?'#c4b596':sandy?'#f3d591':'#6fb356');for(let i=0;i<22;i++)dot(l+4+(i*13)%64,g+2+i%3,i%3?'k':'d');
  rect(l-3,v-6,78,10,'k');rect(l-2,v-5,76,5,'a');rect(l-2,v-5,76,1,'t');rect(l+6,v-3,14,1,'n');rect(l+52,v-3,14,1,'n');rect(l+4,v+1,64,2,swatches[pick(3)][6]);rect(l+8,v+1,56,1,'w');
  alpha(.2,()=>rect(l+3,v+4,66,3,'w'));tempTag(t,l+4,v+h-17);
  let warning=bayAlert(t);

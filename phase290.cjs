@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -70,7 +70,7 @@ function run(){
  s.next=0;s.served=0;s.turn=id;meetCustomer();assert(sees(yarnHello(id).split(' ').slice(0,3).join(' ')),'They mention it next time');every(layout);dismiss();ok()}
  console.log('Listening and hearing again passed');
  // ---- The hint line points at news, and at a favour still to do.
- {let t=open6();state.guide=true;t.pet.food=t.pet.drink=t.pet.fun=90;met6(2);state.wild.trips=9;let all=()=>{let a=[];for(let i=0;i<240;i++){T=i*10+1;a.push(guide(t,stats(t)))}T=5;return a};assert(all().some(s=>s==='Poppy has something to tell you. Tap here to listen.'));for(let i=0;i<60;i++){T=i*10+1;let q=guideStep(t,stats(t));if(q[0].startsWith('Poppy has')){q[1]();break}}assert.equal(panel,'yarn');dismiss();
+ {let t=open6();state.guide=true;t.pet.food=t.pet.drink=t.pet.fun=90;met6(2);state.wild.trips=9;let all=()=>{let a=[];for(let i=0;i<2400;i++){T=i*10+1;a.push(guide(t,stats(t)))}T=5;return a};assert(all().some(s=>s==='Poppy has something to tell you. Tap here to listen.'));for(let i=0;i<60;i++){T=i*10+1;let q=guideStep(t,stats(t));if(q[0].startsWith('Poppy has')){q[1]();break}}assert.equal(panel,'yarn');dismiss();
  let y=yarnBook();y.n=[0,2,0,0,0,0];y.r[1]=[0,0];y.at=[2,2,2,2,2,2];y.ok=[];assert.equal(openFavour(),1);assert(all().some(s=>s.startsWith('Idris asked for a favour.')));y.ok=[1];assert(!all().some(s=>s.includes('asked for a favour')));T=5}
  console.log('Hints passed');
  // ---- Six gifts: earned once, never sold, placed like furniture, and part of how cosy the shop is.

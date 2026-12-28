@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -45,7 +45,7 @@ function run(){
  // The same odds with the weather taken out.
  const calm=(s,j,b,n=clock)=>{let q=chances(s,j,b,n),weights=q.weights.map((v,i)=>v/(suits(kinds[q.pool[i]],n)?SKYBOOST:1));return {...q,weights,sum:weights.reduce((a,b)=>a+b)}};
  {for(let kind of kindsOf){let n=on(kind);clock=n;world(kind,14,20);let gain=0;for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let wet=chances(s,j,b,n),dry=calm(s,j,b,n);assert(wet.rate>=48&&wet.rate<=93);wet.pool.forEach((i,k)=>{let a=wet.weights[k]/wet.sum,d=dry.weights[k]/dry.sum;if(skyLikes[kinds[i]]===kind){assert(a>=d-1e-9);gain=max(gain,a/d)}else assert(a<=d+1e-9)})}assert(gain>2,kind+' '+gain)}
- for(let k of keys(skyLikes)){world(skyLikes[k],14,20);let id=kinds.indexOf(k),best=0;sites.forEach((q,s)=>{if(q[3].includes(id))for(let j=0;j<3;j++)for(let b=0;b<3;b++){let a=chances(s,j,b),i=a.pool.indexOf(id),d=calm(s,j,b);best=max(best,a.weights[i]/a.sum/(d.weights[i]/d.sum))}});assert(best>1.25,k+' gains '+best)}}
+ for(let k of keys(skyLikes)){world(skyLikes[k],14,20);let id=kinds.indexOf(k),best=0;sites.forEach((q,s)=>{for(let j=0;j<4;j++)if(dwellers(s,j).includes(id))for(let b=0;b<3;b++){let a=chances(s,j,b),i=a.pool.indexOf(id),d=calm(s,j,b);best=max(best,a.weights[i]/a.sum/(d.weights[i]/d.sum))}});assert(best>1.25,k+' gains '+best)}}
  // Nothing changes until the third species.
  {world('rain',14,2);assert(!weatherOpen()&&!suits('Frog'));show('wild');draw();assert(!almanac().some(a=>a[1]==='weather'));state.barrel=0;state.wet=weatherPart()-4;state.rain=clock;tick();assert.equal(state.barrel,0)}
  // The weather that counts is the weather when the trap is set.

@@ -209,7 +209,7 @@ function room(){
  oval(X+59,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+59,floorY-15);
  label(state.noBarrel?'Get barrel':'Water '+state.barrel+'/'+capacity(),X-60,floorY,63,()=>show('barrel'));
  label('Compost',X+59,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
- label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop('soil')});
+ label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop(tank().water?'gravel':'soil')});
  hit('Talk to '+keeperName(),X-26,desk-78,52,74,()=>show('goals'));
  nav();
  if(!state.interior&&!menuShut('Floor'))callMark(X+31,2,'New')

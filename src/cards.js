@@ -63,7 +63,7 @@ function pocket(id,x,y,w=38,h=50){
  let has=hasCard(id),q=cardInfo(id),[,,edge,top,sheet]=editions[q.e];
  if(!has){frame(x,y,w,h,'D','C','p');if(q.known||q.star)alpha(.4,()=>spr(q.star?q.icon:q.kind,x+w/2,y+19,1,false,inkOf));else txt('?',x+w/2,y+11,'c','center',2);
  rect(x+6,y+h-11,w-12,5,'c');rect(x+7,y+h-10,w-14,3,'p');rect(x+7,y+h-10,round((w-14)*q.n/q.of),3,'l');return}
- frame(x,y,w,h,top,edge,'w');rect(x+3,y+4,w-6,28,q.e===3?'#1c1f4d':q.star?'#f3dff5':'#bfe3c4');rect(x+3,y+27,w-6,5,q.e===3?'#3d4590':q.star?'I':'l');
+ frame(x,y,w,h,top,edge,'w');rect(x+3,y+4,w-6,28,q.e===3?'#1c1f4d':q.star?'#f3dff5':isFish(q.kind)?'#8fd3e0':'#bfe3c4');rect(x+3,y+27,w-6,5,q.e===3?'#3d4590':q.star?'I':isFish(q.kind)?'#a99b84':'l');
  if(q.e===3)for(let i=0;i<5;i++)dot(x+5+i*11%(w-10),y+6+i*7%17,'w');
  if(q.star)spr(q.icon,x+w/2,y+18);else petSprite({kind:cardArt(q),coat:0,moonlit:q.e===3,seed:3},x+w/2,y+19,1,false,{},false);
  rect(x+3,y+34,w-6,h-39,sheet);for(let i=0;i<pips(q.e);i++)rect(x+w/2-(pips(q.e)*5-1)/2+i*5,y+39,3,3,edge);
@@ -71,6 +71,7 @@ function pocket(id,x,y,w=38,h=50){
 }
 function cardScene(q,x,y,w,h){
  let kind=baseOf(q.kind),c=profileOf(kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab','Ember drake'].includes(kind),g=y+h-24;
+ if(isFish(kind))return riverScene(x,y,w,h,dark);
  rect(x,y,w,h,dark?'#1c1f4d':'#8fd6de');rect(x,y+16,w,h,dark?'#2b3a70':'#b8ead9');
  if(dark){for(let i=0;i<16;i++)if(sin(T*2+i)>-.6)dot(x+4+i*31%(w-8),y+4+i*17%34,i%3?'x':'w');oval(x+w-18,y+13,7,7,'w');oval(x+w-15,y+11,6,6,'#1c1f4d')}else{oval(x+w-18,y+13,7,7,'g');oval(x+24,y+13,11,3,'w');oval(x+32,y+17,9,2,'w')}
  for(let i=0;i<8;i++)oval(x+i*20,g+2,14,8+i%3*4,dark?'n':i%2?'t':'v');

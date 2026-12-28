@@ -18,7 +18,7 @@ function pickUp(t,p,n=now()){
  delete t.mate;delete t.court;uproot(p);p.held=n;tidyPlaces(t,t.pet);
  (wildStock().carrier??=[]).push(p);if(reaction?.p===p)reaction=null;save();return true
 }
-function canPair(t,p){return !!t?.pet&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
+function canPair(t,p){return !!t?.pet&&!isFish(p.kind)&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
 function settle(t,p,n=now()){
  let bag=carried(),i=bag.indexOf(p);
  if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p))return false;
@@ -143,8 +143,9 @@ function seekCard(t,q,z,out,v){
 }
 function pairView(){
  let t=tank(),p=t?.pet;if(!p)return dismiss();
- let m=t.mate,y=modalBox(344,m?'A happy pair':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
- let x=X-85,s=pairStatus(t,c,n);pairScene(p,m,y,!!(s?.on||s?.baby));
+ let m=t.mate,solo=!m&&isFish(p.kind),y=modalBox(solo?196:344,m?'A happy pair':solo?'Happy alone':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
+ let x=X-85,s=pairStatus(t,c,n);
+ if(solo){frame(x,y,170,66,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit);petSprite(p,X,y+32+sin(T*2),2);ctx.restore();textBlock('River fish live one to a tank for now. '+petName(p)+' is happy exploring by itself.',X,y+82,160,'b');btn('Done',x,y+124,170,30,dismiss);return}
  if(!m){
  textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could share this tank. Happy adult pairs may lay an egg, and young take after both parents.',X,y+74,164,'b');
  let list=suitors(t),z=state.wild?.set,out=z&&z.pair===p.seed,plan=!list.length&&seekPlan(t),d=max(1,Math.ceil((120-(p.healthy||0))/24));

@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 46 · Into the water
+
+- **Water tanks.** `t.water` is 1 in a water tank, 0 in one that was drained again, and missing in all others. Only an empty tank of the ordinary size can change (`waterBlock`). It costs 90 coins once. Its contents go back to the supplies.
+- **Where things go.** The bed is the lowest three rows of tiles and the surface is the top row (`bedTile`, `surfaceTile`). `aquatic` lists what may go in water, `waterOnly` what goes nowhere else, and `wetPlace` decides. The shop shows only what suits the tank in view (`forSale`).
+- **Clean water** takes the place of damp ground. It is `100 - soiling`, so mess and fish cloud it (`cloudRate`). One day without care stays above 50%. Below that, fish are uncomfortable and stop growing, and they never fall ill. One pour clears 40 points (`changeWater`). A filter costs 80 coins and keeps up by itself.
+- **Fish.** `fishKinds` holds stickleback, minnow and bullhead. `homeFits` keeps them out of dry tanks and everybody else out of water. They are never thirsty. They live one to a tank for now, so `canPair` says no. Nests, eggs, shoals, true habits and family trees are for the next phase, and `signatures` has no fish yet.
+- **Catching.** The fourth trap (`FISHTRAP`) has a pool of its own (`fishPools`): all three at the Brook, two at the Quiet pool. `dwellers(spot, trap)` gives who can come. Other traps never bring fish, so older odds stay the same. It opens once six species are known (`fishOpen`).
+- **Kept up with 23 species:** 124 cards (four for each fish, before the achievements, so the numbers of later cards moved by 12), six columns in the Moonlit album, five pages of statuses. The egg basket leaves out fish.
+- **Hints.** News about fish is one of the ordinary tips (`fishTip`). A first version took every second beat, which hid half of the other tips for as long as it was unread. Do not give a tip a fixed beat unless it is urgent.
+- `growsFood` fell over for a food that is in no aisle. It now gives the first food.
+- `phase460.cjs` covers all of this.
+- **Status sources:** all three are Least Concern. Stickleback assessed 30 May 2022 (fishbase.se/summary/2420), minnow 12 January 2024 (fishbase.org/summary/4661, eunis.eea.europa.eu/species/10031), bullhead 27 July 2023 (fishbase.se/summary/2439, iucnredlist.org/species/259224371/135085385). No world trend was found for the first two, so the game says so. The bullhead's comes from Swedish rivers (HELCOM). None is among the threatened species in Britain's freshwater fish Red List (Nunn and others, 2023, doi 10.1002/aqc.4014).
+- **Fact sources.** Stickleback: Wildlife Trusts, NatureServe and USGS (nas.er.usgs.gov, species 702). Minnow: Wildlife Trusts, FishBase, the Global Invasive Species Database (species 1766, on Ireland) and Wikipedia on Schreckstoff, the alarm smell found by Karl von Frisch in 1938. Bullhead: Wildlife Trusts, GWCT (October 2020), JNCC (sac.jncc.gov.uk/species/S1163), Natural England (publication 111020, on numbers in a stream) and pubmed 31893567. British bullheads are sometimes called Cottus perifretum.
+
 ## Phase 45 · Twenty true habits
 
 - Every one of the first twenty species has a third habit, like the twelve extra kinds in Phase 41. The words and places are in `signatures`, and each is drawn by its own function in `habits.js` (`habitArt`). `only` names the gender that does it (newt and glow-worm: females).

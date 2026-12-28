@@ -93,7 +93,7 @@ function hatchEgg(t,n){
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 function eggArt(k,x,y,size=1){
- let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f'][kinds.indexOf(k)];
+ let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e'][kinds.indexOf(k)];
  spr('shellEgg',x,y,size,false,{g:c,h:'w',w:'h'})
 }
 function broodArt(t){
@@ -114,6 +114,7 @@ function basketView(){
  txt(bayName()+'   /   '+(e?'Incubating':full?'Occupied':'Empty'),X,y+3,'c');
  if(!e){
  kinds.forEach((a,i)=>{
+ if(isFish(a))return;
  let x=X-85+i%10*17,v=y+13+floor(i/10)*26;
  frame(x,v,17,25,i===eggID?'y':'w',i===eggID?'j':'d','g');
  if(w.eggs[a])eggArt(a,x+8,v+8);else spr('shellEgg',x+8,v+11,1,false,{g:'B',w:'C',h:'D',f:'A'});
@@ -163,7 +164,7 @@ function cupScene(e,x,y){
  let hop=s?.full||e&&e.ms>INCUBATE*.85?round(sin(T*13)*(T%2<.7?2:0)):round(sin(spin*6.28)*7);
  if(e){
  if(dark)alpha(.35,()=>oval(cx,cy,34,32,'g'));
- let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f'][kinds.indexOf(k)];
+ let c=['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e'][kinds.indexOf(k)];
  spr('shellEgg',cx+hop,cy,dark?5:3,spin>.5,dark?{k:'#5a2c1e',g:'#ffc169',h:'#ffd98a',w:'#ffe7ad',f:'#ef9b4b'}:{g:c,h:'w',w:'h'});
  if(dark){
  let f=e.ms/INCUBATE,u=cx+hop,beat=sin(T*6)>.3?1:0;

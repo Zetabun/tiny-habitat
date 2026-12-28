@@ -20,7 +20,10 @@ const profiles={
  Axolotl:{nocturnal:true,home:['pond'],haunt:'pond',pace:7,mode:'slide',acts:['Gill wave','Gulp of air'],game:'Worm wriggle',style:'catch',token:'worm'},
  Earthworm:{nocturnal:true,home:['leaves','moss','soil'],haunt:'leaves',pace:9,mode:'slide',acts:['Making a cast','Down its burrow'],game:'Worm charming',style:'sequence',token:'drop'},
  'Moss sprite':{home:['moss','log','shroom'],haunt:'moss',pace:5,mode:'walk',acts:['Growing flowers','Singing'],game:'Hide and seek',style:'memory',token:'leaf'},
- 'Ember drake':{nocturnal:true,home:['rock','slab','sand'],haunt:'rock',pace:6,mode:'dash',acts:['Breathing fire','Curled up warm'],game:'Spark chase',style:'catch',token:'flame'}
+ 'Ember drake':{nocturnal:true,home:['rock','slab','sand'],haunt:'rock',pace:6,mode:'dash',acts:['Breathing fire','Curled up warm'],game:'Spark chase',style:'catch',token:'flame'},
+ Stickleback:{home:['pondweed','crowfoot'],haunt:'pondweed',pace:5.5,mode:'swim',acts:['Zigzag dance','Watching you'],game:'Weed weave',style:'path',token:'drop'},
+ Minnow:{home:['crowfoot','pondweed','duckweed'],haunt:'crowfoot',pace:3.6,mode:'swim',acts:['Flashing its side','Tasting the water'],game:'Fly snap',style:'catch',token:'blueFly'},
+ Bullhead:{nocturnal:true,home:['riverstones','cobbles','rock'],haunt:'riverstones',pace:7.5,mode:'rest',acts:['Big yawn','Settling into the gravel'],game:'Stone turn',style:'memory',token:'riverstones'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -57,6 +60,7 @@ function beside(t,close){
 }
 function roam(t,close=true){
  if(t.host)return beside(t,close);
+ if(isFish(t.pet.kind))return swim(t,close);
  let A=area(t),p=personality(t.pet),k=p.kind,pr=profileOf(k),seed=p.seed,phase=(T*traits[p.trait][0]*paceBias(p)+seed)/pr.pace,s=floor(phase),u=phase-s;
  let sleep=sleepAt(p,now())&&!(actionUntil>now()&&t===tank()),roll=['Snail','Woodlouse','Hedgehog','Hermit crab'].includes(k),hops=pr.mode==='hop',flying=pr.mode==='fly';
  let responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
@@ -155,7 +159,7 @@ function mealAt(t,p,i,n=now()){
 }
 function tileName(t,i){
  if(!t.cells[i])return 'Still learning';
- let a=cell(t,i),k=a.o||a.g,what=({soil:'Soil',sand:'Sand',pond:'Pond',dish:'Dish',grass:'Grass',leaves:'Leaves',lamp:'Lamp',lily:'Lily'})[k]||stock[k]?.[0]||'Floor';
+ let a=cell(t,i),k=a.o||a.g,what=({soil:'Soil',sand:'Sand',pond:'Pond',dish:'Dish',grass:'Grass',leaves:'Leaves',lamp:'Lamp',lily:'Lily'})[k]||stock[k]?.[0]||(t.water?bedTile(i)?'River bed':'Water':'Floor');
  return what+' '+tileRef(t,i)
 }
 function paceBias(p){
@@ -261,7 +265,7 @@ function doing(t,p){
  if(p.food<35)return 'Seeking food';
  if(p.drink<25)return 'Seeking water';
  if(m.action>=0)return actName(p,m.action);
- return m.lift>2?'On the move':'Exploring'
+ return m.wet&&isFish(p.kind)?'Swimming':m.lift>2?'On the move':'Exploring'
 }
 let marker=null;
 function spotMarker(t){

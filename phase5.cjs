@@ -54,7 +54,7 @@ function run(){
  t=fresh();state.coins=0;assert(!buyGear(0,true));assert(!setTrap(0,0,0));
  console.log('Map tiles, locks, shop, no double charge and trap setup passed');
  let outcomes=new Set(),rates=new Set();
- for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){
+ for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(!dwellers(s,j).length)continue;
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
  assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
  let offset=0;
@@ -74,7 +74,7 @@ function run(){
  }
  assert.equal(outcomes.size,kinds.filter(k=>!mythic(k)).length);assert(rates.size>=5);
  console.log('All 108 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
- for(let k of kinds){
+ for(let k of kinds.filter(k=>!isFish(k))){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);
  prepare(t,k);assert(!t.plan&&eggFits(t,k),k+JSON.stringify(stats(t)));
  assert(eggNeeds(k,stats(t)).every(([,v,g,low])=>low?v<=g:v>=g));
@@ -98,11 +98,11 @@ function run(){
  console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
  t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=16,k);
- add(t,k,18);assert.equal(t.cells[18].o,k);assert(valid(copy(state)));draw();examine(t,18);layout();dismiss();
+ let at=18;if(waterOnly.includes(k)){t.water=1;at=k==='duckweed'?3:43}add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
  let a=stats(t),before=stats(newTank(n));
  for(let [stat,count] of Object.entries(furnishings[k][2]))assert.equal(a[stat],before[stat]+count);
- assert(moveItem(t,18,19));pack(t,19);assert.equal(left(t,k),1);
- if(dens.includes(k)){add(t,k,37);t.plan={kind:'Woodlouse'};arrive(t,n);assert.equal(t.pet.nest,37)}
+ assert(moveItem(t,at,at+1));pack(t,at+1);assert.equal(left(t,k),1);
+ if(dens.includes(k)){let den=t.water?45:37;add(t,k,den);t.plan={kind:t.water?'Bullhead':'Woodlouse'};arrive(t,n);assert.equal(t.pet.nest,den)}
  if(gardenPlants.includes(k))assert(kinds.some(kind=>diets[kind][k]))
  }
  t=fresh();for(let k of keys(furnishings))delete t.bag[k];

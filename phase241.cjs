@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -47,11 +47,11 @@ function run(){
  clock=noon+30*HR;t.last=clock;assert(!sleepAt(t.pet,clock));t.pet.low=WARN_HOURS;let h=t.pet.health;advance(t,clock+=HR);assert(t.pet.health<h,'Awake and starving still hurts');assert(['Hungry','Thirsty','Leaving'].includes(bayAlert(t)[1]))}
  console.log('Sleeping critters, first meals, emergencies, pairs and hunger passed');
  // ---- The guide lists every night critter with the best open spot, and only real places.
- {assert.deepEqual(copy(nightOwls()),['Snail','Hedgehog','Firefly','Toad','Spider','Scorpion','Axolotl','Earthworm','Ember drake']);for(let k of kinds)assert.equal(sleepAt({kind:k,born:0},night),!nightOwls().includes(k),k);
- for(let n of [1,3,4,6,8,10,12,20]){fresh();state.known=kinds.slice(0,n);tripMemo={};let open=openAreas();for(let k of nightOwls()){let q=bestTrip(k),id=kinds.indexOf(k),homes=sites.flatMap((a,s)=>a[3].includes(id)&&areaOf(s)<open?[s]:[]);assert.equal(!!q,homes.length>0,k+n);if(!q)continue;assert(homes.includes(q.s));assert.equal(q.more,homes.length-1);
-  let top=0;for(let s of homes)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let c=chances(s,j,b);top=max(top,c.rate*c.weights[c.pool.indexOf(id)]/c.sum)}assert(near(q.odds,top),k)}}}
+ {assert.deepEqual(copy(nightOwls()),['Snail','Hedgehog','Firefly','Toad','Spider','Scorpion','Axolotl','Earthworm','Ember drake','Bullhead']);for(let k of kinds)assert.equal(sleepAt({kind:k,born:0},night),!nightOwls().includes(k),k);
+ for(let n of [1,3,4,6,8,10,12,20]){fresh();state.known=kinds.slice(0,n);tripMemo={};let open=openAreas();for(let k of nightOwls()){let q=bestTrip(k),id=kinds.indexOf(k),homes=sites.flatMap((a,s)=>(a[3].includes(id)||fishOpen()&&fishPool(s).includes(id))&&areaOf(s)<open?[s]:[]);assert.equal(!!q,homes.length>0,k+n);if(!q)continue;assert(homes.includes(q.s));assert.equal(q.more,homes.length-1);
+  let top=0;for(let s of homes)for(let j=0;j<4;j++)if(dwellers(s,j).includes(id))for(let b=0;b<3;b++){let c=chances(s,j,b);top=max(top,c.rate*c.weights[c.pool.indexOf(id)]/c.sum)}assert(near(q.odds,top),k)}}}
  // ---- Reaching it from the map, and Go sets everything up.
- {fresh();state.known=['Snail','Woodlouse','Frog'];state.guide=false;quiet();show('wild');assert(!wildStock().owls);assert.equal(almanac().length,2);tap('Almanac');assert.equal(panel,'weather');tap('Night');assert.equal(panel,'night');assert(wildStock().owls);assert(sees('nocturnal')&&sees('at any'));tap('Where to look');assert(sees('1 of 9 found')&&sees('Mystery critter')&&!sees('Hedgehog')&&!sees('Ember drake'));assert(!hits.some(h=>h.label.includes('Hedgehog')));
+ {fresh();state.known=['Snail','Woodlouse','Frog'];state.guide=false;quiet();show('wild');assert(!wildStock().owls);assert.equal(almanac().length,2);tap('Almanac');assert.equal(panel,'weather');tap('Night');assert.equal(panel,'night');assert(wildStock().owls);assert(sees('nocturnal')&&sees('at any'));tap('Where to look');assert(sees('1 of 10 found')&&sees('Mystery critter')&&!sees('Hedgehog')&&!sees('Ember drake'));assert(!hits.some(h=>h.label.includes('Hedgehog')));
  assert(sees('Opens at 4 species'));tap('Find Mystery critter 2');assert.equal(panel,'forest');let q=bestTrip('Hedgehog');assert.deepEqual([spotID,trapID,lureID],[q.s,q.j,q.b]);ok();tap('Go back');assert.equal(panel,'night');
  tap('More night critters');assert(sees('Deep wood')&&sees('Opens at 14 species'));tap('Go back');assert.equal(panel,'wild');
  // With a trap already out, Go shows the map and changes nothing.

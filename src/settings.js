@@ -50,16 +50,17 @@ function statsView(){
  readings(c).forEach(({icon,name,n,word},i)=>{
  let v=y+i*26;spr(icon,X-75,v+11);txt(name,X-62,v+7,'k','left');
  txt(word,X+13,v+7,'j','right');rect(X+18,v+7,41,7,'b');
- let heat=icon==='temp';rect(X+19,v+8,heat?round(39*clamp((n-8)/36,0,1)):min(39,4*n),5,i===0?'q':i<3?'l':'f');txt(heat?n+'°C':n,X+(heat?83:80),v+7,'k','right');
+ let heat=icon==='temp';rect(X+19,v+8,heat?round(39*clamp((n-8)/36,0,1)):name==='Water'?round(.39*n):min(39,4*n),5,i===0?'q':i<3?'l':'f');txt(heat?n+'°C':name==='Water'?n+'%':n,X+(heat||name==='Water'?83:80),v+7,'k','right');
  if(heat)hit('Temperature',X-84,v,168,24,openTemp)
  });
- barLine('Dirt',t.soiling||0,X-79,y+137,t.soiling>=50?'r':'f');
- textBlock(t.soiling>=50?'Stale air slows growth. Clean the marked spots.':t.pet?influences[t.pet.kind]:'Tidying up keeps the air fresh.',X,y+154,162,'j');
+ if(t.water){txt('Filter',X-79,y+137,'b','left');txt(t.filter?'Running, so the water stays clear':'None fitted',X+79,y+137,t.filter?'j':'c','right')}else barLine('Dirt',t.soiling||0,X-79,y+137,t.soiling>=50?'r':'f');
+ textBlock(t.water&&t.soiling>=50?'Cloudy water slows growth. Change some, and clean the marked spots.':t.soiling>=50?'Stale air slows growth. Clean the marked spots.':t.pet?influences[t.pet.kind]:'Tidying up keeps the air fresh.',X,y+154,162,'j');
  let fit=bayFit(t,c);
  if(fit)btn('Habitat fit   '+fit.score+'%',X-84,y+194,168,29,()=>show('fit'),'green','heart');
  else txt(gardenStages[gardenStage(t)]+' habitat',X,y+204,'j');
  btn('History',X-84,y+231,50,26,openTimeline,'gold');
- btn(t.moonlamp?'Moonlight lamp   '+(t.moonlamp.on?'On':'Off'):'Moonlight lamp',X-84,y+260,168,24,openLamp,'gold','moonlamp');hits.at(-1).label='Moonlight lamp';
- btn('Tank size',X-32,y+231,58,26,()=>show('enlarge'),large(t)?'gold':'green');
+ let wet=!t.water&&!large(t)&&fishOpen();btn(wet?'Night lamp':t.moonlamp?'Moonlight lamp   '+(t.moonlamp.on?'On':'Off'):'Moonlight lamp',X-84,y+260,wet?83:168,24,openLamp,'gold','moonlamp');hits.at(-1).label='Moonlight lamp';
+ if(wet)btn('Water tank',X+1,y+260,83,24,openWaterTank,'gold','drop');
+ if(t.water)btn('Water',X-32,y+231,58,26,openWaterTank,'green');else btn('Tank size',X-32,y+231,58,26,()=>show('enlarge'),large(t)?'gold':'green');
  btn('Field book',X+28,y+231,56,26,()=>{tab=0;show('book')},'gold')
 }

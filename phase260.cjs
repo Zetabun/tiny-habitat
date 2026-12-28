@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -35,7 +35,7 @@ function run(){
  const deg=t=>stats(t).deg;
  // ---- Every species has a range on the scale, and its rule, its words and its likes agree with it.
  assert.deepEqual(keys(tempRange).sort(),kinds.slice().sort());
- for(let k of kinds){let [lo,hi]=tempRange[k],seen=[];assert(lo<hi&&lo>=10,k);
+ for(let k of kinds){let [lo,hi]=tempRange[k],seen=[];assert(lo<hi&&lo>=(isFish(k)?4:10),k);
  for(let seed=0;seed<16;seed++){let q=preferences({kind:k,seed});assert(q.lo<=q.hi&&degrees(q.lo)>=lo&&degrees(q.hi)<=hi,k+' likes '+[degrees(q.lo),degrees(q.hi)]);seen.push(q.lo)}
  for(let d=6;d<=60;d+=2){let c={...stats(newTank(clock)),warm:(d-16)/2,deg:d};assert.equal(tempOff(k,c),d<lo?-1:d>hi?1:0);
  let row=eggNeeds(k,c).filter(a=>a[0]==='Warmth');assert(row.length<2);if(tempOff(k,c)){assert.equal(row.length,1,k);assert(!needMet(row[0]),k+' '+d);assert.equal(!!row[0][3],d>hi)}else if(row[0])assert(needMet(row[0]),k+' '+d);

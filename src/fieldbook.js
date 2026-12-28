@@ -70,7 +70,7 @@ function bondGain(p,points){
  }
  if(p.bond>=65&&now()-p.born>=10*DAY)careAward(p,'Best friend',150)
 }
-const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale'};
+const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale',Stickleback:'Red ribbon',Minnow:'Silver scale',Bullhead:'Smooth pebble'};
 function keepsakePage(id){
   let k=baseOf(id),pr=profileOf(k),e=state.log[k],own=kinOf(id),pics=picsOf(id),y=modalBox(breeds[k]?343:315,callKind(id));
   if(breeds[k]){
@@ -114,7 +114,7 @@ function keepsakePage(id){
  ;['Profile','Photos','History','Status'].forEach((s,i)=>btn(s,X-85+i*43,y+215,41,25,()=>{leafPage=i;photoIndex=0},leafPage===i?'green':'gold'));
  if(breeds[k]){
  btn('Basics',X-85,y+246,43,26,()=>openBasics(k),'green');hits.at(-1).label='Its basics';btn('Pairs',X-40,y+246,37,26,()=>openDuo(id),'gold');btn('Kinds',X-1,y+246,40,26,door('Kinds',()=>openSorts(id)),'gold');btn('Book',X+41,y+246,44,26,()=>{tab=0;show('book')},'gold');hits.at(-1).label='Field book'
- }else{btn('Its basics',X-85,y+246,57,26,()=>openBasics(k),'green');btn('Pairs',X-27,y+246,49,26,()=>openDuo(k),'gold','heart');btn('Field book',X+23,y+246,62,26,()=>{tab=0;show('book')},'gold')}
+ }else{btn('Its basics',X-85,y+246,57,26,()=>openBasics(k),'green');isFish(k)?btn('Colours',X-27,y+246,49,26,()=>{colourPage=max(0,kinds.filter(q=>state.known.includes(q)).indexOf(k));show('colours')},'gold'):btn('Pairs',X-27,y+246,49,26,()=>openDuo(k),'gold','heart');btn('Field book',X+23,y+246,62,26,()=>{tab=0;show('book')},'gold')}
 }
 function diary(p){
  let y=modalBox(265,p.name),e=entry(p);
@@ -151,7 +151,7 @@ function fieldBook(){
 function detailView(){
  if(state.log?.[baseOf(detail)])return keepsakePage(met(detail)?detail:baseOf(detail));
  let a=species[detail],seen=state.known.includes(detail),y=modalBox(262,seen?detail:'Mystery critter');
- let id=kinds.indexOf(detail),old=mythic(detail),at=sites.filter(s=>s[3].includes(id));txt(old?'Never comes to a trap':'Look in the wild',X,y+157,'c');textBlock(old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':at.map(s=>s[0]).join(', '),X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
+ let id=kinds.indexOf(detail),old=mythic(detail),at=spotsFor(id).map(s=>sites[s]);txt(old?'Never comes to a trap':'Look in the wild',X,y+157,'c');textBlock(old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':at.map(s=>s[0]).join(', ')+(isFish(detail)?'. Use a fish trap.':''),X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
  textBlock(a[0],X,y+64,150);frame(X-83,y+94,166,55,'w');txt('Habitat clues',X,y+100,'c');textBlock(a[1],X,y+114,151);
  if(seen){btn('Back to book',X-85,y+194,84,25,()=>show('book'));btn('Status',X+1,y+194,84,25,()=>openRed(detail),'gold','leaf')}else if(old&&talesOpen()){btn('Back to book',X-85,y+194,84,25,()=>show('book'));btn('Its story',X+1,y+194,84,25,()=>openTales(detail),'gold','book')}else btn('Back to book',X-85,y+194,170,25,()=>show('book'))
 }
@@ -185,7 +185,7 @@ function residentSheet(t,p){
  ;['Needs','Traits','Habits','Log','Mind'].forEach((s,j)=>{let id=[0,4,1,2,3][j];btn(s,X-86+[0,33,69,107,138][j],y+89,[32,35,37,30,34][j],23,()=>{if(id===2){logTab=0;logPage=0;show('log')}else profileTab=id},profileTab===id?'green':'gold')});
  if(t.mate)btn('Swap',X+54,y+2,31,17,()=>swapPair(t),'gold');
  if(!profileTab){
- let levels=[['Food',p.food],['Water',p.drink],['Fun',p.fun],['Energy',p.energy],['Comfort',comfort(t)],['Health',p.health]];
+ let levels=[['Food',p.food],['Water',t.water?100-(t.soiling||0):p.drink],['Fun',p.fun],['Energy',p.energy],['Comfort',comfort(t)],['Health',p.health]];
  levels.forEach(([k,val],j)=>{
  let v=y+120+j*15,f=clamp(round(val),0,100),colour=f<25?'o':f<50?'f':j===1?'q':'l';
  txt(k,X-80,v,'b','left');rect(X-36,v,87,8,'b');rect(X-35,v+1,85,6,'p');rect(X-35,v+1,round(.85*f),6,colour);txt(f+'%',X+79,v,'b','right')
@@ -196,7 +196,7 @@ function residentSheet(t,p){
  else txt(sulking(p)?'Sulking. A quick game wins it over.':p.trait==='Curious'?'Drag a finger across the glass.':p.trait==='Timid'&&(p.bond>=8||p.mind.trust>=50)?'Now trusts you at the glass.':traits[p.trait][1],X,y+231,'c')
  }else if(profileTab===3){mindTab(t,p,y)}else if(profileTab===4){
  traitBars(p,y+117,12);txt(lifeLine(p,n),X,y+179,isElder(p,n)?'r':'j');familyLink(p,y+190);redChip(idOf(p),y+201);
- btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
+ if(isFish(p.kind))btn('Look after its water',X-85,y+219,170,24,openWaterTank,'green','drop');else btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
  }else{
  let list=[
  ['Favourite food',favouriteFood(p)],

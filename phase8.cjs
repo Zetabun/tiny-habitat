@@ -46,10 +46,10 @@ function run(){
  let t=fresh(),p=caughtOne(kind),steps=0;wildStock().trips=1;state.coins=kind==='Axolotl'?450:250;state.rack={n:1};
  let free=()=>{for(let i of [27,28,35,36,26,34,20,19,18,21,29,37,43,44,42,45,12,11,13,50,51,52])if(!t.cells[i].o&&t.cells[i].ref==null)return i};
  while(!eggFits(t,kind)&&steps++<60){
- panel=tool='';let [s,go]=homeStep(t,stats(t),p,k=>()=>{tool=k});assert(wrap(s,127).length<=4,s);go();if(panel==='enlarge'){tap('Enlarge');panel='';continue}let k=tool;tool='';assert(k&&k!=='pack',kind+': '+s);
+ panel=tool='';let [s,go]=homeStep(t,stats(t),p,k=>()=>{tool=k});assert(wrap(s,127).length<=4,s);go();if(panel==='watertank'){tap('Fill with water');panel='';continue}if(panel==='enlarge'){tap('Enlarge');panel='';continue}let k=tool;tool='';assert(k&&k!=='pack',kind+': '+s);
  if(!left(t,k))assert(buy(t,k),kind+' cannot afford '+k+' with '+state.coins);
  let cells=t.cells.map((a,i)=>i),c=t.cells;
- let spots=k==='water'?[...cells.filter(i=>c[i].o==='pond'&&(c[i].w||0)<6),...cells.filter(i=>c[i].o==='leaves'&&c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].o==='dish')]:
+ let spots=t.water?cells:k==='water'?[...cells.filter(i=>c[i].o==='pond'&&(c[i].w||0)<6),...cells.filter(i=>c[i].o==='leaves'&&c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].o==='dish')]:
  k==='soil'||k==='sand'?[27,28,35,36,26,34,20,19,18,21,29,37].filter(i=>!c[i].g&&!c[i].o&&c[i].ref==null):
  k==='leaves'||k==='grass'||k==='flower'||k==='moss'?[...cells.filter(i=>c[i].g==='soil'),...cells]:[...(kind==='Axolotl'?[14]:[]),12,2,5,50,60,...cells.filter(i=>!c[i].g)];
  let at=spots.find(i=>!canPlace(t,k,i));assert(at>=0,kind+' has nowhere for '+k+' '+s);assert(place(t,k,at,clock),kind+' '+k+' '+at)

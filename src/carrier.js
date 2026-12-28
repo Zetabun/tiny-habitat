@@ -1,6 +1,7 @@
 // The carrier, a critter's own page and a new catch.
 function portrait(p,x,y,awake=false){
  box(x-26,y+5,52,57,'a');box(x-25,y+6,50,54,p.moonlit?'#2b2f66':'t');box(x-24,y+7,48,50,p.moonlit?'#4f58a8':'u');
+ if(isFish(p.kind)){ctx.save();ctx.beginPath();ctx.rect(x-24,y+7,48,50);ctx.clip();riverScene(x-24,y+7,48,50,p.moonlit);ctx.restore();return petSprite(p,x,y+31+sin(T*2),2,false,{},awake?false:undefined)}
  for(let j=0;j<4;j++)oval(x-19+j*12,y+46,6,6+round(sin(j)*4),'j');
  box(x-24,y+47,48,11,'l');oval(x,y+47,17,3,'j');
  petSprite(p,x,y+31+sin(T*2),2,false,{},awake?false:undefined);
@@ -44,6 +45,7 @@ function homeTab(p,y){
  let go=()=>changeView('home',homeBay),v=y+113;
  if(!t)btn('Buy tank',X-85,v,170,30,()=>{if(state.coins<TANK)return notify('Save '+(TANK-state.coins)+' more coins for a tank');state.current=homeBay;startTank()},state.coins<TANK?'off':'green','',TANK);
  else if(pair)btn(fits?'Move in with '+(t.pet.name||'its match'):'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
+ else if(free&&isFish(p.kind)!==!!t.water)btn(t.water?'Drain this tank':'Make it a water tank',X-85,v,170,30,()=>{state.current=homeBay;openWaterTank()},'green','drop');
  else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop');
  else if(noHome(p))btn(roomSoon(),X-85,v,170,30,()=>changeView('bays'),'gold');
  else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')

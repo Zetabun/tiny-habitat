@@ -50,7 +50,7 @@ const yarns=[
  ['A new sign',r=>"There's a new sign over the door. It says Ada and Wren. I'll carry on"+(r[0]?' from my chair':'')+', and Wren helps every Saturday. We made this for you together.',["It's perfect",'Which bits are by Wren?'],["It's wonky. That's how you know it's ours.",'The wonky bits. They are the best ones.']]
  ]},
  {title:'The pond that went away',gift:'theoboat',
- favour:['Home a pond critter','I want to see how they live. Could you give a frog, newt, toad or axolotl a home?',1,()=>+state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&['Frog','Newt','Toad','Axolotl'].includes(p.kind)))],
+ favour:['Home a pond critter','I want to see how they live. Could you give a frog, newt, toad or axolotl a home?',1,()=>+state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&['Frog','Newt','Toad','Axolotl',...fishKinds].includes(p.kind)))],
  now:['My spade and I are ready.','The puddle is still there!','No frogs yet. I can wait.','Four frogs now. I can hardly sleep!'],
  parts:[
  ['The dry pond',"When I was small, the village pond was full of frogs. I could hear them from my bed. It dried up years ago, and now it's so quiet. I want it back.",['Start digging','Ask the village'],["I've got a spade and two good arms. Saturday, then.","I'll knock on doors. Somebody must remember the frogs."]],

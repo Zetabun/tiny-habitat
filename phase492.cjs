@@ -21,7 +21,9 @@ function run(){
  let t=fresh(kind,at),p=t.pet;
  p.seed=seed;
  const obj=(i,o,w=0)=>Object.assign(t.cells[i],{o,at:clock-7*HR,w,dry:clock+DAY,vigour:100,yieldPct:100});
- if(kind==='Spider'){
+ if(isFish(kind)){
+ t.water=1;t.cells.forEach((a,i)=>a.g=i<8?'sand':'gravel');obj(1,'pondweed');obj(2,'crowfoot');obj(3,'pondweed');obj(4,'duckweed');obj(9,'riverstones');obj(10,'riverstones');obj(11,'cobbles');obj(12,'slab');obj(5,'driftwood');obj(6,'rock');obj(14,'shell')
+ }else if(kind==='Spider'){
  obj(1,'branch');obj(2,'twigs');obj(3,'heather');obj(4,'log');obj(5,'leaves');obj(6,'log')
  }else if(kind==='Gecko'){
  for(let i=0;i<3;i++)t.cells[i].g='sand';
@@ -59,7 +61,7 @@ function run(){
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
  if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');
  if(kind==='Hedgehog'){obj(8,'leaves');obj(10,'leaves')}
- if(kind!=='Scorpion')obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
+ if(kind!=='Scorpion'&&!isFish(kind))obj(12,'dish',1);if(stats(t).warm<preferences(p).lo)obj(15,'rock');
  routine(t,p);return t
  }
  for(let kind of kinds)for(let seed=0;seed<16;seed++){
@@ -74,9 +76,9 @@ function run(){
  p.food=20;p.fun=60;assert.equal(bayAlert(t)[1],'Hungry');freeRange(t,p,noon,1);
  assert.equal(t.cells[p.snackTile].o,pref.food);assert.equal(p.fun,64);
  p.drink=35;
- let m=localVisit(t,{x:X,y:Y,lift:0},4);if(kind==='Scorpion')assert.equal(t.cells.findIndex((_,i)=>waterSource(t,i)),-1);else{assert.equal(m.visit.act,'At the water');assert(waterSource(t,m.visit.i))}
+ let m=localVisit(t,{x:X,y:Y,lift:0},4);if(kind==='Scorpion'||isFish(kind))assert.equal(t.cells.findIndex((_,i)=>waterSource(t,i)),-1);else{assert.equal(m.visit.act,'At the water');assert(waterSource(t,m.visit.i))}
  p.drink=90;t.soiling=51;m=localVisit(t,{x:X,y:Y,lift:0},4);assert.equal(m.visit.act,'Hiding');
- assert.equal(bayFit(t).score,88)
+ assert.equal(bayFit(t).score,isFish(kind)?81:88,kind)
  }
  let t=ready('Sand lizard',0),p=t.pet;
  assert.equal(bayFit(t).score,100);pack(t,12);assert.equal(bayFit(t).score,88);
