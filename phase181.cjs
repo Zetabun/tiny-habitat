@@ -23,7 +23,7 @@ function run(){
  const quiet=()=>{toast='';until=0;zoom=null;state.ribbons=[];if(state.moon)state.moon.news=[]};
  // Looks in once with nothing open, so a waiting card appears. A card waits for any message on screen to fade.
  const rest=()=>{for(let i=0;i<4&&(!i||!panel&&until>clock);i++){panel=tool='';quiet();draw()}return panel==='menunews'?[...state.menus.news.slice(0,NEWS)]:[]};
- const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},all=()=>menuGroups().flatMap(g=>g[1].map(a=>a[0]));
+ const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},tiles=()=>menuGroups().flatMap(g=>g[1]),all=()=>[...tiles().flatMap(a=>tileKeys(a[0])),'Guide','Routine'];
  const shut=()=>[...barMenus,...all()].filter(k=>menuShut(k)).sort();
  // ---- A brand new game: one thing to do, and no way into the shelf or anything else.
  const names=[...barMenus,...all()];
@@ -57,7 +57,7 @@ function run(){
  assert(has('Watch')&&has('Explore'));
  assert.deepEqual([...shut()],['Bait','Cards','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Goals','Graphs','Guide','Helpers','Moonlit','More','My shop','Reserve','Routine','Status','Visitors'])}
  // ---- Every closed tile keeps its place and says how to open it.
- {for(let k of all()){let why=menuShut(k);if(!why)continue;assert(tw(why)+14<=W,why);openMenu();quiet();tap(k);assert.equal(toast,why);assert.equal(panel,'menu')}everywhere();dismiss();
+ {for(let [k] of tiles()){let why=hubs[k]?hubShut(k):menuShut(k);if(!why)continue;assert(tw(why)+14<=W,why);openMenu();quiet();tap(k);assert.equal(toast,why);assert.equal(panel,'menu')}everywhere();dismiss();
  show('explore');quiet();for(let l of ['Counter','Carrier']){tap(l);assert.equal(panel,'explore');assert.equal(toast,menuShut(l))}everywhere();
  show('goals');tap('Counter');assert.equal(panel,'goals');everywhere();changeView('bays');panel='';quiet();assert(!has('Counter')&&!has('Open my shop'));tap('Visitors');assert.equal(toast,'Play with your critter first');everywhere();for(let [l,why] of [['Bait tank 1','Find 2 species first'],['My shop','Help a visitor first']]){quiet();tap(l);assert.equal(toast,why);assert.equal(panel,'')}changeView('home')}
  // ---- Visitors after a game, the shop after a visit, the floor after three.

@@ -124,7 +124,7 @@ function run(){
  // Play on ten days earns it through the usual care award.
  p.daysPlayed=10;p.bond=0;p.born=clock-10*DAY;state.known=kinds.slice();state.rack={n:1};assert(nextGoal().s.includes('Best friend to unlock bay 4'));nextGoal().go();assert.equal(panel,'bay');dismiss();clock+=HR;advance(state.tanks[0],clock);state.ribbons=[];panel='';assert(state.awards.includes('Best friend'));assert(bayReady(3));
  state.coins=699;openBay(3);assert(sees('Need 1 more coins'));assert(!has('Unlock bay'));dismiss();state.coins=1420;openBay(3);assert(sees('You raised a Best friend'));draw();let go=hits.find(h=>h.label==='Unlock bay').fn;go();go();assert.equal(state.slots,4);assert.equal(state.coins,720);assert(bayReady(4));state.known=kinds.slice(0,9);assert(!bayReady(4));ok();
- openBay(3);zoom=null;assert.equal(state.current,3);tap('Buy tank');assert.equal(state.tanks.length,4);assert.equal(state.coins,700);resident(tank(),'Snail','Dot');state.awards=state.awards.filter(a=>a!=='Best friend');ok();
+ openBay(3);zoom=null;assert.equal(panel,'newtank');tap('Buy tank');assert.equal(state.current,3);assert.equal(state.tanks.length,4);assert.equal(state.coins,700);resident(tank(),'Snail','Dot');state.awards=state.awards.filter(a=>a!=='Best friend');ok();
  openFloor();whole();openBay(4);assert.equal(panel,'bay');assert(sees('Discover 10 species'));dismiss()
  // Losing the friend later does not close the bay, and bay 4 waits for bay 3.
  }

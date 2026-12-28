@@ -48,7 +48,7 @@ function run(){
  clock=n;assert.equal(stage(p,t.last),'Adult');assert.ok(keys(rewards).every(id=>p.awards.includes(id)));assert.equal(state.ribbons.length,5);
  assert.ok(buy(t,'lily'));assert.ok(place(t,'lily',3,t.last));assert.equal(stats(t).green,2);
  state.ribbons=[];state.coins=200;scene='bays';panel='';button('Bay 2');button('Unlock bay');assert.equal(state.coins,50);assert.equal(state.slots,2);
- button('Bay 2');button('Buy tank');assert.equal(state.coins,30);assert.equal(state.tanks.length,2);assert.ok(valid(state));
+ assert.equal(panel,'newtank');button('Buy tank');assert.equal(state.coins,30);assert.equal(state.tanks.length,2);assert.ok(valid(state));
  beginPractice();startTank();endPractice();assert.equal(state.tanks.length,2);assert.ok(state.coins>=30);
  for(let h of [3,7,11,19]){let dt=new Date(2026,11,26,h);assert.equal(clockPhase(+dt),({3:'Night',7:'Dawn',11:'Day',19:'Dusk'})[h])}
  console.log('Growth, five milestones, rewards, second bay, tutorial isolation and day cycle passed');

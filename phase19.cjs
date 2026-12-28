@@ -71,7 +71,7 @@ function run(){
  {meet('Snail');firstHome();let t=tank();state.known=kinds.slice();delete state.menus;wildStock().traps=[true,true,true];panel='';quiet();
  tab=0;show('book');bookPage=1;assert(!has('Go back'));detail='Toad';show('detail');tap('Status');assert.equal(panel,'redcard');tap('Go back');assert.equal(panel,'detail');assert.equal(detail,'Toad');tap('Go back');assert.equal(panel,'book');assert.equal(bookPage,1);assert(!has('Go back'));
  tab=2;tap('Breeding');tap('Go back');assert.equal(panel,'book');assert.equal(tab,2);dismiss();
- openMenu();tap('Goals');tap('Go back');assert.equal(panel,'menu');tap('Goals');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
+ openMenu();tap('My shop');tap('Goals tab');tap('Go back');assert.equal(panel,'menu');tap('My shop');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
  show('wild');openForest();show('outfit');assert.equal(trail.length,2);tap('Go back');assert.equal(panel,'forest');show('wild');assert.equal(trail.length,0,'Returning by a button shortens the way back');dismiss();
  buyFirstBarrel();openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();
  show('outfit');openShop('soil');assert(has('Go back')&&has('Buy supplies')&&has('My supplies'));everywhere();dismiss();
@@ -80,7 +80,7 @@ function run(){
  show('settings');ask('Sure?',()=>{});assert(!has('Go back'));tap('Cancel');assert.equal(panel,'settings');assert(!has('Go back'));dismiss();
  // Any two screens in a row can be left without an error.
  let list=[...needsTank,...noTank].filter(k=>!['critter','rack','bed'].includes(k));let p=makePet({...rollCritter('Snail')},clock);p.held=clock;state.wild.carrier=[p];state.reserve=newReserve(clock);state.incubator=newIncubator(clock);t.pet=null;
- for(let a of list)for(let b of ['book','goals','carrier','settings','wild']){dismiss();quiet();show(a);draw();if(panel!==a)continue;show(b);draw();if(panel!==b||a===b)continue;assert(has('Go back')||b==='menu',a+' > '+b);tap('Go back');assert.equal(panel,a,a+' > '+b)}
+ for(let a of list)for(let b of ['book','goals','carrier','settings','wild']){dismiss();quiet();show(a);draw();if(panel!==a)continue;show(b);draw();if(panel!==b||a===b||hubOf(a)&&hubOf(a)===hubOf(b))continue;assert(has('Go back')||b==='menu',a+' > '+b);tap('Go back');assert.equal(panel,a,a+' > '+b)}
  dismiss()}
  console.log('Back buttons passed');
 }

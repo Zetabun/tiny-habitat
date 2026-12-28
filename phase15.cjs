@@ -39,22 +39,23 @@ function run(){
  const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},names=()=>bar().map(h=>h.label);
  // A shop with a resident, a release and an incubator, so nothing in the drawer is closed.
  function ready(){fresh();let t=home('Woodlouse');state.known=kinds.slice(0,8);state.slots=2;state.reserve=newReserve(clock);state.incubator=newIncubator(clock);state.menu=true;state.barrel=3;wildStock();dismiss();return t}
- const all=()=>menuGroups().flatMap(g=>g[1]),opens={Tank:'home',Counter:'room',Floor:'floor',Reserve:'reserve',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars',Goals:'goals',Decor:'decor','My shop':'front',Visitors:'regulars',Cards:'cards',Moonlit:'moonalbum',Finds:'finds',Friends:'friends',Guide:'book',Graphs:'trends',Status:'status',Routine:'clock'};
+ const all=()=>menuGroups().flatMap(g=>g[1]),opens={Tank:'home',Counter:'room',Floor:'floor',Reserve:'reserve',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars','My shop':'front',Collection:'cards'};
  // ---- The bar has the same buttons in the same places in every scene.
  {ready();let where;for(let k in scenes){enter(k);assert.deepEqual([...names()],['Shop','Care','Map','Book',k==='bays'?'Tank':'Bays','More'],k);let at=copy(bar().map(h=>[h.x,h.y,h.w,h.h]));where??=at;assert.deepEqual(at,where,k);
  for(let [l,p,s] of [['Shop','shop','home'],['Care','care','home'],['Map','wild',k],['Book','book',k]]){enter(k);bar().find(h=>h.label===l).fn();assert.equal(panel,p,k+' '+l);assert.equal(scene,s,k+' '+l);layout()}
  enter(k);bar().find(h=>['Bays','Tank'].includes(h.label)).fn();assert.equal(scene,k==='bays'?'home':'bays');zoom=null}}
  // ---- Everything in the drawer opens from every scene, and closing it changes nothing.
- {assert.equal(all().length,20);assert.deepEqual([...all().map(a=>a[0])],Object.keys(opens));
- for(let k in scenes)for(let [l] of all()){ready();enter(k);tap('More');assert.equal(panel,'menu');for(let [n] of all())assert(tw(n)<=38,n);tap(l);let to=opens[l];if(scenes[to]){assert.equal(scene,to,k+' '+l);dismiss()}else{assert.equal(panel,to,k+' '+l);assert.equal(scene,k,k+' '+l);layout();dismiss();assert.equal(scene,k)}zoom=null;ok()}
+ {assert.equal(all().length,10);assert.deepEqual([...all().map(a=>a[0])],Object.keys(opens));
+ for(let k in scenes)for(let [l] of all()){ready();enter(k);tap('More');assert.equal(panel,'menu');for(let [n,,,,line] of all()){assert(tw(n)<=(line?52:38),n);if(line)assert(tw(line)<=52,line)};tap(l);let to=opens[l];if(scenes[to]){assert.equal(scene,to,k+' '+l);dismiss()}else{assert.equal(panel,to,k+' '+l);assert.equal(scene,k,k+' '+l);layout();dismiss();assert.equal(scene,k)}zoom=null;ok()}
  for(let k in scenes){ready();enter(k);tap('More');tap('Close menu');assert.equal(panel,'');assert.equal(scene,k);tap('More');let b=bar();assert.equal(b.length,6);b.at(-1).fn();assert.equal(panel,'');tap('More');bar()[2].fn();assert.equal(panel,'wild');tap('×');assert.equal(scene,k)}}
- console.log('One bar and all twenty drawer buttons passed in four scenes');
+ console.log('One bar and all ten drawer buttons passed in four scenes');
  // ---- Closed tiles say why. Nothing breaks before the first tank or in practice.
  {fresh(false);state.wild=null;visitCounter();for(let [l,why] of [['Shop','Buy a tank first'],['Care','Buy a tank first']]){toast='';bar().find(h=>h.label===l).fn();assert.equal(toast,why);assert.equal(scene,'room')}
- for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first'],['Graphs','Release an adult to start the graphs']]){openMenu();toast='';tap(l);assert.equal(toast,why);assert.equal(panel,'menu')}
- for(let l of Object.keys(opens).filter(l=>!['Carrier','Eggs','Helpers','Bait','Graphs'].includes(l))){visitCounter();openMenu();tap(l);layout();dismiss();zoom=null}
+ for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first']]){openMenu();toast='';tap(l);assert.equal(toast,why);assert.equal(panel,'menu')}
+ toast='';openReserve();tap('Graphs tab');assert.equal(toast,'Release an adult to start the graphs');assert.equal(panel,'reserve');
+ for(let l of Object.keys(opens).filter(l=>!['Carrier','Eggs','Helpers','Bait'].includes(l))){visitCounter();openMenu();tap(l);layout();dismiss();zoom=null}
  visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
- ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,6);for(let l of ['Reserve','Goals','Guide']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
+ ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,6);for(let l of ['Reserve','My shop','Collection']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
  // ---- Red marks: only what needs doing, counted on More until the drawer opens.
  {let t=ready(),only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());state.interior=undefined;interiorData();only();enter('home');
  t.pet.food=20;only('Care');t.pet.food=90;t.pet.health=30;only('Care');t.pet.health=100;wildStock().set={spot:0,trap:0,bait:0,due:clock,ready:true,kind:'Snail'};only('Map');state.wild.set=null;
@@ -70,7 +71,7 @@ function run(){
  let q=caughtOne('Woodlouse',{gender:t.pet.gender==='Male'?'Female':'Male'});enter('room');tap('More');tap('Carrier');layout()}
  // ---- Every size: the bar and drawer fit, never overlap each other and every button can be tapped.
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();for(let k in scenes){ready();enter(k);layout();tap('More');T+=1;layout();
- let a=hits.filter(b=>b.label!=='Close menu'||b.y>0);assert.equal(a.length,26);for(let c of a){assert.equal(find(c.x+c.w/2,c.y+c.h/2),c,c.label);for(let d of a)assert(c===d||c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y||d.y+d.h<=c.y,[w,h,c.label,d.label].join(' '))}
+ let a=hits.filter(b=>b.label!=='Close menu'||b.y>0);assert.equal(a.length,16);for(let c of a){assert.equal(find(c.x+c.w/2,c.y+c.h/2),c,c.label);for(let d of a)assert(c===d||c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y||d.y+d.h<=c.y,[w,h,c.label,d.label].join(' '))}
  openShop('soil');layout();let tabs=hits.filter(b=>['Buy supplies','My supplies','×'].includes(b.label));for(let c of tabs)assert.equal(find(c.x+c.w/2,c.y+c.h/2),c);dismiss()}}
  console.log('Shared shop screen, tools from anywhere and seven sizes passed')
 }

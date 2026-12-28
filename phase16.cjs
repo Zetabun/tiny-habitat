@@ -53,7 +53,7 @@ function run(){
  // ---- The seventh notice, its graph and the fuller lists.
  {let t=fresh();state.known=kinds.slice();state.reserve=newReserve(clock);let q=notices.find(q=>q.id==='spider');assert.equal(notices.length,7);assert.equal(redList.Spider[0],'VU');assert.equal(redList.Gecko[0],'LC');
  for(let [k,n] of Object.entries({frog:0}))state.reserve.pop[k]=n;ok();
- openReserve();tap('Populations over time');assert.equal(panel,'trends');assert(has('Webs on the heath graph'));layout();openReserve();tap('Webs on the heath');assert.equal(panel,'notice');layout();
+ openReserve();tap('Graphs tab');assert.equal(panel,'trends');assert(has('Webs on the heath graph'));layout();openReserve();tap('Webs on the heath');assert.equal(panel,'notice');layout();
  let old=copy(state);delete old.reserve.pop.spider;if(old.reserve.past)delete old.reserve.past.spider;assert(valid(old),'A reserve from before the hill still loads');state=restoreWorld(old);assert.equal(popOf(q),0);openReserve();draw();show('trends');draw()
  }
  // ---- One page explains Moonlit, and every mention of it leads there and back.

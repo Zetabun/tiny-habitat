@@ -39,7 +39,7 @@ function run(){
  assert.deepEqual(both(),[2,1]);assert.deepEqual([0,1,2].map(i=>bayName(i)),['Rack 1','Bay 1','Bay 2']);assert.equal(state.current,0);assert(sees('Rack 1'));ok();
  assert.equal(shelfTank(0),1);assert.equal(shelfTank(1),2);assert.equal(shelfTank(2),3);
  changeView('bays');zoom=null;assert(rackSide,'Leaving a large tank shows the rack');assert(has('Rack 1')&&!has('Bay 1'));tap('Tank shelf');assert(!rackSide&&has('Bay 3'));
- tap('Bay 1');zoom=null;assert.equal(tank(),b);tap('Bays');zoom=null;assert(!rackSide);tap('Bay 3');zoom=null;assert.equal(state.current,3);assert(!tank());tap('Bays');zoom=null;ok();state.current=3;startTank();assert.deepEqual(both(),[3,1]);assert.equal(bayName(3),'Bay 3');ok();
+ tap('Bay 1');zoom=null;assert.equal(tank(),b);tap('Bays');zoom=null;assert(!rackSide);let was=state.current;tap('Bay 3');zoom=null;assert.equal(panel,'newtank');assert.equal(bayID,2);assert.equal(state.current,was);assert.equal(scene,'bays');ok();if(state.coins<20)state.coins=20;tap('Buy tank');assert.equal(state.current,3);assert.deepEqual(both(),[3,1]);assert.equal(bayName(3),'Bay 3');ok();
  changeView('bays',0);zoom=null;tap('Rack 1');zoom=null;assert.equal(tank(),a);
  // A full rack asks for another space first.
  state.current=1;show('enlarge');assert(!has('Enlarge')&&has('The rack needs a space'));assert(!enlarge(b));tap('The rack needs a space');assert(has('Open a space'));state.coins=RACK[1]-1;tap('Need 1 more');assert.equal(state.rack.n,1);

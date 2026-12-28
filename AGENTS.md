@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.34.2 · Phase 34.2 · 28 December 2026
+Game version 0.35.0 · Phase 35 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -582,6 +582,18 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 35 · A simpler menu
+
+- More has ten tiles instead of twenty. Nothing was taken out of the game.
+- `hubs` describes the three places with tabs: **My shop** (Shop, Goals, Decor, Visitors), **Collection** (Cards, Moonlit, Finds, Friends) and **Reserve** (Reserve, Graphs, Status). A row holds the name, its `menuInfo` row, its panel, how to open it and why it may be closed. Add a tab by adding a row and using `hubBox` for its panel.
+- `hubBox` replaces `modalBox` on those panels. The title and tabs stay in one place on every tab, and only the bottom edge moves. The most it can hold is `HUB` (345) tall. Tab labels for tests and screen readers end in " tab".
+- `menuInfo` still has one row per tab, so tabs open one at a time in a new game as before. A tile opens with the first of its tabs and lands on the first open one. New and red marks show on the tile and on the tab.
+- Tabs of one place are `twins`, so changing tab never adds a step to the Back arrow.
+- The guide is only in the Field book and the daily routine is in Care. Their `menuInfo` rows stay, because saves list them.
+- Choosing a card for a frame uses the same folder without tabs.
+- **Empty bays.** Tapping one used to show the front page again, with a green Buy button even when the player could not pay. The user found this confusing. `newTankView` now shows the price, what they have and how many more coins they need. Opening a bay leads to it. A save left on an empty bay opens on the shelf.
+- `phase350.cjs` covers all of this at seven sizes.
+
 ## Phase 34.2 · Bait in jars, and bay 2 without the wait
 
 - The `jars` panel shows three glass jars on a shelf: soil and tunnels for worms, a sprig in water for aphids, and a twig with fruit for flies. `baitJar` draws one, and `jarLife` draws up to seven of what is inside. The paper label has the real number.
@@ -943,7 +955,7 @@ Milestones earn collectable cards. They live in a folder and can be put on show 
 ## Phase 15 · One bar everywhere
 
 - `nav()` draws the same six buttons in the tank, bays, counter and shop floor: Shop, Care, Map, Book, Bays and More. In the bays, Bays becomes Tank. Only the shop floor's Arrange mode replaces the bar.
-- **More** opens `menuView`, a drawer that slides up behind the bar with sixteen places and records from `menuGroups`. A new screen that players open often belongs there, not only behind another panel. Keep it to four rows of four and labels under 38 pixels wide.
+- **More** opens `menuView`, a drawer that slides up behind the bar with ten places from `menuGroups` (Phase 35). A new screen that players open often belongs there, not only behind another panel. Try a tab in `hubs` before a new tile. Keep labels under 38 pixels wide.
 - A closed tile stays visible with a lock and says why when tapped.
 - `navCalls` decides the red marks. The number on More counts marked tiles inside the drawer. Bays keeps its own count of other bays.
 - Shop and My supplies are two tabs of `store()`. My supplies was called Crate before 0.20.1, and its panel is still `crate`.
@@ -1147,6 +1159,7 @@ node phase330.cjs
 node phase340.cjs
 node phase341.cjs
 node phase342.cjs
+node phase350.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

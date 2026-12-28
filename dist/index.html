@@ -1012,7 +1012,7 @@ const menuInfo={
  Bays:['bays','',()=>homeDone()||state.tanks.some(t=>t.step>=7),'Feed your critter and tidy up first'],
  Map:['map','Catch more critters. Two more forest spots are open!',()=>homeDone()||state.known.length>0&&state.tanks.length>0&&!carried().length&&!state.tanks.some(t=>t.pet||t.gone||t.plan||t.egg),firstCare],
  Book:['book','Every species you meet gets a page, with clues to finding more.',settledIn,notYet],
- More:['','Goals, the guide and daily routines. The locked places open as you play.',madeFriends,notYet],
+ More:['','Daily goals, and places to visit. The locked ones open as you play.',madeFriends,notYet],
  Tank:['tankIcon','',homeDone,firstCare],Goals:['goalList','',madeFriends,notYet],Guide:['book','',madeFriends,notYet],Routine:['clockIcon','',madeFriends,notYet],
  Counter:['till','Visitors stop by here. Help them to earn coins.',madeFriends,notYet],
  Visitors:['caller','Get to know your regulars and what they like.',()=>helped()>0,'Help a visitor first'],
@@ -1048,7 +1048,7 @@ function checkMenus(){
  if(k!==at&&paced(k)){if(waitFor())continue;m.at=floor(now())}
  m.open.push(k);
  // Until the first home is done, Mabel's hints and her pointer explain the shop, care and bays.
- if(!done||k==='Tank'||k===at)continue;
+ if(!done||['Tank','Guide','Routine'].includes(k)||k===at)continue;
  m.fresh.push(k);if(!barMenus.includes(k)&&!isFresh('More'))m.fresh.push('More');
  if(menuInfo[k][1])m.news.push(k)
  }
@@ -1058,8 +1058,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.34.2';
+const VERSION='0.35.0';
 const CHANGES=[
+ ['0.35.0','A simpler menu',['More now has 10 buttons instead of 20. Nothing has been taken out.','My shop has tabs for your shop, goals, decor and visitors.','Collection has tabs for cards, Moonlit critters, finds and old friends. Reserve has graphs and species status. The guide is in your field book.','An empty bay now shows what a tank costs and how much you have, instead of the front page.']],
  ['0.34.2','Bait jars and bay 2',['Live bait now lives in three glass jars on a shelf. You can see what is inside, and how many.','Tap a jar to choose it. The card below shows who eats that bait, and has the Feed button.','Bay 2 opens for 150 coins once your first habitat is done. The 24 hour wait is gone.']],
  ['0.34.1','Water goes down',['Each drink from a dish or pond now uses a little water, as well as what dries up.','You can see a dish getting lower, and top it up before it is empty.','Tap a dish or pond to see about how long its water will last.']],
  ['0.34.0','Real meals',['Feed now shows what you have. Live bait and food from the tank make a full meal.','Foraged scraps are always free. They are half a meal, but they keep a critter well for a day.','A drink comes from the dish or pond, then a jug or your barrel. If you run out, there is still a sip.','Breakfast uses the same food and water. A treat is now a small snack, every four hours.']],
@@ -2128,11 +2129,11 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
-const twins=(a,b)=>a===b||[a,b].every(k=>k==='shop'||k==='crate')||[a,b].every(k=>k==='fit'||k==='likes')||[a,b].every(k=>['weather','season','night'].includes(k));
+const twins=(a,b)=>a===b||[a,b].every(k=>k==='shop'||k==='crate')||[a,b].every(k=>k==='fit'||k==='likes')||[a,b].every(k=>['weather','season','night'].includes(k))||!!hubOf(a)&&hubOf(a)===hubOf(b);
 function show(s){
  if(!s||!panel)trail=[];
  else if(!twins(s,panel)){let i=trail.findIndex(v=>twins(v.p,s));if(i>=0)trail.length=i;else if(canReturn({p:panel,at:viewNow()}))trail.push({p:panel,at:viewNow()})}
@@ -2306,15 +2307,15 @@ function navCalls(){
 }
 // Name, icon, action, and why it is closed if it is.
 function menuGroups(){
- let none=!state.tanks.length&&'Buy a tank first';
+ let none=!state.tanks.length&&'Buy a tank first',hub=(h,id,line)=>[h,id,()=>openHub(h),hubShut(h),line];
  return [
- ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],['Reserve','leaf',openReserve]]],
+ ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],hub('Reserve','leaf')]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['Your shop',[['Goals','goalList',()=>show('goals')],['Decor','gem',()=>show('decor')],['My shop','shop',openShopfront],['Visitors','caller',()=>show('regulars')]]],
- ['Collection',[['Cards','cardIcon',openFolder],['Moonlit','moonIcon',()=>openAlbum('')],['Finds','jarIcon',()=>show('finds')],['Friends','heart',()=>{friendPage=0;show('friends')}]]],
- ['Records',[['Guide','book',()=>{tab=2;show('book')}],['Graphs','graphIcon',()=>show('trends'),!state.reserve&&'Release an adult to start the graphs'],['Status','badgeIcon',()=>{statusPage=0;show('status')}],['Routine','clockIcon',openClock]]]
+ ['Shop and collection',[hub('My shop','shop','Goals, style'),hub('Collection','cardIcon','Cards, finds')]]
  ]
 }
+// Every row of menuInfo that a tile in the drawer leads to.
+const tileKeys=s=>hubs[s]?.map(a=>a[1])||[s];
 function callMark(x,y,s='!'){let w=max(13,tw(s)+7);frame(x-round(w/2),y,w,13,'r','k','o',2);txt(s,x+1,y+3,'w')}
 function chevron(x,y,up,c='b'){for(let j=0;j<5;j++)for(let d of [-1,1])rect(x+d*j-1,y+(up?j:4-j),2,3,c)}
 function menuLock(id,x,y){if(id)spr(id,x,y,1,false,Object.fromEntries(keys(P).map(c=>[c,'C'])));spr('lock',x,y-1)}
@@ -2336,7 +2337,7 @@ function nav(){
  txt(id?s:open?'Close':'More',x+15,y+23,shut?'B':'k');
  if(shut){}else if(isFresh(s||'More'))callMark(x+15,y-6,'New');
  else if(s==='Bays'){let n=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0);if(n)callMark(x+22,y-1,n)}
- else if(!id){if(!open){let n=menuGroups().flatMap(g=>g[1]).filter(([a])=>calls.has(a)&&a!=='Floor'&&!menuShut(a)).length;if(!state.menus&&!state.menu&&openedUp())callMark(x+15,y-6,'New');else if(n)callMark(x+22,y-1,n)}}
+ else if(!id){if(!open){let n=menuGroups().flatMap(g=>g[1]).flatMap(a=>tileKeys(a[0])).filter(a=>calls.has(a)&&a!=='Floor'&&!menuShut(a)).length;if(!state.menus&&!state.menu&&openedUp())callMark(x+15,y-6,'New');else if(n)callMark(x+22,y-1,n)}}
  else if(calls.has(s))callMark(x+22,y-1);
  hit(id?s:open?'Close menu':'More',x,y,30,38,s==='Tank'?fn:door(s,fn))
  })
@@ -2346,7 +2347,7 @@ const NEWS=3;
 function goMenu(k){
  menuSeen(k);dismiss();
  if(k==='Map')openMap();else if(k==='Book'){tab=0;show('book')}else if(k==='More')openMenu();
- else menuGroups().flatMap(g=>g[1]).find(a=>a[0]===k)[2]()
+ else (hubTab(k)?.[3]||menuGroups().flatMap(g=>g[1]).find(a=>a[0]===k)[2])()
 }
 function menuNewsView(){
  let list=state.menus?.news.slice(0,NEWS)||[],tall=list.map(k=>max(39,24+11*wrap(menuInfo[k][1],116).length)),sum=tall.reduce((a,b)=>a+b+4,0);
@@ -2355,25 +2356,25 @@ function menuNewsView(){
  list.forEach((k,i)=>{
  let h=tall[i],b=floor(h/2);frame(X-85,v,170,h,'w','d','g');
  frame(X-81,v+b-16,32,32,'y','j','m',3);if(menuInfo[k][0])spr(menuInfo[k][0],X-65,v+b);else chevron(X-65,v+b-3,true);
- txt(k,X-43,v+7,'j','left');if(!barMenus.includes(k)){txt('in More',X+79,v+7,'c','right')}
+ txt(k,X-43,v+7,'j','left');if(!barMenus.includes(k))txt('in '+(keys(hubs).find(h=>h!==k&&tileKeys(h).includes(k))||'More'),X+79,v+7,'c','right');
  textBlock(menuInfo[k][1],X-43,v+19,116,'b','left');hit('Open '+k,X-85,v,170,h,()=>goMenu(k));v+=h+4
  });
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')
 }
 function menuView(){
- let h=252,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor'}[scene];
+ let h=154,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor'}[scene];
  hits=[];alpha(.45*f,()=>rect(0,0,W,H,'k'));hit('Close menu',0,0,W,top-2,dismiss);
  frame(X-92,y,184,h+8,'h','c','g',4);
  menuGroups().forEach(([title,list],g)=>{
  let v=y+6+g*49;txt(title,X-84,v,'c','left');rect(X-80+tw(title),v+3,164-tw(title),1,'p');
- list.forEach(([s,id,fn,old],i)=>{
- let x=X-86+i*43,on=s===here,shut=menuShut(s)||old;
- frame(x,v+10,42,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
- spr(id,x+21,v+22,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',x+21,v+21);
- txt(s,x+21,v+33,shut?'B':'b');
- if(!shut&&(isFresh(s)||s==='Floor'&&calls.has(s)))oval(x+36,v+14,4,4,'k'),oval(x+36,v+14,3,3,'r'),dot(x+35,v+13,'w');
- else if(!shut&&calls.has(s))callMark(x+35,v+7);
- hit(s,x,top+16+g*49,42,35,()=>{if(shut)return notify(shut);menuSeen(s);fn()})
+ list.forEach(([s,id,fn,old,line],i)=>{
+ let w=line?85:42,x=X-86+i*(w+1),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+(line?16:21),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
+ frame(x,v+10,w,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
+ let icon=v+(line?27:22);spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
+ if(line){txt(s,x+30,v+18,shut?'B':'b','left');txt(line,x+30,v+30,shut?'B':'c','left')}else txt(s,x+21,v+33,shut?'B':'b');
+ if(!shut&&(fresh||s==='Floor'&&call))oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
+ else if(!shut&&call)callMark(x+w-7,v+7);
+ hit(s,x,top+16+g*49,w,35,()=>{if(shut)return notify(shut);if(!hubs[s])menuSeen(s);fn()})
  })
  });
  nav()
@@ -4532,6 +4533,28 @@ function bigRackView(){
 let bayID=0,zoom=null;
 // Set on leaving the shop floor for the bays, so Floor goes back to the same place.
 let cameFrom=null;
+// ---- Places with tabs. Each tab is [name, its row in menuInfo, its panel, how to open it, why it may be closed].
+const hubs={
+ 'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Decor','Decor','decor',()=>show('decor')],['Visitors','Visitors','regulars',()=>show('regulars')]],
+ Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
+ Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}]]
+};
+const hubOf=p=>keys(hubs).find(k=>hubs[k].some(a=>a[2]===p)),hubTab=k=>keys(hubs).flatMap(h=>hubs[h]).find(a=>a[1]===k),tabShut=a=>menuShut(a[1])||a[4]?.()||'';
+// A place opens with the first of its tabs, and lands on the first one that is open.
+const hubShut=h=>hubs[h].some(a=>!tabShut(a))?'':tabShut(hubs[h][0]);
+function openHub(h){let a=hubs[h].find(a=>!tabShut(a));if(a)door(a[1],a[3])()}
+// The title and tabs stay in the same place on every tab. Only the bottom edge moves, to fit what is inside.
+const HUB=345;
+function hubBox(h,s){
+ let y=round((H-HUB)/2),list=hubs[hubOf(panel)],n=list.length,w=floor((172-2*n)/n),calls=navCalls();
+ hits=[];alpha(.52,()=>rect(0,0,W,H,'k'));frame(X-92,y,184,h,'h','c','g',4);titleBar(s,y+4);
+ list.forEach((a,i)=>{
+ let [name,key,p,go]=a,x=X-85+i*(w+2),on=panel===p,shut=!on&&tabShut(a);
+ btn(name,x,y+31,w,21,()=>{if(on)return;if(shut)return notify(shut);menuSeen(key);go()},on?'green':shut?'off':'gold');hits.at(-1).label=name+' tab';
+ if(!on&&!shut){if(isFresh(key))callMark(x+w-10,y+22,'New');else if(calls.has(key))callMark(x+w-5,y+22)}
+ });
+ return y+57
+}
 function changeView(next,i=state.current){
  let walked=scene==='floor';if(walked)cameFrom={room:roomID,folk};
  let q0=state.tanks[i],onRack=large(q0)||!!q0?.sun,slot=onRack?0:min(5,smallTanks().filter(q=>q<i).length+max(0,i-state.tanks.length)),row=cabinetLayout().rows[floor(slot/2)],x=X-45+90*(slot%2),y=row.y+row.h-18-round(miniHeight(row.h)/2);
@@ -4549,7 +4572,25 @@ function openTank(i){changeView('home',i);if(tank()?.pet&&!tank().pet.name)show(
 function openBay(slot){
  if(slot>=state.slots){bayID=slot;return show('bay')}
  let n=smallTanks().length;if(slot>n){slot=n;notify('Bay '+(slot+1)+' needs a tank first')}
+ if(state.tanks.length&&!state.tanks[shelfTank(slot)]){bayID=slot;return show('newtank')}
  openTank(shelfTank(slot))
+}
+const TANK=20;
+function newTankView(){
+ let short=TANK-state.coins,y=modalBox(short>0?277:246,'Bay '+(bayID+1)),l=X-62,p=carriedOne();
+ // The bare shelf, with the outline of the tank that would stand there.
+ box(X-85,y,170,84,'k',3);box(X-84,y+1,168,82,'#42252c',3);for(let i=0;i<7;i++)rect(X-83+i*24,y+2,23,70,i%2?'#4d2c33':'#472830');
+ alpha(.13,()=>{for(let i=0;i<68;i++)rect(X-26-floor(i*.7),y+3+i,52+2*floor(i*.7),1,'h')});
+ rect(X-84,y+70,168,3,'f');rect(X-84,y+73,168,7,'d');rect(X-84,y+80,168,3,'b');
+ alpha(.55+.25*sin(T*3),()=>{for(let i=0;i<124;i+=8){rect(l+i,y+12,5,2,'u');rect(l+i,y+68,5,2,'u')}for(let i=0;i<58;i+=8){rect(l,y+12+i,2,5,'u');rect(l+123,y+12+i,2,5,'u')}});
+ frame(X-13,y+28,26,26,'y','j','m',3);rect(X-7,y+39,14,3,'j');rect(X-1,y+33,3,14,'j');
+ textBlock(p?'This bay is yours. Put a tank here and it could be a home for your '+p.kind.toLowerCase()+'.':'This bay is yours. All it needs is an empty tank.',X,y+92,160,'b');
+ frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+58,y+137);txt(TANK,X+66,y+133,'b','left');
+ txt('You have',X-77,y+148,'c','left');spr('coin',X+58,y+152);txt(state.coins,X+66,y+148,short>0?'r':'j','left');
+ if(short>0){
+ btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>notify('Tidying up and games earn coins.'),'off','coin');
+ doorBtn('Goals','See today\'s goals',X-85,y+209,170,26,()=>show('goals'),'gold','goalList')
+ }else btn('Buy tank',X-85,y+173,170,30,()=>{if(panel!=='newtank'||state.coins<TANK)return;state.current=state.tanks.length;startTank()},'green','',TANK)
 }
 function bayView(){
  let y=modalBox(222,'Bay '+(bayID+1)),price=bayCosts[bayID],ok=bayReady(bayID);
@@ -4557,8 +4598,8 @@ function bayView(){
  {
  let pal=closestFriend();
  textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
- txt('A tank costs 20 more.',X,y+108,'c');
- if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;chime(990);save()}dismiss()},'green','',price);
+ txt('You also need a tank, for 20 coins.',X,y+108,'c');
+ if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;chime(990);save();return show('newtank')}dismiss()},'green','',price);
  else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
  }
 }
@@ -5101,7 +5142,7 @@ function room(){
  if(!state.interior&&!menuShut('Floor'))callMark(X+31,2,'New')
 }
 function decorView(){
- let y=modalBox(310,'Decor'),s=design(),rank=reputation();
+ let y=hubBox(333,'Decor'),s=design(),rank=reputation();
  txt('Shop rank '+rank+'/6',X-80,y+2,'j','left');spr('coin',X+37,y+6);txt(state.coins,X+48,y+2,'b','left');
  keys(decor).slice(decorPage*6,decorPage*6+6).forEach((k,i)=>{
  let [name,cost,icon,level,from]=decor[k],v=y+20+i*37,owned=s.owned.includes(k),active=fitted(k),locked=rank<level;
@@ -5113,7 +5154,7 @@ function decorView(){
  dismiss();fx('win')
  },locked?'off':active?'gold':'green')
  });
- {let n=Math.ceil(keys(decor).length/6);btn('Page '+(decorPage+1)+'/'+n,X-85,y+244,84,23,()=>decorPage=(decorPage+1)%n,'green')};btn('Back',X+1,y+244,84,23,dismiss,'gold')
+ {let n=Math.ceil(keys(decor).length/6);btn('Page '+(decorPage+1)+'/'+n,X-85,y+244,84,23,()=>decorPage=(decorPage+1)%n,'green')};btn('Done',X+1,y+244,84,23,dismiss,'gold')
 }
 function barrelLesson(){
  let y=modalBox(301,'Your rain barrel'),x=X-85,cost=firstBarrel();
@@ -5247,7 +5288,7 @@ function progress(id){
  ledger();for(let b of [state.dayBook,state.weekBook])b.counts[id]=(b.counts[id]||0)+1
 }
 function goalsView(){
- let y=modalBox(312,'Noticeboard'),day=ledger(),wk=state.weekBook;
+ let y=hubBox(335,'Noticeboard'),day=ledger(),wk=state.weekBook;
  wk.counts.green=max(wk.counts.green||0,...state.tanks.map(t=>stats(t).green));
  txt('Shop rank '+reputation()+'/6',X,y+1,'j');txt(nextRank(),X,y+14,'c');
  goals.forEach(([id,title,goal,pay],i)=>{
@@ -5541,7 +5582,7 @@ function careView(){
  if(meal&&t.breakfast)spr('tick',x+72,v+8);
  if(i===1&&p?.name&&!rest)txt(drinkNote(t),x+41,v+27,'c')
  });
- btn('Inspect tank items',X-84,y+174,166,22,()=>{dismiss();tool='inspect'},'gold','leaf');
+ btn('Inspect tank items',X-84,y+174,103,22,()=>{dismiss();tool='inspect'},'gold');doorBtn('Routine','Routine',X+21,y+174,61,22,openClock);
  btn('Compost '+(t.fertiliser?'×'+t.fertiliser:t.bin.length?'on':t.scraps+'/3'),X-84,y+201,103,25,()=>show('bin'),'gold','feedplant');
  btn('Awards',X+21,y+201,61,25,()=>show('journal'),'gold');
  if(p?.awards.includes('Well fed')){let ms=untilNext(p.treatAt,TREATWAIT);btn(ms?'Next treat in '+timeToGrow(ms/HR):'Offer a treat',X-84,y+230,166,25,()=>care(t,'treat'),dozing(t)||ms?'off':'green','food');hits.at(-1).label='Offer a treat'}
@@ -5937,7 +5978,7 @@ function nightBox(x,y,w,h){
  for(let i=0;i<w*h/330;i++)if(sin(T*2+i)>-.5)dot(x+5+(i*47)%(w-10),y+5+(i*29)%(h-12),i%4?'x':'w')
 }
 function albumView(){
- let y=modalBox(312,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>!tierDone(q)),pick=albumPick||next?.[1]||'goldmoon';
+ let y=hubBox(335,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>!tierDone(q)),pick=albumPick||next?.[1]||'goldmoon';
  txt(m.got.length+' of '+kinds.length+' found',x+2,y+1,'j','left');txt('Next catch  '+round(moonChance()*100)+'%',X+83,y+1,'c','right');hit('About Moonlit',X+5,y-4,80,17,()=>openMoon());
  kinds.forEach((k,i)=>{
  let u=x+1+i%7*24,v=y+14+floor(i/7)*37,has=m.got.includes(k),on=pick===k;
@@ -6103,7 +6144,7 @@ function findArt(t){
 }
 }
 function findsView(){
- let y=modalBox(321,'Rare finds'),bag=state.finds||[];
+ let y=hubBox(seasonOpen()?341:306,'Rare finds'),bag=state.finds||[];
  txt(bag.length+'/8  collected',X,y+1,'j');
  treasures.forEach(([s,rank],i)=>{
  let u=X-85+i%2*86,v=y+16+49*floor(i/2),owned=bag.includes(i);
@@ -6113,7 +6154,7 @@ function findsView(){
  hit(owned?s:'Mystery find '+i,u,v,83,47,()=>{if(!owned)return notify('Try Explore - Forage');findID=i;show('find')})
  });
  textBlock('Forage, tidy the tank or look for a gift from your resident.',X,y+215,164);
- if(seasonOpen()){btn('Seasons',X-82,y+244,81,28,()=>openSeason(),'green');btn('Field book',X+1,y+244,81,28,()=>show('book'))}else btn('Field book',X-82,y+244,164,28,()=>show('book'))
+ if(seasonOpen())btn('Seasons',X-82,y+244,164,28,()=>openSeason(),'green')
 }
 function storedAt(id){return state.tanks.findIndex(t=>t.displays?.some(d=>d.id===id))}
 function storeFind(id){for(let t of state.tanks)if(t.displays)t.displays=t.displays.filter(d=>d.id!==id)}
@@ -6655,7 +6696,7 @@ function shopSign(top){
 
 function openShopfront(){show('front')}
 function frontView(){
- let s=shopData(),y=modalBox(338,s.name),r=reputation(),id=caller();
+ let s=shopData(),y=hubBox(314,s.name),r=reputation(),id=caller();
  frame(X-85,y,170,59,'w','d','g');spr('ribbon',X-68,y+17,2);
  txt('Rank '+r+'  '+ranks[r-1][0],X+13,y+9,'j');
  txt(nextRank(),X+13,y+25,'b');
@@ -6665,12 +6706,9 @@ function frontView(){
  btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,'green','heart');
  btn('Style shop',X-84,y+121,82,27,()=>show('style'),'gold','shop');
  btn('Rename',X+2,y+121,82,27,renameShop,'gold');
- btn('Ranks',X-84,y+155,82,27,()=>show('ranks'),'gold','ribbon');
- btn('Goals',X+2,y+155,82,27,()=>show('goals'),'gold','coin');
- btn('Regulars',X-84,y+189,82,27,()=>show('regulars'),'gold');if(yarnsReady().length)callMark(X-8,y+185);
- btn('Decor',X+2,y+189,82,27,()=>show('decor'),'gold','leaf');
- btn('Scrapbook'+(s.unread?'  +'+s.unread:''),X-84,y+223,82,28,openMemories,'green');btn('Shopkeeper',X+2,y+223,82,28,openKeeper,'gold');
- doorBtn('Floor','Shop floor',X-84,y+258,82,26,openFloor,'dark');btn('Tank bays',X+2,y+258,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
+ btn('Ranks',X-84,y+154,82,27,()=>show('ranks'),'gold','ribbon');btn('Shopkeeper',X+2,y+154,82,27,openKeeper,'gold');
+ btn('Scrapbook'+(s.unread?'  +'+s.unread:''),X-84,y+187,168,27,openMemories,'green','book');
+ doorBtn('Floor','Shop floor',X-84,y+221,82,26,openFloor,'dark');btn('Tank bays',X+2,y+221,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
 }
 function renameShop(){
  let s=shopData();
@@ -6687,7 +6725,7 @@ function rankView(){
  btn('My shop',X-84,y+257,168,26,openShopfront)
 }
 function customerBook(){
- let y=modalBox(340,'Regulars'),s=shopData();
+ let y=hubBox(311,'Regulars'),s=shopData();
  txt(s.visits+' bay visits    '+s.tips+' in tips',X,y+1,'j');
  locals.forEach(([name,role],id)=>{
  let x=X-85+(id%2)*86,v=y+17+floor(id/2)*71,n=s.regulars[id];
@@ -6696,7 +6734,7 @@ function customerBook(){
  let told=yarnCount(id);for(let i=0;i<4;i++){rect(x+75,v+6+i*8,5,5,'k');rect(x+76,v+7+i*8,3,3,i<told?'r':'D')}
  hit(name,x,v,84,69,()=>openRegular(id));if(yarnReady(id))callMark(x+15,v-2,'New')
  });
- txt(practice?'Repeat requests pay 2 extra coins.':'Tap a visitor to follow their story.',X,y+237,'c');btn('My shop',X-84,y+257,168,26,openShopfront)
+ txt(practice?'Repeat requests pay 2 extra coins.':'Tap a visitor to follow their story.',X,y+237,'c')
 }
 // ---- Visitor stories. Every regular has four chapters. They tell the next one after you help them, and the third needs a favour first.
 // shopData().yarn holds n (chapters heard), r (which reply was picked for each), at (visits when the last was told) and ok (favours done).
@@ -7441,7 +7479,7 @@ function bigCard(id,x,y){
  rect(x+5,y+191,w-10,12,edge);txt(name,x+10,y+193,'w','left');txt(cardNo(id),x+w-10,y+193,'w','right')
 }
 function folderView(){
- let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=first,y=modalBox(300,picking?'Pick a card':'Card folder'),news=state.cards?.news||[];
+ let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=first,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
  txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?cardPage>first?'Seasons':'Achievements':'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
  if(last)starCards.slice((cardPage-first)*STARS,(cardPage-first+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
@@ -9655,7 +9693,7 @@ function homeTab(p,y){
  frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(label,X-76,v+6,'b','left');txt(n+' / '+(low?'max ':'')+goal+needUnit(label),X+76,v+6,ok?'j':'c','right')
  });
  let go=()=>changeView('home',homeBay),v=y+113;
- if(!t)btn('Buy tank',X-85,v,170,30,()=>{state.current=homeBay;startTank()},'green','',20);
+ if(!t)btn('Buy tank',X-85,v,170,30,()=>{if(state.coins<TANK)return notify('Save '+(TANK-state.coins)+' more coins for a tank');state.current=homeBay;startTank()},state.coins<TANK?'off':'green','',TANK);
  else if(pair)btn(fits?'Move in with '+(t.pet.name||'its match'):'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
  else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop');
  else if(noHome(p))btn(roomSoon(),X-85,v,170,30,()=>changeView('bays'),'gold');
@@ -9950,15 +9988,15 @@ function redView(){
 }
 let statusPage=0;
 function statusView(){
- let y=modalBox(338,'Species status');txt('How each species is doing in real life',X,y,'c');
+ let y=hubBox(344,'Species status');txt('How each species is doing in real life',X,y,'c');
  let pages=Math.ceil(kinds.length/10);statusPage%=pages;
  kinds.slice(statusPage*10,statusPage*10+10).forEach((k,i)=>{
- let v=y+13+i*25,known=state.known.includes(k);frame(X-85,v,170,24,known?'w':'p','d','g');
+ let v=y+13+i*24,known=state.known.includes(k);frame(X-85,v,170,23,known?'w':'p','d','g');
  petSprite({kind:k,coat:0},X-70,v+12,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
  txt(known?k:'???',X-54,v+8,'b','left');let c=known?redOf(k)[0]:'Not found yet',w=tw(c)+10;frame(X+81-w,v+5,w,13,known?redOf(k)[1]:'D','b','w',1);txt(c,X+81-round(w/2),v+8,'k');
- hit(k+' status',X-85,v,170,24,()=>openRed(k,'status'))
+ hit(k+' status',X-85,v,170,23,()=>openRed(k,'status'))
  });
- btn('Field book',X-85,y+268,60,26,()=>{tab=0;show('book')},'gold');btn('Page '+(statusPage+1)+'/'+pages,X-23,y+268,52,26,()=>statusPage++,'gold');btn('Reserve',X+31,y+268,54,26,openReserve,'green')
+ btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
 const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5]};
@@ -10012,7 +10050,7 @@ function popMeter(q,y){
 }
 function giftText(q){return q.coins?q.coins+' coins':decor[q.gift][0]}
 function reserveView(){
- let y=modalBox(336,'Nature reserve'),r=state.reserve,total=Object.values(r?.homes||{}).reduce((a,b)=>a+b,0);
+ let y=hubBox(state.reserve?330:336,'Nature reserve'),r=state.reserve,total=Object.values(r?.homes||{}).reduce((a,b)=>a+b,0);
  reserveScene(y);
  if(!r){
  txt('A quiet place that needs help',X,y+113,'j');
@@ -10028,11 +10066,9 @@ function reserveView(){
  for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+26,w-1,5,'b');rect(u+7+j*w,v+27,w-3,3,j<popOf(q)?popColours[n]:'D')}
  hit(q.title,u,v,84,35,()=>openNotice(q))
  });
- btn('Graphs',X+1,y+229,84,35,()=>show('trends'),'green','graphIcon');hits.at(-1).label='Populations over time'
+ btn('Map',X+1,y+229,84,35,()=>show('wild'),'green','map')
  }
- if(r){
- btn('Species status',X-85,y+268,98,27,()=>show('status'),'gold');btn('Map',X+15,y+268,70,27,()=>show('wild'),'gold','leaf')
- }else{btn('Species status',X-85,y+264,98,27,()=>show('status'),'gold');btn('Map',X+15,y+264,70,27,()=>show('wild'),'green','leaf')}
+ if(!r)btn('Map',X-85,y+243,170,27,()=>show('wild'),'green','map')
 }
 function noticeView(){
  let q=notices.find(a=>a.id===noticeID),y=modalBox(322,noticeTitle(q)),done=noticeDone(q),a=candidate(q),known=state.known.includes(q.kind);
@@ -10108,7 +10144,7 @@ function popMark(u,v,work){
  else{for(let j=-4;j<5;j++)rect(u-4+abs(j),v+j,9-2*abs(j),1,'w');for(let j=-3;j<4;j++)rect(u-3+abs(j),v+j,7-2*abs(j),1,'j');rect(u,v-1,1,3,'m')}
 }
 function trendsView(){
- let y=modalBox(328,'Populations over time');if(!state.reserve)return openReserve();
+ let y=hubBox(326,'Populations over time');if(!state.reserve)return openReserve();
  let span=historySpan();txt('What your releases have changed',X,y,'j');
  notices.forEach((q,i)=>{
  let v=y+12+i*34,n=popLevel(q),known=state.known.includes(q.kind);
@@ -10116,8 +10152,7 @@ function trendsView(){
  txt(known?plural(q.kind,2).replace(/^./,a=>a.toUpperCase()).replace('Sand lizards','Lizards'):'???',X-58,v+7,'b','left');txt(popNames[n],X-58,v+19,n===3?'j':n?'c':'r','left');
  popGraph(q,X-3,v+4,83,24,span);hit(q.title+' graph',X-85,v,170,33,()=>openHistory(q))
  });
- txt('Game numbers, not real counts',X,y+252,'c');
- btn('Species status',X-85,y+263,98,27,()=>show('status'),'gold');btn('Reserve',X+15,y+263,70,27,openReserve,'green')
+ txt('Game numbers, not real counts',X,y+253,'c')
 }
 function historyView(){
  let q=notices.find(a=>a.id===historyID);if(!state.reserve)return openReserve();
@@ -10150,17 +10185,16 @@ function historyView(){
  btn('All graphs',X-85,y+250,84,25,()=>show('trends'),'gold');btn('Real life',X+1,y+250,84,25,()=>openRed(q.kind),'gold')
 }
 function friendsView(){
- let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=modalBox(300,'Old friends');friendPage%=pages;
+ let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(pages>1?308:276,'Old friends');friendPage%=pages;
  if(!list.length)textBlock('When a critter returns to the wild, its page stays here for good.',X,y+80,146);
  list.slice(friendPage*3,friendPage*3+3).forEach((f,i)=>{
  let v=y+i*70;frame(X-85,v,170,67,f.moonlit?'#dfe6ff':'w',f.moonlit?'z':'d','g');petSprite(f,X-58,v+28,2);starRow(f,X-58,v+56);
  txt(f.name,X+26,v+8,'j');txt((f.moonlit?'Moonlit ':'')+f.kind,X+26,v+21,'b');txt(f.days+(f.days===1?' day':' days')+' / '+f.trait,X+26,v+34,'c');
  txt(f.gift?'Left a '+f.gift.toLowerCase():'Set free',X+26,v+47,'c')
  });
- if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+226,84,28,()=>friendPage=(friendPage+1)%pages,'gold');
- btn('Field book',pages>1?X+1:X-85,y+226,pages>1?84:170,28,()=>{tab=0;show('book')},'green','book')
+ if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+215,170,28,()=>friendPage=(friendPage+1)%pages,'gold')
 }
-const wildViews={young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -10591,6 +10625,7 @@ function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
  setGrain(scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:1);
+ if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
  hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
