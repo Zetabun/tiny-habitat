@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.30.1 · Phase 30 · 28 December 2026
+Game version 0.31.0 · Phase 31 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -357,7 +357,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 ### Pairs, eggs and young
 
 - Two of one species, one male and one female, can share a tank. `t.pet` is the one shown in panels and `t.mate` is its partner. Tap either one, or **Swap**, to change over with `swapPair`. Meals, drinks, play and care reach both. `partnerView` draws the partner with the ordinary movement code.
-- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%. A miss starts again. After an egg the pair rests for a day.
+- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%, plus up to 8 points for friendship, see Phase 31. A miss starts again. After an egg the pair rests for a day.
 - The egg waits in the nest until the player takes it to the incubator, see Phase 9. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
 - A neglected pair goes exploring together and comes home together.
 
@@ -557,6 +557,30 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - **Never write Mabel in game text.** Use `keeperName()`, and `keeperArt(x,y,size)` for the small portrait. The counter picks `bigMabel` or `bigKeeperMan`, and `customerArt` draws visitor 6 as the keeper. Older notes in this file say Mabel for whoever is in charge. Do not use he or she for the keeper in game text.
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
+
+## Phase 31 · Pairs together
+
+### Moments
+
+- A pair shares five moments: play, a meal, sleep, the species' own way of showing affection, and a stroll side by side. `duoWays` gives each species its game, the style of its affection and that affection's name. A new species needs an entry, and no two share a name.
+- `duoNow(t)` says which moment is on, from `T` alone, so the tank, the shelf and photos agree and nothing is saved. One comes round every 26 seconds (`DUO`) and lasts 9.5. New friends skip every other turn. Later steps skip every third. Photo mode skips none.
+- `duoPlace` gives each of the two its place, and `joined` blends them in and out of their ordinary movement at the end of `motion`. The one with the lower seed leads, so swapping who is shown changes nothing. Keep both inside the glass, and never let them jump.
+- A tap, a stroke or something to look at ends a moment gently. There are none while either is hungry, thirsty, ill or sulking, or while the player is playing a game with them.
+- `beside` reads where the host would be without a moment. Do not pass it the blended position, or the partner jumps.
+- `feast` brings both to the bowl after a meal or treat. It is not saved.
+
+### Friendship
+
+- `pals` on each critter holds its last four partners by seed, with the time spent together. It belongs to the critters, so it survives a move, and it never goes down. Nothing may lower it.
+- `befriend` runs inside `advance`, so time away counts the same. It needs both fed and watered, and runs twice as fast while both have fun. `PALS` gives the steps: Close at 1 day, Inseparable at 5.
+- Sleeping together and affection need Close. Side by side needs Inseparable. Each step adds 4 points to the egg chance.
+- `t.closer` marks a new step for the hint and the away report until the player opens the page. Pairs from before 0.31.0 start Close if they had already tried for an egg.
+
+### Pages and photos
+
+- `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
+- The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
+- `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
 ## 0.30.1 · Tidy-up
 
@@ -1045,6 +1069,7 @@ node phase270.cjs
 node phase280.cjs
 node phase290.cjs
 node phase300.cjs
+node phase310.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
