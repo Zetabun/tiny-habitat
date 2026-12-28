@@ -1041,7 +1041,7 @@ function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let f
 function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
-const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
@@ -1059,8 +1059,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.36.0';
+const VERSION='0.36.1';
 const CHANGES=[
+ ['0.36.1','Why is it snowing?',['The Wildlife map now names the season and shows when it ends.','Tap the season under the map to see why the land looks as it does, and what will change next.']],
  ['0.36.0','Every one is different',['New critters now have their own markings, such as spots, stripes or patches, in five colours.','Some have Socks, a Mask or a Star too.','Young take each part of their look from one parent, with a small chance of something new.','Moonlit critters have glowing gold markings.','Tap the underlined coat on a critter\'s page to see its look. Critters you already have stay the same.']],
  ['0.35.1','Play offline',['The game now opens without a connection. Open it once online first.','Settings has a Play offline page. On iPhone and iPad it shows how to move your game to the Home Screen app.','When a new version is out, the game offers it and saves before it updates.','Opening the game in a second tab pauses the first, so an old tab can no longer save over newer progress.']],
  ['0.35.0','A simpler menu',['More now has 10 buttons instead of 20. Nothing has been taken out.','My shop has tabs for your shop, goals, decor and visitors.','Collection has tabs for cards, Moonlit critters, finds and old friends. Reserve has graphs and species status. The guide is in your field book.','An empty bay now shows what a tank costs and how much you have, instead of the front page.']],
@@ -2241,7 +2242,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -3390,6 +3391,21 @@ function mapFind(q,u,v){
 }
 function seasonPicture(s,x,y,w,h){
  frame(x-2,y-2,w+4,h+5,'n','a','j');ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();gardenView(x,y,w,h,s===3?'cloud':'sun',s===seasonOf()?clockPhase():'Day',s);ctx.restore()
+}
+// The season, on the map itself: snow with no reason given looks like a fault.
+function seasonLine(y,eggs){
+ let s=seasonOf(),words=seasonNames[s]+(eggs?'':' until '+dateWords(seasonEnds()-1)),x=eggs?X-7:X-79;spr('smS'+s,x,y+4);txt(words,x+9,y,'j','left');rect(x+9,y+9,tw(words),1,'m');
+ txt(state.known.length+'/'+kinds.length,X+84,y,'c','right');
+ hit('About the season',x-7,y-4,X+48-x+7,16,()=>show('seasonwhy'));hit('Species found',X+50,y-4,36,16,()=>notify(state.known.length+' of '+kinds.length+' species found'))
+}
+const seasonLand=['Blossom opens and the grass turns fresh and green.','The trees are in full leaf and everything is green.','Leaves turn red and gold, then blow away in the wind.','Snow covers the land, and cloudy days bring more of it.'];
+function seasonWhyView(){
+ let s=seasonOf(),next=(s+1)%4,open=seasonOpen(),y=modalBox(293,seasonNames[s]+' on the map'),x=X-85;
+ seasonPicture(s,x+2,y+2,166,52);
+ [['smS'+s,'The map follows the calendar in Britain. '+seasonNames[next]+' starts on '+dateWords(seasonEnds())+'.'],['leaf',seasonLand[s]],
+ ['paw',open?'Some critters come more often in '+seasonNames[s].toLowerCase()+'. A green arrow marks who is easier to catch now.':'Find 5 species and the season will change who comes to your traps too.'],
+ ['temp','The season does not change how warm your tanks are.']].forEach(([icon,line],i)=>{let v=y+62+i*38;frame(x,v,170,36,'w','d','g');spr(icon,x+16,v+17);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)});
+ if(open){btn('Seasons',x,y+219,84,29,()=>openSeason(),'green','leaf');btn('Wildlife map',X+1,y+219,84,29,()=>show('wild'),'gold')}else btn('Wildlife map',x,y+219,170,29,()=>show('wild'),'green','map')
 }
 const inkAll=()=>Object.fromEntries(keys(P).map(c=>[c,'c']));
 function seasonView(){
@@ -9505,7 +9521,7 @@ function lockedCard(v){
  rect(l,v+51,w-26,8,'b');rect(l+1,v+52,w-28,6,'p');rect(l+1,v+52,round((w-28)*min(1,have/need)),6,'l');txt(have+'/'+need,X+79,v+51,'j','right')
 }
 function mapView(){
- let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,'Wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
+ let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,seasonNames[seasonOf()]+' wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
  if(spotShut(s,open))s=spotID=0;
  txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':open<areas.length?areas[open].name+(open>3?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
@@ -9552,9 +9568,9 @@ function mapView(){
  btn('Supplies',X-85,y+254,55,27,()=>show('outfit'),'gold');btn('Catch bait',X-28,y+254,57,27,()=>openHunt(spotID%3),'gold');
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+31,y+254,54,27,()=>show('carrier'));hits.at(-1).label='Carrier'
  }
- let line='Trips  '+(w.trips||0)+'     Species  '+state.known.length+'/'+kinds.length;
- if(eggs){btn('Eggs ×'+eggs,X-85,y+284,68,22,openBasket,'dark','shellEgg');hits.at(-1).label='Egg basket   ×'+eggs;txt('Species  '+state.known.length+'/'+kinds.length,X+34,y+291,'c')}
- else txt(calm&&!w.trips?'Tap a misty tile to see what opens it':line,X,y+(first?290:286),'c')
+ if(eggs){btn('Eggs ×'+eggs,X-85,y+284,68,22,openBasket,'dark','shellEgg');hits.at(-1).label='Egg basket   ×'+eggs;seasonLine(y+291,true)}
+ else if(calm&&!w.trips)txt('Tap a misty tile to see what opens it',X,y+290,'c');
+ else seasonLine(y+(first?290:286))
 }
 // Opens the trap screen of the current area.
 function openForest(){
@@ -10436,7 +10452,7 @@ function friendsView(){
  });
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+215,170,28,()=>friendPage=(friendPage+1)%pages,'gold')
 }
-const wildViews={look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

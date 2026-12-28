@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.36.0 · Phase 36 · 28 December 2026
+Game version 0.36.1 · Phase 36.1 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -704,6 +704,7 @@ The aim is that a new player meets a pair and a baby in the first few days, befo
 - **Prizes.** All four finds of a season earn its piece in `seasonPieces` (laid out like `giftPieces`, drawn by `seasonArt`) and its card.
 - **Data.** `state.season` holds `got`, `at`, `seen` and `told`. It is absent until needed, and `validSeason` checks it.
 - **When it opens.** The new look is for everyone. Finds, favourites, the Seasons page and the notice wait for five species (`seasonOpen`) and are off in practice.
+- **On the map.** The title names the season. `seasonLine` under the map shows when it ends and opens `seasonWhyView`, which says why the land looks as it does. Both work from the first day, before the Seasons page opens.
 - **Screens.** `seasonView` (panel `season`) opens from the almanac on the map, from Rare finds and from the card folder. `seasonFoundView` shows a new find.
 - The card folder has two pages of achievements now: `kindPages()` is the first of them.
 - Hints are shuffled afresh each round, so no tip can always fall on a beat that a goal takes.
