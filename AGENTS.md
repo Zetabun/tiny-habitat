@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.25.0 · Phase 25 · 27 December 2026
+Game version 0.26.0 · Phase 26 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,6 +558,35 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 26 · Tank temperature
+
+- The user asked for a thermometer on the tank, ranges that are fairly true to life, and heaters and coolers. The Sun room as a naturally warm place for tanks is the planned next step (0.27.0).
+- **Degrees.** `c.warm` is still counted in points. `degrees` turns them into real ones: 16 + 2 per point, so an ordinary tank is 20°C. `stats` returns both `c.warm` and `c.deg`. Show players degrees only, never points.
+- **Ranges.** `tempRange` holds a low and high for every species. `tempOff` says too cold (-1), right (0) or too hot (1). `homeFits(kind, c, critter)` is the only test for "does this home suit it": use it instead of `species[k][4]`, which now leaves out the upper limits.
+- **Older homes.** Saves without `state.temps` are from before ranges. On loading, anybody whose home is outside its range gets `p.used`, the temperature they are used to, and `rangeOf` stretches to include it. Nobody's home failed because of the update. New arrivals in the same tank follow the normal range.
+- **Wrong temperature.** Comfort falls to 57, as in any unsuitable home, and growing up, habitat growth and courtship pause. Health never falls because of it. The user agreed to this. Do not add illness.
+- **Heater and cooler.** `t.heat` and `t.cool` belong to one tank: `{lv}` from 0 (off) to 3. A heater adds 4°C a step and costs 90, a cooler takes 2°C a step and costs 110. Only one can be on. `setClimate` changes a setting and keeps the share of time water had left. `bestLevel` picks the first setting when one is bought or moved. There are no running costs.
+- **On screen.** `climateArt` draws the thermometer on the right rim and the heater or cooler on the left, outside the tiles, so they never cover one. The green band is the range of whoever lives there or is about to. `climateView` lists what warms and cools the tank (`heatParts`). Anything new with warmth needs a line there.
+- **When it appears.** With the fourth species, or sooner if a resident or a guest needs heat or cool water, or the tank is too hot (`thermoOpen`). `state.temps` is 1 until the panel is opened, then 2.
+- `eggNeeds` lists Warmth for the species that need special temperatures. For everyone else it adds a line only while the tank is outside their range.
+- Older notes below give warmth in points. Warmth 7 was 30°C. The sand lizard and gecko now need 28°C, the hermit crab 22°C and the scorpion 24°C.
+- **Where the figures come from.** Search results read on 27 December 2026, not the full pages. Care guides back the axolotl (16 to 18°C best, never above 22 to 24), the crested newt (about 15 to 20°C) and the Moorish gecko (25 to 28°C with a basking spot near 30 to 35). Studies back 20°C for the garden snail and earthworm, with lasting harm to the earthworm from 25°C, and 20 to 30°C for the field cricket. The rest are careful estimates from where each species lives. Check them before using them outside the game.
+  - https://www.rvc.ac.uk/Media/Default/small-animal/documents/Axolotl%20care.pdf
+  - https://www.caudata.org/triturus/tricap.html
+  - https://vetverified.com/articles/moorish-gecko-the-tenacious-climber-of-the-mediterranean
+- `phase260.cjs` covers every range against its rule, words and likes, everything that adds heat, both machines, ten hours at right and wrong temperatures, pairs, moving in, older homes, hints, damaged saves and the panel at seven sizes.
+
+| Species | Range | Species | Range |
+|---|---|---|---|
+| Woodlouse, snail | 14-24°C | Field mouse | 15-26°C |
+| Cricket | 18-32°C | Spider | 16-30°C |
+| Ladybird | 15-28°C | Sand lizard, gecko | 28-34°C |
+| Frog, toad, firefly, moss sprite | 12-24°C | Hermit crab | 22-32°C |
+| Butterfly | 16-32°C | Scorpion | 24-36°C |
+| Hedgehog | 16-26°C | Axolotl | 14-18°C |
+| Newt | 12-20°C | Earthworm | 10-22°C |
+| Ember drake | 36°C or more | | |
+
 ## Phase 25 · Weather
 
 - Four kinds: sun, cloud, rain and wind. The user chose this smaller plan over a version with fog, snow and a forecast board. Seasons are a possible later update.
@@ -874,7 +903,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -931,6 +960,7 @@ node phase242.cjs
 node phase243.cjs
 node phase244.cjs
 node phase250.cjs
+node phase260.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

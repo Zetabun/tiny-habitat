@@ -23,7 +23,7 @@ function run(){
  for(let [t,k,name] of [[sunny,'Sand lizard','Sunny'],[pond,'Frog','Basil']]){
  t.plan={kind:k};arrive(t,n-60000);t.pet.name=name;t.pet.seed=123;t.step=8
  }
- assert.equal(readings(stats(sunny)).map(q=>q.word).join('/'),'Dry/Cosy/Sparse/Hot/Lit');
+ assert.equal(readings(stats(sunny)).map(q=>q.word).join('/'),'Dry/Cosy/Sparse/Warm/Lit');
  assert.equal(readings(stats(pond))[0].word,'Wet');
  let front=ctx,full=[],mini=[],paint=paintHabitat;
  paintHabitat=function(t,c,build,small){
