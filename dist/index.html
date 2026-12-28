@@ -1004,7 +1004,7 @@ const adultHere=()=>state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&grown(p,now())
 const firstCare=()=>state.tanks.some(t=>t.step===7)?'Tap Bays first':'Care for your first critter first';
 // After the first home there are two short steps: a second trap, then a game. They keep a new player from meeting everything at once.
 const settledIn=()=>homeDone()&&((state.wild?.trips||0)>1||state.known.length>1||state.slots>1);
-const madeFriends=()=>settledIn()&&(state.dayBook?.plays>0||state.slots>1||state.known.length>1||bayReady(1)||state.tanks.some(t=>t.pet&&sleepAt(t.pet,now())));
+const madeFriends=()=>settledIn()&&(state.dayBook?.plays>0||state.slots>1||state.known.length>1||state.awards.includes('Settled in')||state.tanks.some(t=>t.pet&&sleepAt(t.pet,now())));
 const notYet=()=>!homeDone()?firstCare():!settledIn()?'Set another trap first':'Play with your critter first';
 const menuInfo={
  Shop:['shop','',()=>state.tanks.length>0,'Buy a tank first'],
@@ -1058,8 +1058,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.34.1';
+const VERSION='0.34.2';
 const CHANGES=[
+ ['0.34.2','Bait jars and bay 2',['Live bait now lives in three glass jars on a shelf. You can see what is inside, and how many.','Tap a jar to choose it. The card below shows who eats that bait, and has the Feed button.','Bay 2 opens for 150 coins once your first habitat is done. The 24 hour wait is gone.']],
  ['0.34.1','Water goes down',['Each drink from a dish or pond now uses a little water, as well as what dries up.','You can see a dish getting lower, and top it up before it is empty.','Tap a dish or pond to see about how long its water will last.']],
  ['0.34.0','Real meals',['Feed now shows what you have. Live bait and food from the tank make a full meal.','Foraged scraps are always free. They are half a meal, but they keep a critter well for a day.','A drink comes from the dish or pond, then a jug or your barrel. If you run out, there is still a sip.','Breakfast uses the same food and water. A treat is now a small snack, every four hours.']],
  ['0.33.0','Families sooner',['Tap a lone adult, then Find a partner. Its own bedding goes in the trap, so only a match will come.','The first search always works, and takes about ten minutes.','A first pair lay an egg sooner, and it hatches in about an hour.','The first critter in a new game is already grown up.','Heather hill, the Rocky shore and the Deep wood open a little later. Any you had open stay open.']],
@@ -1870,7 +1871,7 @@ const chores={
  Rake:['Drag to rake',2,'rake'],Refill:['Hold to refill',2,'drop'],Trail:['Rub the snail trail',2,'sponge']
 };
 const rewards={
- 'Settled in':[30,'24 comfortable hours','Second bay available'],
+ 'Settled in':[30,'24 comfortable hours','A First home medal'],
  'Well fed':[25,'10 meals','Treats in Care'],
  'Growing up':[100,'5 days of good care','Adult appearance'],
  'First week':[75,'7 days in residence','Star lily in Extras'],
@@ -2384,9 +2385,8 @@ function nextGoal(){
  if(practice||!state.tanks.length)return null;
  let found=state.known.length,bays=()=>changeView('bays'),book=()=>{tab=0;show('book')};
  if(state.slots===1){
- if(bayReady(1))return state.coins>=bayCosts[1]?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:bayCosts[1],of:bayCosts[1],icon:'coin',go:bays}:{s:'Save '+bayCosts[1]+' coins to open bay 2.',n:state.coins,of:bayCosts[1],icon:'coin',go:()=>show('goals')};
- let p=state.tanks[0].pet;
- return p&&{s:'Keep '+(p.name||'your critter')+' comfortable for 24 hours to unlock bay 2.',n:min(24,floor(p.good)),of:24,unit:'h',icon:'heart',go:()=>tank()?.pet===p?show('fit'):bays()}
+ if(bayReady(1))return state.coins>=bayCosts[1]?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:bayCosts[1],of:bayCosts[1],icon:'coin',go:bays}:{s:'Save '+bayCosts[1]+' coins to open bay 2.',n:state.coins,of:bayCosts[1],icon:'coin',go:menuShut('Goals')?bays:()=>show('goals')};
+ return null
  }
  if(smallTanks().length<state.slots)return {s:'Set up a habitat in bay '+(smallTanks().length+1)+'.',n:smallTanks().length,of:state.slots,icon:'bays',go:bays};
  let up=state.slots,cost=bayCosts[up];
@@ -4238,7 +4238,7 @@ function cabinetLayout(){
 }
 // Later bays open in order. Each has its own milestone as well as a price.
 function bayGoal(i){
- if(i===1)return state.awards.includes('Settled in');
+ if(i===1)return homeDone()||state.awards.includes('Settled in');
  if(i===2)return state.known.length>=5;
  if(i>3)return state.known.length>=[10,15][i-4];
  return i===3&&state.awards.includes('Best friend')
@@ -4555,8 +4555,8 @@ function bayView(){
  let y=modalBox(222,'Bay '+(bayID+1)),price=bayCosts[bayID],ok=bayReady(bayID);
  spr('lock',X,y+18,2);spr('coin',X-14,y+47);txt(price+' coins',X+1,y+43,'b','left');
  {
- let h=max(0,...state.tanks.map(t=>t.pet?.good||0)),pal=closestFriend();
- textBlock(ok?['','Your first resident settled in. This shelf space is ready.','Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Earn Settled in with 24 hours of good comfort. Progress '+min(24,floor(h))+'/24 hours.',X,y+65,152);
+ let pal=closestFriend();
+ textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('A tank costs 20 more.',X,y+108,'c');
  if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;chime(990);save()}dismiss()},'green','',price);
  else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
@@ -8664,7 +8664,7 @@ const starters=['Woodlouse','Snail','Cricket'];
 const firstTrip=()=>!state.wild?.trips&&!state.wild?.set;
 // In a new game the second trap is short and always brings somebody new, so the first visit has a second surprise.
 const SOON_MS=600000;
-const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.set&&state.known.length===1&&state.slots===1;
+const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.set&&state.known.length===1&&state.slots<3;
 const trapSpan=z=>z.short?SOON_MS:WINDOW_MS;
 function oddsAt(s,j,b,n=now()){
  let q=chances(s,j,b,n);if(!soonTrip())return q;
@@ -9643,7 +9643,7 @@ const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!
 function roomSoon(){
  if(state.slots>1)return 'Every bay is full for now';
  if(bayGoal(1))return state.coins>=bayCosts[1]?'Bay 2 is ready to open!':'Bay 2 costs '+bayCosts[1]+' coins';
- let n=max(1,Math.ceil(24-(state.tanks[0]?.pet?.good||0)));return 'Bay 2 opens in '+n+' good hour'+(n>1?'s':'')
+ return 'Finish your first habitat first'
 }
 function homeTab(p,y){
  let max=state.tanks.length+(smallTanks().length<state.slots?1:0);homeBay=min(homeBay,max-1);
@@ -10266,7 +10266,7 @@ function openBed(j){
  scene='bays';setSide('');tool='';show('bed')
 }
 function openHunt(k){baitIndex=k;tool='';show('hunt')}
-function openJars(){show('jars')}
+function openJars(){jarPick=-1;show('jars')}
 function openBaitRack(){tool='';show('rack')}
 function showBaitShop(){show('baitShop')}
 function baitSprite(k,adult,x,y,size=1,seed=0){
@@ -10490,22 +10490,90 @@ function bedView(){
  btn('Both tanks',X-85,y+276,170,25,openBaitRack,'dark','bays')
 }
 function growTimeFor(k){return baitKinds[k].minutes*60000}
+// Three glass jars on a shelf. Tap one to choose it, and whatever lives inside gives a hop.
+let jarPick=-1,jarTap={k:-1,at:-9};
+const JAR=[26,74];
+// Up to seven are drawn, each with its own place and habits. The label has the real number.
+function jarLife(k,x,y,n){
+ let hop=jarTap.k===k?max(0,1-(T-jarTap.at)*1.6):0;
+ for(let i=0;i<min(n,7);i++){
+  let f=T*(1+i*.13)+i*2.4;
+  if(k===0){
+   // Worms lie on top of the soil or tunnel along the glass.
+   let [u,v]=[[6,-35],[9,-24],[-8,-20],[8,-9],[-3,-37],[-9,-8],[1,-15]][i];
+   if(i!==0&&i!==4)box(x+u-9,y+v-4,18,8,'#3d2631',3);
+   spr('worm',x+u+round(sin(f*.6)),y+v-round(hop*(i===0||i===4?7:1)),1,sin(f*.25+i)<0)
+  }else if(k===1){
+   // Aphids walk up and down the sprig and its leaves.
+   let [u,v]=[[8,-43],[-10,-36],[1,-30],[10,-27],[-10,-20],[0,-49],[1,-14]][i];
+   spr('aphid',x+u+round(sin(f*.4)*2),y+v-round(hop*4)+round(sin(f*.7)),1,cos(f*.4)<0)
+  }else{
+   // Flies circle, and now and then one settles on the fruit.
+   let rest=i%3===2&&sin(f*.3)>.2&&!hop,u=rest?-7+i*3:sin(f*1.3+i)*12,v=rest?-10:-24-i%4*6+sin(f*2.1)*5-hop*5;
+   baitSprite(2,true,x+u,y+v,1,rest?0:i)
+  }
+ }
+}
+function baitJar(k,x,y,n,on){
+ let [w,h]=JAR,l=x-w+3,t=y-h,wide=2*w-5,cold=n?0:1;
+ oval(x,y+1,w-1,3,'#1b142499');
+ if(on)alpha(.55+.25*sin(T*4),()=>box(l-2,t-2,wide+4,h+3,'g',6));
+ box(l,t,wide,h,'k',5);box(l+1,t+1,wide-2,h-2,'t',5);box(l+2,t+2,wide-4,h-4,on?'#cfeeda':'#a9d8c9',4);
+ ctx.save();ctx.beginPath();ctx.rect(l+3,t+3,wide-6,h-6);ctx.clip();
+ if(k===0){
+  rect(l+2,y-31,wide-4,29,'c');rect(l+2,y-32,wide-4,2,'d');rect(l+2,y-13,wide-4,11,'b');
+  let dig=rng(41);for(let i=0;i<24;i++)rect(l+3+dig(wide-8),y-29+dig(25),1+i%2,1,i%3?'d':'e');
+  spr('leaves',x-13,y-34);
+ }else if(k===1){
+  rect(l+2,y-9,wide-4,7,'q');rect(l+2,y-10,wide-4,1,'x');
+  for(let i=0;i<46;i++)rect(x+round(sin(i*.12)*2),y-4-i,2,1,i%5?'l':'j');
+  for(let [u,v,d] of [[-8,-20,-1],[9,-26,1],[-8,-36,-1],[8,-42,1],[0,-51,1]]){oval(x+u,y+v+1,7,3,'j');oval(x+u,y+v,7,3,'l');rect(x+u-4,y+v-1,7,1,'m');rect(x+u-5*d,y+v,9,1,'j')}
+ }else{
+  rect(l+2,y-6,wide-4,4,'h');for(let i=0;i<14;i++)rect(l+4+i*13%(wide-8),y-6+i%3,2,1,i%2?'g':'f');
+  line(x+14,y-5,x-4,y-46,'c',2);line(x+4,y-26,x+15,y-36,'c',2);oval(x+15,y-37,4,2,'l');oval(x-5,y-47,4,2,'m');
+  oval(x-7,y-8,7,3,'r');oval(x-8,y-9,5,2,'o');oval(x-7,y-8,2,1,'h')
+ }
+ jarLife(k,x,y,n);ctx.restore();
+ // Shine on the glass, drawn over whatever is inside.
+ alpha(.55,()=>{rect(l+4,t+9,2,h-24,'w');rect(l+7,t+9,1,h-40,'w');rect(l+wide-5,t+14,1,h-30,'w')});
+ rect(l+5,y-3,wide-10,1,'w');
+ // A lid of its own: cork, a tied cloth, and tin with air holes.
+ if(k===0){box(l+4,t-8,wide-8,11,'k',3);box(l+5,t-7,wide-10,9,'d',3);rect(l+7,t-6,wide-14,2,'f');for(let i=0;i<6;i++)rect(l+8+i*6,t-2+i%2*2,2,1,'c')}
+ else if(k===1){box(l+1,t-5,wide-2,13,'k',4);box(l+2,t-4,wide-4,11,'w',4);for(let i=0;i<6;i++)rect(l+4+i*7,t-4,3,11,'F');rect(l+3,t,wide-6,2,'G');rect(l+1,t+4,wide-2,2,'c');rect(l+1,t+4,wide-2,1,'e');rect(x-1,t+3,4,4,'d')}
+ else{box(l+3,t-6,wide-6,10,'k',3);box(l+4,t-5,wide-8,8,'B',3);rect(l+6,t-4,wide-12,2,'D');rect(l+5,t+1,wide-10,1,'A');for(let i=0;i<5;i++)rect(l+11+i*6,t-1,2,1,'k')}
+ // The paper label.
+ let s='×'+n,m=max(20,tw(s)+10);frame(x-floor(m/2),t+8,m,14,n?'w':'D',n?'d':'B','h',2);txt(s,x+1,t+11,cold?'c':'b')
+}
 function jarView(){
- let t=tank(),p=t?.pet,a=insectary(),y=modalBox(347,'Live bait jar');
- txt(p?.name||'Stored bait',X,y+3,'j');
- txt(p?.name?p.kind+'   /   Food '+round(p.food)+'%':'Select a resident to feed.',X,y+18,'c');
+ let t=tank(),p=t?.pet,a=insectary(),y=modalBox(347,'Live bait jars'),likes=k=>!!p?.name&&baitKinds[k].eats.includes(p.kind);
+ // Start on something this resident eats, and something there is some of, if there is one.
+ if(jarPick<0)jarPick=max(0,[0,1,2].sort((i,j)=>likes(j)*2+!!a.jar[j]-likes(i)*2-!!a.jar[i])[0]);
+ txt(p?.name||'Stored bait',X,y,'j');
+ txt(p?.name?p.kind+'   /   Food '+round(p.food)+'%':'Select a resident to feed.',X,y+12,'c');
+ let top=y+25,base=top+100,x0=X-85;
+ box(x0,top,170,113,'k',3);box(x0+1,top+1,168,111,'n',3);
+ for(let i=0;i<7;i++){rect(x0+2+i*24,top+2,23,100,i%2?'#28505022':'#1b3a3f55');rect(x0+1+i*24,top+2,1,100,'#12262d')}
+ // Lamplight falls down the back wall.
+ alpha(.14,()=>{for(let i=0;i<96;i++)rect(X-24-floor(i*.6),top+2+i,48+2*floor(i*.6),1,'h')});
+ for(let i=0;i<4;i++){let u=x0+[6,50,112,160][i],n=[9,5,6,11][i];for(let j=0;j<n;j++){rect(u+round(sin(j*.9+i)),top+2+j*2,1,2,'j');if(j%2)rect(u+(j%4===1?-2:1),top+2+j*2,2,2,j%3?'l':'m')}}
+ rect(x0+2,base,166,3,'f');rect(x0+2,base+3,166,6,'d');rect(x0+2,base+8,166,2,'c');rect(x0+2,base+10,166,1,'b');for(let i=0;i<8;i++)rect(x0+8+i*21,base+5,9,1,'e');
  baitKinds.forEach((q,k)=>{
- let v=y+37+k*66,ok=p?.name&&q.eats.includes(p.kind),can=ok&&!dozing(t)&&p.food<=95&&a.jar[k];
- frame(X-85,v,170,62,ok?'#e1f3bd':'w','d','g');
- baitSprite(k,true,X-65,v+19,2,k);
- txt(q.name+'  ×'+a.jar[k],X-45,v+14,'b','left');
- txt(q.eats.length>4?q.eats.length+' kinds of critter eat these':q.eats.join(', '),X-79,v+43,'c','left');
- let label=!ok?'Unsuitable':dozing(t)?'Asleep':p.food>95?'Full':!a.jar[k]?'Empty':'Feed';
- btn(label,X+21,v+7,58,26,()=>{if(can&&offerBait(t,k)){scene='home';notify(q.adult+' served!')}},can?'green':'off');
- hits.at(-1).label=label+' '+q.name
+  let x=X-56+k*56;baitJar(k,x,base+1,a.jar[k],jarPick===k);
+  hit(q.name+' jar',x-28,top,56,113,()=>{jarPick=k;jarTap={k,at:T};fx('tap')})
  });
+ let k=jarPick,q=baitKinds[k],n=a.jar[k],ok=likes(k),can=ok&&!dozing(t)&&p.food<=95&&n>0,v=y+142;
+ frame(X-85,v,170,95,ok?'#e1f3bd':'w',ok?'j':'d',ok?'m':'g');
+ // A small pointer joins the card to the jar.
+ for(let i=0;i<5;i++)rect(X-56+k*56-i,v-5+i,2*i+1,1,ok?'#e1f3bd':'w');
+ txt(q.name,X-77,v+8,'b','left');txt(n?n+' in the jar':'Empty jar',X+77,v+8,n?'j':'c','right');
+ txt('Who eats them?',X-77,v+21,'c','left');
+ let gap=min(24,floor(154/q.eats.length)),far=X-floor(gap*(q.eats.length-1)/2);
+ q.eats.forEach((e,i)=>spr(e,far+i*gap,v+44,1,false,met(e)?{}:Object.fromEntries(keys(P).map(c=>[c,'C']))));
+ let label=!p?.name?'Nobody here to feed':!ok?"Not on "+p.name+"'s menu":dozing(t)?'Asleep until '+wakeHour(p):p.food>95?'Already full':!n?'None left':'Feed '+p.name;
+ btn(label,X-79,v+62,158,26,()=>{if(can&&offerBait(t,k)){scene='home';notify(q.adult+' served!')}},can?'green':'off',can?q.icon:'');
+ hits.at(-1).label=(can?'Feed':label)+' '+q.name;
  btn('Bait tanks',X-85,y+242,83,26,openBaitRack,'gold','bays');
- btn('Catch bait',X+2,y+242,83,26,()=>openHunt(baitIndex),'gold','bug');
+ btn('Catch bait',X+2,y+242,83,26,()=>openHunt(k),'gold','bug');
  btn('Done',X-85,y+273,170,26,dismiss)
 }
 const baitViews={rack:rackView,bed:bedView,hunt:huntView,baitShop:baitShopView,jars:jarView};

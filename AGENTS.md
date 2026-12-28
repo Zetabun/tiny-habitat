@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.34.1 · Phase 34.1 · 28 December 2026
+Game version 0.34.2 · Phase 34.2 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -21,7 +21,7 @@ Keep the build and care loop appealing as species are added. There are now twent
 - Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Playing is always free, and so are a first meal and foraged scraps (see Phase 34). The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
 - Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather decides who comes to traps: see Phase 25. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
 - Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
-- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and makes bay two available for 150 coins plus the tank. Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
+- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and pays 30 coins. Bay two costs 150 coins plus the tank and opens once the first habitat is done (Phase 34.2). Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
 - Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Both views should use the same resident and habitat state.
 
 ## Phase 4.5 changes
@@ -582,6 +582,15 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 34.2 · Bait in jars, and bay 2 without the wait
+
+- The `jars` panel shows three glass jars on a shelf: soil and tunnels for worms, a sprig in water for aphids, and a twig with fruit for flies. `baitJar` draws one, and `jarLife` draws up to seven of what is inside. The paper label has the real number.
+- `jarPick` is the chosen jar. `openJars` clears it, and the panel then picks a jar this resident eats from, with something in it if there is one. Tapping a jar sets `jarTap`, which makes everything inside hop.
+- The card below shows who eats that bait. Species not met yet are silhouettes. Its button feeds the resident or says why it cannot. The label for screen readers and tests stays `Feed Worms`.
+- **Bay 2 has no 24-hour rule any more.** The user asked for this. `bayGoal(1)` is `homeDone()`, or an earned Settled in for older saves. Simulated players open it half a day to a day sooner, and reach about as many species in two weeks.
+- `madeFriends` used to ask `bayReady(1)`. It now asks for the Settled in award, so menus still open one at a time. The bay 2 goal leads to the Bays shelf until Goals is open.
+- `phase342.cjs` covers every species with every jar, buying bay 2, the menus and older saves.
+
 ## Phase 34.1 · Water that goes down
 
 - `a.w` still counts whole pours and `a.dry` is still when the next one is gone. `drinkSome` moves `a.dry` nearer by `DRINK` (half an hour) for each critter that drinks, whether by itself, by hand or at breakfast. Nothing new is saved.
@@ -769,9 +778,9 @@ The aim is that a new player meets a pair and a baby in the first few days, befo
 ## Phase 24 patch 4 · A quick second catch
 
 - In a new game the second trap takes 8 to 10 minutes and always brings a species the player has not met, so the first visit has a second surprise. The user asked for this. Every later trap keeps its 2 hours and its odds.
-- `soonTrip()` decides. It needs a `menus` record, one trip, one species and one bay, so older games never get it. `oddsAt` is `chances` with the known species taken out while that holds. Use it wherever the player sees or sets a trap.
+- `soonTrip()` decides. It needs a `menus` record, one trip, one species and at most two bays, so older games never get it. `oddsAt` is `chances` with the known species taken out while that holds. Use it wherever the player sees or sets a trap.
 - The trap is saved with `set.short:true`. `trapSpan` gives its length for the countdown, bar and finish time. `validWild` refuses `short` on an empty trap or one longer than `SOON_MS`.
-- **Nowhere to live yet.** Bay 2 needs 24 good hours, so this catch waits in the carrier. "Find it a home" used to end at "This bay is taken" beside "Set free". When `noHome(p)` is true, the catch screen now offers the carrier, and `roomSoon` says when bay 2 opens there, in the carrier and on the critter's Home tab.
+- **Nowhere to live yet.** Bay 2 costs 150 coins, so this catch usually waits in the carrier. "Find it a home" used to end at "This bay is taken" beside "Set free". When `noHome(p)` is true, the catch screen now offers the carrier, and `roomSoon` says what bay 2 costs there, in the carrier and on the critter's Home tab.
 - `phase244.cjs` covers every spot, trap and bait with five dice rolls at three times of day, the odds, closing the game, the carrier, damaged saves and seven sizes.
 
 ## Phase 24 patch 3 · A smoother first hour
@@ -1137,6 +1146,7 @@ node phase320.cjs
 node phase330.cjs
 node phase340.cjs
 node phase341.cjs
+node phase342.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
