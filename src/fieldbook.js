@@ -1,7 +1,7 @@
 // The Field book, a page for each kind, photos, bond and a resident's pages.
 // The notebook survives a resident moving away. A photograph is a bounded pixel crop.
 const prints=new Map();
-let leafPage=0,photoIndex=0;
+let leafPage=0,photoIndex=0,leafMore='';
 // Species with several kinds keep a short record of each one: its latest name and look, and when it was first seen.
 function kinNote(e,p){let q=(e.kin??={})[idOf(p)]??={first:p.born};q.first=min(q.first,p.born);q.coat=p.coat||0;q.bond=max(q.bond||0,p.bond||0);if(p.trait)q.trait=p.trait;if(p.name)q.name=p.name}
 function kinOf(id){
@@ -71,6 +71,33 @@ function bondGain(p,points){
  if(p.bond>=65&&now()-p.born>=10*DAY)careAward(p,'Best friend',150)
 }
 const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale',Stickleback:'Red ribbon',Minnow:'Silver scale',Bullhead:'Smooth pebble'};
+// What its home must have, in the same words as Its basics and Tank status. Warmth has a line of its own.
+function homeText(k){
+ let c={...stats(newTank(now()))};if(isFish(k))c.water=1;
+ let list=eggNeeds(k,c).filter(a=>a[0]!=='Warmth').map(([s,,n,low])=>s==='Clean water'?'clean water':low?n?s.toLowerCase()+' '+n+' or less':'no '+s.toLowerCase():['Moisture','Cover','Light','Greenery'].includes(s)?s.toLowerCase()+' '+n+'+':n>1?n+' '+s.toLowerCase():s.toLowerCase());
+ if(isFish(k))list.unshift('water tank');let t=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]||'';return t[0].toUpperCase()+t.slice(1)
+}
+// The first page about a species, in labelled parts: who it is, what it needs, habits to spot and how it grows.
+function profileLeaf(id,own,pr,e,pics,y){
+ let k=baseOf(id),x=X-79,r=X+79,sign=signatures[id],level=bondLevels.indexOf(bondLevel(own.bond||0));
+ let head=(v,s,note)=>{let u=x+tw(s)+5,w=note?tw(note)+5:0;txt(s,x,v,'d','left');if(note)txt(note,r,v,'c','right');rect(u,v+4,r-u-w,1,'e')};
+ let row=(v,s,value)=>{txt(s,x,v,'c','left');txt(value,r,v,'b','right')};
+ petSprite({kind:id,coat:own.coat},X-48,y+29,3);
+ txt(own.name||'Not named yet',X+34,y+8,'j');if(own.trait)txt(own.trait,X+34,y+21,'b');txt(bondLevel(own.bond||0),X+34,y+34,'c');for(let i=0;i<4;i++)spr('heart',X+16+i*12,y+49,1,false,i<level?{}:paleHeart);
+ head(y+60,'What it needs');
+ // The narrowest wrap with the same number of lines, so no line ends up with a single word.
+ let need=homeText(k),wide=118;while(wrap(need,wide-3).length===wrap(need,118).length)wide-=3;
+ let home=wrap(need,wide);txt('Home',x,y+73,'c','left');home.forEach((l,i)=>txt(l,r,y+73+i*9,'b','right'));
+ let v=y+76+home.length*9;row(v,isFish(k)?'Water':'Warmth',rangeText(k));row(v+12,'Favourite food',species[k][3]);v+=28;
+ let habits=pr.acts.map((s,i)=>[s,e.seen.includes(i)]);if(sign)habits.push([own.sign?sign.name:'A habit all its own',!!own.sign]);
+ let seen=habits.filter(q=>q[1]).length;head(v,'Habits to spot',seen+' of '+habits.length);v+=13;
+ for(let [s,got] of habits){rect(x,v,8,8,'b');rect(x+1,v+1,6,6,got?'m':'w');if(got){line(x+2,v+4,x+3,v+5,'n');line(x+3,v+5,x+5,v+2,'n')}txt(s,x+12,v,got?'j':'b','left');txt(got?'Seen':'Not yet',r,v,got?'j':'c','right');v+=12}
+ textBlock(sign?own.sign?sign.fact:sign.hint:seen<habits.length?'Tap Watch above the tank and wait.':'You have seen them all!',X,v,158,'c','center',9);
+ v=y+199;let steps=['Baby','Young','Juvenile','Adult'];head(v,'Ages you have seen',e.stages.length+' of 4');
+ let u=X-80;steps.forEach(s=>{let got=e.stages.includes(s),w=s==='Juvenile'?47:37;box(u,v+12,w,13,got?'j':'e');box(u+1,v+13,w-2,11,got?'m':'h');txt(s,u+w/2,v+15,got?'n':'c');u+=w+1});
+ let n=e.awards.length,q=pics.length;txt('Met '+new Date(own.first).toLocaleDateString('en-GB'),x,y+228,'c','left');
+ u=r-tw('×'+q);txt('×'+q,r,y+228,'b','right');spr('camera',u-9,y+231);u-=22+tw('×'+n);txt('×'+n,u+tw('×'+n),y+228,'b','right');spr('ribbon',u-8,y+231)
+}
 function keepsakePage(id){
   let k=baseOf(id),pr=profileOf(k),e=state.log[k],own=kinOf(id),pics=picsOf(id),y=modalBox(breeds[k]?343:315,callKind(id));
   if(breeds[k]){
@@ -79,42 +106,33 @@ function keepsakePage(id){
   hit(got?realName(a)+' page':'Kind '+(i+1)+' not found',u,y,41,25,()=>{if(!got)return notify('Trap more of them to find this kind');detail=a;photoIndex=0;chime(520)})
   });y+=28
   }
- frame(X-85,y,170,210,'w','d','h');
+ frame(X-85,y,170,241,'w','d','h');
  if(leafPage===0){
- petSprite({kind:id,coat:own.coat},X-50,y+29,3);txt(own.name||'Not named yet',X+31,y+10,'j');
- txt(own.trait||'',X+31,y+24,'c');txt(bondLevel(own.bond||0),X+31,y+39,'b');
- txt('First seen '+new Date(own.first).toLocaleDateString('en-GB'),X,y+56,'c');
- txt('Favourite - '+species[k][3],X,y+70);
- textBlock(species[k][1],X,y+82,154,'j','center',10);txt('Lives at '+rangeText(k),X,y+104,'c');
- let sign=signatures[id];
- if(sign){
- let got=own.sign;pr.acts.forEach((s,i)=>txt((e.seen.includes(i)?'Yes   ':'?   ')+s,X,y+116+i*12,e.seen.includes(i)?'j':'b'));
- frame(X-82,y+140,164,40,got?'#e1f3bc':'#fff1b2',got?'j':'e','w');txt(got?sign.name:'?   A habit all its own',X,y+145,got?'j':'c');textBlock(got?sign.fact:sign.hint,X,y+157,154,'b','center',10);
- txt(e.stages.join(' / '),X,y+184,'b')
- }else{
- txt(breeds[k]&&sortsFound(k)>1?'Observed by any of them':'Observed',X,y+116,'c');
- pr.acts.forEach((s,i)=>{txt((e.seen.includes(i)?'Yes   ':'?   ')+s,X,y+129+i*13,e.seen.includes(i)?'j':'b')});
- txt('Growth  '+e.stages.length+'/4',X,y+161,'c');txt(e.stages.join(' / '),X,y+174,'b')
- }
- txt(e.awards.length+' ribbon'+(e.awards.length===1?'':'s')+'    '+pics.length+' photo'+(pics.length===1?'':'s'),X,y+(sign?196:190))
+ profileLeaf(id,own,pr,e,pics,y)
  }else if(leafPage===1){
  let pic=pics[photoIndex];if(pic){
- frame(X-74,y+6,148,120,'h');printPic(pic,X-70,y+10);
- txt(pic.name+'  '+new Date(pic.when).toLocaleDateString('en-GB'),X,y+135,'c');
- txt(pic.duo!=null?duoNames(k)[pic.duo]:(pic.act===2?signatures[id]?.name:pr.acts[pic.act])||'In the habitat',X,y+149);
- btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+172,112,25,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
- }else{spr('camera',X,y+45,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+81,144)}
- }else if(leafPage===3)redCard(id,y+8);
+ frame(X-74,y+12,148,120,'h');printPic(pic,X-70,y+16);
+ txt(pic.name+'  '+new Date(pic.when).toLocaleDateString('en-GB'),X,y+146,'c');
+ txt(pic.duo!=null?duoNames(k)[pic.duo]:(pic.act===2?signatures[id]?.name:pr.acts[pic.act])||'In the habitat',X,y+162);
+ btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+192,112,26,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
+ }else{spr('camera',X,y+60,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+97,144)}
+ }else if(leafPage===3)redCard(id,y+24);
  else{
- spr(e.relics.length?'gem':'ribbon',X,y+24,2);txt('Keepsakes  ×'+e.relics.length,X,y+46,'c');
- textBlock(e.relics.length?e.relics.at(-1).name+' left a '+e.relics.at(-1).gift+'.':'Release a grown resident to receive a keepsake.',X,y+60,146);
- txt('Personalities met',X,y+97,'c');textBlock(e.traits.join(' / '),X,y+111,147);
- txt('Achievements',X,y+150,'c');textBlock(e.awards.join(' / ')||'Your first ribbon awaits.',X,y+164,150)
+ spr(e.relics.length?'gem':'ribbon',X,y+28,2);txt('Keepsakes  ×'+e.relics.length,X,y+52,'c');
+ textBlock(e.relics.length?e.relics.at(-1).name+' left a '+e.relics.at(-1).gift+'.':'Release a grown resident to receive a keepsake.',X,y+67,146);
+ txt('Personalities met',X,y+111,'c');textBlock(e.traits.join(' / '),X,y+126,147);
+ txt('Achievements',X,y+171,'c');textBlock(e.awards.join(' / ')||'Your first ribbon awaits.',X,y+186,150)
  }
- ;['Profile','Photos','History','Status'].forEach((s,i)=>btn(s,X-85+i*43,y+215,41,25,()=>{leafPage=i;photoIndex=0},leafPage===i?'green':'gold'));
- if(breeds[k]){
- btn('Basics',X-85,y+246,43,26,()=>openBasics(k),'green');hits.at(-1).label='Its basics';btn('Pairs',X-40,y+246,37,26,()=>openDuo(id),'gold');btn('Kinds',X-1,y+246,40,26,door('Kinds',()=>openSorts(id)),'gold');btn('Book',X+41,y+246,44,26,()=>{tab=0;show('book')},'gold');hits.at(-1).label='Field book'
- }else{btn('Its basics',X-85,y+246,57,26,()=>openBasics(k),'green');isFish(k)?btn('Colours',X-27,y+246,49,26,()=>{colourPage=max(0,kinds.filter(q=>state.known.includes(q)).indexOf(k));show('colours')},'gold'):btn('Pairs',X-27,y+246,49,26,()=>openDuo(k),'gold','heart');btn('Field book',X+23,y+246,62,26,()=>{tab=0;show('book')},'gold')}
+ // One row of pages. More opens the rest, so the page itself gets the room.
+ ['Profile','Photos','History','Status'].forEach((s,i)=>btn(s,X-85+i*36,y+246,35,26,()=>{leafPage=i;photoIndex=0},leafPage===i?'green':'gold'));
+ btn('More',X+59,y+246,26,26,()=>leafMore=id,leafMore===id?'green':'gold');hits.at(-1).label='More pages';
+ if(leafMore===id)leafMenu(id,y+243)
+}
+// The other places to go from a species page, in a small menu above More. Fish live alone for now.
+function leafMenu(id,bottom){
+ let k=baseOf(id),list=[['Its basics','leaf',()=>openBasics(k)],...(isFish(k)?[]:[['Pairs','heart',()=>openDuo(breeds[k]?id:k)]]),...(breeds[k]?[['Kinds','paw',door('Kinds',()=>openSorts(id))]]:[]),['Colours','gem',()=>openColours(k)],['Field book','book',()=>{tab=0;show('book')}]];
+ let h=list.length*27+7,x=X-13,y=bottom-h,shut=()=>leafMore='';alpha(.3,()=>rect(X-85,bottom-243,170,243,'k'));hit('Close menu',0,0,W,H,shut);
+ frame(x,y,98,h,'h','c','g',4);list.forEach(([s,icon,fn],i)=>btn(s,x+4,y+4+i*27,90,26,()=>{shut();fn()},'gold',icon))
 }
 function diary(p){
  let y=modalBox(265,p.name),e=entry(p);

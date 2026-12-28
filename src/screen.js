@@ -15,7 +15,7 @@ const twins=(a,b)=>a===b||[a,b].every(k=>k==='shop'||k==='crate')||[a,b].every(k
 function show(s){
  if(!s||!panel)trail=[];
  else if(!twins(s,panel)){let i=trail.findIndex(v=>twins(v.p,s));if(i>=0)trail.length=i;else if(canReturn({p:panel,at:viewNow()}))trail.push({p:panel,at:viewNow()})}
- if(s==='pet')profileTab=0;if(s!==panel)mapPeek=null;panel=s;hover=-1;until=0
+ if(s==='pet')profileTab=0;leafMore='';if(s!==panel)mapPeek=null;panel=s;hover=-1;until=0
 }
 function hasBack(){if(oneWay.includes(panel))return false;while(trail.length&&!canReturn(trail.at(-1)))trail.pop();return trail.length>0}
 function goBack(){

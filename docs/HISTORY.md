@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 47 · Clearer pages
+
+- **Colour beads.** `coatBeads(k,x,y)` draws the six coats of a species, filled for those in `state.log[k].colours` (`coloursOf`). They sit on every critter card, under the title. Tapping them opens the Colour album at that species (`openColours`). Extra kinds share the colours of their species, as the album does.
+- **Species page.** One row of buttons: Profile, Photos, History, Status and More, which leaves the page 241 px high. More opens `leafMenu` with Its basics, Pairs, Colours and Field book, plus Kinds for those with four. Fish have no Pairs yet. `leafMore` holds the id it is open for, and `show` closes it.
+- **Profile leaf.** `profileLeaf` replaces a stack of centred lines that players could not follow ("Observed", "Yes  Zigzag dance", "Growth 2/4"). It has three headed parts: what it needs, habits to spot with a tick box each, and the ages seen. Friendship shows as hearts.
+- **`homeText`** builds the home line from `eggNeeds`, so it always says the same as Its basics. `species[k][1]` is still used on cards and Tank status.
+- **Quick supplies.** The row under a tank lists only what can go in that tank.
+- **Tips in tests.** Each new tip makes every other tip rarer. A test that waits for one ordinary tip should watch at least 2,000 beats (phase290 and phase300 failed about once in 170 runs with fewer).
+- `phase470.cjs` covers all of this.
+
 ## Phase 46 · Into the water
 
 - **Water tanks.** `t.water` is 1 in a water tank, 0 in one that was drained again, and missing in all others. Only an empty tank of the ordinary size can change (`waterBlock`). It costs 90 coins once. Its contents go back to the supplies.

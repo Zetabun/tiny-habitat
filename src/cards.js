@@ -95,6 +95,8 @@ function bigCard(id,x,y){
  // A slow gleam crosses the rarer cards.
  if(q.e>1){let u=ax-40+(T*42)%(aw+170);alpha(.2,()=>{for(let j=0;j<ah;j++)rect(u-j*.5,ay+j,13,1,'w')})}
  ctx.restore();ctx=old;let v=y+96;
+ // Which of its colours the player has owned.
+ if(k){let n=coloursOf(k).length,u=ax+2;box(u,ay+2,74,12,'k');box(u+1,ay+3,72,10,'#2c2440');coatBeads(k,u+4,ay+5);txt(n+'/6',u+70,ay+4,'w','right')}
  if(q.star){txt(q.set?'All four kinds':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+58,'j')}
  else{
  let [level,colour]=redLevels[red[0]];txt(red[1],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
@@ -122,7 +124,7 @@ function folderView(){
 function cardView(){
  let id=cardID;if(!hasCard(id))return show('cards');
  let q=cardInfo(id),y=modalBox(284,cardNew?'New card!':q.title),a=T-cardAt,news=state.cards.news,at=findCard(id);
- bigCard(id,X-73,y-1);if(cardNew&&a>=0&&a<.45)alpha(1-a/.45,()=>box(X-73,y-1,146,208,'w',4));
+ bigCard(id,X-73,y-1);if(q.kind){let k=baseOf(q.kind);hit('Colours '+coloursOf(k).length+' of 6',X-66,y+18,84,24,()=>openColours(k))}if(cardNew&&a>=0&&a<.45)alpha(1-a/.45,()=>box(X-73,y-1,146,208,'w',4));
  let v=y+214;
  btn(news.length?'Next  '+news.length:'Folder',X-85,v,84,28,()=>{if(news.length)return openCard(news[0]);cardPage=pageOf(id);picking=null;show('cards')},news.length?'green':'gold');
  btn(at?'Take down':'Put on show',X+1,v,84,28,()=>{

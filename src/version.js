@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.46.0';
+const VERSION='0.47.0';
 const CHANGES=[
+ ['0.47.0','Clearer pages',['Every critter card now has six colour beads. A bead fills in when you have owned that colour.','Tap the beads to see the colours you have and how rare the rest are.','Profile pages in the Field book are easier to read. They show what a critter needs, habits to spot and the ages you have seen. The other buttons are now under More.','The supplies under a tank now only show things that suit that tank.']],
  ['0.46.0','Into the water',['Fill an empty tank with water and it becomes a home for fish. It costs 90 coins and opens once you know six species.','Three new river fish: stickleback, minnow and bullhead. Catch them at the Brook with a fish trap.','Change some water now and then to keep it clear, or buy a filter.','Fish have cards, Field book pages and Moonlit versions too.']],
  ['0.45.0','Twenty true habits',['Every species now has a habit all its own, taken from real life. Watch while it is awake, fed and watered.','Woodlice drink with their tails, frogs swallow with their eyes and hedgehogs froth over their spines.','Each page in the Field book has a clue until you have seen it. The first photo earns 5 coins.','Some habits need a plant, sand or water in the tank. Two are only done by females.']],
  ['0.44.0','Family trees',['Critters with parents or young now have a family tree. Tap the family line under Traits.','See parents, grandparents and young, even after they leave.','Passed down shows which looks and traits came from each parent.','Families lists everybody. Long family lines earn coins.','Rain and wind no longer sound like a broom.','Meeting a new critter now explains its colour and stars.']],

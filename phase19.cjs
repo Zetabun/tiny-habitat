@@ -65,7 +65,7 @@ function run(){
  let at=[...(kind==='Axolotl'?[2,4]:[]),27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].filter(i=>!canPlace(t,k,i));if(k==='water'&&kind!=='Axolotl')at.sort((a,b)=>(t.cells[b].o==='leaves')-(t.cells[a].o==='leaves')||(t.cells[a].w||0)-(t.cells[b].w||0));assert(at.length,kind+' '+k);assert(place(t,k,at[0],clock),k)}
  assert(eggFits(t,kind),kind+' home finished');quiet();assert(sees('ready to move in!'));assert.equal(nextSupply(t),'');everywhere();let b=bar();b.fn();draw();assert.equal(panel,'critter');tap('Move in');assert.equal(t.pet,p);dismiss();draw();assert(!hits.some(h=>h.label.includes(' needs. ')));assert(hits.some(h=>h.label.includes('tank status')))
  // Its needs stay in the Field book.
- detail=kind;leafPage=0;show('detail');tap('Its basics');assert.equal(panel,'basics');assert(sees(kind+' basics'));everywhere();tap('Go back');assert.equal(panel,'detail')}
+ detail=kind;leafPage=0;show('detail');tap('More pages');tap('Its basics');assert.equal(panel,'basics');assert(sees(kind+' basics'));everywhere();tap('Go back');assert.equal(panel,'detail')}
  console.log('First tank, needs bar and shop marks for every species passed');
  // ---- Back goes to the screen before, on the page it was left at. Closing always closes.
  {meet('Snail');firstHome();let t=tank();state.known=kinds.slice();delete state.menus;wildStock().traps=[true,true,true];panel='';quiet();

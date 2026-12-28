@@ -178,10 +178,19 @@ function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,n
  if(p.moonlit)moonDust(x,y,s,(p.seed||0)%7);
  else if(p.coat>=3&&sin(T*2+p.coat)>.5){rect(x+6*s,y-6*s,1,5,'w');rect(x+6*s-2,y-6*s+2,5,1,'g')}
 }
+// The colours of a species that the player has owned, as six beads. Those still to find are empty.
+const beads=[['#77806f','#c3c9a8'],['#b95932','#ffc685'],['#287bc9','#95f5fa'],['#e79613','#fff59c'],['#edb8c5','#fffafa'],['#302a4a','#9389b6']];
+// A page from before colours were kept counts as Classic.
+const coloursOf=k=>state.log?.[k]?state.log[k].colours||[0]:[];
+function coatBeads(k,x,y){
+ let got=coloursOf(k);
+ beads.forEach(([a,b],i)=>{let u=x+i*8,on=got.includes(i);rect(u+1,y,4,6,on?a:'#6d6176');rect(u,y+1,6,4,on?a:'#6d6176');rect(u+1,y+1,on?2:4,on?2:4,on?b:'#2c2440')})
+}
+function openColours(k){colourPage=max(0,kinds.filter(q=>state.known.includes(q)).indexOf(k));show('colours')}
 function coloursView(){
  let list=kinds.filter(k=>state.known.includes(k)),k=list[colourPage]||list[0],y=modalBox(311,'Colour album');
  if(!k){textBlock('Each critter has its own colour for life. Catch your first one to start this album.',X,y+46,154);btn('Field book',X-80,y+220,160,28,()=>show('book'));return}
- let found=state.log?.[k]?.colours||[0];
+ let found=coloursOf(k);
  txt(k+'   '+found.length+'/6',X,y+2,'j');spr('moon',X+72,y+6,1,false,{w:state.log?.[k]?.moonlit?'z':'p'});hit('Moonlit '+(state.log?.[k]?.moonlit?'found':'not found'),X+60,y-3,24,18,()=>openAlbum('colours',k));
  coats.forEach((s,j)=>{
  let v=y+19+64*floor(j/2),u=X-84+j%2*85,seen=found.includes(j);
