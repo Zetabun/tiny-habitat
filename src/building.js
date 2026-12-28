@@ -234,7 +234,9 @@ function placementHint(y,h){
 }
 // Arrival rolls are made exactly once. Each palette keeps the sprite's eyes and silhouette.
 const coats=['Classic','Copper','Azure','Golden','Albino','Midnight'];
-const coatOdds=['65%','23%','9%','2.5%','0.25%','0.25%'];
+const coatOdds=[65,23,9,2.5,.25,.25];
+// A share of a hundred, in plain words. A bare percentage reads like the odds of something about to happen.
+const oneIn=n=>n>60?'2 in 3':'1 in '+round(100/n);
 // Mark legal starts and the entire proposed footprint. A pond never wraps onto another row.
 function placementGrid(t){
  let moving=tool==='move',display=tool==='display',k=moving?relocating?.k:tool;

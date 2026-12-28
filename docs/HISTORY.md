@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 44 · Family trees
+
+- `state.tree` holds one record for every critter that has had an egg or was born to a pair: looks, traits, generation, name, `kin` (the numbers of its parents) and `went` (when it left). A critter holds only its record number, `tid`. Records are made when an egg is laid (`kinFor`) and when it hatches (`joinTree`). Critters caught in the wild have none until then.
+- Parents always have lower numbers than their young, and `validTree` insists on it, so a tree cannot loop.
+- At most `TREEMAX` (400) records are kept. The oldest who have left go first. A young one whose parent has gone shows a question mark there.
+- **Pages:** `treeView` (grandparents, parents, one critter, young), `passedView` and `familiesView`. They open from the family line on a critter's Traits page, from a baby's page and from Old friends. A hint points to them once.
+- **Passed down** is worked out from the looks and traits, because the game never kept which parent each part came from. If both parents have it, both get a heart.
+- Reaching 3, 5, 8, 12 and 20 generations pays 40, 80, 150, 250 and 400 coins (`lineSteps`). It is paid at the hatching, or on opening Families for a line from an older save. Never from a drawing function.
+- **Older saves** (`growTree`): young know their parents' seeds and names, so these are matched with critters at home and with old friends. Anybody else is `faint`, known only by name and drawn as a shadow.
+- **Weather sounds:** rain and wind were short bursts of noise every 1.7 seconds, which sounded like a broom. Each is now one looping noise (`weatherAir`, `airs`) whose level drifts slowly and never reaches silence. Measured in a browser, the old rain swung by 28 dB and the new by 2 dB. The random breeze in calm weather is gone.
+- **Naming a critter:** "9% chance" read like the odds of something about to happen. The page now has labelled rows for colour and traits, and colours everywhere are given as "1 in 11" (`oneIn`).
+- `phase440.cjs` covers all of this.
+
 ## Phase 43 · Patient traps
 
 - **Why:** the user wanted a trap that can catch somebody at any moment within three hours, with odds that climb, and a clock that counts up. Catches already came at a hidden random moment, but the countdown to two hours hid that.

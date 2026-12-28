@@ -101,7 +101,7 @@ function run(){
  show('front');tap('Rename');type('Fern & Co 2');every(layout);tap('Use this name');assert.equal(shopData().name,'Fern & Co 2');assert.equal(panel,'front');ok();renameShop();type('WWWWWWWWWWWWWWWW');assert(tw(typing.text)<=81);for(let s of typing.ideas)assert(s.length<=16&&tw(s)<=81,s);press('Escape');
  for(let man of [false,true]){openKeeper();hiring.man=man;nameKeeper();for(let s of typing.ideas)assert.equal(cleanKeeper(s),s);assert(!has('Numbers'));every(layout);type("-O'Neil 5");assert.equal(typing.text,"O'Neil ");tap('Use this name');assert.equal(hiring.name,"O'Neil");dismiss()}
  // A brand new critter: naming it for the first time leads on as before.
- p.name='';show('pet');tap('Name critter');tap('Use this name');assert.equal(p.name,species.Snail[2]);assert(panel!=='naming');quiet();
+ p.name='';show('pet');tap('Choose a name');tap('Use this name');assert.equal(p.name,species.Snail[2]);assert(panel!=='naming');quiet();
  // Typing never moves the shop floor, and a lost panel closes by itself.
  openFloor();quiet();show('front');renameShop();press('ArrowLeft');assert.equal(panel,'naming');dismiss();typing=null;panel='naming';draw();assert.equal(panel,'');assert(!src_.includes('prompt('))}
  console.log('Typing names passed');

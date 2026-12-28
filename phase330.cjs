@@ -64,7 +64,7 @@ function run(){
  state.wild.set.critter.moonlit=false;tap('Open the trap');revealAt=T-9;let p=caught;assert.equal(p.meant,t.pet.seed);assert.equal(meantFor(p),t);assert(has('Take it to Pip'));every(layout);ok();
  dismiss();quiet();T=20;assert(guide(t,stats(t)).startsWith('Pip has company waiting'),guide(t,stats(t)));
  for(let q of [t.pet])Object.assign(q,{food:90,drink:90,fun:90});
- assert(eggFits(t,'Snail'));takeHome(p);assert.equal(t.pet,p);assert.equal(p.meant,undefined);assert(t.mate);assert.equal(panel,'pet');assert(!has('Use Pip'));p.name='Moss';dismiss();meetPair(t);assert.equal(panel,'paired');assert(sees('Courtship takes 2 hours, or 1')&&sees('sure to lay an egg')&&sees('just an hour'));every(layout);dismiss();ok()}
+ assert(eggFits(t,'Snail'));takeHome(p);assert.equal(t.pet,p);assert.equal(p.meant,undefined);assert(t.mate);assert.equal(panel,'pet');assert(!has('Call it Pip'));p.name='Moss';dismiss();meetPair(t);assert.equal(panel,'paired');assert(sees('Courtship takes 2 hours, or 1')&&sees('sure to lay an egg')&&sees('just an hour'));every(layout);dismiss();ok()}
  // A home that no longer suits is shown first.
  {let t=lone(),p=caughtOne('Snail',{gender:'Male'});p.meant=t.pet.seed;takeHome(p);assert.equal(panel,'critter');assert.equal(homeBay,0);assert(has('Restore the habitat first'));every(layout);dismiss()}
  // The heart on the trap screen leads to the one who is asking, in whichever bay.

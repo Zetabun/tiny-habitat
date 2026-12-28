@@ -142,12 +142,12 @@ function lookView(){
  oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j);
  petSprite({kind:p.kind,breed:p.breed,coat:p.coat,look:p.look,seed:p.seed,...(moon&&{moonlit:true})},X,y+42+round(sin(T*2)),4,false,{},false);ctx.restore();
  txt((moon?'Moonlit':coats[p.coat||0])+' '+kindOf(p),X,y+93,'j');if(moon)moonLink(X,y+89);txt(lookName(p),X,y+105,'b');
- let l=p.look||[0,0,2,0],bare=!l[0],rows=[['Coat',coats[p.coat||0],coatOdds[p.coat||0]],['Pattern',patterns[l[0]],lookOdds[0][l[0]]+'%'],['Markings',bare?'Hidden '+inks[l[1]].toLowerCase():inks[l[1]],'20%'],['Shade',shades[l[2]]||'Usual',lookOdds[2][l[2]]+'%'],['Detail',details[l[3]]||'None',lookOdds[3][l[3]]+'%']];
+ let l=p.look||[0,0,2,0],bare=!l[0],rows=[['Coat',coats[p.coat||0],oneIn(coatOdds[p.coat||0])],['Pattern',patterns[l[0]],oneIn(lookOdds[0][l[0]])],['Markings',bare?'Hidden '+inks[l[1]].toLowerCase():inks[l[1]],oneIn(20)],['Shade',shades[l[2]]||'Usual',oneIn(lookOdds[2][l[2]])],['Detail',details[l[3]]||'None',oneIn(lookOdds[3][l[3]])]];
  if(!p.look)rows[2]=['Markings','Unknown','?'];
- rows.forEach(([a,b,c],i)=>{let v=y+118+i*18;frame(x,v,170,17,'w','d','g');txt(a,x+8,v+5,'c','left');txt(b,x+66,v+5,'b','left');txt(c,X+79,v+5,parseFloat(c)<10?'r':'j','right')});
+ rows.forEach(([a,b,c],i)=>{let v=y+118+i*18;frame(x,v,170,17,'w','d','g');txt(a,x+8,v+5,'c','left');txt(b,x+66,v+5,'b','left');txt(c,X+79,v+5,+c.slice(5)>10?'r':'j','right')});
  if(p.moonlit){
  txt('Real colours can pass to its young.',X,y+214,'c');btn(trueColours?'See by moonlight':'See its real colours',x,y+227,170,28,()=>trueColours=!trueColours,'dark','moon');btn('Done',x,y+260,170,27,dismiss,'green')
- }else{textBlock(!p.look?'It came before markings did. Its young may surprise you.':'The numbers are chances in the wild. Young mix both parents.',X,y+211,164,'c');btn('Done',x,y+237,170,27,dismiss,'green')}
+ }else{textBlock(!p.look?'It came before markings did. Its young may surprise you.':'1 in 5 means one of every five in the wild has it. Young mix both parents.',X,y+211,164,'c');btn('Done',x,y+237,170,27,dismiss,'green')}
 }
 // The words that open it, underlined.
 function lookLink(p,s,x,y){txt(s,x,y,p.moonlit?'z':'b');rect(round(x-tw(s)/2),y+9,tw(s),1,p.moonlit?'z':'d');hit('See its look',x-54,y-4,108,16,()=>openLook(p))}
@@ -185,7 +185,7 @@ function coloursView(){
  frame(u,v,82,61,seen?'w':'h','d','w');
  if(seen)petSprite({kind:k,coat:j},u+41,v+19,2);
  else spr(k,u+41,v+19,2,false,Object.fromEntries(keys(P).map(c=>[c,'b'])));
- txt(seen?s:'???',u+41,v+37,'b');txt(coatOdds[j],u+41,v+48,'c')
+ txt(seen?s:'???',u+41,v+37,'b');txt(oneIn(coatOdds[j]),u+41,v+48,'c')
  });
  btn('Next species',X-84,y+215,168,24,()=>colourPage=(colourPage+1)%list.length,'gold');
  btn('Field book',X-84,y+244,168,23,()=>show('book'))

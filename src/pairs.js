@@ -37,7 +37,7 @@ function settle(t,p,n=now()){
 function swapPair(t){if(!t.mate)return;[t.pet,t.mate]=[t.mate,t.pet];tidyPlaces(t,t.pet);den(t,t.pet);reaction=null;finger=null}
 function setFree(p){
  let bag=carried(),i=bag.indexOf(p);if(i<0)return false;
- bag.splice(i,1);if(p.name)remind(p,now());state.coins+=8;save();return true
+ bag.splice(i,1);if(p.name)remind(p,now());leaveTree(p,now());state.coins+=8;save();return true
 }
 // Nobody dies. At the end of a long life a critter waits three days for a goodbye, then goes home by itself.
 function growOld(t,p,n){
@@ -85,7 +85,7 @@ function courtship(t,c,end,h){
  if(t.court<courtTime())return;
  t.court=0;delete t.missed;
  if(Math.random()<eggChance(a,b)){
- t.brood={ms:firstPair()?round(BROOD*(1-FIRSTEGG/INCUBATE)):0,at:floor(end),child:childOf(a,b)};state.incubator??=newIncubator(floor(end));t.restAt=floor(end+REST);
+ t.brood={ms:firstPair()?round(BROOD*(1-FIRSTEGG/INCUBATE)):0,at:floor(end),child:{...childOf(a,b),kin:kinFor(a,b,end)}};state.incubator??=newIncubator(floor(end));t.restAt=floor(end+REST);
  historyEvent(t,end,'shellEgg','The pair laid an egg!');for(let p of [a,b])thought(p,end,'We have an egg! Please look after it.','heart');
  pairNews(end,petName(a.gender==='Female'?a:b)+' laid an egg!')
  }else{

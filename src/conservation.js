@@ -372,12 +372,12 @@ function betterView(){
  btn('Nature reserve',X-85,v+15,112,30,openReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
 }
 function friendsView(){
- let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(pages>1?308:276,'Old friends');friendPage%=pages;
+ let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(308,'Old friends');friendPage%=pages;
  if(!list.length)textBlock('When a critter returns to the wild, its page stays here for good.',X,y+80,146);
  list.slice(friendPage*3,friendPage*3+3).forEach((f,i)=>{
  let v=y+i*70;frame(X-85,v,170,67,f.moonlit?'#dfe6ff':'w',f.moonlit?'z':'d','g');petSprite(f,X-58,v+28,2);starRow(f,X-58,v+56);
  txt(f.name,X+26,v+8,'j');txt(within((f.moonlit?'Moonlit ':'')+kindOf(f),kindOf(f),112),X+26,v+21,'b');txt(f.days+(f.days===1?' day':' days')+' / '+f.trait,X+26,v+34,'c');
  txt(f.gift?'Left a '+f.gift.toLowerCase():'Set free',X+26,v+47,'c')
  });
- if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+215,170,28,()=>friendPage=(friendPage+1)%pages,'gold')
+ if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X+1,y+215,84,28,()=>friendPage=(friendPage+1)%pages,'gold');btn('Family trees',X-85,y+215,pages>1?84:170,28,openFamilies,'green','familyTree')
 }

@@ -179,7 +179,7 @@ function youngView(){
   if(left<=0){freeYoung(t,now());save();return show('carrier')}
   ask('Move it to the carrier early? It stops growing there until you find it a home.',()=>{advance(t,now());if(t.young===b&&!freeYoung(t,now()))return notify('The carrier is full');save();show('carrier')})
  },'gold','carrier');
- btn('How it works',x,y+257,84,27,()=>show('family'),'gold');btn('Done',X+1,y+257,84,27,dismiss,'green')
+ let tree=b.tid!=null&&recordOf(b.tid);if(tree)btn('Tree',x,y+257,41,27,()=>openTree(b.tid),'gold');btn('How it works',tree?x+43:x,y+257,tree?74:84,27,()=>show('family'),'gold');btn('Done',tree?x+119:X+1,y+257,tree?51:84,27,dismiss,'green')
 }
 function duoView(){
  let id=detail,k=baseOf(id),e=state.log?.[k];if(!e)return dismiss();

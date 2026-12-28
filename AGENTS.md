@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.43.0 · Phase 43 · 28 December 2026
+Game version 0.44.0 · Phase 44 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -32,6 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Areas: Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |
 | The habit each extra kind has of its own | signatures watching fieldbook | `signatures` `signPoint` `signArt` `observe` `seenSign` | Phase 41 | phase410 |
+| Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |
 | The four kinds of spider, lizard, butterfly and frog | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 38, Phase 39 | phase380 phase390 |
@@ -63,6 +64,8 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
 - One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
 - Traps count up and never show the time left. Their odds climb over three hours, and no page may give away the catch.
+- A family is never forgotten when somebody leaves. Anything that removes a critter for good must call `leaveTree` (`remind` and `setFree` do).
+- Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts, which sound like sweeping. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
 - The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.

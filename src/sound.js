@@ -1,10 +1,14 @@
 // Music, sound effects and nature sounds.
 // Rain, calls and taps are made on the spot. The audio context starts on a gesture, including after iOS interruption.
 let noiseBuffer=null,nextAmbience=0,nextCall=0;
+function whiteNoise(){
+ if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,audio.sampleRate*7,audio.sampleRate);let s=noiseBuffer.getChannelData(0);for(let i=0;i<s.length;i++)s[i]=Math.random()*2-1}
+ return noiseBuffer
+}
+// One short burst, for taps and tools. Weather must never be made of these. Repeated, they sound like a broom.
 function hiss(freq,life,gain,delay=0){
- if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);let s=noiseBuffer.getChannelData(0);for(let i=0;i<s.length;i++)s[i]=Math.random()*2-1}
  let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),at=audio.currentTime+delay;
- src.buffer=noiseBuffer;f.type='bandpass';f.frequency.value=freq;f.Q.value=.68;
+ src.buffer=whiteNoise();f.type='bandpass';f.frequency.value=freq;f.Q.value=.68;
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+min(.2,life*.15));g.gain.exponentialRampToValueAtTime(.0001,at+life);
  src.connect(f);f.connect(g);g.connect(lane||buses.fx||output||audio.destination);src.start(at);src.stop(at+life)
 }
@@ -45,18 +49,38 @@ function fx(key){
  else hiss(2280,.34,.069)
  }catch{}
 }
+// Rain and wind are each one unbroken sound that rises and falls slowly, but never to nothing.
+// Low and high are the ends of the range of pitches kept. Calm is the quietest it gets, as a share of its gain.
+const airs={rain:{low:900,high:4600,gain:.021,calm:.82},wind:{low:120,high:520,gain:.075,calm:.5}};
+let blowing={};
+function weatherAir(){
+ let n=audio.currentTime,kind=raining()?'rain':weatherAt()==='wind'?'wind':'';
+ if(kind&&!blowing[kind]){
+ let src=audio.createBufferSource(),low=audio.createBiquadFilter(),high=audio.createBiquadFilter(),g=audio.createGain(),a=airs[kind];
+ src.buffer=whiteNoise();src.loop=true;low.type='highpass';low.frequency.value=a.low;high.type='lowpass';high.frequency.value=a.high;low.Q.value=high.Q.value=.5;
+ g.gain.setValueAtTime(.0001,n);src.connect(low);low.connect(high);high.connect(g);g.connect(buses.nature);src.start(n);blowing[kind]={src,high,g,next:0,end:0}
+ }
+ for(let k in blowing){
+ let b=blowing[k],a=airs[k];
+ if(k!==kind){
+ if(!b.end){b.end=n+12;b.g.gain.setTargetAtTime(.0001,n,2)}
+ else if(n>b.end){b.src.stop(n);delete blowing[k]}
+ }else if(b.end||n>=b.next){
+ let q=Math.random();b.end=0;b.next=n+3+Math.random()*4;b.g.gain.setTargetAtTime(a.gain*(a.calm+(1-a.calm)*q),n,2.2);if(k==='wind')b.high.frequency.setTargetAtTime(a.high*(.75+.5*q),n,2.2)
+ }
+ }
+}
 function ambience(){
  playMusic();
  if(!audio||state.muted||document.hidden||audio.state!=='running'||!volumeOf('nature'))return;
  lane=buses.nature;try{outdoors()}finally{lane=null}
 }
 function outdoors(){
- let t=tank(),k=t?.pet?.kind;
+ let t=tank(),k=t?.pet?.kind;weatherAir();
  if(T>=nextAmbience){
  nextAmbience=T+1.7;
- if(raining())hiss(3700,2.9,.024);else if(weatherAt()==='wind')hiss(430,2.7,.026);
+ if(raining())for(let i=0;i<4;i++)blip(1500+Math.random()*1300,1100,.035,.003+Math.random()*.004,Math.random()*1.7);
  if(t&&stats(t).pool&&Math.random()<.44)fx('bubble');
- if(Math.random()<.34)hiss(1280,1.8,.018);
  if(clockPhase()==='Night'&&Math.random()<.33)fx('Cricket')
  }
  if(T>=nextCall){
@@ -172,7 +196,7 @@ function setVolume(k,n){
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
 function closeSound(){
- let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};band=lane=null;checkSerial++;soundState='';
+ let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};blowing={};band=lane=null;checkSerial++;soundState='';
  try{old?.close?.()?.catch?.(()=>{})}catch{}
 }
 function unlockAudio(gesture=true){

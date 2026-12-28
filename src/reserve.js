@@ -40,6 +40,7 @@ function uproot(p){
 function tidyPlaces(t,p){if(p?.mind)p.mind.places=p.mind.places.filter(a=>t.cells[a.i]?.o===a.k)}
 // A permanent page for every named critter that returns to the wild.
 function remind(p,n,gift){
+ leaveTree(p,n);
  let f={name:p.name,kind:p.kind,...(p.breed&&{breed:p.breed}),coat:p.coat,gender:p.gender,trait:p.trait,stats:[...(p.stats||[5,5,5,5,5])],gen:p.gen||0,at:n,days:max(0,floor(((p.held??n)-p.born)/DAY))+(p.aged||0)};
  if(p.moonlit)f.moonlit=true;if(gift)f.gift=gift;if(p.look){f.look=[...p.look];f.seed=p.seed||0}
  let list=state.friends??=[];list.unshift(f);list.length=min(list.length,60)

@@ -34,7 +34,7 @@ function entry(p,s=state){
  if(breeds[p.kind])kinNote(e,p);
   e.colours??=[];if(!e.colours.includes(p.coat))e.colours.push(p.coat);e.coat=p.coat;
  if(!e.traits.includes(p.trait))e.traits.push(p.trait);
- if(p.name)e.name=p.name;
+ if(p.name)e.name=p.name;nameRecord(p,s);
  e.first=min(e.first,p.born);e.bond=max(e.bond||0,p.bond);
  for(let id of p.awards)if(!e.awards.includes(id))e.awards.push(id);
  for(let st of ['Baby','Young','Juvenile','Adult'].slice(p.grown?3:0,ageFactor(p,max(p.born,s.tanks.find(t=>t.pet===p||t.mate===p||t.young===p)?.last||now()))+1))if(!e.stages.includes(st))e.stages.push(st);
@@ -160,7 +160,7 @@ const within=(s,t,w=110)=>tw(s)<=w?s:t;
 // The resident sheet is individual. The field book remains a species record.
 let profileTab=0;
 function residentSheet(t,p){
- let n=now(),y=modalBox(346,p.name||'Welcome home!'),age=ageText(p,n),cx=X+29;
+ let n=now(),y=modalBox(p.name?346:p.reward?326:312,p.name||'Welcome home!'),age=ageText(p,n),cx=X+29;
  frame(X-86,y,172,68,'w','d','g');
  let x=X-56;portrait(p,x,y);
  frame(x-22,y+51,44,14,'a','n','t');txt(p.gender,x,y+54,'w');
@@ -168,11 +168,15 @@ function residentSheet(t,p){
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just moved in'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');
  txt(sub,cx,y+28,'c');if(p.moonlit){txt(within('Moonlit '+kindOf(p),kindOf(p)),cx,y+41,'z');moonLink(cx,y+37)}else lookLink(p,within(coats[p.coat]+' '+kindOf(p),kindOf(p)),cx,y+41);p.moonlit?lookLink(p,stage(p)+' / '+p.trait,cx,y+53):txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
- textBlock(p.hatched&&!p.parents?'Your '+p.kind.toLowerCase()+' hatched from a wild egg!':'Your '+p.kind.toLowerCase()+' has settled in. What will you call it?',X,y+91,144);
- if(p.reward)txt('New entry  +25 coins',X,y+127,'j');
- txt(coats[p.coat]+' coat  /  '+coatOdds[p.coat]+' chance',X,y+145,'c');starRow(p,X,y+166);
- btn('Name critter',X-76,y+190,152,32,()=>rename(p));
- btn('Use '+freshName(p),X-76,y+230,152,32,()=>{p.name=freshName(p);entry(p);dismiss();meetPair(tank())},'gold');
+ textBlock(p.hatched&&!p.parents?'Your '+p.kind.toLowerCase()+' hatched from a wild egg!':'Your '+p.kind.toLowerCase()+' has settled in.',X,y+78,150);
+ // What makes this one special. Each fact says what it is about.
+ frame(X-86,y+101,172,76,'w','d','g');
+ let row=(v,name,s,note)=>{txt(name,X-78,v,'c','left');if(s)txt(s,X+78,v,'j','right');txt(note,X-78,v+12,'b','left')};
+ row(y+108,p.moonlit?'Real colour':'Colour',coats[p.coat],p.parents?'Passed down in its family.':p.coat?(p.coat>1?'Rare find! Only ':'About ')+oneIn(coatOdds[p.coat])+' in the wild.':'The usual colour in the wild.');
+ rect(X-78,y+136,156,1,'e');row(y+143,'Traits','',['','A gentle soul.','A steady start.','Good all round.','Better than most!','One of the very best!'][rating(p)]);starRow(p,X+59,y+146);hit('Its traits',X-84,y+138,168,34,()=>notify('Stars sum up its five traits. See them all under Traits.'));
+ txt('What will you call it?',X,y+189,'b');if(p.reward)txt('New entry  +25 coins',X,y+274,'j');
+ btn('Choose a name',X-76,y+205,152,30,()=>rename(p));
+ btn('Call it '+freshName(p),X-76,y+239,152,28,()=>{p.name=freshName(p);entry(p);dismiss();meetPair(tank())},'gold');
  return
  }
  let mood=p.health<40?'Unwell':sleepAt(p,n)?'Resting':p.food<35?'Hungry':p.drink<25?'Thirsty':sulking(p)?'Sulking':p.fun<30?'Bored':comfort(t)<70?'Uneasy':p.fun>=70?'Happy':'Content';
@@ -191,7 +195,7 @@ function residentSheet(t,p){
  else if(leaving(p))txt('May leave in '+leaveTime(p)+'. Please help!',X,y+231,'r');
  else txt(sulking(p)?'Sulking. A quick game wins it over.':p.trait==='Curious'?'Drag a finger across the glass.':p.trait==='Timid'&&(p.bond>=8||p.mind.trust>=50)?'Now trusts you at the glass.':traits[p.trait][1],X,y+231,'c')
  }else if(profileTab===3){mindTab(t,p,y)}else if(profileTab===4){
- traitBars(p,y+117,12);txt(lifeLine(p,n),X,y+179,isElder(p,n)?'r':'j');txt(familyLine(p),X,y+190,'c');redChip(idOf(p),y+201);
+ traitBars(p,y+117,12);txt(lifeLine(p,n),X,y+179,isElder(p,n)?'r':'j');familyLink(p,y+190);redChip(idOf(p),y+201);
  btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
  }else{
  let list=[
