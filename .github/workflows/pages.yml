@@ -18,11 +18,7 @@ jobs:
         with:
           node-version: 24
       - name: Run every suite
-        run: |
-          for suite in *.cjs; do
-            echo "== $suite"
-            node "$suite"
-          done
+        run: node tools/test.cjs
 
   deploy:
     needs: test

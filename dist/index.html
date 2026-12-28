@@ -619,7 +619,7 @@ const stock={
  soil:['Soil bag',10,6,'Spread soil to grow plants and hold water.'],
  sand:['Sand bag',10,6,'Four sandy tiles add 2°C. Water drains away.'],
  water:['Water jug',6,8,'Pour on soil, in a dish or in a pond liner.'],
- pond:['Pond liner',15,1,'Fits a 2 by 2 space. Fill with 6 pours for 3 moisture. In a large tank, two side by side make a large pond.'],
+ pond:['Pond liner',15,1,'Needs 2 by 2 tiles. 6 pours fill it for 3 moisture. Two side by side make a large pond in a large tank.'],
  dish:['Water dish',4,1,'Fill with 1 pour for drinking water and 1 moisture.'],
  twigs:['Twigs',6,1,'A little shelter adds 1 cover.'],
  leaves:['Leaf litter',8,1,'Adds 2 cover. Damp soil makes rich humus.'],
@@ -1210,8 +1210,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.39.0';
+const VERSION='0.39.1';
 const CHANGES=[
+ ['0.39.1','Neat and tidy',['The rain barrel is redrawn, so its hoops and base curve to match the top.','Some words ran out of their boxes in Raising a family and the shop. Now they fit.']],
  ['0.39.0','Soft music',['Gentle music that the game writes as it goes, with quiet spells between tunes.','Tap the speaker to set music, nature and taps, or tap it twice to mute everything.','Every kind has its own page in the Field book, with its own photos.','Sixteen new cards, one for each new kind and one for every full set.','Any kind now counts towards its notice at the reserve.']],
  ['0.38.1','New ground',['Three new grounds: coir stays damp for longer, gravel keeps a tank cool, and bark chips add cover.','New plants, such as nettles, wild thyme and milk-parsley. Each one is food for somebody.','Each new kind has a favourite of its own. Look under Likes, then find it in the shop.','They arrive when you open your second wildlife area.']],
  ['0.38.0','Four of a kind',['Spiders, lizards, butterflies and frogs now come in four kinds each. All are real species.','After the first kind, your traps can bring the others. A new kind earns 25 coins. All four earn 100 more.','Each has its own status, map, facts and graph. Look in More, Reserve, Kinds.','Only the same kind can pair. Your critters stay the kind they were.']],
@@ -5419,11 +5420,21 @@ function rainBarrel(x,y,pours=state.barrel){
  oval(x,y,22,4,'#24152f77');let full=pours/(capacity()||3),big=!!state.bigBarrel,wide=big?20:17,metal=big?['f','h','e']:['B','D','A'],half=j=>wide+round(3.4*sin(Math.PI*j/34));
  // The bigger one has painted staves, brass hoops and a pipe from the roof.
  if(big){rect(x+wide-6,y-52,6,20,'k');rect(x+wide-5,y-52,4,19,'f');rect(x+wide-5,y-52,1,19,'h');rect(x+wide-7,y-40,8,3,'k');rect(x+wide-6,y-39,6,1,'e')}
- for(let j=0;j<34;j++){let q=half(j),v=y-34+j;rect(x-q-1,v,2*q+3,1,'k');for(let i=0;i<7;i++){let u=x-q+round(i*(2*q+1)/7),p=x-q+round((i+1)*(2*q+1)/7)-u;rect(u,v,p,1,(big?['n','t','u','t','t','a','n']:['c','d','e','d','d','c','b'])[i]);rect(u+p-1,v,1,1,big?'n':'b')}}
- for(let j of [4,17,29]){let q=half(j);rect(x-q-1,y-34+j,2*q+3,5,'k');rect(x-q,y-33+j,2*q+1,3,metal[0]);rect(x-q+3,y-33+j,floor(q*.9),1,metal[1]);rect(x+floor(q*.4),y-33+j,floor(q*.6),3,metal[2])}
- oval(x,y-34,wide+2,5,'k');oval(x,y-34,wide,4,big?'t':'d');oval(x,y-33,wide-2,3,'#2b1a26');
- if(full){let v=y-33+round((1-full)*2);ctx.save();ctx.beginPath();ctx.rect(x-wide+2,y-36,2*wide-3,6);ctx.clip();oval(x,v,wide-2,3,'z');oval(x,v,wide-3,2,'s');rect(x-8+round(sin(T)*3),v-1,9,1,'x');rect(x+3-round(sin(T)*2),v+1,5,1,'q');ctx.restore()}
- rect(x-2,y-14,6,4,'k');rect(x-1,y-13,4,2,'g');rect(x+2,y-11,3,4,'k');rect(x+3,y-10,1,2,'f');if(full&&T%2.4<.5)rect(x+3,y-7+floor(T%2.4*12),1,2,'q')
+ // Seen from a little above, so the boards, hoops and base bend down in the middle, like the open top.
+ let tall=30,boards=big?['n','t','u','t','t','a','n']:['c','d','e','d','d','c','b'];
+ for(let j=0;j<tall;j++){
+  let q=half(j*34/tall),hoop=[2,14,26].find(h=>j>=h-1&&j<=h+3),drop=i=>round(4*Math.sqrt(max(0,1-(i/(wide+3))**2)));
+  let ink=i=>{
+   if(abs(i)>q||j===tall-1)return 'k';
+   if(hoop!=null){let m=j-hoop;return m<0||m>2?'k':i>q*.4?metal[2]:m===0&&i>2-q&&i<-q*.1?metal[1]:metal[0]}
+   let board=i=>floor((i+q)*7/(2*q+1));return i<q&&board(i+1)!==board(i)?big?'n':'b':boards[board(i)]
+  };
+  // Neighbours with the same height and colour are drawn together.
+  for(let d=-q-1,e;d<=q+1;d=e){for(e=d+1;e<=q+1&&ink(e)===ink(d)&&drop(e)===drop(d);)e++;rect(x+d,y-34+j+drop(d),e-d,1,ink(d))}
+ }
+ oval(x,y-34,wide+2,5,'k');oval(x,y-34,wide,4,big?'t':'d');oval(x,y-34,wide-2,3,'#2b1a26');
+ if(full){let v=y-34+round((1-full)*2);ctx.save();ctx.beginPath();ctx.rect(x-wide+2,y-37,2*wide-3,6);ctx.clip();oval(x,v,wide-2,3,'z');oval(x,v,wide-3,2,'s');rect(x-8+round(sin(T)*3),v-1,9,1,'x');rect(x+3-round(sin(T)*2),v+1,5,1,'q');ctx.restore()}
+ rect(x-3,y-12,6,4,'k');rect(x-2,y-11,4,2,'g');rect(x+1,y-9,3,4,'k');rect(x+2,y-8,1,2,'f');if(full&&T%2.4<.5)rect(x+2,y-5+floor(T%2.4*12),1,2,'q')
 }
 function seedSack(x,y,w,h,cloth,shade,seed){
  let q=w/2;for(let j=0;j<h;j++){let f=j/h,p=round(q*(.8+.2*sin(Math.PI*min(1,f*1.15))));rect(x-p-1,y-h+j,2*p+3,1,'k');rect(x-p,y-h+j,2*p+1,1,cloth);rect(x+p-3,y-h+j,4,1,shade);if(j%3===1)for(let i=-p+2;i<p-3;i+=4)dot(x+i+j%2,y-h+j,shade)}
@@ -5492,7 +5503,7 @@ function decorView(){
 }
 function barrelLesson(){
  let y=modalBox(301,'Your rain barrel'),x=X-85,cost=firstBarrel();
- frame(x,y,170,62,'#dff1fb','s','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();keeperArt(X-66,y+60);ctx.restore();rainBarrel(X+61,y+54,3);
+ frame(x,y,170,62,'#dff1fb','s','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();keeperArt(X-66,y+60);ctx.restore();rainBarrel(X+59,y+54,3);
  textBlock('Every home needs water, and rain is free! Let\'s get a barrel.',X-47,y+8,84,'b','left',12);
  [['drop','It fills by itself','One free pour every four hours, up to three.'],['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug in the shop costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
  let v=y+67+i*45;frame(x,v,170,43,'w','d','g');frame(x+4,v+5,28,31,'u','g','w');spr(k,x+18,v+21);txt(a,x+38,v+6,'j','left');textBlock(b,x+38,v+18,128,'b','left',10)
@@ -10564,15 +10575,15 @@ let breedingBack='book';
 function openBreeding(from){breedingBack=from;show('breeding')}
 function breedingView(){
  let y=modalBox(344,'Raising a family'),x=X-85;
- [['paw','Pair up','A male and a female of the same kind can share a tank. Tap an adult to find it a partner.'],
+ [['paw','Pair up','A male and a female of the same kind can share a tank. Tap an adult to begin.'],
  ['heart','Courtship','It takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun. Hunger, illness or mess pauses it.'],
  ['shellEgg','The egg','High Fertility makes one more likely. If there is none, they try again. Your first is certain.'],
  ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+' of the right warmth and mist. Three turns lift its weakest trait.'],
- ['star','The baby','Each part of its look and nature comes from one parent. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
+ ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
  let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });
- txt('Babies grow up in about 5 good days.',X,y+240,'c');txt('They spend the first 2 with their parents.',X,y+250,'c');
- btn('Back',x,y+260,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
+ txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 2 with their parents.',X,y+256,'c');
+ btn('Back',x,y+271,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
 }
 function moveOut(t,p){
  if(carrierFull())return notify('The carrier is full');

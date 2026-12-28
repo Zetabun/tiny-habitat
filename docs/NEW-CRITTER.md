@@ -1,0 +1,38 @@
+# Adding a critter
+
+Phase numbers are sections of `HISTORY.md`.
+
+## Every new critter must have a personality
+
+Use the existing shared controller for every species. Give it meaningful behaviour from the first playable version. The fallback profile is for resilience only. The regression suite requires a real profile.
+
+| Resident | Characteristic behaviours | Play | Release gift |
+| --- | --- | --- | --- |
+| Woodlouse | Shelters and rolls up | Leaf shuffle | Tiny shield |
+| Snail | Climbs glass and retreats into shell | Snail trail | Pearl shell |
+| Cricket | Chirps and reacts to taps | Grass hops | Grass flute |
+| Ladybird | Lands on flowers and opens wings | Flower flight | Spotted bead |
+| Frog | Catches flies and splashes in ponds | Fly catcher | Lily pad |
+| Sand lizard | Basks and investigates | Sun seeker | Sun stone |
+| Butterfly | Sips nectar and flutters | Nectar trail | Silk ribbon |
+| Hedgehog | Sniffs about and curls into a ball | Beetle hunt | Acorn cap |
+| Newt | Raises its crest and paddles in ponds | Ripple trail | River charm |
+| Firefly | Flashes signals and flies at night | Light signals | Tiny lamp |
+| Field mouse | Stashes seeds and washes its whiskers | Seed stash | Hazel cup |
+| Toad | Soaks in the pond and puffs up | Toad crossing | Toadstone |
+| Spider | Spins a web and dances | Web weaver | Silk spool |
+| Gecko | Climbs the glass and licks its eye | Moth snap | Wall charm |
+| Hermit crab | Tries on a spare shell and tucks inside its own | Shell shuffle | Tide charm |
+| Scorpion | Glows blue green and raises its tail | Moon watch | Amber bead |
+| Axolotl | Waves its gills and rises for a gulp of air | Worm wriggle | Coral comb |
+
+1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, favourite food, condition predicate and priority. Test affordability and that hints alone can build its home.
+2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
+3. Route every arrival and migrated resident through `personality`. Preserve its seed, bond and one of Timid, Curious, Lazy, Playful or Adventurous across reloads, renames, bay changes and upgrades. Do not reroll on draw. Species controls what it does. Temperament changes how quickly, where and how boldly it does it. Test all five traits, including an unbonded timid and curious individual side by side.
+4. Extend `motion`, `tapGlass`, `specialArt`, `animal` and `miniTank` as needed. Handle hunger, sleep, care, display scale and habitats missing the preferred object. Provide two reachable observations and keep their indices stable because older saves store those indices. Check `observe`, `entry` and `capture` with a real photo. Give the critter a fitting sound or deliberate quiet behaviour.
+5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
+6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
+7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
+8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), its `nature` row and habitat work name (see Phase 37), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
+10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. If it should come in kinds, see Phase 38. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.

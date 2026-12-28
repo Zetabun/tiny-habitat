@@ -1,0 +1,1156 @@
+# What changed, and why
+
+Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
+
+## Phase 39.1 · Neat and tidy, and a guide that is quick to use
+
+- **`AGENTS.md` is now one short page** with a table that leads to the right code, notes and suites. This history, `docs/GAME.md` and `docs/NEW-CRITTER.md` hold the rest, word for word. "This guide" and "above" in older sections mean the old single file.
+- **`tools/test.cjs`** runs the suites side by side, here and on GitHub. The publishing checks used to run one at a time and took 13 minutes.
+- **`tools/spill.cjs`** makes a suite fail when text runs out of its box. A player found two such lines in Raising a family.
+- **The rain barrel** (`rainBarrel`) is seen from a little above. Its boards, hoops and base bend down in the middle by the same curve as the open top. Keep that view for anything drawn beside it.
+- `phase391.cjs` covers the barrel, the shop's descriptions and the pages for families and water. `guide.cjs` covers `AGENTS.md`.
+
+## Phase 39 · Soft music
+
+- **The game writes its own music.** There are no audio files. `compose(mood, shift)` returns a plain list of notes and is safe to test without sound. `playMusic` runs every frame and books only the notes due in the next second. `sing` plays one.
+- **Moods** are in `moods`: day, evening, night, rain and shop. The mood is chosen when a piece starts and never changes halfway. The season moves the key.
+- **It must never become tiring.** Tunes use five notes over soft chords, stay quiet and slow, and hardly ever repeat. A piece lasts one to two minutes. `quietTime` leaves at least 35 seconds of silence after it, and longer with each piece in one sitting. Keep those silences.
+- **Three volumes** in `state.sound`: `music`, `nature` and `fx`, each from 0 to 3. The field is optional and starts at 2, 3 and 3. Every sound goes through its own gain in `buses`. Anything made inside `outdoors` uses `lane`, so calls and rain count as nature while taps and rewards count as fx. `state.muted` still closes all sound.
+- **The speaker** opens the `sound` panel. The same spot then mutes everything, so tapping twice is the quick mute. Settings opens the same panel.
+- The shop's music box stops the current piece and holds the next one back.
+- **A page for each kind.** `detail` can hold any kind's id, such as `Pool frog`. `log[kind].kin[id]` keeps each kind's latest name and look, first day, trait and bond, and `kinOf(id)` reads it. Growth, observations, ribbons and keepsakes are still shared by the species.
+- **Photos** of a species with several kinds have `sort`, and each kind keeps four. `fillKin` sorts older photos by date or name. One that cannot be worked out has no `sort` and stays with the first kind. Never guess.
+- **112 cards.** `cardIds` now ends with `Pool frog:0` and so on for the twelve extra kinds, and `star:all frog` and so on for each full set. Add new cards at the end, so numbers never change. The folder shows them on a Kinds page between the species and the achievements (`starPage`).
+- **Moonlit.** Each species still counts once. `moonFace(k)` is the kind that was first found Moonlit, used in the album, on its card and as its statue. `state.moon.face` records it when it is not the first kind.
+- **Notices count every kind** of their species. Each graph still follows only its own kind, through `storyEvents`.
+- `phase390.cjs` covers the music, volumes, sound panel, kind pages, photos, older saves, cards, Moonlit kinds and notices.
+
+## Phase 38.1 · New ground
+
+- **Grounds** are listed in `grounds`: soil, sand, coir, gravel and bark chips. **Use `loamy(a)` for anything that means soil.** Coir counts as soil everywhere (`c.soil` includes it), grows grass, makes humus and stays damp twice as long. Gravel takes 2°C off once four tiles are down. Every three bark tiles add 1 cover. Only soil and coir hold water. `groundInk` has the colours of each ground.
+- **New plants and shelters** are ordinary `furnishings`: nettles, sage, thyme, milk-parsley, cotton grass, ivy, cork and cobbles. New stock always goes at the end of `stock` or `furnishings`, because the save check looks at the first 13 supplies by position.
+- Every new plant is in at least one critter's `diets`, and phase5 insists on it.
+- They go on sale with the second wildlife area (`arrivals`), so a new shop has the same eight basics as before. An item one of your critters likes best is always on sale.
+- **Each extra kind has a favourite** in `kindLikes`, which takes the place of its Decor like. Where it can be, it is true to life: nettles for small tortoiseshells, thyme for large blues and milk-parsley for swallowtails, all from the sources in Phase 38. The first kinds keep their old tastes.
+- A tank no more than 2°C too warm is told about gravel before a cooler. Item names shown on shop tiles must be 39 pixels wide or less.
+- `phase381.cjs` covers the shop, each ground, favourites, older saves without the new bags, undo, and mixed floors at seven sizes.
+
+## Phase 38 · Four of a kind
+
+- **Spiders, lizards, butterflies and frogs each come in four kinds, and every kind is a real species.** `breeds` lists the three extra ones. `p.kind` is still the group (`Frog`). `p.breed` is 1 to 3 for an extra kind and is left out for the first one, so every critter from before 0.38.0 stays exactly what it was. `validGenes` turns away anything else.
+- `idOf(p)` gives the id to look up in `sprites`, `redList`, `nature`, `hide`, `tints`, `groups` and `reserve.homes`. `baseOf` and `breedOf` go the other way. **Homes, food, needs, habits, games, eggs and temperature always come from `p.kind`.** A kind never needs its own care rules.
+- **Names.** `kindOf(p)` is the name to show. The first kind is just "Frog" until another kind is found, and then "Common frog". Saves keep names to 12 characters, so fallbacks there use `p.kind`.
+- **Finding them.** `rollBreed` always gives the first kind until that critter is known. After that any trap that can catch the critter may bring another: weight 45 for the first, 20 for each one still to find, 13 for each one found. A new kind pays 25 coins and all four pay `SORTPAY` (100) more. `state.sorts` keeps when each was found and whether it has been met Moonlit.
+- **Pairs.** `sameKind` guards pairs, partners and young. The partner search brings the same kind, and young are always the kind of their parents. Coats, markings, shades and Moonlit work on every kind as they do in Phase 36.
+- **Colours.** Kinds have natural colours in `tints`, which a coat replaces. A grown male moor frog is blue in spring only.
+- **Reserve.** Every kind has its own status, map, facts, habitat work and graph, so there are 30 real species in `groups`. Letting one go helps that kind alone. Since 0.39.0 the seven notices count every kind of their species.
+- **The Kinds screen** (`sortsView`) is the fourth tab in the Reserve. It opens at four species, with a card, once one of the four critters is known. Kinds not found yet stay secret everywhere.
+- To add a kind: art of the same size as its group (and a rest pose for butterflies), `lids`, `tints`, a `hide` override if its body differs, sourced `redList` and `nature` rows, a `workNames` entry and a `reserveSpots` place. Kinds are fixed at four a group because the Kinds screen, the rewards and `rollBreed` count on it.
+- `phase380.cjs` covers art, colours, chances, rewards, pairs, young, old and damaged saves, Moonlit, stories and every page at seven sizes.
+
+| Kind | Status shown | Source, read from search results on 28 December 2026 |
+| --- | --- | --- |
+| Garden spider | Least concern, Germany | Rote-Liste-Zentrum. Range: araneae.nmbe.ch. Swiss fall: PMC7240396. Size: Wildlife Trusts, British Spiders |
+| Wasp spider | Not evaluated | No assessment was found. Spread and size: British Arachnological Society, Buglife |
+| Zebra spider | Least concern, Great Britain | British Spiders recording scheme, NBN Atlas. Facts: Kent Wildlife Trust |
+| Common lizard | Least concern, 2010 | EUNIS on the Red List, Wildlife Trusts, BTO |
+| Wall lizard | Least concern | EUNIS, Wikipedia. Jersey: gov.je. Diet: Urban Naturalist notes 9 |
+| Green lizard | Least concern, 2009 | IUCN Mediterranean, Wikipedia. Range and Jersey: Naturalis. Reports of its trend disagree, so it says Not known |
+| Small tortoiseshell | Near threatened, Europe 2025 | Butterfly Conservation Ireland on the European list. Great Britain listed it as least concern in 2022. Fall of 86%: JNCC 2024 |
+| Large blue | Near threatened, Great Britain 2022 | Butterfly Conservation. It is endangered in Europe. Return: University of Oxford, Sussex Research Online |
+| Swallowtail | Vulnerable, Great Britain 2022 | Butterfly Conservation, Norfolk Wildlife Trust. It is least concern in Europe |
+| Pool frog | Critically endangered, Great Britain 2021 | Amphibian and Reptile Conservation. Range: AmphibiaWeb. It is least concern worldwide |
+| Tree frog | Least concern | Latvian red list project page, AmphibiaWeb |
+| Moor frog | Least concern, 2009 | AmphibiaWeb, Discover Wildlife |
+
+## Phase 37 · Real lives, your story
+
+### Fact pages
+
+- A species page (`redView`) has three tabs. **Status** is the old Red List card, **Home** is a map of its native home, and **Facts** has its size, food and numbers. Creatures from stories have no Facts tab. Their map shows where the stories come from.
+- `nature` holds it all: scientific name, size, food, trend, where that trend was measured, what is known about numbers, native home, a note, the map areas and which close-up to use. **Never guess.** Use `none` (Not known) or `mix` (Mixed news) when sources are missing or disagree.
+- `maps` holds three small grids drawn by `tools/maps.py` from Natural Earth's public domain outlines. Areas are lists of country codes with optional limits. `~` marks coastal sea and `@` marks one spot. `nativeAt` decides each square and `rangeRuns` caches the result. No borders are drawn. The areas are rough sketches of published ranges, good to a country or so.
+- For a species outside Europe, add a close-up in `tools/maps.py` and name it as the last item of its `nature` row.
+
+| Critter | Trend shown | Source, read from search results on 28 December 2026 |
+| --- | --- | --- |
+| Woodlouse | Not known | Size: British Myriapod and Isopod Group. Range: Animal Diversity Web, Global Invasive Species Database |
+| Snail | Not known | Range: Global Invasive Species Database and Wikipedia. Some genetic work suggests it began in North Africa |
+| Cricket | Rising in Britain | BBC on the 1980s low. Natural England on reintroductions, though its counts of today's groups disagree. Size: orthoptera.org.uk |
+| Ladybird | Steady in Britain | Buglife. Czech falls from a comparison of Czech and UK monitoring (NORA 511646). Size, North Africa and North America from general knowledge, not confirmed |
+| Frog | Steady worldwide | A secondary summary of the IUCN entry. Ranavirus falls from a species summary in the same search |
+| Sand lizard | Falling worldwide | Secondary factsheets quoting the IUCN. 76 releases and 65% success: Oxford University Press case study, 2012. Size: BTO guide |
+| Butterfly | Mixed news | UK Butterfly Monitoring Scheme on its spread north. 2026 study of south-west France on losses. No clear UK long-term figure was found |
+| Hedgehog | Falling across Europe | Mammal Society on the 2024 IUCN change. 1.55 million, 879,000 and 522,000: State of Britain's Hedgehogs and the Mammal Society |
+| Newt | Falling worldwide | IUCN Red List, assessed February 2023. Ponds: AmphibiaWeb |
+| Firefly | Falling in Britain | Gardiner and Didham 2020. Size: Woodland Trust |
+| Field mouse | Steady worldwide | Education factsheets quoting the IUCN. 39.6 million: Mammal Society 2018, quoted by Discover Wildlife |
+| Toad | Falling in Britain | Froglife, 41% since 1985. An earlier study gave 68% over 30 years. Western toads (*Bufo spinosus*) are left off the map |
+| Spider | Rising in Britain | Buglife project page. Size: Danish Spiders |
+| Gecko | Steady worldwide | IUCN assessment of 2008. Spread in France: Herpetological Journal 2024. Size from general knowledge, not confirmed |
+| Hermit crab | Rising in Britain | Marine Biodiversity Records 2020 |
+| Scorpion | Not known | Wikipedia. The Sheerness figure has no survey behind it, so call it a rough guess |
+| Axolotl | Falling in the wild | IUCN 2019 through San Diego Zoo. Fewer than 1,000: Conservation International |
+| Earthworm | Falling in the UK | Barnes and others 2023, all UK earthworms together. Always say "estimated" |
+
+### Your story
+
+- Every one of the 18 real species now has a graph. `groups` lists them: a notice where there is one, or a plain group marked `free`. **The line starts at the real status and follows the real trend.** The first release ends the drift, and every release or habitat job lifts it. `storyAt` and `storyAlone` work this out from dates in keepsakes and `workDates`, so nothing is simulated.
+- Heights run from 0 to 6: the five Red List categories, then Thriving, which is the game's own. A species nobody has assessed starts halfway and the page says so. That is a starting point for the story, not a category.
+- **The story never changes `redList` or `nature`.** Each graph says it is a story and not real counts, and has a Real life button. Keep both.
+- Reaching a better status for the first time pays `STORYPAY` (50) coins a step. `storyCheck` finds the steps, `reserve.best` remembers them, and `reserve.ups` keeps the news until the player opens the reserve (`betterView`).
+- All 18 can have habitat work. A group without a notice needs three releases first, and its dates are kept in `reserve.care`.
+- The reserve's own levels are now Rare, A few, Growing and Thriving, so "Critical" only ever means the Red List category. Notices and headcounts work as before.
+- `phase370.cjs` covers facts, maps, starts, trends, good news, work, older and damaged saves, and every page at seven sizes.
+
+## Phase 36 · Every one is different
+
+- **A look is four numbers.** `p.look` is `[pattern, marking colour, shade, detail]`, indexes into `patterns`, `inks`, `shades` and `details`. Shade 2 is the usual coat. `validLook` checks it wherever a critter is saved: tanks, carrier, eggs, old friends and scrapbook pages.
+- **No look means plain, for good.** Critters from before 0.36.0 have none, look exactly as they always did, and are never given one. Traps and eggs that were already waiting get a look when they open.
+- **Drawing.** `petSprite` colours the sprite with `furOf` (coat, then shade), then `markArt` paints the markings on top. The sprite itself is never changed. `p.seed%LAYOUTS` places the markings, so two Spotted critters differ. Poses drawn with their own sprite (curled hedgehog, hidden crab, stretched worm) call `markArt` too.
+- **`hide` needs a row for every species:** the coat keys that can carry markings, the `body` boxes, the `mask`, the `star` and the `feet`. `phase360.cjs` fails if any pattern or detail would draw nothing, leave the body or cover most of it. The four front-facing species in `facing` are marked the same on both sides. The moss sprite has no mask.
+- **Chances** are in `lookOdds`, each row out of 100. Plain is the commonest pattern and Lined the rarest. Mask is the rarest detail. Looks never change stats, prices or odds.
+- **Young** take each part from one parent separately: 42% each, and 16% something new (`childLook`). A parent without a look may pass on markings it was hiding.
+- **Moonlit** fur ignores coat and shade, and its markings always glow gold with a slow pulse. Masks stay dark. The real colours are kept, passed on, and shown by See its real colours.
+- **The look page** (`lookView`) opens from the underlined coat line on a critter's page, in the carrier and on a baby's page.
+
+## Phase 35.1 · Play offline
+
+- The user asked whether an hour played without a connection could be lost when it came back. It cannot: the save has always been on the device and is never sent or fetched. This release makes the page itself open offline too. There is no cloud save, and the user plays on one device.
+- `dist/sw.js` keeps the page, icons and manifest. Online, the newest page wins. With no reply, a bad reply or a wait over 2.5 seconds, the kept copy opens and the new page is kept for next time. It never touches saves. Other projects share this address, so it may only remove caches that begin with `tiny-habitat-`. `SHELF` in the game must match its cache name.
+- **`dist/version.json` must hold the same version as `VERSION`** or players are never offered the update. `phase351.cjs` checks it. The game looks once an hour, offers a new version once, saves, fetches the whole page, checks it really is that version, and only then reloads.
+- **Two open copies.** The newest one opened, or returned to, writes its id to `tinyHabitat.tab`. `save` checks `mine()` first, so another copy can never write. It shows Open in another tab, and `takeOver` reads the save again. Never write the main save except through `save`.
+- **Play offline** is in Settings. On an iPhone or iPad the Home Screen app has its own storage, so the page walks through moving once with a backup file. `tinyHabitat.moved` is kept outside the save so it never travels with it, and brings a reminder in the old browser. A new game has Bring my game on the front page.
+- In the iPhone app, Export save uses the share sheet. Cancelling it does not count as a backup.
+- `WEB` is false in tests and for a page opened as a file, which turns all of this off. Service workers have not been tested on a real iPhone.
+
+## Phase 35 · A simpler menu
+
+- More has ten tiles instead of twenty. Nothing was taken out of the game.
+- `hubs` describes the three places with tabs: **My shop** (Shop, Goals, Decor, Visitors), **Collection** (Cards, Moonlit, Finds, Friends) and **Reserve** (Reserve, Graphs, Status). A row holds the name, its `menuInfo` row, its panel, how to open it and why it may be closed. Add a tab by adding a row and using `hubBox` for its panel.
+- `hubBox` replaces `modalBox` on those panels. The title and tabs stay in one place on every tab, and only the bottom edge moves. The most it can hold is `HUB` (345) tall. Tab labels for tests and screen readers end in " tab".
+- `menuInfo` still has one row per tab, so tabs open one at a time in a new game as before. A tile opens with the first of its tabs and lands on the first open one. New and red marks show on the tile and on the tab.
+- Tabs of one place are `twins`, so changing tab never adds a step to the Back arrow.
+- The guide is only in the Field book and the daily routine is in Care. Their `menuInfo` rows stay, because saves list them.
+- Choosing a card for a frame uses the same folder without tabs.
+- **Empty bays.** Tapping one used to show the front page again, with a green Buy button even when the player could not pay. The user found this confusing. `newTankView` now shows the price, what they have and how many more coins they need. Opening a bay leads to it. A save left on an empty bay opens on the shelf.
+- `phase350.cjs` covers all of this at seven sizes.
+
+## Phase 34.2 · Bait in jars, and bay 2 without the wait
+
+- The `jars` panel shows three glass jars on a shelf: soil and tunnels for worms, a sprig in water for aphids, and a twig with fruit for flies. `baitJar` draws one, and `jarLife` draws up to seven of what is inside. The paper label has the real number.
+- `jarPick` is the chosen jar. `openJars` clears it, and the panel then picks a jar this resident eats from, with something in it if there is one. Tapping a jar sets `jarTap`, which makes everything inside hop.
+- The card below shows who eats that bait. Species not met yet are silhouettes. Its button feeds the resident or says why it cannot. The label for screen readers and tests stays `Feed Worms`.
+- **Bay 2 has no 24-hour rule any more.** The user asked for this. `bayGoal(1)` is `homeDone()`, or an earned Settled in for older saves. Simulated players open it half a day to a day sooner, and reach about as many species in two weeks.
+- `madeFriends` used to ask `bayReady(1)`. It now asks for the Settled in award, so menus still open one at a time. The bay 2 goal leads to the Bays shelf until Goals is open.
+- `phase342.cjs` covers every species with every jar, buying bay 2, the menus and older saves.
+
+## Phase 34.1 · Water that goes down
+
+- `a.w` still counts whole pours and `a.dry` is still when the next one is gone. `drinkSome` moves `a.dry` nearer by `DRINK` (half an hour) for each critter that drinks, whether by itself, by hand or at breakfast. Nothing new is saved.
+- A dish for one lasts about 21 hours at 20°C instead of 24, and a little less for a pair. An hour per drink was tried first. Someone who only plays late in the evening then found thirsty critters on 65% of visits instead of 30%. With half an hour it is about 53%, with the same health.
+- `waterLevel(t,a)` gives the level with its fraction. `dishLook` picks `dish`, `dishHalf` or `dishLow`, on the tank and on the item page.
+- A dish can be topped up for one pour once it is at `TOPUP` (75%) or below. Ponds still take whole pours. Packing up a dish that is under half full gives no pour back.
+- `waterLasts` estimates how long is left, counting the drinkers of the first dish or pond, since that is the one they use.
+- `phase341.cjs` covers this. `tools/balance.cjs` reports thirst on arrival.
+
+## Phase 34 · Real meals
+
+Feed and Drink use what the player has. Adam asked for this, with free scraps and a sip as the safety net.
+
+- **`care` only does the eating.** `giveMeal(t,id,i)` and `giveDrink(t)` pay first, then call it. Anything a player taps goes through those two. The pet games, the timed feeder and tests may call `care` directly.
+- **`mealRows(t)`** lists the choices, and `feedView` (panel `feed`) draws them. `openFeed` is the only way in. The pick is held in `serving` until the food is put down, so nothing is used before that.
+  - Live bait: a full meal, one from the jar, only for species in `baitKinds[].eats`.
+  - Food from its tank: a full meal. It takes the ripe tile `foodTile` would pick, which then grows back.
+  - Foraged scraps: always free, fill to `SCRAP` (55) and come round every `SCRAPWAIT` (2 hours). Hunger empties a critter from 55 in about two hours, so a longer wait would leave it with nothing.
+- For a day after scraps, hunger alone does not lower health (`kept` in `thrive`). Without this, people who play once a day saw average health fall from 75 to 48. Thirst and dirt still count.
+- The first meal of any critter is free and goes straight to the tank.
+- **`drinkFrom(t)`** gives the next source: its dish or pond, the shop's first free drink (`state.drunk`), a jug, the barrel, then a sip to `SIP` (50). A scorpion drinks from its prey. `drinkNote` puts it on the Care button.
+- **Breakfast** uses the same meals and water. `t.plate` holds how full each will leave them. Without one, both are full, which is how older saves read.
+- **A treat** is a snack: 20% food and full fun, once every `TREATWAIT` (4 hours). It used to be a free full meal.
+- A pair shares one meal and one pour. `scrapAt` is set on both, so swapping them does not reset the wait.
+- `untilNext` never waits longer than one full round, so a clock that was moved back cannot lock anything.
+- In simulated play the pace of collecting stayed the same. Gifts and games pay about a third to a half less, because half a meal is not enough for a gift. Growing food and raising bait earns that back. `tools/balance.cjs` counts meals and drinks by source. It never raises bait.
+- `phase340.cjs` covers all of this for every species.
+
+## Phase 33 · Families sooner
+
+The aim is that a new player meets a pair and a baby in the first few days, before the later areas compete for attention.
+
+- **Partner trips.** `seekPlan(t)` says whether a lone resident can look for a partner, and where. It must be a named adult, not an elder, of a species that comes to traps in an open area, and the shop must know two species. `setSeek` sets the trap with the resident's own bedding, so it uses no bait. Only a grown critter of the same species and the other gender can come.
+- The first search is short (`SOON_MS`) and certain. Later ones succeed `SEEK` (85) times in 100 and take up to two hours, like any trap. `state.wild.seeks` counts them.
+- `pair` on the trap, and `meant` on the catch, hold the seed of the resident it is for. `seekFor` and `meantFor` find that resident, and must cope if it has gone. `settle` clears `meant`. **Take it to...** on the catch screen and `takeHome` bring them together.
+- It starts from **Find a partner** (`pairView` and `seekCard`), the heart on the trap screen, or the hint (`seekHint`). The hint only asks until a shop has had its first pair or search.
+- **The first family** is quick and certain. `firstPair()` is true until the first egg, which brings the incubator. Courtship then takes `FIRSTCOURT` (2 hours), the egg is sure, and it needs `FIRSTEGG` (1 hour) in the incubator with one turn ready. Read `courtTime()` and `eggChance()`, never `COURT` or `eggOdds` alone, when showing or running courtship.
+- The very first critter of a new game is already grown.
+- **Areas.** Heather hill opens at 9 species, the Rocky shore at 12 and the Deep wood at 14. They were 8, 10 and 12 until 0.33.0. `state.far` keeps whatever an older save had open (5 is the Deep wood), so nothing ever closes. Ask `openAreas()` and `talesOpen()`, never the species count.
+- `freshName` never suggests a name that somebody in the shop already has.
+- `loop` books the next frame before it draws, so one bad frame cannot stop the game.
+- In simulated play the first pair came on day 0 to 2 instead of day 5 or later. People who play a few minutes a day find about two fewer species in two weeks, because some trips look for a partner. `tools/balance.cjs` makes partner trips too.
+- `phase330.cjs` covers all of this. Older pair tests give the shop an incubator first, so they check the ordinary rules.
+
+## Phase 32 · Families
+
+### Growing up at home
+
+- A baby that hatches while both its parents share a tank joins them there as `t.young`, and stays for `FAMILY` (2 days). `nestFor` finds the tank. `childOf` gives an egg its parents' seeds in `folk`. Eggs from before 0.32.0 match by name.
+- It goes straight to the carrier, as before, if its parents have moved apart, if it came from a wild egg, or if they already have a baby with them.
+- `raise` runs inside `advance`. The baby needs nothing and nothing can harm it. Its hours count towards growing up, unless the tank is too warm or too cold for it. After a day `learnHabit` gives it a parent's habit in `learnt`. Read habits with `habitNo`, never from the seed.
+- After two days `freeYoung` moves it to the carrier and marks it `flown` until the player opens it. If the carrier is full it waits with its parents, safe but no longer growing.
+- The pair wait. `courting` and `pairStatus` must both say so while `t.young` is there. The player asked for this.
+- A baby never stays alone. The last parent to move out or go home to the wild takes it along to the carrier, and cannot leave without room for it. Parents who go exploring take it in `t.gone.young` and bring it back.
+
+### Showing it
+
+- `youngAt` places the baby. It walks in a parent's footsteps 0.8 seconds behind, changes parent every 40 seconds, and hurries to catch up rather than jump. `footsteps` is not saved. The tank and the small views each keep their own.
+- It naps between its parents, joins their moments and meals, and is fed by them every 30 seconds.
+- `youngView` (panel `young`) is its page, with its time left, habit, growth, traits and name. `familyView` explains families once, then `state.family` is set. Open either with `openYoung`.
+- The shelf seen from the shop floor is too small to show the baby.
+- `phase320.cjs` follows every species for 70 seconds, then covers growing, waiting, neglect, moving out, older eggs, pages, reports and saves.
+
+## Phase 31 · Pairs together
+
+### Moments
+
+- A pair shares five moments: play, a meal, sleep, the species' own way of showing affection, and a stroll side by side. `duoWays` gives each species its game, the style of its affection and that affection's name. A new species needs an entry, and no two share a name.
+- `duoNow(t)` says which moment is on, from `T` alone, so the tank, the shelf and photos agree and nothing is saved. One comes round every 26 seconds (`DUO`) and lasts 9.5. New friends skip every other turn. Later steps skip every third. Photo mode skips none.
+- `duoPlace` gives each of the two its place, and `joined` blends them in and out of their ordinary movement at the end of `motion`. The one with the lower seed leads, so swapping who is shown changes nothing. Keep both inside the glass, and never let them jump.
+- A tap, a stroke or something to look at ends a moment gently. There are none while either is hungry, thirsty, ill or sulking, or while the player is playing a game with them.
+- `beside` reads where the host would be without a moment. Do not pass it the blended position, or the partner jumps.
+- `feast` brings both to the bowl after a meal or treat. It is not saved.
+
+### Friendship
+
+- `pals` on each critter holds its last four partners by seed, with the time spent together. It belongs to the critters, so it survives a move, and it never goes down. Nothing may lower it.
+- `befriend` runs inside `advance`, so time away counts the same. It needs both fed and watered, and runs twice as fast while both have fun. `PALS` gives the steps: Close at 1 day, Inseparable at 5.
+- Sleeping together and affection need Close. Side by side needs Inseparable. Each step adds 4 points to the egg chance.
+- `t.closer` marks a new step for the hint and the away report until the player opens the page. Pairs from before 0.31.0 start Close if they had already tried for an egg.
+
+### Pages and photos
+
+- `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
+- The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
+- `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## 0.30.1 · Tidy-up
+
+- **Almanac.** The map has one sign (`almanacSign`). It leads to the weather, the season and night critters, with tabs between them (`almanacTabs`). `almanac()` lists the pages that are open and which are unseen, and the sign shows at most one New mark for all of them. Add another guide page there. Do not add a second sign or button to the map.
+- **One mark for each critter.** On the map, `goodMark` is a green arrow for anyone easier to catch now, for any reason (`easyNow`). The odds page gives the reasons.
+- **Pacing.** In a new game, places under More with an introduction open one at a time (`paced`). The next waits until the last has been visited, or for `PACE` (two hours). `menuShut` then says which to visit first. The counter, the carrier and the incubator never wait, because the player needs them at once. A new place needs an entry in `menuInfo`, and is paced by itself.
+- **Redrawn art.** Woodlouse, cricket, ladybird, sand lizard, newt, firefly, and the twigs, leaves, dish, lamp, rock and moss. A critter sprite can be up to 22 pixels wide. Its open eye is `wk` over `kk`, and `lids` closes it.
+
+## Phase 30 · Seasons
+
+- **Calendar.** `seasonOf(n)` follows the player's own calendar for the northern half of the world: 0 spring (March to May), 1 summer, 2 autumn, 3 winter. `seasonEnds` and `seasonKey` go with it. A winter runs over new year and has one key. Always pass a time when drawing something that is not now.
+- **Look.** Land is drawn once, in summer colours, and recoloured. Wrap drawing in `inSeason(fn,s)`, and `foliage('leaf name',fn)` picks a ramp from `seasonInks`. Use `foliage('fir',fn)` for evergreens and `undyed(fn)` for skies, people and props. All of them put the colours back afterwards, even after an error. Only `rect` recolours, so draw land with helpers built on it. Critters and tanks are never recoloured.
+- `drift` draws petals, seeds, leaves or snow. Cloudy spells in winter show falling snow and are called Snowy, but still count as `cloud` in the rules.
+- **Favourites.** `seasonLikes` gives each species that comes to traps one season. It weighs `SEASONBOOST` (1.5) more then, next to `SKYBOOST` in `chances`. The chance of catching anybody stays the same, and nobody is ever locked to a season. A new species that comes to traps needs an entry.
+- **Finds.** `seasonFinds` holds sixteen, numbered season times four plus 0 to 3. `seasonFind` is the only test for one lying on the map. It picks an open tile, waits until it is picked up, and the next comes `FINDDAYS` (3) calendar days later. Each pays `FINDPAY` coins. Missed ones come back the next year.
+- **Prizes.** All four finds of a season earn its piece in `seasonPieces` (laid out like `giftPieces`, drawn by `seasonArt`) and its card.
+- **Data.** `state.season` holds `got`, `at`, `seen` and `told`. It is absent until needed, and `validSeason` checks it.
+- **When it opens.** The new look is for everyone. Finds, favourites, the Seasons page and the notice wait for five species (`seasonOpen`) and are off in practice.
+- **On the map.** The title names the season. `seasonLine` under the map shows when it ends and opens `seasonWhyView`, which says why the land looks as it does. Both work from the first day, before the Seasons page opens.
+- **Screens.** `seasonView` (panel `season`) opens from the almanac on the map, from Rare finds and from the card folder. `seasonFoundView` shows a new find.
+- The card folder has two pages of achievements now: `kindPages()` is the first of them.
+- Hints are shuffled afresh each round, so no tip can always fall on a beat that a goal takes.
+- Tests run on a fixed date in December. `phase300.cjs` covers the other seasons, so add seasonal checks there.
+
+## Phase 29 · Visitor stories
+
+- Each of the six regulars has a story in four chapters (`yarns`, in `locals` order). A chapter has a name, a text, two replies and an answer to each. A text can be a function of the earlier replies, so what the player said comes back.
+- **Data.** `street.yarn` holds `n` (chapters heard), `r` (the reply picked for each), `at` (visits when the last was told) and `ok` (favours done). It is absent until the first chapter, and `validStreet` checks it.
+- **Pace.** Chapters open at 2, 3, 5 and 7 visits (`YARNAT`), and never more than one for each visit, so an old shop with many visits still hears them one at a time. The third also waits for a favour. `yarnReady` is the only test. Nothing is told in practice.
+- **Favours** are counted by `favour[3]` and settled by `checkFavours` on every tick. A favour stays done even if the plants are moved. Add only favours that every player reaches in normal play.
+- **Gifts.** `giftPieces` are laid out like `shopPieces`, owned through `yarn.n`, never bought or sold, and count towards cosy hearts. `giftArt` draws them. Tapping one opens that visitor's page.
+- **Screens.** `yarnView` (panel `yarn`) tells a chapter, `yarnScene` draws its picture, and `regularView` (panel `regular`) lists the chapters to hear again. News is offered after helping someone, by a hint, and by marks on More, Visitors and Regulars.
+- Write in the visitor's own words, warmly and briefly. The font has no quotation marks. Keep nature facts true: frogs are left to find a new pond by themselves, because moving them can spread illness.
+- `phase290.cjs` checks that every chapter and reply fits at seven sizes, and covers the pace, favours, gifts and saves.
+
+## Phase 28 · Redrawn people, a barrel to buy and no more dew
+
+### People
+- `looks` describes the eight walking figures: six locals in `locals` order, then the two shopkeepers. Each has its own `…Head` and `…Body`. Arms and legs are shared (`arm0` to `arm2`, `legsStand`, `legsA`, `legsB`, `legsPass`, `legsSit`). Digits in that art are placeholders for skin, hair and clothes, filled from `swap`. A new person needs a head, a body and an entry there.
+- `customerArt(id,x,y,stride,dir,sit)` stands them on `y`. Id 6 is the player's shopkeeper. Pass `sit` for a seat.
+- `keeperBust(x,y,man,wave)` is the shopkeeper behind a worktop. Draw it, then the worktop, then `keeperArms`. Its neck, collar and shoulders belong to the body art, so there is nothing to line up by hand.
+- **Eyes are drawn by code, never in the art**, so a blink can cover exactly the eyes and nothing else. The old blink painted skin over the fringe, which looked like flickering eyebrows. `phase280.cjs` compares every frame of 30 seconds and fails if anything outside the eyes changes.
+- `waveAt` starts a wave: on arriving at the counter, on being picked, and after helping someone (`cheered`).
+- `keeperArt` stands the small portrait on `y`. Clip it to its frame.
+
+### The first rain barrel
+- A new game has `state.noBarrel: true`. Absent means owned, so every older save keeps its barrel. Only `restoreWorld` (for a game with no `menus`) and `beginPractice` set it.
+- It is the first thing the opening lesson asks for. `firstHome` opens `barrelLesson`, which explains how it fills, where to pour and what a jug is for, then leads to the basics. Until it is bought, the first hint and `openShop` both lead back there, so nobody builds without water.
+- It costs `min(25, coins)`, so an empty purse can never block a game. It arrives with three pours. Practice starts with 25 extra coins for it.
+- `capacity()` is 0 without it, and neither time nor rain fills it.
+
+### Dew
+- The user asked for Catch dew to go. Do not bring it back. `restoreWorld` pours any saved `t.dew` into `t.bag.water`, and an undo saved by an older version does the same. The firefly's dewdrops are its food and stay.
+
+### Shops start without a rug
+- `firstLayout` and `starterPieces` no longer hold `moss`. It is sold in Furnish like the other rugs. Older shops keep theirs, and it can now be sold.
+- `phase280.cjs` covers all of this.
+
+## Phase 27 · The Sun shelf, a bigger rain barrel and typing in the game
+
+### The Sun shelf
+- A shelf by the glass in the Sun room, for up to three ordinary tanks. The room there is 26°C instead of 20°C (`SUNPOINTS`, three points of warmth), day and night. Only this shelf is warm: the tank shelf and the rack stay at 20°C even if the player moves them into the Sun room.
+- **Data.** `t.sun` is `true` for a tank that stands there. `state.sunny` is absent or `{n}`, the number of spaces. `state.tanks` is still one flat list, and `smallTanks()`, `largeTanks()` and `sunTanks()` split it. A tank on the Sun shelf does not use a bay, so `state.slots` never counts it. `bayName` calls it **Sun 1**. Large tanks cannot go there, and enlarging one takes it to the rack.
+- **Buying.** The Sun room must be open (`sunRoomOpen`). The shelf costs 200 with its first space, then 350 and 500 (`SUNSHELF`). Moving a tank either way is free and needs a free place at the other end (`moveSun`). If the new temperature would be wrong for whoever lives there, `afterMove` sets the tank's own heater or cooler again. `movedDeg` shows the result before the move. `newSunTank` starts an empty one for 20.
+- Anything that changes how warm a tank is must go through `shiftWarm`, so its water keeps the share of time it had left.
+- **Advice.** `heatTip` offers the other shelf only when that alone would put the temperature right and there is a space. Its item is `sunshelf`, which opens the panel.
+- **Screens.** The sign on the Bays screen has three small tabs once the Sun room is open: Tank shelf, Large rack and Sun shelf. `setSide` picks which is drawn. Use it instead of setting `rackSide` or `sunSide`. `rackScene` draws both the rack and the Sun shelf. `sunView` (panel `sunshelf`) lists every ordinary tank with its temperature now and after a move.
+- **Shop floor.** `sunshelf` is built in like `bays` and `rack`, but only ever stands in room 1. `settleSun` places it.
+- `tempTag` puts the temperature on every tank on the Bays screen, once the thermometer is open. Blue is too cold for whoever lives there, red too warm.
+
+### Bigger rain barrel
+- `state.bigBarrel` costs 200 from bay 2 (`BARREL`). It holds seven more pours and gathers two every four hours. The price and bay come from the design document.
+
+### Typing
+- **Never use `prompt`, `alert`, `confirm` or a text input.** The user asked for every name to be typed inside the game. `askName` opens the `naming` panel with keys drawn by the game, so the device keyboard never appears. A real keyboard works too, through `nameKeyed`.
+- Pass `title`, `text`, `max`, `allow` (a pattern for one character), `ideas` and `done`, and optionally `wide` (longest width), `first` (what a name may start with), `kind` or `man` for the picture. `done` runs after the panel has gone back to where it came from.
+- The three names are the shopkeeper's, a critter's and the shop's.
+
+### Tips
+- The hint line used to skip some tips for good at certain list lengths. Each full round now starts one further on.
+- `phase270.cjs` covers all of this. A new history icon must be added to the list in `validGardenBook`, or the save is refused.
+
+## Phase 26 · Tank temperature
+
+- The user asked for a thermometer on the tank, ranges that are fairly true to life, and heaters and coolers. The Sun room as a naturally warm place for tanks followed in Phase 27.
+- **Degrees.** `c.warm` is still counted in points. `degrees` turns them into real ones: 16 + 2 per point, so an ordinary tank is 20°C. `stats` returns both `c.warm` and `c.deg`. Show players degrees only, never points.
+- **Ranges.** `tempRange` holds a low and high for every species. `tempOff` says too cold (-1), right (0) or too hot (1). `homeFits(kind, c, critter)` is the only test for "does this home suit it": use it instead of `species[k][4]`, which now leaves out the upper limits.
+- **Older homes.** Saves without `state.temps` are from before ranges. On loading, anybody whose home is outside its range gets `p.used`, the temperature they are used to, and `rangeOf` stretches to include it. Nobody's home failed because of the update. New arrivals in the same tank follow the normal range.
+- **Wrong temperature.** Comfort falls to 57, as in any unsuitable home, and growing up, habitat growth and courtship pause. Health never falls because of it. The user agreed to this. Do not add illness.
+- **Heater and cooler.** `t.heat` and `t.cool` belong to one tank: `{lv}` from 0 (off) to 3. A heater adds 4°C a step and costs 90, a cooler takes 2°C a step and costs 110. Only one can be on. `setClimate` changes a setting and keeps the share of time water had left. `bestLevel` picks the first setting when one is bought or moved. There are no running costs.
+- **On screen.** `climateArt` draws the thermometer on the right rim and the heater or cooler on the left, outside the tiles, so they never cover one. The green band is the range of whoever lives there or is about to. `climateView` lists what warms and cools the tank (`heatParts`). Anything new with warmth needs a line there.
+- **When it appears.** With the fourth species, or sooner if a resident or a guest needs heat or cool water, or the tank is too hot (`thermoOpen`). `state.temps` is 1 until the panel is opened, then 2.
+- `eggNeeds` lists Warmth for the species that need special temperatures. For everyone else it adds a line only while the tank is outside their range.
+- Older notes below give warmth in points. Warmth 7 was 30°C. The sand lizard and gecko now need 28°C, the hermit crab 22°C and the scorpion 24°C.
+- **Where the figures come from.** Search results read on 27 December 2026, not the full pages. Care guides back the axolotl (16 to 18°C best, never above 22 to 24), the crested newt (about 15 to 20°C) and the Moorish gecko (25 to 28°C with a basking spot near 30 to 35). Studies back 20°C for the garden snail and earthworm, with lasting harm to the earthworm from 25°C, and 20 to 30°C for the field cricket. The rest are careful estimates from where each species lives. Check them before using them outside the game.
+  - https://www.rvc.ac.uk/Media/Default/small-animal/documents/Axolotl%20care.pdf
+  - https://www.caudata.org/triturus/tricap.html
+  - https://vetverified.com/articles/moorish-gecko-the-tenacious-climber-of-the-mediterranean
+- `phase260.cjs` covers every range against its rule, words and likes, everything that adds heat, both machines, ten hours at right and wrong temperatures, pairs, moving in, older homes, hints, damaged saves and the panel at seven sizes.
+
+| Species | Range | Species | Range |
+|---|---|---|---|
+| Woodlouse, snail | 14-24°C | Field mouse | 15-26°C |
+| Cricket | 18-32°C | Spider | 16-30°C |
+| Ladybird | 15-28°C | Sand lizard, gecko | 28-34°C |
+| Frog, toad, firefly, moss sprite | 12-24°C | Hermit crab | 22-32°C |
+| Butterfly | 16-32°C | Scorpion | 24-36°C |
+| Hedgehog | 16-26°C | Axolotl | 14-18°C |
+| Newt | 12-20°C | Earthworm | 10-22°C |
+| Ember drake | 36°C or more | | |
+
+## Phase 25 · Weather
+
+- Four kinds: sun, cloud, rain and wind. The user chose this smaller plan over a version with fog, snow and a forecast board. Seasons came later: see Phase 30.
+- **When it changes.** At 9 am and 9 pm local time, when critters wake or settle. `weatherPart` numbers the spells, even by day and odd by night, and `partStart` gives the start of one. `weatherOf` deals each set of four spells as a shuffled hand, so every kind comes round within four days and none runs on. Nothing is saved, so the forecast is always right.
+- **Who likes what.** `skyLikes` has one favourite for each species that comes to traps. `suits` multiplies its pull by `SKYBOOST` (3, the same as fresh tracks) in `chances`. The chance of catching anything does not change. Expect 1.3 to 2.2 times the usual odds, and check that no spot holds only one kind's fans, or the weather does nothing there. That is why the scorpion likes cloud.
+- No species is ever locked to a kind of weather. The user agreed to this.
+- **Nothing counts before the third species** (`weatherOpen`). The pictures still change, but odds, sign, hints and barrel wait.
+- **The rain barrel.** `rainFill` fills it once for each spell of rain, seen or not. `state.wet` is the last spell counted. Weather does nothing else to tanks, food or pairs.
+- **On the map.** The almanac sign opens the forecast (`weatherView`): see 0.30.1. `state.wild.sky` records that it was read. Liked species carry an arrow in the spot card, and the icon in the odds.
+- **Pictures.** `weatherOver` lays shade, rain or leaves over the map, trap spots and the outdoors. `gardenView` takes a kind and a time of day, so the forecast can draw tomorrow. Windows and glass walls follow along. Rain only falls above the workbench.
+- `phase250.cjs` covers 1600 spells, a year of dates, every spot, trap and bait, the barrel, all pictures at seven sizes and damaged saves.
+
+## Phase 24 patch 4 · A quick second catch
+
+- In a new game the second trap takes 8 to 10 minutes and always brings a species the player has not met, so the first visit has a second surprise. The user asked for this. Every later trap keeps its 2 hours and its odds.
+- `soonTrip()` decides. It needs a `menus` record, one trip, one species and at most two bays, so older games never get it. `oddsAt` is `chances` with the known species taken out while that holds. Use it wherever the player sees or sets a trap.
+- The trap is saved with `set.short:true`. `trapSpan` gives its length for the countdown, bar and finish time. `validWild` refuses `short` on an empty trap or one longer than `SOON_MS`.
+- **Nowhere to live yet.** Bay 2 costs 150 coins, so this catch usually waits in the carrier. "Find it a home" used to end at "This bay is taken" beside "Set free". When `noHome(p)` is true, the catch screen now offers the carrier, and `roomSoon` says what bay 2 costs there, in the carrier and on the critter's Home tab.
+- `phase244.cjs` covers every spot, trap and bait with five dice rolls at three times of day, the odds, closing the game, the carrier, damaged saves and seven sizes.
+
+## Phase 24 patch 3 · A smoother first hour
+
+- Found by playing a new save by its hints, in a browser, at 14:30, 18:30 and 22:30.
+- **Visitors at the counter.** Mabel sent new players to the counter, but visitors were drawn only on the Bays screen and the shop floor, which is locked until three are helped. `windowGuest` now draws whoever `caller()` returns at the counter window, and tapping them opens the same visitor screen.
+- **One place at a time.** After the first home only Map opens. `settledIn` (a second trap, second species or bay two) opens Book, Watch and Explore. `madeFriends` (a pet game, or any later milestone) opens More, Goals, Guide, Routine and Counter. A critter that is asleep counts as played with, so an evening start is never stuck. `notYet` gives the reason. Cards wait for More, because the folder is in it.
+- **One hint at a time.** `firstHour` holds a single steady hint from the first home to the first visitor. The rotating hints start after that. Urgent needs still come first.
+- **The second trap.** Nothing used to suggest it, though it is the longest wait. "First habitat complete!" now leads to the map, and `likelySpot` picks the open spot with the best chance of a new species.
+- **Laying ground.** Dragging soil or sand lays every tile the finger crosses (`layGround`). One stroke is one undo. All other items are still placed where the finger lifts.
+- `t.step` lessons are for the first home only. Later critters start at step 8, so "First habitat complete!" no longer comes back.
+- The first map hides the sun and moon signs, which are explained later. The first catch says that traits can be tapped.
+- Saves from 0.18.1 to 0.24.2 keep every place they had open.
+- `phase243.cjs` plays the first hour day and night for three species, and covers real drags, the window at seven sizes, older saves, practice and large tanks.
+
+## Phase 24 patch 2 · Balance check and breakfast
+
+- **What was simulated.** `tools/balance.cjs` now plays all 20 species, six bays, the large rack, the old stories, shop furniture and habitat work. It adds an evening player who only visits after 9 pm. Rerun it after changing prices, odds, needs or sleep.
+- **Found: evening players.** Patch 1 stopped feeding during sleep. For someone who only plays after 9 pm, the first adult then took 15 days instead of 7, health averaged 37% and no pair had young.
+- **Breakfast.** `leaveBreakfast(t)` puts out one meal for a tank where `dozing(t)` is true and sets `t.breakfast`. `eatBreakfast` runs in `advance` at the first waking step, before the timed feeder, so it works while the game is closed. It fills food and water for everyone in the tank and counts as one feed.
+- While breakfast is waiting, a sleeper rests as if fed: it heals, grows, courts (`tuckedIn`) and cannot leave. Removing that makes breakfast worse than no breakfast, because the night is when a hungry critter recovers.
+- With it, the evening player matches one who visits once by day: first adult on about day 6, and average health of 66%.
+- **Found: the axolotl.** Its best chance was 14%, and 10 of 16 slow players still lacked it after eight weeks. Grubs now suit it better and the best chance is 24%, the same as the hedgehog. After that, 14 of 16 had every species.
+- **Found: spare coins.** Normal and keen players had bought everything by weeks six to eight, then held 8,500 to 27,000 coins. Two more stages of habitat work take 35,000 across the seven groups. `POP_TOP` rose to 230 to fit them on the graph.
+- Unchanged because the pace held up: bays, helpers, large tanks, shop furniture, area unlocks, old stories and Moonlit odds.
+- These are simulated players. They always build a home that suits, and they do not play well or badly at mini-games.
+- `phase242.cjs` covers breakfast, rest, pairs, the feeder, damaged saves, the five stages and seven screen sizes.
+
+## Phase 24 patch 1 · Night critters and leaving sleepers alone
+
+- **The guide.** Panel `night` opens from **Night critters** on the Wildlife map. How it works explains the hours, the signs, trapping and sleep. Where to look lists every nocturnal species from `nightOwls()`, so a new one appears by itself. Unknown species stay "Mystery critter", including in button labels.
+- **Best choice.** `bestTrip(k)` compares every open spot, trap and bait with `chances`, so fresh tracks and tides count. Go fills in all three on the trap screen. If a trap is already out it shows the map instead. Species from old stories lead to their story.
+- **Signs.** `daySign` draws the moon or sun on each map card. The time of day does not change catch odds. If that ever changes, correct the guide.
+- **First look.** `state.wild.owls` is set once the guide has been opened. Until then the button says New, and a sleeping day critter sometimes gives a hint. Neither shows during the first trip.
+- **Sleeping critters** cannot be given food, water, treats, live bait or snacks. `dozing(t)` is the one check, used by `care`, `offerBait`, `startGame` and every button. Play, cleaning and photos still work, and the critter opens its eyes for a moment.
+- **Exceptions.** `napping(p)` is false before a critter's first meal, so the first steps can always be finished. It is also false once `leaving(p)` shows its warning, so a player who only visits while it sleeps can still save it. In a pair, one that is still awake gets both of them fed.
+- **Hunger while asleep** no longer lowers health, because the player cannot help. The 72 hour leaving clock still runs. Hungry and Thirsty alerts wait until it wakes.
+- Sleep hours are unchanged: 9 pm to 9 am, or 9 am to 9 pm for night critters.
+- `phase241.cjs` covers all of this. Tests that feed critters must set the clock, so they do not depend on the time of day they run.
+
+## Phase 24 · The last three species and the Deep wood
+
+The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite and ember drake come from folk tales and never come to a trap.
+
+- **Folk tales.** Their `redList` code is `FT`, which `mythic(k)` tests. It is our own label and not a Red List category, so badges show a star, the status card shows "Not on the Red List", and visitors ask where you would find a real one. Never give either a conservation status.
+- **The Deep wood** is the `tales` tile on the map. It opens at `TALES` (14) species. Below that it shows a lock, the number and the condition, like every other locked tile.
+- **Old stories.** `tales` holds each story's words, checklist and how long a home must match it. The moss sprite needs 6 moss, a log and no mess for 3 days. The ember drake needs 2 hot stones, 10 warmth and a Best friend Sand lizard for 1 day. An empty tank counts.
+- **Counting.** `taleTime` runs inside `advance`, so time away counts. Each tank keeps its own time in `t.tale[kind]`. It pauses while the home does not match and never goes back. Practice does not count.
+- **Trails.** A finished story sets `state.tales[kind].out` and clears that count in every tank. Lights show on the map, in Mabel's hint, on the Map button and in the away report. A trail waits for as long as the player likes. `trailView` takes three steps, then `meetTale` puts the critter in the carrier. It always works, needs carrier space and can be repeated. The next visitor is always the opposite gender to the last, so a pair is possible.
+- **Shared arrival.** `bringHome` adds any wild find to the carrier and records it. `collectTrap` and `meetTale` both use it.
+- **Saving.** `state.tales` is absent until the wood is first visited, then `{kind:{out, n, last}}`. `validTales` runs while the script is loading, so it must stay a function declaration and use only constants defined before it.
+- **Jobs.** The earthworm feeds two plants and adds a compost scrap every fourth hour. The moss sprite freshens the tank and feeds its moss and three plants. The ember drake burns away dirt and warms a plant.
+- `phase24.cjs` covers the odds, lock, counting in large and small steps, pauses, trails, a full carrier, damaged saves, a cold start and seven screen sizes. Pace was checked in patch 2.
+
+## Phase 23 · Species cards
+
+Milestones earn collectable cards. They live in a folder and can be put on show around the shop.
+
+- **The first 96 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. Phase 39 added sixteen for the kinds after these. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
+- **Species milestones.** 0 Field card: found. 1 Keeper card: the Growing up ribbon. 2 Friend card: the Best friend ribbon. 3 Moonlit card: a Moonlit one caught or hatched. `cardInfo(id)` returns the title, what to do and the progress.
+- **Achievements** read the save, so most need no counter. Only hatched eggs are counted, in `state.cards.hatched` by `hatchCount()`.
+- **Saving.** `state.cards` is absent until the first card, then `{got:{id:when}, news:[ids not opened], hatched}`. A card is never taken back. `validCards` and `validHolder` run while the script is loading, so they and everything they use stay above `validReserve`.
+- **Earning.** `checkCards()` runs from `draw()` a few times a second, but never in practice or before the first home is done. Older saves get everything they have earned in one banner. `cardBanner()` waits behind messages and panels, and its tap area must stay below the top buttons.
+- **Folder.** Panel `cards` shows four species to a page and then the achievements. `card` is the full card, `cardhint` a missing one with its progress. Unknown species stay "Mystery card" everywhere, including button labels.
+- **On show.** `cardSlots` lists the frame, gold frame, stand, board and case with how many cards each holds. A piece keeps its cards in `c`, for example `['Frog:0', null, null]`. A card can only be in one place: `hangCard` takes it down from anywhere else and `tidyCards` clears copies after Undo.
+- **Menu.** More now has a fifth group, Collection: Cards, Moonlit, Finds and Friends. Status joined Records.
+
+## Phase 22 · Choosing the shopkeeper
+
+A new game starts by asking who runs the shop. Players pick a female or male shopkeeper and name them before the first catch.
+
+- `state.keeper` is `{name, man}`. It is absent on saves from before 0.22, which keep Mabel until the player changes it in **Settings** or **My shop**. `unstaffed()` is true only for a brand new game.
+- **Never write Mabel in game text.** Use `keeperName()`, and `keeperArt(x,y,size)` for the small portrait. The counter picks `bigMabel` or `bigKeeperMan`, and `customerArt` draws visitor 6 as the keeper. Older notes in this file say Mabel for whoever is in charge. Do not use he or she for the keeper in game text.
+- Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
+- A practice habitat borrows the real shop's keeper.
+
+## Phase 21 · The large tank rack
+
+Large tanks no longer share the tank shelf. They stand on their own rack, which is bought once and grows space by space.
+
+- **`state.tanks` is still one flat list.** A tank's size (`large(t)`) says where it stands, and its place there is its position among tanks of that size. `smallTanks()` and `largeTanks()` give list positions, and `shelfTank(slot)` turns a shelf bay into a list position. `state.slots` counts only small tanks. `state.rack` is absent or `{n}`, and `rackFree()` counts empty spaces.
+- **Never show `state.current+1` as a bay number.** Use `bayName(i)`, which gives **Bay 2** or **Rack 1**. Compare `smallTanks().length`, not `state.tanks.length`, with `state.slots`.
+- **Opening it:** 3 bays and 8 species (`rackGoals`), then 300 coins including the first space. The second and third cost 500 and 800 (`RACK`). `enlarge(t)` needs a free space as well as `ENLARGE` coins, and moving a tank frees its shelf bay. `newLargeTank()` starts an empty one for 220.
+- **Screens:** the sign on the Bays screen gains a **Large rack** or **Tank shelf** button from bay 3. `rackSide` picks which is drawn, and `changeView('bays')` follows the tank you came from. `bigRackView` (panel `bigrack`) explains and sells. `rackView` and panel `rack` belong to the live bait tanks, so keep the two apart.
+- **Shop floor:** `rack` is a built-in piece like `bays` (`builtIn`). `settleRack` places it, and it can be moved but not stored or sold. Without 3 clear tiles the shop floor asks for them.
+- **Old saves:** `restoreWorld` gives a rack with enough free spaces to anyone who enlarged tanks in 0.20, so `rack.n` can be as high as 6 and the rack then has pages.
+
+## Phase 20 · Larger tanks, large ponds and the axolotl
+
+### Tank sizes
+- Any tank can grow from 8 by 8 to 12 by 10 tiles for 200 coins (`ENLARGE`), empty or lived in. `enlargeView` opens from **Tank size** on Tank status, from the basics list when a species needs it, and from one of Mabel's tips. It cannot be undone or refunded, and **Refund build** keeps the size.
+- `t.cells.length` is the size: 64 or 120. Nothing else stores it. **Tiles 0 to 63 never moved.** Tiles 64 to 119 are a ring around them, from column -2 to 9 and row -1 to 8. Always use `tileCol`, `tileRow`, `tileId`, `neighbors(i,t)`, `footprint` and `tileRef`. Never do arithmetic such as `i%8` or `i+8` on a tile.
+- `tilesOf(t)` lists tiles from back to front for drawing. `area(t)` gives the floor and backdrop of a tank in its own space.
+- Undo history is cleared when a tank grows. A critter that moves to a small tank forgets its far tiles: `uproot`, `tidyPlaces` and the guards in `attention` and `tileName`.
+
+### The camera
+- A large tank shows whole at two thirds size inside the same frame. The canvas is then three times finer (`setGrain`), so pixels stay sharp. It returns to one in every other scene.
+- `inside(fn)` draws in the tank's own space. `hit` areas made there are moved to the screen by `seen`, and their taps are turned back. Outside it, use `onScreen` and `inTank`. Raw pointer positions are always screen positions.
+- The magnifier (`closeUp`) follows the critter at full size. Building always shows the whole floor. Games use full size around the centre, so their fixed positions still work. Photos follow the critter.
+
+### Large ponds
+- In a large tank, two full ponds side by side or one above the other join (`touching`, `inLake`). Together they make the tank 1 warmth cooler. If either drops below six pours they part again. Two ponds in a small tank never join.
+
+### The axolotl
+| Critter | Needs | Active | Where to look |
+|---|---|---|---|
+| Axolotl, Coral | A large tank, a large pond and at most 1 warmth | Night | Quiet pool, rare: 2 to 25% depending on trap and bait. Grubs in a willow basket are best |
+
+- `swimmer` species never leave the water. `roam` picks places inside `poolOf`, and `motion` keeps every other behaviour, partner and finger trail inside it too.
+- It eats water snails, water fleas and live worms, keeps the lake clean, and plays Worm wriggle.
+- The colours `E`, `F` and `G` are its pinks. Coats and Moonlit recolour them.
+- The Moonlit album is seven wide with room for 20 species. The Golden moon still needs sixteen. Species status has pages of ten. The egg basket holds 20.
+- `phase20.cjs` covers tile positions, enlarging, saves, camera and taps at seven sizes, large ponds, the axolotl by day and night, a full large tank in every scene and the longer lists.
+
+### 0.20.1 · Mystery, age, size and supplies
+- **A species stays secret until it is found.** Use `met(kind)` before showing a name, real status or notice title (`noticeTitle`). `openRed` refuses unknown species. `phase201.cjs` opens these pages and fails if a hidden name appears.
+- **Never tell the player how many days a critter has left.** `lifeLine` gives a stage of life in words, and the goodbye page says only that it will stay a little longer. The rules in `lifeSpan` have not changed.
+- **Critter size.** Adults are drawn at 1.5 times their sprite (`petScale`), babies at 1 and photo time at 2. On the shelf they are two thirds. `fine(n, fn)` snaps art to the finer canvas, so sizes must give whole canvas pixels. The home scene uses a canvas grain of 2, or 3 with a large tank. The shelf uses 3.
+- **Supplies.** `aisles` lists what each shop aisle sells: Basics, Homes, Plants and Extras. Add every new item to one aisle, and to `arrivals` if it comes with an area. `shelfPage` and `moreTile` add pages when an aisle, My supplies or a Furnish tab is too long. Decor counts its own pages. Open items with `openShop(k)` or `openSupplies(k)`, never by setting `tab`.
+
+## Phase 19 · A guided first catch, species needs, Back and the change log
+
+### One spot to start
+- With `state.menus` set and nothing discovered (`oneSpot`), only the leaf litter can be chosen. `spotShut` is the one check for whether a tile is closed. The clearing and the brook open with the first catch.
+- Every misty tile can be tapped. `mapPeek` holds it and `lockedCard` shows its name, what opens it, progress and the shadows of critters found only there. The number on a tile is the species count that opens it.
+- The first trap screen states its spot, trap and bait with nothing to change.
+
+### Straight to the tank
+- `homeless` is a new player with a catch and no tank. Any way of closing the catch card, or the welcome button after a reload, calls `firstHome`: a free tank, the tank screen and the **basics** panel. Older saves and practice still buy their first tank.
+- `needInfo` describes every label in `eggNeeds`: icon, short name, how to meet it, the supply that helps and, for a limit, how to stay under it. A new need must have a row.
+- While an empty tank is being built for a carried critter (`moving`), `needsBar` replaces the status bar. It ticks off each need, pulses the next one and opens `basicsView`. When everything is ready it opens the move-in page.
+- In the shop, `wanted` marks supplies that are still missing, and the Shop button opens at `nextSupply`, which asks `homeStep` so the marks and Mabel always agree.
+- **Its basics** on a Field book page shows the same list for any species already met.
+
+### Back
+- `show` keeps a `trail` of panels with their page, tab and selection. `titleBar` draws a Back arrow (label **Go back**) whenever there is somewhere to return to. × always closes everything.
+- List every new panel in `noTank`, `needsTank` or `needsPet` so it can be returned to, or in `oneWay` if it must not offer Back, such as a result or a question. Views that draw their own top row, like the shop, must leave room for the arrow.
+
+### Version and change log
+- `VERSION` is the only place the version is written. It shows on the first screen and in Settings. **What's new** in Settings opens `changesView`, one release per page.
+- `state.read` is the last version whose page was opened. Until it matches, Settings and its button carry a red mark. New games start with it read.
+- `phase19.cjs` covers all of this, including a home built from the marks for every species and a way back between every pair of screens.
+
+## Phase 18 patch 1 · Menus that open one at a time
+
+- A new game shows the whole bar and drawer from the start, but most buttons are locked. `menuInfo` holds one row per button: icon, a line about it, when it opens, and the reason shown until then. Every new button in `nav` or `menuGroups` needs a row, and `phase181.cjs` checks that.
+- **First home:** Shop opens with the first tank, Care when a critter moves in and Bays after the first meal and tidy-up. Mabel's hints and the red pointer explain these, so they get no card or New mark.
+- **After "First habitat complete!":** changed in Phase 24 patch 3. Map opens first, then Book, then More and Counter.
+- **Later:** Visitors, My shop and Decor after one helped visitor, Floor after `VISITS`, Carrier and Bait at two species, Helpers at three, Eggs with a pair, Reserve with an adult and two species, Graphs with the reserve, Friends with the first goodbye.
+- `checkMenus` runs in `draw` and never closes a button again. `menunews` introduces up to three places on one card and waits until no panel, game, tool or message is showing. Any place a hint takes the player to opens on arrival, so a hint can never point at a locked door.
+- `state.menus` is `{open, fresh, news}`. `restoreWorld` adds it only to a game with no tanks and no species. Without it everything is open, which covers older saves and practice.
+- Buttons elsewhere that lead to one of these places use `door` or `doorBtn`, so they lock and explain themselves too.
+- `firstHour` gives the hints up to the first visitor, and `menuNudge` those for the next two. It sits below every urgent need.
+- The welcome screen has no Bays button or clock tap. The first trip hides Supplies, Catch bait and Carrier.
+- `phase181.cjs` plays the first session by its hints and covers every reason, card, New mark, older save, practice, damaged records and seven sizes.
+
+## Phase 18 · The Rocky shore, tides and bays five and six
+
+### The Rocky shore
+- The last wildlife area opens at twelve species. Its spots are Rock pool, Sandy cove and Sunny cliff (`sites` 12 to 14). The banner is `shoreline`.
+- Eight supplies fill a sixth shop tab, Shore, once the area is open: shell, driftwood, castle, thrift, kelp, coral, sea glass and bucket. Shell and castle are dens. Six tabs need short labels, and each keeps its full accessible name.
+
+| Resident | Needs | Active | Work |
+| --- | --- | --- | --- |
+| Hermit crab | Sand, a shell, water and 5 warmth | Day | Beachcombing: a shell on or beside sand |
+| Scorpion | Sand, two rocks, 8 warmth and no moisture | Night | Night watch: a rock and 8 warmth |
+
+- A filled dish would make a scorpion's home too damp, so it drinks from its prey. `dryLife` and `juicy` handle this in `freeRange`, `forage` and `bayFit`. Water given by hand still works.
+
+### Tides
+- `seaAt(n)` gives the sea level from the local clock and the real moon (`moonAge`). There are two low tides in each lunar day, so they come about 50 minutes later each day. New and full moons pull hardest. It is a simple model, not a tide table for any real beach.
+- Low tide is the lowest third of the curve, about four hours. It triples the weight of the hermit crab at the Rock pool, or five times around a new or full moon (`crabLuck`). A trap's catch is decided when it is set, so the tide at that moment counts.
+- `tideTurns` finds the next starts and ends to the minute and remembers them for that minute. The **Tides** panel draws the next 24 hours. It opens from the shore banner and the Rock pool odds. The map tiles and the banner show the current level.
+
+### Bays five and six
+- They cost 1,100 and 1,600 coins plus the 20-coin tank, and need 10 and 15 discovered species. `bayReady` checks them, and bays still open in order.
+- With more than four slots, `cabinetLayout` uses three equal rows. On small screens the bait tanks and incubator become a row of drawers (`slimRow`, under 40 pixels). The shop floor shelf also shows three full rows.
+
+### Checks
+- `phase18.cjs` covers the unlock, odds, tides against known new, full and quarter moons, both critters, a scorpion living without water, supplies, both bays, six tanks in every summary and nest list, a Golden moon earned at fourteen, and seven sizes at both tides and at night.
+
+## Phase 17 · The Moonlit collection
+
+### Odds
+- `moonChance()` is 2% for the first 20 wild catches without a Moonlit one, then rises by 1 point per catch until one is caught. `state.moon.miss` holds the count. Only wild catches change it: empty traps, wild eggs and young do not.
+- `setTrap` rolls the critter with this chance when the trap is set. `collectTrap` updates the count.
+- Saves from before 0.17.0 start with up to 40 of their earlier catches counted, or 0 if they had already found a Moonlit critter.
+
+### Collection and rewards
+- `moonRewards()` runs every tick and pays 100 coins (`MOONGIFT`) and a statue for each species marked `moonlit` in `state.log`, once each. It does not matter whether the critter was caught or bred. Practice earns nothing.
+- `moonTiers` lists the rewards: 1 Moonflowers, 3 Moon pool, 6 Night sky walls and floor, 10 Telescope, 16 Golden moon (14 before 0.18.0). Moonflowers, Moon pool and Golden moon are ordinary `decor` entries whose fifth value is the number of species needed.
+- `state.moon` holds `miss`, `got` (species already paid for) and `news` (rewards still to show). `validMoon` checks it, and it runs before the shop interior check because statues are owned through `got`.
+- The `moongift` panel shows each item in `news` once. It waits until a first critter has a home, and while the player is arranging furniture.
+
+### Statues, telescope and night sky
+- `moonPieces` holds the telescope and one statue per species. They follow the `shopPieces` layout but are never sold, bought or counted by `cosyScore`. Use `pieceInfo(k)` for any piece on the floor and `pieceOwned(k)` for how many the player has. Do not read `shopPieces` directly for a placed item.
+- `statueArt` recolours the critter's sprite with `marble`, so a new species gets its statue without new art.
+- Wall and floor style 6 is Night sky. `nextStyle` unlocks it by `moonOpen('nightsky')`, not by shop rank.
+- The telescope opens `sky`: the real phase of the moon today (`moonAge`) and a constellation for each Moonlit species found, traced from its sprite by `starMap`.
+
+### Moonlit tanks
+- After dark, `moonlight` falls into any tank whose resident or mate is Moonlit. It is painted in `floorArt`, so it also shows on the Bays shelf. It must stay decorative and never change habitat stats.
+
+### The album
+- `openAlbum(from, pick)` shows every species, its statue, the current chance and the next reward. It opens from the Moonlit page, Field book, Colours, Furnish and Decor.
+- The grid is seven wide and three deep: 20 species and a help button. The last reward stays at sixteen. Players who already earned the Golden moon keep it, see `tierDone`.
+
+### Checks
+- `phase17.cjs` covers the odds and reset, single payment, bred young, practice, older and damaged saves, statues, night sky, telescope, every way into the album, the real moon against known dates, and seven sizes by day and night.
+
+## Phase 16 · Heather hill, spider, gecko and the Moonlit page
+
+### Heather hill
+
+- The fourth area opens at nine known species and stays open once visited. Its spots are Heather bank, Stone wall and Lone pine, drawn by `moor`. `placeName` gives an area its article, because Heather hill takes no "the".
+
+| Critter | Home | Active | Best spots |
+|---|---|---|---|
+| Spider, Velvet | A branch, twigs and 5 cover | Night | Lone pine, Heather bank |
+| Gecko, Pebble | A branch, a burrow and 7 warmth | Day | Stone wall, Lone pine |
+
+- Branch, Burrow, Heather and Slab fill the Field shelf. Heather is a garden plant and needs soil. The shelf has no room for a ninth item.
+- The spider mends webs with twigs beside its branch. The gecko keeps moths off plants beside a warm branch. Both eat live flies. `webArt` draws every web.
+- Real Moorish geckos are mostly active at night. Ours is a day critter so the hill has one of each.
+- Webs on the heath is the seventh notice. A reserve saved without it counts as empty.
+- Status sources, read as search results and pages on 27 December 2026: [BAS designations](https://britishspiders.org.uk/sites/default/files/2023-05/Designations_table_0523.pdf), [Buglife on the ladybird spider](https://buglife.org.uk/bugs/bug-directory/ladybird-spider), [Eresus sandaliatus](https://en.wikipedia.org/wiki/Eresus_sandaliatus), [Tarentola mauritanica](https://en.wikipedia.org/wiki/Tarentola_mauritanica). The full spider assessment was not checked.
+
+### The Moonlit page
+
+- `moonView` shows the usual look beside the Moonlit one and says what it is, how to find one, how it runs in families and what it does. Its numbers come from `MOONLIT` and `MOONKIN`, so change the rules and the page follows.
+- `openMoon` opens it from a Moonlit catch, any Moonlit critter's details, catch odds, the pair screen, Colours, the Guide and one of Mabel's tips. Back returns to the screen it came from.
+- Moonlit adds 1 coin to each visitor tip at that bay, for either of a pair and only once. Care and breeding stay the same. Phase 17 adds the collection, statues and moonlit tanks.
+
+### Checks
+
+- `phase16.cjs` covers the unlock, names, odds, both critters, supplies, the seventh notice, older reserves, every way into the Moonlit page, that its numbers match the rules, and fourteen species at seven sizes.
+
+## Phase 15 · One bar everywhere
+
+- `nav()` draws the same six buttons in the tank, bays, counter and shop floor: Shop, Care, Map, Book, Bays and More. In the bays, Bays becomes Tank. Only the shop floor's Arrange mode replaces the bar.
+- **More** opens `menuView`, a drawer that slides up behind the bar with ten places from `menuGroups` (Phase 35). A new screen that players open often belongs there, not only behind another panel. Try a tab in `hubs` before a new tile. Keep labels under 38 pixels wide.
+- A closed tile stays visible with a lock and says why when tapped.
+- `navCalls` decides the red marks. The number on More counts marked tiles inside the drawer. Bays keeps its own count of other bays.
+- Shop and My supplies are two tabs of `store()`. My supplies was called Crate before 0.20.1, and its panel is still `crate`.
+- Every menu can now open in every scene, so nothing may assume the player is at the tank. `draw` returns there whenever a tool or game starts elsewhere.
+- Buttons at the top belong to the scene: Watch and Explore at the tank, clock and Counter in the bays, Tank and Floor at the counter, Arrange and Counter on the floor. The hanging sign at the counter opens My shop.
+- `state.menu` records that the drawer has been opened, which clears its New mark. Games with `state.menus` use that instead.
+- `phase15.cjs` covers the bar in every scene, all sixteen tiles from every scene, locks, marks, tabs, tools picked up elsewhere, practice and seven sizes.
+
+## Phase 14 · Balance and populations over time
+
+- **Growing up:** `goodTime` used to stop whenever fun was below 10, and fun empties in three waking hours, so "5 good days" took a simulated once-a-day player about 12 days and a three-visit player about 10. They now take about 8.5 and 6.7. Any need below 10, or comfort of 40 to 69, now slows growth to 60%. Health below 60 or comfort below 40 stops it, so real neglect still does.
+- **Graphs:** `state.reserve.past[id]` holds the date of each release that counted, plus later arrivals once a group is thriving (up to 99). `populationAt` works the line out from those dates, so nothing is simulated or stored and a graph cannot disagree with `popLevel`. `naturalPop` is the dashed "Without you" line.
+- The graphs were redrawn in Phase 37 around the real statuses. `populationAt` now only gives the headcount written underneath. Never draw a second scale.
+- These are game numbers and both graph screens say so. They must never change `redList`, which is real.
+- **Habitat work:** a thriving group has five paid jobs (250, 500, 1,000, 2,000 and 3,000 coins, `workCosts`). Each adds 25 to what the group can grow to and one more critter to the reserve scene. It exists because simulated regular players had over 14,000 spare coins after six weeks. It is also the last thing `nextGoal` suggests.
+- Tips about partners, eggs, helpers and the reserve wait until they can be used.
+- Saves from before 0.14.0 date their releases from keepsakes, then from the day the reserve opened.
+- `phase14.cjs` covers growth, dates, graph readings, habitat work, older saves, early tips and every graph at seven sizes.
+
+## Phase 13.2 · Saves that were refused
+
+- A tile drying in a warm tank could end a simulation step part way through a millisecond. Anything dated with that step, such as a memory in Little moments, then failed `valid`, and the next visit opened to "Save not readable". In simulated play it happened within two weeks.
+- `advance` now ends every step on a whole millisecond and `evap` returns one. Keep it that way: `end` dates most events.
+- `mendTimes` runs before `valid` at startup and on import, so saves that were refused for this open again. It only rounds times. Damaged saves are still refused and left untouched.
+- `node tools/balance.cjs [days] [runs] [file]` plays the shipped game as a light, a normal and a keen player, and reports when things unlock, coins and refused saves. It is a tool, not a test. It plays through the real functions, so rerun it after changing prices, odds or needs.
+- `phase132.cjs` covers three weeks of drying in three homes, startup, import and damaged saves.
+
+## Phase 13.1 · The counter redrawn
+
+- `room()` draws the counter from back to front: papered wall, window, stocked wall shelves, panelling, Mabel, worktop, painted front, drawers and the floor items. No button moved to another screen or changed what it does.
+- `gardenView` is the scene through the window. It follows the clock and the weather, using `skies` for its colours. `skyBands` blends bands with a checkerboard, so there are no smooth gradients.
+- Trim, wallpaper, floor and awning finishes all still apply. The awning colour also paints the counter front.
+- Spare height is used in two ways: the shop name hangs above a tall window (`sign`), and an open shelf (`cubby`) appears below the drawers when there is room.
+- The barrel shows how much water is left. The drawers show some of what is inside.
+- Keep small plants on the shelves (`potPlant`). `fern` is too tall there and covers the buttons above.
+- `phase131.cjs` covers every button, and seven sizes in all weathers, times and finishes.
+
+## Phase 13 · The tank shelf and bay four
+
+### The shelf on the shop floor
+
+- One tall tank rack stands on the Shop floor, like the wall of tanks in a pet shop. Tapping it opens the Tank bays screen. While you came from the floor, that screen shows **Floor** in place of Counter, and it returns to the same room and spot (`cameFrom`).
+- In Arrange it drags like furniture and has a button to send it to the next open room. It cannot be stored, sold or turned, and does not count towards cosy hearts.
+- It is an item `{k:'bays',x,y}`, 4 tiles wide and 1 deep, described by `bayShelf`. Use `pieceInfo(k)` in place of `shopPieces[k]` for anything that may be the shelf. `validInterior` allows one at most.
+- `settleShelf` gives it a place in shops furnished before it existed, without moving anything. An untouched 0.12.0 room takes `firstLayout` instead. If nothing is clear it waits, says so, and settles when space opens or a room is added.
+- `sideTank` draws a tank from the front with its real ground, pond, up to three plants or hides in left to right order, and its residents. `bayCell` draws the empty, locked and cupboard spaces. Alerts match `bayAlert`.
+- The current visitor waits beside the shelf, in whichever room it stands. A red flag on a room arrow means a visitor or tank needs you that way.
+- The Tank bays screen keeps its exact live view from above, which `shelf.cjs` checks. It now adds a lit hood and the ground seen through the front pane.
+
+### Bay four
+
+- Bay four costs 700 coins plus the 20-coin tank. It needs bay three and the Best friend award. The bay card shows the closest resident's progress out of ten days (`closestFriend`).
+- Bays five and six opened in Phase 18. `valid` accepts one to six slots.
+- The incubator lists every nest, two to a row.
+- `validCritters` checks partners and carried critters in a pretend one-tank shop, so it leaves the interior out. Keep doing so for anything that refers to other bays.
+- `phase13.cjs` covers arrival, going in and coming back, real drags, rooms, 4000 random changes, damaged saves, live tanks for every species, visitors, bay four and seven sizes.
+
+## Phase 12 · The shop interior
+
+### Player controls
+
+- **Shop floor** opens from the counter and from My shop. A New flag shows until the first visit, which explains the controls once.
+- Tap the floor and Mabel walks there, round the furniture. Tap a piece to use it: lamps and the stove switch on and off, the bookcase opens the Field book, the music box plays, seats are for sitting. Arrows or a swipe change room.
+- **Arrange** shows the grid. Drag a piece, or tap it and then tap an empty tile. Turn, Store and Undo (12 steps) sit along the bottom. Arrow keys and Escape work too. With nothing picked up, **Furnish** buys, places and sells, and **Style** changes that room's walls and floor.
+- The Sun room costs 250 coins at rank 2. The Snug costs 450 at rank 3. They open in order.
+- Each day one shiny button (4 coins) waits on a free tile in one open room.
+
+### Rules and data
+
+- `state.interior` appears on the first visit. It holds `rooms` (wallpaper, floor and `items`), `owned` counts and the day of the last find. Older saves have none and stay valid. `validInterior` checks every piece, its place, overlaps and that no more are on show than are owned. Its constants are declared before `valid` first runs.
+- `shopPieces` lists 30 pieces: name, coins, rank, tiles wide, tiles deep, tab, description and whether turning shows. Depth 0 hangs on the wall at `y` -1. Rugs form their own layer under the furniture, and turning one swaps its sides. Add a piece there, draw it in `furnishArt` within 44 pixels of height, and give it a use in `usePiece` if it has one.
+- Rooms are 10 by 9 tiles. `floorPlan` fits the tile height to the screen and gives the rest to the wall.
+- Pieces sell for half price. The five starter pieces and the tank shelf cannot be sold. Buying or selling money never goes through undo: selling clears it.
+- Each different piece on show counts once towards five cosy hearts, at 4, 8, 13, 19 and 26. Two hearts add 1 coin to every visitor request and four hearts add 2. `extraPay` is the only place that works this out.
+- `folk` is never saved. Mabel is always in the room you are in. The current visitor waits on the Shop floor and can be served there. Someone helped before may browse by day. `walkTo` finds the way, and anyone who ends up under a new piece moves to the nearest free tile.
+- The bays, counter and tanks still use Style your shop. Only Trim is shared with the rooms.
+- `phase12.cjs` checks buying, ranks, real drags, undo, rooms, styles, walking, visitors, tips, the daily find, damaged saves, practice and every arranged view at seven sizes.
+
+## Phase 11 · The Orchard, field mouse, toad and visitor questions
+
+### The Orchard
+
+- The third area opens at six discovered species. `areas` holds each area's name, the species it needs and the key in `state.wild` that records the first visit. `openAreas` counts open areas and `newArea` gives the first unvisited one. Adding an area means appending to `areas`, `sites`, the bias tables and `hexes`, and adding a banner to `forestBanner`.
+- The spots are Windfalls, Long grass and Old well. They replaced the old orchard, farm and delta tiles, so the bottom row of the map is now the reserve and the Orchard. `orchard` paints all three.
+- The Orchard brings Seeds (8), Windfall (9), Box (18) and Wall (16). They join the normal aisles once the Orchard opens.
+
+| Resident | What it needs | Active | Best found at |
+| --- | --- | --- | --- |
+| Field mouse, Hazel | A log, three grass tufts and a seed pile | Day | Windfalls, Long grass |
+| Toad, Bumble | A full pond, a log and at most 2 light | Night | Old well |
+
+- Real wood mice are mostly active at night. The mouse is a day critter here so the Orchard has someone awake at both times.
+- `haunt` in `profiles` names a place a critter always returns to: the pond for a newt or toad, the seed pile for a mouse.
+- The toad eats live worms and flies. The mouse eats no live bait.
+- The adult tint is skipped for these two because it turned brown fur gold.
+
+### Visitor questions
+
+- `quizFor` writes the question for Poppy (favourite food, then favourite bed) and Noah (waking hours, conservation status, then strongest trait). The count of past visits picks the topic, so a regular asks something new each time. Critters with nearly equal traits get the status question.
+- Questions offer three answers, apart from waking hours, which has two. One wrong food or bed is something the same critter also likes, so only its real favourite will do.
+- Getting it right first time adds `FIRST_TRY` (3) coins. A wrong answer costs nothing else. It is struck out, a clue appears and the visitor waits. `street.miss` stores the turn of the last mistake, so reloading does not restore the bonus.
+- `rng` gives related results for related seeds. Mix the seed first, as `quizFor` does, or answers fall into a pattern.
+- `phase11.cjs` checks the unlock, both critters, every kind of question for every species, where the answers sit, the bonus, reloads and seven sizes.
+
+## Phase 10 · Conservation status and the nature reserve
+
+### Conservation status
+
+- Status belongs to the species, never to one critter, so it is not a sixth trait. It changes no odds, prices or stats.
+- `redList` holds the category, the real species a critter stands for, the place and year, one fact and one way to help. `redLevels` holds the wording and colours. **Never guess a category.** Find a source, and use NE (Not evaluated) if there is none.
+- It shows as a badge in the Field book, a line on the Traits tab at home and in the carrier, a Status page for each species, and the **Species status** list in the reserve.
+
+| Critter | Stands for | Category | Source, read from search results on 27 December 2026 |
+| --- | --- | --- | --- |
+| Woodlouse | Common rough woodlouse | LC, Great Britain | British Myriapod and Isopod Group species page |
+| Snail | Garden snail | LC, Europe | IUCN European assessment, cited by Wikipedia |
+| Cricket | Field cricket | VU, Great Britain 2015 | Sutton 2015, cited by Back from the Brink and NBN Atlas |
+| Ladybird | Seven-spot ladybird | NE | Buglife species page |
+| Frog | Common frog | LC, Great Britain 2021 | JNCC SSSI guidelines 2022 and NatureScot |
+| Sand lizard | Sand lizard | EN, Great Britain 2021 | Amphibian and Reptile Conservation |
+| Butterfly | Peacock | LC, Great Britain 2022 | Butterfly Conservation Red List |
+| Hedgehog | European hedgehog | VU, Great Britain 2020. NT worldwide 2024 | Natural England and the Mammal Society |
+| Newt | Great crested newt | LC, Great Britain 2021 | JNCC SSSI guidelines 2022 and NatureScot |
+| Firefly | Common glow-worm | NT, 2024 | IUCN Firefly Specialist Group, reported by Buglife |
+| Field mouse | Wood mouse, or long-tailed field mouse | LC, Great Britain | Mammal Society species page |
+| Toad | Common toad | NT, Great Britain 2021 | UK report to the Bern Convention, citing Foster et al. 2021 |
+| Spider | Ladybird spider, *Eresus sandaliatus* | VU, Great Britain | British Arachnological Society designations table |
+| Gecko | Moorish gecko, *Tarentola mauritanica* | LC, worldwide Red List | Reptile Database and Wikipedia |
+| Hermit crab | St Piran's hermit crab, *Clibanarius erythropus* | NE, no assessment found | MarLIN species page, the Wildlife Trusts and Marine Biodiversity Records 2016 (rediscovery in Cornwall) |
+| Scorpion | Yellow-tailed scorpion, *Tetratrichobothrius flavicaudis* | NE, no assessment found | British Arachnological Society, Animal Diversity Web and Wikipedia |
+| Axolotl | Mexican axolotl, *Ambystoma mexicanum* | CR, Red List 2019 | San Diego Zoo Wildlife Alliance factsheet. Densities from AP reporting of the UNAM census. Sources differ on the exact 2014 figure |
+| Earthworm | Common earthworm, *Lumbricus terrestris* | NE | Buglife and National Geographic species pages. The estimated decline is from Barnes and others, 2023, PLOS ONE (PMC10069791). A later preprint disputes its method, so always say "estimated" |
+| Moss sprite | Moss folk of German legend | FT, not a real animal | The Brothers Grimm, *Deutsche Sagen*, described on Wikipedia under Moss people |
+| Ember drake | The dragon in *Beowulf* | FT, not a real animal | World History Encyclopedia and Wikipedia |
+
+The original pages could not be opened from the build environment. Check them directly before relying on a category outside the game, and recheck when a list is revised.
+
+### The nature reserve
+
+- `state.reserve` appears with the first release. It holds `homes` (everyone released, by species), `pop` (releases that counted, by notice), `follow` and `news` (finished notices not yet shown). Saves from before 0.10.0 count earlier releases from their keepsakes, without the Golden heart, towards `homes` only.
+- `retire` is the only way in. It calls `joinReserve` before the critter leaves, so a release, a goodbye and an elder that leaves while the player is away all follow the same rules. Freeing a critter from the carrier does not count.
+- Release still needs an adult that has lived in a tank for five days. `letgo` replaces the old confirmation and shows exactly what will count.
+
+| Notice | Releases | The tank it leaves from | Reward |
+| --- | --- | --- | --- |
+| Frog pond rescue | 3 frogs | Full pond, moss, no algae | Pond garden |
+| Hedgehog haven | 2 hedgehogs | Cover 9, a log | 300 coins |
+| Pollinator patch | 4 butterflies | 3 flowers, Light 4 | Golden flowers |
+| Bring back the glow | 4 fireflies | Moisture 6, Light 2 or less | Glow mushrooms |
+| Sandy bank | 3 sand lizards | 4 sand, Warmth 7 | 300 coins |
+| Field song | 3 crickets | 4 grass tufts, Warmth 4 | 200 coins |
+
+- Every notice also needs Health 70. The first four are from the design document. Sandy bank and Field song were added because those two species are at real risk in Britain.
+- The design has one challenge open at a time. Here one notice is followed, which sets the goal and hints, but any notice can progress. A release is never wasted because the wrong notice was open.
+- Populations climb Rare, A few, Growing, Thriving through `popLevel`. This is the reserve in the game. Keep it clearly apart from the real category, which is always labelled Real life.
+- `reserveScene` draws six corners that recover with their notices. Gifts live in `decor` on page two and change ponds, flowers and fungi in every tank.
+- Reach it from the reserve tile on the Wildlife map, the Noticeboard and the hints.
+- `phase10.cjs` finishes all seven notices from tanks built with shop supplies, and covers statuses, refusals, gifts, following, pairs, elders, time away, older and damaged saves, and the panels day and night at seven sizes.
+
+### Home screen icon (0.10.1)
+
+- `dist` also holds `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` and `manifest.webmanifest`. The game still runs from `index.html` alone. These files only supply the icon and name when it is added to a home screen.
+- iOS needs a real, opaque PNG and rounds the corners itself. Never add transparency or rounded corners.
+- `node tools/make-icons.cjs` redraws all three from the splash frog. It needs Playwright, so it is not part of the tests. Run it after changing `bigFrog`, then look at all three images.
+- On iOS a home screen app keeps its own storage, apart from Safari. A player moves a save with Settings, Export in Safari, then Import in the app.
+- `phase10.cjs` checks the links, sizes, opacity and top corner.
+- The splash frog was redrawn in 0.10.2. `bigFrog` is 65 by 51 with its feet on the last rows. `bigFrogLids` holds only the pixels that change when it blinks, for the top 18 rows, so change the two together.
+
+## Phase 9 · Helpers and the incubator
+
+### Incubator
+
+- An egg no longer hatches in the nest. It waits there safely, for as long as it takes, until the player taps **Take it to the incubator** (`newegg` panel, `moveEgg`). The pair cannot court again while an egg is in their nest.
+- Mabel lends the incubator, `state.incubator`, with the first egg. It appears between the live bait tanks on the Bays shelf. It has one cup. A second costs 150 coins and a third 300 (`cupCosts`).
+- An egg needs `INCUBATE` (4 hours) of good conditions. Warmth must match its species in `eggWarmth`, from 1 (Cold) to 5 (Hot), and the panel always names it. One misting lasts `MIST` (3 hours). If either is wrong, progress pauses. An egg is never lost or harmed.
+- Turning is optional care. An egg can be turned once for each hour of growth, up to three times. Each turn starts the baby with 3 more trust. All three raise its weakest trait by one, recorded in `p.lift`.
+- **Candle** lights the egg from behind to show the baby growing. A Moonlit baby twinkles. Candling is only a picture and must not change the save.
+- `advanceIncubator` works out each egg in one step, so time away and time at home give the same result. A full carrier holds a finished egg. A baby that hatches while its cup is open is shown at once.
+- `eggStatus` is the one reading of an egg for the panel, shelf, hints and away report. Every pause must say what would end it.
+- `BROOD` remains only to convert the progress of eggs laid before 0.9.0. Wild eggs collected before 0.8.0 still hatch in a tank from the Egg basket.
+
+### Helpers
+
+| Helper | Cost | Unlocked by | Does | Holds |
+| --- | --- | --- | --- | --- |
+| Auto-mister | 250 | 3 species | Re-damps soil that is already damp when any of it dries | 5 pours, filled from the free pours |
+| Clean-up crew | 250 | 5 species | Clears one dropping or mould patch an hour | Nothing |
+| Timed feeder | 300 | Growing up award | Serves one portion to everyone in the bay when food drops below 30 | 12 meals, 1 coin each |
+
+- Open them from **Care**, **Shop** or by tapping one on the glass. Each is kept in `t.help` for its own bay. It can be switched off or moved to another bay with its contents. A refunded build keeps its helpers.
+- Helpers earn no coins, goals, feeds or trust. The mister ignores dishes and ponds, and the feeder gives no water. Keep it that way, so a visit always matters.
+- The design unlocks the feeder with a Best friend. It opens with the first adult instead, because hunger is what most often pauses a pair.
+- Everything runs inside `advance`, so it works the same while away. The hint and away report say when one is empty.
+- `validHelpers` checks both systems. The fields are optional, so older saves stay valid.
+- `phase9.cjs` covers the nest, cups, warmth for every species, mist, turning, candling, full carriers, older eggs, helper prices and rules, moving, refills, time away, damaged saves and the panels at seven sizes.
+
+## Phase 8 patch 1 · Explaining pairs and eggs
+
+The breeding rules, odds and timers are unchanged. The game now explains them when they matter.
+
+- `settle` sets `t.introduce` when a partner moves in. `meetPair` opens **They're a pair!** once both are home and the newcomer has a name, then clears it. If that moment is missed, the hint offers it. Pairs from 0.8.0 are introduced once after the upgrade.
+- `pairStatus` is the one reading of a pair. The tank meter, **Pair and eggs** and the introduction all use it, and it must agree with `courting`. Every pause gives a short word and a tip that says what would end it. Add both when adding a new condition to `pairNeeds`.
+- `pairMeter` sits on the front of the tank below the last row of tiles, so it never covers a tile. It hides while building, watching or playing. Tap it for **Pair and eggs**.
+- `t.missed` records a courtship without an egg. The hint and away report mention it until the player looks, an egg is laid or a day passes. `pairNews` only shows a pop-up for things that happen in front of the player.
+- **Book → Guide → Breeding** and **How it works** open the same page. Times come from `COURT` and `INCUBATE`.
+- `phase81.cjs` checks the introduction, every pause reason, 300 random pairs against `courting`, missed eggs, older saves and the panels at seven sizes.
+
+## Phase 8 · Catching, traits, pairs and the hex map
+
+This changes the order of the game. **Catch, build, move in, raise, pair.** Building a habitat no longer brings a stranger in. `recheck` only watches an explorer's way home.
+
+### First trip
+
+- A new player starts at **Find a critter**. Mabel lends a Willow basket and berries through `startTrip`. The first trap ever set (`firstTrip`, `wild.trips` is 0) always succeeds and is due in 4.5 to 8.5 seconds. Keep it below ten. With nothing discovered it only offers `starters`, whose homes cost less than the starting coins.
+- The first trap has its own screen with no countdown. Every later trap keeps the two-hour window and hidden catch time.
+- In a new game the first catch leads straight to a free tank (Phase 19). Otherwise the welcome card asks for a tank. `homeStep` turns each unmet need of the carried critter into one hint with a working action. `phase8.cjs` builds a home for all ten species by following hints alone. Keep that check when adding a need.
+
+### Critters and traits
+
+- `rollCritter` decides the whole critter when the trap is set, so reloading cannot change a catch. `makePet` turns the roll into a resident.
+- Five traits run from 1 to 10, in `statNames` order. Wild critters have 1 to 8. **Vitality** sets the lifespan, **Fertility** the egg chance, **Hardiness** slows hunger and thirst, **Charm** raises tips and **Luck** finds treasure and helps Moonlit young. `rating` shows them as one to five stars.
+- `lifeDays` is the average life of each species in days. Vitality moves it from 76% to 130%. A caught adult has already lived 6 to 10 days in `aged`.
+- **Moonlit** is the rare look, about 1 wild catch in 50 (`MOONLIT`), rising after 20 catches without one (see Phase 17). It is separate from the six coats and drawn by `furOf` and `moonDust`. Colours shows a moon once one is found. The `moonlit` panel explains it to players, see Phase 16.
+
+### The carrier
+
+- `wild.carrier` holds six critters. Time stands still for them through `p.held`, and `settle` shifts their dates when they move in. A full carrier leaves the catch in the trap and pauses a hatching egg. Nothing is ever lost.
+- `settle` moves a critter into a suitable tank, `pickUp` takes it out, `setFree` releases it for 8 coins after asking.
+- **Set a trap here**, the forest screen, the carrier and each critter's Home tab all lead to one another.
+
+### Pairs, eggs and young
+
+- Two of one species, one male and one female, can share a tank. `t.pet` is the one shown in panels and `t.mate` is its partner. Tap either one, or **Swap**, to change over with `swapPair`. Meals, drinks, play and care reach both. `partnerView` draws the partner with the ordinary movement code.
+- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%, plus up to 8 points for friendship, see Phase 31. A miss starts again. After an egg the pair rests for a day, and waits while a baby lives with them, see Phase 32.
+- The egg waits in the nest until the player takes it to the incubator, see Phase 9. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
+- A neglected pair goes exploring together and comes home together.
+
+### A full life
+
+- `growOld` marks a resident when its life is complete. It waits `FAREWELL` (3 days) for a goodbye, then goes by itself. `retire` leaves the species keepsake, 60 coins and a page in **Old friends**, which holds 60. Nothing dies.
+- Residents from older saves get traits once in `giveStats`, with at least 14 more days. Wild eggs already collected still hatch from the basket.
+
+### The map
+
+- `hexes` lists each tile with a column, row, terrain and a trap spot or locked area. `terrain` and `ground` hold the art. `mapLand` caches the picture and redraws it eight times a second. It follows the time of day.
+- Fifteen tiles are trap spots. An area the player has not opened yet lies under mist. Mabel's camp opens Wildlife supplies. To open an area, add its sites and an entry in `areas`, then give its tiles spot numbers.
+- One spot has fresh tracks each day. Its marked species is three times as likely there. `freshTracks` derives it from the date.
+
+### Checks
+
+- `validCritters` checks partners, carried critters, nests, traits and old friends with the same rules as a resident at home. New history icons must also be allowed in `validGardenBook`, or the save is refused.
+- `phase8.cjs` covers the first catch at every Forest spot, hint-only homes, trait and Moonlit rates, the carrier, pairing, eggs, inheritance, goodbyes, away reports, damaged and older saves, map tiles and the new panels at seven sizes.
+
+## Phase 7 patch 1 · Kinder care, first-day guidance and backups
+
+### Neglect and coming home
+
+- Only food or water below 10 counts as neglect. `p.low` counts those hours and any meal or drink that fixes both resets it. A resident leaves at `LEAVE_HOURS` (72). Dirt and a poor habitat still lower health, mood, growth and tips, but never make a resident leave.
+- Low fun never sends a resident away or lowers health. After `SULK_HOURS` (8) waking hours below 10 fun it sulks. `p.glum` counts them. Any play ends the sulk at once.
+- From `WARN_HOURS` (24) the hint, tank bubble, profile, shelf and return report all say how long is left. Use `leaving`, `leaveTime` and `lacking` for any new place.
+- A resident who leaves is kept whole in `t.gone`. No stranger takes the bay while it is away. The hint opens the recall panel, which asks for a suitable habitat and no chores. Calling it brings the same resident back after a minute with its name, age, bond, coat and memories. A return pays no discovery coins.
+- `letGo` is the only way to lose an explorer, and it always asks first.
+- `validGone` checks an explorer with the same rules as a resident at home. The new fields are optional, so older saves stay valid.
+
+### First day
+
+- Watch, Explore, Wildlife supplies and Traps and map stay hidden until the first trip into the wild. `openedUp` is the only check for a trip. Since 0.18.1 they also wait for the Map button in a new game.
+- `guideStep` returns each hint with its action. Every new hint needs an action that does what the words say. `guide` returns only the words.
+- Damp-soil hints count the tiles still missing and notice when the leaves themselves are dry.
+- Opening Bays at the end of the tutorial shows **First habitat complete!** with the next goal. `nextGoal` also feeds every fourth hint. Extend it when a new bay, area or species opens. Keep the hint cycles free of common factors with the number of tips, or some tips never show.
+
+### Backups
+
+- `keepStorage` asks the browser to keep the save. The browser may refuse.
+- `backupDue` offers a backup one day after the first resident, then a week after the last backup or reminder. Settings shows the last backup.
+- `phase71.cjs` checks neglect times, sulking, warnings, return and refusal paths, damaged saves, every hint action, goals, backups and the new panels at seven sizes.
+
+## Phase 7 · The Wetland, newt and firefly
+
+### The Wetland
+
+- The second hex on the Wildlife map opens at four discovered species. The map shows progress while it is locked, then a **New** flag and a line in Explore until the first visit. `state.wild.wetland` records that visit and keeps the area open. `openAreas` is the only unlock check.
+- `areas` lists the open areas. `sites` holds three spots per area, and `areaOf` works out the area from the spot number. Add new areas at the end so saved spots stay valid. Spot one of an area suits the basket, two the net and three the reed box.
+- The spots are Moss bog, Reed bed and Quiet pool. The Forest traps, bait and prices all work here. One trap serves every area, so a tap on another area leads to the trap that is out and says so. Live bait is still caught in the Forest.
+- `marsh` paints the Wetland. `trapProp` draws the trap, flag, egg and Mabel for every area.
+
+### Newt and firefly
+
+| Resident | What attracts it | Active | Wild egg |
+| --- | --- | --- | --- |
+| Newt, Ripple | A full pond, reeds, moss and at most 2 warmth | Day | Quiet pool, Moss bog |
+| Firefly, Glimmer | Reeds, moss and 6 moisture | Night | Reed bed, Moss bog |
+
+- A habitat that suits both can attract either. A pond with one reed and one moss brings the newt. A marsh without a pond brings the firefly. One rock makes the tank too warm for a newt.
+- `glowArt` lights the firefly from inside `petSprite`, so it shows in every view. The light goes out while it sleeps. Its habitat score asks for 3 light or less so the glow stands out.
+- The newt eats live worms. The firefly eats no live bait.
+- `animal` keeps the whole sprite inside the glass for every species. `motion` still uses the full range.
+- `phase7.cjs` checks the areas, unlock, notices, shared trap, saved spots, both arrivals, behaviours, the light, both games and ten-species panels at seven sizes.
+
+## Phase 6 patch 1 · Photo storage and save warnings
+
+- Photo pixels live in IndexedDB, database `tinyHabitat`, store `photos`, as `{data, at}` under an id. The main save keeps each photo's id, date, name and behaviour. `localStorage` holds about 5 MB for the whole site, shared with every other page on the same address, so keep large data out of it.
+- `movePhotos` writes, reads back and compares each photo. Only a confirmed photo joins `photoIds`, and only those lose their pixels in `packed`, which `save` uses. If IndexedDB is missing, blocked, full or faulty, the photo stays in the main save as before. Never drop pixels earlier than this.
+- In memory a photo gains `data` once it loads. A photo that cannot be found stays on record with a message. It returns if storage does. Check `pic.data` before drawing.
+- `tidyPhotos` runs once per visit and removes photos over a day old that no save mentions. It does not run after an unreadable, failed or missing save.
+- **Export save** waits for the photos and writes a complete file. **Import save** gives the photos new ids. Use `backupText` for files and `packed` for the main save. A plain copy of the main save has no pictures. Versions before 0.6.1 cannot read a moved save, but they leave it untouched.
+- `saveFailed` means writing failed. Saving is retried and recovers by itself. `storageBad` means the existing save could not be read, so nothing overwrites it. Either one opens a warning with a download, then leaves a red bar on screen that reopens it.
+- `phase61.cjs` tests these with a stand-in database that can fail in four ways. After changing this area, also upgrade a save from the previous release in a real browser.
+
+## Phase 6 · Bay three, two species and an art pass
+
+### Bay three
+
+- Bay three costs 400 coins plus the 20-coin tank. It needs bay two and five discovered species. The bay card shows progress out of five. `bayReady` is the only unlock check. Bays open in order and each unlock charges once.
+- Tanks are stored in order. Opening a later bay while an earlier one has no tank leads to the earlier bay, so a purchase can never land in the wrong place.
+- `cabinetLayout` returns `rows` with a position and height for each shelf row. With three bays the lower resident row gets a full tank and bays five and six shrink to signs. `cabinetRow`, `changeView` and the ivy all use those rows. `valid` accepts one to three slots.
+- Customers can be shown any named resident. **Swap** steps through every occupied bay.
+
+### Butterfly and hedgehog
+
+| Resident | What attracts it | Active | Wild egg |
+| --- | --- | --- | --- |
+| Butterfly, Petal | Three flowers, 4 light and 6 greenery | Day | Clearing, rarer find |
+| Hedgehog, Bramble | Three leaf piles, a log and 8 cover | Night | Leaf litter, rarer find |
+
+- Both have a full personality, tastes, habitat score, hourly job, pet game, coat colours, facts and keepsake. The tables in the earlier sections include them. The hedgehog eats live worms. The butterfly eats no live bait.
+- `foodBias` and `trapBias` have one weight per species in each row, in `kinds` order. Add new species to the end so older saves and existing order stay the same. The odds panel fits four finds. The nursery basket fits ten egg types.
+- The Field book shows six visitors a page with a **Page** button.
+- Timid residents now retreat from a tap right up to the glass. The retreat limit used to be narrower than the walking limit, which could move one towards the tap.
+
+### Drawing rules
+
+- `lids` lists the pixels that close each resident's eyes. The game builds an `eyes shut` sprite from each entry. `petSprite` uses it whenever a living resident sleeps, in the tank, the shelf, Watch, profiles and Care, and for a short blink while awake. Album pages have no birth time and stay awake. Every new species needs an entry. Avoid drawing eyes over a sprite in code.
+- The butterfly folds its wings with `Butterfly rest`. The hedgehog uses `Curled hedgehog` for its ball.
+- All six earlier residents were redrawn with a clear face. Eyes and other fixed details must use colours outside the four coat groups in `palette`, or they change with the coat.
+- `drawing` paints the large pictures: the frog, log and rock on the welcome screen, and Mabel, the book and the compost at the counter. Never enlarge a small icon to fill a scene.
+- `phase6.cjs` checks sprite shapes, closed eyes for every species, coat and age in five views, both new arrivals and their behaviours, the bay three unlock, three-bay layouts at eight sizes, book pages and older saves.
+
+## Phase 5.1 patch 1 · Clear trap status
+
+Setting an egg trap used to change little more than a line of text, and nothing outside the Forest showed a trap was out. The rules, odds, prices, timers and save format are unchanged.
+
+- The Forest scene always carries a sign: **No trap set**, **Trap set** or **Trap ready!** Before setting, missing gear is red and a line below the odds names what to buy. When everything is owned it says the trap is ready to set.
+- **Set trap** drops the chosen trap into the scene with a bounce, dust, a landing sound and a waving flag. A green **Trap set!** panel names the trap, spot and bait used. Below it are the countdown, a progress bar and the local time the search will be finished by.
+- While a trap is out, a small basket badge sits on Explore and the Forest hex. The Explore menu shows the time left on the map button, the map shows the actual trap with a progress bar, and Wildlife supplies marks that trap **In forest**. The red alert replaces the basket badge when the trap is ready.
+- `trapSign`, `trapBadge`, `trapBar` and `trapLeft` read `state.wild.set` and never change it. `trapDrop` is a transient animation time and must not be saved. The bar, countdown and finish time use the whole two-hour window. Never derive them from `due`, which would reveal the hidden catch time. The map button keeps the accessible label Wildlife map while its visible countdown changes.
+- `phase52.cjs` checks each status, all nine trap and spot pairs, missing gear, the hidden catch time, the unsaved animation, a reload and the layouts at six sizes.
+
+## Phase 5.1 · Live bait and resident gender
+
+### Where to start
+
+Once a habitat is selected, **Explore → Wildlife map → Catch bait** opens the Forest. Players can also enter from the Forest trap screen during an egg hunt. Select a bait type and buy its reusable tool here or under **Shop → Wildlife supplies → Tools**. The right tool equips automatically. Tap the moving youngster inside the white corners. A sighting lasts 6.6 seconds in each 8.5-second cycle. One catch is allowed per sighting. The next sighting can be in a different place. The egg trap continues independently.
+
+| Bait | Forest spot | Tool and coins | Tank requirements | Time to adult | Who can eat it |
+| --- | --- | --- | --- | --- | --- |
+| Worms | Leaf litter | Trowel, 5 | Soil, leaf litter, wet | 60 minutes | Frog, Sand lizard, Hedgehog, Newt, Toad, Hermit crab and Axolotl |
+| Aphids | Clearing | Soft brush, 6 | Compost, clover, misted | 30 minutes | Ladybird |
+| Flies | Brook | Dip net, 8 | Coir, fruit, damp | 45 minutes | Frog and Sand lizard |
+
+### Raising and serving bait
+
+- **Bays** shows two dedicated glass tanks below the first resident row. **Bait tanks** on the catch screen shows the same pair, plus counts of unplaced youngsters. Select a free tank, choose a kind, and tap the three plus tiles. Setup and watering are free. Each tank holds one kind. Clear the setup only when empty. Starting requires two wild youngsters of that kind. A tank with one survivor can take one matching youngster.
+- Each watering lasts six real hours. Dry tanks pause and keep all progress. Water again to resume. The timer shows the next adult or new youngster. Two or more adults produce one youngster per full growth interval until six individuals share the tank. Newborns take the usual time to mature. Harvesting below two adults resets production progress. Players can take the last two if they wish.
+- **Store one** moves a single adult to the shared bait jar. **Care → Live bait** shows the current resident, food level, compatibility and jar counts. Only a named resident at 95% food or below can accept a compatible item. A live meal follows standard feeding and records what the resident ate. Woodlice, snails, crickets, butterflies and fireflies keep their existing diets. Special live-food benefits and resident breeding await Adam's direction.
+- The resident portrait shows Male or Female alongside age and species. The shared personality routine assigns a missing gender from the resident's saved seed for both arrival paths and older saves. Keep this value through care, renaming, reload and bay changes.
+
+### Persistence and checks
+
+- The optional `insects` object stores gear, catches, most recent claimed sighting per kind, adult jar counts and two beds. Keep the worm, aphid, fly order stable. Store ages and production progress in milliseconds. Validate on cold load using `validInsects`. Keep bait separate from resident tanks, refunds, undo, egg lures and traps. The save key is unchanged.
+- `advanceBed` stops at maturity, birth and moisture boundaries. Both active play and offline catch-up use this function via `tick`. Repeated updates at the same time are harmless. The away recap reports newly mature bait and dry tanks. The Bays badge flags tanks with adults or expired water.
+- `phase51.cjs` checks all three tools, missed and duplicate catches, pair and habitat gates, capacity, moisture loss and recovery, active versus offline growth, individual storage, six diets, resident genders, old and malformed saves, reloads, and the controls at six screen sizes. Check the shelf, tool prices, sighting marker, setup instructions, jar and gender label in a mobile browser layout before release.
+
+## Phase 5 · Forest eggs and habitat furnishings
+
+**Phase 8 replaces parts of this section.** Traps now catch critters instead of eggs, the map is a full hex landscape, nobody arrives by wandering in, and bays are no longer reserved. The shop, odds, timers and hidden outcomes below still apply. The nursery rules apply only to wild eggs collected before 0.8.0.
+
+### Wildlife trips
+
+- **Explore → Wildlife map** opens the map. Forest is open from the start and the Wetland opens later, see Phase 7. Choose Leaf litter, Clearing or Brook. Each has its own scenery, three or four possible critters and different odds for each trap and food combination. Tap the odds panel to inspect the approximate chances.
+- **Shop → Wildlife supplies** sells the reusable Willow basket, Silk net and Reed box for 10, 14 and 16 coins. Berries, Seeds and Grubs cost 2, 3 and 4 per attempt. These supplies and eggs belong to the player across every bay. Keep them outside the refundable tank inventory and undo history.
+- Choosing **Set trap** consumes one matching bait. One trap can be active across the shop. The catch chance ranges from 48% to 93% based on all three selections. The trap type and bait also weight species in the local pool. A successful attempt resolves at a uniformly random millisecond within two real hours. A miss resolves at two hours. The countdown shows the time left in the whole search window, never the hidden catch time.
+- Save the outcome and absolute deadline when the trap is set. The clock, startup and return paths call the same completion check. Preserve an unclaimed egg indefinitely. The Explore alert and away recap point players to the result. Collect or reset exactly once before reusing the trap. Avoid awarding anything on redraw or rerolling when reopening a save.
+
+### Nurseries
+
+- Use **Explore → Wildlife map → Egg basket** or **My supplies → Traps**. Eggs are stored by species until used. Each card checks the active bay against the same requirements used for wild visitors. Match the values in `eggNeeds` and the admission predicate in `species`. An occupied bay cannot receive an egg. Spare eggs stay safe while the player works towards a free bay.
+- Placing an egg fills the tank until it hatches. Show the incubating egg and progress on both the shelf and the full tank. Tap the egg, keeper hint or Care to check progress.
+- Earn ten real minutes in suitable conditions to hatch. Conditions can change during offline simulation, including water evaporation. Pause without losing progress and resume when suitable. Returning an egg resets its timer. A whole build refund also returns the egg. Hatching calls the ordinary arrival and personality code, preserves the exact birth time, and adds a habitat history event. First discovery still pays just once.
+- Global `wild` data holds owned traps, bait counts, eggs and the current attempt. Optional tank fields are `nursery` and `egg` with species and accrued milliseconds. `validWild` runs at cold startup. All constants it needs must already be initialised. Keep the v1 save key and initialise new bag slots on restore and undo. The timers use the device clock like the rest of the simulation.
+
+### Shop and checks
+
+- 18 new items bring the catalogue to 32 slots. Extras adds a bridge and lantern. Homes contains a cottage, cave, nest, acorn hut, tent, clay pot, hollow stump and mushroom house. They provide shelter, serve as beds when a favourite is missing and give residents hiding places. Garden adds fern, berry bush, reeds, cactus, clover, fungi, arch and crystal. The six living items are renewable food sources for the six species. Keep each item's effects in `furnishings`, including drag previews. Cover must accumulate with the original habitat materials.
+- The Phase 5 suite checks the five hexes, supply purchases, all 27 combinations, weighted catch selection, both ends of the time window, empty traps, reloads, single collection, occupied bays, all six recipes, incubation, refunds, paused progress, water loss, two independent bays, offline hatching, the 18 new items, old and invalid saves, six screen sizes and a cold restart. Test the full player journey with a disposable save. Keep temporary preview files outside the release.
+
+## Phase 4.9 patch 2 · Habitat fit and history
+
+This release develops the six existing residents. Species seven and eight and bay three arrived in Phase 6.
+
+- Tap **Tank status → Habitat fit** or **Fit** on the resident profile. A score out of 100 describes what this particular bay offers this particular resident. The separate Comfort meter continues to govern daily welfare. Terrain and shelter contribute 28 points across four goals. A working habitat task, a productive natural food source, clean drinking water and cleanliness each add 12. Personal likes add six each for a preferred feeding site, bed, decoration and temperature range. Owning a preferred object in the crate earns nothing until it is placed. A food source can be growing and still earn points. Automatic meals still need 100% yield.
+- Tap a row for a specific tip. Follow it to the relevant tile, chores, supplies or shop. The green crosses show valid placements and green corners mark legal pond origins. The drag preview colours the full footprint, including moves. The number on Bays counts other bays with alerts. A warning in a shelf window identifies the highest priority need. Tap that tank to look after it.
+- The saved seed fixes each individual's four likes. Keep the same food name across Habits, Care, thoughts, new Watch lessons and customer quizzes. Previous learned notes remain intact. Residents prioritise a ripe favourite for four extra fun and favour a suitable bed. Between routines they can visit water, look for food, shelter behind scenery, bask by a lamp or show off by their favourite decoration. Greetings, sleep and immediate care take precedence. At 80% fit with the basic species requirements met, a named resident can gain two trust once a day at a waking hour boundary with at least 50 health and 25 food and drink.
+- **Tank status → History → Stages** shows the current checklist. A named resident with at least 50 health, its basic species conditions, at least 60% fit and dirt below 25% earns time for its bay, including during sleep and offline catch-up. Hours pause when conditions fail. New becomes Taking root at 6 hours, Established at 24 and Flourishing at 72. Each step adds five percentage points to the food growth bonus, up to 15%. Healthy plants fill out, logs and rocks weather, and sand or damp soil gains local details. Keep the shelf and open tank on the shared renderer. Milestones appear on return.
+- The optional per-bay `garden` object stores up to 72 earned hours, the last daily confidence date and the 48 latest timestamped events. Record arrivals, leaving, significant changes, cleaning, discoveries, natural meals, growth and confidence. Limit repeated entries. Keep this separate from undo history and the resident's personal log. A new resident inherits the bay's maturity and history. Old saves are supported without inventing earlier events. Validate before loading, including during initial script startup.
+- `advance` samples fit at the start of each interval. Split at a growth milestone only while the bay qualifies. The next interval then uses the new growth bonus. Do not change progress or award trust from a rendering function. Test a paused habitat one millisecond from a threshold so long absences cannot stall.
+
+## Phase 4.9 patch 1 · Shelf and tank status
+
+- Sunny’s four sand tiles changed the floor and backdrop in the open tank. The shelf used to draw a separate green floor and a strip of grass. Both views now call `paintHabitat` with the same bay, tile positions and conditions. Add future habitat art to that shared renderer. Include the floor beneath unplaced tiles, lit rocks, water level, plants, growth, finds, scenery, trails, dirt and night lighting.
+- `shelfSurface` keeps a small offscreen canvas per tank. Refresh scenery at eight frames per second, on elapsed simulation changes, a new backdrop, changed depth or light phase, and when returning to Bays. The resident moves independently at the normal animation rate. Map its position through the same crop as the floor and keep its sprite legible on the shelf. The miniature omits placement controls, water text and chore buttons. Draw alerts outside the scene. Never register gameplay targets, teach observations or grant rewards from a miniature.
+- The tank rim now carries one Tank status panel labelled with the current bay. Moisture, cover, plants, heat and light stay in the same order. Short screens retain the labels and values. Taller screens add icons. Tap the panel or Details to see the bay number, resident name when present, readings, bars, dirt and guidance. Use `readings` for both views. Dragging an item still highlights affected conditions. The clock remains separate and Watch mode keeps its single exit target.
+- Save format, costs, simulation and unlocks are unchanged. Keep both releases byte-identical and test the four-tile sand patch alongside a planted pond at night and in daylight. Check the shelf again after moving items, changing the scenery or switching bays.
+
+## Phase 4.9 · Getting to know each resident
+
+### Clock and daily routine
+
+- The habitat shows a 24-hour clock, daylight phase and current routine. Tap the clock to see the schedule, countdown, Profile and Habitat activity. The small clock also works on the start screen, shelves and counter. In Watch the time is read-only so a tap still exits. The clock uses local device time. It runs at real speed.
+- Dawn starts at 06:00, day at 09:00, dusk at 18:00 and night at 21:00. The light outside and the resident's schedule are separate. A new arrival stays awake for its first 15 minutes even during its usual sleep window.
+
+| Routine | Most residents | Snail |
+| --- | --- | --- |
+| Explore familiar places | 09:00–12:00 | 21:00–00:00 |
+| Spend more time at the habitat task | 12:00–18:00 | 00:00–06:00 |
+| Wind down at a favourite place or bed | 18:00–21:00 | 06:00–09:00 |
+| Sleep | 21:00–09:00 | 09:00–21:00 |
+
+### Trust and memories
+
+- Tap a named resident and choose Mind to see its thoughts, trust, favourite place, usual meal hour and personal greeting. Tap the underlined meal field for instructions or the favourite place to mark it in the tank.
+- Trust starts at 8 for Timid, 28 for Curious, 20 for Lazy, 32 for Playful and 24 for Adventurous, plus 62% of existing bond rounded down, capped at 85 on migration. Successful personal care adds three trust and a greeting adds five, each with a separate five-minute cooldown. Maximum trust is 100. Bond retains the previous milestones. Existing bond-based reactions at the glass still work.
+- The five greetings are Sit quietly, Show a leaf, Rest together, Play peekaboo and Go exploring. An awake friend with 50 trust recognises a return after at least one hour away. The recap and log record this. Returning to the unobstructed habitat can play its greeting without spending the player's greeting or granting trust.
+- Feeding during the same local hour on three different days teaches a meal hour. Keep the most recent 14 distinct day and hour pairs. During that hour the resident looks for its usual feeding spot more often. Self-feeding builds familiarity with an object but does not teach the player's schedule.
+- Meals at an object, grazing, sleeping there and habitat work build familiarity. Keep up to eight object locations. Three uses can establish a favourite. Lazy residents visit it more often and adventurous residents range further. Moving an item preserves its score and moves its associated feeding location. Packing a favourite prompts a thought. Replacing the same kind within three days restores its familiarity.
+- The scrapbook now has 12 stories per resident. Keep previous IDs stable. ID 10 records a favourite place and ID 11 a greeting at 50 or more trust. Thoughts still go to the resident's Log.
+
+### Habitat activity
+
+Tap the clock and select Habitat activity to see requirements, the next check, the most recent effect and a shortcut to the working area or conditions. The schedule highlights the main activity window. Small benefits can happen during all waking hours. The resident must have a name, be at least an hour old, have 35 health, 10 food and 10 water, and have been awake immediately before the hour changed.
+
+| Resident | What to provide | Effect at an eligible hourly check |
+| --- | --- | --- |
+| Woodlouse | Damp leaves without mould | Slows rot and improves leaves and a neighbouring plant |
+| Snail | Watered moss | Helps moss regrow and spreads moss to an adjacent rock |
+| Cricket | Grass beside twigs | Improves grass and scatters shoots onto adjacent bare soil |
+| Ladybird | Flower or star lily without mud | Advances buds and improves the bloom and a nearby plant |
+| Frog | Full pond without algae | Catches gnats, reduces soiling and helps a plant along the bank |
+| Sand lizard | Rock and at least seven warmth | Improves the insect supply and leaves tracks in nearby sand |
+| Butterfly | Flower or star lily without mud and at least four light | Advances buds and helps the flower and a neighbouring plant |
+| Hedgehog | Leaves without mould beside a log | Reduces soiling and rot and helps a neighbouring plant |
+| Newt | Full pond without algae | Reduces soiling, refills the pond's food faster and helps a plant on the bank |
+| Firefly | Damp reeds without mould | Helps the reeds and two nearby plants |
+
+- A helped plant gains up to six health. Timed boosts increase growth or insect production by 30% for the next hour. A sparkle and the item menu indicate the boost. Normal health, moisture, cleaning, food and sleep rules still apply. Effects are local to the bay.
+- Keep daySlot, sleepAt, nextSwitch and nextWork consistent. Split advance at hour boundaries. Only tend applies the hourly effects. It records the last processed boundary and task on the resident. Draw calls and roleMotion are visual only. Include completed tasks in the away recap. Do not grant them again when dismissing it.
+- Preserve v1 saves. Initialise missing pet.mind through routine and innerLife. Validate optional trust, timestamps, hours, places, missing object, latest effect and cell boostUntil with validMind before loading. Keep the individual memories separate from the shop scrapbook. Update transferMemory, recognise, pack, objectFields and save validation together when changing movement.
+- Both releases use the same self-contained HTML. Browser storage is local to a site or file. Transfer an existing game through Settings → Export and Import before changing devices, file paths or origins.
+
+## Phase 4.8 · Customers and a shop of your own
+
+Released 26 December 2026. This phase shipped with six species and two playable bays. All customisation, regulars and the scrapbook are local to the player's game. The hosted game and standalone offline HTML share the same code. Storage is separate per browser and location. Settings → Export save, then Import save in the destination moves a game manually. Import replaces the destination after confirmation. Export a backup first. A local file viewer that blocks JavaScript or local storage cannot provide normal browser play or persistent saves.
+
+### Player controls
+
+- After naming a resident, tap Bays to see regular customers walk along the shelves. Tap the customer or their speech bubble. Use the bay button to switch between two named residents, Visit bay to make changes, or Pass to skip a request. Poppy asks about food, Idris wants greenery, Mina sketches a well-cared-for resident, Noah asks about waking hours, conservation status or traits (see Phase 11), Ada buys one spare set of twigs, and Theo wants a clean drinking spot. No resident, decoration or placed object can be sold to a customer.
+- Each fulfilled request pays 5 to 11 coins plus one reputation star. A returning customer pays two extra coins. Up to six requests pay each local day. The next visitor comes 90 seconds after service or 30 seconds after a pass. Requests wait for input. Switching bays, leaving and reopening never pays for the same request twice. Only the Sell twigs action takes inventory, from the selected resident's crate. Check the daily limit and current conditions again on completion.
+- Tap the nameplate marked My shop above the bays, or My shop at the counter. Rename the shop, see stars and the next unlock, open Goals, Ranks, Regulars, Decor or Scrapbook, and choose Style shop. Tap a finish repeatedly to preview and save changes. Shelves, wallpaper, flooring, light, tank scenery, awning and the counter window have four choices each. The first two are free immediately. Later finishes unlock with reputation. The existing coin-priced decor is independent.
+- The illustrated Little moments scrapbook is also available from a resident's Log. It is a shop-wide record and persists after release. The original ten entries are earned through a familiar tap, three meals in the same spot, three garden meals, three separate sleeps at the same bed, a first harvest, a wildflower, trust, a returning admirer, an artist's visit or a nocturnal lily. A memory stores the original name, coat, species, date, story and a small habitat detail. Illustrations are rendered from the record. They are separate from the player's photos.
+
+### Progression
+
+Use the same rep value as earlier goal claims. Each goal or customer request adds one star. Apply earned benefits immediately to both bays. New finishes and shelf details reflect progress.
+
+| Stars | Rank | Benefit |
+| --- | --- | --- |
+| 0 | Newcomer | Customers, tips and the first finishes |
+| 3 | Critter Keeper | Bunting available to buy and extra styles |
+| 6 | Habitat Specialist | Five-pour rain barrel, an extra coin on tips and more styles |
+| 9 | Nature Expert | Orchid window and brass fittings available |
+| 12 | Wildlife Sanctuary | Passive filtering halves algae accumulation |
+| 18 | Master Keeper | Automatic misting gives damp rooted plants 25% faster growth |
+
+### Engineering and checks
+
+- Keep street in the global save. Preserve name, styles, regulars, visits, tips, turn, next, day, served, passed, pages and unread. The optional tipDue belongs to each tank. Individual moments and bedLog belong to the resident. validStreet runs before later module constants are initialised. Old saves must still load without the new fields. Keep artwork and species IDs stable.
+- Each occupied, named bay receives a welfare check every 30 minutes. Food, water and fun must each be at least 25%, health at least 70% and comfort at least 65% for a tip. A base coin, a bonus for Golden or rarer and a rank bonus are possible. Catch up visits for the most recent eight hours per bay. Normal habitat simulation still catches up for up to 32 days. No paid requests are automatically fulfilled. The away summary includes visits, tips, total coin changes and scrapbook additions. Tips are already included in the total.
+- Use background and foreground for page visibility and page cache restoration. Preserve Watch's foreground-only timing. Reopening after a minute shows a recap, including when an ordinary menu was open. Return to the previous safe menu afterwards. No reward is credited by the recap itself.
+- Keep Web Audio gesture activation, analyser, closed-context replacement and suspend/resume handling. Settings → Test sound turns on sound, plays two test tones and checks the browser signal. It cannot check physical speaker routing or device volume. Check on iOS hardware after screen locking when available.
+- Test all request types, wrong answers, duplicate taps, stock changes, old reputation, six screen sizes, scrapbook persistence, time away, reloading twice and audio interruption. Compare the downloadable HTML byte for byte with the published build. Remove disposable preview fixtures before committing. Never include player saves in the download.
+
+## Phase 4.7 · Living food sources and discoveries
+
+Shipped scope for 26 December 2026. This phase shipped with six starters and two playable bays.
+
+### Controls and balance
+
+- Finish an equipped tool with Done. Tap soil, a plant, a water source or a placed object. If a visitor or a chore blocks the spot, use Care → Inspect tank items, then tap the exact square. Tap the upper glass or an empty patch to interact with the visitor. Drag to invite a curious resident to follow.
+- Water soil and Water plant spend one pour. Fill dish takes one and Fill pond takes up to six, limited to the missing amount and available supplies. Get water offers a six-coin jug of eight pours and a way to the rain barrel. Damp soil stays on the ground when a plant is moved. Move transfers an item's growth, health, relevant chores and stored water. Pack up returns supplies and resets the item's progress. Use Inspect ground to check the substrate.
+- Plants have health and growth percentages. Damp roots, compost, nearby clean ponds and the right conditions help growth. Mud, mould and poor health can stop it. The time shown estimates growth at the current rate. Recovery is possible by watering or feeding a plant. Plant height and the Trim timer remain separate. A sparkle or insect marks a usable food source.
+- An awake resident at 42 or less food automatically takes one compatible, healthy, mature yield at 100%, gains up to 54 food and leaves the source to regrow. At 50 or less drink it drinks from a clean filled pond or dish. A sip brings the next drop in level half an hour nearer (Phase 34.1), on top of evaporation. Autonomous meals count in Habits and the activity log. Direct feeds still teach favourite spots and unlock treats. Play and cleaning still need the player.
+- Conditions now shows dirt and a habitat tip. Unresolved scooping, mould, weeds and algae build dirt. Gnats and haze appear from 25%, growth drops to 45% of its rate from 50%, and comfort suffers. Cleaning and time without these jobs reverse the changes. Algae blocks drinking and pond flies. Mould blocks foraging on the affected tile.
+
+| Resident | Renewable sources | Habitat effect |
+| --- | --- | --- |
+| Woodlouse | Leaf litter and logs | Leaf litter softens faster |
+| Snail | Moss, flowers, star lilies and grass | Damp moss regrows faster |
+| Cricket | Grass, flowers and star lilies | Grass near twigs regrows faster |
+| Ladybird | Aphids on flowers, lilies and grass | Blooms build up aphids faster |
+| Frog | Flies on clean ponds, flowers, lilies and logs | Flowers in the tank increase pond flies |
+| Sand lizard | Insects around rocks, twigs, logs and grass | Rocks produce insects faster at seven or more warmth |
+| Butterfly | Nectar from flowers, star lilies, clover and berries | Flowers and lilies refill faster |
+| Hedgehog | Beetles in leaves, logs, stumps and twigs | Logs shelter more beetles |
+| Newt | Water fleas in ponds and reeds, worms in moss and leaves | Clean ponds fill faster |
+| Firefly | Dewdrops on reeds, moss, ferns, lilies and grass | Reeds gather dew faster |
+
+### Personal records, collections and return visits
+
+- Tap the resident → Log for 32 recent timestamped events and thoughts. Watch notes keeps all eight personal lessons separately. Each needs 45 seconds in visible Watch mode. A two-minute wall-clock cooldown starts after each lesson. Partial progress survives exits and saves. Sleeping residents can still be observed. Background time can finish a cooldown but cannot earn a note.
+- Book → Colours records the permanent arrival roll for each species. Classic 65%, Copper 23%, Azure 9%, Golden 2.5%, Albino 0.25%, Midnight 0.25%. Colour is cosmetic. Existing residents stay Classic. Never reroll a saved visitor or change its original arrival time.
+- Book → Finds holds eight unique decorations. The first eligible Explore → Forage dig guarantees one. The first three daily digs are eligible. Weeding or raking after occupancy and comfortable residents' gifts share an additional daily opportunity per bay. Place one copy per find across the shop, move it between bays or return it to the book. Display pieces are decorative.
+- While you were away compares each bay before and after at least one minute away. It reports actual simulation changes, waiting jobs and shared rewards. The summary grants nothing. Catch-up still has the 32-day cap. Continue returns to play. Finish Watch or an open activity to see a deferred report.
+- The v1 save now has optional finds and seenAt, bay displays, soiling and totals, tile vigour, yieldPct and soaked, and individual coat, events, knowledge, studied, readyAt and grazed. Use validGarden, restoreWorld, initLife and entry for compatibility. Preserve per-resident data separately from the species collection. New activity logs start with recorded events only. Do not fabricate earlier memories.
+- Extend diets, influences, speciesFacts, the growth modifiers in bedRate and individual observations for every future species. Test all colours on shelf, profile and habitat. Test visible and offline meals, sleep, thirst, cooldown, history and compatibility with old saves. Do not award Watch progress in advance or tick.
+
+## Phase 4.6 · Resident routines and the living habitat
+
+Adam wants the age in days front and centre whenever a resident is tapped. Keep the original saved arrival timestamp for existing and new pets. This phase shipped with six starters and two playable bays.
+
+### Player-facing features
+
+- Tap the resident or the keeper hint to open the individual profile. Keep the age headline on the profile tabs and on the first arrival card. `ageText` counts complete, non-negative 24-hour periods since `p.born`, including time away. The first day shows 0 days and elapsed time, then the profile shows the arrival date. Age is independent of good-care time and the Adult milestone. The Field book's first sighting can predate this individual.
+- Needs shows the portrait, age, growth stage, temperament, current mood and activity, six numeric percentages, a bond level and interaction hint. Habits shows favourite food, active hours, sleep and meal locations, last feeding time, meals and plays, routine and favourite game. The underlined locations highlight the corresponding tank tile for five seconds. A1 is the top left, H8 the bottom right.
+- Use Care → Feed and tap a spot in the habitat to teach a meal location. Tapping the resident works too. Feeding from Explore records the hand-feeding spot. No earlier feeding location or timestamp is invented for a migrated save. A hungry resident searches for food, revisiting familiar places. Drag a finger over the glass for a curious resident to follow. Timid residents warm up with care. A new object attracts attention for a few seconds after placement. Watch for a celebratory bounce when the resident is comfortable and its needs are met.
+- Watch is available beside Explore on the habitat view. It fills the game viewport with a quiet scene, leaving the simulation, ambient audio, field observations and movement running. A drag stays in the scene. A single tap anywhere or Escape returns. Keep the exit accessible, respect mute, suppress control overlays and defer arrival prompts and award cards while watching.
+- Habitats change with elapsed time. Wet rocks grow moss, damp patches grow mushroom clusters, grass spreads, buds open, petals drift down and leaf litter collects. Small insects and night lights move around plants. Worn paths follow estimated journeys between a resident's preferred stops. The pond visibly recedes as water evaporates. A rare purple wildflower can appear on unoccupied damp soil with at least three greenery, 18 damp hours and a resident aged at least two days. These details have no inventory value and never take building space, alter recipes or trigger surprise spending.
+
+### Engineering notes for future changes
+
+- Keep `routine`, `den`, `mealAt`, `favourite`, `memoryStop`, `attention` and `residentSheet` shared by every species. Use the current tank and individual pet. The same species in two tanks can have distinct ages, routines, appetites and memories. The shared species entry is for history only. A new arrival starts with its own seed, empty meal history and a newly selected sleeping spot.
+- The fields `nest`, `meals` (last eight tile indices), `lastMeal`, `restHours` and `visits` belong to the resident. Occupied shelter is stable until removed. A favourite meal tile is chosen by frequency with the most recent tie winning. Routines vary by seed and are influenced by accumulated rest and repeat feeding. Preserve `born`, trait, seed, needs, awards, bond, journal and wallet during migrations.
+- `succession` runs inside `advance` for both online and offline time. Visual counters include `mossAge`, `caps`, `litter`, `bud`, `wild`, `sprout` and `trail`. Travel wear is sampled hourly, independent of frame rate. Keep those counters bounded. The shelf and close-up use the same tank state. Keep the camera, marker, inspection, gesture and watch state transient.
+- To add a species, verify favourite objects and fallback shelter, meal selection, day or night rhythm, timid and curious behaviour, special animation, habit labels, location shortcuts, age display and watch artwork. Retain the Phase 4.5 profile and testing obligations below.
+
+## Phase 4.5 changes
+
+1. Layered terrain edges, damp patches, roots, spreading grass, moss, flowers, sand, condensation, pond bubbles and ripples. Keep decorative growth separate from purchased tile contents. Show placement clearly in build mode.
+2. Persistent personal traits, movement seeds, species-specific destinations, glass reactions, behaviours worth watching and different sleep schedules. A resident's character should be visible in how it moves and responds.
+3. Tap the glass, drag a snack, take photos, manipulate objects and do chores in the tank itself. Preserve the simple Care controls too.
+4. Explore offers Bug hunt, Forage, Hand feed, Play and Photo. Three daily forage finds unlock a river crystal. Daily limits control income while leaving play available. Photos are small in-game PNG crops. Keep four per species, with a one-time five-coin bonus for each special behaviour.
+5. Bays → Counter opens Mabel's shop. The jar leads to Goals, the book opens the journal, the drawers hold supplies and decor, and the barrel and compost bin show resources. Six decorations, weather and earned items change the scene.
+6. Book tracks discoveries, observations, personalities, growth, photos, awards and keepsakes. Daily and weekly goals pay once each. The original five goal ranks now feed into the six-rank system below. Bond levels at 0, 12, 32, 65 and 100 are New face, Familiar, Friend, Best friend and Companion. Benefits include responding to taps, a trick and better gifts, a gold nameplate and greeting, and a golden heart at the counter. Bond gains have a one-minute cooldown and an eight-point daily limit. Release is optional, requires an adult with at least five days in residence and confirmation, pays 60 coins, records a keepsake and preserves the habitat. A player can keep their favourite indefinitely.
+7. Web Audio supplies rain, rustling, pond sounds, creature calls and gesture feedback. Start sound from a gesture, respect mute and visibility, and tolerate suspended or unavailable audio.
