@@ -90,7 +90,8 @@ function run(){
  console.log('Per-bay offline changes, automatic meals, no duplicate recap or rewards passed')
 }
 // Execute the script a second time with the actual save, including a gem in the resident log.
-vm.runInNewContext(src+'\nassert.ok(!storageBad && tank()?.pet?.events.some(e=>e.icon==="gem"))',{...sandbox});
+// Its clock starts where the save stopped: the log keeps 32 lines, so days later the gem would have scrolled away.
+vm.runInNewContext('let stored=JSON.parse(localStorage.getItem());Date.now=()=>stored.seenAt;\n'+src+'\nassert.ok(!storageBad && tank()?.pet?.events.some(e=>e.icon==="gem"))',{...sandbox});
 
 const guide=fs.readFileSync(__dirname+'/AGENTS.md','utf8');
 const version=src.match(/VERSION='([0-9.]+)'/)[1];

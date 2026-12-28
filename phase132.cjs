@@ -5,7 +5,8 @@ const graphics={fillRect(){},save(){},restore(){},drawImage(){},beginPath(){},cl
 let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren(){},getBoundingClientRect(){return {width:390,height:844,left:0,top:0}},setPointerCapture(){}};
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 sandbox.boot=saved=>{let stored=saved,box={...sandbox,window:{},localStorage:{getItem:()=>stored,setItem:(k,v)=>{stored=v}}};delete box.boot;
- let r=vm.runInNewContext(src+'\n;save();({known:state.known.length,name:state.tanks[0]?.pet?.name,bad:storageBad})',box);return {...r,stored}};
+ // Opened at the time it was saved. By the real clock, a neglected critter would have moved out days ago.
+ let r=vm.runInNewContext('Date.now=()=>new Date(2026,11,26,12).getTime();\n'+src+'\n;save();({known:state.known.length,name:state.tanks[0]?.pet?.name,bad:storageBad})',box);return {...r,stored}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
