@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.32.0 · Phase 32 · 28 December 2026
+Game version 0.33.0 · Phase 33 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -483,7 +483,7 @@ The original pages could not be opened from the build environment. Check them di
 ## Phase 18 · The Rocky shore, tides and bays five and six
 
 ### The Rocky shore
-- The last wildlife area opens at ten species. Its spots are Rock pool, Sandy cove and Sunny cliff (`sites` 12 to 14). The banner is `shoreline`.
+- The last wildlife area opens at twelve species. Its spots are Rock pool, Sandy cove and Sunny cliff (`sites` 12 to 14). The banner is `shoreline`.
 - Eight supplies fill a sixth shop tab, Shore, once the area is open: shell, driftwood, castle, thrift, kelp, coral, sea glass and bucket. Shell and castle are dens. Six tabs need short labels, and each keeps its full accessible name.
 
 | Resident | Needs | Active | Work |
@@ -581,6 +581,22 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 33 · Families sooner
+
+The aim is that a new player meets a pair and a baby in the first few days, before the later areas compete for attention.
+
+- **Partner trips.** `seekPlan(t)` says whether a lone resident can look for a partner, and where. It must be a named adult, not an elder, of a species that comes to traps in an open area, and the shop must know two species. `setSeek` sets the trap with the resident's own bedding, so it uses no bait. Only a grown critter of the same species and the other gender can come.
+- The first search is short (`SOON_MS`) and certain. Later ones succeed `SEEK` (85) times in 100 and take up to two hours, like any trap. `state.wild.seeks` counts them.
+- `pair` on the trap, and `meant` on the catch, hold the seed of the resident it is for. `seekFor` and `meantFor` find that resident, and must cope if it has gone. `settle` clears `meant`. **Take it to...** on the catch screen and `takeHome` bring them together.
+- It starts from **Find a partner** (`pairView` and `seekCard`), the heart on the trap screen, or the hint (`seekHint`). The hint only asks until a shop has had its first pair or search.
+- **The first family** is quick and certain. `firstPair()` is true until the first egg, which brings the incubator. Courtship then takes `FIRSTCOURT` (2 hours), the egg is sure, and it needs `FIRSTEGG` (1 hour) in the incubator with one turn ready. Read `courtTime()` and `eggChance()`, never `COURT` or `eggOdds` alone, when showing or running courtship.
+- The very first critter of a new game is already grown.
+- **Areas.** Heather hill opens at 9 species, the Rocky shore at 12 and the Deep wood at 14. They were 8, 10 and 12 until 0.33.0. `state.far` keeps whatever an older save had open (5 is the Deep wood), so nothing ever closes. Ask `openAreas()` and `talesOpen()`, never the species count.
+- `freshName` never suggests a name that somebody in the shop already has.
+- `loop` books the next frame before it draws, so one bad frame cannot stop the game.
+- In simulated play the first pair came on day 0 to 2 instead of day 5 or later. People who play a few minutes a day find about two fewer species in two weeks, because some trips look for a partner. `tools/balance.cjs` makes partner trips too.
+- `phase330.cjs` covers all of this. Older pair tests give the shop an incubator first, so they check the ordinary rules.
 
 ## Phase 32 · Families
 
@@ -773,7 +789,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite and ember drake come from folk tales and never come to a trap.
 
 - **Folk tales.** Their `redList` code is `FT`, which `mythic(k)` tests. It is our own label and not a Red List category, so badges show a star, the status card shows "Not on the Red List", and visitors ask where you would find a real one. Never give either a conservation status.
-- **The Deep wood** is the `tales` tile on the map. It opens at `TALES` (12) species. Below that it shows a lock, the number and the condition, like every other locked tile.
+- **The Deep wood** is the `tales` tile on the map. It opens at `TALES` (14) species. Below that it shows a lock, the number and the condition, like every other locked tile.
 - **Old stories.** `tales` holds each story's words, checklist and how long a home must match it. The moss sprite needs 6 moss, a log and no mess for 3 days. The ember drake needs 2 hot stones, 10 warmth and a Best friend Sand lizard for 1 day. An empty tank counts.
 - **Counting.** `taleTime` runs inside `advance`, so time away counts. Each tank keeps its own time in `t.tale[kind]`. It pauses while the home does not match and never goes back. Practice does not count.
 - **Trails.** A finished story sets `state.tales[kind].out` and clears that count in every tank. Lights show on the map, in Mabel's hint, on the Map button and in the away report. A trail waits for as long as the player likes. `trailView` takes three steps, then `meetTale` puts the critter in the carrier. It always works, needs carrier space and can be repeated. The next visitor is always the opposite gender to the last, so a pair is possible.
@@ -864,7 +880,7 @@ Milestones earn collectable cards. They live in a folder and can be put on show 
 
 ### Heather hill
 
-- The fourth area opens at eight known species and stays open once visited. Its spots are Heather bank, Stone wall and Lone pine, drawn by `moor`. `placeName` gives an area its article, because Heather hill takes no "the".
+- The fourth area opens at nine known species and stays open once visited. Its spots are Heather bank, Stone wall and Lone pine, drawn by `moor`. `placeName` gives an area its article, because Heather hill takes no "the".
 
 | Critter | Home | Active | Best spots |
 |---|---|---|---|
@@ -1090,6 +1106,7 @@ node phase290.cjs
 node phase300.cjs
 node phase310.cjs
 node phase320.cjs
+node phase330.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

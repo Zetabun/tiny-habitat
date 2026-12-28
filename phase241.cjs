@@ -53,7 +53,7 @@ function run(){
  // ---- Reaching it from the map, and Go sets everything up.
  {fresh();state.known=['Snail','Woodlouse','Frog'];state.guide=false;quiet();show('wild');assert(!wildStock().owls);assert.equal(almanac().length,2);tap('Almanac');assert.equal(panel,'weather');tap('Night');assert.equal(panel,'night');assert(wildStock().owls);assert(sees('nocturnal')&&sees('at any'));tap('Where to look');assert(sees('1 of 9 found')&&sees('Mystery critter')&&!sees('Hedgehog')&&!sees('Ember drake'));assert(!hits.some(h=>h.label.includes('Hedgehog')));
  assert(sees('Opens at 4 species'));tap('Find Mystery critter 2');assert.equal(panel,'forest');let q=bestTrip('Hedgehog');assert.deepEqual([spotID,trapID,lureID],[q.s,q.j,q.b]);ok();tap('Go back');assert.equal(panel,'night');
- tap('More night critters');assert(sees('Deep wood')&&sees('Opens at 12 species'));tap('Go back');assert.equal(panel,'wild');
+ tap('More night critters');assert(sees('Deep wood')&&sees('Opens at 14 species'));tap('Go back');assert.equal(panel,'wild');
  // With a trap already out, Go shows the map and changes nothing.
  let w=wildStock();w.traps=[true,true,true];w.bait=[2,2,2];spotID=trapID=lureID=0;assert(setTrap(0,0,0));let set=JSON.stringify(w.set);goTrip('Snail');assert.equal(panel,'wild');assert.equal(JSON.stringify(state.wild.set),set);
  state.known=kinds.slice();state.wild.set=null;nightTab=1;nightPage=1;show('night');tap('Find Ember drake');assert.equal(panel,'tales');ok()}

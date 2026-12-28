@@ -25,11 +25,11 @@ function run(){
  function hours(t,h){for(let i=0;i<h;i++){spoil(t);clock+=HR;advance(t,clock)}state.ribbons=[]}
  function pairHome(o={},q={}){
  let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);build(t,'nest',12);
- let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;return t
+ let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;state.incubator=newIncubator(clock);return t
  }
  const names=['Fern','Pip'],woody='woodlouse';
  // Moving in and naming the second critter introduces the pair, exactly once.
- function second(name=''){let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);let a=caughtOne('Woodlouse',{gender:'Male'}),b=caughtOne('Woodlouse',{gender:'Female'});assert(settle(t,a));a.name='Pip';a.feeds=1;a.awards=['Settled in'];b.name=name;t.step=8;return [t,a,b]}
+ function second(name=''){let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);let a=caughtOne('Woodlouse',{gender:'Male'}),b=caughtOne('Woodlouse',{gender:'Female'});assert(settle(t,a));a.name='Pip';a.feeds=1;a.awards=['Settled in'];b.name=name;t.step=8;state.incubator=newIncubator(clock);return [t,a,b]}
  {let [t,a,b]=second();openCritter(b,1);tap('Move in with Pip');assert.equal(panel,'pet');tap('Use '+species.Woodlouse[2]);assert.equal(panel,'paired');zoom=null;
  assert(sees("They're a pair!")&&sees('Courtship takes 8 hours, or 4')&&sees(round(eggOdds(a,b)*100)+'% chance')&&sees('takes 4 hours of good care')&&sees('Courtship has begun!'));ok();
  tap('How it works');assert.equal(panel,'breeding');assert(sees('Pair up')&&sees('Moonlit parents'));tap('Back');assert.equal(panel,'paired');tap('Lovely!');assert.equal(panel,'');assert.equal(t.introduce,false);

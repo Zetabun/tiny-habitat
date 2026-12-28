@@ -67,7 +67,7 @@ function play(){
  let real=careAward;careAward=(p,id,c)=>{let a=state.coins;real(p,id,c);awards+=state.coins-a};
  tick(clock);careAward=real;let tip=(state.street?.tips||0)-tips;flow['bay tips']=(flow['bay tips']||0)+tip;flow.ribbons=(flow.ribbons||0)+awards;flow['daily visit']=(flow['daily visit']||0)+state.coins-before-tip-awards;
  for(let t of state.tanks)if(t.gone&&!t.was){count['went exploring']++;t.was=true}else if(!t.gone)t.was=false;
- state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby')}});
+ state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby in the carrier')}});
  // Look after everyone at home.
  for(let [n,t] of state.tanks.entries()){
  state.current=n;
@@ -101,9 +101,9 @@ function play(){
  let list=carried().filter(p=>homes[p.kind]&&(p.kind==='Axolotl'?large120(t):true)).sort((a,b)=>(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));
  for(let p of list){t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);p.feeds||=1;care(t,'food');if(p.farewell)delete p.farewell;break}}
  }
- for(let t of state.tanks)if(t.pet&&!t.mate&&(wanted(t.pet.kind)||state.known.length>=5)){let p=carried().find(p=>canPair(t,p)&&(grown(p)||wanted(p.kind)));if(p&&settle(t,p,clock)){named(t,p);mark('first pair')}}
+ for(let t of state.tanks)if(t.pet&&!t.mate&&(wanted(t.pet.kind)||state.known.length>=5||typeof seekers==='function'&&carried().some(p=>meantFor(p)===t))){let p=carried().find(p=>canPair(t,p)&&(grown(p)||wanted(p.kind)));if(p&&settle(t,p,clock)){named(t,p);mark('first pair')}}
  while(carried().length>=5){let p=carried().find((p,i)=>living(p.kind)>1+wanted(p.kind))||carried()[0];count['free critters']++;track('set free',()=>setFree(p))}
- for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(talesOpen())mark('Deep wood opens');
+ for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(state.tanks.some(t=>t.young))mark('first baby at home');if(talesOpen())mark('Deep wood opens');
  if(state.awards.includes('Growing up'))mark('first adult raised');for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&leaving(p))count['packed to leave']++;if(state.known.length===kinds.length)mark('all 20 species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
  if(first['SAVE REFUSED']==null&&!valid(JSON.parse(JSON.stringify(state))))mark('SAVE REFUSED')
  }
@@ -118,6 +118,8 @@ function play(){
  function trap(){
  let w=wildStock();checkTrap(clock);if(w.set?.ready){if(!carrierFull()){track('discoveries',collectTrap);caught=null;dismiss();if(state.known.length)mark(state.known.length+' species')}}
  if(w.set||carried().length>4)return;
+ // A partner first for the first pair, then for a species its notice still needs.
+ if(typeof seekers==='function'){let t=seekers().find(t=>!state.incubator||wanted(t.pet.kind)>living(t.pet.kind)-1);if(t&&(!state.incubator||Math.random()<.4)&&setSeek(t,clock)){mark('first partner trip');count['partner trips']=(count['partner trips']||0)+1;return}}
  let best=null,zero=!state.known.length;
  for(let s=0;s<openAreas()*3;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
  if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)

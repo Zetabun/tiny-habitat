@@ -46,8 +46,8 @@ function run(){
  let t=resident('Earthworm');clock=night;t.pet.name='Wriggle';t.last=clock;build(t,'soil',...row(8,12));build(t,'leaves',9,10);build(t,'moss',11,12,13);t.cells.forEach((a,i)=>{if(i>=8&&i<20){a.w=1;a.dry=clock+9*DAY}});assert(eggFits(t,'Earthworm'));
  for(let i=0;i<12;i++){let at=clock+HR;clock=at;t.pet.food=t.pet.drink=t.pet.fun=90;tend(t,t.pet,at)}
  assert(t.totals.tended>0,'It turns the soil');build(t,'lamp',30);build(t,'lantern',31);build(t,'lamp',32);assert(!eggFits(t,'Earthworm'),'Too bright');ok()}
- // ---- The Deep wood is locked below 12 species, says so, then opens for good reading.
- {fresh();wood();state.known=kinds.slice(0,TALES-1);show('wild');tap('Locked Deep wood');assert(sees('Deep wood')&&sees('Find 12 species to')&&sees('11/12'));openTales();assert.equal(panel,'wild');dismiss();
+ // ---- The Deep wood is locked below 14 species, says so, then opens for good reading.
+ {fresh();wood();state.known=kinds.slice(0,TALES-1);show('wild');tap('Locked Deep wood');assert(sees('Deep wood')&&sees('Find 14 species to')&&sees('13/14'));openTales();assert.equal(panel,'wild');dismiss();
  let t=mossy();wood();state.known=kinds.slice(0,TALES-1);t.last=clock;pass(t,DAY);assert(!t.tale,'Nothing counts before the wood opens');
  state.known=kinds.slice(0,TALES);show('wild');assert(!has('Locked Deep wood'));assert(sees('old stories'));tap('Deep wood');assert.equal(panel,'tales');assert(sees('Never seen')&&sees('spotless'));ok();show('wild');assert(!sees('has old stories'))}
  // ---- A mossy, spotless home for three days. A mess pauses the count and never undoes it.
@@ -76,7 +76,7 @@ function run(){
  // ---- Folklore is never dressed up as science.
  {resident('Frog');state.known=kinds.slice();for(let k of [sprite,drake]){openRed(k,'status');assert(sees('Only in stories')&&sees('Not on the Red List')&&!sees('Least concern'));dismiss();state.known=kinds.filter(a=>a!==k);detail=k;show('detail');assert(!sees(k)&&sees('Never comes to a trap'));tap('Its story');assert.equal(panel,'tales');assert.equal(taleKind,k);dismiss();state.known=kinds.slice()}
  openRed('Earthworm','status');assert(sees('Not evaluated')&&!sees('Not on the Red List'));dismiss();
- state.known=kinds.slice(0,3);detail=sprite;show('detail');assert(sees('Find 12 species'));dismiss();
+ state.known=kinds.slice(0,3);detail=sprite;show('detail');assert(sees('Find 14 species'));dismiss();
  state.known=kinds.filter(k=>!mythic(k));let g=nextGoal();assert(g.s.includes('Deep wood')||!g.s.includes('Find all'),g.s)}
  // ---- Saves. Older ones know nothing of this, and nonsense is refused.
  {let t=mossy();wood();pass(t,HR);let s=copy(state);delete s.tales;for(let t of s.tanks)delete t.tale;assert(valid(s));

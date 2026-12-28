@@ -25,7 +25,7 @@ function run(){
  function hours(t,h){for(let i=0;i<h;i++){spoil(t);clock+=HR;advance(t,clock)}state.ribbons=[]}
  function pairHome(o={},q={}){
  let t=fresh();build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);build(t,'nest',12);
- let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;t.introduce=false;return t
+ let a=caughtOne('Woodlouse',{gender:'Male',...o}),b=caughtOne('Woodlouse',{gender:'Female',...q});assert(settle(t,a));a.name='Pip';assert(settle(t,b));b.name='Fern';a.feeds=b.feeds=1;t.step=8;t.introduce=false;state.incubator=newIncubator(clock);return t
  }
  // ---- A new player catches first, and the first trap never takes ten seconds.
  for(let spot=0;spot<3;spot++)for(let r of [0,.5,.9999999]){

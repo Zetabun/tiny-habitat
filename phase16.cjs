@@ -22,10 +22,10 @@ function run(){
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
- // ---- Heather hill opens at eight species, stays open, and says its own name properly.
- {fresh();state.known=kinds.slice(0,7);assert.equal(openAreas(),3);show('wild');tap('Locked Stone wall');assert(sees('8 species'));assert(!look().includes('the Heather'));
+ // ---- Heather hill opens at nine species, stays open, and says its own name properly.
+ {fresh();state.known=kinds.slice(0,8);assert.equal(openAreas(),3);show('wild');tap('Locked Stone wall');assert(sees('9 species'));assert(!look().includes('the Heather'));
  assert(!setTrap(9,0,0),'No trap on a locked hill');
- state.known=kinds.slice(0,8);assert.equal(openAreas(),4);let words=look();assert(!words.includes('the Heather'));
+ state.known=kinds.slice(0,9);assert.equal(openAreas(),4);let words=look();assert(!words.includes('the Heather'));
  assert.equal(placeName(0),'the '+areas[0].name);assert.equal(placeName(3),'Heather hill');assert(valid(copy(state)));
  dismiss();show('wild');tap('Lone pine');assert.equal(spotID,11);assert(sees('Heather hill'));tap('Critters at Lone pine');assert.equal(panel,'odds');assert(sees('Lone pine'));tap('To heather hill');assert.equal(panel,'forest');layout()
  }

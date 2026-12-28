@@ -29,12 +29,12 @@ function run(){
  state.tanks.forEach((t,i)=>{state.current=i;build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'log',20);let p=caughtOne(['Woodlouse','Snail',crab,'Scorpion','Frog','Gecko'][i],{name:'Pal '+(i+1)});state.wild.carrier=[];delete p.held;t.pet=p;t.ever=true;t.step=8;p.feeds=1;p.born=clock-6*DAY;t.last=clock;routine(t,p);initLife(p)});
  state.current=0;state.ribbons=[];panel='';return state
  }
- // ---- The shore opens at ten species, stays open and has no misty tiles left behind it.
- {fresh();state.known=kinds.slice(0,9);for(let a of areas.slice(1,4))wildStock()[a.key]=true;assert.equal(openAreas(),4);show('wild');assert(sees('Rocky shore at 10 species'));for(let s of ['Rock pool','Sandy cove','Sunny cliff'])assert(has('Locked '+s));tap('Locked Rock pool');assert(sees('10 species'));assert(!setTrap(ROCKPOOL,0,0),'No trap on a locked shore');dismiss();
- state.known=kinds.slice(0,10);assert.equal(openAreas(),5);show('wild');draw();assert.deepEqual(copy(hits.filter(h=>h.label.startsWith('Locked')).map(h=>h.label)),['Locked Deep wood']);for(let s of [12,13,14]){tap(sites[s][0]);assert.equal(spotID,s);tap('Critters at '+sites[s][0]);assert(sees(sites[s][0]));tap('To the rocky shore');assert.equal(panel,'forest');layout();show('wild')}
+ // ---- The shore opens at twelve species, stays open and has no misty tiles left behind it.
+ {fresh();state.known=kinds.slice(0,11);for(let a of areas.slice(1,4))wildStock()[a.key]=true;assert.equal(openAreas(),4);show('wild');assert(sees('Rocky shore at 12 species'));for(let s of ['Rock pool','Sandy cove','Sunny cliff'])assert(has('Locked '+s));tap('Locked Rock pool');assert(sees('12 species'));assert(!setTrap(ROCKPOOL,0,0),'No trap on a locked shore');dismiss();
+ state.known=kinds.slice(0,12);assert.equal(openAreas(),5);show('wild');draw();assert.deepEqual(copy(hits.filter(h=>h.label.startsWith('Locked')).map(h=>h.label)),['Locked Deep wood']);for(let s of [12,13,14]){tap(sites[s][0]);assert.equal(spotID,s);tap('Critters at '+sites[s][0]);assert(sees(sites[s][0]));tap('To the rocky shore');assert.equal(panel,'forest');layout();show('wild')}
  state.known=[];assert.equal(openAreas(),5,'It never closes again');ok();
  // An older save knows nothing about it.
- let old=copy(state);delete old.wild.shore;old.known=kinds.slice(0,8);assert(valid(old));state=restoreWorld(old);assert.equal(openAreas(),4);draw();
+ let old=copy(state);delete old.wild.shore;old.known=kinds.slice(0,9);assert(valid(old));state=restoreWorld(old);assert.equal(openAreas(),4);draw();
  for(let k of [crab,'Scorpion']){let best=0;for(let s=12;s<15;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let {pool,weights,rate,sum}=chances(s,j,b,day(12,20)),i=pool.indexOf(kinds.indexOf(k));if(i>=0)best=max(best,rate*weights[i]/sum)}assert(best>12&&best<75,k+' best odds '+best);for(let s=0;s<12;s++)assert(!chances(s,0,0).pool.includes(kinds.indexOf(k)),k+' lives only on the shore')}}
  console.log('Rocky shore unlock, map and odds passed');
  // ---- The tide follows the moon: two low tides a day, an hour or so later each day, furthest out at new and full moon.
