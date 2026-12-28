@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.35.1 · Phase 35.1 · 28 December 2026
+Game version 0.36.0 · Phase 36 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -582,6 +582,17 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 36 · Every one is different
+
+- **A look is four numbers.** `p.look` is `[pattern, marking colour, shade, detail]`, indexes into `patterns`, `inks`, `shades` and `details`. Shade 2 is the usual coat. `validLook` checks it wherever a critter is saved: tanks, carrier, eggs, old friends and scrapbook pages.
+- **No look means plain, for good.** Critters from before 0.36.0 have none, look exactly as they always did, and are never given one. Traps and eggs that were already waiting get a look when they open.
+- **Drawing.** `petSprite` colours the sprite with `furOf` (coat, then shade), then `markArt` paints the markings on top. The sprite itself is never changed. `p.seed%LAYOUTS` places the markings, so two Spotted critters differ. Poses drawn with their own sprite (curled hedgehog, hidden crab, stretched worm) call `markArt` too.
+- **`hide` needs a row for every species:** the coat keys that can carry markings, the `body` boxes, the `mask`, the `star` and the `feet`. `phase360.cjs` fails if any pattern or detail would draw nothing, leave the body or cover most of it. The four front-facing species in `facing` are marked the same on both sides. The moss sprite has no mask.
+- **Chances** are in `lookOdds`, each row out of 100. Plain is the commonest pattern and Lined the rarest. Mask is the rarest detail. Looks never change stats, prices or odds.
+- **Young** take each part from one parent separately: 42% each, and 16% something new (`childLook`). A parent without a look may pass on markings it was hiding.
+- **Moonlit** fur ignores coat and shade, and its markings always glow gold with a slow pulse. Masks stay dark. The real colours are kept, passed on, and shown by See its real colours.
+- **The look page** (`lookView`) opens from the underlined coat line on a critter's page, in the carrier and on a baby's page.
+
 ## Phase 35.1 · Play offline
 
 - The user asked whether an hour played without a connection could be lost when it came back. It cannot: the save has always been on the device and is never sent or fetched. This release makes the page itself open offline too. There is no cloud save, and the user plays on one device.
@@ -1101,7 +1112,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -1171,6 +1182,7 @@ node phase341.cjs
 node phase342.cjs
 node phase350.cjs
 node phase351.cjs
+node phase360.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
