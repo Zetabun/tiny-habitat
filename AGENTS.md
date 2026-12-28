@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.31.0 · Phase 31 · 28 December 2026
+Game version 0.32.0 · Phase 32 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -357,7 +357,7 @@ This changes the order of the game. **Catch, build, move in, raise, pair.** Buil
 ### Pairs, eggs and young
 
 - Two of one species, one male and one female, can share a tank. `t.pet` is the one shown in panels and `t.mate` is its partner. Tap either one, or **Swap**, to change over with `swapPair`. Meals, drinks, play and care reach both. `partnerView` draws the partner with the ordinary movement code.
-- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%, plus up to 8 points for friendship, see Phase 31. A miss starts again. After an egg the pair rests for a day.
+- Courtship needs two adults who are not elders, fed, watered, healthy and in a tidy, suitable tank. See `pairNeeds`. It takes `COURT` (8 hours), twice as fast while both are having fun. Then `eggOdds` decides, from 16% to 70%, plus up to 8 points for friendship, see Phase 31. A miss starts again. After an egg the pair rests for a day, and waits while a baby lives with them, see Phase 32.
 - The egg waits in the nest until the player takes it to the incubator, see Phase 9. `childOf` usually passes on the stronger trait, sometimes the weaker, and can change by one. Coat and personality come from either parent, with a small chance of something new. One Moonlit parent or two raise the chance of Moonlit young.
 - A neglected pair goes exploring together and comes home together.
 
@@ -581,6 +581,25 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 32 · Families
+
+### Growing up at home
+
+- A baby that hatches while both its parents share a tank joins them there as `t.young`, and stays for `FAMILY` (2 days). `nestFor` finds the tank. `childOf` gives an egg its parents' seeds in `folk`. Eggs from before 0.32.0 match by name.
+- It goes straight to the carrier, as before, if its parents have moved apart, if it came from a wild egg, or if they already have a baby with them.
+- `raise` runs inside `advance`. The baby needs nothing and nothing can harm it. Its hours count towards growing up, unless the tank is too warm or too cold for it. After a day `learnHabit` gives it a parent's habit in `learnt`. Read habits with `habitNo`, never from the seed.
+- After two days `freeYoung` moves it to the carrier and marks it `flown` until the player opens it. If the carrier is full it waits with its parents, safe but no longer growing.
+- The pair wait. `courting` and `pairStatus` must both say so while `t.young` is there. The player asked for this.
+- A baby never stays alone. The last parent to move out or go home to the wild takes it along to the carrier, and cannot leave without room for it. Parents who go exploring take it in `t.gone.young` and bring it back.
+
+### Showing it
+
+- `youngAt` places the baby. It walks in a parent's footsteps 0.8 seconds behind, changes parent every 40 seconds, and hurries to catch up rather than jump. `footsteps` is not saved. The tank and the small views each keep their own.
+- It naps between its parents, joins their moments and meals, and is fed by them every 30 seconds.
+- `youngView` (panel `young`) is its page, with its time left, habit, growth, traits and name. `familyView` explains families once, then `state.family` is set. Open either with `openYoung`.
+- The shelf seen from the shop floor is too small to show the baby.
+- `phase320.cjs` follows every species for 70 seconds, then covers growing, waiting, neglect, moving out, older eggs, pages, reports and saves.
 
 ## 0.30.1 · Tidy-up
 
@@ -1070,6 +1089,7 @@ node phase280.cjs
 node phase290.cjs
 node phase300.cjs
 node phase310.cjs
+node phase320.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

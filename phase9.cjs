@@ -29,7 +29,7 @@ function run(){
  }
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],spec=k=>helperInfo.find(q=>q[0]===k);
  function lay(t=tank()){t.brood={ms:0,at:clock,child:childOf(t.pet,t.mate)};state.incubator??=newIncubator(clock);state.incubator.last=clock;t.introduce=false}
- function cup(o={}){let t=pairHome();lay(t);assert(moveEgg(t));dismiss();let e=state.incubator.eggs[0];Object.assign(e,{dial:eggWarmth.Woodlouse,wet:MIST},o);return e}
+ function cup(o={}){let t=pairHome();lay(t);assert(moveEgg(t));dismiss();let e=state.incubator.eggs[0];Object.assign(e,{dial:eggWarmth.Woodlouse,wet:MIST},o);e.child.folk=[10001,10002];return e} // Hatches into the carrier. Families are in phase320.
  const go=ms=>{clock+=ms;advanceIncubator(clock)};
  // ---- The nest is safe, and moving the egg is one tap.
  {let t=pairHome();lay(t);assert(guide(t,stats(t)).includes('Tap here to take it to the incubator'));tap('Hint');assert.equal(panel,'newegg');assert(sees('A new egg!')&&sees('Turn it three times'));tap('See the pair');assert.equal(panel,'pair');dismiss();
