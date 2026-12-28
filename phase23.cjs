@@ -51,12 +51,12 @@ function run(){
  console.log('Milestones and achievements passed');
  // ---- An older save is given what it has earned in one go, and practice earns nothing.
  {let t=resident('Hedgehog');state.known=kinds.slice(0,12);state.log.Hedgehog.awards=['Growing up','Best friend'];delete state.cards;ok();state=restoreWorld(copy(state));quiet();check();assert(cardsHeld()>=14);assert(sees('You earned '+cardsHeld()+' cards!'));tap('New cards');assert.equal(panel,'cards');
- let n=state.cards.news.length;tap('Open new  '+n);while(state.cards.news.length)tap('Next  '+state.cards.news.length);tap('Folder');assert(has(cardPage===cardPages()-1?'See species':'Achievements'));ok();dismiss();
+ let n=state.cards.news.length;tap('Open new  '+n);while(state.cards.news.length)tap('Next  '+state.cards.news.length);tap('Folder');assert(has(cardPage>=kindPages()?'See species':'Achievements'));ok();dismiss();
  let was=JSON.stringify(state.cards);beginPractice();startTank();tank().step=8;state.known=['Frog'];check();hatchCount();assert(!state.cards);endPractice();assert.equal(JSON.stringify(state.cards),was)}
  // ---- Unknown species stay a mystery, and every missing card says how to earn it.
  {resident('Frog');quiet();check();for(let k of kinds)for(let e of [0,1,2,3]){let id=k+':'+e;if(hasCard(id))continue;cardID=id;show('cardhint');let s=look();if(k!=='Frog')assert(!s.includes(k)&&!s.includes(redList[k][1])&&s.includes('Mystery'),id);layout()}
  for(let i=0;i<cardPages();i++){cardPage=i;show('cards');draw();for(let k of kinds)if(k!=='Frog')assert(!hits.some(h=>h.label.includes(k)),k)}
- cardPage=0;show('cards');for(let i=0;i<cardPages();i++)tap('Next page');assert.equal(cardPage,0);tap('Previous page');assert.equal(cardPage,cardPages()-1);tap('Missing Little ones');assert(sees('0 / 5')&&sees('Hatch 5 eggs.'));every(layout);dismiss();
+ cardPage=0;show('cards');for(let i=0;i<cardPages();i++)tap('Next page');assert.equal(cardPage,0);tap('Previous page');assert.equal(cardPage,cardPages()-1);cardPage=kindPages();tap('Missing Little ones');assert(sees('0 / 5')&&sees('Hatch 5 eggs.'));every(layout);dismiss();
  cardID='Newt:0';show('card');draw();assert.equal(panel,'cards','A card you do not have cannot be opened');dismiss()}
  console.log('Folder passed');
  // ---- Frames and stands: buying, hanging, swapping, storing and undoing. A card is only ever in one place.
@@ -67,7 +67,7 @@ function run(){
  let box=holders().find(q=>q.a.k==='cardcase').a;openHolder(box);assert(sees('An empty place'));tap('Place 2');assert.equal(panel,'cards');cardPage=pageOf('Frog:0');tap('Frog Field card');assert.equal(panel,'holder');assert.equal(box.c[1],'Frog:0');assert(!at.a.c.includes('Frog:0'),'It moved');ok();
  tap('Swap');cardPage=0;draw();tap(hits.find(h=>/Field card$/.test(h.label)&&!h.label.startsWith('Missing')).label);assert(box.c[1]&&box.c[1]!=='Frog:0');tap('Swap');tap('Cancel');assert.equal(panel,'holder');tap('Take down');assert.equal(box.c[1],null);ok();dismiss();
  // A missing card can be looked up while picking, but not hung.
- openHolder(box);pickCard(0);cardPage=cardPages()-1;tap('Missing Little ones');assert.equal(panel,'cardhint');dismiss();picking=null;
+ openHolder(box);pickCard(0);cardPage=kindPages();tap('Missing Little ones');assert.equal(panel,'cardhint');dismiss();picking=null;
  hangTest();function hangTest(){openHolder(box);pickCard(0);hangCard('Frog:0');dismiss()}
  startArranging();arranging.pick=roomNow().items.indexOf(box);storePiece();assert(!findCard('Frog:0'),'Back in the folder');ok();let stand=holders().find(q=>q.a.k==='cardstand').a;openHolder(stand);if(panel!=='cards')pickCard(0);hangCard('Frog:0');dismiss();
  undoRoom();assert.equal(holders().flatMap(q=>q.a.c||[]).filter(id=>id==='Frog:0').length,1,'Undo cannot copy a card');ok();arranging=null;

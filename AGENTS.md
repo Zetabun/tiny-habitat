@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.29.0 · Phase 29 · 28 December 2026
+Game version 0.30.0 · Phase 30 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,6 +558,21 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 30 · Seasons
+
+- **Calendar.** `seasonOf(n)` follows the player's own calendar for the northern half of the world: 0 spring (March to May), 1 summer, 2 autumn, 3 winter. `seasonEnds` and `seasonKey` go with it. A winter runs over new year and has one key. Always pass a time when drawing something that is not now.
+- **Look.** Land is drawn once, in summer colours, and recoloured. Wrap drawing in `inSeason(fn,s)`, and `foliage('leaf name',fn)` picks a ramp from `seasonInks`. Use `foliage('fir',fn)` for evergreens and `undyed(fn)` for skies, people and props. All of them put the colours back afterwards, even after an error. Only `rect` recolours, so draw land with helpers built on it. Critters and tanks are never recoloured.
+- `drift` draws petals, seeds, leaves or snow. Cloudy spells in winter show falling snow and are called Snowy, but still count as `cloud` in the rules.
+- **Favourites.** `seasonLikes` gives each species that comes to traps one season. It weighs `SEASONBOOST` (1.5) more then, next to `SKYBOOST` in `chances`. The chance of catching anybody stays the same, and nobody is ever locked to a season. A new species that comes to traps needs an entry.
+- **Finds.** `seasonFinds` holds sixteen, numbered season times four plus 0 to 3. `seasonFind` is the only test for one lying on the map. It picks an open tile, waits until it is picked up, and the next comes `FINDDAYS` (3) calendar days later. Each pays `FINDPAY` coins. Missed ones come back the next year.
+- **Prizes.** All four finds of a season earn its piece in `seasonPieces` (laid out like `giftPieces`, drawn by `seasonArt`) and its card.
+- **Data.** `state.season` holds `got`, `at`, `seen` and `told`. It is absent until needed, and `validSeason` checks it.
+- **When it opens.** The new look is for everyone. Finds, favourites, the Seasons page and the notice wait for five species (`seasonOpen`) and are off in practice.
+- **Screens.** `seasonView` (panel `season`) opens from the sign in the bottom left corner of the map, from Rare finds and from the card folder. `seasonFoundView` shows a new find.
+- The card folder has two pages of achievements now: `kindPages()` is the first of them.
+- Hints are shuffled afresh each round, so no tip can always fall on a beat that a goal takes.
+- Tests run on a fixed date in December. `phase300.cjs` covers the other seasons, so add seasonal checks there.
+
 ## Phase 29 · Visitor stories
 
 - Each of the six regulars has a story in four chapters (`yarns`, in `locals` order). A chapter has a name, a text, two replies and an answer to each. A text can be a function of the earlier replies, so what the player said comes back.
@@ -647,7 +662,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 
 ## Phase 25 · Weather
 
-- Four kinds: sun, cloud, rain and wind. The user chose this smaller plan over a version with fog, snow and a forecast board. Seasons are a possible later update.
+- Four kinds: sun, cloud, rain and wind. The user chose this smaller plan over a version with fog, snow and a forecast board. Seasons came later: see Phase 30.
 - **When it changes.** At 9 am and 9 pm local time, when critters wake or settle. `weatherPart` numbers the spells, even by day and odd by night, and `partStart` gives the start of one. `weatherOf` deals each set of four spells as a shuffled hand, so every kind comes round within four days and none runs on. Nothing is saved, so the forecast is always right.
 - **Who likes what.** `skyLikes` has one favourite for each species that comes to traps. `suits` multiplies its pull by `SKYBOOST` (3, the same as fresh tracks) in `chances`. The chance of catching anything does not change. Expect 1.3 to 2.2 times the usual odds, and check that no spot holds only one kind's fans, or the weather does nothing there. That is why the scorpion likes cloud.
 - No species is ever locked to a kind of weather. The user agreed to this.
@@ -721,7 +736,7 @@ The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite
 
 Milestones earn collectable cards. They live in a folder and can be put on show around the shop.
 
-- **92 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
+- **96 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
 - **Species milestones.** 0 Field card: found. 1 Keeper card: the Growing up ribbon. 2 Friend card: the Best friend ribbon. 3 Moonlit card: a Moonlit one caught or hatched. `cardInfo(id)` returns the title, what to do and the progress.
 - **Achievements** read the save, so most need no counter. Only hatched eggs are counted, in `state.cards.hatched` by `hatchCount()`.
 - **Saving.** `state.cards` is absent until the first card, then `{got:{id:when}, news:[ids not opened], hatched}`. A card is never taken back. `validCards` and `validHolder` run while the script is loading, so they and everything they use stay above `validReserve`.
@@ -1022,6 +1037,7 @@ node phase260.cjs
 node phase270.cjs
 node phase280.cjs
 node phase290.cjs
+node phase300.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
