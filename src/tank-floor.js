@@ -40,7 +40,7 @@ function floorArt(t,l,top,build,c,mini){
  if(t.egg&&!build)nestArt(t);
  if(t.brood&&!build)broodArt(t);
  if(clockPhase()==='Night'){
- alpha(.16,()=>rect(l,top,w,h,'#18224b'));
+ if(lampLit(t))lampGlow(t,l,top,w,h);else alpha(.16,()=>rect(l,top,w,h,'#18224b'));
  for(let i=0;i<floor((w-6)/21);i++){let x=l+14+i*21+8*sin(T+i),y=top+16+(i*17)%(h-34)+10*sin(T*.6+i);
  alpha(.55+.4*sin(T*2+i),()=>{rect(x,y,2,2,'y');dot(x,y,'w')})}
  if(moonAtHome(t)&&!build)moonlight(l+(w-160)*.6,top);

@@ -59,7 +59,7 @@ function store(){
  }
  if(!t.ever){
  btn('Undo',X-85,y+241,47,20,()=>undo(t),t.history.length?'gold':'off');
- btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool})};tool='';dismiss()}),'gold');
+ btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool}),...(t.moonlamp&&{moonlamp:t.moonlamp})};tool='';dismiss()}),'gold');
  }else btn('Pack up',X-85,y+241,146,20,()=>{tool='pack';dismiss()},'gold','crate')
  btn('×',X+65,y+241,20,20,dismiss,'dark')
 }

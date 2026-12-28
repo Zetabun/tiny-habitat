@@ -81,7 +81,7 @@ function board(t){
  }
  if(!tool&&!watching&&!game)targetObjects(t);
  if(t.pet){
- let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),first=other&&motion(other).y<motion(t).y,u=first&&animal(other);
+ lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),first=other&&motion(other).y<motion(t).y,u=first&&animal(other);
  let kid=t.young&&(!game||game.mode==='photo')&&youngAt(t),low=kid&&kid.y<kid.top-3;if(low)youngArt(t,kid);
  let [x,y]=animal(t);if(other&&!u)u=animal(other);if(kid&&!low)youngArt(t,kid);
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
@@ -90,7 +90,7 @@ function board(t){
  }
 
  });
- climateArt(t,c);if(!build)helperArt(t);
+ climateArt(t,c);if(!build){helperArt(t);lampArt(t)}
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));

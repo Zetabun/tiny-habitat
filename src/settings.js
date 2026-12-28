@@ -42,7 +42,7 @@ function changesView(){
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=mendTimes(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
- let t=tank(),c=stats(t),y=modalBox(346,'Tank status');
+ let t=tank(),c=stats(t),y=modalBox(350,'Tank status');
  let who=t.pet?.name||t.pet?.kind||t.title;
  frame(X-83,y,166,18,'n','a','t');
  txt(bayName()+(who?'  /  '+who:''),X,y+5,'w');
@@ -59,6 +59,7 @@ function statsView(){
  if(fit)btn('Habitat fit   '+fit.score+'%',X-84,y+194,168,29,()=>show('fit'),'green','heart');
  else txt(gardenStages[gardenStage(t)]+' habitat',X,y+204,'j');
  btn('History',X-84,y+231,50,26,openTimeline,'gold');
+ btn(t.moonlamp?'Moonlight lamp   '+(t.moonlamp.on?'On':'Off'):'Moonlight lamp',X-84,y+260,168,24,openLamp,'gold','moonlamp');hits.at(-1).label='Moonlight lamp';
  btn('Tank size',X-32,y+231,58,26,()=>show('enlarge'),large(t)?'gold':'green');
  btn('Field book',X+28,y+231,56,26,()=>{tab=0;show('book')},'gold')
 }

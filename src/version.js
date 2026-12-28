@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.39.2';
+const VERSION='0.40.0';
 const CHANGES=[
+ ['0.40.0','Moonlight lamps',['A new lamp for your tanks. It gives a soft blue light from 9 pm to 6 am, so you can see who is up.','Buy one for 40 coins in Tank status. Tap the lamp to turn it on or off.','It only helps you see. It never changes how your critters feel.']],
  ['0.39.2','Behind the scenes',['The game\'s code is now sorted into smaller files, so new things are easier to add. Nothing changes when you play.']],
  ['0.39.1','Neat and tidy',['The rain barrel is redrawn, so its hoops and base curve to match the top.','Some words ran out of their boxes in Raising a family and the shop. Now they fit.']],
  ['0.39.0','Soft music',['Gentle music that the game writes as it goes, with quiet spells between tunes.','Tap the speaker to set music, nature and taps, or tap it twice to mute everything.','Every kind has its own page in the Field book, with its own photos.','Sixteen new cards, one for each new kind and one for every full set.','Any kind now counts towards its notice at the reserve.']],

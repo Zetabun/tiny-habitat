@@ -38,6 +38,16 @@ art('flower','....bb.bb... ...bwwbwwb.. ...bwgggwb.. ..bwggfggwb. ..bwwgggwwb. .
 art('sprig','.........bb. ...b....beeb ...bb..beb.. b...b.beb... bebbebeb..bb ..bbfebbbeeb ...bedbbbbb. ..bedb...... .bedb....... .bbb........')
 art('tuft','.....jjj.... ..jjjymmj.j. .jymymmmljmj jymmmlmllmlj jmlllllljlla .jljjljjjja. ..aaaaaaaa..')
 art('log','.......kk.... ......kdk.... ..kkkkkdkkkk. .kfgfkeddeddk kfeddgkddccck kfdgcdkccccck kfdggdkbbccbk .kdddkccbbbk. ..kkkkkkkkk..')
+art('moonlamp',`
+ kkkkkkkkkkkkkkk
+ kCDDDDDDDDDDCBk
+ kkkkkkkkkkkkkkk
+ ..kk.......kk..
+ .kkxxxxxxxxxkk.
+ .kxwwwwwwxxxsk.
+ .kqxxxxxxxxssk.
+ ..kkqsssssskk..
+ ....kkkkkkk....`);
 art('lamp','......kk...... .....kBBk..... .....kCAk..... ....kkkkkk.... ...ktvtttak... ..kvuvtttaak.. .kvuvtttttaak. .kvvttttttaak. kttttttttaaaak kkkkkkkkkkkkkk .kghhwwwhhggk. ..kkghwwhgkk.. ....kkkkkk....')
 art('dish','...kkkkkkkk... .kkwwDDDDDDkk. kwDsssssssssDk kDsqxxxxqqqsDk kDsqqxwqqqqsCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
 art('dishHalf','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBsqxwqqqsBCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')

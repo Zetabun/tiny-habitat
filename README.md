@@ -1,4 +1,4 @@
-# Tiny Habitat 0.39.2
+# Tiny Habitat 0.40.0
 
 ## Play online
 

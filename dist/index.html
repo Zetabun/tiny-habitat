@@ -98,6 +98,16 @@ art('flower','....bb.bb... ...bwwbwwb.. ...bwgggwb.. ..bwggfggwb. ..bwwgggwwb. .
 art('sprig','.........bb. ...b....beeb ...bb..beb.. b...b.beb... bebbebeb..bb ..bbfebbbeeb ...bedbbbbb. ..bedb...... .bedb....... .bbb........')
 art('tuft','.....jjj.... ..jjjymmj.j. .jymymmmljmj jymmmlmllmlj jmlllllljlla .jljjljjjja. ..aaaaaaaa..')
 art('log','.......kk.... ......kdk.... ..kkkkkdkkkk. .kfgfkeddeddk kfeddgkddccck kfdgcdkccccck kfdggdkbbccbk .kdddkccbbbk. ..kkkkkkkkk..')
+art('moonlamp',`
+ kkkkkkkkkkkkkkk
+ kCDDDDDDDDDDCBk
+ kkkkkkkkkkkkkkk
+ ..kk.......kk..
+ .kkxxxxxxxxxkk.
+ .kxwwwwwwxxxsk.
+ .kqxxxxxxxxssk.
+ ..kkqsssssskk..
+ ....kkkkkkk....`);
 art('lamp','......kk...... .....kBBk..... .....kCAk..... ....kkkkkk.... ...ktvtttak... ..kvuvtttaak.. .kvuvtttttaak. .kvvttttttaak. kttttttttaaaak kkkkkkkkkkkkkk .kghhwwwhhggk. ..kkghwwhgkk.. ....kkkkkk....')
 art('dish','...kkkkkkkk... .kkwwDDDDDDkk. kwDsssssssssDk kDsqxxxxqqqsDk kDsqqxwqqqqsCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
 art('dishHalf','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBsqxwqqqsBCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
@@ -1081,8 +1091,9 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.39.2';
+const VERSION='0.40.0';
 const CHANGES=[
+ ['0.40.0','Moonlight lamps',['A new lamp for your tanks. It gives a soft blue light from 9 pm to 6 am, so you can see who is up.','Buy one for 40 coins in Tank status. Tap the lamp to turn it on or off.','It only helps you see. It never changes how your critters feel.']],
  ['0.39.2','Behind the scenes',['The game\'s code is now sorted into smaller files, so new things are easier to add. Nothing changes when you play.']],
  ['0.39.1','Neat and tidy',['The rain barrel is redrawn, so its hoops and base curve to match the top.','Some words ran out of their boxes in Raising a family and the shop. Now they fit.']],
  ['0.39.0','Soft music',['Gentle music that the game writes as it goes, with quiet spells between tunes.','Tap the speaker to set music, nature and taps, or tap it twice to mute everything.','Every kind has its own page in the Field book, with its own photos.','Sixteen new cards, one for each new kind and one for every full set.','Any kind now counts towards its notice at the reserve.']],
@@ -1192,7 +1203,7 @@ function mendTimes(v){
  if(v&&typeof v==='object')for(let k of keys(v)){let x=v[k];if(typeof x==='number'){if(x>1e11&&!Number.isInteger(x))v[k]=floor(x)}else mendTimes(x)}
  return v
 }
-function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)}
+function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)&&validLamps(s)}
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
  return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
@@ -1618,6 +1629,67 @@ rect(x+52,y+50,110,1,'p');
  });
   if(!large(t)&&(t.sun||state.sunny||sunRoomOpen()||p&&needsHeat(p.kind))){btn('Status',x,y+265,54,27,()=>show('stats'),'gold');hits.at(-1).label='Tank status';btn('Sun shelf',x+57,y+265,58,27,openSun,'gold');btn('Done',x+118,y+265,52,27,dismiss)}
  else{btn('Tank status',x,y+265,84,27,()=>show('stats'),'gold');btn('Done',X+1,y+265,84,27,dismiss)}
+}
+// The moonlight lamp: an optional light that only helps the player see at night.
+// t.moonlamp is {on} once a tank has one. It never counts as light, warmth or comfort, so it must stay out of stats().
+const MOONLAMP=40;
+function validLamps(s){return (s.lampSeen==null||s.lampSeen===true)&&s.tanks.every(t=>t.moonlamp==null||!!t.moonlamp&&typeof t.moonlamp==='object'&&typeof t.moonlamp.on==='boolean')}
+function lampLit(t,n=now()){return !!t?.moonlamp?.on&&clockPhase(n)==='Night'}
+function buyLamp(t){
+ if(!t||t.moonlamp)return false;
+ if(state.coins<MOONLAMP){notify('Need '+(MOONLAMP-state.coins)+' more coins');return false}
+ state.coins-=MOONLAMP;t.moonlamp={on:true};historyEvent(t,now(),'moonlamp','Hung a moonlight lamp.');fx('win');notify(lampLit(t)?'The lamp is on!':'It will come on at 9 pm.');save();return true
+}
+function switchLamp(t,on){t.moonlamp.on=on;fx('tap');save()}
+function openLamp(){state.lampSeen=true;show('moonlamp')}
+// One hint, for somebody who is up at night in a tank without a lamp.
+function lampHint(t){
+ let p=t?.pet;if(!p||state.lampSeen||t.moonlamp||!settledIn()||!profileOf(p.kind).nocturnal||clockPhase()!=='Night'||sleepAt(p,now()))return null;
+ return [petName(p)+' is up all night. Tap here to see a lamp that helps you watch.',openLamp]
+}
+// A soft cone from the lamp to the floor, then a faint ring of light under everyone in the tank.
+function lampGlow(t,l,top,w,h){
+ let mid=l+w/2;
+ ctx.save();ctx.beginPath();ctx.rect(l,top,w,h);ctx.clip();
+ alpha(.17,()=>rect(l,top,w,h,'#2f5fd8'));
+ for(let [k,a] of [[1,.08],[.72,.09],[.44,.1]])alpha(a+.008*sin(T*.7+k*4),()=>{for(let j=0;j<h;j+=2){let q=round((14+w*.34*Math.sqrt(j/h))*k);rect(mid-q,top+j,2*q,2,'x')}});
+ for(let i=0;i<9;i++){let f=(T*(.02+i%3*.006)+i*.21)%1,x=mid+round(sin(i*2.3)*w*.3+sin(T*.4+i)*4),y=top+8+round(f*(h-20));alpha(.55*sin(f*Math.PI),()=>dot(x,y,i%2?'w':'x'))}
+ ctx.restore()
+}
+// Under anyone who is awake. A flier's light falls on the ground below it.
+function lampRings(t){if(!lampLit(t)||tool&&!['play','drink','brush','food'].includes(tool))return;for(let v of [t,t.mate&&partnerView(t)])if(v?.pet){let m=motion(v);if(!m.sleep)lampRing(m.x,m.y)}}
+function lampRing(x,y){alpha(.16,()=>oval(x,y+6,19,9,'x'));alpha(.17,()=>oval(x,y+6,13,6,'w'))}
+function lampArt(t){
+ if(!t.moonlamp)return;let y=Y-68-depth()+3;
+ spr('moonlamp',X,y,1,false,lampLit(t)?{}:{x:'C',w:'D',s:'B',q:'B'});
+ if(!tool&&!watching&&!game)hit('Moonlight lamp',X-13,y-11,26,22,openLamp)
+}
+// A little night scene for the panel, with whoever lives here.
+function lampScene(t,x,y,on){
+ let who=t.pet||{kind:met('Hedgehog')?'Hedgehog':state.known.find(k=>profileOf(k).nocturnal)||state.known[0]||'Snail'},mid=x+85;
+ frame(x,y,170,78,'n','k','a');ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,71);ctx.clip();
+ rect(x+3,y+3,164,48,'#182c46');for(let i=0;i<8;i++)grove(x+10+i*22,y+53,7,31+i);
+ rect(x+3,y+52,164,24,'#4a3540');rect(x+3,y+52,164,2,'#3f7a4c');for(let i=0;i<30;i++)dot(x+6+(i*37)%158,y+57+(i*11)%15,i%2?'#3a2833':'#5f4650');
+ spr('log',x+32,y+55);spr('grass',x+137,y+54);
+ alpha(on?.18:.5,()=>rect(x+3,y+3,164,71,'#141a40'));
+ if(on){lampGlow(t,x+3,y+12,164,62);lampRing(mid,y+58)}
+ petSprite(who,mid,y+53,1.5);if(!on)alpha(.45,()=>rect(mid-24,y+36,48,34,'#141a40'));
+ rect(x+3,y+3,164,3,'b');spr('moonlamp',mid,y+9,1,false,on?{}:{x:'C',w:'D',s:'B',q:'B'});ctx.restore()
+}
+function lampView(){
+ let t=tank();if(!t)return dismiss();
+ let own=t.moonlamp,y=modalBox(own?286:290,'Moonlight lamp'),x=X-85;
+ lampScene(t,x,y,!own||own.on);
+ textBlock('A soft blue light for '+(t.pet?.name?petName(t.pet)+'\'s tank':bayName().toLowerCase())+', so you can see who is up. It comes on by itself from 9 pm to 6 am.',X,y+86,162,'b');
+ frame(x,y+122,170,56,'#e4eefb','s','w');txt('It only helps you see',X,y+128,'n');
+ textBlock('Night critters will not mind it. It never changes light, heat or comfort, or makes anyone Moonlit.',X,y+140,158,'b','center',10);
+ if(own){
+  for(let on of [true,false]){btn(on?'On at night':'Off',on?x:X+1,y+186,84,26,()=>switchLamp(t,on),own.on===on?'green':'gold');hits.at(-1).label='Lamp '+(on?'on':'off')}
+  btn('Done',x,y+217,170,24,()=>hasBack()?goBack():dismiss(),'gold');return
+ }
+ let short=MOONLAMP-state.coins;
+ btn(short>0?'Need '+short+' more':'Buy for this tank',x,y+186,170,30,()=>buyLamp(t),short>0?'off':'green','',MOONLAMP);hits.at(-1).label='Buy moonlight lamp';
+ btn('Not now',x,y+222,170,26,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // Discovering critters, letting them go, and full lives.
 function newReserve(n){return {at:floor(n),homes:{},pop:{},follow:null,news:[],past:{},work:{}}}
@@ -2878,7 +2950,7 @@ const tileDust=i=>onScreen(tilePoint(i));
 function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,v:5+Math.random()*11,start:T})}
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
-const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
+const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
  noTank=['sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
@@ -3285,6 +3357,7 @@ function guideStep(t,c){
  if(dozing(t)&&!t.breakfast&&min(q.food,q.drink)<50&&floor(T/10)%3!==1)return [(t.mate?'They are':p.name+' is')+' asleep. Tap here to leave breakfast out.',care];
  if(state.guide&&thermoOpen(t)&&state.temps===1&&floor(T/10)%3===1)return ['There is a thermometer on the tank now. Tap here to read it.',openTemp];
  if(state.guide&&weatherOpen()&&!state.wild?.sky&&!menuShut('Map')&&floor(T/10)%3===2)return ['The weather changes who comes to your traps. Tap here to see how.',openWeather];
+ let lamp=floor(T/10)%2===1&&lampHint(t);if(lamp)return lamp;
  if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
@@ -3798,7 +3871,7 @@ function board(t){
  }
  if(!tool&&!watching&&!game)targetObjects(t);
  if(t.pet){
- let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),first=other&&motion(other).y<motion(t).y,u=first&&animal(other);
+ lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),first=other&&motion(other).y<motion(t).y,u=first&&animal(other);
  let kid=t.young&&(!game||game.mode==='photo')&&youngAt(t),low=kid&&kid.y<kid.top-3;if(low)youngArt(t,kid);
  let [x,y]=animal(t);if(other&&!u)u=animal(other);if(kid&&!low)youngArt(t,kid);
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
@@ -3807,7 +3880,7 @@ function board(t){
  }
 
  });
- climateArt(t,c);if(!build)helperArt(t);
+ climateArt(t,c);if(!build){helperArt(t);lampArt(t)}
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
@@ -4232,7 +4305,7 @@ function floorArt(t,l,top,build,c,mini){
  if(t.egg&&!build)nestArt(t);
  if(t.brood&&!build)broodArt(t);
  if(clockPhase()==='Night'){
- alpha(.16,()=>rect(l,top,w,h,'#18224b'));
+ if(lampLit(t))lampGlow(t,l,top,w,h);else alpha(.16,()=>rect(l,top,w,h,'#18224b'));
  for(let i=0;i<floor((w-6)/21);i++){let x=l+14+i*21+8*sin(T+i),y=top+16+(i*17)%(h-34)+10*sin(T*.6+i);
  alpha(.55+.4*sin(T*2+i),()=>{rect(x,y,2,2,'y');dot(x,y,'w')})}
  if(moonAtHome(t)&&!build)moonlight(l+(w-160)*.6,top);
@@ -6605,7 +6678,7 @@ function store(){
  }
  if(!t.ever){
  btn('Undo',X-85,y+241,47,20,()=>undo(t),t.history.length?'gold':'off');
- btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool})};tool='';dismiss()}),'gold');
+ btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool}),...(t.moonlamp&&{moonlamp:t.moonlamp})};tool='';dismiss()}),'gold');
  }else btn('Pack up',X-85,y+241,146,20,()=>{tool='pack';dismiss()},'gold','crate')
  btn('×',X+65,y+241,20,20,dismiss,'dark')
 }
@@ -6732,7 +6805,7 @@ function changesView(){
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
 file.onchange=async()=>{try{if(!file.files.length)return;let data=mendTimes(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
- let t=tank(),c=stats(t),y=modalBox(346,'Tank status');
+ let t=tank(),c=stats(t),y=modalBox(350,'Tank status');
  let who=t.pet?.name||t.pet?.kind||t.title;
  frame(X-83,y,166,18,'n','a','t');
  txt(bayName()+(who?'  /  '+who:''),X,y+5,'w');
@@ -6749,6 +6822,7 @@ function statsView(){
  if(fit)btn('Habitat fit   '+fit.score+'%',X-84,y+194,168,29,()=>show('fit'),'green','heart');
  else txt(gardenStages[gardenStage(t)]+' habitat',X,y+204,'j');
  btn('History',X-84,y+231,50,26,openTimeline,'gold');
+ btn(t.moonlamp?'Moonlight lamp   '+(t.moonlamp.on?'On':'Off'):'Moonlight lamp',X-84,y+260,168,24,openLamp,'gold','moonlamp');hits.at(-1).label='Moonlight lamp';
  btn('Tank size',X-32,y+231,58,26,()=>show('enlarge'),large(t)?'gold':'green');
  btn('Field book',X+28,y+231,56,26,()=>{tab=0;show('book')},'gold')
 }
@@ -6921,7 +6995,7 @@ function validGardenBook(s){
  return s.tanks.every(t=>{
  let a=t.garden;if(a==null)return true;
  return Number.isFinite(a.hours)&&a.hours>=0&&a.hours<=72&&Array.isArray(a.events)&&a.events.length<=48&&
- a.events.every(e=>e&&Number.isSafeInteger(e.at)&&e.at>=0&&typeof e.text==='string'&&e.text.length<=92&&typeof e.key==='string'&&e.key.length<=32&&['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','cooler','sun'].includes(e.icon))&&
+ a.events.every(e=>e&&Number.isSafeInteger(e.at)&&e.at>=0&&typeof e.text==='string'&&e.text.length<=92&&typeof e.key==='string'&&e.key.length<=32&&['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','cooler','sun','moonlamp'].includes(e.icon))&&
  (a.confident==null||typeof a.confident==='string'&&a.confident.length<40)
  })
 }
@@ -8112,6 +8186,7 @@ function sideTank(t,x,y,w,h){
  petSprite(p,u,low-tall-(profileOf(p.kind).mode==='fly'&&!m.sleep?5+round(sin(T*2)*2):round(m.lift/4)),1,m.flip,{},m.sleep);
  if(m.sleep)txt('z',u+half-1,top+2,'k')
  }
+ if(lampLit(t))for(let k of [1,.6])alpha(.13,()=>{for(let j=0;j<deep;j++){let q=round((3+wide*.36*j/deep)*k);rect(l+round(wide/2)-q,top+j,2*q,1,'x')}});
  if(moonAtHome(t)&&clockPhase()==='Night'){for(let q of [11,6])alpha(.16,()=>{for(let j=0;j<deep;j++)rect(l+wide-8-floor(j*.5)-q,top+j,q+floor(j*.3),1,'#cfdcff')});for(let i=0;i<5;i++)if(sin(T*2.3+i*1.8)>0)dot(l+3+(i*13)%(wide-5),top+4+(i*7)%max(1,deep-8),i%2?'x':'w')}
  ctx.restore();
  rect(x-1,y,w+2,4,'k');rect(x,y+1,w,2,'a');rect(x,y+1,w,1,'t');rect(x+3,y+4,w-6,1,'h');
@@ -11002,7 +11077,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

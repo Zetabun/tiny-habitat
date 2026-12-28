@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 40 · Moonlight lamps
+
+- **An optional light for one tank**, bought for 40 coins in Tank status. `t.moonlamp` is `{on}`, optional, checked by `validLamps`, and kept by Refund build and by a larger tank.
+- **It only helps the player see.** Several night critters like a dim tank, so the lamp never enters `stats`, and so never changes light, warmth, comfort, growth or sleep. `phase400.cjs` compares 30 hours with and without one.
+- **It shines from 9 pm to 6 am** (`lampLit`), the hours when `clockPhase` is Night. `lampGlow` replaces the night tint on the floor, and `lampRings` lights the ground under anyone who is awake. The small tank on the shop floor shows the beam too.
+- It is not Moonlit. The rays and sparkles of a Moonlit critter are drawn on top, and the panel says the lamp makes nobody Moonlit.
+- **One hint**, at night, for somebody who is up in a tank without a lamp. `state.lampSeen` ends it once the lamp's page has been opened.
+- **A new history icon must be added to the list in `validGardenBook`**, or the save is refused when it is next opened.
+
 ## Phase 39.2 · One file for each area
 
 - **The game is written in `src`** and joined by `tools/build.cjs` into `dist/index.html`, still one page that works offline. Older notes that say to edit `dist/index.html` mean the right file in `src`.

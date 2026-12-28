@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.39.2 · Phase 39.2 · 28 December 2026
+Game version 0.40.0 · Phase 40 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -26,6 +26,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
+| Moonlight lamp, tanks at night | moonlamp moonlit tank-floor tank-view | `lampLit` `buyLamp` `lampView` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `rollCritter` `mapView` `sites` | Phase 8, Phase 33 | phase8 phase52 phase5 phase243 phase244 |
@@ -60,6 +61,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Most critters sleep from 9 pm to 9 am, and night critters the other way round. Sleeping critters cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
+- The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
 - New menus open one at a time, each with a short introduction.

@@ -140,6 +140,7 @@ function sideTank(t,x,y,w,h){
  petSprite(p,u,low-tall-(profileOf(p.kind).mode==='fly'&&!m.sleep?5+round(sin(T*2)*2):round(m.lift/4)),1,m.flip,{},m.sleep);
  if(m.sleep)txt('z',u+half-1,top+2,'k')
  }
+ if(lampLit(t))for(let k of [1,.6])alpha(.13,()=>{for(let j=0;j<deep;j++){let q=round((3+wide*.36*j/deep)*k);rect(l+round(wide/2)-q,top+j,2*q,1,'x')}});
  if(moonAtHome(t)&&clockPhase()==='Night'){for(let q of [11,6])alpha(.16,()=>{for(let j=0;j<deep;j++)rect(l+wide-8-floor(j*.5)-q,top+j,q+floor(j*.3),1,'#cfdcff')});for(let i=0;i<5;i++)if(sin(T*2.3+i*1.8)>0)dot(l+3+(i*13)%(wide-5),top+4+(i*7)%max(1,deep-8),i%2?'x':'w')}
  ctx.restore();
  rect(x-1,y,w+2,4,'k');rect(x,y+1,w,2,'a');rect(x,y+1,w,1,'t');rect(x+3,y+4,w-6,1,'h');
