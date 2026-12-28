@@ -1,12 +1,12 @@
 # Tiny Habitat
 
-Game version 0.35.0 · Phase 35 · 28 December 2026
+Game version 0.35.1 · Phase 35.1 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
 ## Standing release rule
 
-Read this file first. Every game change must update AGENTS.md in the same commit. **Every release must also add a page to the in-game change log:** set `VERSION`, then put a new entry at the top of `CHANGES` with the version, a short title and one to six plain lines about what the player will notice. `phase19.cjs` fails if the newest page is not the current version or its text does not fit. Keep the build version, date, current behaviour, controls, save compatibility, tests and unfinished work accurate. Retain the history and add the new release notes. Run the full suite twice, including a second review, before publishing. Do not ship if this guide is missing or stale. The Phase 4.7 suite checks `VERSION` against the guide.
+Read this file first. Every game change must update AGENTS.md in the same commit. **Every release must also add a page to the in-game change log:** set `VERSION`, set the same number in `dist/version.json`, then put a new entry at the top of `CHANGES` with the version, a short title and one to six plain lines about what the player will notice. `phase19.cjs` fails if the newest page is not the current version or its text does not fit. Keep the build version, date, current behaviour, controls, save compatibility, tests and unfinished work accurate. Retain the history and add the new release notes. Run the full suite twice, including a second review, before publishing. Do not ship if this guide is missing or stale. The Phase 4.7 suite checks `VERSION` against the guide.
 
 ## The game Adam wants
 
@@ -581,6 +581,16 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 35.1 · Play offline
+
+- The user asked whether an hour played without a connection could be lost when it came back. It cannot: the save has always been on the device and is never sent or fetched. This release makes the page itself open offline too. There is no cloud save, and the user plays on one device.
+- `dist/sw.js` keeps the page, icons and manifest. Online, the newest page wins. With no reply, a bad reply or a wait over 2.5 seconds, the kept copy opens and the new page is kept for next time. It never touches saves. Other projects share this address, so it may only remove caches that begin with `tiny-habitat-`. `SHELF` in the game must match its cache name.
+- **`dist/version.json` must hold the same version as `VERSION`** or players are never offered the update. `phase351.cjs` checks it. The game looks once an hour, offers a new version once, saves, fetches the whole page, checks it really is that version, and only then reloads.
+- **Two open copies.** The newest one opened, or returned to, writes its id to `tinyHabitat.tab`. `save` checks `mine()` first, so another copy can never write. It shows Open in another tab, and `takeOver` reads the save again. Never write the main save except through `save`.
+- **Play offline** is in Settings. On an iPhone or iPad the Home Screen app has its own storage, so the page walks through moving once with a backup file. `tinyHabitat.moved` is kept outside the save so it never travels with it, and brings a reminder in the old browser. A new game has Bring my game on the front page.
+- In the iPhone app, Export save uses the share sheet. Cancelling it does not count as a backup.
+- `WEB` is false in tests and for a page opened as a file, which turns all of this off. Service workers have not been tested on a real iPhone.
 
 ## Phase 35 · A simpler menu
 
@@ -1160,6 +1170,7 @@ node phase340.cjs
 node phase341.cjs
 node phase342.cjs
 node phase350.cjs
+node phase351.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.
