@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.38.0 · Phase 38 · 28 December 2026
+Game version 0.38.1 · Phase 38.1 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -581,6 +581,16 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 38.1 · New ground
+
+- **Grounds** are listed in `grounds`: soil, sand, coir, gravel and bark chips. **Use `loamy(a)` for anything that means soil.** Coir counts as soil everywhere (`c.soil` includes it), grows grass, makes humus and stays damp twice as long. Gravel takes 2°C off once four tiles are down. Every three bark tiles add 1 cover. Only soil and coir hold water. `groundInk` has the colours of each ground.
+- **New plants and shelters** are ordinary `furnishings`: nettles, sage, thyme, milk-parsley, cotton grass, ivy, cork and cobbles. New stock always goes at the end of `stock` or `furnishings`, because the save check looks at the first 13 supplies by position.
+- Every new plant is in at least one critter's `diets`, and phase5 insists on it.
+- They go on sale with the second wildlife area (`arrivals`), so a new shop has the same eight basics as before. An item one of your critters likes best is always on sale.
+- **Each extra kind has a favourite** in `kindLikes`, which takes the place of its Decor like. Where it can be, it is true to life: nettles for small tortoiseshells, thyme for large blues and milk-parsley for swallowtails, all from the sources in Phase 38. The first kinds keep their old tastes.
+- A tank no more than 2°C too warm is told about gravel before a cooler. Item names shown on shop tiles must be 39 pixels wide or less.
+- `phase381.cjs` covers the shop, each ground, favourites, older saves without the new bags, undo, and mixed floors at seven sizes.
 
 ## Phase 38 · Four of a kind
 
@@ -1254,6 +1264,7 @@ node phase351.cjs
 node phase360.cjs
 node phase370.cjs
 node phase380.cjs
+node phase381.cjs
 ```
 
 **No test may depend on today's date.** A test that opens a save a second time must set `Date.now` for that run too. Otherwise it reads the real clock, passes for a few days and then blocks a release. To check, run the suite with the clock moved ahead, such as `faketime '2027-02-20 03:00:00' node phase47.cjs`.
