@@ -48,7 +48,7 @@ function run(){
  let opened=state.reserve?.at??clock;
  for(let i=0;i<q.need;i++){let t=home(q.kind),before=state.reserve?populationAt(q,clock):0;leave(t);dismiss();assert.equal(state.reserve.past[q.id].length,i+1);assert.equal(state.reserve.past[q.id][i],clock);
  assert.equal(bandOf(populationAt(q,clock)),popLevel(q),q.id+' graph agrees with its status');assert(populationAt(q,clock)>before);let last=0;for(let h=0;h<30*24;h+=7){let v=populationAt(q,clock+h*HR);assert(v>=last&&bandOf(v)===popLevel(q));last=v}ok();clock+=2*DAY}}
- for(let q of notices){let ev=reserveEvents(q),last=99;for(let d=-20;d<200;d+=3){let v=naturalPop(state.reserve.at+d*DAY);assert(v<=last&&v>=4&&bandOf(v)===0);last=v;let u=popHeight(populationAt(q,state.reserve.at+d*DAY,ev));assert(u>=0&&u<=1)}}
+ for(let q of notices){let ev=reserveEvents(q),last=99;for(let d=-20;d<200;d+=3){let v=naturalPop(state.reserve.at+d*DAY);assert(v<=last&&v>=4&&bandOf(v)===0);last=v;let at=state.reserve.at+d*DAY,u=storyAt(q,at),l=storyAlone(q,at);assert(u>=0&&u<6&&l>=0&&l<6&&u>=l-1e-9&&ev.length)}}
  // One that leaves the wrong home joins the reserve but not the graph. Once thriving, everyone counts.
  let t=home('Frog');t.chores=[{name:'Algae',i:33}];leave(t);dismiss();assert.equal(state.reserve.past.frog.length,4);assert.equal(popOf(frog),3);ok();
  fresh();t=home('Frog');t.chores=[{name:'Algae',i:33}];leave(t);dismiss();assert(!state.reserve.past.frog);near(populationAt(frog,clock),naturalPop(clock));ok()}
@@ -57,8 +57,8 @@ function run(){
  state.known=kinds.slice();state.coins=20000;let before=populationAt(frog,clock+40*DAY),spent=0;for(let c of workCosts){openHistory(frog);assert(sees(workNames.frog));tap(hits.find(h=>h.label.startsWith(workNames.frog)).label);assert.equal(panel,'confirm');layout();tap('Confirm');assert.equal(panel,'history');spent+=c;assert.equal(state.coins,20000-spent);ok();layout()}
  assert.equal(doWork(frog),false);assert(has('Home complete!'));near(populationAt(frog,clock+90*DAY)-populationAt(frog,clock+90*DAY,reserveEvents(frog).filter(e=>!e.work)),125,1);assert(populationAt(frog,clock+40*DAY)>before)}
  // ---- Reading the graph: arrows, taps, names and the 30 day view.
- {let r=state.reserve;r.at=clock-50*DAY;r.past.frog=[clock-45*DAY,clock-20*DAY,clock-6*DAY];r.work.frog=[clock-2*DAY];state.friends=[{name:'Fern',kind:'Frog',coat:0,gender:'Female',trait:'Shy',stats:[5,5,5,5,5],gen:0,at:clock-6*DAY,days:9}];ok();
- show('reserve');tap('Graphs tab');assert.equal(panel,'trends');layout();tap(frog.title+' graph');assert.equal(panel,'history');assert(sees('Without you:'));
+ {let r=state.reserve;r.at=clock-50*DAY;r.past.frog=[clock-45*DAY,clock-20*DAY,clock-6*DAY];r.work.frog=[clock-2*DAY];r.homes.Frog=3;entry(caughtOne('Frog')).relics=[45,20,6].map(d=>({name:'Fern',at:clock-d*DAY,gift:'Lily pad'}));state.friends=[{name:'Fern',kind:'Frog',coat:0,gender:'Female',trait:'Shy',stats:[5,5,5,5,5],gen:0,at:clock-6*DAY,days:9}];ok();
+ show('reserve');tap('Graphs tab');assert.equal(panel,'trends');layout();tap('Page 1/3');layout();tap('Page 2/3');layout();tap('Frogs graph');assert.equal(panel,'history');assert(sees('Without:  '));
  tap('Earlier');assert(sees('Habitat work 1 of 5'));tap('Earlier');assert(sees('Fern joined them'));tap('Earlier');assert(sees('A frog joined them'));tap('Earlier');tap('Earlier');assert.equal(historyAt,clock-45*DAY);for(let i=0;i<4;i++)tap('Later');assert.equal(historyAt,null);
  let g=()=>{draw();return hits.find(h=>h.label.startsWith('Population graph'))},b=g();b.fn(b.x+1,b.y+5);near(historyAt,historySpan()[0],DAY);assert(!sees('joined'));b=g();b.fn(b.x+b.w-1,b.y+5);assert.equal(historyAt,null);
  let [from,to]=historySpan(),x=b.x+(clock-20*DAY-from)/(to-from)*(b.w-1);b.fn(x+3,b.y+9);assert.equal(historyAt,clock-20*DAY);tap('Change dates');near(historySpan(false)[0],clock-30*DAY,1);assert.equal(historyAt,null);for(let i=0;i<6;i++)tap('Earlier');assert.equal(historyAt,clock-20*DAY);

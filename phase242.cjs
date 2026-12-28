@@ -53,7 +53,7 @@ function run(){
  // ---- Habitat work has five stages, and the graph and reserve still fit.
  {fresh();state.known=kinds.slice();state.coins=20000;let q=notices[0];state.reserve=newReserve(clock-40*DAY);state.reserve.pop.frog=q.need;state.reserve.homes.Frog=q.need;state.reserve.past.frog=[1,2,3].map(n=>clock-n*DAY).sort();assert(valid(copy(state)));let spent=0;
  for(let c of workCosts){assert(doWork(q));spent+=c;assert.equal(state.coins,20000-spent);ok()}assert.equal(workCosts.length,5);assert(!doWork(q));assert.equal(state.coins,20000-spent);
- let peak=populationAt(q,clock+900*DAY);assert(peak>190&&peak<=POP_TOP);assert(popHeight(peak)<=1);let bad=copy(state);bad.reserve.work.frog.push(clock);assert(!valid(bad));openHistory(q);assert(has('Home complete!'));
+ let peak=populationAt(q,clock+900*DAY);assert(peak>190&&peak<=POP_TOP);assert(storyAt(q,clock+900*DAY)<6);let bad=copy(state);bad.reserve.work.frog.push(clock);assert(!valid(bad));openHistory(q);assert(has('Home complete!'));
  state.reserve.work.frog.length=3;assert(valid(copy(state)));openHistory(q);assert(sees('4/5'))}
  every(()=>{for(let b of [0,1]){let t=asleepFrog({food:20});if(b)leaveBreakfast(t);for(let p of ['care','back']){show(p);layout()}dismiss();draw()}
  fresh();state.known=kinds.slice();state.reserve=newReserve(clock-90*DAY);for(let q of notices){state.reserve.pop[q.id]=q.need;state.reserve.homes[q.kind]=9;state.reserve.past[q.id]=[...Array(9)].map((_,i)=>clock-(50-i)*DAY);state.reserve.work[q.id]=[5,4,3,2,1].map(d=>clock-d*DAY)}ok();for(let q of notices){openHistory(q);layout()}for(let p of ['reserve','trends']){show(p);layout()}dismiss()});

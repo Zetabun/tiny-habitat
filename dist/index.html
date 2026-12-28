@@ -623,6 +623,35 @@ const redList={
  'Moss sprite':['FT','Moss folk','German forest legends','The Brothers Grimm wrote of little men and women dressed in green moss.','Real moss shelters tiny animals. Leave some on walls and stones.'],
  'Ember drake':['FT','Fire dragon','Old English legends','In Beowulf, a poem over 1,000 years old, a dragon guards a hoard of treasure.','Real lizards need wild, sunny places. Keep to paths on heaths.']
 };
+// ---- Facts and native maps. Real information only: AGENTS.md lists every source. Say "Not known" rather than guess.
+// The grids come from Natural Earth's public domain outlines (tools/maps.py). Each pair is a country and how many squares it fills.
+const mapABC='#%&()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕ',mapCodes='-- ** AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CR CY CZ DE DK DZ EC EE EG ES FI FR GB GE GR GT HN HR HU ID IE IL IN IQ IR IS IT JP KG KP KR KZ LB LT LU LV LY MA MD ME MG MK MN MX MY NI NL NO NP NZ PA PE PH PK PL PT RO RS RU SE SI SK SY TH TJ TM TN TR UA US UZ VE VN ZA'.split(' '),maps={world:{l:-170,t:82,dx:2.14286,dy:2.12121,w:168,h:66,s:'#I33%>#Bu&#&u)#2u(#n3%#&3(#%30%@#2j,#Fu*#f3*#%3%#%32#(%?#4j%#;u&#2u-#b3+#%3%#&3/#/%7#Iu(#0u2#1u&#Q3/#%3)#%3-#-%5#Iu&#*u&#%u@#)u*#=Á.#*3&#)3-#&3(#%3/#+%4#8j+#0u%#)uR#*u%#/Á13A#&3+#*%1#9j&v&C(u*#&u%#%ug#)Á23A#(3,#(%.#*R*#1j&v(C(us#&Á13>#%3(#%3%#%3)#+%+#-R(#0j(v(C*um#,Á13;#,3(#&3%#,%)#;j(v(#%C*uk#/Á,#(Á%3:#-3)#&3%#-%%#=j(v(#&C%@%ud#&u(#5Á(#-Á%39#+3-#?E&#*=&v(#%]&@%u[#,u(#5Á&#1Á%3=#%3/#>E(#)=&v&#&Z&2(uX#-u(#D3>#%30#;M&E(#&i%;(q)2)u3X-u96&u-#+u&#G3I#=E(D%/%;):%q)À%2%À&u-X&u&X/u-e&u-6)u,#+u%#I3D#&3&#>D*;&:(q&À-u(X86%e16,u,#PÁ731#&3&#=D*4%+(K(s&a%À)u*X56)e16-u&#%u%#QÁ93*Á&3(#BD)S(J%.%t%s)#&u%#%u*#%X(Â%X/6+e.6.u&#&T%#QÁ93%Á*#BB)D&#(S&#%.%(%t%0(#*F&u&#%X(Â)X,6-e*60u%#(T&#PÁ?#Cr%B)#(S%#&S&(%G&~.)%-&#%|)Â(X%U(6=V&#)T&#RÁ;#Er%B(#,S%#&G(~-Q&#&|+Â%{(6:#(V%#*T&#RÁ;#FB&#%>)}&#,~)y(P%Q-|%&)p&6:#&W&#(T&#TÁ9#G_&>*}&#0y&P(Q,&*p%O&69#&W%#%T)#Wf%Á5#G_(>+^(#&^&#)%(P(Q,&)p&O&69#)T%#Zf+Á0#G_&>,^,A*%(P(Q+&&p)O(68#bf,Á%#,Á%#E_&>.^,A*%+#%Q+p(O+k&6%%%6%O%%%60#cf,#,Á%#D_&%&>-^,A*%,#&%%Q&p)O-%&O&%%6/#df%#%f*#L_%%*>,^+A*#%%/#)O/%*6-#%%%#ff)#)f%#(%&#A%->)%+^&%5#*O.#%%+Ä%6(#jf*#&f&#+%&#?%.>%%4#%%-#,O+#)%&z%%&Ä%#%6%#mf*H%#H%@#%%+#-O*#*%&z(%%#+o&#kH&I&#E%A#%%)#0O(#-z(%&#*o%#nI%h&#D%D#2O(#-%%z%%(Ä%#)o(#m8%#)7&Ã)%%#:%E#1O&#-%%#%%&Ä%#+o&#n8%m&7(Ã*#;%D#1O%%%#-z%#/o&#q7)Ã)%&#:%B#4%%#-g%#/o%#q7*Ã(%(D%#9%%#+%9#;L%#%g&#)%%g&#t7*Ã%1(%%1(#B%6#=L(g%#(g&L&#s?%7)1.#B%5#?L(#&L,#p?(n%7&11#>%5#AL(#%L)#%L&#(L)#in%?%n(15#;%3#CL&#+L&#)L)%&#(%%#bn)17#;%2#DL&#3L%%*#dn(17#;%2#GL*#%L%%%#*L%%)#fn(1&%%13#;%2#X%&#)%%#_n)%(11#=%2#P,(#&,%#jn(%)1/#>%2#(c&#I,*#&,&#jn&%*1.#>%2#&c(#H,,#%,(#.%%#_5%%*1.#>%0#)c&#H,1#j5%%*1.#>%0#)c&#E,5#i5&*(%&1,#@%,Å%%&#(c(#D,7#h5%**%&1(#C%+Å&%%#*c%#E,8#g5%*,1(#C%(Å+#K,8#g5%*+1(#EÅ*%%Å%#M,7#g*+%&1&#FÅ*#N,7#g5%**%(#GÅ)#O,)#*,-#g5%*,#Ã,,#/l%#Z5%*,#Å,)#1l%#Y5%**#Õ#&l%#Y5%*(#Ë,&#/l&#Y5&*(#Õ#%l&#Z5&*&#Õ#%l&#[5%*(#Õ#_5%*&#Õ#a5(*%#Õ#b5%*&#Õ#Õ#o'},europe:{l:-25,t:70.5,dx:0.55952,dy:0.37245,w:168,h:98,s:'#|j5#Wu&#3u(%*#qj&#%j1C&j)#Yu(#0u)%&#rj4C+j(u)#Vu,#*u)#sj,C&j,C+u1#;u(#8u.#)u&#oj(#&j*v%C(j*C+u4#9u&#+u&#,u(#&u1#rj+v&j&v)C0u6#/u)#.u*#&u=#%u%#lj%#(j*v.C0u8#-u)#+uH#oj(v2C0u9#*u(#*uK#oj(v2C0u9#*u(#)uL#mj*v2C/u;#*u(#&uM#lj*v3C/u,#&u1#+uR#(R(#-R)#Xj)v4C0u-#*u*#(uW#&R*#%R0#Vj)v6C/u.#/uY#%R&#%R5#Tj*v2#+C-u.#.uZ#)R5#Tj)v2#,C-u.#(u&#)uZ#)R5#Rj*v3#*C/u.#(u)#&uZ#*R2#Sj,v2#)C1u/#&ua#)R1#Tj+v3#)C2u0#&u_#-R*#Uj,v3#)C3um#cj,v2#)C6ul#aj/v0#*C7uk#^j1v/#*C7ul#F%%#:j2v.#,C5um#[j3v.#,C4un#]j3v-#,C3uo#[j3v.#,C2up#PE%#0j2v/#+C1uq#PE%#0j2v0#&%%#(C,#*up#]j1v2#,C%#.up#]j1v1#/@*#%@%uq#ME%#4j-#%j&v1#.@,ur#]j,#)v0#.@.ur#GE%#%E)#5j*#*v/#.@&#%@,ur#FE%#&E(#8j&#+v/#2@+ur#HE,#?v-#(v&#*]%#(])@&ur#GE-#:=&#&v-#(v%#*](#&]+ur#HE,#7=)#)v-#-]0ur#GE,#8=*#(v-#,]2uq#HE+#8=*#(v+#.]%Z,]*uq#GE-#7=)#&=&v(#1Z.]&2+um#HE%#%E+#7=,#%v&#1Z/2-ul#DM&E&#%E,#7=)#%=&#)=%#.u(Z,2.ujX&#CM&E)#(E*#6;(#&=%#.q(#&u*Z+2.ufX+#AM)E)#%%%#%E+#5;*#%;(#)q2Z)20ubX.#AM,#*E+#4;/q624uZX3#AM,#*E+#1;2q625uYX3#BM+#(E-#.i(;2q625uZX2#BM+#(E0#*i);2q623uZX4#AM,#(E0#*i);3q424uZX4#@M+#)E1#)i*;3q523À)uUX5#AM(#+E0#)i);5q52%À*2+À,uUX4#LE.#(/%i%/&i&;5q4À8uBX,u2X3#KE.#&D%/+;4:&q5À9u?X.u(X)u*X3#JE(#-D(/+;1:+q3À9u>XJ#IE%#0D*/);/:/q0À?u6X%u&XJ#SD-/&[%;0:0q-ÀBu4XM#OD&#&D0;0:0x%q+ÀEu1XN#PD5;/:.x-ÀEu1XN#KD(#%D7;/:&+)x/ÀEu1XN#JD=;.+,x+K)À-a&À:u1XN#KD:;/+,K%x&K-s&À(s&a)À8u2XM#MD8;&4%;*+.K.s/a(À5u7XK#ND64*+1K/s/a(À5u8XJ#OD44,+&S&+,K.s1a(À2#&u8X(#&X%#%XC#OD44+S,+&w(K.s1a(À&#%À,#)u9X%#+XC#PD44&S%4%S-w)J&K+s3a%À(#(À(u%À%#+u8#,XC#PD4S1w(J,t(s2a%À&#+u(#*u8#-XC#QD3S/#&J/t(s2À&s%#*uA#,X0Â&X7#PD4S/#&J).+t)s4#,u(#(u7#,X.Â+X6#PD4S/#)J&.+t*s1#-u&#+u5#,X/Â-X4#PD4S(#%S+#)J(.*t+s0#7u4#+X/Â.X3#PD5S%#)S*#)J&.+t*0%s*0)s%#8u4#+X.Â/X2#DB+#%B&#(D4#+S+#*J%.)t+00#9F%u2#+X.Â5X,#BB3D.#)D%#,S,#)J&.&b&t+0.#;F)u.#,X-Â6X+#BB5D+#0D%#&S+#+.&b(t)0/#=F*u,#-X,Â7X*#CB8D&B%#.D&#(S+#,b%(&t)0.#?F,u*#-X+Â(|(Â1X*#Cr%B:#.D&#)S+#,((d(0/#.~(#1F-u)#,X%|%#%|%X(Â&|*Â0X*#Cr)B6#/D&#*S+#+(&d*0+~(#,~,#/F--&u&-%#+|%#&|&X&Â%|+Â1X)#Cr)B4#9S+#*(&d)G,~*#)~/#,~)F(-&F%-*#.|0Â0X)#Cr(B3#2S(#-S+#(((d%G+#%G&~&#(~@)(-,#+|%#&|3Â/X%Â%#Cr)B2#2S(#.S+#&((G+#)~%#(~A)(--#*|6Â1#Cr(B2#4S&#/S(#%S&#&(&G(#%G&#(~F))-+#+|6Â1#Br)B2#)B&#.S&#0S%#+(%G*#*~G)(-+#,|6Â/{%#Br)B1#+B%#.S&#0S&#+G*#*G%~FQ%-%)&-%Q&-&#,|7Â,{(#Br)B2#4S%#1S&#+G+#)G%~FQ&-%)%Q(-%#.|7Â,{&#Br)B2#BS%#,G,#)~FQ,-%#.|9Â*{&#Cr(B1#BS&#,G%#%G*#(G%~FQ-#.|:Â*{%#Cr(B1#=S+#.G+#*~EQ-#.|&Q*|5Â({%#Cr&B1#>S*#0G)#+~EQ/#,|%Q-|3Â&{&#Cr&B0#8}&#+S(#0G(#,~AP*Q/#+Q/|/&*{%&%#GB-#.>)#%>*})#,S%#1G&#-~7y&~&y)P*Q0#(Q2|-&-#GB(#/>3})#G~&#(~)#(~%y.P+QC|+&-#HB%#/>4})#DG%#-~%#*~%y-P-QB|*&.#H_%#->6})#Sy/P-QA|(&0#H_&#+>7}*#;G)#19(#(y.P.QA&&|%&0#G_->8})#?G%#19(#)y.P.QA&3#G_->7}*#SY%y-P-QA&4#F_.>6}*#SY&y,P.QA&4'},mexico:{l:-119,t:33.5,dx:0.20238,dy:0.20408,w:168,h:98,s:'#&Á%#)ÁÕÁ[#-ÁÕÁZ#-ÁÕÁZ#-ÁÕÁZ#.Á)f-ÁÕÁM#.f3ÁÕÁK#/f5ÁÕÁH#0f7ÁÕÁE#0f;Á9f.ÁÓ#1f.#&f1Á7f/ÁÒ#1f.#+f1Á3f0ÁÑ#2f-#-fKÁÏ#2f-#-fLÁÎ#3f,#-fNÁÌ#4f,#-fNÁË#4f,#-fNÁp#%Á*#(Á&#%Á(#*Á+#5f+#.fNÁo#&Á%#9Á(#5f,#-fNÁs#9Á&#5f-#-fNÁ.f+ÁL#(Á*#%Á1#9Á&#7f,#&f%#)fOÁ,f-ÁE#%Á&#3Á.#Qf+#%f%#*fPÁ*f.ÁD#7Á+#%Á)#=f%#6f+#%f%#(fSÁ&f0ÁB#BÁ&#Pf+#)fcÁ@#rf+#+faÁ=#uf+#+f_Á8#sf%#*f+#,f_Á7#sf%#*f,#,f_Á5#yf-#.f]Á3#xf1#.f^Á0#zf1#.f]Á0#{f1#-f^Á/#}f0#.f[Á/#Àf.#/fZÁ/#Ãf-#/fYÁ.#Äf,#0fXÁ.#Æf+#/f[Á,#Æf*#.faÁ)#Çf)#.fe#Çf*#.fd#Çf+#0f_#Èf+#1f^#Çf.#0f[#Èf-#2fZ#Êf+#2fZ#Ìf)#4fX#Íf)#%f%#2fV#Ðf*#3fT#Ñf*#3fS#Óf)#3fR#Óf)#3fR#Ôf(#4fQ#Ôf&#6fP#Õ#8fO#Õ#9fN#Õ#:fM#Õ#:fM#Õ#:fM#Õ#;fM#Õ#:fN#Qf*#&f%#vfM#Nf1#ufM#If6#tfN#Hf7#tfO#Gf6#ufP#Ff5#%f%#sfR#Ef5#%f%#sfR#Ef4#wfR#Df4#xfR#Bf4#zfQ#Bf5#yfR#@f5#}fP#>f6#ÀfN#;f8#ÁfQ#2f(#(f4#%f&#ÂfR#.f*#&f5#%f&#ÃfQ#)f@%(#Èfn%(#Íff%*#ÏfZH.%*#ÐfYH.%*#ÒfWH.%*#ÔfTH/%*#Õ#&fRH.%*#Õ#*fQH,%*#Õ#-fOH+%)#Õ#0f6#%f:H+%(#Õ#3f2#,f0H1%&#Õ#8f+#0f.H6#&I)#)I,#Õ#7f,H8I5#Õ#9f*H6I7#Õ#:f(H6I8#Õ#;f(H4I9#Õ#=f%H4I:#Õ#>H4I:#Õ#?H2%%I9h%#Õ#@H0%)I6h&#Õ#BH-%+I4h(#Õ#HH%%1I,h+#Õ#J%/I*h.'}};
+const EU_WEST='GB IE FR BE NL LU DE CH AT',EU_MID='PL CZ SK HU SI',EU_SOUTH='HR BA RS ME XK AL MK GR BG RO MD',BALTIC='EE LV LT',FAR_EAST='CN MN KP KR JP';
+// scientific name, size, food, trend, where that trend was measured, what is known about numbers, native home, a note, and the map:
+// [countries, south, north, west, east] with the limits left out where a whole country counts, ['~',...] for coasts and ['@',lat,lon] for a single spot.
+const nature={
+ Woodlouse:['Porcellio scaber','Up to 17 mm long','Dead leaves and rotting wood','none','','Very common, but nobody has counted them all.','Western and central Europe','People carried it around the world.',[[EU_WEST+' DK PL CZ SK HU SI ES PT IT '+BALTIC],['NO SE',0,62]]],
+ Snail:['Cornu aspersum','Shell about 3 cm across','Leaves and other plants','none','','Common in many countries, but nobody has counted them all.','Western Europe and around the Mediterranean','People carried it around the world.',[['ES PT FR IE BE NL IT GR AL HR ME CY LB IL'],['GB',0,56.5],['TR SY',0,39,0,37],['MA DZ TN',32.5],['LY EG',30.8]]],
+ Cricket:['Gryllus campestris','17 to 23 mm long','Mostly grasses','up','in Britain','By the 1980s Britain had fewer than 100 left, all in one place. Careful releases have started new groups.','Much of Europe, in warm grassland','',[['FR BE NL LU DE CH AT ES PT IT UA '+EU_MID+' '+EU_SOUTH],['GB',50.4,51.4,-2,1],['BY',0,54]]],
+ Ladybird:['Coccinella septempunctata','5 to 8 mm long','Aphids, up to thousands in its life','same','in Britain','The most common ladybird in Britain. Studies in Czechia have found fewer than before.','Europe, Asia and North Africa','People also took it to North America.',[[EU_WEST+' DK ES PT IT UA BY TR GE AM AZ SY LB IL IQ IR KZ UZ TM TJ KG AF PK NP '+EU_MID+' '+EU_SOUTH+' '+BALTIC+' '+FAR_EAST],['NO SE FI RU',0,66],['MA DZ TN LY EG',29],['IN',20]]],
+ Frog:['Rana temporaria','Up to about 10 cm long','Slugs, snails, worms and insects','same','worldwide','Nobody has counted them all. Some places have seen big falls, often from a disease called ranavirus.','Most of Europe, east to the Ural Mountains','',[[EU_WEST+' DK NO SE FI UA BY RO BG RS BA HR '+EU_MID+' '+BALTIC],['ES',42],['IT',44],['RU',50,70,20,61]]],
+ 'Sand lizard':['Lacerta agilis','Up to 19 cm, with its tail','Insects and spiders','down','worldwide','Britain lost much of its heath. By 2012, lizards bred by people had been released there 76 times, and about two in three worked.','Britain and France, east to Lake Baikal','',[['GB',50.4,51.5,-2.6,0],['FR',43,51.5,0,9],['BE NL LU DE CH AT DK UA BY RO BG RS BA HR ME MK MD GE AM AZ '+EU_MID+' '+BALTIC],['SE',0,60],['GR AL',40.4],['RU',43,61,20,108],['KZ',44]]],
+ Butterfly:['Aglais io','Wings 6 to 7.5 cm across','Nectar. Caterpillars eat nettles','mix','','It is spreading north in Britain, but it has vanished from some places in France.','Europe and Asia, as far as Japan','',[[EU_WEST+' DK ES PT IT UA BY TR GE AM AZ KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['NO SE FI',0,64],['RU',42,62],['KZ MN',46],['CN',38,55,108,136]]],
+ Hedgehog:['Erinaceus europaeus','Up to about 26 cm long','Beetles, worms and caterpillars','down','across Europe','Britain had about 1.5 million in the 1990s. Two estimates in 2018 came to 879,000 and 522,000.','Western and northern Europe','People also took it to New Zealand.',[[EU_WEST+' DK ES PT IT SI CZ '+BALTIC],['PL',0,56,0,18],['NO SE',0,63],['FI',0,64],['RU',55,63,27,46]]],
+ Newt:['Triturus cristatus','Up to about 15 cm long','Tadpoles, worms and insects','down','worldwide','Many of its ponds have been lost. Nobody has a full count.','Northern and central Europe, into Siberia','',[['GB',0,58],['FR',46],['BE NL LU DE CH DK PL CZ SK RO MD BY '+BALTIC],['AT',47.6],['UA',48],['NO SE',0,64],['FI',0,63],['RU',52,60,20,68]]],
+ Firefly:['Lampyris noctiluca','Females up to 25 mm long','Young ones eat slugs and snails','down','in Britain','Counts of glowing females in south-east England fell by about 3.5% a year from 2001 to 2018.','Europe and Asia, as far as China','',[['GB',0,58],['FR BE NL LU DE CH AT DK ES PT IT UA BY '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['TR',39],['NO SE FI',0,64],['RU',45,60,20,130],['KZ MN',46],['CN',40,55,108,136]]],
+ 'Field mouse':['Apodemus sylvaticus','8 to 11 cm, plus its tail','Seeds, nuts, berries and insects','same','worldwide','An estimate from 2018 put it at about 40 million in Britain alone.','Europe and north-west Africa','',[[EU_WEST+' DK IS ES PT IT UA BY LT LV '+EU_MID+' '+EU_SOUTH],['NO SE',0,63],['TR',0,42,0,33],['MA DZ TN',33]]],
+ Toad:['Bufo bufo','8 to 13 cm long','Slugs, worms and insects','down','in Britain','One study found that numbers in the UK have fallen by 41% since 1985.','Most of Europe, east into Siberia','',[['GB BE NL LU DE CH AT DK IT UA BY TR '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['FR',45,51.5,1,9],['NO SE FI',0,66],['RU',50,64,20,105]]],
+ Spider:['Eresus sandaliatus','Females 8 to 16 mm long','Beetles and other insects','up','in Britain','Britain once had just one known group. Since 2000, releases in Dorset have started more than 20.','Northern and central Europe','',[['GB',50.4,51,-2.8,-1.6],['DK DE NL BE LU PL CZ AT CH LT'],['FR',46.5],['SE',0,58.5],['NO',0,59.6],['IT',45.3]]],
+ Gecko:['Tarentola mauritanica','Up to about 15 cm long','Insects and spiders','same','worldwide','Nobody has counted them all. It does well in towns, and it is spreading in the south of France.','Around the Mediterranean Sea','It has also reached the Americas.',[['ES PT'],['FR',0,44.4],['IT',0,44.6],['HR',0,45.4,13,17.2],['GR AL'],['MA DZ TN',31],['LY EG',30.5]]],
+ 'Hermit crab':['Clibanarius erythropus','2 to 4 cm long','Seaweed and scraps','up','in Britain','It came back to Cornwall in 2016. A search the next year counted 29.','Mediterranean, Black Sea and nearby Atlantic coasts','',[['~',31,50.4,-10,3.5],['~',31,45.8,3.5,27],['~',31,37.2,27,36.5],['~',41,47,27,42]]],
+ Scorpion:['Tetratrichobothrius flavicaudis','35 to 45 mm long','Mostly woodlice','none','','The colony at Sheerness docks may hold over 10,000, but that is only a rough guess.','Southern Europe and north-west Africa','Ring: a colony brought to Kent.',[['IT'],['FR',0,45.2],['ES',40.5,43,-1,4],['MA DZ TN',34.8],['@',51.44,.76]]],
+ Axolotl:['Ambystoma mexicanum','Usually about 23 cm long','Worms, insects and small fish','down','in the wild','Fewer than 1,000 may be left in the wild. Many more live in tanks around the world.','Canals and lakes in the south of Mexico City','',[['@',19.28,-99.1]],'mexico'],
+ Earthworm:['Lumbricus terrestris','Up to about 25 cm long','Dead leaves','down','in the UK','One study estimated that the UK lost 33% to 41% of its earthworms, of every kind, in 25 years.','Western Europe','People also took it to North America.',[[EU_WEST+' DK PL CZ SI '+BALTIC],['NO SE FI',0,63],['ES PT',40],['IT',43]]],
+ 'Moss sprite':['','','','','','','Stories from the forests of Germany','',[['DE']]],
+ 'Ember drake':['','','','','','','Stories told in England long ago','',[['GB',49.9,55.2,-5.8,2]]]
+};
+const trendInfo={up:['Rising','j'],down:['Falling','r'],same:['Steady','z'],mix:['Mixed news','c'],none:['Not known','c']};
 // The warden's notices: id, title, critter, releases needed, coins, gift, the habitat it must leave from.
 const notices=[
  {id:'frog',title:'Frog pond rescue',kind:'Frog',need:3,gift:'pads',rows:(c,t)=>[['Full pond',c.pool,1],['Moss',c.moss,1],['Algae',t.chores.filter(j=>j.name==='Algae').length,0,true]]},
@@ -633,7 +662,13 @@ const notices=[
  {id:'cricket',title:'Field song',kind:'Cricket',need:3,coins:200,rows:c=>[['Grass tufts',c.grass,4],['Warmth',c.deg,24]]},
  {id:'spider',title:'Webs on the heath',kind:'Spider',need:3,coins:300,rows:c=>[['Heather',c.heather,2],['Branch',c.branch,1],['Cover',c.cover,5]]}
 ];
-const popNames=['Critical','Struggling','Recovering','Thriving'],popColours=['r','f','m','l'],noticeFor=k=>notices.find(q=>q.kind===k);
+const popNames=['Rare','A few','Growing','Thriving'],popColours=['r','f','m','l'],noticeFor=k=>notices.find(q=>q.kind===k);
+// ---- Your story. Every real species starts at its real Red List status and real trend, then releases and habitat work change a made-up future.
+// Heights run from 0 to 6, one step for each status. The sixth is the game's own. A species nobody has assessed starts in the middle.
+const realKinds=kinds.filter(k=>redList[k][0]!=='FT'),storyStart={CR:.5,EN:1.5,VU:2.5,NE:3,NT:3.5,LC:4.5},storyDrift={down:-.6,up:.4},STORYPAY=50,
+storyNames=['Critically endangered','Endangered','Vulnerable','Near threatened','Least concern','Thriving'],storyTints=['#f1b0a4','#f8c5a3','#fbdfab','#eeeaa9','#d3e8ae','#aedb9a'],storyInks=['r','#b4481f','d','#82740f','j','j'];
+// Species without a notice form a group of their own, with the same graph and habitat work.
+const groups=realKinds.map(k=>noticeFor(k)||{id:k,title:k,kind:k,need:3,free:true}).sort((a,b)=>storyStart[redList[a.kind][0]]-storyStart[redList[b.kind][0]]),groupFor=k=>groups.find(q=>q.kind===k);
 function newReserve(n){return {at:floor(n),homes:{},pop:{},follow:null,news:[],past:{},work:{}}}
 // ---- Cards. Every species has four, one for each milestone, and shop achievements earn special ones.
 // state.cards is absent until the first is earned: {got:{id:when}, news:[ids not opened yet], hatched}. Ids are "Frog:0" or "star:walker".
@@ -820,6 +855,10 @@ function validReserve(s){
  const r=s.reserve,nat=x=>Number.isSafeInteger(x)&&x>=0,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>notices.some(q=>q.id===x);
  return r==null||obj(r)&&nat(r.at)&&obj(r.homes)&&Object.entries(r.homes).every(([k,n])=>kinds.includes(k)&&nat(n))&&
  obj(r.pop)&&Object.entries(r.pop).every(([k,n])=>id(k)&&nat(n)&&n<=notices.find(q=>q.id===k).need)&&
+ // Habitat work for species without a notice, the best status each has reached, and good news not opened yet.
+ (r.care==null||obj(r.care)&&Object.entries(r.care).every(([k,a])=>groupFor(k)?.free&&Array.isArray(a)&&a.length<=5&&a.every(nat)))&&
+ (r.best==null||obj(r.best)&&Object.entries(r.best).every(([k,n])=>realKinds.includes(k)&&nat(n)&&n<6))&&
+ (r.ups==null||Array.isArray(r.ups)&&r.ups.length<=99&&r.ups.every(a=>Array.isArray(a)&&a.length===3&&realKinds.includes(a[0])&&nat(a[1])&&nat(a[2])&&a[1]<a[2]&&a[2]<6))&&
  // Dates of each release and of paid habitat work. Only a finished notice can have more releases than its count, or any work.
  [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||id(r.follow))&&Array.isArray(r.news)&&r.news.length<=notices.length&&r.news.every(id)
 }
@@ -1041,7 +1080,7 @@ function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let f
 function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
-const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',better:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
@@ -1059,8 +1098,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.36.1';
+const VERSION='0.37.0';
 const CHANGES=[
+ ['0.37.0','Real lives, your story',['Every species page now has a map of its real native home, and facts about its size, food and numbers.','Each real species has a graph. It starts from its real status and trend, then your releases and habitat work change its story.','Lift a species to a better status and the reserve pays 50 coins for each step.','All 18 real species can now have habitat work.']],
  ['0.36.1','Why is it snowing?',['The Wildlife map now names the season and shows when it ends.','Tap the season under the map to see why the land looks as it does, and what will change next.']],
  ['0.36.0','Every one is different',['New critters now have their own markings, such as spots, stripes or patches, in five colours.','Some have Socks, a Mask or a Star too.','Young take each part of their look from one parent, with a small chance of something new.','Moonlit critters have glowing gold markings.','Tap the underlined coat on a critter\'s page to see its look. Critters you already have stay the same.']],
  ['0.35.1','Play offline',['The game now opens without a connection. Open it once online first.','Settings has a Play offline page. On iPhone and iPad it shows how to move your game to the Home Screen app.','When a new version is out, the game offers it and saves before it updates.','Opening the game in a second tab pauses the first, so an old tab can no longer save over newer progress.']],
@@ -1561,7 +1601,7 @@ function retire(t,p,n){
  if(!t.mate&&!freeYoung(t,n))return false;
  let gift=relics[p.kind]||'Leaf print',who=p.name||p.kind;
  joinReserve(t,p,n);
- entry(p).relics.push({name:who,at:n,gift});remind({...p,name:who},n,gift);
+ entry(p).relics.push({name:who,at:n,gift});storyCheck(n);remind({...p,name:who},n,gift);
  historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;
  if(p===t.pet)t.pet=t.mate||null;
  delete t.mate;delete t.court;t.plan=null;t.step=8;tidyPlaces(t,t.pet);
@@ -1569,7 +1609,7 @@ function retire(t,p,n){
  return true
 }
 // ---------- The nature reserve. It opens with the first release. A notice counts a healthy adult that leaves from the right habitat.
-const popOf=q=>state.reserve?.pop[q.id]||0,noticeDone=q=>popOf(q)>=q.need;
+const popOf=q=>(q.free?state.reserve?.homes[q.kind]:state.reserve?.pop[q.id])||0,noticeDone=q=>popOf(q)>=q.need;
 function levelFor(q,n){return !n?0:n>=q.need?3:n*2>=q.need?2:1}
 function popLevel(q){return levelFor(q,popOf(q))}
 function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=5*DAY)}
@@ -1591,14 +1631,41 @@ function joinReserve(t,p,n){
  r.news.push(q.id);if(q.coins)state.coins+=q.coins;if(q.gift)unlockDecor(q.gift)
 }
 // ---------- Populations over time. Nothing is stored but dates, so a graph can never disagree with the notices.
-// The numbers belong to the game's reserve. They are not real counts and never change a species' Red List status.
+// The numbers belong to the game's reserve. They are not real counts and never change a species' real Red List status.
 const popBands=[0,10,25,50],POP_TOP=230,workCosts=[250,500,1000,2000,3000],
-workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather'};
-const worksOf=q=>state.reserve?.work?.[q.id]?.length||0;
+workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil'};
+const workDates=q=>state.reserve?.[q.free?'care':'work']?.[q.id]||[],worksOf=q=>workDates(q).length;
 function reserveEvents(q){
- let r=state.reserve;if(!r)return [];
+ let r=state.reserve;if(!r)return [];if(q.free)return storyEvents(q);
  let times=[...(r.past?.[q.id]||[])].sort((a,b)=>a-b);while(times.length<popOf(q))times.unshift(r.at);
- return [...times.map((at,i)=>({at,go:i+1})),...(r.work?.[q.id]||[]).map((at,i)=>({at,work:i+1}))].sort((a,b)=>a.at-b.at)
+ return withWork(q,times)
+}
+function withWork(q,times){return [...times.map((at,i)=>({at,go:i+1})),...workDates(q).map((at,i)=>({at,work:i+1}))].sort((a,b)=>a.at-b.at)}
+// Every release of a species counts in its story, whichever home it left. Keepsakes hold the dates.
+function storyEvents(q){
+ let r=state.reserve;if(!r)return [];
+ let times=(state.log?.[q.kind]?.relics||[]).filter(a=>a.gift!=='Golden heart').map(a=>floor(a.at??r.at)).sort((a,b)=>a-b).slice(-99),n=min(99,r.homes[q.kind]||0);
+ while(times.length<n)times.unshift(min(r.at,times[0]??r.at));return withWork(q,times.slice(-n||99))
+}
+const storyFrom=q=>min(state.reserve.at,storyEvents(q)[0]?.at??Infinity);
+// Without help, a species carries on the way its real numbers are going, and slows as it goes.
+function storyAlone(q,at,from=storyFrom(q)){return clamp(storyStart[redList[q.kind][0]]+(storyDrift[nature[q.kind][3]]||0)*(1-Math.exp(-max(0,at-from)/(60*DAY))),.08,5.95)}
+// The first release ends the drift. Each one lifts the line at once, and again as its young grow up over the next few weeks.
+function storyAt(q,at,list=storyEvents(q),from=storyFrom(q)){
+ let v=storyAlone(q,min(at,list[0]?.at??at),from);
+ for(let e of list){if(e.at>at)break;v+=.2+(e.go?.2:.1)*(1-Math.exp(-(at-e.at)/(8*DAY)))}
+ return min(v,5.95)
+}
+const storyBand=v=>clamp(floor(v+1e-9),0,5),storyBest=q=>state.reserve?.best?.[q.kind]??storyBand(storyStart[redList[q.kind][0]]);
+// Reaching a better status for the first time is good news. It waits at the reserve, with its coins.
+let storySeen=0;
+function storyCheck(n=now()){
+ let r=state.reserve;storySeen=n;if(!r)return;
+ for(let q of groups){
+ let list=storyEvents(q);if(!list.length)continue;
+ let was=storyBest(q),is=storyBand(storyAt(q,n,list));if(is<=was)continue;
+ (r.best??={})[q.kind]=is;let ups=r.ups??=[],old=ups.find(a=>a[0]===q.kind);if(old)old[2]=is;else ups.push([q.kind,was,is])
+ }
 }
 // With nobody to help, a group dwindles slowly but never dies out.
 function naturalPop(at){return 4+5*Math.exp(-max(0,(at-(state.reserve?.at??at))/DAY+7)/25)}
@@ -1616,13 +1683,11 @@ function populationAt(q,at,list=reserveEvents(q)){
  return v==null?naturalPop(at):grow(at)
 }
 const bandOf=v=>v>=50?3:v>=25?2:v>=10?1:0;
-// Each status gets an equal band, so the height of the line reads as status rather than headcount.
-function popHeight(v){let b=bandOf(v),top=b<3?popBands[b+1]:POP_TOP;return (b+min(1,(v-popBands[b])/(top-popBands[b])))/4}
 function doWork(q){
  let n=worksOf(q),cost=workCosts[n];
  if(!noticeDone(q)||n>=workCosts.length)return false;
  if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
- state.coins-=cost;((state.reserve.work??={})[q.id]??=[]).push(now());historyAt=null;fx('win');save();return true
+ state.coins-=cost;((state.reserve[q.free?'care':'work']??={})[q.id]??=[]).push(now());storyCheck();historyAt=null;fx('win');save();return true
 }
 // The notice being followed, or the first unfinished one for a critter you have met.
 function followed(){
@@ -1891,7 +1956,7 @@ function tick(n=Date.now()){
  if(state.noBarrel)state.rain=n;let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free*(state.bigBarrel?2:1));state.rain+=free*4*HR}
  rainFill(n);
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
- state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);moonRewards();checkFavours();announceSeason()
+ state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);if(n-storySeen>10*60000||n<storySeen)storyCheck(n);moonRewards();checkFavours();announceSeason()
 }
 // ---- Water in a dish or pond. a.w counts whole pours, and a.dry is when the next one is gone. Each drink brings that nearer.
 const DRINK=HR/2,TOPUP=.75;
@@ -2242,7 +2307,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -2410,7 +2475,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(state.reserve?.news.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
@@ -2525,7 +2590,7 @@ function nextGoal(){
  if(found<kinds.length)return {s:'Find all '+kinds.length+' species.',n:found,of:kinds.length,icon:'book',go:book};
  let pal=state.slots===3&&closestFriend();
  if(pal)return {s:'Raise '+petName(pal.p)+' to Best friend to unlock bay 4.',n:pal.n,of:10,unit:'d',icon:'heart',go:()=>{bayID=3;show('bay')}};
- let grow=state.reserve&&notices.filter(q=>noticeDone(q)&&worksOf(q)<workCosts.length).sort((a,b)=>worksOf(a)-worksOf(b))[0];
+ let grow=state.reserve&&groups.filter(q=>noticeDone(q)&&worksOf(q)<workCosts.length).sort((a,b)=>worksOf(a)-worksOf(b)||!!a.free-!!b.free)[0];
  if(grow){let c=workCosts[worksOf(grow)];return {s:workNames[grow.id]+' to help the reserve '+plural(grow.kind,2)+'.',n:min(state.coins,c),of:c,icon:'coin',go:()=>openHistory(grow)}}
  return null
 }
@@ -2638,6 +2703,7 @@ function guideStep(t,c){
  if(t.mate&&t.introduce)return [petName(p)+' and '+petName(t.mate)+' are a pair! Tap here to see how they can raise a family.',()=>meetPair(t)];
  let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);
  if(baby)return ['A baby '+baby.kind.toLowerCase()+' has hatched! Tap here to meet it.',()=>meetBaby(baby)];
+ if(state.reserve?.ups?.length&&!state.reserve.news.length)return [plural(state.reserve.ups[0][0],2).replace(/^./,a=>a.toUpperCase())+' are doing better in your story! Tap here for the good news.',openReserve];
  if(state.reserve?.news.length)return [notices.find(q=>q.id===state.reserve.news[0]).title+' is complete! Tap here to see the reserve.',openReserve];
  let stuck=state.tanks.find(b=>b.young?.raise>=FAMILY);if(stuck)return [youngName(stuck.young)+' is ready to move out. Tap here to make room in your carrier.',()=>show('carrier')];
  let grown1=carried().find(a=>a.flown);if(grown1&&floor(T/10)%2===0)return [youngName(grown1)+' has left its parents. Tap here to find it a home.',()=>openCritter(grown1)];
@@ -9533,7 +9599,7 @@ function mapView(){
  if(talesOpen()){let k=trailOut();hit('Deep wood',u-14,v-13,29,27,()=>openTales());if(k){let b=round(sin(T*4)*1.5);for(let j=0;j<4;j++)if(sin(T*3+j*1.6)>-.2)dot(u+sin(T*.9+j*1.7)*11,v-2+cos(T*1.1+j*2.1)*8,tales[k].light[j%2]);frame(u-7,v-19+b,15,15,tales[k].light[0],'k','w');txt('!',u,v-16+b,'k')}else if(!state.tales)callMark(u+9,v-15,'New')}
  else{let w=tw(TALES)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(TALES,u,v+6,'g');if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}hit('Locked Deep wood',u-14,v-13,29,27,()=>{mapPeek=id;chime(330)})}
  }
- else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
+ else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
  else{
  let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(areaOf(id)>=open){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
  hit((shut?'Locked ':'')+sites[id][0],u-14,v-13,29,27,()=>{if(shut){mapPeek=id;return chime(330)}mapPeek=null;spotID=id;chime(520)})
@@ -10215,12 +10281,15 @@ function farewellView(){
 }
 // ---------- The nature reserve. Six corners of one landscape recover as their notices fill.
 let noticeID='frog',redID='Frog',redFrom='',doneID='frog';
-function openReserve(){if(state.reserve?.news.length)return openRestored();show('reserve')}
+function openReserve(){if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
+let better=[];
+function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fx('win');save()}
 function openRestored(){doneID=state.reserve.news.shift();show('restored');fx('win');save()}
 function openNotice(q){noticeID=q.id;show('notice')}
 // A species keeps its name, status and notices to itself until it has been found.
 const met=k=>state.known.includes(k),noticeTitle=q=>met(q.kind)?q.title:'Mystery notice';
-function openRed(k,from=panel){if(!met(k))return notify('Find this critter first');redID=k;redFrom=from==='redcard'?'':from;show('redcard')}
+let factTab=0;
+function openRed(k,from=panel){if(!met(k))return notify('Find this critter first');redID=k;if(from!=='redcard')factTab=0;redFrom=from==='redcard'?'':from;show('redcard')}
 const redOf=k=>redLevels[redList[k][0]];
 function redBadge(k,x,y){frame(x,y,17,15,redOf(k)[1],'b','w',1);if(!mythic(k))return txt(redList[k][0],x+8,y+4,'k');let u=x+8,v=y+7;rect(u,v-3,1,7,'#5a3c80');rect(u-3,v,7,1,'#5a3c80');rect(u-1,v-1,3,3,'#5a3c80');dot(u,v,'w')}
 function redChip(k,y){
@@ -10237,12 +10306,77 @@ function redCard(k,y){
  let n=wrap(fact,150).length;textBlock(fact,X,y+101-(n>3?5:0),150,'j');
  frame(X-79,y+138,158,51,'#e1f3bc','j','w');txt('You can help',X,y+143,'j');textBlock(tip,X,y+156,146,'b')
 }
+// An arrow for a real trend: up, down, level, or a question mark.
+function trendMark(t,x,y){
+ let c=trendInfo[t][1];if(t==='none')return txt('?',x+3,y,c);
+ if(t==='same')return rect(x,y+3,7,2,c);
+ if(t==='mix'){rect(x,y+5,2,2,c);rect(x+2,y+3,2,2,c);rect(x+4,y+5,2,2,c);return rect(x+6,y+3,2,2,c)}
+ for(let j=0;j<4;j++)rect(x+3-j,t==='up'?y+j:y+6-j,1+2*j,1,c);rect(x+2,t==='up'?y+4:y,3,3,c)
+}
+const rangeGrids={},rangeCache={};
+function rangeGrid(id){
+ if(rangeGrids[id])return rangeGrids[id];
+ let m=maps[id],a=[];for(let i=0;i<m.s.length;i+=2)for(let n=mapABC.indexOf(m.s[i+1]);n--;)a.push(mapABC.indexOf(m.s[i]));
+ return rangeGrids[id]=a
+}
+// Is this square part of a species' native home?
+function nativeAt(k,id,i,a=rangeGrid(id)){
+ let m=maps[id],lon=m.l+(i%m.w+.5)*m.dx,lat=m.t-(floor(i/m.w)+.5)*m.dy,c=a[i];
+ // A limit inside a country wavers a little, because no animal lives up to a ruled line.
+ let u=.9*sin(lon*.5)+.6*sin(lon*1.7),v=1.1*sin(lat*.9)+.7*sin(lat*2.3);
+ return nature[k][8].some(([who,s=-90,n=90,w=-180,e=180])=>who!=='@'&&(/GB|~/.test(who)?lat>=s&&lat<=n&&lon>=w&&lon<=e:lat+u>=s&&lat+u<=n&&lon+v>=w&&lon+v<=e)&&(who==='~'?!c&&[1,-1,m.w,-m.w].some(d=>a[i+d]):c>1&&who.split(' ').includes(mapCodes[c])))
+}
+// Runs of land and of native home, worked out once for each species and map.
+function rangeRuns(k,id){
+ let key=k+id;if(rangeCache[key])return rangeCache[key];
+ let m=maps[id],a=rangeGrid(id),out=[];
+ for(let y=0;y<m.h;y++)for(let x=0,last='',from=0;x<=m.w;x++){
+ let i=y*m.w+x,c=x===m.w?'':nativeAt(k,id,i,a)?'on':a[i]?'land':'';
+ if(c===last)continue;if(last)out.push([from,y,x-from,last]);last=c;from=x
+ }
+ return rangeCache[key]=out
+}
+const rangeSpot=(m,lat,lon)=>[round((lon-m.l)/m.dx-.5),round((m.t-lat)/m.dy-.5)];
+function rangeMap(k,id,x,y,inset){
+ let m=maps[id];frame(x-2,y-2,m.w+4,m.h+4,'#a9dcea','c','h',1);rect(x,y,m.w,m.h,'#a9dcea');
+ for(let j=6;j<m.h;j+=13)for(let i=j*7%23;i<m.w;i+=29)rect(x+i,y+j,3,1,'#c3e9f1');
+ let runs=rangeRuns(k,id);for(let [u,v,w] of runs)rect(x+u,y+v+1,w,1,'#6db3c9');
+ for(let [u,v,w,c] of runs)rect(x+u,y+v,w,1,c==='on'?'#3f9147':'#ecdba9');
+ // Light catches the top of each patch, so it sits like the tiles on the Wildlife map.
+ for(let [u,v,w,c] of runs)if(c==='on'&&(v*7+u)%5<2)rect(x+u,y+v,min(w,3),1,'#7cc25a');
+ if(inset){let n=maps[inset],[u,v]=rangeSpot(m,n.t,n.l),[p,q]=rangeSpot(m,n.t-n.h*n.dy,n.l+n.w*n.dx);for(let [a,b,c,d] of [[u,v,p-u,1],[u,q,p-u+1,1],[u,v,1,q-v],[p,v,1,q-v]])rect(x+a,y+b,c,d,'r')}
+ for(let [who,lat,lon] of nature[k][8])if(who==='@'){
+ let [u,v]=rangeSpot(m,lat,lon);if(u<3||v<3||u>m.w-4||v>m.h-4)continue;
+ rect(x+u-1,y+v-1,3,3,'r');if(sin(T*4)>-.3)for(let [a,b,c,d] of [[-3,-3,7,1],[-3,3,7,1],[-3,-2,1,5],[3,-2,1,5]])rect(x+u+a,y+v+b,c,d,'r')
+ }
+}
+function nativeCard(k,y){
+ let [,,,,,,home,note,,close='europe']=nature[k],n=wrap(home,166).length;
+ textBlock(home,X,y+(n>1?0:5),166,'j');
+ rangeMap(k,'world',X-84,y+26,close);rangeMap(k,close,X-84,y+99);
+ let s=mythic(k)?'Not a real animal':'Native home',w=tw(s)+12,x=X-round(w/2);
+ if(k==='Axolotl')rect(x+1,y+205,3,3,'r');else{rect(x,y+202,7,7,'k');rect(x+1,y+203,5,5,'#3f9147')}
+ txt(s,x+11,y+202,'b','left');if(note)txt(note,X,y+215,'c')
+}
+function factCard(k,y){
+ let [sci,size,eats,trend,where,count]=nature[k],[word,ink]=trendInfo[trend];
+ frame(X-85,y,170,43,'#d6eed8','j','w');petSprite({kind:k,coat:0},X-58,y+21,2,false,{},false);
+ let name=redList[k][1],a=wrap(name,112),top=y+(a.length>1?5:9);a.forEach((l,i)=>txt(l,X+26,top+i*11,'j'));let b=wrap(sci,112);b.forEach((l,i)=>txt(l,X+26,top+a.length*11+2+i*10,'c'));
+ [['Size',size],['Eats',eats]].forEach(([s,t],i)=>{let v=y+47+i*30;frame(X-85,v,170,28,'w','d','g');txt(s,X-77,v+10,'c','left');let l=wrap(t,120);l.forEach((q,j)=>txt(q,X+18,v+(l.length>1?5:10)+j*11,'b'))});
+ let v=y+107,s=word+(where?' '+where:'');frame(X-85,v,170,91,'#fff1b2','e','w');txt('How many are there?',X,v+7,'c');
+ let w=tw(s)+13,x=X-round(w/2);trendMark(trend,x,v+21);txt(s,x+13,v+21,ink,'left');
+ textBlock(count,X,v+37,154,'b');txt('Checked in December 2026',X,y+204,'c')
+}
 function redView(){
- let y=modalBox(312,redID);
- petSprite({kind:redID,coat:0},X,y+17,2,false,state.known.includes(redID)?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
- redCard(redID,y+40);
- btn(redFrom&&redFrom!=='status'?'Back':'All species',X-85,y+240,84,27,()=>show(redFrom||'status'),'gold');hits.at(-1).label='Back from status';
- btn('Reserve',X+1,y+240,84,27,openReserve,'green','leaf')
+ let story=!mythic(redID),y=modalBox(326,redID),tabs=[['Status','Red List status page'],['Home','Where it lives'],...(story?[['Facts','Facts page']]:[])],w=floor((172-2*tabs.length)/tabs.length);factTab=min(factTab,tabs.length-1);
+ tabs.forEach(([s,label],i)=>{btn(s,X-85+i*(w+2),y-1,w,21,()=>factTab=i,factTab===i?'green':'gold');hits.at(-1).label=label});
+ if(factTab===1)nativeCard(redID,y+27);else if(factTab)factCard(redID,y+26);else{
+ petSprite({kind:redID,coat:0},X,y+42,2,false,state.known.includes(redID)?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
+ redCard(redID,y+64)
+ }
+ btn(redFrom&&redFrom!=='status'?'Back':'All species',X-85,y+258,84,27,()=>show(redFrom||'status'),'gold');hits.at(-1).label='Back from status';
+ if(story)btn('Your story',X+1,y+258,84,27,()=>{if(!state.reserve)return notify('Release a grown critter to start its story');openHistory(groupFor(redID))},'green','leaf');
+ else btn('Reserve',X+1,y+258,84,27,openReserve,'green','leaf')
 }
 let statusPage=0;
 function statusView(){
@@ -10361,14 +10495,14 @@ function releasedView(){
  let a=lastRelease;if(!a)return openReserve();
  let q=notices.find(b=>b.id===a.id),y=modalBox(278,'Welcome home!');reserveScene(y,a,a.start);
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
- if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned six notices for you.':'The reserve feels a little more alive.',X,y+147,156,'b');
- let news=state.reserve.news.length;
+ if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned seven notices for you.':'The reserve feels a little more alive.',X,y+147,156,'b');
+ let news=state.reserve.news.length+(state.reserve.ups?.length||0);
  btn(news?'See the good news!':'Nature reserve',X-85,y+176,170,30,openReserve,'green',news?'heart':'leaf');
  btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')
 }
 function restoredView(){
  let q=notices.find(a=>a.id===doneID),y=modalBox(288,q.title);reserveScene(y);
- txt('Critical',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
+ txt('Rare',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
  textBlock('The '+plural(q.kind,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
  frame(X-85,y+162,170,43,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-66,y+182,2);txt('From the warden',X+14,y+169,'c');txt(giftText(q),X+14,y+180,'j');txt(q.coins?'Added to your jar':'Now in your tanks',X+14,y+191,'b');
  btn('Nature reserve',X-85,y+212,112,30,openReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
@@ -10376,71 +10510,82 @@ function restoredView(){
 // How each group is doing, side by side. Every graph shares one status scale and the same dates.
 let historyID='frog',historyAt=null,historyAll=true;
 function openHistory(q){historyID=q.id;historyAt=null;historyAll=true;show('history')}
-function historySpan(all=true){let to=now(),from=min(state.reserve.at-4*DAY,to-10*DAY);return [all?from:max(from,to-30*DAY),to]}
-const bandTints=['#f6c6b8','#fbdfab','#ecf0b4','#c6e6aa'];
+function historySpan(all=true,q=null){let to=now(),from=min((q?storyFrom(q):state.reserve.at)-4*DAY,to-10*DAY);return [all?from:max(from,to-30*DAY),to]}
 function popGraph(q,x,y,w,h,[from,to],big=false){
- let list=reserveEvents(q),at=i=>from+(to-from)*i/(w-1),up=v=>y+h-2-round(popHeight(v)*(h-3)),px=t=>x+round((t-from)/(to-from)*(w-1));
- for(let i=0;i<4;i++){let a=round(h*(3-i)/4),b=round(h*(4-i)/4);rect(x,y+a,w,b-a,bandTints[i]);if(i<3)rect(x,y+a,w,1,'#fff9dc')}
+ let list=storyEvents(q),start=storyFrom(q),at=i=>from+(to-from)*i/(w-1),up=v=>y+h-2-round(v/6*(h-3)),px=t=>x+round((t-from)/(to-from)*(w-1)),line=t=>storyAt(q,t,list,start),lone=t=>storyAlone(q,t,start);
+ for(let i=0;i<6;i++){let a=round(h*(5-i)/6),b=round(h*(6-i)/6);rect(x,y+a,w,b-a,storyTints[i]);if(i<5)rect(x,y+a,w,1,'#fff9dc')}
  if(big){
- for(let i=0;i<w;i+=5)rect(x+i,up(naturalPop(at(i))),3,1,'A')
+ // Short names sit in whichever end of their band the lines leave clear.
+ let ys=Array.from({length:w},(_,i)=>[up(line(at(i))),up(lone(at(i)))]);
+ storyNames.forEach((s,i)=>{
+ if(!i)s='Critical';let n=tw(s),a=round(h*(5-i)/6)+5,spots=[3,w-n-3,round((w-n)/2),round((w-n)/4),round((w-n)*3/4)],hits=u=>ys.slice(max(0,u-3),u+n+3).filter(p=>p.some(b=>b>y+a-3&&b<y+a+9)).length;
+ let u=spots.reduce((b,c)=>hits(c)<hits(b)?c:b);if(hits(u)<n/3)txt(s,x+u,y+a,'c','left')
+ });
+ for(let i=0;i<w;i+=5)rect(x+i,up(lone(at(i))),3,1,'A')
  }
- // Labels take whichever corner of their band the lines leave clear.
- if(big){
- let ys=Array.from({length:w},(_,i)=>[up(populationAt(q,at(i),list)),up(naturalPop(at(i)))]);
- popNames.forEach((s,i)=>{
- let n=tw(s),a=y+round(h*(3-i)/4),spots=[[3,3],[3,13],[w-n-3,13],[w-n-3,3],[round((w-n)/2),13],[round((w-n)/2),3]],hits=([u,v])=>ys.slice(max(0,u-4),u+n+4).filter(p=>p.some(b=>b>a+v-4&&b<a+v+11)).length;
- let [u,v]=spots.reduce((b,c)=>hits(c)<hits(b)?c:b);txt(s,x+u,a+v,'c','left')
- })
- }
- let last=up(populationAt(q,from,list));
- for(let i=0;i<w;i++){let v=up(populationAt(q,at(i),list));rect(x+i,min(v,last),1,abs(v-last)+(big?2:1),'j');last=v}
- for(let e of list){if(e.at<from)continue;let u=min(x+w-3,max(x+2,px(e.at))),v=up(populationAt(q,e.at,list));if(big)popMark(u,v,!!e.work);else rect(u-1,v-1,3,3,e.work?'z':'j')}
- return {px,up,at,list}
+ let last=up(line(from));
+ for(let i=0;i<w;i++){let v=up(line(at(i)));rect(x+i,min(v,last),1,abs(v-last)+(big?2:1),'j');last=v}
+ for(let e of list){if(e.at<from)continue;let u=min(x+w-3,max(x+2,px(e.at))),v=up(line(e.at));if(big)popMark(u,v,!!e.work);else rect(u-1,v-1,3,3,e.work?'z':'j')}
+ return {px,up,at,list,line,lone}
 }
 function popMark(u,v,work){
  if(work){rect(u-3,v-3,7,7,'w');rect(u-2,v-2,5,5,'z');rect(u-1,v-1,3,3,'q')}
  else{for(let j=-4;j<5;j++)rect(u-4+abs(j),v+j,9-2*abs(j),1,'w');for(let j=-3;j<4;j++)rect(u-3+abs(j),v+j,7-2*abs(j),1,'j');rect(u,v-1,1,3,'m')}
 }
+let trendPage=0;
 function trendsView(){
- let y=hubBox(326,'Populations over time');if(!state.reserve)return openReserve();
- let span=historySpan();txt('What your releases have changed',X,y,'j');
- notices.forEach((q,i)=>{
- let v=y+12+i*34,n=popLevel(q),known=state.known.includes(q.kind);
- frame(X-85,v,170,33,'w','d','g');petSprite({kind:q.kind,coat:0},X-71,v+15,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
- txt(known?plural(q.kind,2).replace(/^./,a=>a.toUpperCase()).replace('Sand lizards','Lizards'):'???',X-58,v+7,'b','left');txt(popNames[n],X-58,v+19,n===3?'j':n?'c':'r','left');
- popGraph(q,X-3,v+4,83,24,span);hit(q.title+' graph',X-85,v,170,33,()=>openHistory(q))
+ let y=hubBox(336,'Your story so far');if(!state.reserve)return openReserve();
+ let span=historySpan(),pages=Math.ceil(groups.length/6),n=now();trendPage%=pages;txt('Real life so far, then your story',X,y,'j');
+ groups.slice(trendPage*6,trendPage*6+6).forEach((q,i)=>{
+ let v=y+13+i*36,known=met(q.kind),b=storyBand(storyAt(q,n));
+ frame(X-85,v,170,35,'w','d','g');petSprite({kind:q.kind,coat:0},X-71,v+16,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
+ txt(known?groupName(q):'???',X-57,v+8,'b','left');if(known)txt(b?storyNames[b]:'Critical',X-57,v+20,storyInks[b],'left');
+ if(known){popGraph(q,X+22,v+4,58,26,span);hit(groupName(q)+' graph',X-85,v,170,35,()=>openHistory(q))}else txt('Not found yet',X+50,v+13,'c')
  });
- txt('Game numbers, not real counts',X,y+253,'c')
+ btn('Page '+(trendPage+1)+'/'+pages,X-85,y+231,170,23,()=>trendPage++,'gold');
+ txt('Game numbers, not real counts',X,y+260,'c')
 }
+const groupName=q=>plural(q.kind,2).replace(/^./,a=>a.toUpperCase());
 function historyView(){
- let q=notices.find(a=>a.id===historyID);if(!state.reserve)return openReserve();
- let n=now(),y=modalBox(318,met(q.kind)?'Reserve '+plural(q.kind,2):'Mystery critters'),level=popLevel(q),long=n-state.reserve.at>28*DAY,span=historySpan(historyAll||!long),known=state.known.includes(q.kind);
+ let q=groups.find(a=>a.id===historyID);if(!state.reserve)return openReserve();
+ let n=now(),y=modalBox(344,met(q.kind)?groupName(q):'Mystery critters'),long=n-storyFrom(q)>28*DAY,span=historySpan(historyAll||!long,q),known=met(q.kind),band=storyBand(storyAt(q,n)),real=redList[q.kind][0];
  petSprite({kind:q.kind,coat:0},X-72,y+8,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
- txt('In the reserve:',X-57,y+1,'c','left');txt(popNames[level],X-57,y+12,level===3?'j':level?'c':'r','left');
- if(long){btn(historyAll?'All time':'30 days',X+28,y,57,20,()=>{historyAll=!historyAll;historyAt=null},'gold');hits.at(-1).label='Change dates'}
- let gx=X-84,gy=y+26,w=168,h=92;frame(gx-1,gy-1,w+2,h+3,'w','d','g',1);
- let {px,up,list}=popGraph(q,gx,gy,w,h,span,true),when=historyAt==null?n:clamp(historyAt,span[0],span[1]),u=px(when),v=up(populationAt(q,when,list));
+ txt('In your story:',X-57,y+1,'c','left');txt(storyNames[band],X-57,y+12,storyInks[band],'left');
+ if(long){btn(historyAll?'All time':'30 days',X+34,y,51,20,()=>{historyAll=!historyAll;historyAt=null},'gold');hits.at(-1).label='Change dates'}
+ let gx=X-84,gy=y+26,w=168,h=102;frame(gx-1,gy-1,w+2,h+3,'w','d','g',1);
+ let {px,up,list,line,lone}=popGraph(q,gx,gy,w,h,span,true),when=historyAt==null?n:clamp(historyAt,span[0],span[1]),u=px(when),v=up(line(when));
  for(let i=0;i<h;i+=4)rect(u,gy+i,1,2,'b');box(u-3,v-3,7,7,'k',2);box(u-2,v-2,5,5,'y',1);
  // A tap reads that day, or the nearest release under the finger.
  hit('Population graph. Tap to read a day',gx,gy,w,h,a=>{if(a==null)return;let near=list.filter(e=>e.at>=span[0]).sort((b,c)=>abs(px(b.at)-a)-abs(px(c.at)-a))[0];historyAt=near&&abs(px(near.at)-a)<6?near.at:span[0]+(span[1]-span[0])*clamp((a-gx)/(w-1),0,1);if(historyAt>n-HR&&!list.some(e=>e.at===historyAt))historyAt=null});
- let day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
- txt(day(span[0]),X-84,y+124,'c','left');txt('Today',X+84,y+124,'c','right');
+ let day=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),done=worksOf(q),left=q.need-popOf(q),level=popLevel(q);
+ txt(day(span[0]),X-84,y+133,'c','left');txt('Today',X+84,y+133,'c','right');
  // Marks are named between the dates, lines below them.
- let lx=0,ly=y+127,key=(name,draw,n)=>{draw(lx,ly);txt(name,lx+n,ly-3,'b','left');lx+=n+tw(name)+9};
+ let lx=0,ly=y+136,key=(name,draw,n)=>{draw(lx,ly);txt(name,lx+n,ly-3,'b','left');lx+=n+tw(name)+9};
  lx=X-round((43+(level===3?39:0))/2);key('Release',(u,v)=>popMark(u+3,v,false),10);if(level===3)key('Work',(u,v)=>popMark(u+3,v,true),10);
- lx=X-61;ly=y+140;key('With you',(u,v)=>rect(u,v,10,2,'j'),13);key('Without you',(u,v)=>{for(let i=0;i<3;i++)rect(u+i*4,v,3,1,'A')},14);
- let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when,list)),lone=round(naturalPop(when)),f=e?.go&&(state.friends||[]).find(a=>a.kind===q.kind&&floor(a.at)===e.at);
- frame(X-62,y+151,124,45,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+156,'c');
- txt('About '+pop+' '+(known?plural(q.kind,pop):'living here'),X,y+169,'j');
- txt(e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(q.kind).replace('a','A'))+' joined them':'Without you:  '+lone,X,y+182,'b');
+ lx=X-61;ly=y+149;key('With you',(u,v)=>rect(u,v,10,2,'j'),13);key('Without you',(u,v)=>{for(let i=0;i<3;i++)rect(u+i*4,v,3,1,'A')},14);
+ let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when)),b=storyBand(line(when)),c=storyBand(lone(when)),f=e?.go&&(state.friends||[]).find(a=>a.kind===q.kind&&floor(a.at)===e.at);
+ frame(X-62,y+159,124,55,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+164,'c');
+ txt(e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(q.kind).replace(/^a/,'A'))+' joined them':'About '+pop+' in your reserve',X,y+176,'j');
+ txt('With you:  '+(b?storyNames[b]:'Critical'),X,y+188,storyInks[b]);txt('Without:  '+(c?storyNames[c]:'Critical'),X,y+200,storyInks[c]);
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
- for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+151,21,45,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+173-j,1,1+2*j,'b')}
- txt('Game numbers, not real counts',X,y+203,'c');
- let done=worksOf(q),left=q.need-popOf(q);
- if(level<3)btn('Release '+left+' more to thrive',X-85,y+216,170,29,()=>openNotice(q),'green','leaf');
- else if(done<workCosts.length)btn(workNames[q.id]+'  '+(done+1)+'/'+workCosts.length,X-85,y+216,170,29,()=>{if(state.coins<workCosts[done])return notify('Need '+(workCosts[done]-state.coins)+' more coins');ask(workNames[q.id]+' for '+workCosts[done]+' coins? The '+plural(q.kind,2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<workCosts[done]?'off':'green','',workCosts[done]);
- else btn('Home complete!',X-85,y+216,170,29,openReserve,'green','heart');
- btn('All graphs',X-85,y+250,84,25,()=>show('trends'),'gold');btn('Real life',X+1,y+250,84,25,()=>openRed(q.kind),'gold')
+ for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+159,21,55,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+186-j,1,1+2*j,'b')}
+ txt(real==='NE'?'Not assessed, so it starts halfway.':'Real life now:  '+redLevels[real][0],X,y+219,'b');txt('After that it is a story, not real counts.',X,y+231,'c');
+ let work=workNames[q.id],cost=workCosts[done],here=state.tanks.findIndex(t=>[t.pet,t.mate].some(p=>p?.kind===q.kind));
+ if(level<3)btn('Release '+left+' more '+(q.free?'to start work':'to thrive'),X-85,y+243,170,29,()=>{if(!q.free)return openNotice(q);if(here<0)return show('wild');changeView('home',here)},'green','leaf');
+ else if(done<workCosts.length)btn(work+'  '+(done+1)+'/'+workCosts.length,X-85,y+243,170,29,()=>{if(state.coins<cost)return notify('Need '+(cost-state.coins)+' more coins');ask(work+' for '+cost+' coins? The '+plural(q.kind,2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<cost?'off':'green','',cost);
+ else btn('Home complete!',X-85,y+243,170,29,openReserve,'green','heart');
+ btn('All graphs',X-85,y+276,84,25,()=>{trendPage=floor(groups.indexOf(q)/6);show('trends')},'gold');btn('Real life',X+1,y+276,84,25,()=>openRed(q.kind),'gold')
+}
+// Good news from the story, four species at a time.
+function betterView(){
+ let y=modalBox(103+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');
+ better.forEach(([k,a,b],i)=>{
+ let v=y+15+i*46,q=groupFor(k);frame(X-85,v,170,44,'#e1f3bc','j','w');petSprite({kind:k,coat:0},X-66,v+21,1,false,{},false);
+ txt(groupName(q),X+16,v+5,'b');txt(a?storyNames[a]:'Critical',X+16,v+17,storyInks[a]);txt(storyNames[b],X+16,v+29,'j');trendMark('up',X+16-round(tw(storyNames[b])/2)-13,v+29);
+ hit(groupName(q)+' story',X-85,v,170,44,()=>openHistory(q))
+ });
+ let v=y+17+better.length*46;spr('coin',X-round(tw('+'+pay+' coins')/2)-8,v+4);txt('+'+pay+' coins',X+4,v,'j');
+ btn('Nature reserve',X-85,v+15,112,30,openReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
 }
 function friendsView(){
  let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(pages>1?308:276,'Old friends');friendPage%=pages;
@@ -10452,7 +10597,7 @@ function friendsView(){
  });
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+215,170,28,()=>friendPage=(friendPage+1)%pages,'gold')
 }
-const wildViews={seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

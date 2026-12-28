@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.36.1 · Phase 36.1 · 28 December 2026
+Game version 0.37.0 · Phase 37 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -466,7 +466,7 @@ The original pages could not be opened from the build environment. Check them di
 
 - Every notice also needs Health 70. The first four are from the design document. Sandy bank and Field song were added because those two species are at real risk in Britain.
 - The design has one challenge open at a time. Here one notice is followed, which sets the goal and hints, but any notice can progress. A release is never wasted because the wrong notice was open.
-- Populations climb Critical, Struggling, Recovering, Thriving through `popLevel`. This is the reserve in the game. Keep it clearly apart from the real category, which is always labelled Real life.
+- Populations climb Rare, A few, Growing, Thriving through `popLevel`. This is the reserve in the game. Keep it clearly apart from the real category, which is always labelled Real life.
 - `reserveScene` draws six corners that recover with their notices. Gifts live in `decor` on page two and change ponds, flowers and fungi in every tank.
 - Reach it from the reserve tile on the Wildlife map, the Noticeboard and the hints.
 - `phase10.cjs` finishes all seven notices from tanks built with shop supplies, and covers statuses, refusals, gifts, following, pairs, elders, time away, older and damaged saves, and the panels day and night at seven sizes.
@@ -581,6 +581,46 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - `duoView` (panel `duo`) shows one species. Open it with `openDuo`, from the pair page, the species page in the Field book, or a hint. `e.duo` lists the moments seen, `e.duoPaid` those photographed, and `e.close` the closest any pair has been.
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
+
+## Phase 37 · Real lives, your story
+
+### Fact pages
+
+- A species page (`redView`) has three tabs. **Status** is the old Red List card, **Home** is a map of its native home, and **Facts** has its size, food and numbers. Creatures from stories have no Facts tab. Their map shows where the stories come from.
+- `nature` holds it all: scientific name, size, food, trend, where that trend was measured, what is known about numbers, native home, a note, the map areas and which close-up to use. **Never guess.** Use `none` (Not known) or `mix` (Mixed news) when sources are missing or disagree.
+- `maps` holds three small grids drawn by `tools/maps.py` from Natural Earth's public domain outlines. Areas are lists of country codes with optional limits. `~` marks coastal sea and `@` marks one spot. `nativeAt` decides each square and `rangeRuns` caches the result. No borders are drawn. The areas are rough sketches of published ranges, good to a country or so.
+- For a species outside Europe, add a close-up in `tools/maps.py` and name it as the last item of its `nature` row.
+
+| Critter | Trend shown | Source, read from search results on 28 December 2026 |
+| --- | --- | --- |
+| Woodlouse | Not known | Size: British Myriapod and Isopod Group. Range: Animal Diversity Web, Global Invasive Species Database |
+| Snail | Not known | Range: Global Invasive Species Database and Wikipedia. Some genetic work suggests it began in North Africa |
+| Cricket | Rising in Britain | BBC on the 1980s low. Natural England on reintroductions, though its counts of today's groups disagree. Size: orthoptera.org.uk |
+| Ladybird | Steady in Britain | Buglife. Czech falls from a comparison of Czech and UK monitoring (NORA 511646). Size, North Africa and North America from general knowledge, not confirmed |
+| Frog | Steady worldwide | A secondary summary of the IUCN entry. Ranavirus falls from a species summary in the same search |
+| Sand lizard | Falling worldwide | Secondary factsheets quoting the IUCN. 76 releases and 65% success: Oxford University Press case study, 2012. Size: BTO guide |
+| Butterfly | Mixed news | UK Butterfly Monitoring Scheme on its spread north. 2026 study of south-west France on losses. No clear UK long-term figure was found |
+| Hedgehog | Falling across Europe | Mammal Society on the 2024 IUCN change. 1.55 million, 879,000 and 522,000: State of Britain's Hedgehogs and the Mammal Society |
+| Newt | Falling worldwide | IUCN Red List, assessed February 2023. Ponds: AmphibiaWeb |
+| Firefly | Falling in Britain | Gardiner and Didham 2020. Size: Woodland Trust |
+| Field mouse | Steady worldwide | Education factsheets quoting the IUCN. 39.6 million: Mammal Society 2018, quoted by Discover Wildlife |
+| Toad | Falling in Britain | Froglife, 41% since 1985. An earlier study gave 68% over 30 years. Western toads (*Bufo spinosus*) are left off the map |
+| Spider | Rising in Britain | Buglife project page. Size: Danish Spiders |
+| Gecko | Steady worldwide | IUCN assessment of 2008. Spread in France: Herpetological Journal 2024. Size from general knowledge, not confirmed |
+| Hermit crab | Rising in Britain | Marine Biodiversity Records 2020 |
+| Scorpion | Not known | Wikipedia. The Sheerness figure has no survey behind it, so call it a rough guess |
+| Axolotl | Falling in the wild | IUCN 2019 through San Diego Zoo. Fewer than 1,000: Conservation International |
+| Earthworm | Falling in the UK | Barnes and others 2023, all UK earthworms together. Always say "estimated" |
+
+### Your story
+
+- Every one of the 18 real species now has a graph. `groups` lists them: a notice where there is one, or a plain group marked `free`. **The line starts at the real status and follows the real trend.** The first release ends the drift, and every release or habitat job lifts it. `storyAt` and `storyAlone` work this out from dates in keepsakes and `workDates`, so nothing is simulated.
+- Heights run from 0 to 6: the five Red List categories, then Thriving, which is the game's own. A species nobody has assessed starts halfway and the page says so. That is a starting point for the story, not a category.
+- **The story never changes `redList` or `nature`.** Each graph says it is a story and not real counts, and has a Real life button. Keep both.
+- Reaching a better status for the first time pays `STORYPAY` (50) coins a step. `storyCheck` finds the steps, `reserve.best` remembers them, and `reserve.ups` keeps the news until the player opens the reserve (`betterView`).
+- All 18 can have habitat work. A group without a notice needs three releases first, and its dates are kept in `reserve.care`.
+- The reserve's own levels are now Rare, A few, Growing and Thriving, so "Critical" only ever means the Red List category. Notices and headcounts work as before.
+- `phase370.cjs` covers facts, maps, starts, trends, good news, work, older and damaged saves, and every page at seven sizes.
 
 ## Phase 36 · Every one is different
 
@@ -990,8 +1030,8 @@ Milestones earn collectable cards. They live in a folder and can be put on show 
 
 - **Growing up:** `goodTime` used to stop whenever fun was below 10, and fun empties in three waking hours, so "5 good days" took a simulated once-a-day player about 12 days and a three-visit player about 10. They now take about 8.5 and 6.7. Any need below 10, or comfort of 40 to 69, now slows growth to 60%. Health below 60 or comfort below 40 stops it, so real neglect still does.
 - **Graphs:** `state.reserve.past[id]` holds the date of each release that counted, plus later arrivals once a group is thriving (up to 99). `populationAt` works the line out from those dates, so nothing is simulated or stored and a graph cannot disagree with `popLevel`. `naturalPop` is the dashed "Without you" line.
-- Each status fills an equal quarter of the graph, so height reads as status, not headcount. The count is written underneath. Never draw a second scale.
-- These are game numbers and both graph screens say so. They must never change or be mixed with `redList`, which is real.
+- The graphs were redrawn in Phase 37 around the real statuses. `populationAt` now only gives the headcount written underneath. Never draw a second scale.
+- These are game numbers and both graph screens say so. They must never change `redList`, which is real.
 - **Habitat work:** a thriving group has five paid jobs (250, 500, 1,000, 2,000 and 3,000 coins, `workCosts`). Each adds 25 to what the group can grow to and one more critter to the reserve scene. It exists because simulated regular players had over 14,000 spare coins after six weeks. It is also the last thing `nextGoal` suggests.
 - Tips about partners, eggs, helpers and the reserve wait until they can be used.
 - Saves from before 0.14.0 date their releases from keepsakes, then from the day the reserve opened.
@@ -1113,7 +1153,7 @@ Use the existing shared controller for every species. Give it meaningful behavio
 5. Give it a themed playable interaction in `activityLayer`, including feedback, retry, touch handling, completion, fun and bond effects. Reuse reward limits. Test that changing scenes, cancellation and returning from background cannot pay twice or leave a stuck drag.
 6. Add a work entry with a short activity name, requirements, result and icon. Supply a projectTile predicate, a real local effect in tend and matching movement in roleMotion. Exercise all five greetings and the shared Mind, meal, favourite place, return and daily routine logic on the new species. Check all activity text fits the small clock and daily routine sheet. Prove that the effect works online and offline and stops during sleep or when the required object is missing.
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
-8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
+8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), its `nature` row and habitat work name (see Phase 37), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
 10. Add coverage to the tests below. The old egg basket and the Moonlit album have room for 20 species. Species status has pages. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
 
@@ -1184,6 +1224,7 @@ node phase342.cjs
 node phase350.cjs
 node phase351.cjs
 node phase360.cjs
+node phase370.cjs
 ```
 
 **No test may depend on today's date.** A test that opens a save a second time must set `Date.now` for that run too. Otherwise it reads the real clock, passes for a few days and then blocks a release. To check, run the suite with the clock moved ahead, such as `faketime '2027-02-20 03:00:00' node phase47.cjs`.
