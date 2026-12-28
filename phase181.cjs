@@ -66,15 +66,16 @@ function run(){
  quiet();tap('Shop floor');assert.equal(scene,'room');assert.equal(toast,'Help 3 visitors first');tap('Decor');assert.equal(panel,'');everywhere();
  changeView('home');dismiss();quiet();T=10;t.pet.food=t.pet.drink=t.pet.fun=90;t.chores=[];
  if(caller()>=0){let g=guideStep(t,stats(t));assert(g[0].startsWith('Someone is waiting'),g[0]);g[1]();assert.equal(scene,'room');changeView('home')}
- shopData().regulars[0]++;assert.deepEqual([...rest()].sort(),['Decor','My shop','Visitors']);everywhere();tap('Got it');assert(menuShut('Floor'));
+ shopData().regulars[0]++;assert.deepEqual([...rest()],['Visitors']);everywhere();assert.equal(menuShut('My shop'),'Take a look at Visitors first');assert(tw(menuShut('My shop'))+14<=W);tap('Open Visitors');assert.equal(panel,'regulars');dismiss();assert.deepEqual([...rest()],['My shop'],'The next opens once the last is visited');tap('Got it');
+ state.menus.at=clock-PACE+1000;assert.deepEqual([...rest()],[]);state.menus.at=clock-PACE;assert.deepEqual([...rest()],['Decor'],'Or after two hours');ok();state.menus.at=clock+DAY;assert.equal(waitFor(),'','A clock put back never holds a place shut');dismiss();draw();if(panel==='menunews')dismiss();menuSeen('Decor');menuSeen('My shop');assert(menuShut('Floor'));
  T=10;shopData().next=0;assert(guide(t,stats(t)).startsWith('Help 2 more visitors'));shopData().regulars[1]++;assert(guide(t,stats(t)).startsWith('Help 1 more visitor '));
  shopData().regulars[2]++;assert.deepEqual([...rest()],['Floor']);tap('Open Floor');assert.equal(scene,'floor');dismiss();changeView('home')}
  // ---- Critters open the rest, and never more than three on a card.
- {let t=tank();t.pet.good=0;t.pet.grown=false;let more=kinds.filter(k=>!state.known.includes(k));discover(more[0]);assert.deepEqual([...rest()],['Carrier','Bait']);tap('Got it');discover(more[1]);assert.deepEqual([...rest()],['Helpers']);tap('Got it');
+ {let t=tank();t.pet.good=0;t.pet.grown=false;let more=kinds.filter(k=>!state.known.includes(k));discover(more[0]);assert.deepEqual([...rest()],['Carrier','Bait']);tap('Got it');menuSeen('Bait');discover(more[1]);assert.deepEqual([...rest()],['Helpers']);tap('Got it');
  for(let k in menuInfo)if(['Bait','Carrier','Helpers'].includes(k)){state.menus.open=state.menus.open.filter(a=>a!==k)}
- state.incubator=newIncubator(clock);assert.equal(rest().length,NEWS);everywhere();tap('Got it');assert.equal(rest().length,1);tap('Got it');assert.deepEqual([...rest()],[]);
- state.menus.open=state.menus.open.filter(a=>a!=='Reserve');t.pet.good=0;t.pet.grown=false;assert(!adultHere());assert.equal(menuShut('Reserve'),'Raise a critter to adult first');t.pet.good=40*DAY;t.pet.grown=true;assert(adultHere(),'An adult lives here');assert.deepEqual([...rest()],['Reserve']);tap('Got it');
- state.reserve??=newReserve(clock);assert(rest().includes('Graphs'));tap('Got it');(state.friends??=[]).push({kind:'Snail',name:'Moss',at:clock});draw();assert.equal(menuShut('Friends'),'');assert.deepEqual([...shut()],['Finds']);state.finds=[0];draw();assert.deepEqual([...shut()],[]);state.friends=[];ok();
+ menuSeen('Helpers');menuSeen('Bait');state.incubator=newIncubator(clock);assert.equal(rest().length,NEWS);everywhere();tap('Got it');assert.deepEqual([...rest()],[]);menuSeen('Helpers');menuSeen('Bait');assert.equal(rest().length,1);tap('Got it');menuSeen('Helpers');assert.deepEqual([...rest()],[]);
+ state.menus.open=state.menus.open.filter(a=>a!=='Reserve');t.pet.good=0;t.pet.grown=false;assert(!adultHere());assert.equal(menuShut('Reserve'),'Raise a critter to adult first');t.pet.good=40*DAY;t.pet.grown=true;assert(adultHere(),'An adult lives here');assert.deepEqual([...rest()],['Reserve']);tap('Got it');menuSeen('Reserve');
+ state.reserve??=newReserve(clock);assert(rest().includes('Graphs'));tap('Got it');menuSeen('Graphs');(state.friends??=[]).push({kind:'Snail',name:'Moss',at:clock});draw();assert.equal(menuShut('Friends'),'');assert.deepEqual([...shut()],['Finds']);state.finds=[0];draw();assert.deepEqual([...shut()],[]);state.friends=[];ok();
  // Nothing closes again.
  state.incubator=undefined;state.known=state.known.slice(0,1);draw();assert.deepEqual([...shut()],[])}
  // ---- A hint or a link that leads somewhere opens it.

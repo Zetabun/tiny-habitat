@@ -47,7 +47,7 @@ function run(){
  {for(let kind of kindsOf){let n=on(kind);clock=n;world(kind,14,20);let gain=0;for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let wet=chances(s,j,b,n),dry=calm(s,j,b,n);assert(wet.rate>=48&&wet.rate<=93);wet.pool.forEach((i,k)=>{let a=wet.weights[k]/wet.sum,d=dry.weights[k]/dry.sum;if(skyLikes[kinds[i]]===kind){assert(a>=d-1e-9);gain=max(gain,a/d)}else assert(a<=d+1e-9)})}assert(gain>2,kind+' '+gain)}
  for(let k of keys(skyLikes)){world(skyLikes[k],14,20);let id=kinds.indexOf(k),best=0;sites.forEach((q,s)=>{if(q[3].includes(id))for(let j=0;j<3;j++)for(let b=0;b<3;b++){let a=chances(s,j,b),i=a.pool.indexOf(id),d=calm(s,j,b);best=max(best,a.weights[i]/a.sum/(d.weights[i]/d.sum))}});assert(best>1.25,k+' gains '+best)}}
  // Nothing changes until the third species.
- {world('rain',14,2);assert(!weatherOpen()&&!suits('Frog'));show('wild');draw();assert(!has('Weather'));state.barrel=0;state.wet=weatherPart()-4;state.rain=clock;tick();assert.equal(state.barrel,0)}
+ {world('rain',14,2);assert(!weatherOpen()&&!suits('Frog'));show('wild');draw();assert(!almanac().some(a=>a[1]==='weather'));state.barrel=0;state.wet=weatherPart()-4;state.rain=clock;tick();assert.equal(state.barrel,0)}
  // The weather that counts is the weather when the trap is set.
  {world('rain');assert(setTrap(2,2,2,clock));let kept=copy(state.wild.set);clock=partStart(weatherPart()+1)+1000;assert(!raining());checkTrap(clock);assert.equal(state.wild.set.kind,kept.kind);ok()}
  // ---- Rain fills the barrel once a spell, here or away.
@@ -62,14 +62,14 @@ function run(){
  state.wet=weatherPart()-730;state.barrel=0;let from=Date.now();rainFill(clock);assert.equal(state.barrel,3);assert(Date.now()-from<200)}
  console.log('Traps and barrel passed');
  // ---- Pictures: every weather, by day and night, at seven sizes.
- for(let kind of kindsOf)for(let h of [14,22,7,19]){world(kind,h);let w=wildStock();show('wild');every(layout);assert(has('Weather'));assert(!w.sky);
- tap('Weather');assert.equal(panel,'weather');assert(w.sky);words=[];draw();assert(sees('until '+(h>=9&&h<21?'21:00':'09:00')));every(layout);
+ for(let kind of kindsOf)for(let h of [14,22,7,19]){world(kind,h);let w=wildStock();show('wild');every(layout);assert(has('Almanac'));assert(!w.sky);
+ tap('Almanac');assert.equal(panel,'weather');assert(w.sky);words=[];draw();assert(sees('until '+(h>=9&&h<21?'21:00':'09:00')));every(layout);
  let labels=['Now','Tonight','Today','Tomorrow','Tomorrow night'],cards=hits.filter(a=>labels.includes(a.label)||/day$/.test(a.label)).map(a=>a.label);assert.equal(cards.length,4,cards.join());assert.equal(new Set(cards).size,4);
  for(let c of cards){tap(c);every(layout);let list=kinds.filter(k=>skyLikes[k]===weatherOf(weatherPart()+spellPick));assert(list.length>=4)}
- tap('Wildlife map');assert.equal(panel,'wild');spotID=kind==='sun'||kind==='wind'?1:0;show('odds');words=[];draw();let liked=sites[spotID][3].filter(i=>skyLikes[kinds[i]]===kind);assert.equal(sees(likesLine())||sees('Just the time for it!'),liked.some(i=>!(freshTracks().spot===spotID&&freshTracks().kind===kinds[i])),kind+h);every(layout);openForest();every(layout);dismiss();
+ tap('Go back');assert.equal(panel,'wild');spotID=kind==='sun'||kind==='wind'?1:0;show('odds');words=[];draw();let liked=sites[spotID][3].filter(i=>skyLikes[kinds[i]]===kind);assert.equal(sees(likesLine())||sees('Just the time for it!'),liked.some(i=>!(freshTracks().spot===spotID&&freshTracks().kind===kinds[i])),kind+h);every(layout);openForest();every(layout);dismiss();
  visitCounter();draw();changeView('bays');draw();changeView('home');draw();watchMode(true);draw();watchMode(false);ambience();ok()}
  // The hint shows until the sign has been read. A trap out in the wild leads back to it.
- {let t=world('wind');shopData().regulars=[3,3,3,3,3,3];let said=()=>{let k=T,o=[];for(let i=0;i<60;i++){T=i*10+1;o.push(guide(t,stats(t)))}T=k;return o};assert(said().some(a=>a.startsWith('The weather changes who comes')));openWeather();dismiss();assert(!said().some(a=>a.startsWith('The weather changes who comes')));setTrap(0,0,0);openWeather();draw();tap('Your trap');assert.equal(panel,'forest')}
+ {let t=world('wind');shopData().regulars=[3,3,3,3,3,3];let said=()=>{let k=T,o=[];for(let i=0;i<60;i++){T=i*10+1;o.push(guide(t,stats(t)))}T=k;return o};assert(said().some(a=>a.startsWith('The weather changes who comes')));openWeather();dismiss();assert(!said().some(a=>a.startsWith('The weather changes who comes')));openWeather();draw();tap('Night');assert.equal(panel,'night')}
  // Practice games and new games are left alone.
  {let t=starter('Snail',on('rain'));draw();assert(!weatherOpen());beginPractice();draw();endPractice();ok()}
  // ---- Damaged saves.

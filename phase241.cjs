@@ -51,14 +51,14 @@ function run(){
  for(let n of [1,3,4,6,8,10,12,20]){fresh();state.known=kinds.slice(0,n);tripMemo={};let open=openAreas();for(let k of nightOwls()){let q=bestTrip(k),id=kinds.indexOf(k),homes=sites.flatMap((a,s)=>a[3].includes(id)&&areaOf(s)<open?[s]:[]);assert.equal(!!q,homes.length>0,k+n);if(!q)continue;assert(homes.includes(q.s));assert.equal(q.more,homes.length-1);
   let top=0;for(let s of homes)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let c=chances(s,j,b);top=max(top,c.rate*c.weights[c.pool.indexOf(id)]/c.sum)}assert(near(q.odds,top),k)}}}
  // ---- Reaching it from the map, and Go sets everything up.
- {fresh();state.known=['Snail','Woodlouse','Frog'];state.guide=false;quiet();show('wild');assert(!wildStock().owls);tap('Night critters');assert.equal(panel,'night');assert(wildStock().owls);assert(sees('nocturnal')&&sees('at any'));tap('Next, where to look');assert(sees('1 of 9 found')&&sees('Mystery critter')&&!sees('Hedgehog')&&!sees('Ember drake'));assert(!hits.some(h=>h.label.includes('Hedgehog')));
+ {fresh();state.known=['Snail','Woodlouse','Frog'];state.guide=false;quiet();show('wild');assert(!wildStock().owls);assert.equal(almanac().length,2);tap('Almanac');assert.equal(panel,'weather');tap('Night');assert.equal(panel,'night');assert(wildStock().owls);assert(sees('nocturnal')&&sees('at any'));tap('Where to look');assert(sees('1 of 9 found')&&sees('Mystery critter')&&!sees('Hedgehog')&&!sees('Ember drake'));assert(!hits.some(h=>h.label.includes('Hedgehog')));
  assert(sees('Opens at 4 species'));tap('Find Mystery critter 2');assert.equal(panel,'forest');let q=bestTrip('Hedgehog');assert.deepEqual([spotID,trapID,lureID],[q.s,q.j,q.b]);ok();tap('Go back');assert.equal(panel,'night');
- tap('More night critters');assert(sees('Deep wood')&&sees('Opens at 12 species'));tap('Wildlife map');assert.equal(panel,'wild');
+ tap('More night critters');assert(sees('Deep wood')&&sees('Opens at 12 species'));tap('Go back');assert.equal(panel,'wild');
  // With a trap already out, Go shows the map and changes nothing.
  let w=wildStock();w.traps=[true,true,true];w.bait=[2,2,2];spotID=trapID=lureID=0;assert(setTrap(0,0,0));let set=JSON.stringify(w.set);goTrip('Snail');assert.equal(panel,'wild');assert.equal(JSON.stringify(state.wild.set),set);
  state.known=kinds.slice();state.wild.set=null;nightTab=1;nightPage=1;show('night');tap('Find Ember drake');assert.equal(panel,'tales');ok()}
  // Older saves have not seen it, and a first trip is left simple.
- {let s=copy(state);delete s.wild.owls;assert(valid(s));state=blank(noon);state.muted=true;state.keeper={name:'R',man:true};startTank();state.menus=newMenus();wildStock();show('wild');draw();if(firstTrip()&&state.menus)assert(!has('Night critters'))}
+ {let s=copy(state);delete s.wild.owls;assert(valid(s));state=blank(noon);state.muted=true;state.keeper={name:'R',man:true};startTank();state.menus=newMenus();wildStock();show('wild');draw();if(firstTrip()&&state.menus)assert(!has('Almanac'))}
  // A sleeping day critter points to the guide until it has been opened.
  {let t=asleepFrog({food:90,drink:90,fun:90});t.chores=[];build(t,'pond',0);for(let i=0;i<6;i++)build(t,'water',0);state.known=['Frog'];let words=()=>{let a=[];for(T=0;T<400;T+=10)a.push(guide(t,stats(t)));T=5;return a.join(' ')};if(species.Frog[4](stats(t))){assert(words().includes('wake up at 9 pm'));openNight();dismiss();assert(!words().includes('wake up at 9 pm'))}}
  // ---- Every page fits every screen, by day and by night, with and without old eggs.

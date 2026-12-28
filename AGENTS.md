@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.30.0 · Phase 30 · 28 December 2026
+Game version 0.30.1 · Phase 30 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -558,6 +558,13 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## 0.30.1 · Tidy-up
+
+- **Almanac.** The map has one sign (`almanacSign`). It leads to the weather, the season and night critters, with tabs between them (`almanacTabs`). `almanac()` lists the pages that are open and which are unseen, and the sign shows at most one New mark for all of them. Add another guide page there. Do not add a second sign or button to the map.
+- **One mark for each critter.** On the map, `goodMark` is a green arrow for anyone easier to catch now, for any reason (`easyNow`). The odds page gives the reasons.
+- **Pacing.** In a new game, places under More with an introduction open one at a time (`paced`). The next waits until the last has been visited, or for `PACE` (two hours). `menuShut` then says which to visit first. The counter, the carrier and the incubator never wait, because the player needs them at once. A new place needs an entry in `menuInfo`, and is paced by itself.
+- **Redrawn art.** Woodlouse, cricket, ladybird, sand lizard, newt, firefly, and the twigs, leaves, dish, lamp, rock and moss. A critter sprite can be up to 22 pixels wide. Its open eye is `wk` over `kk`, and `lids` closes it.
+
 ## Phase 30 · Seasons
 
 - **Calendar.** `seasonOf(n)` follows the player's own calendar for the northern half of the world: 0 spring (March to May), 1 summer, 2 autumn, 3 winter. `seasonEnds` and `seasonKey` go with it. A winter runs over new year and has one key. Always pass a time when drawing something that is not now.
@@ -568,7 +575,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - **Prizes.** All four finds of a season earn its piece in `seasonPieces` (laid out like `giftPieces`, drawn by `seasonArt`) and its card.
 - **Data.** `state.season` holds `got`, `at`, `seen` and `told`. It is absent until needed, and `validSeason` checks it.
 - **When it opens.** The new look is for everyone. Finds, favourites, the Seasons page and the notice wait for five species (`seasonOpen`) and are off in practice.
-- **Screens.** `seasonView` (panel `season`) opens from the sign in the bottom left corner of the map, from Rare finds and from the card folder. `seasonFoundView` shows a new find.
+- **Screens.** `seasonView` (panel `season`) opens from the almanac on the map, from Rare finds and from the card folder. `seasonFoundView` shows a new find.
 - The card folder has two pages of achievements now: `kindPages()` is the first of them.
 - Hints are shuffled afresh each round, so no tip can always fall on a beat that a goal takes.
 - Tests run on a fixed date in December. `phase300.cjs` covers the other seasons, so add seasonal checks there.
@@ -668,7 +675,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - No species is ever locked to a kind of weather. The user agreed to this.
 - **Nothing counts before the third species** (`weatherOpen`). The pictures still change, but odds, sign, hints and barrel wait.
 - **The rain barrel.** `rainFill` fills it once for each spell of rain, seen or not. `state.wet` is the last spell counted. Weather does nothing else to tanks, food or pairs.
-- **On the map.** `weatherSign` stands in the corner and opens the forecast (`weatherView`). `state.wild.sky` records that it was read. Liked species carry the icon in the spot card and in the odds.
+- **On the map.** The almanac sign opens the forecast (`weatherView`): see 0.30.1. `state.wild.sky` records that it was read. Liked species carry an arrow in the spot card, and the icon in the odds.
 - **Pictures.** `weatherOver` lays shade, rain or leaves over the map, trap spots and the outdoors. `gardenView` takes a kind and a time of day, so the forecast can draw tomorrow. Windows and glass walls follow along. Rain only falls above the workbench.
 - `phase250.cjs` covers 1600 spells, a year of dates, every spot, trap and bait, the barrel, all pictures at seven sizes and damaged saves.
 

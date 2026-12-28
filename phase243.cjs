@@ -48,7 +48,7 @@ function run(){
  // ---- The visitor is really at the counter.
  clock+=1000;t.pet.food=t.pet.drink=t.pet.fun=95;t.chores=[];if(caller()<0)shopData().next=0;assert(caller()>=0);only(t,'Someone is waiting at your shop counter.');guideStep(t,stats(t))[1]();assert.equal(scene,'room');let name=locals[caller()][0];
  every(()=>{assert(sees('Tap to help'));assert(sees(name));layout();let b=hits.find(h=>h.label==='Talk to '+name),top=hits.findLast(h=>b.x+b.w-20>=h.x&&b.x+b.w-20<h.x+h.w&&b.y+30>=h.y&&b.y+30<h.y+h.h);assert.equal(top,b,'Nothing covers the visitor')});
- tap('Talk to '+name);assert.equal(panel,'visitor');let id=caller(),task=jobFor(id,t);if(task.ok){serve(id,t,shopData().turn,task.answer);assert.equal(helped(),1);dismiss();assert.equal(scene,'room');assert(caller()<0&&!has('Talk to '+name),'The window is empty until the next one');assert.deepEqual(pop().sort(),['Decor','My shop','Visitors']);dismiss();changeView('home');dismiss();assert(say(t).length>3,'After that the hints take turns again')}ok()}
+ tap('Talk to '+name);assert.equal(panel,'visitor');let id=caller(),task=jobFor(id,t);if(task.ok){serve(id,t,shopData().turn,task.answer);assert.equal(helped(),1);dismiss();assert.equal(scene,'room');assert(caller()<0&&!has('Talk to '+name),'The window is empty until the next one');assert.deepEqual(pop(),['Visitors'],'One place at a time');dismiss();changeView('home');dismiss();assert(say(t).length>3,'After that the hints take turns again')}ok()}
  function check2(){cardsAt=-9;checkCards();assert(state.cards,'Cards start with the drawer')}
  console.log('First hour, day and night, passed');
  // ---- A critter that has gone to sleep does not keep the drawer shut.

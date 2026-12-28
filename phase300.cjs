@@ -64,7 +64,7 @@ function run(){
  console.log('Odds passed');
  // ---- The finds. One waits on an open tile, the next comes three days later, and four earn the prizes.
  {const known=new Set(Object.keys(F));assert.equal(seasonFinds.length,16);assert.equal(new Set(seasonFinds.map(q=>q[0])).size,16);for(let [n,icon,s] of seasonFinds){assert(sprites[icon],icon);assert([...n+s].every(c=>known.has(c)),n);assert(tw(n)*2<172,n);assert(wrap(s,160).length<4,n)}}
- {let t=year(3,4);assert.equal(seasonFind(),null,'Not before five species');openSeason();assert.notEqual(panel,'season');show('wild');assert(!has('Seasons')&&!has('Pick up the find'));dismiss()}
+ {let t=year(3,4);assert.equal(seasonFind(),null,'Not before five species');openSeason();assert.notEqual(panel,'season');show('wild');assert(!almanac().some(a=>a[1]==='season')&&!has('Pick up the find'));dismiss()}
  for(let s=0;s<4;s++)for(let known of [5,20]){let t=year(s,known);quiet();
  for(let n=0;n<4;n++){
  let q=seasonFind();assert(q,'A find is waiting');assert.equal(q.id,s*4+n);assert(!spotShut(q.spot,openAreas()));assert.deepEqual(copy(seasonFind(clock+20*DAY>seasonEnds()?clock:clock+20*DAY)),copy(q),'It waits');
@@ -75,12 +75,12 @@ function run(){
  cardsAt=-9;checkCards();assert(hasCard('star:'+['spring','summer','autumn','winter'][s]));let cosy=cosyScore();interiorData();cosy=cosyScore();openSeason();every(layout);assert(sees('You have found all four!'));tap('Place');assert.equal(scene,'floor');assert(onShow(seasonKeys[s]));assert.equal(cosyScore(),cosy+1);every(layout);ok();
  let a=roomNow().items.find(a=>a.k===seasonKeys[s]);assert(a);panel='';scene='home';dismiss();clock+=366*DAY;t.last=clock;if(seasonOf()===s)assert.equal(seasonFind(),null,'Not again next year');ok()}
  {let t=year(0);takeFind();dismiss();clock=at(7);t.last=clock;assert.equal(seasonFind().id,4,'A new season starts at once');clock=at(4,20,13,2028);t.last=clock;assert.equal(seasonFind().id,1,'Missed finds come back');
- state.season.at=clock+90*DAY;assert(seasonFind(),'A clock put back does not lock them');ok();practice=copy(state);assert.equal(seasonFind(),null);show('wild');layout();assert(!has('Seasons'));practice=null;dismiss()}
+ state.season.at=clock+90*DAY;assert(seasonFind(),'A clock put back does not lock them');ok();practice=copy(state);assert.equal(seasonFind(),null);show('wild');layout();assert(!almanac().some(a=>a[1]==='season'));practice=null;dismiss()}
  {let t=year(2);wildStock().set={spot:seasonFind().spot,trap:0,bait:0,start:clock,due:clock+HR,ready:false,kind:'Snail'};show('wild');draw();assert(has('Pick up the find'),'A trap on the same tile does not hide it')}
  console.log('Finds passed');
  // ---- A new season is announced once, when nothing else is going on.
  {let t=year(1);until=0;show('wild');announceSeason();assert(!state.season?.told);dismiss();until=0;announceSeason();assert(toast.includes('Summer is here!'));toast='';until=0;announceSeason();assert.equal(toast,'');clock=at(9,2);t.last=clock;announceSeason();assert(toast.includes('Autumn is here!'));ok();
- show('wild');tap('Seasons');assert.equal(state.season.seen,seasonKey());for(let n of seasonNames){tap(n);every(layout);assert(sees(n+' ends on ')||sees('Starts on '))}tap('All finds');assert.equal(panel,'finds');tap('Seasons');assert.equal(panel,'season');tap('Wildlife map');assert.equal(panel,'wild');dismiss()}
+ openWeather();tap('Seasons');assert.equal(state.season.seen,seasonKey());for(let n of seasonNames){tap(n);every(layout);assert(sees(n+' ends on ')||sees('Starts on '))}show('finds');tap('Seasons');assert.equal(panel,'season');tap('Go and look');assert.equal(panel,'wild');dismiss()}
  // Cards, odds and the hints.
  {year(0,20);cardPage=cardPages()-1;show('cards');every(layout);assert(sees('Spring')&&sees('Seasons'));tap('Seasons');assert.equal(panel,'season');dismiss();for(let i=0;i<sites.length;i++){spotID=i;show('odds');every(layout)}assert(assertOdds());dismiss();spotID=0}
  function assertOdds(){let hit=false;for(let i=0;i<sites.length;i++){spotID=i;show('odds');hit||=sees('Loves spring')}return hit}
