@@ -44,11 +44,11 @@ function capture(t,g){
  let p=t.pet;if(!p||g.done)return;
  let shot=document.createElement('canvas');shot.width=160;shot.height=128;
  let pen=shot.getContext('2d');pen.imageSmoothingEnabled=false;pen.drawImage(canvas,(X-80)*grain,(Y-68)*grain,160*grain,128*grain,0,0,160,128);
- let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a);
+ let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||q.sort===idOf(p))),mark=a===2?2+p.breed:a;
  let data=shot.toDataURL('image/png'),mine=picsOf(idOf(p),e);if(mine.length>=4){let old=mine.at(-1);prints.delete(old.data);e.pics.splice(e.pics.indexOf(old),1)}
   e.pics.unshift({data,when:now(),act:a,name:p.name,...(breeds[p.kind]&&{sort:idOf(p)})});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
- let bonus=first&&!(e.paid||[]).includes(a);
- if(bonus){(e.paid??=[]).push(a);state.coins+=5}
+ let bonus=first&&!(e.paid||[]).includes(mark);
+ if(bonus){(e.paid??=[]).push(mark);state.coins+=5}
  progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
  if(duo!=null&&!(e.duoPaid??=[]).includes(duo)){e.duoPaid.push(duo);state.coins+=10;g.result='Together!  +10 coins'}fx('shutter');save();if(!practice)syncPhotos()
 }
@@ -86,15 +86,22 @@ function keepsakePage(id){
  txt('First seen '+new Date(own.first).toLocaleDateString('en-GB'),X,y+56,'c');
  txt('Favourite - '+species[k][3],X,y+70);
  textBlock(species[k][1],X,y+82,154,'j','center',10);txt('Lives at '+rangeText(k),X,y+104,'c');
+ let sign=signatures[id];
+ if(sign){
+ let got=own.sign;pr.acts.forEach((s,i)=>txt((e.seen.includes(i)?'Yes   ':'?   ')+s,X,y+116+i*12,e.seen.includes(i)?'j':'b'));
+ frame(X-82,y+140,164,40,got?'#e1f3bc':'#fff1b2',got?'j':'e','w');txt(got?sign.name:'?   A habit all its own',X,y+145,got?'j':'c');textBlock(got?sign.fact:sign.hint,X,y+157,154,'b','center',10);
+ txt(e.stages.join(' / '),X,y+184,'b')
+ }else{
  txt(breeds[k]&&sortsFound(k)>1?'Observed by any of them':'Observed',X,y+116,'c');
  pr.acts.forEach((s,i)=>{txt((e.seen.includes(i)?'Yes   ':'?   ')+s,X,y+129+i*13,e.seen.includes(i)?'j':'b')});
- txt('Growth  '+e.stages.length+'/4',X,y+161,'c');txt(e.stages.join(' / '),X,y+174,'b');
- txt(e.awards.length+' ribbon'+(e.awards.length===1?'':'s')+'    '+pics.length+' photo'+(pics.length===1?'':'s'),X,y+190)
+ txt('Growth  '+e.stages.length+'/4',X,y+161,'c');txt(e.stages.join(' / '),X,y+174,'b')
+ }
+ txt(e.awards.length+' ribbon'+(e.awards.length===1?'':'s')+'    '+pics.length+' photo'+(pics.length===1?'':'s'),X,y+(sign?196:190))
  }else if(leafPage===1){
  let pic=pics[photoIndex];if(pic){
  frame(X-74,y+6,148,120,'h');printPic(pic,X-70,y+10);
  txt(pic.name+'  '+new Date(pic.when).toLocaleDateString('en-GB'),X,y+135,'c');
- txt(pic.duo!=null?duoNames(k)[pic.duo]:pr.acts[pic.act]||'In the habitat',X,y+149);
+ txt(pic.duo!=null?duoNames(k)[pic.duo]:(pic.act===2?signatures[id]?.name:pr.acts[pic.act])||'In the habitat',X,y+149);
  btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+172,112,25,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
  }else{spr('camera',X,y+45,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+81,144)}
  }else if(leafPage===3)redCard(id,y+8);

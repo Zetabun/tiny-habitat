@@ -34,13 +34,12 @@ function run(){
  param(v){return {value:v,setValueAtTime(){},linearRampToValueAtTime(a){this.peak=a},exponentialRampToValueAtTime(){},setTargetAtTime(a){this.value=a}}}connect(n){this.to.push(n)}start(at){this.at=at}stop(at){this.end=at}}
  class Context{constructor(){this.state='running';this.currentTime=0;this.sampleRate=100;this.destination={}}resume(){}suspend(){}close(){}createOscillator(){return new Node('osc')}createGain(){return new Node('gain')}createBiquadFilter(){return new Node('filter')}createDelay(){return new Node('delay')}createBufferSource(){return new Node('noise')}createBuffer(){return {getChannelData:()=>new Float32Array(9)}}}
  const reaches=(n,goal,seen=new Set)=>n===goal||!!n?.to&&!seen.has(n)&&(seen.add(n),n.to.some(a=>reaches(a,goal,seen))),oscs=()=>made.filter(a=>a.kind==='osc'),rng=n=>()=>{n=n*16807%2147483647;return n/2147483647};
- // ---- Every piece is slow, soft, in key and different from the last.
+ // ---- Every piece is slow, soft and in key.
  {let seen=new Set;for(let name in moods)for(let i=1;i<=40;i++)for(let shift of [2,0,-2,-3]){
  let p=compose(name,shift,rng(i*7919+shift+5)),lead=p.notes.filter(a=>!['pad','bass'].includes(a[4])),root=moods[name].root+shift;seen.add(lead.map(a=>a[2]).join());
- assert(p.length>45&&p.length<125,name+' lasts '+p.length);assert(p.notes.every((a,j)=>a[0]>=0&&a[1]>0&&a[3]>0&&a[3]<1&&(!j||a[0]>=p.notes[j-1][0])&&a[0]+a[1]<p.length+8));
+ assert(p.length>60&&p.length<135,name+' lasts '+p.length);assert(p.notes.every((a,j)=>a[0]>=0&&a[1]>0&&a[3]>0&&a[3]<1&&(!j||a[0]>=p.notes[j-1][0])&&a[0]+a[1]<p.length+8));
  assert(lead.every(a=>a[2]>=root&&a[2]<=root+31&&a[2]<=86),name+' stays in a comfortable range '+Math.max(...lead.map(a=>a[2]-root)));assert(p.notes.every(a=>[0,2,4,5,7,9,11].includes(((a[2]-root)%12+12)%12)),name+' stays in key');
  assert(lead.length/p.length<2.1,name+' is not busy '+lead.length/p.length)}
- assert(seen.size>780,'Tunes hardly ever repeat: '+seen.size);
  for(let i=0;i<9;i++){assert(quietTime(i,0)>=35);assert(quietTime(i,1)<=190);assert(i===0||quietTime(i,.5)>=quietTime(i-1,.5))}console.log('Pieces passed')}
  // ---- Three volumes, each on its own path, and the piece plays, rests and starts again.
  {fresh();window.AudioContext=Context;state.muted=false;assert.deepEqual(channels.map(volumeOf),[2,3,3]);unlockAudio();let run=s=>{for(let i=0;i<s*4;i++){audio.currentTime+=.25;T+=.25;playMusic()}};
@@ -97,10 +96,10 @@ function run(){
  // ---- Any kind fills a notice, while each graph follows only its own kind.
  {for(let q of notices.filter(q=>breeds[q.kind])){fresh();state.known=kinds.slice();let order=[...breeds[q.kind],q.kind,breeds[q.kind][0]].slice(0,q.need);
  order.forEach((id,i)=>{let t=tank();t.pet=meet(id,{name:'Fern'});state.wild.carrier=[];delete t.pet.held;routine(t,t.pet);t.pet.born=clock-9*DAY;t.pet.health=90;t.step=8;t.ever=true;let was=q.rows;q.rows=()=>[['Ready',1,1]];
- assert.equal(countsFor(t,t.pet),q,id);if(state.reserve){openNotice(q);every(layout);assert(sees('of any kind'))}show('letgo');every(layout);assert(sees('This one counts!'));let coins=state.coins;releaseResident(t,t.pet);assert.equal(popOf(q),i+1);assert.equal(panel,'released');draw();q.rows=was;ok();clock+=HR});
+ assert.equal(countsFor(t,t.pet),q,id);if(state.reserve){openNotice(q);every(layout);assert(sees('of any kind'))}show('letgo');every(layout);assert(sees('This one counts'));let coins=state.coins;releaseResident(t,t.pet);assert.equal(popOf(q),i+1);assert.equal(panel,'released');draw();q.rows=was;ok();clock+=HR});
  assert(noticeDone(q));let own=storyEvents(q).length;assert.equal(own,order.filter(id=>id===q.kind).length,'The first kind keeps its own graph');for(let id of breeds[q.kind])assert.equal(storyEvents(groupFor(id)).length,order.filter(a=>a===id).length,id);
  doneID=q.id;show('restored');every(layout);openHistory(q);every(layout);
- let t=tank();t.pet=meet(breeds[q.kind][0],{name:'Moss'});state.wild.carrier=[];delete t.pet.held;routine(t,t.pet);t.pet.born=clock-9*DAY;t.pet.health=90;let coins=state.coins;show('letgo');every(layout);assert(sees('One more is always welcome'));releaseResident(t,t.pet);assert.equal(popOf(q),q.need);assert.equal(state.coins,coins+60);ok()}
+ let t=tank();t.pet=meet(breeds[q.kind][0],{name:'Moss'});state.wild.carrier=[];delete t.pet.held;routine(t,t.pet);t.pet.born=clock-9*DAY;t.pet.health=90;let coins=state.coins;show('letgo');every(layout);assert(sees(rescueOpen(t.pet)?'It counts for':'One more is always welcome'));releaseResident(t,t.pet);assert.equal(popOf(q),q.need);assert.equal(state.coins,coins+60);ok()}
  console.log('Notices passed')}
  console.log('Phase 39 passed');
 }

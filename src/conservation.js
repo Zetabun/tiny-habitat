@@ -52,14 +52,14 @@ function doWork(q){
 // The notice being followed, or the first unfinished one for a critter you have met.
 function followed(){
  let open=notices.filter(q=>!noticeDone(q));
- return open.find(q=>q.id===state.reserve?.follow)||open.find(q=>state.known.includes(q.kind))||open[0]
+ return rescues.find(q=>q.id===state.reserve?.follow&&!noticeDone(q))||open.find(q=>q.id===state.reserve?.follow)||open.find(q=>state.known.includes(q.kind))||open[0]
 }
 // The best resident for a notice, wherever it lives.
 function candidate(q){
- let all=state.tanks.flatMap((t,i)=>[t.pet,t.mate].filter(p=>p?.name&&p.kind===q.kind).map(p=>({t,i,p,met:releaseRows(q,t,p).filter(rowMet).length})));
+ let all=state.tanks.flatMap((t,i)=>[t.pet,t.mate].filter(p=>p?.name&&(q.own?idOf(p):p.kind)===q.kind).map(p=>({t,i,p,met:q.own?1:releaseRows(q,t,p).filter(rowMet).length})));
  return all.sort((a,b)=>canLeave(b.p)-canLeave(a.p)||b.met-a.met)[0]
 }
-function openReserve(){if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
+function openReserve(){rescueCheck();if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
 let better=[];
 function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fx('win');save()}
 function openRestored(){doneID=state.reserve.news.shift();show('restored');fx('win');save()}
@@ -248,36 +248,42 @@ function popMeter(q,y){
 }
 function giftText(q){return q.coins?q.coins+' coins':decor[q.gift][0]}
 function reserveView(){
- let y=hubBox(state.reserve?330:336,'Nature reserve'),r=state.reserve,total=Object.values(r?.homes||{}).reduce((a,b)=>a+b,0);
+ let y=hubBox(state.reserve?344:336,'Nature reserve'),r=state.reserve,total=Object.values(r?.homes||{}).reduce((a,b)=>a+b,0);
  reserveScene(y);
  if(!r){
  txt('A quiet place that needs help',X,y+113,'j');
  textBlock('Raise a critter to a healthy adult and look after it for 5 days. Then open its profile and tap Bond and release.',X,y+130,158,'b');
- frame(X-85,y+182,170,54,'w','d','g');textBlock('Your first release opens the reserve. The warden will then pin seven notices for species that need a hand.',X,y+190,154,'c')
+ frame(X-85,y+182,170,54,'w','d','g');textBlock('Your first release opens the reserve. The warden will then pin nine notices for species that need a hand.',X,y+190,154,'c')
  }else{
- txt(total+(total===1?' critter lives':' critters live')+' here  /  '+notices.filter(noticeDone).length+' of '+notices.length+' thriving',X,y+110,'c');
+ txt(total+(total===1?' critter lives':' critters live')+' here  /  '+pins.filter(noticeDone).length+' of '+pins.length+' thriving',X,y+110,'c');
  let next=followed();
- notices.forEach((q,i)=>{
- let u=X-85+i%2*86,v=y+121+floor(i/2)*36,n=popLevel(q),known=state.known.includes(q.kind);
- frame(u,v,84,35,n===3?'#e1f3bc':'w',q===next?'r':n===3?'j':'d','g');petSprite({kind:q.kind,coat:0},u+16,v+14,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
- txt(known?plural(q.kind,2).replace(/^./,a=>a.toUpperCase()).replace('Sand lizards','Lizards'):'???',u+56,v+5,'b');txt(popNames[n],u+56,v+15,n===3?'j':n?'c':'r');
- for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+26,w-1,5,'b');rect(u+7+j*w,v+27,w-3,3,j<popOf(q)?popColours[n]:'D')}
- hit(q.title,u,v,84,35,()=>openNotice(q))
+ pins.forEach((q,i)=>{
+ let u=X-85+i%2*86,v=y+121+floor(i/2)*32,n=popLevel(q),known=met(q.kind);
+ frame(u,v,84,31,n===3?'#e1f3bc':'w',q===next?'r':n===3?'j':'d','g');petSprite({kind:q.kind,coat:0},u+14,v+12,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
+ txt(known?plural(q.kind,2).replace(/^./,a=>a.toUpperCase()).replace('Sand lizards','Lizards'):'???',u+54,v+4,'b');txt(popNames[n],u+54,v+13,n===3?'j':n?'c':'r');
+ for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+23,w-1,5,'b');rect(u+7+j*w,v+24,w-3,3,j<popOf(q)?popColours[n]:'D')}
+ hit(q.title,u,v,84,31,()=>openNotice(q))
  });
- btn('Map',X+1,y+229,84,35,()=>show('wild'),'green','map')
+ btn('Map',X+1,y+249,84,31,()=>show('wild'),'green','map')
  }
  if(!r)btn('Map',X-85,y+243,170,27,()=>show('wild'),'green','map')
 }
 function noticeView(){
- let q=notices.find(a=>a.id===noticeID),y=modalBox(322,noticeTitle(q)),done=noticeDone(q),a=candidate(q),known=state.known.includes(q.kind);
+ let q=pins.find(a=>a.id===noticeID),y=modalBox(322,noticeTitle(q)),done=noticeDone(q),a=candidate(q),known=met(q.kind);
  frame(X-85,y,170,56,'w','d','g');frame(X-81,y+4,50,48,'#d6eed8','j','w');petSprite({kind:q.kind,coat:0},X-56,y+27,2,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
  {let a=wrap(done?'All done. Thank you!':'Release '+q.need+' '+(known?groupOf(q,q.need)+anyKind(q):'of them'),104),two=a.length>1;a.forEach((l,j)=>txt(l,X+27,y+(two?4:8)+j*10,'j'));txt('Real life',X+27,y+(two?25:23),'c')}
  {let s=known?redOf(q.kind)[0]:'Not found yet',w=tw(s)+12;frame(X+27-round(w/2),y+33,w,15,known?redOf(q.kind)[1]:'D','b','w',1);txt(s,X+27,y+37,'k');if(known)hit('Red List status',X-24,y+20,106,32,()=>openRed(q.kind))}
  popMeter(q,y+63);
  if(state.reserve){frame(X+65,y+58,20,14,'w','j','m',1);[[0,6],[2,5],[4,5],[6,3],[8,3],[10,0]].forEach(([a,b])=>rect(X+69+a,y+61+b,2,2,'j'));hit('Population graph',X+58,y+55,28,30,()=>openHistory(q))}
+ if(q.own){
+ frame(X-85,y+92,170,95,known?'#e1f3bc':'w',known?'j':'d','m');
+ textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+baseOf(q.kind).toLowerCase()+'. '+(met(baseOf(q.kind))?'Your traps may bring one.':'Find your first '+baseOf(q.kind).toLowerCase()+' and your traps may bring one.'),X,y+100,156,'j');
+ if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 5 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
+ }else{
  txt(done?'It left from a home like this':a?petName(a.p)+' in '+bayName(a.i).toLowerCase():'The home it must leave from',X,y+93,'c');
  let rows=a?releaseRows(q,a.t,a.p):[...q.rows(stats(newTank(now())),{chores:[]}).map(([s,,g,l])=>[s,null,g,l]),['Health',null,70]];
- rows.forEach((row,i)=>{let [s,n,goal,low]=row,ok=n!=null&&rowMet(row),v=y+104+i*21;frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(s,X-76,v+6,'b','left');txt((n==null?'':n+' / ')+(low?goal?'max '+goal:'none':goal),X+76,v+6,ok?'j':'c','right')});
+ rows.forEach((row,i)=>{let [s,n,goal,low]=row,ok=n!=null&&rowMet(row),v=y+104+i*21;frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(s,X-76,v+6,'b','left');txt((n==null?'':n+' / ')+(low?goal?'max '+goal:'none':goal),X+76,v+6,ok?'j':'c','right')})
+ }
  frame(X-85,y+191,170,23,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-71,y+202);txt((done?'Earned:  ':'Reward:  ')+giftText(q),X+6,y+198,'b');
  if(done)btn('It is thriving!',X-85,y+218,170,29,openReserve,'green','heart');
  else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','paw');
@@ -349,7 +355,7 @@ function historyView(){
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+159,21,55,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+186-j,1,1+2*j,'b')}
  txt(real==='NE'?'Not assessed, so it starts halfway.':'Real life now:  '+redLevels[real][0],X,y+219,'b');txt('After that it is a story, not real counts.',X,y+231,'c');
  let work=workNames[q.id],cost=workCosts[done],here=state.tanks.findIndex(t=>[t.pet,t.mate].some(p=>p&&idOf(p)===q.kind));
- if(level<3)btn('Release '+left+' more '+(q.free?'to start work':'to thrive'),X-85,y+243,170,29,()=>{if(!q.free)return openNotice(q);if(here<0)return show('wild');changeView('home',here)},'green','leaf');
+ if(level<3)btn('Release '+left+' more '+(q.free?'to start work':'to thrive'),X-85,y+243,170,29,()=>{if(!q.free||q.own)return openNotice(q);if(here<0)return show('wild');changeView('home',here)},'green','leaf');
  else if(done<workCosts.length)btn(work+'  '+(done+1)+'/'+workCosts.length,X-85,y+243,170,29,()=>{if(state.coins<cost)return notify('Need '+(cost-state.coins)+' more coins');ask(work+' for '+cost+' coins? The '+plural(callKind(q.kind),2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<cost?'off':'green','',cost);
  else btn('Home complete!',X-85,y+243,170,29,openReserve,'green','heart');
  btn('All graphs',X-85,y+276,84,25,()=>{trendPage=floor(groups.indexOf(q)/6);show('trends')},'gold');btn('Real life',X+1,y+276,84,25,()=>openRed(q.kind),'gold')

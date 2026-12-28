@@ -44,7 +44,7 @@ Object.assign(hide['Garden spider'],{keys:'rof'});Object.assign(hide['Wasp spide
 Object.assign(hide['Zebra spider'],{keys:'AD',body:[[1,1,9,9]],mask:[10,6,18,6],star:[14,1],feet:[[1,10,19,12]]});
 for(let k of breeds.Butterfly)hide[k].keys='gfe';hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
-Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]}});
+Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]}});
 // Chances in the wild, out of 100, and how a critter's look reads.
 const lookOdds=[[24,21,18,16,13,8],[20,20,20,20,20],[7,20,46,20,7],[48,24,10,18]];
 const lookParts=['Pattern','Marking colour','Shade','Detail'];
@@ -166,8 +166,8 @@ function glowArt(x,y,s,power){
 // Living residents close their eyes whenever they sleep, in every view. Album pages have no birth time and stay awake.
 function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,now())){
  let id=idOf(p),alive=p.born!=null,beat=T+(p.seed||0)%7;
- if(p.kind==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id+=' rest';
- if(asleep||alive&&beat%5.3<.15)id+=' eyes shut';
+ if(p.pose!=null)id+=p.pose;else if(p.kind==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id+=' rest';
+ if(p.pose==null&&(asleep||alive&&beat%5.3<.15))id+=' eyes shut';
  if(p.kind==='Ember drake'&&alive&&!asleep)alpha((clockPhase()==='Day'?.07:.15)+.04*sin(T*5),()=>{oval(x,y,round(14*s),round(10*s),'o');oval(x,y,round(9*s),round(7*s),'g')});
  if(p.kind==='Firefly'&&alive)glowArt(x+(flip?7:-7)*s,y+3*s,s,asleep?0:.55+.45*sin(T*2.2+(p.seed||0)));
  if(p.moonlit)alpha(.3+.08*sin(T*2),()=>{oval(x,y,round(11*s),round(8*s),'#c9d4ff');oval(x,y,round(8*s),round(6*s),'#f4fbff')});

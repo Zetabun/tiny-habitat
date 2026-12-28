@@ -1,7 +1,7 @@
 // Discovering critters, letting them go, and full lives.
 function newReserve(n){return {at:floor(n),homes:{},pop:{},follow:null,news:[],past:{},work:{}}}
 function validReserve(s){
- const r=s.reserve,nat=x=>Number.isSafeInteger(x)&&x>=0,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>notices.some(q=>q.id===x);
+ const r=s.reserve,nat=x=>Number.isSafeInteger(x)&&x>=0,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),id=x=>notices.some(q=>q.id===x),pin=x=>pins.some(q=>q.id===x);
  return r==null||obj(r)&&nat(r.at)&&obj(r.homes)&&Object.entries(r.homes).every(([k,n])=>(kinds.includes(k)||breedNames.includes(k))&&nat(n))&&
  obj(r.pop)&&Object.entries(r.pop).every(([k,n])=>id(k)&&nat(n)&&n<=notices.find(q=>q.id===k).need)&&
  // Habitat work for species without a notice, the best status each has reached, and good news not opened yet.
@@ -9,7 +9,8 @@ function validReserve(s){
  (r.best==null||obj(r.best)&&Object.entries(r.best).every(([k,n])=>realKinds.includes(k)&&nat(n)&&n<6))&&
  (r.ups==null||Array.isArray(r.ups)&&r.ups.length<=99&&r.ups.every(a=>Array.isArray(a)&&a.length===3&&realKinds.includes(a[0])&&nat(a[1])&&nat(a[2])&&a[1]<a[2]&&a[2]<6))&&
  // Dates of each release and of paid habitat work. Only a finished notice can have more releases than its count, or any work.
- [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||id(r.follow))&&Array.isArray(r.news)&&r.news.length<=notices.length&&r.news.every(id)
+ [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||pin(r.follow))&&Array.isArray(r.news)&&r.news.length<=pins.length&&r.news.every(pin)&&
+ (r.rescued==null||Array.isArray(r.rescued)&&new Set(r.rescued).size===r.rescued.length&&r.rescued.every(x=>rescues.some(q=>q.id===x)))
 }
 // Kinds found so far, and which have been met as Moonlit: {'Wasp spider':{at,moon}}. The first kind only has an entry once it needs a moon.
 function validSorts(s){
@@ -61,6 +62,12 @@ function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.
 function releaseRows(q,t,p){return [...q.rows(stats(t),t),['Health',floor(p?.health??0),70]]}
 const rowMet=([,n,goal,low])=>low?n<=goal:n>=goal;
 function countsFor(t,p){let q=noticeFor(p.kind);return q&&!noticeDone(q)&&releaseRows(q,t,p).every(rowMet)?q:null}
+// Pays for a rare kind's own notice once, including for releases from before it was pinned.
+function rescueCheck(){
+ let r=state.reserve;if(!r)return;
+ for(let q of rescues)if(noticeDone(q)&&!r.rescued?.includes(q.id)){(r.rescued??=[]).push(q.id);r.news.push(q.id);state.coins+=q.coins;if(r.follow===q.id)r.follow=null}
+}
+const rescueOpen=p=>{let q=rescueFor(idOf(p));return q&&!noticeDone(q)?q:null};
 let lastRelease=null;
 const plural=(k,n)=>n===1?k.toLowerCase():k==='Field mouse'?'field mice':k.toLowerCase().replace(/y$/,'ie')+'s';
 // A notice counts every kind of its species. Each kind still has its own graph.
@@ -68,7 +75,8 @@ const groupOf=(q,n)=>plural(q.kind==='Sand lizard'&&sortsFound(q.kind)>1?'Lizard
 function joinReserve(t,p,n){
  let first=!state.reserve,q=countsFor(t,p),r=state.reserve??=newReserve(n);
  r.homes[idOf(p)]=(r.homes[idOf(p)]||0)+1;
- lastRelease={p:{kind:p.kind,breed:p.breed,coat:p.coat,moonlit:p.moonlit,look:p.look,seed:p.seed},name:p.name||kindOf(p),first,id:q?.id,start:T};
+ let rare=rescueFor(idOf(p));rescueCheck();
+ lastRelease={p:{kind:p.kind,breed:p.breed,coat:p.coat,moonlit:p.moonlit,look:p.look,seed:p.seed},name:p.name||kindOf(p),first,id:q?.id,rare:rare?.id,start:T};
  // Anyone who joins a thriving group still adds to its graph.
  let all=noticeFor(p.kind);if(all&&(q||noticeDone(all))){let list=(r.past??={})[all.id]??=[];if(list.length<99)list.push(floor(n))}
  if(!q)return;
@@ -94,27 +102,27 @@ function releaseResident(t,p){
 }
 function letGoView(){
  let t=tank(),p=t?.pet;if(!canLeave(p))return dismiss();
- let q=noticeFor(p.kind),live=q&&!noticeDone(q),rows=live?releaseRows(q,t,p):[],ok=live&&rows.every(rowMet),y=modalBox(live?318:222,'Release '+petName(p)+'?');
+ let q=noticeFor(p.kind),live=q&&!noticeDone(q),rows=live?releaseRows(q,t,p):[],ok=live&&rows.every(rowMet),rare=rescueOpen(p),y=modalBox(live?318:222,'Release '+petName(p)+'?');
  frame(X-85,y,170,58,'#d6eed8','j','w');petSprite(p,X-55,y+27,2,false,{},false);textBlock('It will live in the nature reserve for good. This cannot be undone.',X+24,y+9,104,'b');
  txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+66,'c');let v=y+82;
  if(live){
  txt(q.title+'   '+popOf(q)+'/'+q.need,X,v,'j');rows.forEach((row,i)=>{let [s,n,goal,low]=row,good=rowMet(row),a=v+12+i*21;frame(X-85,a,170,20,good?'#e1f3bc':'w',good?'j':'r',good?'m':'g');txt(s,X-76,a+6,'b','left');txt(n+' / '+(low?goal?'max '+goal:'none':goal),X+76,a+6,good?'j':'r','right')});
- textBlock(ok?'Everything is ready. This one counts!':'It can still go, but it will not count for the notice yet.',X,v+101,164,ok?'j':'r');v+=126
- }else{textBlock(q||p.breed?'It will help the '+plural(kindOf(p),2)+' there. One more is always welcome.':'It will settle in with the others there.',X,v,164,'j');v+=30}
- btn(live&&!ok?'Release anyway':'Release '+petName(p),X-85,v,170,30,()=>releaseResident(t,p),live&&!ok?'red':'green','leaf');
+ textBlock(rare?ok?'This one counts here, and for '+rare.title+' too!':'It will count for '+rare.title+', but not for this notice yet.':ok?'Everything is ready. This one counts!':'It can still go, but it will not count for the notice yet.',X,v+101,164,ok||rare?'j':'r');v+=126
+ }else{textBlock(rare?'It counts for '+rare.title+'.  '+popOf(rare)+' of '+rare.need+' so far.':q||p.breed?'It will help the '+plural(kindOf(p),2)+' there. One more is always welcome.':'It will settle in with the others there.',X,v,164,'j');v+=30}
+ btn(live&&!ok&&!rare?'Release anyway':'Release '+petName(p),X-85,v,170,30,()=>releaseResident(t,p),live&&!ok&&!rare?'red':'green','leaf');
  btn('Not yet',X-85,v+34,170,26,dismiss,'gold')
 }
 function releasedView(){
  let a=lastRelease;if(!a)return openReserve();
- let q=notices.find(b=>b.id===a.id),y=modalBox(278,'Welcome home!');reserveScene(y,a,a.start);
+ let q=pins.find(b=>b.id===(a.rare||a.id)),y=modalBox(278,'Welcome home!');reserveScene(y,a,a.start);
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
- if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned seven notices for you.':'The reserve feels a little more alive.',X,y+147,156,'b');
+ if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The reserve feels a little more alive.',X,y+147,156,'b');
  let news=state.reserve.news.length+(state.reserve.ups?.length||0);
  btn(news?'See the good news!':'Nature reserve',X-85,y+176,170,30,openReserve,'green',news?'heart':'leaf');
  btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')
 }
 function restoredView(){
- let q=notices.find(a=>a.id===doneID),y=modalBox(288,q.title);reserveScene(y);
+ let q=pins.find(a=>a.id===doneID),y=modalBox(288,q.title);reserveScene(y);
  txt('Rare',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
  textBlock('The '+groupOf(q,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
  frame(X-85,y+162,170,43,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-66,y+182,2);txt('From the warden',X+14,y+169,'c');txt(giftText(q),X+14,y+180,'j');txt(q.coins?'Added to your jar':'Now in your tanks',X+14,y+191,'b');

@@ -236,7 +236,7 @@ function animal(t){
  if(t.breakfast&&sleep){let u=x+half+9>A.l+A.w-8?x-half-9:x+half+9;oval(u,y+9,8,2,'#12232e64');spr('food',u,y+4)}
  let z=round(y-lift+(active?sin(T*13)*2:sleep?sin(T*2):sin(T*3)*.6));
  if(k==='Snail'&&!sleep)for(let i=4;i<20;i++)alpha(.54-i*.018,()=>rect(x+i*(flip?1:-1),y+6+sin(i*.4)*2,2,1,'u'));
- oval(x,y+5*s,6*s,2*s,'#12232e64');
+ if(m.sign==null)oval(x,y+5*s,6*s,2*s,'#12232e64');
  if(['Ladybird','Firefly'].includes(k)&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
  if(stageID===3)alpha(.17,()=>oval(x,z,17,14,'y'));
  art(()=>{if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3&&!p.breed&&!['Field mouse','Toad','Spider','Gecko','Hermit crab','Scorpion','Axolotl','Earthworm','Moss sprite','Ember drake'].includes(k)?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep)});

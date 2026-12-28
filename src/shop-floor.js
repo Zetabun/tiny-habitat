@@ -467,7 +467,7 @@ function takeShiny(){
 function playTune(){
  if(tuneUntil>T){tuneUntil=0;return}
  tuneUntil=T+7;if(state.muted||!audio||audio.state!=='running')return;
- try{[392,494,587,784,659,587,494,440,494,587,523,494,440,392].forEach((n,i)=>blip(n,n*.998,.42,.045,i*.46,'triangle'))}catch{}
+ try{[...theme[3].bars.slice(0,4),[0,12]].forEach((bar,i)=>{for(let j=0;j<bar.length;j+=2){let f=392*2**(bar[j+1]/12);blip(f,f*.998,.6,.045,(i*3+bar[j])*.44,'triangle')}})}catch{}
 }
 function usePiece(a){
  if(builtIn(a.k)){changeView('bays');setSide(a.k);if(cameFrom)zoom={start:T,...shelfMiddle(a.k),into:true};return}

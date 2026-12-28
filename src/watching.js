@@ -9,6 +9,7 @@ function webArt(x,y,a,f){
 function specialArt(t,m,x,z,s){
  let p=t.pet,k=p.kind,d=m.flip?-1:1;
  if(m.action>=0&&scene==='home'&&!panel&&!tool&&!zoom&&p.name)observe(p,m.action);
+ if(m.action===2){signArt(t,m,x,z,s);return true}
  if(k==='Newt'&&m.action===0){for(let j=0;j<3;j++){let h=round(3+2*sin(T*7+j));rect(x+d*(j*3-3)*s-1,z-5*s-h,2,h,j%2?'v':'t');rect(x+d*(j*3-3)*s-1,z-5*s-h-1,2,1,'u')}for(let j=0;j<2;j++)oval(x-d*(14+j*5+floor(T*4)%3)*s*.7,z+5*s,3,1,'#91fcff50')}
  if(k==='Newt'&&m.action===1){
  petSprite(p,x,z+sin(T*3),s,m.flip);
@@ -66,6 +67,10 @@ function specialArt(t,m,x,z,s){
  return false
 }
 function observe(p,a){
+ if(a===2){
+ let q=entry(p).kin[idOf(p)],name=signatureOf(p).name;if(q.sign)return;
+ q.sign=floor(now());thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+kindOf(p).toLowerCase()+' habit - '+name);fx('win');save();return
+ }
  let page=entry(p);if(!page.seen.includes(a)){page.seen.push(a);thought(p,now(),'Spotted! '+profileOf(p.kind).acts[a]+'.','book');if(!watching)notify('Field book - '+profileOf(p.kind).acts[a]);save()}
 }
 // Watch fills the viewport with the same tank. Keep simulation, sound and observation running.

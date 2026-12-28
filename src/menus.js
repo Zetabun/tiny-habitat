@@ -164,7 +164,7 @@ function nextGoal(){
  if(openAreas()<=2)return {s:'Find '+areas[2].need+' species to open the Orchard.',n:found,of:areas[2].need,icon:'leaf',go:book};
  if(state.reserve){
  let q=followed(),a=q&&candidate(q);
- if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:notices.filter(b=>met(b.kind)).length,of:notices.length,icon:'leaf',go:()=>show('wild')};
+ if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:pins.filter(b=>met(b.kind)).length,of:pins.length,icon:'leaf',go:()=>show('wild')};
  if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more healthy '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
  }
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};

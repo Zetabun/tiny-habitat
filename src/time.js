@@ -301,7 +301,7 @@ function resumeWorld(n=now()){
  let grew=carried().filter(p=>p.flown).length-flown;if(grew>0)common.push(['carrier',grew===1?'A baby moved to the carrier':'Babies in the carrier  +'+grew]);
  let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to turn':call.s.full?'An egg is ready to hatch':'An egg is '+call.s.word.toLowerCase()]);
  for(let f of (s.friends||[]).slice(0,friends?s.friends.indexOf(friends):undefined))common.push(['leaf',tw(f.name+' went home to the wild')>142?'A critter went home':f.name+' went home to the wild']);
- for(let id of (s.reserve?.news||[]).slice(news))common.push(['heart',notices.find(q=>q.id===id).title+' complete!']);
+ for(let id of (s.reserve?.news||[]).slice(news))common.push(['heart',pins.find(q=>q.id===id).title+' complete!']);
  if(beforeBait)s.insects.beds.forEach((b,i)=>{
  let count=adultCount(b)-beforeBait[i][0];
  if(count>0)common.push([baitKinds[b.kind].icon,'Bait '+(i+1)+'   '+baitKinds[b.kind].name+' ready  +'+count]);

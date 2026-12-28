@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 41 · A tune and twelve habits
+
+- **The music has a theme.** The user asked for a repeated melody that stays in the head, in the same soft style. This replaces the note in Phase 39 that tunes hardly ever repeat. `theme` holds it bar by bar, once in four beats and once as a waltz for the shop. The hook is its first two bars.
+- Every mood plays the same notes with its own speed, voice and order of parts (`moods`). Only the bridge (two of them), the quiet notes underneath and tiny differences in touch change. The voices, volumes, seasonal keys and long quiet spells are as they were. The music box in the shop plays the theme too.
+- **Fixed:** the evening mood never played, because it waited for a time of day called Evening. `clockPhase` calls it Dusk.
+- **Twelve habits** (`signatures`), one for each kind after the first. Every fourth stop is for the habit (`signTurn`) when the tank has a place for it, so it takes under a tenth of the time. Motion then has `action` 2, and `sign` runs from 0 to 1. Hungry, thirsty and sleeping critters do not do it.
+- `signArt` draws the habit and the critter. `turned` turns a sprite by a quarter, so every pixel stays square. `p.pose` holds a butterfly's wings still.
+- Seeing one sets `log[species].kin[kind].sign` to the time. The page shows a fact, or a clue about what the tank needs. The first photo of a habit pays 5 coins: `act` is 2, and `paid` holds 3, 4 or 5 for the three kinds.
+- The moor frog only does it as a grown male in spring, when his skin is blue. A Moonlit one never looks blue, so it does not count.
+- **Two notices for rare kinds** (`rescues`), listed after the seven in `pins`. They are plain groups with a title and a reward, so they count every release of that kind from any home, and their graphs did not change. `reserve.rescued` stops a reward being paid twice. Releases from before this version count when the reserve is next opened. The frog and butterfly notices still count these kinds as well. The next goal never waits for a rare kind unless the player follows its notice.
+- `phase410.cjs` covers the theme, every habit, clues, photos, notices, goals and saves.
+- Sources for the habits: zebra spider, Natural History Museum, Buglife and Animal Diversity Web. Wasp spider, The Wildlife Trusts and Buglife. Garden spider, British Arachnological Society (orb webs) and Zschokke 2010. Common lizard, wildlifeonline.me.uk and Naturalis. Wall lizard, Naturalis and Government of Jersey. Green lizard, Naturalis and lacerta.de. Small tortoiseshell, Hampshire and Isle of Wight Wildlife Trust. Large blue and swallowtail, Butterfly Conservation and ukbutterflies.co.uk. Pool frog, Amphibian and Reptile Conservation and Froglife. Tree frog, Naturalis. Moor frog, Discover Wildlife, Museum für Naturkunde Berlin and AmphibiaWeb.
+
 ## Phase 40 · Moonlight lamps
 
 - **An optional light for one tank**, bought for 40 coins in Tank status. `t.moonlamp` is `{on}`, optional, checked by `validLamps`, and kept by Refund build and by a larger tank.

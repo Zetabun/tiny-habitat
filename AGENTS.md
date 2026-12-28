@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.40.0 · Phase 40 · 28 December 2026
+Game version 0.41.0 · Phase 41 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -31,19 +31,20 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `rollCritter` `mapView` `sites` | Phase 8, Phase 33 | phase8 phase52 phase5 phase243 phase244 |
 | Areas: Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |
+| The habit each extra kind has of its own | signatures watching fieldbook | `signatures` `signPoint` `signArt` `observe` `seenSign` | Phase 41 | phase410 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |
 | The four kinds of spider, lizard, butterfly and frog | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 38, Phase 39 | phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `storyAt` `rangeMap` `historyView` | Phase 37, Phase 10, Phase 14 | phase370 phase10 phase14 |
-| Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39 | phase10 phase14 phase390 |
+| Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |
 | Cards, Field book, photos | cards fieldbook photos | `cardInfo` `folderView` `keepsakePage` `capture` `syncPhotos` | Phase 23, Phase 39, Phase 6 patch 1 | phase23 phase61 phase45 |
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
 | Shop floor, furniture, decor | shop-floor shop-data | `interior` `shopPieces` `furnishArt` `piecePoint` | Phase 12 | phase12 phase13 |
 | Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
-| Music, sounds, volumes | sound settings | `compose` `playMusic` `fx` `ambience` `soundView` | Phase 39 | phase390 phase48 |
+| Music, sounds, volumes | sound settings | `compose` `theme` `playMusic` `fx` `ambience` `soundView` | Phase 41, Phase 39 | phase390 phase410 phase48 |
 | Saves, backups, offline play | saves offline | `valid` `validExtras` `restoreWorld` `save` `offlineView` | Phase 35.1, Phase 13.2, docs/GAME.md | phase351 phase132 phase61 phase45 |
 | Balance and pacing | - | `tools/balance.cjs` | Phase 14, Phase 24 patch 2, Phase 33 | phase14 phase242 |
 
@@ -54,13 +55,14 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Text in a panel stays within 92 pixels of the middle, and inside its box. Every button stays on the screen at 320 by 568 and larger.
 - Write in plain, friendly British English for all ages. Never write Mabel: use `keeperName()`. Never write a bay number yourself: use `bayName(i)`.
 - A species is a secret until it is found. Check `met(kind)` before showing its name.
-- Facts about real animals need a real source, listed in Phase 10, Phase 37 or Phase 38. Never guess one.
+- Facts about real animals need a real source, listed in Phase 10, Phase 37, Phase 38 or Phase 41. Never guess one.
 
 **What the user has decided**
 - Critters are caught, never given. Nothing dies. Elders return to the wild and are remembered.
 - Most critters sleep from 9 pm to 9 am, and night critters the other way round. Sleeping critters cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
+- The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
 - The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.

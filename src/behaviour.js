@@ -66,6 +66,7 @@ function roam(t,close=true){
  goals.sort((a,b)=>a.rank-b.rank);
  let pool=swimmer(p)&&poolOf(t);
  function dest(n){
+ let sign=!sleep&&signPoint(t,p,n);if(sign)return sign;
  if(pool)return [pool.x+round(pool.u*sin(n*2.4+seed)),pool.y+round(pool.v*cos(n*3.8+seed)),'pond'];
  let water=!sleep&&p.drink<25?t.cells.findIndex((a,i)=>waterSource(t,i)):-1;
  // Some critters always return to one place, whatever their habits.
@@ -84,9 +85,10 @@ function roam(t,close=true){
  let q=sleep?0:min(1,u/(pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56)),smooth=q*q*(3-2*q),
  lift=sleep?0:hops?sin(Math.PI*q)*16:flying?sin(Math.PI*q)*10:q<1?abs(sin(T*8)):0;
  x=clamp(x+(a-x)*smooth,A.l+12,A.l+A.w-12);y=clamp(y+(b-y)*smooth,A.top+11,A.top+A.h-9);
- let action=-1;
+ let action=-1,sign=null;
  if(!sleep){
  if(['Snail','Gecko'].includes(k)&&s%3===1&&p.food>=35){let f=sin(Math.PI*u);x+=((seed%2?A.l+11:A.l+A.w-11)-x)*f;y+=(A.top+24-y)*f;if(f>.78)action=0}
+ else if(idOf(p)==='Tree frog'&&signTurn(s+1)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
  else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
@@ -95,8 +97,9 @@ function roam(t,close=true){
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;
+ if(q===1&&(to==='sign'||idOf(p)==='Zebra spider'&&signTurn(s+1)&&canSign(p))){let e=pr.mode==='slide'?.77:hops?.29:pr.mode==='dash'?.37:.56;action=2;sign=(u-e)/(1-e)}
  if(responding){
- let f=T-reaction.at,m=min(1,f*2),r=min(1,(2.7-f)*2);
+ sign=null;let f=T-reaction.at,m=min(1,f*2),r=min(1,(2.7-f)*2);
  let curled=roll&&f<({Timid:2.2-min(1,p.bond/8),Lazy:1.9,Playful:.38,Curious:.46,Adventurous:.8}[p.trait]??1)*(p.bond>=12?.5:1);
  if(roll)m=curled?0:clamp((f-.28)*.9,0,1);
  x=x*(1-r)+(reaction.x+(reaction.u-reaction.x)*m)*r;
@@ -115,7 +118,7 @@ function roam(t,close=true){
  let [u,v]=residentPoint(t,meal.i),q=min(1,meal.dt/650,(5200-meal.dt)/850);
  return {x:round(x+(u-x)*q),y:round(y+(v-y)*q),lift:abs(sin(T*6))*2,sleep:false,flip:x>u,action:-1,dining:meal}
  }
- return roleMotion(t,attention(t,{x:round(x),y:round(y),lift,sleep,flip:a<x,action,u,responding}))
+ return roleMotion(t,attention(t,{x:round(x),y:round(y),lift,sleep,flip:a<x,action,u,responding,...(sign!=null&&{sign})}))
 }
 // Per-resident memories use tile indices, independent of window size and tank position.
 const isTile=i=>Number.isInteger(i)&&i>=0&&i<LARGE;
@@ -257,7 +260,7 @@ function doing(t,p){
  if(m.joy!=null)return 'Celebrating';
  if(p.food<35)return 'Seeking food';
  if(p.drink<25)return 'Seeking water';
- if(m.action>=0)return profileOf(p.kind).acts[m.action];
+ if(m.action>=0)return actName(p,m.action);
  return m.lift>2?'On the move':'Exploring'
 }
 let marker=null;

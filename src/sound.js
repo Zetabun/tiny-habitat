@@ -65,53 +65,64 @@ function outdoors(){
  }
 }
 
-// ---- Music. The game writes its own short pieces from soft chords and small tunes, so nothing repeats exactly.
+// ---- Music. One theme, made to be remembered, which every mood plays in its own way.
 // Each piece lasts a minute or two, then the room is quiet for a while. The quiet grows with every piece in one sitting.
 // Three volumes, each from 0 to 3: music, the sounds of nature and the taps and rewards.
 const channels=['music','nature','fx'],levels=[0,.34,.66,1],volumeOf=k=>state.sound?.[k]??(k==='music'?2:3);
 let buses={},lane=null,band=null;
-// A mood is seconds for each beat, beats in a bar, the root note, the lead voice, and how often a beat stays silent.
+// A mood is seconds for each beat, beats in a bar, the root note, the lead voice and the order of its parts.
+// Part A is the theme. A small a is the theme with a second tune under it. B is a bridge, so that A is good to come back to.
 const moods={
- day:{beat:.84,bar:4,root:53,lead:'pluck',rest:.12,chords:[['I','vi','IV','V'],['I','iii','IV','V'],['IV','I','ii','V']]},
- evening:{beat:.98,bar:4,root:50,lead:'soft',rest:.2,chords:[['IV','I','vi','V'],['I','IV','vi','V'],['ii','V','I','vi']]},
- night:{beat:1.16,bar:4,root:48,lead:'bell',rest:.32,chords:[['vi','IV','I','V'],['IV','vi','ii','IV'],['I','iii','vi','IV']]},
- rain:{beat:1.06,bar:4,root:51,lead:'soft',rest:.26,chords:[['vi','IV','I','iii'],['ii','IV','vi','V']]},
- shop:{beat:.62,bar:3,root:55,lead:'pluck',rest:.14,chords:[['I','vi','ii','V'],['I','IV','I','V'],['IV','I','ii','V']]}
+ day:{beat:.8,bar:4,root:53,lead:'pluck',form:'AaBA'},
+ evening:{beat:.96,bar:4,root:50,lead:'soft',form:'ABa'},
+ night:{beat:1.12,bar:4,root:48,lead:'bell',form:'ABA'},
+ rain:{beat:1.02,bar:4,root:51,lead:'soft',form:'aBA'},
+ shop:{beat:.58,bar:3,root:55,lead:'pluck',form:'AaBA'}
 };
-// Each chord is its bass note, then three notes to hold. All of them sit well under the five notes the tunes use.
-const harmony={I:[0,4,7,14],ii:[2,5,9,12],iii:[4,7,11,14],IV:[5,9,12,16],V:[7,12,14,19],vi:[9,12,16,19]},fiveNotes=[0,2,4,7,9];
-// Where the notes of a two-bar phrase begin, in beats.
-const phrases={4:[[0,1.5,2,4,6],[0,1,2,3,4],[0,2,3,4,5.5],[0,3,4,5,6],[0,.5,1,2.5,4,6]],3:[[0,1,2,3],[0,2,3,4],[0,1.5,3,5],[0,2,3]]};
+// Each chord is its bass note, then three notes to hold.
+const harmony={I:[0,4,7,14],ii:[2,5,9,12],iii:[4,7,11,14],IV:[5,9,12,16],V:[7,12,14,19],vi:[9,12,16,19]};
+// The tunes, bar by bar: beat, then how far the note is above the root. The hook is the first two bars. Change it with care.
+const theme={
+ 4:{chords:['I','vi','IV','V','I','vi','V','I'],bars:[[0,4,1,7,2,12,3.5,14],[0,12,1,9],[0,9,1,12,2,9,3.5,7],[0,4,1,2],[0,4,1,7,2,12,3.5,14],[0,16,1,12],[0,14,1,12,2,9,3,7],[0,12]]},
+ 3:{chords:['I','vi','IV','V','I','vi','V','I'],bars:[[0,4,1,7,2,12],[0,14,.5,12,1,9],[0,9,1,12,2,9],[0,7,.5,4,1,2],[0,4,1,7,2,12],[0,16,1,12],[0,14,1,9,2,7],[0,12]]}
+},bridges={
+ 4:[{chords:['IV','I','IV','V','IV','iii','ii','V'],bars:[[0,9,1.5,12,2,9,3,7],[0,4,1,7],[0,9,1.5,12,2,14,3,12],[0,14],[0,9,1.5,12,2,9,3,7],[0,7,1,4],[0,2,1,4,2,7,3,9],[0,7]]},
+ {chords:['vi','iii','IV','I','vi','iii','ii','V'],bars:[[0,12,1,9,2,12],[0,14,1,11,2,7],[0,9,1,7,2,9],[0,4],[0,12,1,9,2,12],[0,14,1,16,2,14],[0,12,1,9,2,5],[0,7]]}],
+ 3:[{chords:['IV','I','IV','V','IV','iii','ii','V'],bars:[[0,9,1,12,2,9],[0,7,2,4],[0,9,1,12,2,14],[0,14],[0,9,1,12,2,9],[0,7,2,4],[0,2,1,4,2,9],[0,7]]},
+ {chords:['vi','iii','IV','I','vi','iii','ii','V'],bars:[[0,12,2,9],[0,14,2,7],[0,9,2,7],[0,4],[0,12,2,9],[0,14,2,16],[0,12,1,9,2,5],[0,7]]}]
+};
 function moodNow(){
  let part=clockPhase();if(['room','floor'].includes(scene))return 'shop';
- return raining()?'rain':part==='Night'?'night':part==='Evening'?'evening':'day'
+ return raining()?'rain':part==='Night'?'night':part==='Dusk'?'evening':'day'
 }
-const pitch=n=>fiveNotes[(n%5+5)%5]+12*floor(n/5);
 // Writes one piece as a list of notes: start in seconds, length, note number, loudness, voice.
+// The theme is always the same. Only the bridge, the touch and the notes underneath change from piece to piece.
 function compose(name,shift=0,rnd=Math.random){
- let m=moods[name],pick=a=>a[floor(rnd()*a.length)],bar=m.beat*m.bar,root=m.root+shift,out=[],add=(at,len,note,vol,voice)=>out.push([max(0,at),len,note,vol,voice]);
- let progA=pick(m.chords),progB=pick(m.chords.filter(a=>a!==progA)),motif=()=>{let r=pick(phrases[m.bar]),n=pick([4,5,6]),lift=pick([1,-1]);return r.map((b,i)=>({b,n:i?n=clamp(n+(rnd()<.72?lift*pick([1,1,2]):-lift),2,9):n}))};
- let a=motif(),b=motif(),c=motif(),plan=[null,...pick(m.bar===3?[[a,a,b,a,c,a],[a,b,a,c,b,a]]:[[a,a,b,a],[a,b,a,b],[a,b,c,a]]),null];
- plan.forEach((tune,part)=>{
- let edge=!tune,from=part?2+(part-1)*4:0,prog=tune&&tune!==a?progB:progA;
- for(let i=0;i<(edge?2:4);i++){
- let at=(from+i)*bar,last=part===plan.length-1&&i===1,[bass,...held]=harmony[last?'I':edge&&part?'IV':prog[i%4]];
- held.forEach((n,j)=>add(at+j*.05,bar*(last?1.7:1.12),root+n+(n>14?-12:0),.6-j*.07,'pad'));
- add(at,bar*.95,root+bass-(bass>6?24:12),.8,'bass');
- // The middle part has a slow broken chord under it.
- if(tune&&tune!==a&&m.bar===4)[1,2,3].forEach((n,j)=>{if(rnd()>m.rest)add(at+(n+.5)*m.beat,m.beat*1.6,root+held[j%3]+(held[j%3]>14?0:12),.2,'pluck')});
+ let m=moods[name],bar=m.beat*m.bar,root=m.root+shift,out=[],add=(at,len,note,vol,voice)=>out.push([max(0,at),len,note,vol,voice]),touch=()=>(rnd()-.5)*.02;
+ let bridge=bridges[m.bar][floor(rnd()*2)],at=0;
+ function bed(k,fade=1){
+ let [bass,...held]=harmony[k];
+ held.forEach((n,j)=>add(at+j*.05,bar*1.12*fade,root+n+(n>14?-12:0),.6-j*.07,'pad'));add(at,bar*.95,root+bass-(bass>6?24:12),.8,'bass');return held
  }
- if(edge){if(part)add(from*bar+m.beat*2,bar*1.5,root+pitch(5),.42,m.lead);return}
- for(let half=0;half<2;half++)tune.forEach(({b:beat,n},i)=>{
- let end=half&&i===tune.length-1;if(!end&&i&&rnd()<m.rest)return;
- // The second time round the ending turns towards home, so a phrase answers itself.
- let k=end?pick([5,7]):n+(half&&i>1&&rnd()<.35?pick([-1,1]):0),at=(from+half*2)*bar+beat*m.beat+(rnd()-.5)*.024,chord=harmony[prog[(half*2+floor(beat/m.bar))%4]];
- // Notes on a strong beat lean towards the chord beneath them.
- if(beat%m.bar===0&&!chord.some(c=>(c-pitch(k)+120)%12===0)){let near=[-1,1].find(d=>chord.some(c=>(c-pitch(k+d)+120)%12===0));if(near)k+=near}
- add(at,m.beat*(end?3:1.9),root+12+pitch(k-5),(beat%m.bar?.62:.78)+(rnd()-.5)*.14,m.lead)
+ // Two bars of chords, with the first two notes of the hook as a way in.
+ bed('IV');at+=bar;bed('V');add(at+bar-m.beat*2,m.beat*1.6,root+16,.34,m.lead);add(at+bar-m.beat,m.beat*1.6,root+19,.4,m.lead);at+=bar;
+ for(let part of m.form){
+ let {chords,bars}=part==='B'?bridge:theme[m.bar];
+ bars.forEach((tune,i)=>{
+ let held=bed(chords[i]);
+ for(let j=0;j<tune.length;j+=2){
+ let beat=tune[j],n=tune[j+1],next=tune[j+2]??m.bar;
+ add(at+beat*m.beat+touch(),max(.5,(next-beat)*m.beat*1.15),root+12+n,(beat%m.bar?.66:.8)+(rnd()-.5)*.1,m.lead)
+ }
+ // A quiet broken chord. It fills the bars where the tune holds still, and runs all through a small a.
+ let still=tune.length<5;
+ for(let j=1;j<m.bar;j++)if(part==='a'||still&&j>1&&rnd()<.75){let n=held[(j+i)%3];add(at+(j+.5)*m.beat,m.beat*1.5,root+(n>14?n-12:n)+(part==='a'?0:12),.2,m.lead==='bell'?'soft':'pluck')}
+ at+=bar
  })
- });
- return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:(plan.length*4-4)*bar+3}
+ }
+ // The hook once more, slower and softer, as a goodbye.
+ bed('IV');[4,7].forEach((n,i)=>add(at+(i*1.5)*m.beat,m.beat*2,root+12+n,.44-i*.04,m.lead));at+=bar;bed('I',1.5);add(at+.04,bar*1.5,root+24,.42,m.lead);
+ return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:at+bar+3}
 }
 function openBand(){
  let g=audio.createGain(),low=audio.createBiquadFilter(),echo=audio.createDelay(1),back=audio.createGain(),dull=audio.createBiquadFilter(),wet=audio.createGain();

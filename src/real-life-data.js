@@ -93,9 +93,14 @@ const notices=[
  {id:'spider',title:'Webs on the heath',kind:'Spider',need:3,coins:300,rows:c=>[['Heather',c.heather,2],['Branch',c.branch,1],['Cover',c.cover,5]]}
 ];
 const popNames=['Rare','A few','Growing','Thriving'],popColours=['r','f','m','l'],SORTPAY=100,noticeFor=k=>notices.find(q=>q.kind===k);
+// Two rare kinds have a notice of their own. It counts every one that is released, from any home, and pays once (reserve.rescued).
+const rescues=[
+ {id:'Pool frog',title:'Return of the pool frog',kind:'Pool frog',need:3,coins:400,free:true,own:true},
+ {id:'Swallowtail',title:'Swallowtails in the fen',kind:'Swallowtail',need:3,coins:400,free:true,own:true}
+],pins=[...notices,...rescues],rescueFor=k=>rescues.find(q=>q.kind===k);
 // ---- Your story. Every real species starts at its real Red List status and real trend, then releases and habitat work change a made-up future.
 // Heights run from 0 to 6, one step for each status. The sixth is the game's own. A species nobody has assessed starts in the middle.
 const realKinds=[...kinds,...breedNames].filter(k=>redList[k][0]!=='FT'),storyStart={CR:.5,EN:1.5,VU:2.5,NE:3,NT:3.5,LC:4.5},storyDrift={down:-.6,up:.4},STORYPAY=50,
 storyNames=['Critically endangered','Endangered','Vulnerable','Near threatened','Least concern','Thriving'],storyTints=['#f1b0a4','#f8c5a3','#fbdfab','#eeeaa9','#d3e8ae','#aedb9a'],storyInks=['r','#b4481f','d','#82740f','j','j'];
 // Species without a notice form a group of their own, with the same graph and habitat work.
-const groups=realKinds.map(k=>noticeFor(k)||{id:k,title:k,kind:k,need:3,free:true}).sort((a,b)=>storyStart[redList[a.kind][0]]-storyStart[redList[b.kind][0]]),groupFor=k=>groups.find(q=>q.kind===k);
+const groups=realKinds.map(k=>noticeFor(k)||rescueFor(k)||{id:k,title:k,kind:k,need:3,free:true}).sort((a,b)=>storyStart[redList[a.kind][0]]-storyStart[redList[b.kind][0]]),groupFor=k=>groups.find(q=>q.kind===k);

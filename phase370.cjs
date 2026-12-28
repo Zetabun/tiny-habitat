@@ -57,7 +57,9 @@ function run(){
  {fresh();state.known=kinds.slice();gone('Hedgehog',50,40,30,20);gone('Frog',9);storyCheck();assert.deepEqual(copy(state.reserve.ups),[['Hedgehog',2,3]].map(a=>[a[0],a[1],storyBand(storyAt(groupFor('Hedgehog'),clock))]));ok();
  let c=state.coins,steps=state.reserve.ups[0][2]-2;storyCheck();assert.equal(state.reserve.ups.length,1);openReserve();assert.equal(panel,'better');assert.equal(state.coins,c+steps*STORYPAY);assert(sees('Good news!'));every(layout);tap('Hedgehogs story');assert.equal(panel,'history');openReserve();assert.equal(panel,'reserve');storyCheck();assert.equal(state.reserve.ups.length,0);ok();
  // More than four species at once take turns.
- state.reserve.best={};for(let k of realKinds)gone(k,55,50,45,40,35,30,25,20);storyCheck();let n=state.reserve.ups.length;assert(n>8);let paid=state.coins;for(let i=0;i<Math.ceil(n/4);i++){openReserve();assert.equal(panel,'better');every(layout)}openReserve();assert.equal(panel,'reserve');assert(state.coins>paid);ok();
+ state.reserve.best={};for(let k of realKinds)gone(k,55,50,45,40,35,30,25,20);
+ // The two rare kinds pay for their own notices first.
+ for(let q of rescues){openReserve();assert.equal(panel,'restored');every(layout)}dismiss();storyCheck();let n=state.reserve.ups.length;assert(n>8);let paid=state.coins;for(let i=0;i<Math.ceil(n/4);i++){openReserve();assert.equal(panel,'better');every(layout)}openReserve();assert.equal(panel,'reserve');assert(state.coins>paid);ok();
  // A real release from a tank is dated once and never counted as older than it is.
  let t=fresh();t=resident('Snail');state.known=kinds.slice();state.reserve=newReserve(clock-300*DAY);let p=t.pet;assert(canLeave(p));releaseResident(t,p);assert.equal(storyEvents(groupFor('Snail')).length,1);assert.equal(storyEvents(groupFor('Snail'))[0].at,clock);assert(!state.reserve.ups?.length);ok();
  console.log('Good news passed')}
