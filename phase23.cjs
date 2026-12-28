@@ -28,12 +28,12 @@ function run(){
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const check=()=>{cardsAt=-9;checkCards()},owned=()=>copy(Object.keys(state.cards?.got||{})).sort(),find=(x,y)=>hits.findLast(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h);
- // ---- Every card has words and art that fit, at each size, and four for every species plus the achievements.
- {assert.equal(cardIds.length,kinds.length*4+starCards.length);assert.equal(new Set(cardIds).size,cardIds.length);for(let a of starCards)assert(sprites[a[2]],a[0]);
+ // ---- Every card has words and art that fit, at each size, and four for every species, plus the achievements, the kinds and the full sets.
+ {assert.equal(cardIds.length,kinds.length*4+starCards.length+16);assert.equal(new Set(cardIds).size,cardIds.length);for(let a of starCards)assert(sprites[a[2]],a[0]);
  resident('Frog');state.known=kinds.slice();cardBook();for(let id of cardIds)state.cards.got[id]=1;ok();assert(state.known.every(met));
- for(let id of cardIds){openCard(id);let s=look(),q=cardInfo(id);assert(s.includes(q.title)&&s.includes(cardNo(id)),id);if(q.kind){assert(s.includes(redList[q.kind][1])&&s.includes(species[q.kind][3]));let w=wrap([species[q.kind][1],speciesFacts[q.kind][0],redList[q.kind][3],speciesFacts[q.kind][1]][q.e],128);assert(w.length<=4,id+' is too long')}}
+ for(let id of cardIds){openCard(id);let s=look(),q=cardInfo(id);assert(s.includes(q.title)&&s.includes(cardNo(id)),id);if(q.kind){let k=baseOf(q.kind);assert(s.includes(redList[q.kind][1])&&s.includes(species[k][3]));let w=wrap([species[k][1],speciesFacts[k][0],redList[q.kind][3],speciesFacts[k][1]][q.e===5?2:q.e],128);assert(w.length<=4,id+' is too long')}}
  every(()=>{for(let id of ['Frog:0','Hedgehog:3','star:town','Hermit crab:2']){openCard(id);layout()}for(let i=0;i<cardPages();i++){cardPage=i;show('cards');layout()}})}
- console.log('All 80 cards passed');
+ console.log('All 112 cards passed');
  // ---- Nothing during a new player's first home, then the first card arrives as a banner that never covers a button.
  {fresh();state.known=['Frog'];check();assert(!cardsHeld());let t=resident('Frog');quiet();T=50;check();assert.deepEqual(owned(),['Frog:0']);
  every(()=>{for(let at of [0,.05,.1,1]){bannerAt=T-at;layout();for(let l of ['Watch','Explore','Settings']){let h=hits.find(q=>q.label===l);assert.equal(find(h.x+h.w/2,h.y+h.h/2),h,l)}assert(has('New cards'))}});
@@ -51,12 +51,12 @@ function run(){
  console.log('Milestones and achievements passed');
  // ---- An older save is given what it has earned in one go, and practice earns nothing.
  {let t=resident('Hedgehog');state.known=kinds.slice(0,12);state.log.Hedgehog.awards=['Growing up','Best friend'];delete state.cards;ok();state=restoreWorld(copy(state));quiet();check();assert(cardsHeld()>=14);assert(sees('You earned '+cardsHeld()+' cards!'));tap('New cards');assert.equal(panel,'cards');
- let n=state.cards.news.length;tap('Open new  '+n);while(state.cards.news.length)tap('Next  '+state.cards.news.length);tap('Folder');assert(has(cardPage>=kindPages()?'See species':'Achievements'));ok();dismiss();
+ let n=state.cards.news.length;tap('Open new  '+n);while(state.cards.news.length)tap('Next  '+state.cards.news.length);tap('Folder');assert(has(cardPage>kindPages()?'See species':'Achievements'));ok();dismiss();
  let was=JSON.stringify(state.cards);beginPractice();startTank();tank().step=8;state.known=['Frog'];check();hatchCount();assert(!state.cards);endPractice();assert.equal(JSON.stringify(state.cards),was)}
  // ---- Unknown species stay a mystery, and every missing card says how to earn it.
  {resident('Frog');quiet();check();for(let k of kinds)for(let e of [0,1,2,3]){let id=k+':'+e;if(hasCard(id))continue;cardID=id;show('cardhint');let s=look();if(k!=='Frog')assert(!s.includes(k)&&!s.includes(redList[k][1])&&s.includes('Mystery'),id);layout()}
  for(let i=0;i<cardPages();i++){cardPage=i;show('cards');draw();for(let k of kinds)if(k!=='Frog')assert(!hits.some(h=>h.label.includes(k)),k)}
- cardPage=0;show('cards');for(let i=0;i<cardPages();i++)tap('Next page');assert.equal(cardPage,0);tap('Previous page');assert.equal(cardPage,cardPages()-1);cardPage=kindPages();tap('Missing Little ones');assert(sees('0 / 5')&&sees('Hatch 5 eggs.'));every(layout);dismiss();
+ cardPage=0;show('cards');for(let i=0;i<cardPages();i++)tap('Next page');assert.equal(cardPage,0);tap('Previous page');assert.equal(cardPage,cardPages()-1);cardPage=starPage();tap('Missing Little ones');assert(sees('0 / 5')&&sees('Hatch 5 eggs.'));every(layout);dismiss();
  cardID='Newt:0';show('card');draw();assert.equal(panel,'cards','A card you do not have cannot be opened');dismiss()}
  console.log('Folder passed');
  // ---- Frames and stands: buying, hanging, swapping, storing and undoing. A card is only ever in one place.
@@ -67,7 +67,7 @@ function run(){
  let box=holders().find(q=>q.a.k==='cardcase').a;openHolder(box);assert(sees('An empty place'));tap('Place 2');assert.equal(panel,'cards');cardPage=pageOf('Frog:0');tap('Frog Field card');assert.equal(panel,'holder');assert.equal(box.c[1],'Frog:0');assert(!at.a.c.includes('Frog:0'),'It moved');ok();
  tap('Swap');cardPage=0;draw();tap(hits.find(h=>/Field card$/.test(h.label)&&!h.label.startsWith('Missing')).label);assert(box.c[1]&&box.c[1]!=='Frog:0');tap('Swap');tap('Cancel');assert.equal(panel,'holder');tap('Take down');assert.equal(box.c[1],null);ok();dismiss();
  // A missing card can be looked up while picking, but not hung.
- openHolder(box);pickCard(0);cardPage=kindPages();tap('Missing Little ones');assert.equal(panel,'cardhint');dismiss();picking=null;
+ openHolder(box);pickCard(0);cardPage=starPage();tap('Missing Little ones');assert.equal(panel,'cardhint');dismiss();picking=null;
  hangTest();function hangTest(){openHolder(box);pickCard(0);hangCard('Frog:0');dismiss()}
  startArranging();arranging.pick=roomNow().items.indexOf(box);storePiece();assert(!findCard('Frog:0'),'Back in the folder');ok();let stand=holders().find(q=>q.a.k==='cardstand').a;openHolder(stand);if(panel!=='cards')pickCard(0);hangCard('Frog:0');dismiss();
  undoRoom();assert.equal(holders().flatMap(q=>q.a.c||[]).filter(id=>id==='Frog:0').length,1,'Undo cannot copy a card');ok();arranging=null;

@@ -33,7 +33,7 @@ function boot(b,extra=''){
  ;globalThis.api={get state(){return state},get panel(){return panel},get bad(){return storageBad},get failed(){return saveFailed},get off(){return photoOff},
  wait:async()=>{for(let i=0;i<4;i++)await syncPhotos()},boot:photoBusy,save,photoList,exportSave,reset,valid,draw,hits:()=>hits,panelTo:p=>{panel=p},ids:photoIds,lost:lostPhotos,background,foreground,
  tap(l){draw();let h=hits.find(a=>a.label===l);assert(h,l+' missing in '+hits.map(a=>a.label));let r=h.fn();draw();return r},
- snap(kind='Frog'){if(!tank()){state.coins=500;startTank()}let t=tank();if(!t.pet||t.pet.kind!==kind){t.pet=null;t.nursery=true;t.egg={kind,ms:0};hatchEgg(t,now());t.pet.name='Fern'}dismiss();startGame('photo');capture(t,game);leaveGame();state.ribbons=[];absence=null},
+ snap(kind='Frog'){if(!tank()){state.coins=500;startTank()}let t=tank();if(!t.pet||t.pet.kind!==kind){t.pet=null;t.nursery=true;t.egg={kind,ms:0};hatchEgg(t,now());delete t.pet.breed;t.pet.name='Fern'}dismiss();startGame('photo');capture(t,game);leaveGame();state.ribbons=[];absence=null},
  page(kind,i=0){detail=kind;show('detail');leafPage=1;photoIndex=i;draw()}};${extra}`,box);
  return box.api
 }

@@ -824,7 +824,7 @@ function validSeason(s){
 }
 // Saves are checked while the script is still loading, so everything validCards needs stays above that point.
 const editions=[
- ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5']
+ ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9']
 ];
 const starCards=[
  ['home','First home','ribbon','Keep a critter comfortable for its first 24 hours.',s=>+s.awards.includes('Settled in'),1],
@@ -844,7 +844,9 @@ const starCards=[
  ['autumn','Autumn days','snMaple','Find all four autumn finds.',s=>seasonGot(2,s),4],
  ['winter','Winter days','snFlake','Find all four winter finds.',s=>seasonGot(3,s),4]
 ];
-const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0])];
+// Species with several kinds have a card for each of the others, and one for finding all four. New cards go at the end, so numbers never change.
+const setCards=keys(breeds).map(k=>{let a=k==='Sand lizard'?'lizard':k.toLowerCase();return ['all '+a,'Every '+a,k,'Find all four kinds of '+a+'.',s=>breeds[k].filter(q=>s.sorts?.[q]).length+(s.known.includes(k)?1:0),4]});
+const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0]),...keys(breeds).flatMap((k,i)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[i][0]])];
 const cardSlots={cardframe:1,goldframe:1,cardstand:1,cardcase:3,cardboard:4};
 function validCards(s){
  let c=s.cards;if(c==null)return true;const nat=x=>Number.isSafeInteger(x)&&x>=0;
@@ -1051,13 +1053,15 @@ function moonBook(){return state.moon??=newMoon(state)}
 function moonChance(){return min(1,MOONLIT+max(0,(state.moon?.miss||0)-MOONWAIT+1)*.01)}
 function validMoon(s){
  const m=s.moon,list=(a,ok)=>Array.isArray(a)&&a.every(ok)&&new Set(a).size===a.length;
- return m==null||typeof m==='object'&&Number.isSafeInteger(m.miss)&&m.miss>=0&&list(m.got,k=>kinds.includes(k))&&list(m.news,k=>kinds.includes(k)||moonTiers.some(q=>q[1]===k))
+ return m==null||typeof m==='object'&&Number.isSafeInteger(m.miss)&&m.miss>=0&&list(m.got,k=>kinds.includes(k))&&(m.face==null||typeof m.face==='object'&&!Array.isArray(m.face)&&Object.entries(m.face).every(([k,id])=>!!breeds[k]?.includes(id)))&&list(m.news,k=>kinds.includes(k)||moonTiers.some(q=>q[1]===k))
 }
+// The kind that was first found Moonlit stands for its species in the album, on its card and as its statue.
+function moonFace(k){return state.moon?.face?.[k]||(!breeds[k]||sortMoon(k)?k:breeds[k].find(sortMoon)||k)}
 // Pays for every Moonlit species that has not been rewarded yet, however it was found.
 function moonRewards(){
  if(practice)return;
  for(let k of kinds)if(state.log?.[k]?.moonlit&&!state.moon?.got.includes(k)){
- let m=moonBook();m.got.push(k);m.news.push(k);state.coins+=MOONGIFT;
+ let m=moonBook(),id=moonFace(k);if(id!==k)(m.face??={})[k]=id;m.got.push(k);m.news.push(k);state.coins+=MOONGIFT;
  let q=moonTiers.find(a=>a[0]===m.got.length);if(q&&!(q[1]==='goldmoon'&&tierDone(q)&&state.decor?.owned?.includes(q[1]))){m.news.push(q[1]);if(decor[q[1]])unlockDecor(q[1])}
  }
 }
@@ -1206,8 +1210,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.38.1';
+const VERSION='0.39.0';
 const CHANGES=[
+ ['0.39.0','Soft music',['Gentle music that the game writes as it goes, with quiet spells between tunes.','Tap the speaker to set music, nature and taps, or tap it twice to mute everything.','Every kind has its own page in the Field book, with its own photos.','Sixteen new cards, one for each new kind and one for every full set.','Any kind now counts towards its notice at the reserve.']],
  ['0.38.1','New ground',['Three new grounds: coir stays damp for longer, gravel keeps a tank cool, and bark chips add cover.','New plants, such as nettles, wild thyme and milk-parsley. Each one is food for somebody.','Each new kind has a favourite of its own. Look under Likes, then find it in the shop.','They arrive when you open your second wildlife area.']],
  ['0.38.0','Four of a kind',['Spiders, lizards, butterflies and frogs now come in four kinds each. All are real species.','After the first kind, your traps can bring the others. A new kind earns 25 coins. All four earn 100 more.','Each has its own status, map, facts and graph. Look in More, Reserve, Kinds.','Only the same kind can pair. Your critters stay the kind they were.']],
  ['0.37.0','Real lives, your story',['Every species page now has a map of its real native home, and facts about its size, food and numbers.','Each real species has a graph. It starts from its real status and trend, then your releases and habitat work change its story.','Lift a species to a better status and the reserve pays 50 coins for each step.','All 18 real species can now have habitat work.']],
@@ -1294,11 +1299,14 @@ const goodPhoto=d=>typeof d==='string'&&d.length<=130000&&/^data:image\/png;base
 function validExtras(s,num){
  const list=(a,f)=>Array.isArray(a)&&a.every(f),str=x=>typeof x==='string';
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const kin=(k,id)=>!!breeds[k]&&(id===k||breeds[k].includes(id));
  const record=b=>obj(b)&&str(b.id)&&obj(b.counts)&&Object.values(b.counts).every(num)&&list(b.paid,str);
  if(s.log!=null&&(!obj(s.log)||!Object.entries(s.log).every(([kind,e])=>
  kinds.includes(kind)&&obj(e)&&num(e.first)&&list(e.traits,str)&&list(e.stages,str)&&list(e.seen,num)&&
  list(e.awards,str)&&list(e.relics,r=>r&&str(r.name)&&str(r.gift))&&(!e.paid||list(e.paid,num))&&[e.duo,e.duoPaid].every(q=>q==null||list(q,i=>Number.isInteger(i)&&i>=0&&i<5)&&q.length<=5)&&(e.close==null||[0,1,2].includes(e.close))&&
- list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&(p.duo==null||Number.isInteger(p.duo)&&p.duo>=0&&p.duo<5)&&(p.id==null||photoId(p.id))&&(p.data==null?photoId(p.id):goodPhoto(p.data)))&&e.pics.length<=4)))return false;
+ list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&(p.duo==null||Number.isInteger(p.duo)&&p.duo>=0&&p.duo<5)&&(p.id==null||photoId(p.id))&&(p.data==null?photoId(p.id):goodPhoto(p.data))&&(p.sort==null||kin(kind,p.sort)))&&(breeds[kind]?[kind,...breeds[kind]]:[kind]).every(id=>e.pics.filter(p=>(p.sort||kind)===id).length<=4)&&
+ (e.kin==null||obj(e.kin)&&Object.entries(e.kin).every(([id,q])=>kin(kind,id)&&obj(q)&&num(q.first)&&Number.isInteger(q.coat)&&q.coat>=0&&q.coat<6&&(q.bond==null||num(q.bond))&&[q.name,q.trait].every(a=>a==null||str(a)))))))return false;
+ if(s.sound!=null&&(!obj(s.sound)||['music','nature','fx'].some(k=>!Number.isInteger(s.sound[k])||s.sound[k]<0||s.sound[k]>3)))return false;
  if(s.backupAt!=null&&!num(s.backupAt)||s.backupAsked!=null&&!num(s.backupAsked))return false;
  if(s.decor&&(!list(s.decor.owned,str)||!list(s.decor.placed,str)))return false;
  if(s.read!=null&&!str(s.read))return false;
@@ -1735,15 +1743,17 @@ function popLevel(q){return levelFor(q,popOf(q))}
 function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=5*DAY)}
 function releaseRows(q,t,p){return [...q.rows(stats(t),t),['Health',floor(p?.health??0),70]]}
 const rowMet=([,n,goal,low])=>low?n<=goal:n>=goal;
-function countsFor(t,p){let q=noticeFor(idOf(p));return q&&!noticeDone(q)&&releaseRows(q,t,p).every(rowMet)?q:null}
+function countsFor(t,p){let q=noticeFor(p.kind);return q&&!noticeDone(q)&&releaseRows(q,t,p).every(rowMet)?q:null}
 let lastRelease=null;
 const plural=(k,n)=>n===1?k.toLowerCase():k==='Field mouse'?'field mice':k.toLowerCase().replace(/y$/,'ie')+'s';
+// A notice counts every kind of its species. Each kind still has its own graph.
+const groupOf=(q,n)=>plural(q.kind==='Sand lizard'&&sortsFound(q.kind)>1?'Lizard':q.kind,n),anyKind=q=>breeds[q.kind]&&sortsFound(q.kind)>1?' of any kind':'';
 function joinReserve(t,p,n){
  let first=!state.reserve,q=countsFor(t,p),r=state.reserve??=newReserve(n);
  r.homes[idOf(p)]=(r.homes[idOf(p)]||0)+1;
  lastRelease={p:{kind:p.kind,breed:p.breed,coat:p.coat,moonlit:p.moonlit,look:p.look,seed:p.seed},name:p.name||kindOf(p),first,id:q?.id,start:T};
  // Anyone who joins a thriving group still adds to its graph.
- let all=noticeFor(idOf(p));if(all&&(q||noticeDone(all))){let list=(r.past??={})[all.id]??=[];if(list.length<99)list.push(floor(n))}
+ let all=noticeFor(p.kind);if(all&&(q||noticeDone(all))){let list=(r.past??={})[all.id]??=[];if(list.length<99)list.push(floor(n))}
  if(!q)return;
  r.pop[q.id]=popOf(q)+1;
  if(!noticeDone(q))return;
@@ -1816,7 +1826,7 @@ function followed(){
 }
 // The best resident for a notice, wherever it lives.
 function candidate(q){
- let all=state.tanks.flatMap((t,i)=>[t.pet,t.mate].filter(p=>p?.name&&idOf(p)===q.kind).map(p=>({t,i,p,met:releaseRows(q,t,p).filter(rowMet).length})));
+ let all=state.tanks.flatMap((t,i)=>[t.pet,t.mate].filter(p=>p?.name&&p.kind===q.kind).map(p=>({t,i,p,met:releaseRows(q,t,p).filter(rowMet).length})));
  return all.sort((a,b)=>canLeave(b.p)-canLeave(a.p)||b.met-a.met)[0]
 }
 // Nobody dies. At the end of a long life a critter waits three days for a goodbye, then goes home by itself.
@@ -2374,6 +2384,7 @@ function restoreWorld(s){
  }
  if(s.reserve)s.reserve.work??={};
  if(s.wild)s.moon??=newMoon(s);
+ fillKin(s);
  // Only a shop that has not started yet opens its menus step by step.
  if(!s.tanks.length&&!s.known.length&&!s.log){if(!s.menus){s.menus=newMenus();s.noBarrel=true}s.read??=VERSION}
  for(let t of s.tanks){
@@ -2431,7 +2442,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -2464,7 +2475,7 @@ function hud(){
  let l=4,r=W-4,off=scene==='home'&&tank()&&!game?4:0;
  frame(l,8-off,22+tw(state.coins),22,'c','b','e',3);
  spr('coin',l+9,19-off);txt(state.coins,l+18,15-off,'w','left');
- icon('sound',r-48,8-off,22,()=>{toggleAudio()},'Sound '+(state.muted?'off':'on'));if(state.muted)line(r-44,26-off,r-31,12-off,'r',2);
+ icon('sound',r-48,8-off,22,()=>show('sound'),'Sound '+(state.muted?'off':'on'));if(state.muted)line(r-44,26-off,r-31,12-off,'r',2);
  icon('gear',r-22,8-off,22,()=>show('settings'),'Settings');if(unread()||fresh){oval(r-2,11-off,4,4,'k');oval(r-2,11-off,3,3,'r')}
 }
 function dialogue(s,y,h=50,more=false,face=''){
@@ -2703,7 +2714,7 @@ function nextGoal(){
  if(state.reserve){
  let q=followed(),a=q&&candidate(q);
  if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:notices.filter(b=>met(b.kind)).length,of:notices.length,icon:'leaf',go:()=>show('wild')};
- if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more healthy '+plural(q.kind,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
+ if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more healthy '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
  }
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
@@ -2919,7 +2930,7 @@ function openBasics(k=''){basicsKind=k;show('basics')}
 function basicsView(){
  let t=tank(),guest=moving(t),k=basicsKind||guest?.kind;if(!k)return dismiss();
  let here=guest?.kind===k,list=eggNeeds(k,here?stats(t):stats(newTank(now()))),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
- frame(X-85,y,170,57,'n','a','t');frame(X-81,y+6,45,45,'u','g','w');if(here)petSprite(guest,X-58,y+28,2,false,{},false);else spr(k,X-58,y+28,2,false,palette(state.log?.[k]?.coat));
+ frame(X-85,y,170,57,'n','a','t');frame(X-81,y+6,45,45,'u','g','w');if(here)petSprite(guest,X-58,y+28,2,false,{},false);else spr(k,X-58,y+28,2,false,palette(state.log?.[k]&&kinOf(k).coat));
  textBlock('Every species needs certain basics before it can move in. These are for '+oneKind(k)+'.',X-31,y+7,112,'w','left');
  let next=list.findIndex(a=>!needMet(a));
  list.forEach((a,i)=>{
@@ -4086,7 +4097,7 @@ function duoArt(t,m,x,z,s){
  if(q.id===2&&lead&&T%7<2){let u=T%7/2;puff('heart',x+8*s,z-9*s,u)}
 }
 // The Field book's page of moments for one species, with the pair at home when there is one. It uses `detail`, so Back works.
-function duoPair(k=detail){let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)}
+function duoPair(k=detail){k=baseOf(k);let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)}
 function openDuo(k){detail=k;let t=duoPair(k);if(t)delete t.closer;show('duo')}
 function palRow(level,x,y){for(let j=0;j<3;j++)spr('heart',x+(j-1)*13,y,1,false,j<=level?{}:paleHeart)}
 function openYoung(t=tank()){
@@ -4126,7 +4137,7 @@ function youngView(){
  btn('How it works',x,y+257,84,27,()=>show('family'),'gold');btn('Done',X+1,y+257,84,27,dismiss,'green')
 }
 function duoView(){
- let k=detail,e=state.log?.[k];if(!e)return dismiss();
+ let id=detail,k=baseOf(id),e=state.log?.[k];if(!e)return dismiss();
  let t=duoPair(k),a=t?.pet,b=t?.mate,y=modalBox(350,'Together'),x=X-85,seen=e.duo||[],names=duoNames(k),level=t?palLevel(a,b):e.close||0;
  frame(x,y,170,76,'w','d','g');
  if(t){
@@ -4136,7 +4147,7 @@ function duoView(){
   txt(level===2?'Egg chance +8%':'Next  /  '+palNames[level+1]+' in '+(to-ms>=2*HR*(fast?2:1)?Math.ceil((to-ms)/HR/(fast?2:1))+'h':shortWait((to-ms)/(fast?2:1))),X,y+49,'c');
   txt(level===2?'Friendship never goes down.':fast?'Both are having fun. Twice as fast!':'Play with them. It goes twice as fast!',X,y+60,'j')
  }else{
-  petSprite({kind:k,coat:e.coat||0},X-20,y+22,1.5);spr(k,X+20,y+22,1.5,true,Object.fromEntries(keys(P).map(q=>[q,'C'])));
+  petSprite({kind:id,coat:kinOf(id).coat||0},X-20,y+22,1.5);spr(id,X+20,y+22,1.5,true,Object.fromEntries(keys(P).map(q=>[q,'C'])));
   textBlock('Give a male and a female one tank. The longer they live together, the more they do.',X,y+42,160,'b','center',10)
  }
  names.forEach((name,i)=>{
@@ -5503,6 +5514,28 @@ function barrelView(){
 // The notebook survives a resident moving away. A photograph is a bounded pixel crop.
 const prints=new Map();
 let leafPage=0,photoIndex=0;
+// Species with several kinds keep a short record of each one: its latest name and look, and when it was first seen.
+function kinNote(e,p){let q=(e.kin??={})[idOf(p)]??={first:p.born};q.first=min(q.first,p.born);q.coat=p.coat||0;q.bond=max(q.bond||0,p.bond||0);if(p.trait)q.trait=p.trait;if(p.name)q.name=p.name}
+function kinOf(id){
+ let k=baseOf(id),e=state.log[k];if(!breeds[k]||!e.kin)return {name:e.name,coat:e.coat,first:e.first,trait:e.traits.at(-1),bond:e.bond};
+ return e.kin[id]||{first:id===k?e.first:state.sorts?.[id]?.at??e.first,coat:0}
+}
+// Photos from before 0.39.0 did not say which kind they show. One that cannot be worked out stays with the first kind.
+const picsOf=(id,e=state.log?.[baseOf(id)])=>(e?.pics||[]).filter(q=>(q.sort||baseOf(id))===id);
+function fillKin(s){
+ for(let k of keys(breeds)){
+ let e=s.log?.[k];if(!e||e.kin)continue;e.kin={};
+ let past=(s.friends||[]).filter(f=>f.kind===k&&f.name).sort((a,b)=>a.at-b.at),here=[...s.tanks.flatMap(t=>[t.pet,t.mate,t.young,t.gone?.pet,t.gone?.mate,t.gone?.young]),...(s.wild?.carrier||[])].filter(p=>p?.kind===k);
+ for(let f of past)kinNote(e,{...f,born:max(0,floor(f.at-(f.days||0)*DAY)),bond:0});
+ for(let p of here)kinNote(e,p);
+ let others=breeds[k].filter(id=>s.sorts?.[id]);for(let id of others)e.kin[id]??={first:s.sorts[id].at,coat:0};
+ let taken=others.some(id=>e.name&&e.kin[id].name===e.name),q=e.kin[k]??=taken?{first:e.first,coat:0}:{first:e.first,coat:e.coat||0,...(e.name&&{name:e.name}),...(e.traits.length&&{trait:e.traits.at(-1)})};
+ q.first=min(q.first,e.first);if(!others.length)q.bond=e.bond||0;
+ // A photo is safe to place if it was taken before any other kind was found, or if only one kind has had that name.
+ let from=min(...others.map(id=>s.sorts[id].at),Infinity),known=[...past,...here];
+ for(let a of e.pics)if(!a.sort){let who=[...new Set(known.filter(p=>p.name&&a.name.split(' & ').includes(p.name)).map(idOf))];if(a.when<from)a.sort=k;else if(who.length===1)a.sort=who[0]}
+ }
+}
 function entry(p,s=state){
  personality(p);initLife(p);let log=s.log??={};
  let e=log[p.kind]??={first:p.born,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
@@ -5510,7 +5543,8 @@ function entry(p,s=state){
  let a=s.sorts??={},mark=k=>{(a[k]??={at:floor(p.born)}).moon=true};if(e.moonlit&&![p.kind,...breeds[p.kind]].some(k=>a[k]?.moon))mark(p.kind);mark(idOf(p))
  }
  if(p.moonlit)e.moonlit=true;
- e.colours??=[];if(!e.colours.includes(p.coat))e.colours.push(p.coat);e.coat=p.coat;
+ if(breeds[p.kind])kinNote(e,p);
+  e.colours??=[];if(!e.colours.includes(p.coat))e.colours.push(p.coat);e.coat=p.coat;
  if(!e.traits.includes(p.trait))e.traits.push(p.trait);
  if(p.name)e.name=p.name;
  e.first=min(e.first,p.born);e.bond=max(e.bond||0,p.bond);
@@ -5523,8 +5557,8 @@ function capture(t,g){
  let shot=document.createElement('canvas');shot.width=160;shot.height=128;
  let pen=shot.getContext('2d');pen.imageSmoothingEnabled=false;pen.drawImage(canvas,(X-80)*grain,(Y-68)*grain,160*grain,128*grain,0,0,160,128);
  let e=entry(p),pose=motion(t),a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a);
- let data=shot.toDataURL('image/png');if(e.pics.length>=4)prints.delete(e.pics.pop().data);
- e.pics.unshift({data,when:now(),act:a,name:p.name});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
+ let data=shot.toDataURL('image/png'),mine=picsOf(idOf(p),e);if(mine.length>=4){let old=mine.at(-1);prints.delete(old.data);e.pics.splice(e.pics.indexOf(old),1)}
+  e.pics.unshift({data,when:now(),act:a,name:p.name,...(breeds[p.kind]&&{sort:idOf(p)})});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
  let bonus=first&&!(e.paid||[]).includes(a);
  if(bonus){(e.paid??=[]).push(a);state.coins+=5}
  progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
@@ -5554,27 +5588,33 @@ function releaseResident(t,p){
  if(!retire(t,p,now()))return notify('Make room for the baby first');
  tool='';show('released');fx('win');save()
 }
-function keepsakePage(k){
- let pr=profileOf(k),e=state.log[k],y=modalBox(315,k);
+function keepsakePage(id){
+  let k=baseOf(id),pr=profileOf(k),e=state.log[k],own=kinOf(id),pics=picsOf(id),y=modalBox(breeds[k]?343:315,callKind(id));
+  if(breeds[k]){
+  sortIds(k).forEach((a,i)=>{
+  let u=X-85+i*43,on=a===id,got=met(a);frame(u,y,41,25,on?'#e1f3bc':got?'y':'p',on?'j':'d',on?'m':'w');spr(a,u+20,y+12,1,false,got?{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));
+  hit(got?realName(a)+' page':'Kind '+(i+1)+' not found',u,y,41,25,()=>{if(!got)return notify('Trap more of them to find this kind');detail=a;photoIndex=0;chime(520)})
+  });y+=28
+  }
  frame(X-85,y,170,210,'w','d','h');
  if(leafPage===0){
- petSprite({kind:k,coat:e.coat},X-50,y+29,3);txt(e.name||'Not named yet',X+31,y+10,'j');
- txt(e.traits.at(-1),X+31,y+24,'c');txt(bondLevel(e.bond),X+31,y+39,'b');
- txt('First seen '+new Date(e.first).toLocaleDateString('en-GB'),X,y+56,'c');
+ petSprite({kind:id,coat:own.coat},X-50,y+29,3);txt(own.name||'Not named yet',X+31,y+10,'j');
+ txt(own.trait||'',X+31,y+24,'c');txt(bondLevel(own.bond||0),X+31,y+39,'b');
+ txt('First seen '+new Date(own.first).toLocaleDateString('en-GB'),X,y+56,'c');
  txt('Favourite - '+species[k][3],X,y+70);
  textBlock(species[k][1],X,y+82,154,'j','center',10);txt('Lives at '+rangeText(k),X,y+104,'c');
- txt('Observed',X,y+116,'c');
+ txt(breeds[k]&&sortsFound(k)>1?'Observed by any of them':'Observed',X,y+116,'c');
  pr.acts.forEach((s,i)=>{txt((e.seen.includes(i)?'Yes   ':'?   ')+s,X,y+129+i*13,e.seen.includes(i)?'j':'b')});
  txt('Growth  '+e.stages.length+'/4',X,y+161,'c');txt(e.stages.join(' / '),X,y+174,'b');
- txt(e.awards.length+' ribbon'+(e.awards.length===1?'':'s')+'    '+e.pics.length+' photo'+(e.pics.length===1?'':'s'),X,y+190)
+ txt(e.awards.length+' ribbon'+(e.awards.length===1?'':'s')+'    '+pics.length+' photo'+(pics.length===1?'':'s'),X,y+190)
  }else if(leafPage===1){
- let pic=e.pics[photoIndex];if(pic){
+ let pic=pics[photoIndex];if(pic){
  frame(X-74,y+6,148,120,'h');printPic(pic,X-70,y+10);
  txt(pic.name+'  '+new Date(pic.when).toLocaleDateString('en-GB'),X,y+135,'c');
  txt(pic.duo!=null?duoNames(k)[pic.duo]:pr.acts[pic.act]||'In the habitat',X,y+149);
- btn('Photo '+(photoIndex+1)+'/'+e.pics.length,X-56,y+172,112,25,()=>photoIndex=(photoIndex+1)%e.pics.length,'gold','camera')
- }else{spr('camera',X,y+45,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this species.',X,y+81,144)}
- }else if(leafPage===3)redCard(k,y+8);
+ btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+172,112,25,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
+ }else{spr('camera',X,y+45,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+81,144)}
+ }else if(leafPage===3)redCard(id,y+8);
  else{
  spr(e.relics.length?'gem':'ribbon',X,y+24,2);txt('Keepsakes  ×'+e.relics.length,X,y+46,'c');
  textBlock(e.relics.length?e.relics.at(-1).name+' left a '+e.relics.at(-1).gift+'.':'Release a grown resident to receive a keepsake.',X,y+60,146);
@@ -5583,7 +5623,7 @@ function keepsakePage(k){
  }
  ;['Profile','Photos','History','Status'].forEach((s,i)=>btn(s,X-85+i*43,y+215,41,25,()=>{leafPage=i;photoIndex=0},leafPage===i?'green':'gold'));
  if(breeds[k]){
- btn('Basics',X-85,y+246,43,26,()=>openBasics(k),'green');hits.at(-1).label='Its basics';btn('Pairs',X-40,y+246,37,26,()=>openDuo(k),'gold');btn('Kinds',X-1,y+246,40,26,door('Kinds',()=>openSorts(k)),'gold');btn('Book',X+41,y+246,44,26,()=>{tab=0;show('book')},'gold');hits.at(-1).label='Field book'
+ btn('Basics',X-85,y+246,43,26,()=>openBasics(k),'green');hits.at(-1).label='Its basics';btn('Pairs',X-40,y+246,37,26,()=>openDuo(id),'gold');btn('Kinds',X-1,y+246,40,26,door('Kinds',()=>openSorts(id)),'gold');btn('Book',X+41,y+246,44,26,()=>{tab=0;show('book')},'gold');hits.at(-1).label='Field book'
  }else{btn('Its basics',X-85,y+246,57,26,()=>openBasics(k),'green');btn('Pairs',X-27,y+246,49,26,()=>openDuo(k),'gold','heart');btn('Field book',X+23,y+246,62,26,()=>{tab=0;show('book')},'gold')}
 }
 function diary(p){
@@ -5593,7 +5633,7 @@ function diary(p){
  rect(X-69,y+105,138,8,'c');rect(X-68,y+106,1+floor(1.35*p.bond),6,'l');
  let ready=canLeave(p);
  textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':'Release opens after 5 days of good care. '+floor((p.healthy||0)/24)+'/5 days.',X,y+123,148);
- btn('Journal',X-79,y+163,158,25,()=>{leafPage=0;detail=p.kind;show('detail')},'gold','book');
+ btn('Journal',X-79,y+163,158,25,()=>{leafPage=photoIndex=0;detail=idOf(p);show('detail')},'gold','book');
  btn(ready?'Release into the wild':'Release locked',X-79,y+195,158,25,()=>{
  if(!ready)return notify('Raise a healthy adult first');
  show('letgo')
@@ -5630,20 +5670,20 @@ function goalsView(){
  });
  doorBtn('Counter','Counter',X-85,y+245,84,24,visitCounter,'gold','shop');doorBtn('Reserve','Reserve',X+1,y+245,84,24,openReserve,'gold','leaf')
 }
-// Procedural effects only. The audio context starts on a gesture, including after iOS interruption.
+// Rain, calls and taps are made on the spot. The audio context starts on a gesture, including after iOS interruption.
 let noiseBuffer=null,nextAmbience=0,nextCall=0;
 function hiss(freq,life,gain,delay=0){
  if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);let s=noiseBuffer.getChannelData(0);for(let i=0;i<s.length;i++)s[i]=Math.random()*2-1}
  let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),at=audio.currentTime+delay;
  src.buffer=noiseBuffer;f.type='bandpass';f.frequency.value=freq;f.Q.value=.68;
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+min(.2,life*.15));g.gain.exponentialRampToValueAtTime(.0001,at+life);
- src.connect(f);f.connect(g);g.connect(output||audio.destination);src.start(at);src.stop(at+life)
+ src.connect(f);f.connect(g);g.connect(lane||buses.fx||output||audio.destination);src.start(at);src.stop(at+life)
 }
 function blip(start,end,time,vol,delay=0,type='sine'){
  let o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+delay;
  o.type=type;o.frequency.setValueAtTime(start,at);o.frequency.exponentialRampToValueAtTime(end,at+time);
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+time);
- o.connect(g);g.connect(output||audio.destination);o.start(at);o.stop(at+time)
+ o.connect(g);g.connect(lane||buses.fx||output||audio.destination);o.start(at);o.stop(at+time)
 }
 function fx(key){
  if(!audio||state.muted||document.hidden||audio.state!=='running')return;
@@ -5677,7 +5717,11 @@ function fx(key){
  }catch{}
 }
 function ambience(){
- if(!audio||state.muted||document.hidden||audio.state!=='running')return;
+ playMusic();
+ if(!audio||state.muted||document.hidden||audio.state!=='running'||!volumeOf('nature'))return;
+ lane=buses.nature;try{outdoors()}finally{lane=null}
+}
+function outdoors(){
  let t=tank(),k=t?.pet?.kind;
  if(T>=nextAmbience){
  nextAmbience=T+1.7;
@@ -5690,6 +5734,99 @@ function ambience(){
  nextCall=T+7+Math.random()*13;
  if(k&&!sleepAt(t.pet,now()))fx(k)
  }
+}
+
+// ---- Music. The game writes its own short pieces from soft chords and small tunes, so nothing repeats exactly.
+// Each piece lasts a minute or two, then the room is quiet for a while. The quiet grows with every piece in one sitting.
+// Three volumes, each from 0 to 3: music, the sounds of nature and the taps and rewards.
+const channels=['music','nature','fx'],levels=[0,.34,.66,1],volumeOf=k=>state.sound?.[k]??(k==='music'?2:3);
+let buses={},lane=null,band=null;
+// A mood is seconds for each beat, beats in a bar, the root note, the lead voice, and how often a beat stays silent.
+const moods={
+ day:{beat:.84,bar:4,root:53,lead:'pluck',rest:.12,chords:[['I','vi','IV','V'],['I','iii','IV','V'],['IV','I','ii','V']]},
+ evening:{beat:.98,bar:4,root:50,lead:'soft',rest:.2,chords:[['IV','I','vi','V'],['I','IV','vi','V'],['ii','V','I','vi']]},
+ night:{beat:1.16,bar:4,root:48,lead:'bell',rest:.32,chords:[['vi','IV','I','V'],['IV','vi','ii','IV'],['I','iii','vi','IV']]},
+ rain:{beat:1.06,bar:4,root:51,lead:'soft',rest:.26,chords:[['vi','IV','I','iii'],['ii','IV','vi','V']]},
+ shop:{beat:.62,bar:3,root:55,lead:'pluck',rest:.14,chords:[['I','vi','ii','V'],['I','IV','I','V'],['IV','I','ii','V']]}
+};
+// Each chord is its bass note, then three notes to hold. All of them sit well under the five notes the tunes use.
+const harmony={I:[0,4,7,14],ii:[2,5,9,12],iii:[4,7,11,14],IV:[5,9,12,16],V:[7,12,14,19],vi:[9,12,16,19]},fiveNotes=[0,2,4,7,9];
+// Where the notes of a two-bar phrase begin, in beats.
+const phrases={4:[[0,1.5,2,4,6],[0,1,2,3,4],[0,2,3,4,5.5],[0,3,4,5,6],[0,.5,1,2.5,4,6]],3:[[0,1,2,3],[0,2,3,4],[0,1.5,3,5],[0,2,3]]};
+function moodNow(){
+ let part=clockPhase();if(['room','floor'].includes(scene))return 'shop';
+ return raining()?'rain':part==='Night'?'night':part==='Evening'?'evening':'day'
+}
+const pitch=n=>fiveNotes[(n%5+5)%5]+12*floor(n/5);
+// Writes one piece as a list of notes: start in seconds, length, note number, loudness, voice.
+function compose(name,shift=0,rnd=Math.random){
+ let m=moods[name],pick=a=>a[floor(rnd()*a.length)],bar=m.beat*m.bar,root=m.root+shift,out=[],add=(at,len,note,vol,voice)=>out.push([max(0,at),len,note,vol,voice]);
+ let progA=pick(m.chords),progB=pick(m.chords.filter(a=>a!==progA)),motif=()=>{let r=pick(phrases[m.bar]),n=pick([4,5,6]),lift=pick([1,-1]);return r.map((b,i)=>({b,n:i?n=clamp(n+(rnd()<.72?lift*pick([1,1,2]):-lift),2,9):n}))};
+ let a=motif(),b=motif(),c=motif(),plan=[null,...pick(m.bar===3?[[a,a,b,a,c,a],[a,b,a,c,b,a]]:[[a,a,b,a],[a,b,a,b],[a,b,c,a]]),null];
+ plan.forEach((tune,part)=>{
+ let edge=!tune,from=part?2+(part-1)*4:0,prog=tune&&tune!==a?progB:progA;
+ for(let i=0;i<(edge?2:4);i++){
+ let at=(from+i)*bar,last=part===plan.length-1&&i===1,[bass,...held]=harmony[last?'I':edge&&part?'IV':prog[i%4]];
+ held.forEach((n,j)=>add(at+j*.05,bar*(last?1.7:1.12),root+n+(n>14?-12:0),.6-j*.07,'pad'));
+ add(at,bar*.95,root+bass-(bass>6?24:12),.8,'bass');
+ // The middle part has a slow broken chord under it.
+ if(tune&&tune!==a&&m.bar===4)[1,2,3].forEach((n,j)=>{if(rnd()>m.rest)add(at+(n+.5)*m.beat,m.beat*1.6,root+held[j%3]+(held[j%3]>14?0:12),.2,'pluck')});
+ }
+ if(edge){if(part)add(from*bar+m.beat*2,bar*1.5,root+pitch(5),.42,m.lead);return}
+ for(let half=0;half<2;half++)tune.forEach(({b:beat,n},i)=>{
+ let end=half&&i===tune.length-1;if(!end&&i&&rnd()<m.rest)return;
+ // The second time round the ending turns towards home, so a phrase answers itself.
+ let k=end?pick([5,7]):n+(half&&i>1&&rnd()<.35?pick([-1,1]):0),at=(from+half*2)*bar+beat*m.beat+(rnd()-.5)*.024,chord=harmony[prog[(half*2+floor(beat/m.bar))%4]];
+ // Notes on a strong beat lean towards the chord beneath them.
+ if(beat%m.bar===0&&!chord.some(c=>(c-pitch(k)+120)%12===0)){let near=[-1,1].find(d=>chord.some(c=>(c-pitch(k+d)+120)%12===0));if(near)k+=near}
+ add(at,m.beat*(end?3:1.9),root+12+pitch(k-5),(beat%m.bar?.62:.78)+(rnd()-.5)*.14,m.lead)
+ })
+ });
+ return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:(plan.length*4-4)*bar+3}
+}
+function openBand(){
+ let g=audio.createGain(),low=audio.createBiquadFilter(),echo=audio.createDelay(1),back=audio.createGain(),dull=audio.createBiquadFilter(),wet=audio.createGain();
+ low.type=dull.type='lowpass';low.frequency.value=2100;dull.frequency.value=1500;echo.delayTime.value=.42;back.gain.value=.3;wet.gain.value=.3;
+ g.connect(low);low.connect(buses.music);low.connect(echo);echo.connect(dull);dull.connect(back);back.connect(echo);dull.connect(wet);wet.connect(buses.music);
+ return {out:g,piece:null,next:0,from:0,played:0}
+}
+// One note. Every voice is built from plain waves with slow edges, so nothing clicks or stabs.
+function sing([,len,note,vol,voice],at){
+ let f=440*2**((note-69)/12),wave=(type,freq,gain,rise,life,flat)=>{
+ let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+rise);
+ if(flat)g.gain.setValueAtTime(gain,at+max(rise,life-1.3));g.gain.exponentialRampToValueAtTime(.0001,at+life);o.connect(g);g.connect(band.out);o.start(at);o.stop(at+life+.05)
+ };
+ if(voice==='pad'){wave('triangle',f*1.002,.021*vol,min(1.1,len*.4),len+.9,true);wave('sine',f*.998,.024*vol,min(1.3,len*.4),len+.9,true)}
+ else if(voice==='bass')wave('sine',f,.07*vol,.06,len+.6);
+ else if(voice==='bell'){wave('sine',f,.062*vol,.012,len+1.6);wave('sine',f*3,.007*vol,.008,.7)}
+ else if(voice==='soft'){wave('triangle',f,.052*vol,.05,len+1);wave('sine',f*2,.008*vol,.05,len*.6)}
+ else{wave('triangle',f,.058*vol,.012,len+.7);wave('square',f,.007*vol,.01,.32)}
+}
+// Runs every frame, but only starts notes that are about to be heard. Time stands still while the game is out of sight.
+function playMusic(){
+ if(!audio||state.muted||document.hidden||audio.state!=='running'||!buses.music)return;
+ try{
+ let n=audio.currentTime;if(!volumeOf('music')){if(band)band.piece=null;return}
+ band??=openBand();band.wait??=n+1.5;
+ if(tuneUntil>T){if(band.piece){hush(true);band.piece=null}band.wait=n+(tuneUntil-T)+20;return}
+ if(!band.piece){
+ if(n<band.wait)return;hush(false);
+ band.piece=compose(moodNow(),[2,0,-2,-3][seasonOf()]);band.next=0;band.from=n+.15
+ }
+ let p=band.piece;
+ while(band.next<p.notes.length&&band.from+p.notes[band.next][0]<n+.9){let a=p.notes[band.next++],at=band.from+a[0];if(at>n-.25)sing(a,max(n,at))}
+ if(n>band.from+p.length){band.piece=null;band.wait=n+quietTime(band.played++)}
+ }catch{band=null}
+}
+const quietTime=(played,r=Math.random())=>35+25*min(5,played)+r*30;
+// Fades the music under something else, such as the music box on the shop floor.
+function hush(on){let g=band?.out.gain;g?.setTargetAtTime?.(on?0:1,audio.currentTime,on?.25:.05)}
+function setVolume(k,n){
+ (state.sound??={music:2,nature:3,fx:3})[k]=n;if(state.muted){state.muted=false}unlockAudio();
+ let g=buses[k]?.gain;if(g)g.setTargetAtTime?.(levels[n],audio.currentTime,.08);
+ // Turning the music up during a quiet spell brings it back at once.
+ if(k==='music'&&n&&band&&!band.piece)band.wait=min(band.wait??0,(audio?.currentTime||0)+.6);
+ if(k==='fx')chime(720);save()
 }
 
 // The shop's aisles. Add new stock to the aisle it belongs in: an aisle with more than eight items gets pages by itself.
@@ -5765,7 +5902,7 @@ function fieldBook(){
  txt(state.known.length+' of '+kinds.length+' species found',X,y+30,'c');
  let pages=Math.ceil(kinds.length/6);bookPage%=pages;
  kinds.slice(bookPage*6,bookPage*6+6).forEach((k,i)=>{let x=X-85+86*(i%2),v=y+44+floor(i/2)*62,seen=state.known.includes(k);
- frame(x,v,84,59,'w','d','g');spr(k,x+42,v+21,2,false,seen?palette(state.log?.[k]?.coat):Object.fromEntries(keys(P).map(c=>[c,'b'])));txt(seen?k:'???',x+42,v+43,'b');if(seen)redBadge(k,x+64,v+3);if(seen&&breeds[k]){frame(x+3,v+3,21,13,'#fff1b2','e','w',1);txt(sortsFound(k)+'/4',x+13,v+6,'b')}
+ frame(x,v,84,59,'w','d','g');spr(k,x+42,v+21,2,false,seen?palette(state.log?.[k]&&kinOf(k).coat):Object.fromEntries(keys(P).map(c=>[c,'b'])));txt(seen?k:'???',x+42,v+43,'b');if(seen)redBadge(k,x+64,v+3);if(seen&&breeds[k]){frame(x+3,v+3,21,13,'#fff1b2','e','w',1);txt(sortsFound(k)+'/4',x+13,v+6,'b')}
  hit(k+' hint',x,v,84,59,()=>{detail=k;leafPage=photoIndex=0;show('detail')})});
  btn('Finds',X-85,y+233,53,23,()=>show('finds'),'gold');btn('Colours',X-30,y+233,53,23,()=>{colourPage=0;show('colours')},'gold');btn('Page '+(bookPage+1)+'/'+pages,X+25,y+233,60,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
  btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album'
@@ -5777,7 +5914,7 @@ function fieldBook(){
  }
 }
 function detailView(){
- if(state.log?.[detail])return keepsakePage(detail);
+ if(state.log?.[baseOf(detail)])return keepsakePage(met(detail)?detail:baseOf(detail));
  let a=species[detail],seen=state.known.includes(detail),y=modalBox(262,seen?detail:'Mystery critter');
  let id=kinds.indexOf(detail),old=mythic(detail),at=sites.filter(s=>s[3].includes(id));txt(old?'Never comes to a trap':'Look in the wild',X,y+157,'c');textBlock(old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':at.map(s=>s[0]).join(', '),X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
  textBlock(a[0],X,y+64,150);frame(X-83,y+94,166,55,'w');txt('Habitat clues',X,y+100,'c');textBlock(a[1],X,y+114,151);
@@ -5785,7 +5922,7 @@ function detailView(){
 }
 function settings(){
  let y=modalBox(345,'Settings');
- btn(state.muted?'Sound off':'Sound on',X-76,y,75,24,()=>{toggleAudio()},'gold');btn('Test sound',X+1,y,75,24,soundTest,'gold');
+ btn('Sound',X-76,y,75,24,()=>show('sound'),'gold',state.muted?'':'sound');hits.at(-1).label='Sound and music';btn('Test sound',X+1,y,75,24,soundTest,'gold');
  btn('Export save',X-76,y+30,75,24,exportSave,'gold');btn('Import save',X+1,y+30,75,24,()=>{file.value='';file.click()},'gold');
  btn('Shopkeeper',X-76,y+60,152,24,openKeeper,'gold','heart');
  btn('New game',X-76,y+90,152,24,()=>ask('Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset(blank(now()))),'red');
@@ -5793,6 +5930,23 @@ function settings(){
  btn(fresh?'Get version '+fresh:'Play offline',X-76,y+165,152,24,()=>show(fresh?'update':'offline'),'green',fresh?'book':'phone');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
  txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,152,24,openChanges,'gold','book');if(unread())callMark(X+66,y+229,'New');btn('Resume',X-76,y+264,152,25,dismiss)
+}
+// Opens under the speaker. A second tap in the same place mutes everything.
+function soundView(){
+ let r=W-4,off=scene==='home'&&tank()&&!game?4:0,x=r-150,y=34-off,shut=()=>hasBack()?goBack():dismiss(),mute=()=>{toggleAudio();if(!state.muted)fx('tap')};
+ hits=[];alpha(.45,()=>rect(0,0,W,H,'k'));hit('Close sound',0,0,W,H,shut);
+ icon('sound',r-48,8-off,22,mute,state.muted?'Turn sound on':'Mute everything');if(state.muted)line(r-44,26-off,r-31,12-off,'r',2);
+ frame(x,y,150,158,'h','c','g',4);hit('Sound settings',x,y,150,158,()=>{});
+ btn(state.muted?'Turn sound on':'Mute everything',x+6,y+6,138,26,mute,state.muted?'green':'red');
+ [['music','note','Music'],['nature','leaf','Nature'],['fx','heart','Taps']].forEach(([k,pic,name],i)=>{
+ let v=y+37+i*30,n=volumeOf(k),dull=state.muted||!n;frame(x+6,v,138,27,'w','d','g');spr(pic,x+17,v+13,1,false,dull?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});txt(name,x+28,v+10,dull?'B':'b','left');
+ ['off','quiet','medium','loud'].forEach((word,j)=>{
+ let u=x+65+j*19,on=j===n&&!state.muted;box(u,v+3,18,21,on?'j':'#efe0b4');
+ if(j)for(let q=0;q<j;q++)rect(u+4+q*4,v+18-q*4,3,3+q*4,on?'w':j<=n&&!state.muted?'m':'C');else{line(u+6,v+10,u+12,v+16,on?'w':'c',2);line(u+12,v+10,u+6,v+16,on?'w':'c',2)}
+ hit(name+' '+word,u,v+1,19,25,()=>setVolume(k,j))
+ })
+ });
+ textBlock('Short tunes come and go, with quiet in between.',x+75,y+132,134,'b')
 }
 let changePage=0;
 const unread=()=>!practice&&state.read!==VERSION&&(state.tanks.length||state.known.length)>0;
@@ -6452,7 +6606,7 @@ function albumView(){
  kinds.forEach((k,i)=>{
  let u=x+1+i%7*24,v=y+14+floor(i/7)*37,has=m.got.includes(k),on=pick===k;
  frame(u,v,24,36,has?'#2b2f66':on?'y':'w',on?'g':has?'z':'d',has?'#7f8fdc':'g');
- if(has)petSprite({kind:k,coat:0,moonlit:true,seed:i},u+12,v+17,1,false,{},false);else spr(k,u+12,v+17,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
+ if(has)petSprite({kind:moonFace(k),coat:0,moonlit:true,seed:i},u+12,v+17,1,false,{},false);else spr(k,u+12,v+17,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
  hit('Moonlit '+k,u,v,24,36,()=>albumPick=k)
  });
  {let u=x+145,v=y+88;frame(u,v,24,36,'c','b','e');spr('moon',u+12,v+11);txt('?',u+12,v+22,'w');hit('What Moonlit means',u,v,24,36,()=>openMoon())}
@@ -6466,7 +6620,7 @@ function albumView(){
  }else{
  let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);
  if(has)statueArt(pick,x+22,v+45);else{oval(x+22,v+24,17,17,'p');spr(pick,x+22,v+24,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])))}
- txt(has?'Moonlit '+pick:known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
+ txt(has?within('Moonlit '+callKind(moonFace(pick)),callKind(moonFace(pick)),79):known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
  if(has)btn(moonAt(k)>=0?'See it':'Place',x+126,v+13,41,24,()=>placeMoon(k),'green')
  }
  // The road to all of them.
@@ -6488,7 +6642,7 @@ function moonGiftView(){
  oval(X,y+52,60,48,'#2b2f66');oval(X,y+52,40,34,'#3d4590');for(let k=0;k<12;k++){let r=k*Math.PI/6+T*.25;for(let j=24;j<92;j+=2){let w=1+floor(j/18);alpha(.14,()=>rect(X+cos(r)*j-w/2,y+52+sin(r)*j*.8-w/2,w,w,'x'))}}
  oval(X,y+110,96,14,'#2f5f7a');if(q)spr(q[4],X,y+56,s+2);else statueArt(id,X,y+102,s);
  if(a<.35)alpha(1-a/.35,()=>oval(X,y+52,round(20+a*200),round(16+a*130),'w'));ctx.restore();
- txt(q?q[2]:'Moonlit '+id,X,y+118,'j');textBlock(q?q[3]:'A glowing statue for your shop floor, and '+MOONGIFT+' coins.',X,y+132,158,'b');
+ txt(q?q[2]:'Moonlit '+callKind(moonFace(id)),X,y+118,'j');textBlock(q?q[3]:'A glowing statue for your shop floor, and '+MOONGIFT+' coins.',X,y+132,158,'b');
  let n=moonCount(),next=moonTiers.find(a=>!tierDone(a));txt(n+' of '+kinds.length+' found'+(next?'   /   next reward at '+next[0]:''),X,y+161,'c');
  let piece=q?id==='telescope'?id:'':statueOf(id);
  btn('Album',x,y+176,piece||id==='nightsky'?55:84,32,()=>{let k=id;dismiss();openAlbum('',k)},'gold','');
@@ -7710,6 +7864,7 @@ function furnishArt(a,x,y,mini=false){
 // Statues keep the critter's own shape, carved in five shades of moonstone.
 const marble=Object.fromEntries(keys(P).map(k=>{let v=parseInt(P[k].slice(1),16),l=(v>>16)*.3+(v>>8&255)*.59+(v&255)*.11;return [k,['#2c3163','#6673b4','#93a6e0','#c3d4fb','#f1f7ff'][k==='k'?0:l<70?1:l<120?2:l<185?3:4]]}));
 function statueArt(kind,x,y,s=1,flip=false){
+ kind=moonFace(kind);
  let b=(u,v,w,h,c)=>rect(x+u*s,y+v*s,w*s,h*s,c),night=clockPhase()==='Night'||s>1,rows=sprites[kind].length;
  b(-9,-4,18,5,'k');b(-8,-3,16,3,'#6673b4');b(-8,-3,16,1,'#c3d4fb');
  b(-7,-13,14,10,'k');b(-6,-12,12,9,'#7f8fd0');b(-6,-12,3,9,'#a9b9ef');b(4,-12,2,9,'#56629f');
@@ -7867,7 +8022,8 @@ const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.
 function hatchCount(){if(!practice)cardBook().hatched++}
 function cardInfo(id){
  let [k,e]=id.split(':');
- if(k==='star'){let a=starCards.find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(k==='star'){let a=[...starCards,...setCards].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(baseOf(k)!==k){let b=baseOf(k),known=met(k);return {kind:k,e:5,title:known?k:'Mystery card',how:met(b)?'Trap more '+plural(b==='Sand lizard'?'Lizard':b,2)+' to find this kind.':'Find the first '+(b==='Sand lizard'?'lizard':b.toLowerCase())+' before its other kinds can turn up.',n:+known,of:1,known}}
  e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[t.pet,t.mate,t.young]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
  let [how,n,of]=[()=>['Find this species in the wild.',+known,1],()=>['Give one 5 good days of care, so it earns its Growing up ribbon.',won('Growing up')?5:min(4,floor(best(p=>p.healthy||0)/24)),5],()=>['Become Best friends with one by visiting on 10 days.',won('Best friend')?10:min(9,best(p=>p.daysPlayed||0)),10],()=>['Catch or hatch a Moonlit one.',+!!(log?.moonlit||state.moon?.got.includes(k)),1]][e]();
  return {kind:k,e,title:known?k:'Mystery card',how:known||!e?how:'Find this species first. The Field book has clues.',n,of,known}
@@ -7880,7 +8036,10 @@ function checkCards(){
  bannerAt=T;chime(1050);save()
 }
 function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}
-const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),cardPages=()=>kindPages()+Math.ceil(starCards.length/STARS),pageOf=id=>id.startsWith('star')?kindPages()+floor(starCards.findIndex(a=>'star:'+a[0]===id)/STARS):floor(kinds.indexOf(id.split(':')[0])/CARDROWS);
+// The folder has the species first, then a page of kinds, then achievements and seasons.
+const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),starPage=()=>kindPages()+1,cardPages=()=>starPage()+Math.ceil(starCards.length/STARS),
+ pageOf=id=>{let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()},
+ cardArt=q=>q.e===3?moonFace(q.kind):q.kind,pips=e=>e===5?2:min(4,e+1);
 function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fx('win');save()}show('card')}
 function cardBanner(){
  let c=state.cards;if(!c?.news.length||T-bannerAt>6||T<bannerAt)return;
@@ -7900,7 +8059,7 @@ const inkOf=keys(P).reduce((o,c)=>({...o,[c]:'c'}),{});
 function miniCard(id,x,y,w=13,h=18){
  let q=cardInfo(id),[,,edge,top,sheet]=editions[q.e];rect(x,y,w,h,'k');rect(x+1,y+1,w-2,h-2,top);rect(x+1,y+h-2,w-2,1,edge);
  let ah=floor(h*.6);rect(x+2,y+2,w-4,ah,q.e===3?'#1c1f4d':q.star?'#f3dff5':'#a9d3b0');rect(x+2,y+ah,w-4,2,q.e===3?'#3d4590':edge);
- let rows=tiny(q.star?q.icon:q.kind),fur=q.e===3?furOf({kind:q.kind,coat:0,moonlit:true}):{},l=x+floor((w-rows[0].length)/2),t=y+2+floor((ah-rows.length)/2);
+ let rows=tiny(q.star?q.icon:cardArt(q)),fur=q.e===3?furOf({kind:cardArt(q),coat:0,moonlit:true}):{},l=x+floor((w-rows[0].length)/2),t=y+2+floor((ah-rows.length)/2);
  rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.'&&l+i>x&&l+i<x+w-1)rect(l+i,t+j,1,1,fur[r[i]]||r[i])});
  rect(x+2,y+ah+3,w-4,1,sheet);if(h>17)rect(x+2,y+ah+5,w-6,1,sheet)
 }
@@ -7911,12 +8070,12 @@ function pocket(id,x,y,w=38,h=50){
  rect(x+6,y+h-11,w-12,5,'c');rect(x+7,y+h-10,w-14,3,'p');rect(x+7,y+h-10,round((w-14)*q.n/q.of),3,'l');return}
  frame(x,y,w,h,top,edge,'w');rect(x+3,y+4,w-6,28,q.e===3?'#1c1f4d':q.star?'#f3dff5':'#bfe3c4');rect(x+3,y+27,w-6,5,q.e===3?'#3d4590':q.star?'I':'l');
  if(q.e===3)for(let i=0;i<5;i++)dot(x+5+i*11%(w-10),y+6+i*7%17,'w');
- if(q.star)spr(q.icon,x+w/2,y+18);else petSprite({kind:q.kind,coat:0,moonlit:q.e===3,seed:3},x+w/2,y+19,1,false,{},false);
- rect(x+3,y+34,w-6,h-39,sheet);for(let i=0;i<min(4,q.e+1);i++)rect(x+w/2-(min(4,q.e+1)*5-1)/2+i*5,y+39,3,3,edge);
+ if(q.star)spr(q.icon,x+w/2,y+18);else petSprite({kind:cardArt(q),coat:0,moonlit:q.e===3,seed:3},x+w/2,y+19,1,false,{},false);
+ rect(x+3,y+34,w-6,h-39,sheet);for(let i=0;i<pips(q.e);i++)rect(x+w/2-(pips(q.e)*5-1)/2+i*5,y+39,3,3,edge);
  if(state.cards.news.includes(id))callMark(x+w-5,y-3,'New')
 }
 function cardScene(q,x,y,w,h){
- let c=q.kind&&profileOf(q.kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(q.kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab','Ember drake'].includes(q.kind),g=y+h-24;
+ let kind=baseOf(q.kind),c=profileOf(kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab','Ember drake'].includes(kind),g=y+h-24;
  rect(x,y,w,h,dark?'#1c1f4d':'#8fd6de');rect(x,y+16,w,h,dark?'#2b3a70':'#b8ead9');
  if(dark){for(let i=0;i<16;i++)if(sin(T*2+i)>-.6)dot(x+4+i*31%(w-8),y+4+i*17%34,i%3?'x':'w');oval(x+w-18,y+13,7,7,'w');oval(x+w-15,y+11,6,6,'#1c1f4d')}else{oval(x+w-18,y+13,7,7,'g');oval(x+24,y+13,11,3,'w');oval(x+32,y+17,9,2,'w')}
  for(let i=0;i<8;i++)oval(x+i*20,g+2,14,8+i%3*4,dark?'n':i%2?'t':'v');
@@ -7932,36 +8091,37 @@ function starScene(q,x,y,w,h){
 const cardNo=id=>cardIds.indexOf(id)+1+'/'+cardIds.length;
 // The full card, 146 by 208.
 function bigCard(id,x,y){
- let q=cardInfo(id),[name,,edge,top,sheet]=editions[q.e],w=146,k=q.kind,red=k&&redList[k],lit=q.e===3?'w':'b';
+ let q=cardInfo(id),[name,,edge,top,sheet]=editions[q.e],w=146,k=q.kind&&baseOf(q.kind),art=k&&cardArt(q),red=k&&redList[art];
  box(x+3,y+4,w,208,'#24152f66',4);box(x,y,w,208,'k',4);box(x+1,y+1,w-2,206,edge,4);box(x+3,y+3,w-6,202,top,3);box(x+5,y+5,w-10,198,sheet,2);
- rect(x+5,y+5,w-10,17,edge);txt(q.title,x+11,y+10,'w','left');for(let i=0;i<min(4,q.e+1);i++){let u=x+w-13-i*8;rect(u-1,y+11,5,5,'k');rect(u,y+12,3,3,q.e===4?'I':'g');dot(u,y+12,'w')}
+ rect(x+5,y+5,w-10,17,edge);txt(q.title,x+11,y+10,'w','left');for(let i=0;i<pips(q.e);i++){let u=x+w-13-i*8;rect(u-1,y+11,5,5,'k');rect(u,y+12,3,3,q.e===4?'I':'g');dot(u,y+12,'w')}
  let ax=x+8,ay=y+25,aw=w-16,ah=66,old=ctx;rect(ax-1,ay-1,aw+2,ah+2,'k');ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
- if(q.star)starScene(q,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:k,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
+ if(q.star)starScene(q,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:art,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
  // A slow gleam crosses the rarer cards.
  if(q.e>1){let u=ax-40+(T*42)%(aw+170);alpha(.2,()=>{for(let j=0;j<ah;j++)rect(u-j*.5,ay+j,13,1,'w')})}
  ctx.restore();ctx=old;let v=y+96;
- if(q.star){txt('Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+58,'j')}
+ if(q.star){txt(q.set?'All four kinds':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+58,'j')}
  else{
  let [level,colour]=redLevels[red[0]];txt(red[1],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
  txt('Awake',x+11,v+34,'c','left');txt(profileOf(k).nocturnal?'Night':'Day',x+w-11,v+34,'b','right');txt('Loves',x+11,v+45,'c','left');txt(species[k][3],x+w-11,v+45,'b','right');
- let s=[species[k][1],speciesFacts[k][0],speciesFacts[k][1],red[3]][q.e===2?3:q.e===3?2:q.e];rect(x+11,v+55,w-22,1,edge);let lines=wrap(s,128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
+ let s=[species[k][1],speciesFacts[k][0],speciesFacts[k][1],red[3]][q.e===2||q.e===5?3:q.e===3?2:q.e];rect(x+11,v+55,w-22,1,edge);let lines=wrap(s,128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
  }
  rect(x+5,y+191,w-10,12,edge);txt(name,x+10,y+193,'w','left');txt(cardNo(id),x+w-10,y+193,'w','right')
 }
 function folderView(){
- let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=first,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
- txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?cardPage>first?'Seasons':'Achievements':'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
- if(last)starCards.slice((cardPage-first)*STARS,(cardPage-first+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
+ let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),sorts=cardPage===first,last=cardPage>first,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
+ txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds':'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
+ if(sorts)keys(breeds).forEach((k,r)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[r][0]].forEach((id,e)=>slot(id,X-83+e*43,y+13+r*53,'')));
+ else if(last)starCards.slice((cardPage-starPage())*STARS,(cardPage-starPage()+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
   function slot(id,x,v,name){
  pocket(id,x,v);if(name){let l=wrap(name,42);l.slice(0,2).forEach((s,i)=>txt(s,x+19,v+52+i*8,hasCard(id)?'j':'c'))}
  let q=cardInfo(id);hit((hasCard(id)?'':'Missing ')+(q.star?q.title:q.known?q.kind+' '+editions[q.e][0]:'mystery card '+cardNo(id)),x,v,38,50,()=>{if(!hasCard(id)){cardID=id;return show('cardhint')}if(picking)return hangCard(id);openCard(id)})
  }
- if(cardPage>first)seasonShelf(X-83,y+92);
+ if(cardPage>starPage())seasonShelf(X-83,y+92);
  let v=y+229;for(let d of [-1,1]){let u=d<0?X-85:X+57;btn('',u,v,28,27,()=>cardPage=(cardPage+pages+d)%pages,'gold');hits.at(-1).label=d<0?'Previous page':'Next page';for(let j=0;j<5;j++)rect(u+13-d*(j-2),v+12-j,2,1+2*j,'b')}
  if(picking)btn('Cancel',X-54,v,108,27,()=>{picking=null;show(holding?'holder':'')},'dark');
  else if(news.length)btn('Open new  '+news.length,X-54,v,108,27,()=>openCard(news[0]),'green');
- else btn(last?'See species':'Achievements',X-54,v,108,27,()=>cardPage=last?0:first,'green')
+ else btn(last?'See species':'Achievements',X-54,v,108,27,()=>cardPage=last?0:starPage(),'green')
 }
 function cardView(){
  let id=cardID;if(!hasCard(id))return show('cards');
@@ -7980,7 +8140,7 @@ function hintView(){
  let id=cardID,q=cardInfo(id),y=modalBox(226,q.star?q.title:q.known?q.kind:'Mystery card'),x=X-85;
  frame(x,y,170,116,'n','a','t');pocket(id,X-68,y+33);txt(editions[q.e][0],X+28,y+16,'y');if(!q.star)txt(editions[q.e][1],X+28,y+29,'h');textBlock(q.how,X+28,y+(q.star?38:48),98,'w');
  txt('Progress',x+4,y+125,'c','left');txt(q.n+' / '+q.of,X+81,y+125,'j','right');rect(x,y+137,170,9,'b');rect(x+1,y+138,168,7,'p');rect(x+1,y+138,round(168*q.n/q.of),7,'l');
- btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.kind;leafPage=0;show('detail')},'green','book');else btn('Done',X+1,y+155,84,28,dismiss,'green')
+ btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.known?q.kind:baseOf(q.kind);leafPage=0;show('detail')},'green','book');else btn('Done',X+1,y+155,84,28,dismiss,'green')
 }
 function needFrameView(){
  let y=modalBox(188,'Show off your cards');frame(X-85,y,170,72,'#7ea98a','j','m');[['cardframe',-55],['cardstand',0],['cardboard',52]].forEach(([k,d])=>furnishArt({k,x:0,y:shopPieces[k][4]?0:-1},X+d,shopPieces[k][4]?y+58:y+35,true));
@@ -8116,7 +8276,7 @@ function usePiece(a){
  if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(seasonPieces[a.k]){fx('win');return openSeason(seasonKeys.indexOf(a.k))}
  if(giftPieces[a.k]){fx('win');return openRegular(giftKeys.indexOf(a.k))}
- if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+q.toLowerCase())}
+ if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+callKind(moonFace(q)).toLowerCase())}
  switch(a.k){
  case 'lamp':case 'stove':if(a.off)delete a.off;else a.off=true;fx('tap');save();return;
  case 'books':tab=0;return show('book');
@@ -8230,7 +8390,7 @@ function nextStyle(k,list){do k=(k+1)%7;while(k===6?!moonOpen('nightsky'):list[k
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
 function closeSound(){
- let old=audio;audio=null;output=probe=noiseBuffer=null;checkSerial++;soundState='';
+ let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};band=lane=null;checkSerial++;soundState='';
  try{old?.close?.()?.catch?.(()=>{})}catch{}
 }
 function unlockAudio(gesture=true){
@@ -8238,11 +8398,14 @@ function unlockAudio(gesture=true){
  try{
  if(audio?.state==='closed')closeSound();
  if(!audio){
+ // Ambient sound mixes with other apps and obeys the silent switch.
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
  audio=new (window.AudioContext||window.webkitAudioContext)();
  if(audio.createAnalyser){
  probe=audio.createAnalyser();probe.fftSize=512;probe.connect(audio.destination)
  }
- output=probe||audio.destination;nextAmbience=nextCall=T+.25
+ output=probe||audio.destination;for(let k of channels){let g=buses[k]=audio.createGain();g.gain.value=levels[volumeOf(k)];g.connect(output)}
+ nextAmbience=nextCall=T+.25
  }
  if(audio.state!=='running')audio.resume()?.catch?.(()=>{});
  return audio
@@ -8264,7 +8427,7 @@ function soundTest(){
  if(!a){soundState='Audio unavailable';return}
  soundState='Testing sound...';let id=++checkSerial;
  try{
- blip(480,740,.32,.12);blip(820,610,.31,.1,.34);
+ lane=output;try{blip(480,740,.32,.12);blip(820,610,.31,.1,.34)}finally{lane=null}
  let wave=new Uint8Array(probe?.fftSize||512),i=0;
  function measure(){
  if(id!==checkSerial||a!==audio)return;
@@ -10424,7 +10587,7 @@ function farewellView(){
  textBlock((p.name||p.kind)+' has lived a long, happy life with you. The wild is calling it home.',X,y+92,160,'b');
  frame(X-85,y+130,170,58,'w','d','g');txt(days+(days===1?' day':' days')+' together  /  '+(p.feeds+(p.grazed||0))+' meals',X,y+138,'j');txt(bondLevel(p.bond)+'  /  '+p.awards.length+(p.awards.length===1?' ribbon':' ribbons'),X,y+152,'b');txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+168,'c');
  txt(wait<DAY?'It will be on its way before long':'It will stay a little longer for you',X,y+197,'c');
- btn('Say goodbye',X-85,y+213,170,31,()=>{let q=noticeFor(idOf(p));if(q&&!noticeDone(q)&&!countsFor(t,p))return show('letgo');releaseResident(t,p)},'green','leaf');
+ btn('Say goodbye',X-85,y+213,170,31,()=>{let q=noticeFor(p.kind);if(q&&!noticeDone(q)&&!countsFor(t,p))return show('letgo');releaseResident(t,p)},'green','leaf');
  btn('A little longer',X-85,y+249,170,25,dismiss,'gold')
 }
 // ---------- The nature reserve. Six corners of one landscape recover as their notices fill.
@@ -10641,7 +10804,7 @@ function reserveView(){
 function noticeView(){
  let q=notices.find(a=>a.id===noticeID),y=modalBox(322,noticeTitle(q)),done=noticeDone(q),a=candidate(q),known=state.known.includes(q.kind);
  frame(X-85,y,170,56,'w','d','g');frame(X-81,y+4,50,48,'#d6eed8','j','w');petSprite({kind:q.kind,coat:0},X-56,y+27,2,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
- {let a=wrap(done?'All done. Thank you!':'Release '+q.need+' '+(known?plural(callKind(q.kind),q.need):'of them'),104),two=a.length>1;a.forEach((l,j)=>txt(l,X+27,y+(two?4:8)+j*10,'j'));txt('Real life',X+27,y+(two?25:23),'c')}
+ {let a=wrap(done?'All done. Thank you!':'Release '+q.need+' '+(known?groupOf(q,q.need)+anyKind(q):'of them'),104),two=a.length>1;a.forEach((l,j)=>txt(l,X+27,y+(two?4:8)+j*10,'j'));txt('Real life',X+27,y+(two?25:23),'c')}
  {let s=known?redOf(q.kind)[0]:'Not found yet',w=tw(s)+12;frame(X+27-round(w/2),y+33,w,15,known?redOf(q.kind)[1]:'D','b','w',1);txt(s,X+27,y+37,'k');if(known)hit('Red List status',X-24,y+20,106,32,()=>openRed(q.kind))}
  popMeter(q,y+63);
  if(state.reserve){frame(X+65,y+58,20,14,'w','j','m',1);[[0,6],[2,5],[4,5],[6,3],[8,3],[10,0]].forEach(([a,b])=>rect(X+69+a,y+61+b,2,2,'j'));hit('Population graph',X+58,y+55,28,30,()=>openHistory(q))}
@@ -10657,13 +10820,13 @@ function noticeView(){
 }
 function letGoView(){
  let t=tank(),p=t?.pet;if(!canLeave(p))return dismiss();
- let q=noticeFor(idOf(p)),live=q&&!noticeDone(q),rows=live?releaseRows(q,t,p):[],ok=live&&rows.every(rowMet),y=modalBox(live?318:222,'Release '+petName(p)+'?');
+ let q=noticeFor(p.kind),live=q&&!noticeDone(q),rows=live?releaseRows(q,t,p):[],ok=live&&rows.every(rowMet),y=modalBox(live?318:222,'Release '+petName(p)+'?');
  frame(X-85,y,170,58,'#d6eed8','j','w');petSprite(p,X-55,y+27,2,false,{},false);textBlock('It will live in the nature reserve for good. This cannot be undone.',X+24,y+9,104,'b');
  txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+66,'c');let v=y+82;
  if(live){
  txt(q.title+'   '+popOf(q)+'/'+q.need,X,v,'j');rows.forEach((row,i)=>{let [s,n,goal,low]=row,good=rowMet(row),a=v+12+i*21;frame(X-85,a,170,20,good?'#e1f3bc':'w',good?'j':'r',good?'m':'g');txt(s,X-76,a+6,'b','left');txt(n+' / '+(low?goal?'max '+goal:'none':goal),X+76,a+6,good?'j':'r','right')});
  textBlock(ok?'Everything is ready. This one counts!':'It can still go, but it will not count for the notice yet.',X,v+101,164,ok?'j':'r');v+=126
- }else{textBlock(q?'The '+plural(realName(q.kind),2)+' there are thriving. One more is always welcome.':p.breed?'It will help the '+plural(kindOf(p),2)+'. Notices need '+plural(realName(p.kind),2)+'.':'It will settle in with the others there.',X,v,164,'j');v+=30}
+ }else{textBlock(q||p.breed?'It will help the '+plural(kindOf(p),2)+' there. One more is always welcome.':'It will settle in with the others there.',X,v,164,'j');v+=30}
  btn(live&&!ok?'Release anyway':'Release '+petName(p),X-85,v,170,30,()=>releaseResident(t,p),live&&!ok?'red':'green','leaf');
  btn('Not yet',X-85,v+34,170,26,dismiss,'gold')
 }
@@ -10679,7 +10842,7 @@ function releasedView(){
 function restoredView(){
  let q=notices.find(a=>a.id===doneID),y=modalBox(288,q.title);reserveScene(y);
  txt('Rare',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
- textBlock('The '+plural(q.kind,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
+ textBlock('The '+groupOf(q,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
  frame(X-85,y+162,170,43,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-66,y+182,2);txt('From the warden',X+14,y+169,'c');txt(giftText(q),X+14,y+180,'j');txt(q.coins?'Added to your jar':'Now in your tanks',X+14,y+191,'b');
  btn('Nature reserve',X-85,y+212,112,30,openReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
 }
@@ -10739,7 +10902,7 @@ function historyView(){
  let lx=0,ly=y+136,key=(name,draw,n)=>{draw(lx,ly);txt(name,lx+n,ly-3,'b','left');lx+=n+tw(name)+9};
  lx=X-round((43+(level===3?39:0))/2);key('Release',(u,v)=>popMark(u+3,v,false),10);if(level===3)key('Work',(u,v)=>popMark(u+3,v,true),10);
  lx=X-61;ly=y+149;key('With you',(u,v)=>rect(u,v,10,2,'j'),13);key('Without you',(u,v)=>{for(let i=0;i<3;i++)rect(u+i*4,v,3,1,'A')},14);
- let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when)),b=storyBand(line(when)),c=storyBand(lone(when)),f=e?.go&&(state.friends||[]).find(a=>idOf(a)===q.kind&&floor(a.at)===e.at);
+ let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when,breeds[q.kind]?storyEvents(q):undefined)),b=storyBand(line(when)),c=storyBand(lone(when)),f=e?.go&&(state.friends||[]).find(a=>idOf(a)===q.kind&&floor(a.at)===e.at);
  frame(X-62,y+159,124,55,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+164,'c');
  txt(e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(callKind(q.kind)).replace(/^a/,'A'))+' joined them':'About '+pop+' in your reserve',X,y+176,'j');
  txt('With you:  '+(b?storyNames[b]:'Critical'),X,y+188,storyInks[b]);txt('Without:  '+(c?storyNames[c]:'Critical'),X,y+200,storyInks[c]);
@@ -10773,7 +10936,7 @@ function friendsView(){
  });
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X-85,y+215,170,28,()=>friendPage=(friendPage+1)%pages,'gold')
 }
-const wildViews={sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

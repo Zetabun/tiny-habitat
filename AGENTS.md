@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.38.1 · Phase 38.1 · 28 December 2026
+Game version 0.39.0 · Phase 39 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -582,6 +582,21 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - The first photo of each moment pays 10 coins. A photo keeps its moment in `pic.duo`.
 - `phase310.cjs` checks every species frame by frame at each step of friendship, along with taps, meals, sleep, photos, pages at seven sizes and saves. It is the slowest suite, at about 45 seconds.
 
+## Phase 39 · Soft music
+
+- **The game writes its own music.** There are no audio files. `compose(mood, shift)` returns a plain list of notes and is safe to test without sound. `playMusic` runs every frame and books only the notes due in the next second. `sing` plays one.
+- **Moods** are in `moods`: day, evening, night, rain and shop. The mood is chosen when a piece starts and never changes halfway. The season moves the key.
+- **It must never become tiring.** Tunes use five notes over soft chords, stay quiet and slow, and hardly ever repeat. A piece lasts one to two minutes. `quietTime` leaves at least 35 seconds of silence after it, and longer with each piece in one sitting. Keep those silences.
+- **Three volumes** in `state.sound`: `music`, `nature` and `fx`, each from 0 to 3. The field is optional and starts at 2, 3 and 3. Every sound goes through its own gain in `buses`. Anything made inside `outdoors` uses `lane`, so calls and rain count as nature while taps and rewards count as fx. `state.muted` still closes all sound.
+- **The speaker** opens the `sound` panel. The same spot then mutes everything, so tapping twice is the quick mute. Settings opens the same panel.
+- The shop's music box stops the current piece and holds the next one back.
+- **A page for each kind.** `detail` can hold any kind's id, such as `Pool frog`. `log[kind].kin[id]` keeps each kind's latest name and look, first day, trait and bond, and `kinOf(id)` reads it. Growth, observations, ribbons and keepsakes are still shared by the species.
+- **Photos** of a species with several kinds have `sort`, and each kind keeps four. `fillKin` sorts older photos by date or name. One that cannot be worked out has no `sort` and stays with the first kind. Never guess.
+- **112 cards.** `cardIds` now ends with `Pool frog:0` and so on for the twelve extra kinds, and `star:all frog` and so on for each full set. Add new cards at the end, so numbers never change. The folder shows them on a Kinds page between the species and the achievements (`starPage`).
+- **Moonlit.** Each species still counts once. `moonFace(k)` is the kind that was first found Moonlit, used in the album, on its card and as its statue. `state.moon.face` records it when it is not the first kind.
+- **Notices count every kind** of their species. Each graph still follows only its own kind, through `storyEvents`.
+- `phase390.cjs` covers the music, volumes, sound panel, kind pages, photos, older saves, cards, Moonlit kinds and notices.
+
 ## Phase 38.1 · New ground
 
 - **Grounds** are listed in `grounds`: soil, sand, coir, gravel and bark chips. **Use `loamy(a)` for anything that means soil.** Coir counts as soil everywhere (`c.soil` includes it), grows grass, makes humus and stays damp twice as long. Gravel takes 2°C off once four tiles are down. Every three bark tiles add 1 cover. Only soil and coir hold water. `groundInk` has the colours of each ground.
@@ -600,7 +615,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - **Finding them.** `rollBreed` always gives the first kind until that critter is known. After that any trap that can catch the critter may bring another: weight 45 for the first, 20 for each one still to find, 13 for each one found. A new kind pays 25 coins and all four pay `SORTPAY` (100) more. `state.sorts` keeps when each was found and whether it has been met Moonlit.
 - **Pairs.** `sameKind` guards pairs, partners and young. The partner search brings the same kind, and young are always the kind of their parents. Coats, markings, shades and Moonlit work on every kind as they do in Phase 36.
 - **Colours.** Kinds have natural colours in `tints`, which a coat replaces. A grown male moor frog is blue in spring only.
-- **Reserve.** Every kind has its own status, map, facts, habitat work and graph, so there are 30 real species in `groups`. Letting one go helps that kind alone. The seven notices still ask for the first kind, and the release screen says so.
+- **Reserve.** Every kind has its own status, map, facts, habitat work and graph, so there are 30 real species in `groups`. Letting one go helps that kind alone. Since 0.39.0 the seven notices count every kind of their species.
 - **The Kinds screen** (`sortsView`) is the fourth tab in the Reserve. It opens at four species, with a card, once one of the four critters is known. Kinds not found yet stay secret everywhere.
 - To add a kind: art of the same size as its group (and a rest pose for butterflies), `lids`, `tints`, a `hide` override if its body differs, sourced `redList` and `nature` rows, a `workNames` entry and a `reserveSpots` place. Kinds are fixed at four a group because the Kinds screen, the rewards and `rollBreed` count on it.
 - `phase380.cjs` covers art, colours, chances, rewards, pairs, young, old and damaged saves, Moonlit, stories and every page at seven sizes.
@@ -951,7 +966,7 @@ The earthworm is an ordinary find at the Brook and the Moss bog. The moss sprite
 
 Milestones earn collectable cards. They live in a folder and can be put on show around the shop.
 
-- **96 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
+- **The first 96 cards.** `cardIds` lists four for each species, `Frog:0` to `Frog:3`, then one for each achievement in `starCards`, such as `star:walker`. Phase 39 added sixteen for the kinds after these. `editions` holds their names, rarity and colours. Adding a species adds its four cards by itself, and card numbers run through the whole list.
 - **Species milestones.** 0 Field card: found. 1 Keeper card: the Growing up ribbon. 2 Friend card: the Best friend ribbon. 3 Moonlit card: a Moonlit one caught or hatched. `cardInfo(id)` returns the title, what to do and the progress.
 - **Achievements** read the save, so most need no counter. Only hatched eggs are counted, in `state.cards.hatched` by `hatchCount()`.
 - **Saving.** `state.cards` is absent until the first card, then `{got:{id:when}, news:[ids not opened], hatched}`. A card is never taken back. `validCards` and `validHolder` run while the script is loading, so they and everything they use stay above `validReserve`.
@@ -1265,6 +1280,7 @@ node phase360.cjs
 node phase370.cjs
 node phase380.cjs
 node phase381.cjs
+node phase390.cjs
 ```
 
 **No test may depend on today's date.** A test that opens a save a second time must set `Date.now` for that run too. Otherwise it reads the real clock, passes for a few days and then blocks a release. To check, run the suite with the clock moved ahead, such as `faketime '2027-02-20 03:00:00' node phase47.cjs`.
