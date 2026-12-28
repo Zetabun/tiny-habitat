@@ -51,11 +51,11 @@ function run(){
  const whole=(there=true)=>{ok();let n=state.interior.rooms.flatMap(r=>r.items).filter(a=>a.k==='bays').length;assert.equal(n,there?1:0,'Exactly one shelf')};
  const drop=()=>{for(let r of state.interior.rooms)r.items=r.items.filter(a=>a.k!=='bays')};
  // ---- Every shop has the shelf, and it arrives in older ones without moving anything.
- {shop(4);whole();assert.deepEqual([shelfSpot().a.x,shelfSpot().a.y],[0,0]);assert(has('Tank shelf'));assert.equal(toast,'');assert.equal(cosyScore(),5,'The shelf is not decoration')}
+ {shop(4);whole();assert.deepEqual([shelfSpot().a.x,shelfSpot().a.y],[0,0]);assert(has('Tank shelf'));assert.equal(toast,'');assert.equal(cosyScore(),4,'The shelf is not decoration')}
  {fresh(false);openFloor();assert(sees('Tap the shelf to see your tanks'));dismiss();whole();draw()}
  // A shop nobody rearranged takes the new opening layout.
- {let d=shop(2);d.rooms[0].items=JSON.parse(layout12);ok();visitCounter();openFloor();assert.equal(toast,'Your tank shelf is here now!');assert.deepEqual(copy(d.rooms[0].items),copy(firstLayout));toast='';visitCounter();openFloor();assert.equal(toast,'','Only said once')}
- {let d=shop(3),old=JSON.parse(layout12);old[2].x=2;old.push({k:'stool',x:8,y:7},{k:'stool',x:4,y:6},{k:'clock',x:7,y:-1});d.owned.stool=2;d.owned.clock=1;d.rooms[0].items=copy(old);ok();visitCounter();openFloor();whole();assert.deepEqual(copy(d.rooms[0].items.filter(a=>a.k!=='bays')),old,'Furniture stays put');
+ {let d=shop(2);d.owned.moss=1;d.rooms[0].items=JSON.parse(layout12);ok();visitCounter();openFloor();assert.equal(toast,'Your tank shelf is here now!');assert.deepEqual(copy(d.rooms[0].items),[...copy(firstLayout),{k:'moss',x:4,y:4}],'A rug that came with an older shop stays');toast='';visitCounter();openFloor();assert.equal(toast,'','Only said once')}
+ {let d=shop(3),old=JSON.parse(layout12);old[2].x=2;old.push({k:'stool',x:8,y:7},{k:'stool',x:4,y:6},{k:'clock',x:7,y:-1});d.owned.stool=2;d.owned.clock=1;d.owned.moss=1;d.rooms[0].items=copy(old);ok();visitCounter();openFloor();whole();assert.deepEqual(copy(d.rooms[0].items.filter(a=>a.k!=='bays')),old,'Furniture stays put');
  let a=shelfSpot().a;assert(!d.rooms[0].items.some(b=>b.y<0&&a.y<3&&b.x<a.x+4&&b.x+pieceSize(b)[0]>a.x),'Nothing on the wall is hidden')}
  console.log('Arrival and existing layouts passed');
  // ---- A tap opens the Tank bays screen, and Floor comes back to the same spot.

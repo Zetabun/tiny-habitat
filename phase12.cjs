@@ -29,7 +29,7 @@ function run(){
  }
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],spec=k=>helperInfo.find(q=>q[0]===k);
  // The tank shelf has its own suite. Here the floor holds the 0.12.0 furniture alone.
- settleShelf=()=>false;newInterior=()=>({rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:JSON.parse(layout12)}],owned:{...starterPieces},found:''});
+ settleShelf=()=>false;newInterior=()=>({rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:JSON.parse(layout12)}],owned:{...starterPieces,moss:1},found:''});
  const pieces=keys(shopPieces),snap=()=>JSON.stringify(roomNow().items);
  function floorOpen(o={}){fresh();state.coins=o.coins??5000;state.rep=o.rep??18;openFloor();dismiss();zoom=null;return state.interior}
  function piece(k){return roomNow().items.findIndex(a=>a.k===k)}
@@ -51,7 +51,7 @@ function run(){
  for(let k of pieces){
  let [name,cost,rank]=shopPieces[k],d=floorOpen({rep:18});roomNow().items=[];let had=d.owned[k]||0,c=state.coins;buyPiece(k);assert.equal(state.coins,c-cost,k);assert.equal(d.owned[k],had+1);assert(arranging&&arranging.pick===0,k+' is picked up');ok();draw();
  let a=roomNow().items[0];assert(pieceFits(roomNow().items,a,0));turnPiece();ok();draw();storePiece();assert.equal(inStore(k),had+1);sellPiece(k);assert.equal(state.coins,c-cost+floor(cost/2));assert.equal(d.owned[k]||0,had);
- let left=state.coins;if(had){sellPiece(k);assert.equal(d.owned[k],had,'Starter pieces stay');assert.equal(state.coins,left)}else{sellPiece(k);assert.equal(state.coins,left)}ok();
+ let left=state.coins;if(had&&!starterPieces[k]){sellPiece(k);assert.equal(d.owned[k]||0,0,'A rug can be sold');assert.equal(state.coins,left+floor(cost/2))}else if(had){sellPiece(k);assert.equal(d.owned[k],had,'Starter pieces stay');assert.equal(state.coins,left)}else{sellPiece(k);assert.equal(state.coins,left)}ok();
  if(rank>1){floorOpen({rep:0});c=state.coins;buyPiece(k);assert.equal(state.coins,c,k+' needs a rank')}
  floorOpen({coins:cost-1});c=state.coins;buyPiece(k);assert.equal(state.coins,c);assert.equal(state.interior.owned[k]||0,had)
  }

@@ -10,7 +10,7 @@
 // Pixel renderer. Colour keys are shared by all the in-file sprites.
 const canvas=document.querySelector('canvas'),ui=document.querySelector('#ui'),file=document.querySelector('#file');
 let ctx=canvas.getContext('2d'),W,H,X,Y,T=0,scale,back;
-const P={k:'#30212d',b:'#523038',c:'#81443a',d:'#ae5f3d',e:'#da8346',f:'#f7ac59',g:'#ffd674',h:'#fff1b2',w:'#fff9dc',p:'#eeb692',r:'#dd4f3d',o:'#ff7952',i:'#ffb59a',n:'#1d393b',a:'#23554a',j:'#327446',l:'#61a43f',m:'#9ed443',y:'#ddee75',t:'#399982',v:'#72ca9b',u:'#95edcf',z:'#215878',s:'#308db2',q:'#55cadd',x:'#a1eafa',I:'#d9a0dc',J:'#9a62b0',A:'#515062',B:'#80778a',C:'#b6aba5',D:'#eddbb2',E:'#ffd3d6',F:'#f3a3b4',G:'#d2577c'};
+const P={k:'#30212d',b:'#523038',c:'#81443a',d:'#ae5f3d',e:'#da8346',f:'#f7ac59',g:'#ffd674',h:'#fff1b2',w:'#fff9dc',p:'#eeb692',r:'#dd4f3d',o:'#ff7952',i:'#ffb59a',n:'#1d393b',a:'#23554a',j:'#327446',l:'#61a43f',m:'#9ed443',y:'#ddee75',t:'#399982',v:'#72ca9b',u:'#95edcf',z:'#215878',s:'#308db2',q:'#55cadd',x:'#a1eafa',I:'#d9a0dc',J:'#9a62b0',A:'#515062',B:'#80778a',C:'#b6aba5',D:'#eddbb2',E:'#ffd3d6',F:'#f3a3b4',G:'#d2577c',H:'#dd9a7c'};
 const floor=Math.floor,round=Math.round,min=Math.min,max=Math.max,abs=Math.abs,sin=Math.sin,cos=Math.cos,clamp=(x,a,b)=>max(a,min(x,b)),keys=Object.keys;
 // While fineness is above 1, art snaps to that many steps per pixel instead of whole pixels.
 let fineness=1;
@@ -86,33 +86,7 @@ art('cardIcon','..kkkkkkk... ..kqqqqqqkk. ..kqkkkkqkqk ..kqkmmkqkqk ..kqkmmkqkqk
 art('jarIcon','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxxwwxxxxqk kxwqiiqxxqk kxwirriqxqk kxxqiiqggqk kxqqqqgfggk kqqggqqggqk kkqqqqqqqkk .kkkkkkkkk.')
 art('moonIcon','...kkkkk... ..kbbbbbkk. .kbbnnkkbk. kbbnkyykkbk kbnkyykbnbk kbnkyykbbbk kbnkyyykkbk kbbnkyyykbk .kbbnkkkbk. ..kbbbbbk.. ...kkkkk...')
 art('badgeIcon','...kkkkk... .kkyyymmkk. .kyyllllmk. kyylwwwllmk kylwwllwlmk kmlwllllljk kmlwwllwljk kmmlwwwlljk .kmmlllljk. .kkmmjjjkk. ...kkkkk...')
-art('keeper',`
-.............kk..kk.....
-...........kkmk.kmk.....
-...........klmkkmlk.....
-........kkkkkjljkk......
-......kkggggggggkk......
-.....kfggghhhhggffk.....
-....kfggggggggggffek....
-....kejjjjjjjjjjjjdk....
-..kkffffffffffffffffkk..
-.kggggggggggggggggggggk.
-.kffddddddddddddddddffk.
-..kkbcccdcccbccccccbbk..
-...kbcccbccbppbccbcbk...
-...kbccbpbbppppbbpcbk...
-..kkbcbpppkpppppkppbkk..
-..kpbcbpppkpppppkppbpk..
-..kpbcbpiipppppppiibpk..
-..kkbcbpppppbbbppppbkk..
-..kbccbbppppppppppbbck..
-..kbcbkkbbppppppbbkbck..
-...kkkwwjgbbbbbgjwwkk...
-....kwwwljjllljjlwwwk...
-....kwwwjgglllg gjwwwk...
-....kppkjllllllljkppk...
-....kppkjjjgggjjjkppk...
-`.replace('lg g','lgg'))
+art('keeper','............kk...kk.............. ...........kyyk.kmmk............. ..........kyymmkmmllk............ ..........kkmmmhlllhkk........... .........khhhhljlhhgggk.......... ........khhehhhjhhgggggk......... .......khhhhhhejhgggggggk........ .......khhhhhhhhhgggggggkk....... ......khhhhhhhhhhggggwwgwwk...... ......khhhhhhhhhggggwwwwwwwk..... ......khhhhhhhhhhgggwwwffwwk..... ....kkkmmmmmmmmmmmmmmwfffwkkk.... ..kkhhhjjjjjjjjjjjjjwwwffwwggkk.. .khhhhhhhhhhhhhhhhhhwwwwwwwhhggk. kghhhhhhhhhhhhhhfffffwwfwwfffgggk .kggghhhhhhhfffffffffffffffffffk. ..kkggggggggfffffffffffffffffkk.. ....kcccgggggggffffffffffcckk.... ...kcccccccccccppppccccccccbk.... ...kcccccccccpppppppccccppbbk.... ...kcccccccppppppppppccbppbbk.... ...kccccccpppppppppppbbbppbbbk... ...kccccccppppppppppppbbpppbbk... ...kcccccpppppppppppppppppHbbk... ..kcccccpppppppppppppppppHbbbk... ..kcccccpppiiippppppppiiiHbbbbk.. ..kcccccpppiiippppppppiiiHbbbbk.. ..kccccccppppppppbppbpppHbbbbbk.. ..kcccccbbppppppppbbppHHbbbbbk... ...kcccbbbkppppppppppHHbbbbbbk... ...kcbbbbbppHHHHHHHHHHHHbbbbbk... ...kbbbbbbkkkkkppHHkkkkbbbbbbk... ....kbbbbkkwmmmkkkkllwkkbbbbk.... .....kkkkjhwwmmjgjlllwDakkkk..... ......kkjlhjjjmjejlljaDaakk...... ......kkjlhjjjjjjjjjjaDaakk...... ......kkjlhjjjjjjjjjjaDaakk...... ......kkjlhwwwwwwwwwwwDaakk...... .......kkkkkkkkkkkkkkkkkkk.......')
 art('Woodlouse','.............k..k. .....kkkkk...k.k.. ...kkDCkDCkkkkkk.. ..kDCCkCCBkCBkCCk. .kDCBkCCBkCBAkwkCk kDCBAkCBAkCBAkkkBk kCBAkBBAkBBAkBBBik kBAAkBAAkBAAkBBBBk .kkkkkkkkkkkkkkkk. ..k.k.k.k.k.k.k...')
 art('Snail','............kkk.kkk ....kkkkk...kpk.kpk ..kkggffekk.kkk.kkk .kggfeeeedk..kk.kk. .kgfekkkeedk.kppppk kgfekffkkedk.kppppk kffekfekkedkkppwkpk kfeekkekkedkkppkkpk kfeedkkkeddkpppppik .kedddddddckpppkkpk .kkccccccckkppppppk kpphhhhhhhpppppppk. khhhhhhhhhhhhhhkk.. .kkkkkkkkkkkkkk....')
 art('Cricket','...............k..k ..............k..k. ......kk.....k..k.. .....kmmk..kkkkkk.. ....kmllkkkymmmmmk. ....kmlkmmkmmmwkmlk .kkkmlkllmkmmmkkmlk kylkmlkllljkmmmmiik kllkmlkjjjjkkmmmmk. .kkkllkkkkkkkkkkk.. ...klkk.kk...kk.... ..klk...kk...kk.... ..kkkk.kk...kk.....')
@@ -174,9 +148,14 @@ art('bigFrog','.................................................................
 art('bigFrogLids','................................................................. ................................................................. ................................................................. ................................................................. ...............yyyymmm.....................yyyymmm............... ..............yyyyyymmm...................yyyyyymmm.............. .............yyyyyymmmmm.................yyyyyymmmmm............. ............yyyyyymmmmmmm...............yyyyyymmmmmmm............ ............yyyyymmmmmmmm...............yyyyymmmmmmmm............ ............mmmmmmmmmmmmm...............mmmmmmmmmmmmm............ ...........mnmmmmmmmmmmmnm.............mnmmmmmmmmmmmnm........... ...........mnmmmmmmmmmmmnm.............mnmmmmmmmmmmmnm........... ...........mmnnmmmmmmmnnmm.............mmnnmmmmmmmnnmm........... ............mmjnnmmmnnjmm...............mmjnnmmmnnjmm............ ............mmmjjnnnjjmmm...............mmmjjnnnjjmmm............ .............mmmmjjjmmmm.................mmmmjjjmmmm............. ..............mmmmmmmmm...................mmmmmmmmm.............. ...............mmmmmmm.....................mmmmmmm...............')
 art('bigLog','...........................keeek.................... ..........................keeeedk................... ..........................keeeedk................... .........................keeeeddk................... .........................keddddck.kkkkkkk........... .....................kkkkkeddccckkyyyyyymkk......... ....................kyyyymddccckyyyyyyymmllk........ ...................kyyyyymldccckmyyymmmllljkk....... .........kkkkkkkkkkmyyymmlljmcmylmmmllllljjkmkk..... .......kkcccccccgggglllllljldcylgllllljjjlygdddk.... ......kccdfffffdccgggjjjjjlccclggjlggjlggjldddddk... .....kcdffffgffffdcffjffffcccffffjfffjfggjfdddddk... ....kcdffgggggggffdcffffffffffffffffefffffddddddck.. ....kcffggeeeeegdffceeddddeeedeeeedddddeefddddddck.. ...kcdfggeegggeddgfdceeeedeeeeeeeeeeeeeeeedddddcck.. ...kcffgeeggggdeegffceeeeeeedeeeeeeeeeeeeddddddccck. ...kcfggeggddddgeggfceeeeeeeeeedeeeeeeeeeddddddccck. ...kcfggegdffddgeggfcddddcccccccddcdcccccdddddcccbk. ...kcfggegdfefdgeggfcddddddddddddddddcdddddddccccbk. ...kcfggegdeffdgeggfcddcddddddddddddddddccddcccccbk. ...kcfggegedddggeggfcccccccddccccccccccddccccccccbk. ...kcffgeegggggeegffcbbccccbbbbbbbccccbbbcccccccbbk. ...kcdfgeeegggeeggfdccccccccccccbcccccccccccccccbk.. ....kcffggeeeeeggffccccccccccccccccbcccccccccccbbk.. ....kcdffgggggggffdcbbbbbbbbbbbbbbbbbbbbbbccccbbbk.. .....kcdffffgffffdcbbbbbbbbbbbbbbbbbbbbbbbbcbbbbk... ......kccdfffffdccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk... .......kkccccccckkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbk.... .........kkkkkkk............................kkk..... ....................................................')
 art('bigRock','.............................................. .............................................. ........................kkkkkkkkk............. .......................kyyyyyyymmk............ .....................kkyyyyyyymmmlk........... ...................kkDmyyyymmmmllljk.......... .................kkDDDDlmmllllllljkkkk........ ..............kkkDDDDDDDllllljjjjDkmmmkk...... .............kwDDDDDCCCCCCDDDDDDDmmmmmllk..... ............kkDwDDDDDDDDDDDDDDDDDmmmllljk..... ...........kDDDwwDDDDDDDDDDDDDDDDllllljjk..... ..........kkDCCCwDDDDDDDDDDDDDDDAAAjjjkk...... .........kDDDCCCwwDDDDDDDDDDDDDDAAAAAAAk...... ........kkDCCCCCCwDDDDDDDDDDDDDAAAAAAAAAk..... .......kDDDCCCCCCCwCCCCCCCCCCCAAAAAAAAAAAk.... ......kkDCCCCCCCCCDBBBBBBBBBBBAAAAAAAAAAAk.... .....kDDDCCCCCCCCDDBBBBBBBBBBBAAAAAAAAAAAAk... .....kDCCCCCCCCCCDBBBBBBBBBBBBBAAAAAkkkAAAk... .....kCCCCCCCCCCCDBBBAAAAABBBBBAAAAAAAAAAAk... .....kCCCCCCCCCCCDBBBBBBBBBBBBBAAAAAAAAAAAk... .....kCCCBBBBCCCDDBBBBBBBBBBBBBAAAAAAAAAAAk... ....kCCCCCCCCCCCDBBBBBBBBBBBBBBBAAAAAAAAAAk... ....kCCCCCCCCCCCDBBBBBBBBBBBBBBBAAAAAAAAAAAk.. ....kjCCCyCCCjCCDjBBByBBAjAAAjBBAyAAAjkkkjAk.. ....kjjCCjyCCyjCDjjBBjyBByjBBjjBAjyAAyjAAjjk.. ...kCymjCmjyBjymBymjBmjyBjymBymjBmjyAjymAymk.. ...kmjamjamjamjamjamjamjamjamjamjamjamjamjak.. ...kamlamlamlamlamlamlamlamlamlamlamlamlamlk.. ....kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk... .............................................. ..............................................')
-art('keeperMan','.............kk..kk..... ...........kkmk.kmk..... ...........klmkkmlk..... .......kkkkkkjljkkk..... .....kkuuuuukjkvvttkk... ....kquuuuvvvvvvvtttak.. ....kuuuvvvvvvvvttttak.. ...kuuvvvvtvvvvtttttaak. ...kggggggggggffffffeek. ...kefffffffffeeeeeeedk. ...kttttttttttttttaaaak. ....kkaaaaaaaaaaaaakkk.. ....kcdccccpppppcccbk... ....kcccbbppppppbbbbk... ...kkcppkkppppppkkpbkk.. ..kpkcppkkppppppkkpbkpk. ..kpkpppkkppppppkkppkpk. ..kkkpiippppppppppiikkk. ....kpiipppbbbbpppiik... ....kkppppppppppppdkk... .....kkkbpppppppdbkk.... ....kwwwljjllljjlwwwk... ....kwwwjgglllggjwwwk... ....kppkjllllllljkppk... ....kppkjjjgggjjjkppk...')
-art('bigKeeperMan','........................................................ ......................kkkkk...kkkkk..................... .....................kyyyyyk.kmmmmmk.................... ....................kyyyyymmkmmmmmll.................... ....................kmmmmmlljllllljj.................... .....................klllllkjkkjjjkk.................... ..........................kjjk.......................... ......................kkkkkjjkkkkk...................... ...................kkkuuvukjjkuvuukkk................... .................kkuuuuvuuuuvuuuvuuuukk................. ...............kkuuuuuuvuuuuvuuuvuuuvvvkk............... ..............kkuuuuuuvuuuuuvuuuvtvvvvvvkk.............. .............kkuuuuuuuvuuuuuvvvvvtvvvvvvvkk............. ............kkuuuuuuuvuuuvvvtvvvvvtvvvvvttkk............ ...........kkuuuuuuuuvvvvvvvtvvvvvtvtttttttkk........... ...........kuuuuuuvvtvvvvvvvtvvvvttattttttttk........... ..........kuuuuvvvvvtvvvvvvvtttttttatttttttttk.......... ..........kvvvvvvvvtvvvvvvttatttttttattttttttk.......... ..........kvvvvvvvvtvvttttttatttttttatttttaaak.......... ..........kvvvvvvvttttttttttatttttttataaaaaaak.......... .........kgvvvvtttatttttttttattttttanaaaaaaaagk......... .........kfggggtttatttttttttattaaaaanaaaaggggfk......... .........keffffgggggtttttttanaaaaaaagggggffffek......... .........kteeeefffffggggggggggggggggfffffeeeetk......... .........katttteeeeeffffffffffffffffeeeeettttak......... .........kaaaaattttteeeeeeeeeeeeeeeetttttaaaaak......... .........kaaaaaaaaaattttttttttttttttaaaaaaaaaak......... ..........kkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkk.......... ............kkkkkkaaaaaaaaaaaaaaaaaaaakkkkkk............ ............kdcccckkkkkkkkkkkkkkkkkkkkbbbbbk............ ............kdcccccccccccccpppccpppbbppbbbbk............ ...........kddccccccbbbbpccpppppbbbbppppbbbbk........... ...........kddcccpbbccppbppppppbppppbbppbbbbk........... ..........kkkccccpppkkkppppppppppkkkppppbbbkkk.......... .........kpppkccpppkwwkkppppppppkwwkkpppbbkpppk......... ........kpppppccpppkwkkkppppppppkwkkkpppbbpppppk........ ........kppeepcppppkkkkkppppppppkkkkkpppdbpeeppk........ ........kppeepcppppkkdkkppppppppkkdkkpppdbpeeppk........ ........kppeepcpppppkkkppppppppppkkkppppdbpeeppk........ ........kppeppcpppppppppppppppppppppppppdbppeppk........ .........kpppkciiiippppppppdddpppppppiiiibkpppk......... ..........kkkkiiiiiipppppppddpppppppiiiiiikkkk.......... .............kkiiiippppppppppppppppppiiiikk............. ..............kkpppppppbppppppppbppppdddkk.............. ...............kkpppppppbwwwwwwbppppdddkk............... ................kkpppppppbbbbbbppppdddkk................ .................kkppppppppppppppddddkk................. ...................kkdpppppppppddddkk................... ..................mjjkkddddddddddkkjjjj................. ..................mjjjmmkkkkkkkkdlljjjj................. .................CmjjjmmleegggeellljjjjC................ ................CmmmjjjmlegggggellljjjjwC............... ................wmmmjjjmleegggeellljjjjjh............... ................wmmmmjjmllleeellllljjjjjh...............')
-art('bigMabel','......................kkkkk...kkkkk..................... .....................kyyyyyk.kmmmmmk.................... ....................kyyyyymmkmmmmmllk................... ....................kmmmmmlljllllljjk................... .....................klllllkjkkjjjkk.................... ...................kkddddhhhjhhhddddkk.................. ..................kddhhhhhhhjhhhhhhhddk................. ................kkdhhhhhhhhhhhhhhhhhggdkk............... ...............kddhhhhhhhhhhhhhhhhhggggddk.............. ..............kdhhhhhhhhhhhhhhhhhhhgggggfdk............. ..............kdhhhhhheehhhhhhhhhhggggggfdk............. .............kdhhhhhhhhhhhhhhhhhheegggggffdk............ .............kdhhhhhhhhhhheehhhggggggggfffdk............ .............kdhhhhhhhhhhhhhhgggggggggffwfdk............ .............kdhhhheehhhhhhgggggggggewwwwwdk............ .............kdghhhhhhhggggggggggggfwwwwwwdk............ .............kdmmmmggggggggggggggfffwwfffwwk............ .............kdllllmmmmmmmmmmmmmmmmmwwfffwwwk........... ..........kkkkkjjjjlllllllllllllllllwwfffwwkkkk......... ......kkkkddddddhhhjjjjjjjjjjjjjjjjjwwwwwwdddddkkkk..... ....kkddddhhhhhhhhhhhhhhhhhhhhhhhhhhhwwwwwgggggddddkk... ...kddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggwggggggffffddk.. ..kdhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggffffffffedk. ..kdggghehhhehhhehhgegggegggegggegggegggefffefffefeeedk. ...kddgggggggggggggggggggggggggggfffffffffffffeeeedddk.. ....kkddddggggegggegggefffefffefffefffefeeeeeedddddkk... ......kkkkddddddffffffffffffffffeeeeeeeddddddddkkkk..... ..........kbdddcdddddddddddddddddddddddddcccbbk......... ..........kbdddccdcbcccbcbpppppbccccbdcccccbbbk......... ..........kbdddbdccpppppbppppppppppppbcccbcbbbk......... .........kbdddcpbcbpppppppppppppppppppbcbpcbbbbk........ .........kbcddcppbpppkkkpppppppppkkkpppbppcbbbbk........ .........kbccdcpppppkwwkkpppppppkwwkkpppppcbbbbk........ .........kbccccpppppkwkkkpppppppkwkkkpppppcbbbbk........ .........kbbbbcpppppkkkkkpppppppkkkkkpppppcbbbbk........ .........kbdddcpppppkkkkkpppppppkkkkkpppppcdddbk........ ........kbddddcpppppkkkdkpppppppkkkdkpppppcddddbk....... .......kbddddddcpiiiikkkppppddpppkkkiiiipcdddddcbk...... .......kbddddddciiiiiipppppppppppppiiiiiicdddddcbk...... .......kbdddddcciiiiiipppppppppppppiiiiiidddddccbk...... ......kbddddddccciiiipppbpppppppbpppiiiicdddddcccbk..... ......kbdddddcccccppppppbbbooobbbppppddcdddddccccbk..... ......kbddddcccccbcpppppppbbbbbpppppddcbddddcccccbk..... ......kbdddcccccbbccppppppppppppppdddcbbdddcccccbbk..... ......kbccccccccbbbbcpppppppppppddddcbbbccccccccbbk..... ......kbcccccccbbbbbbcccppppppdddcccbbbbcccccccbbbk..... ......kbccccccbbbbbbbbbbcccccccccbbbbbbbccccccbbbbk..... .......kbccccbbbbkbbbbbbppppppppdbbbbbbkbccccbbbbk...... .......kbcccbbbbbkmjjmmmpppppppddlljjjjkbcccbbbbbk...... .......kbbbbbbbbbkmjjjmmpppeeedddlljjjjkbbbbbbbbbk...... ........kbbbbbbbkCmjjjmmleegggeellljjjjCkbbbbbbbk....... .........kbbbbbCCmmmjjjmlegggggellljjjjwCCbbbbbk........ ..........kbbCCwwmmmjjjmleegggeellljjjjjhhCCbbk......... ...........kCwwwwmmmmjjmllleeellllljjjjjhhhhCk..........')
+art('keeperMan','........kk...kk.......... .......kyyk.kmmk......... ......kyymmkmmllk........ .......kmmmklllk......... .......kkkljlvkkkk....... .....kkvvvvjvvvvvvkk..... ....kutuuuujtvvvvvttk.... ...kuutuuuuutvvvttattk... ..kuuutuuuuutvvtttatttk.. .kuuutuuuuuutvtttttatttk. kvuuutuuuuuutvtttttattttk kvvuutuuuuuutttttttattttk kvvvtuuuuuuvttttttttatttk kvvvtvvvvvvvttttttttatttk kvvvtvvvvvvvttttttttatttk kgggggggggggggggggggggggk kfffffffffffffffffffffffk keeeeeeeeeeeeeeeeeeeeeeek .kccccccccccccccccccccck. .kcccccpccccccccccccccck. kcccccppppccccccccppcbbbk .kccccpppppppccccppppbbk. .kppcpppppppppppppppppbk. kppHpppppppppppppppppppk. kpHHppppppppppppppppppHk. .kpppppppppppppppppppHk.. ..kcpppiiippppppppiiiHk.. ...kpppiiippppppppiiiHk.. ....kppppppppbppbpppHk... .....kppppppppbbppHHk.... ......kppppppppppHHk..... .....kppHHHHHHHHHHHHk.... .....kkkkkkppHHkkkkk..... ....kkkwmmmkkkkllwkkk.... ...kkjhwwmmjgjlllwDakk... ..kkjlhjjjmjejlljaDaakk.. ..kkjlhjjjjjjjjjjaDaakk.. ..kkjlhjjjjjjjjjjaDaakk.. ..kkjlhwwwwwwwwwwwDaakk.. ...kkkkkkkkkkkkkkkkkkk...')
+art('bigMabel','......................kkkkk...kkkkk..................... .....................kyyyyyk.kmmmmmk.................... ....................kyyyyymmkmmmmmllk................... ....................kmmmmmlljllllljjk................... .....................klllllkjkkjjjkk.................... ...................kkddddhhhjhhhddddkk.................. ..................kddhhhhhhhjhhhhhhhddk................. ................kkdhhhhhhhhhhhhhhhhhggdkk............... ...............kddhhhhhhhhhhhhhhhhhggggddk.............. ..............kdhhhhhhhhhhhhhhhhhhhgggggfdk............. ..............kdhhhhhheehhhhhhhhhhggggggfdk............. .............kdhhhhhhhhhhhhhhhhhheegggggffdk............ .............kdhhhhhhhhhhheehhhggggggggfffdk............ .............kdhhhhhhhhhhhhhhgggggggggffwfdk............ .............kdhhhheehhhhhhgggggggggewwwwwdk............ .............kdghhhhhhhggggggggggggfwwwwwwdk............ .............kdmmmmggggggggggggggfffwwfffwwk............ .............kdllllmmmmmmmmmmmmmmmmmwwfffwwwk........... ..........kkkkkjjjjlllllllllllllllllwwfffwwkkkk......... ......kkkkddddddhhhjjjjjjjjjjjjjjjjjwwwwwwdddddkkkk..... ....kkddddhhhhhhhhhhhhhhhhhhhhhhhhhhhwwwwwgggggddddkk... ...kddhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgggggwggggggffffddk.. ..kdhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggffffffffedk. ..kdggghehhhehhhehhgegggegggegggegggegggefffefffefeeedk. ...kddgggggggggggggggggggggggggggfffffffffffffeeeedddk.. ....kkddddggggegggegggefffefffefffefffefeeeeeedddddkk... ......kkkkddddddffffffffffffffffeeeeeeeddddddddkkkk..... ..........kbdddcdddddddddddddddddddddddddcccbbk......... ..........kbdddccdcbcccbcbpppppbccccbdcccccbbbk......... ..........kbdddbdccpppppbppppppppppppbcccbcbbbk......... .........kbdddcpbcbpppppppppppppppppppbcbpcbbbbk........ .........kbcddcppbpppkkkpppppppppkkkpppbppcbbbbk........ .........kbccdcpppppkwwkkpppppppkwwkkpppppcbbbbk........ .........kbccccpppppkwkkkpppppppkwkkkpppppcbbbbk........ .........kbbbbcpppppkkkkkpppppppkkkkkpppppcbbbbk........ .........kbdddcpppppkkkkkpppppppkkkkkpppppcdddbk........ ........kbddddcpppppkkkdkpppppppkkkdkpppppcddddbk....... .......kbddddddcpiiiikkkppppddpppkkkiiiipcdddddcbk...... .......kbddddddciiiiiipppppppppppppiiiiiicdddddcbk...... .......kbdddddcciiiiiipppppppppppppiiiiiidddddccbk...... ......kbddddddccciiiipppbpppppppbpppiiiicdddddcccbk..... ......kbdddddcccccppppppbbbooobbbppppddcdddddccccbk..... ......kbddddcccccbcpppppppbbbbbpppppddcbddddcccccbk..... ......kbdddcccccbbccppppppppppppppdddcbbdddcccccbbk..... ......kbccccccccbbbbcpppppppppppddddcbbbccccccccbbk..... ......kbcccccccbbbbbbcccppppppdddcccbbbbcccccccbbbk..... ......kbccccccbbbbbbbbbbcccccccccbbbbbbbccccccbbbbk..... .......kbccccbbbbk....................bkbccccbbbbk...... .......kbcccbbbbbk.....................kbcccbbbbbk...... .......kbbbbbbbbbk.....................kbbbbbbbbbk...... ........kbbbbbbbk.......................kbbbbbbbk....... .........kbbbbb...........................bbbbbk........ ..........kbb...............................bbk......... ...........k.................................k..........')
+art('bigMabelBody','...............kbbbbbbbdddddddddddbbbbbbk............... ...............kbbbbbbbdddddddddddbbbbbbk............... ...............kbbbbbbbdddddddddddbbbbbbk............... ...............kbbbbbbbdddddddddddbbbbbbk............... ...............kbbbbbbbdddddddddddbbbbbbk............... ...............kbbbbbbbeeeeeeeeeeebbbbbbk............... ...............kbbbbbbbppppppppeeebbbbbbk............... ...............kbbbwwbbppppppppeeebDDbbbk............... ..............kkbbwmmwwppppppppeewwjjDbbkk.............. ...........kkkhhhlwmmmmwwjjjjjjwwlljjDaDDDkkk........... ..........kjllhhhjjwmmmmmwwjjwwlllljjjjDDDaaak.......... ........kkjlllhhhjjjwmmjmmmkklllljjjjjjDDDaaaakk........ .......kjllljjjhhhjjjjmjjmmgflllljjjjjDDDajaaaaak....... .......kjllljjjhhhjjjjjmjjmfelljjjjjjjDDDjaaaaaak....... .......kjllljjjhhhjjjjjjjmjjjljjjjjjjjDDDajaaaaak....... .......kjllljjjahhhjjjjjmjjjjljjjjjjjDDDnjaaaaaak....... .......kjllljjjahhhjjjjmjjjjjjjjjjjjjDDDnajaaaaak....... .......kjllljjjajwwwwwwwwwwwwwwwwwwwwwwjnjaaaaaak....... .......kjllljjjajwghhhhhhhhhhhhhhhhhDgDjnajaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnjaaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnajaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnjaaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnajaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnjaaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnajaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnjaaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnajaaaaak....... .......kjllljjjajwhhhhhhhhhhhhhhhhhhDDDjnjaaaaaak.......')
+art('bigKeeperMan','........................................................ ......................kkkkk...kkkkk..................... .....................kyyyyyk.kmmmmmk.................... ....................kyyyyymmkmmmmmll.................... ....................kmmmmmlljllllljj.................... .....................klllllkjkkjjjkk.................... ..........................kjjk.......................... ......................kkkkkjjkkkkk...................... ...................kkkuuvukjjkuvuukkk................... .................kkuuuuvuuuuvuuuvuuuukk................. ...............kkuuuuuuvuuuuvuuuvuuuvvvkk............... ..............kkuuuuuuvuuuuuvuuuvtvvvvvvkk.............. .............kkuuuuuuuvuuuuuvvvvvtvvvvvvvkk............. ............kkuuuuuuuvuuuvvvtvvvvvtvvvvvttkk............ ...........kkuuuuuuuuvvvvvvvtvvvvvtvtttttttkk........... ...........kuuuuuuvvtvvvvvvvtvvvvttattttttttk........... ..........kuuuuvvvvvtvvvvvvvtttttttatttttttttk.......... ..........kvvvvvvvvtvvvvvvttatttttttattttttttk.......... ..........kvvvvvvvvtvvttttttatttttttatttttaaak.......... ..........kvvvvvvvttttttttttatttttttataaaaaaak.......... .........kgvvvvtttatttttttttattttttanaaaaaaaagk......... .........kfggggtttatttttttttattaaaaanaaaaggggfk......... .........keffffgggggtttttttanaaaaaaagggggffffek......... .........kteeeefffffggggggggggggggggfffffeeeetk......... .........katttteeeeeffffffffffffffffeeeeettttak......... .........kaaaaattttteeeeeeeeeeeeeeeetttttaaaaak......... .........kaaaaaaaaaattttttttttttttttaaaaaaaaaak......... ..........kkkaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkk.......... ............kkkkkkaaaaaaaaaaaaaaaaaaaakkkkkk............ ............kdbbbbbbbbbbbbbbbbbbbbbbbbbbbbbk............ ............kcddccddcccddpcccdcccccpbbbbbbbb............ ...........kdcddccdcccppppccccccpppbbbbbbbbbk........... ...........kdccccccpccccppppccppppccccbbbbbbk........... ..........kkkcccccpckkkppppppppppckkbbbbbbbkkk.......... .........kpppkccpppkwwkkppppppppkwwkkpppbbkpppk......... ........kpppppccpppkwkkkppppppppkwkkkpppbbpppppk........ ........kppeepcppppkkkkkppppppppkkkkkpppdbpeeppk........ ........kppeepcppppkkpkkppppppppkkpkkpppdbpeeppk........ ........kppeepcpppppkkkppppppppppkkkppppdbpeeppk........ ........kppeppcpppppppppppppppppppppppppdbppeppk........ .........kpppkciiiippppppppdddpppppppiiiibkpppk......... ..........kkkkiiiiiipppppppddpppppppiiiiiikkkk.......... .............kkiiiippppppppppppppppppiiiikk............. ..............kkpppppppbppppppppbppppdddkk.............. ...............kkpppppppbwwwwwwbppppdddkk............... ................kkpppppppbbbbbbppppdddkk................ .................kkppppppppppppppddddkk................. ...................kkdpppppppppddddkk................... .....................kkkdddddddddkk..................... ........................kkkkkkkkk....................... ........................................................ ........................................................ ........................................................ ........................................................')
+art('bigKeeperManBody','.....................kddddddddddddk..................... .....................kddddddddddddk..................... .....................kddddddddddddk..................... .....................kddddddddddddk..................... .....................kddddddddddddk..................... .....................keeeeeeeeeeeek..................... ...................kkkeppppppppeeekkk................... ...............kkkkwwkpppppppppeeekDDkkkk............... ............kkkjllwmmwwppppppppeewwjjDaaakkk............ ..........kkjlhhhjwmmmmwwjjjjjjwwlljjDaDDDaakk.......... ........kkjlllhhhjjwmmmmmwwjjwwlllljjjjDDDaaaakk........ ......kkjllljjhhhjjjwmmjmmmkklllljjjjjjDDDaaaaaakk...... .....kjllljjjjjhhhjjjjmjjmmgflllljjjjjDDDjjajaaaaak..... .....kjllljjjjjhhhjjjjjmjjmfelljjjjjjjDDDjjjaaaaaak..... .....kjllljjjjjhhhjjjjjjjmjjjljjjjjjjjDDDjjajaaaaak..... .....kjllljjjajjhhhjjjjjmjjjjljjjjjjjDDDjjnjaaaaaak..... .....kjllljjjajjhhhjjjjmjjjjjjjjjjjjjDDDjjnajaaaaak..... .....kjllljjjajjjwwwwwwwwwwwwwwwwwwwwwwjjjnjaaaaaak..... .....kjllljjjajjjwghhhhhhhhhhhhhhhhhDgDjjjnajaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnjaaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnajaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnjaaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnajaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnjaaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnajaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnjaaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnajaaaaak..... .....kjllljjjajjjwhhhhhhhhhhhhhhhhhhDDDjjjnjaaaaaak.....')
+art('keeperArm','....kkkkkk................ ..kkjjjjjjkk.............. .klljjjjjjjjkk............ klljjjjjjjjjjwkk.......... kljjjjjjjjjjjjwwkkkk...... ljjjjjjjjjjjjjwwppppkk.... jjjjjjjjjjjjjjDwppppppkk.. jjjjjjjjjjjaaaDpppppppepk. ajjjjjjaaaaaaDDpppppeppek. kaaaaaaaaaakkDDepppppeek.. .kkkkkkkkkk..kkeeeeeekk... ...............kkkkkk..... ..........................')
+art('keeperWave0','........................ ........................ ........................ ........................ .........k..k........... ........kpkkpkk......... .......kppkppkpk........ .......kppkppkppk....... .......kpppppppk........ ......kppppppppk........ ......kppppppppk........ .......kpppppeek........ ........kppppek......... .......kwwwwwwwk........ ......kwwwwwwDDk........ .......kwwwwwDDk........ ......klljjjjjaak....... ......klljjjjjaak....... .....klljjjjjjaak....... .....klljjjjjaak........ .....klljjjjjaak........ ....klljjjjjaak......... ....klljjjjjaak......... ...klljjjjjjaak......... ...klljjjjjaak.......... ..klljjjjjjaak.......... ..klljjjjjaak........... ..klljjjjjaak........... .klljjjjjaak............ .klljjjjjaak............ klljjjjjjaak............ klljjjjjaak............. klljjjjjaak............. .klljjjaak..............')
+art('keeperWave1','........................ ........................ ........................ ........................ ........k.kk............ .......kpkppkk.......... ......kppkppkpk......... .....kpppkppkppk........ .....kpppppppppk........ ....kppppppppkk......... ....kpppppppek.......... .....kpppppeek.......... ......kppppek........... .....kwwwwwwwk.......... ....kwwwwwwDDk.......... .....kwwwwwDDk.......... ....klljjjjjaak......... ....klljjjjjaak......... ....klljjjjjaak......... ...klljjjjjaak.......... ...klljjjjjaak.......... ...klljjjjjaak.......... ...klljjjjjaak.......... ..klljjjjjaak........... ..klljjjjjaak........... ..klljjjjjaak........... .klljjjjjaak............ .klljjjjjaak............ .klljjjjjaak............ .klljjjjjaak............ klljjjjjaak............. klljjjjjaak............. klljjjjjaak............. .klljjjaak..............')
 art('bigBook','...........................kk......... ..........................krrk........ ..........................krrk........ ....kkkkkkkkkkkkkkkkkkkkkkkrrkkkkkk... ...kccccceeeeeeeeeeeeeeeeeerreeeeeek.. ...kcdcccbeddddddddddddddddrrddddcbk.. ...kcdcccbeddddddddddddddddrrddddcbk.. ...kcdcccbedgggddddddddddddddgggdcbk.. ...kcdcccbedgggffffffffffffffgggdcbk.. ...kfffffbedgggddddddddddddddgggdcbk.. ...kdddddbeddfddddddddddddddddeddcbk.. ...kcdcccbeddfddddddddddddddddeddcbk.. ...kcdcccbeddfddddddddddddddddeddcbk.. ...kcdcccbeddfddddddddaaaaadddeddcbk.. ...kcdcccbeddfddddaaaayyyymaddeddcbk.. ...kcdcccbeddfdddallayyyyymmadeddcbk.. ...kcdcccbeddfddalllayyyyymmadeddcbk.. ...kcdcccbeddfddalllayyyymmmadeddcbk.. ...kcdcccbeddfddalllayyyymmmadeddcbk.. ...kcdcccbeddfdallllayyymmmladeddcbk.. ...kcdcccbeddfdallllamyylllladeddcbk.. ...kcdcccbeddfdallllamlllllladeddcbk.. ...kcdcccbeddfdallllayymllljadeddcbk.. ...kcdcccbeddfdallllaylllljjadeddcbk.. ...kcdcccbeddfddaljjyallljjaddeddcbk.. ...kcdcccbeddfddajjjyaaaaaadddeddcbk.. ...kcdcccbeddfddaaayaaaaadddddeddcbk.. ...kcdcccbeddfdddaayaaaaddddddeddcbk.. ...kcdcccbeddfddddyaaaadddddddeddcbk.. ...kcdcccbeddfddddddddddddddddeddcbk.. ...kcdcccbeddfddddddddddddddddeddcbk.. ...kfffffbeddfddddddddddddddddeddcbk.. ...kdddddbeddfddddddddddddddddeddcbk.. ...kcdcccbedgggddddddddddddddgggdcbk.. ...kcdcccbedgggeeeeeeeeeeeeeegggdcbk.. ...kcdcccbedgggddddddddddddddgggdcbk.. ...kcdcccbeddddddddddddddddddddddcbk.. ...kcdcccbeddddddddddddddddddrrddcbk.. ...kcccccccccccccccccccccccccrrcccck.. ....kkhhhhDhhhhDhhhhDhhhhDhhhrrhhhk... .....kDDDDDDDDDDDDDDDDDDDDDDDrrDDDk... ....kbbbbbbbbbbbbbbbbbbbbbbbbrrbbbbk..')
 art('bigCompost','.......................................... ..............kkkkkkk..................... .............kaaaaaaak..kkkkkkk........... ....kk......kayyyyyyyakkaaaaaaak.......... ...kcbkkkkkkkayyyyymmakammmmyyyak......... ...kbcaaaaaaaayymmmljakammyyyllakkkkk..... ...kcayyyyyyyaaaaaaaaaaaaaylljaaaaaaak.... ...kdayyyyyllabbdcalllllyyaaaayyyyyyyak... ...kbayyylllbbbbbdalyyyyyjakkayyyyyllak... ...kbbaaaaabooobbbayylljjaakbbbbbllljak... ...kcbbdcbcbooobcbbaaaaaaakbbgeebaaaadk... ...kbcbbdcbbooobbcbbdkkkkkdcbbbbbcbcbbk... ..kecbcbbdcbbbbdcbcbbdkkkbbdcbcbbdcbcbck.. ..kedcgggggggdgggggedcggggdgggggggggedck.. ..kedcfffffffffffdfedcffffffffdfffffedck.. ..kebceedeeeeeeeeeeebceeeeeeeeeeeedeebck.. ..kedceeeeeedeeeeeeedceeedeeeeeeeeeeedck.. ..kedcdddddddddddddedcddddddddddddddedck.. ..kedcbbbbbbbbbbbbbedcbbbbbbbbbbbbbbedck.. ..kedcgggggdgggggggedcggdgggggggggggedck.. ..kedcfffffffffdfffedcffffffdfffffffedck.. ..kebcdeeeeeeeeeeeeebceeeeeeeeeedeeeebck.. ..kedceeeedeeeeeeeeedcedeeeeeeeeeeeeedck.. ..kedcdddddddddddddedcddddddddddddddedck.. ..kedcbbbbbbbbbbbbbedcbbbbbbbbbbbbbbedck.. ..kedcgggdgggggggggedcdggggggggggggdedck.. ..kedcfffffffdfffffedcffffdfffffffffedck.. ..kebceeeeeeeeeeedeebceeeeeeeedeeeeeebck.. ..kedceedeeeeeeeeeeedceeeeeeeeeeeedeedck.. ..kedcdddddddddddddedcddddddddddddddedck.. ..kedcbbbbbbbbbbbbbedcbbbbbbbbbbbbbbedck.. ..kedcgdgggggggggggedcgggggggggggdggedck.. ...kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk... ..........................................')
 // Neighbouring pixels of one colour are drawn together to keep these cheap.
@@ -185,6 +164,30 @@ function drawing(id,x,y){
  rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(x+i,y+j,n-i,1,c);i=n}})
 }
 
+art('poppyHead','..................................... ..................................... ..................................... .................kk.................. ................k99k................. ............kkkkk99kkkk.............. .........kkk77777777777kkk........... .......kk77778887777777777kk......... ......k777888888888777777777k........ .....k77788888888888777777777k....... ....k7777888888888887777999777k...... ....k777hh8hh88888877999999999k...... ....k77hhhhhhh8877777999999999k...... .....k7hhhgghh777777799999999k....... ......k9hgggh9999999999999999k....... ......khhhgghh999999999999999k....... ......khhhhhhh444444111444444k....... ......k4hh4hh4444411111114444k....... ......k4444444441111111114444k....... .....k444444441111111111111446k...... .....k444444411111111111111166k...... .....k444444111111111111111166k...... .....k44444411111111111111116k....... .....k44444411111111111111111k....... .....k444444111111111111111126k...... .....k444444111111111111111266k...... .....k444411133311111111333266k...... .....k444411133311111111333266k...... .....k444k411111111b11b1112666k...... .....k444kk611111111bb11226666k...... .....k44k666k111111111122kkkkk....... ......kkk66611222222222222k.......... ........k666kkkkk1122kkkkk........... .........kkk.....kkkk................ ..................................... .....................................')
+art('poppyBody','..........k222222k......... ........kkk222222kk........ ......kk7hhhhhhhhh7kk...... .....k7887hhh7hhh9999k..... ....k78cc7777777779999k.... ....k78ddcc77977779999k.... ....k7887ddcc977779999k.... ....k788777ddcc7779999k.... ....k788777g7ddcc79999k.... ....k7887777797deeeeeek.... ...k788777777977eeeeee9k... ...k7887777g7977dddgdd9k... ...k788777777977dddddd9k... ...k788777777977dddddd9k... ....k99999999999999999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('idrisHead','..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................k.................. .............kkkkk4kkkkk............. ...........kk88887777777k............ ..........k88888888777779k........... .........k8888888888779999k.......... ........k788888888877799999k......... ........k7778888877777999999k........ .......k777777777777779999994kkk..... .......kmmmmmmmmmmmmmmm888888888k.... .......klllllllllllllll9999999999k... .......k4444411111111119999999999k... ......k44444411111111111144666kkk.... .......k441111111111111111116k....... .......k111111111111111111116k....... ......k1121111111111111111111k....... ......k1221111111111111111112k....... .......k11111111111111111112k........ ........kk411333111111113362k........ .........k441333111111113662k........ .........k446111111b11b1666k......... .........k6666116666bb6666k.......... .........k6666666116666666k.......... ..........k666666666666666k.......... ...........k6666666666666k........... ............kk666666666kk............ ..............kkkkkkkkk.............. .....................................')
+art('idrisBody','..........k222222k......... ........kkk222222kk........ ......kk78888888887kk...... .....k78zz8888888zz99k..... ....k788zz7777777zz999k.... ....k788zz7777777zz999k.... ....k788zz7777777zz999k.... ....k788zgssssllsgz999k.... ....k788zzzzmljznnn999k.... ....k788zzzmljjznnn999k.... ...k7887zzzqjjqqnnn9999k... ...k7887zzzjssssnnn9999k... ...kssssssssssssssnnnnzk... ...kzzzzzzzzzzzzzznnnnzk... ...kzzzzzzzzzzzzzznnnnzk... ....kkkkkkkkkkkkkkkkkkk.... ........................... ...........................')
+art('minaHead','..................................... ..kk................................. .kqqkk............................... .kqqeekk.kkkkkkk..................... ..kkkkeek4555554k.................... ......kkee5555445k................... ......k455ee544555k.................. ......k55555e45555k.................. ......k55554455555k.................. ......k55544555544kkkkk.............. ......k5544555444444444kk............ .......k44554444444444444k........... ........k5IIII455555444444k.......... ........k444444444444444444k......... .......k44444444444444444444k........ .......k444444444444444444444k....... ......k4444444444444444444444k....... ......k4444444444444444414444k....... ......k4444441114444441114444k....... ......k4444411111444411114444k....... ......k4444411111144111111466k....... ......k4444111111114111111666k....... ......k4444111111111111111116k....... ......k4411111111111111111111k....... ......k4411111111111111111112k....... ......k4441111111111111111126k....... ......k4441113331111111133326k....... ......k4441113331111111133326k....... ......k444411111111b11b111266k....... ......k4446611111111bb1122666k....... .......kkkkkk111111111122kkkk........ ...........k11222222222222k.......... ............kkkkk1122kkkkk........... .................kkkk................ ..................................... .....................................')
+art('minaBody','..........k222222k......... ........kkk222222kk........ ......kkIIIIIIIIIIIkk...... .....k788IIIIJIIII999k..... ....k78877IIIJJII79999k.... ....k7887777777IJJ9999k.... ....k7887777777IJJ9999k.... ....k7887777777IJJ9999k.... ....k7887777777IJJ9999k.... ....k788gg77777IJJ9999k.... ...k788777777777JJ79999k... ...k788777oo7xx77779999k... ...k788mm77777777779999k... ...k7888888888888888889k... ....k99999999999999999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('noahHead','..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... .............kkkkkkkkkkk............. ...........kk54444444444kkk.......... ..........k5444444444444444k......... .........k444444444444444444k........ ........k4444444444444444444k........ ........k44444444444444444444k....... ........k44444444444444444444k....... .......k444444444444444444444k....... .......k444444441444444444444k....... .......k444444111444444414444k....... .......k444441111114441111444k....... ......k44444111111111111144166k...... .......k444411ccccc111ccccc16k....... .......k11111cw1111c1cw1111c6k....... ......k11ccccc11111ccc11111c1k....... ......k122111c11111c1c11111c2k....... .......k11111c11111c1c11111ck........ ........k41113ccccc111ccccc2k........ .........k111333111111113332k........ .........k411111111b11b1116k......... .........k6611111661bb1166k.......... .........k6661166116611666k.......... .........k6666666666666662k.......... ..........kk666666666666kk........... ............kk66666666kk............. ..............kkkkkkkk............... .....................................')
+art('noahBody','..........k222222k......... ........kkk222222kk........ ......kk7wwwwwwww77kk...... .....k7887wwwrrww9999k..... ....k788779wwooDD99999k.... ....k788779wwrrDD99999k.... ....k788779wwrrDD9www9k.... ....k788779wwrrDD99999k.... ....k7887g9wwrrDD99999k.... ....k788779wwrrDD99999k.... ...k7887779wwwrDD979999k... ...k78877g9wwwwDD979999k... ...k7887779wwwwDD979999k... ...k7887779wwwwDD979999k... ....k9999g9wwwwDD99999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('adaHead','..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ..................................... ...............kkkkkk................ ............kkk544444kkk............. ...........k554444444444kk.kk........ .........kk5444444444444iikiik....... ........k54444444444444iiiiiiik...... ........k44444444444444iiiffiik...... .......k4444444444444444ifffik....... ......k4444444444444444iiiffiik...... ......k4444444444444444iiiiiiik...... .....k444444444444444114ii4ii4k...... .....k444444444444111111444444k...... .....k444444444411111111144446k...... .....k444444441111111111111166k...... .....k44444411JJJJJ111JJJJJ166k...... .....k4444411Jw1111J1Jw1111J666k..... .....k444JJJJJ11111JJJ11111J166k..... .....k4441111J11111J1J11111J266k..... .....k4444111J11111J1J11111J666k..... ....k444441113JJJJJ111JJJJJ2666k..... .....k4444111333111111113332666k..... .....k4444411111111b11b11126666k..... .....k44446611111111bb112266666k..... ......k446666111111111122666666k..... ......k66666112222222222226666k...... .......kk6kkkkkkk1122kkkkkkkkk....... .........k.......kkkk................ ..................................... .....................................')
+art('adaBody','..........k222222k......... ........kkk222222kk........ ......kk7EEEEEEEEE7kk...... .....k78D7EEE7EEE9D99k..... ....k788D777777777D999k.... ....k788D777777777D999k.... ....k788D777777777D999k.... ....k788DwwwwwwwwwD999k.... ....k788DhhhhihDDDD999k.... ....k788DhhhiFiDDDD999k.... ...k7887DhhhhihDDDD9999k... ...k7887DhDDDlDDDDD9999k... ...k7887DhhhhlhDDDD9999k... ...kDDDDDhhhhlhDDDDCCCCk... ....k999DhhhhhhDDDD999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('theoHead','..................................... ................kkkkk................ ...............khhhhhk............... ..............khwwhhhhk.............. ..............khhhhhhhk.............. .............kkhhhhhhhkk............. ...........kk777hhDDD777kk........... ..........k788888777777779k.......... .........k98889888977797999k......... ........k7988898889777999999k........ .......k779888988897779999999k....... ......k77798889888977799999999k...... ......k77797889887977799999999k...... ......k77797779777977799999999k...... ......k77797779777977799999999k...... ......kxxxxxxxxxxxxxxxxxxxxxxxk...... ......kqqsqqsqqsqqsqqsqqsqqsqqk...... ......kqqsqqsqqsqqsqqsqqsqqsqqk...... ......ksssssssssssssssssssssssk...... .......k444441111111111111444k....... ......k44444411111111111114444k...... .......k444441111111111111444k....... .......k111111111111111111114k....... ......k1121111111111111111111k....... ......k1221111111111111111112k....... .......k11111111111111111112k........ ........kk111333111111113332k........ .........k111333111111113332k........ ..........k11111111b11b1112k......... ...........k11111111bb1122k.......... ............k111111111122k........... ...........k11222222222222k.......... ............kkkkk1122kkkkk........... .................kkkk................ ..................................... .....................................')
+art('theoBody','..........k222222k......... ........kkk222222kk........ ......kkxxxxxxxxqqqkk...... .....k78xxxxxxxxqqq99k..... ....k7887777g977779999k.... ....k788q777g977779999k.... ....k78qq777g977779999k.... ....k78qx777g977779999k.... ....k7887777g977779999k.... ....k7999997g977999999k.... ...k78877777g9777779999k... ...k78877777g9777779999k... ...kqqqqqqqqqqqqqqqqqqqk... ...k78877777g9777779999k... ....k9999999g999999999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('mabelHead','..................................... ..............kk...kk................ .............kyyk.kmmk............... ............kyymmkmmllk.............. ............kkmmmhlllhkk............. ...........khhhhljlhhgggk............ ..........khhehhhjhhgggggk........... .........khhhhhhejhgggggggk.......... .........khhhhhhhhhgggggggkk......... ........khhhhhhhhhhggggwwgwwk........ ........khhhhhhhhhggggwwwwwwwk....... ........khhhhhhhhhhgggwwwffwwk....... ......kkkmmmmmmmmmmmmmmwfffwkkk...... ....kkhhhjjjjjjjjjjjjjwwwffwwggkk.... ...khhhhhhhhhhhhhhhhhhwwwwwwwhhggk... ..kghhhhhhhhhhhhhhfffffwwfwwfffgggk.. ...kggghhhhhhhfffffffffffffffffffk... ....kkggggggggfffffffffffffffffkk.... ......k444gggggggffffffffff44kk...... .....k444444444441111444444446k...... .....k444444444111111144441166k...... .....k444444411111111114461166k...... .....k4444441111111111166611666k..... .....k4444441111111111116611166k..... .....k4444411111111111111111266k..... ....k44444111111111111111112666k..... ....k444441113331111111133326666k.... ....k444441113331111111133326666k.... ....k44444411111111b11b111266666k.... ....k444446611111111bb112266666k..... .....k444666k111111111122666666k..... .....k4666661122222222222266666k..... .....k666666kkkkk1122kkkk666666k..... ......k6666k.....kkkk....k6666k...... .......kkkk...............kkkk....... .....................................')
+art('mabelBody','..........k222222k......... ........kkk222222kk........ ......kkwmmmjjllllwkk...... .....k7hwwmmjgjlllwD9k..... ....k78h777mjejll79D99k.... ....k78h77777777779D99k.... ....k78h77777777779D99k.... ....k78hwwwwwwwwwwwD99k.... ....k788hhhhhhllhDD999k.... ....k788hhhhmljhhDD999k.... ...k7887hhhmljjhhDD9999k... ...k7887hhhhjjhhhDD9999k... ...khhhhhhhjhhhhhDDDDDDk... ...k7887hhDDDDDDDDD9999k... ....k999hhhhhhhhhDD999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('alfieHead','..............kk...kk................ .............kyyk.kmmk............... ............kyymmkmmllk.............. .............kmmmklllk............... .............kkkljlvkkkk............. ...........kkvvvvjvvvvvvkk........... ..........kutuuuujtvvvvvttk.......... .........kuutuuuuutvvvttattk......... ........kuuutuuuuutvvtttatttk........ .......kuuutuuuuuutvtttttatttk....... ......kvuuutuuuuuutvtttttattttk...... ......kvvuutuuuuuutttttttattttk...... ......kvvvtuuuuuuvttttttttatttk...... ......kvvvtvvvvvvvttttttttatttk...... ......kvvvtvvvvvvvttttttttatttk...... ......kgggggggggggggggggggggggk...... ......kfffffffffffffffffffffffk...... ......keeeeeeeeeeeeeeeeeeeeeeek...... .......k444444444444444444444k....... .......k444441444444444444444k....... ......k44444111144444444114666k...... .......k444411111114444111166k....... .......k114111111111111111116k....... ......k1121111111111111111111k....... ......k1221111111111111111112k....... .......k11111111111111111112k........ ........k4111333111111113332k........ .........k111333111111113332k........ ..........k11111111b11b1112k......... ...........k11111111bb1122k.......... ............k111111111122k........... ...........k11222222222222k.......... ............kkkkk1122kkkkk........... .................kkkk................ ..................................... .....................................')
+art('alfieBody','..........k222222k......... ........kkk222222kk........ ......kkwmmmjjllllwkk...... .....k7hwwmmjgjlllwD9k..... ....k78h777mjejll79D99k.... ....k78h77777777779D99k.... ....k78h77777777779D99k.... ....k78hwwwwwwwwwwwD99k.... ....k788hhhhhhllhDD999k.... ....k788hhhhmljhhDD999k.... ...k7887hhhmljjhhDD9999k... ...k7887hhhhjjhhhDD9999k... ...khhhhhhhjhhhhhDDDDDDk... ...k7887hhDDDDDDDDD9999k... ....k999hhhhhhhhhDD999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................')
+art('arm0','.......kkk....... ......k777k...... .....k8779k...... .....k8779k...... ....k8779k....... ....k8779k....... ...k8779k........ ..k8779k......... ..k8779k......... .k8779k.......... kwwwwk........... k1112k........... k1112k........... .kkkk............ .................')
+art('arm1','.......kkk....... ......k777k...... .....k8779k...... .....k8779k...... .....k8779k...... .....k8779k...... .....k8779k...... .....k8779k...... .....k8779k...... .....k8779k...... .....kwwwwk...... .....k1112k...... .....k1112k...... ......kkkk....... .................')
+art('arm2','.......kkk....... ......k777k...... .....k8779k...... .....k8779k...... ......k8779k..... ......k8779k..... .......k8779k.... ........k8779k... ........k8779k... .........k8779k.. ..........kwwwwk. ..........k1112k. ..........k1112k. ...........kkkk.. .................')
+art('legsStand','.......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kBAAAnkknnnnnk...... .......kddddcckbbbbbbk..... .......kccccccckbbbbbbk.... .......kbbbbbbbkkkkkkkk.... ........kkkkkkkkkkkkkk..... ...........................')
+art('legsA','..........kBAAAnknk........ ...........kBAAAnk......... ..........kkBAAAnk......... ........kknnkBAAAnk........ .......knnnnnkBAAAnk....... ......knnnnnkkBAAAnk....... .....knnnnnk..kBAAAnk...... ....knnnnnk....kBAAAnk..... ...knnnnnk.....kBAAAnk..... ...kbbbbbbk.....kBAAAnk.... ...kbbbbbbbk....kddddcck... ...kkkkkkkkk....kccccccck.. ....kkkkkkk.....kbbbbbbbk.. .................kkkkkkk... ...........................')
+art('legsB','..........kBAAAnkk......... .........kBAAAnknnk........ ........kBAAAnknnnk........ .......kBAAAnknnnnnk....... .......kBAAAnknnnnnk....... ......kBAAAnk.knnnnnk...... .....kBAAAnk..knnnnnk...... ....kBAAAnk....knnnnnk..... ...kBAAAnk.....knnnnnk..... ...kddddcck.....knnnnnk.... ...kccccccck....kbbbbbbk... ...kbbbbbbbk....kbbbbbbbk.. ....kkkkkkk.....kkkkkkkkk.. .................kkkkkkk... ...........................')
+art('legsPass','.........kBAAAnknnk........ .........kBAAAnknnk........ .........kBAAAnknnk........ .........kBAAAnknnk........ .........kBAAAnknnnk....... .........kBAAAnknnnk....... .........kBAAAnknnnk....... .........kBAAAnknnnk....... .........kBAAAnkbbbbk...... .........kBAAAnkbbbbbk..... .........kddddcckkkkkk..... .........kccccccckkkk...... .........kbbbbbbbk......... ..........kkkkkkk.......... ...........................')
+art('legsSit','........kBAAAnkknnnnnk..... ........kBAAAnkknnnnnk..... ........kBAAAnkknnnnnk..... .........kBAAAnkknnnnnk.... .........kBAAAnkknnnnnk.... .........kBAAAnkknnnnnk.... .........kddddcckbbbbbbk... .........kccccccckbbbbbbk.. .........kbbbbbbbkkkkkkkk.. ..........kkkkkkkkkkkkkk... ........................... ........................... ........................... ........................... ...........................')
 art('star','...g... ..ggg.. ggggggg .ggggg. .gg.gg. .g...g.')
 art('male','....sss .....ss .sss.s. s...s.. s...s.. s...s.. .sss...')
 art('female','.rrr. r...r r...r .rrr. ..r.. .rrr. ..r..')
@@ -744,7 +747,7 @@ const shopPieces={
  goldframe:['Gold frame',110,3,1,0,5,'The finest frame, for your proudest card.'],
  cardcase:['Card case',160,4,2,1,5,'A glass cabinet that shows three cards.']
 };
-const starterPieces={window:1,moss:1,bench:1,table:1,fern:1};
+const starterPieces={window:1,bench:1,table:1,fern:1};
 // The tank shelf stands in one room of every shop. It is never bought, stored or sold.
 const bayShelf=['Tank shelf',0,1,4,1,0,''];
 // The large rack arrives when it is bought, and is just as permanent.
@@ -785,7 +788,7 @@ function moonRewards(){
  let q=moonTiers.find(a=>a[0]===m.got.length);if(q&&!(q[1]==='goldmoon'&&tierDone(q)&&state.decor?.owned?.includes(q[1]))){m.news.push(q[1]);if(decor[q[1]])unlockDecor(q[1])}
  }
 }
-const firstLayout=[{k:'bays',x:0,y:0},{k:'window',x:6,y:-1},{k:'moss',x:4,y:4},{k:'bench',x:8,y:2},{k:'table',x:6,y:0},{k:'fern',x:9,y:0}];
+const firstLayout=[{k:'bays',x:0,y:0},{k:'window',x:6,y:-1},{k:'bench',x:8,y:2},{k:'table',x:6,y:0},{k:'fern',x:9,y:0}];
 // What every shop opened with in 0.12.0, before the shelf had a place.
 const layout12='[{"k":"window","x":3,"y":-1},{"k":"moss","x":4,"y":4},{"k":"bench","x":1,"y":1},{"k":"table","x":6,"y":0},{"k":"fern","x":0,"y":0}]';
 function newInterior(){
@@ -918,8 +921,9 @@ function checkMenus(){
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 function doorBtn(k,s,x,y,w,h,fn,colour='gold',sym=''){let shut=menuShut(k);btn(s,x,y,w,h,door(k,fn),shut?'off':colour,shut?tw(s)+22<=w?'lock':'':sym)}
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.27.0';
+const VERSION='0.28.0';
 const CHANGES=[
+ ['0.28.0','New faces and a rain barrel',['Your shopkeeper and every visitor are redrawn, with smoother walking, blinking and a wave.','A new game now starts by buying a rain barrel, which gathers free water.','Catching dew is gone. Any pours you had saved are still yours.','New shops start without a rug. You can buy one in Furnish.']],
  ['0.27.0','The Sun room shelf',['A shelf by the glass in the Sun room. Tanks there start at 26°C instead of 20°C.','Each tank on the Bays screen shows its temperature.','A bigger rain barrel you can buy.','Names are typed on a keyboard inside the game.']],
  ['0.26.0','Tank temperature',['A thermometer on every tank. Tap it to read the temperature.','Each species has its own range, based on real life where we could.','New tank heater and tank cooler. Critters keep the temperature they are used to.']],
  ['0.25.0','Weather',['Sunny, cloudy, rainy and windy weather, changing at 9 am and 9 pm.','Each critter likes one kind, and is easier to catch in it.','A sign on the Wildlife map shows the weather now and what is coming next.','Rain fills your barrel.']],
@@ -1041,7 +1045,7 @@ function validGone(s){
 }
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.every(t=>t&&(t.sun==null||t.sun===true&&!large(t)))&&s.tanks.filter(t=>t.sun).length<=(s.sunny?.n||0)&&s.tanks.filter(t=>!t.sun&&!(s.rack&&large(t))).length<=s.slots&&(!s.rack||s.tanks.filter(large).length<=s.rack.n)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||['soil','sand'].includes(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -1518,7 +1522,7 @@ function moveHelper(from,t,k){
 function fillHelper(t,k){
  let a=t.help[k],need=helperInfo.find(q=>q[0]===k)[4]-a.level;if(!need)return notify('Already full');
  let n=min(need,k==='mist'?left(t,'water'):state.coins);if(!n)return notify(k==='mist'?'No free pours. One fills every 4 hours':'Need more coins');
- if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++){if(t.bag.water)t.bag.water--;else if(t.dew)t.dew--;else state.barrel--}
+ if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++){if(t.bag.water)t.bag.water--;else state.barrel--}
  a.level+=n;fx(k==='mist'?'pour':'feed');notify(k==='mist'?'Added '+n+' pour'+(n===1?'':'s'):'Added '+n+' meal'+(n===1?'':'s'));save()
 }
 // Only three days of hunger or thirst sends a resident exploring. Low fun makes it sulk, and dirt harms its health.
@@ -1582,16 +1586,16 @@ function note(id){if(!state.notes.includes(id)){state.notes.push(id);notify('Fie
 function tick(n=Date.now()){
  checkTrap(n);advanceBait(n);
  refreshStreet(n);
- let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free*(state.bigBarrel?2:1));state.rain+=free*4*HR}
+ if(state.noBarrel)state.rain=n;let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free*(state.bigBarrel?2:1));state.rain+=free*4*HR}
  rainFill(n);
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
  state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);moonRewards()
 }
 function evap(c,a){return round(HR*(a.o==='pond'?12:24)/max(1,1+(c.warm-2)*.22))}
-function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel,t.dew||0]));if(t.history.length>80)t.history.shift()}
-function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.dew=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
+function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel]));if(t.history.length>80)t.history.shift()}
+function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.bag.water+=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
 function buy(t,k){if(k==='lily'&&!state.awards.includes('First week'))return false;let [name,cost,n]=stock[k];if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}remember(t);state.coins-=cost;t.bag[k]+=n;t.paid+=cost;return true}
-function left(t,k){return (t.bag[k]||0)+(k==='water'?state.barrel+(t.dew||0):0)}
+function left(t,k){return (t.bag[k]||0)+(k==='water'?state.barrel:0)}
 function canPlace(t,k,i){
  if(!t.cells[i])return 'Choose a tile';
  let a=t.cells[i],b=cell(t,i);
@@ -1630,7 +1634,7 @@ function place(t,k,i,now=Date.now()){
  if(k==='feedplant'){t.fertiliser--;a.vigour=100;a.fed=now+DAY;if(a.o==='grass')a.growth=max(12,a.growth||0);notify('Plant fed! +1 greenery')}
  else if(k==='pack')pack(t,i);
  else{
- if(t.bag[k])t.bag[k]--;else if(k==='water'&&t.dew)t.dew--;else state.barrel--;
+ if(t.bag[k])t.bag[k]--;else state.barrel--;
  if(k==='soil'||k==='sand'){a.g=k;a.placed=now}
  else if(k==='water'){
  if(leafy(b)){b.vigour=min(100,(b.vigour??90)+12)}
@@ -1864,8 +1868,10 @@ function restoreWorld(s){
  if(s.reserve)s.reserve.work??={};
  if(s.wild)s.moon??=newMoon(s);
  // Only a shop that has not started yet opens its menus step by step.
- if(!s.tanks.length&&!s.known.length&&!s.log){s.menus??=newMenus();s.read??=VERSION}
+ if(!s.tanks.length&&!s.known.length&&!s.log){if(!s.menus){s.menus=newMenus();s.noBarrel=true}s.read??=VERSION}
  for(let t of s.tanks){
+ // Dew was a separate bottle until 0.28.0.
+ if(t.dew)t.bag.water+=t.dew;delete t.dew;
  for(let p of [t.pet,t.mate,t.gone?.pet,t.gone?.mate])giveStats(p,t.last);
  // Nurseries only ever hold an egg now, and an arrival already on its way keeps its promise.
  if(t.nursery&&!t.egg)t.nursery=false;
@@ -1888,7 +1894,7 @@ function jobFits(t,j){
 }
 function beginPractice(){
  if(practice)return;
- leaveGame();save();cameFrom=null;practice=state;state=blank(now());scene='home';tool='';dismiss()
+ leaveGame();save();cameFrom=null;practice=state;state=blank(now());state.noBarrel=true;state.coins+=FIRSTBARREL;scene='home';tool='';dismiss()
 }
 function endPractice(){
  if(!practice)return;
@@ -1914,7 +1920,7 @@ function btn(s,x,y,w,h,fn,color='green',sym='',price=0){
 }
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
-const needsPet=['pet','fit','likes','log','diary','advice','pair'],needsTank=['enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
+const needsPet=['pet','fit','likes','log','diary','advice','pair'],needsTank=['supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
  noTank=['sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected];
@@ -1954,21 +1960,27 @@ function hud(){
 function dialogue(s,y,h=50,more=false,face=''){
  frame(X-91,y,182,h,'w','d','h',3);let v=y+floor(h/2);
  box(X-86,v-18,35,36,'c');box(X-85,v-17,33,34,'f');box(X-84,v-16,31,32,'g');
- face?spr(face,X-68,v+2):keeperArt(X-68,v+2+round(sin(T*2)*.55));
+ face?spr(face,X-68,v+2):keeperArt(X-68,v+17);
  let lines=wrap(s,127);lines.forEach((l,i)=>txt(l,X-45,v-floor(lines.length*5.5)+i*11+1,'k','left'));
  if(more)spr('goto',X+84+round(sin(T*4)*.8),y+h-11)
 }
 // ---- The shopkeeper. The player picks and names one before anything else. Saves from before the choice existed keep Mabel.
 // state.keeper is absent until then. A practice habitat borrows the keeper of the real shop.
-const keeperNames=['Mabel','Alfie'];
+const keeperNames=['Mabel','Alfie'],EYES=[-17,-17];
 const keeperOf=()=>(practice||state).keeper||{name:keeperNames[0],man:false},keeperName=()=>keeperOf().name;
-function keeperArt(x,y,size=1){spr(keeperOf().man?'keeperMan':'keeper',x,y,size)}
+// Head and shoulders, standing on y. The eyes are drawn on top, so they blink here too.
+function keeperFace(man,x,y,size=1){
+ let id=man?'keeperMan':'keeper',h=sprites[id].length;spr(id,x,y-h*size/2,size);
+ let shut=blinking(6),l=round(x-size/2),v=round(y)+EYES[+man]*size;
+ for(let e of [-3,5])if(shut)rect(l+(e-1)*size,v+size,4*size,size,'b');else{rect(l+e*size,v-size,2*size,4*size,'k');rect(l+e*size,v-size,size,size,'w')}
+}
+function keeperArt(x,y,size=1){keeperFace(keeperOf().man,x,y,size)}
 // Saves are checked before this line of the script has run, so this has to be a function.
 function validKeeper(k){return k==null||typeof k==='object'&&typeof k.man==='boolean'&&typeof k.name==='string'&&/^[A-Za-z][A-Za-z' -]{0,9}$/.test(k.name)}
 // A new game asks before the first hint. Anyone else can change their mind from Settings or My shop.
 const unstaffed=()=>!practice&&!state.keeper&&!state.tanks.length&&!state.known.length&&!state.wild?.set&&!carried().length;
 let hiring=null;
-function openKeeper(){hiring={...keeperOf()};show('keeper')}
+function openKeeper(){hiring={...keeperOf()};waveAt=T;show('keeper')}
 // The sign on the counter is the tightest place a name has to fit.
 function cleanKeeper(s){s=String(s).replace(/[^A-Za-z' -]/g,'').replace(/^[' -]+/,'').trim().slice(0,10).trim();return s&&tw(s)<=52?s:''}
 // ---- Typing. Every name is entered here, on keys drawn by the game, so the device's own box and keyboard never open.
@@ -1999,7 +2011,7 @@ function namingView(){
  let q=typing;if(!q)return hasBack()?goBack():dismiss();
  let y=modalBox(276,q.title),x=X-85;hits.at(-1).fn=()=>endTyping(false);let back=hits.find(h=>h.label==='Go back');if(back)back.fn=()=>endTyping(false);
  frame(x,y,170,39,'w','d','g');let kind=q.kind,l=x+(kind||q.man!=null?36:12);
- if(kind)fine(1,()=>spr(kind,x+18,y+20));else if(q.man!=null)spr(q.man?'keeperMan':'keeper',x+18,y+20);
+ if(kind)fine(1,()=>spr(kind,x+18,y+20));else if(q.man!=null){ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,38,37);ctx.clip();keeperFace(q.man,x+18,y+41);ctx.restore()}
  let w=tw(q.text);if(q.picked)rect(l-2,y+13,w+4,13,'x');txt(q.text,l,y+15,'b','left');
  if(!q.picked&&T%1<.6)rect(l+w+(w?1:0),y+14,1,11,'j');rect(l-2,y+28,x+162-l,1,'p');
  txt(q.text.length+'/'+q.max,x+163,y+5,q.text.length>=q.max?'r':'c','right');
@@ -2026,11 +2038,11 @@ function keeperView(){
  let first=unstaffed(),y=modalBox(first?284:270,first?'Who runs the shop?':'Your shopkeeper');hiring??={...keeperOf()};
  if(first)textBlock('Pick a shopkeeper, then name them.',X,y+1,160,'b');let v=y+(first?16:2);
  [false,true].forEach((man,i)=>{
- let on=hiring.man===man,x=X-85+i*87,nod=on?round(sin(T*2)*.6):0;
- frame(x,v,83,111,on?'y':'w',on?'j':'d',on?'m':'g');frame(x+5,v+5,73,84,'#7ea98a','j','m');rect(x+8,v+75,67,11,'#8a5a3c');rect(x+8,v+75,67,2,'d');
- let old=ctx;ctx.save();ctx.beginPath();ctx.rect(x+8,v+8,67,78);ctx.clip();keeperBody(x+41,v+81,nod);drawing(man?'bigKeeperMan':'bigMabel',x+41,v+44+nod);ctx.restore();ctx=old;
+ let on=hiring.man===man,x=X-85+i*87,wave=on&&waving();
+ frame(x,v,83,111,on?'y':'w',on?'j':'d',on?'m':'g');frame(x+5,v+5,73,84,'#7ea98a','j','m');
+ ctx.save();ctx.beginPath();ctx.rect(x+8,v+8,67,78);ctx.clip();keeperBust(x+41,v+9,man,wave);rect(x+8,v+73,67,13,'e');rect(x+8,v+73,67,1,'f');rect(x+8,v+74,67,1,'g');rect(x+8,v+85,67,1,'d');keeperArms(x+41,v+9,wave);ctx.restore();
  txt(man?'Male':'Female',x+41,v+96,on?'j':'b');if(on){oval(x+71,v+13,7,7,'j');spr('tick',x+71,v+13)}
- hit(man?'Male shopkeeper':'Female shopkeeper',x,v,83,111,()=>{if(hiring.name===keeperNames[+hiring.man])hiring.name=keeperNames[+man];hiring.man=man;fx('tap')})
+ hit(man?'Male shopkeeper':'Female shopkeeper',x,v,83,111,()=>{if(hiring.name===keeperNames[+hiring.man])hiring.name=keeperNames[+man];hiring.man=man;waveAt=T;fx('tap')})
  });
  v+=117;frame(X-85,v,170,42,'w','d','g');txt('Name',X-76,v+8,'c','left');txt(hiring.name,X-76,v+23,'b','left');btn('Change',X+17,v+8,62,26,nameKeeper,'gold');hits.at(-1).label='Change name';
  btn(first?'Open the shop':'Save changes',X-85,v+50,170,32,()=>{
@@ -2042,7 +2054,7 @@ function keeperView(){
 const homeless=()=>!!state.menus&&!practice&&!state.tanks.length&&carried().length>0;
 function firstHome(){
  if(!homeless())return;
- actionUntil=0;reaction=null;state.tanks.push(newTank(now()));state.current=carryID=0;tool=panel='';scene='home';openBasics();chime(885);dust(X,Y);save()
+ actionUntil=0;reaction=null;state.tanks.push(newTank(now()));state.current=carryID=0;tool=panel='';scene='home';state.noBarrel?show('barrel'):openBasics();chime(885);dust(X,Y);save()
 }
 function startTank(){
  if(state.coins<20)return notify('A tank costs 20 coins');
@@ -2275,6 +2287,7 @@ function menuNudge(){
  return n<VISITS&&here?['Help '+(VISITS-n)+' more visitor'+(VISITS-n>1?'s':'')+' and you can walk around inside your shop.',visitCounter]:null
 }
 function guideStep(t,c){
+ if(state.noBarrel)return ['First, a rain barrel! Every home needs water. Tap here to get yours.',()=>show('barrel')];
  let p=t.pet,care=()=>show('care'),clean=()=>{task=t.chores[0];tool='brush'},get=k=>()=>{if(left(t,k))tool=k;else openShop(k)},bays=()=>changeView('bays');
  if(t.egg)return [t.egg.kind+' egg. '+(eggFits(t,t.egg.kind)?'Hatches in '+wildTime(HATCH-t.egg.ms)+'.':'Paused. Tap here for habitat needs.'),openBasket];
  if(t.note)return [t.note,()=>answerNote(t)];
@@ -3975,7 +3988,7 @@ function binView(){
  btn(t.fertiliser?'Feed a plant':'Back to Care',X-74,y+150,148,29,()=>{if(t.fertiliser){scene='home';tool='feedplant';dismiss()}else show('care')})
 }
 function guideView(y){
- let lines=['Set a trap on the Wildlife map. Your first catch takes seconds.','Every species needs its own basics. The bar above its new tank lists them.','Tap soil to water it. Open the carrier to move your critter in.','Feed from Care, tap the mess and open Bays to finish.'];
+ let lines=['Set a trap on the Wildlife map. Your first catch takes seconds.','Every species needs its own basics. The bar above its new tank lists them.','Buy a rain barrel and tap soil to water it. The carrier moves your critter in.','Feed from Care, tap the mess and open Bays to finish.'];
  lines.forEach((s,i)=>textBlock(s,X-78,y+31+i*34,156,'b','left',10));
  btn('Milestones',X-82,y+169,81,23,()=>show('journal'),'gold','ribbon');btn('Breeding',X+1,y+169,81,23,()=>openBreeding('book'),'gold','heart');
  btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','star');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
@@ -4007,25 +4020,25 @@ art('goldmoon','...kkkkk... ..kgggkk... .kghgk..... kghgk..k... kghgk.kgk.. kghg
 art('gem','....kkk.... ...kuxxk... ..kuxxqqk.. .kuxwwqqsk. kuxwwqqsszk kxqqqqsss zk .kqqsssszk. ..ksssszk.. ...kzzzk... ....kkk....'.replace('sss z','sssz'))
 let game=null;
 const activities=[
- ['Bug hunt','bug','bugs'],['Forage','rock','search'],['Catch dew','drop','dew'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
+ ['Bug hunt','bug','bugs'],['Forage','rock','search'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
 ];
 function explore(){
- let t=tank(),p=t.pet,y=modalBox(338,'Explore');
+ let t=tank(),p=t.pet,y=modalBox(286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
  txt(p?.name?profileOf(p.kind).game:'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
- let x=X-85+i%2*86,v=y+32+54*floor(i/2),locked=i>2&&!p?.name,nap=type==='feed'&&dozing(t);
- frame(x,v,84,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+42,v+17,2);txt(nap?'Asleep':name,x+42,v+36,'b');
- hit(name,x,v,84,51,()=>{if(locked)return notify('Name a resident first');startGame(type)});
- if(type==='sport'&&!locked&&menuShut('Counter'))callMark(x+78,v-4)
+ let w=i<2?84:56,x=i<2?X-85+i*86:X-85+(i-2)*57,v=i<2?y+32:y+86,locked=i>1&&!p?.name,nap=type==='feed'&&dozing(t);
+ frame(x,v,w,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+w/2,v+17,2);txt(nap?'Asleep':name,x+w/2,v+36,'b');
+ hit(name,x,v,w,51,()=>{if(locked)return notify('Name a resident first');startGame(type)});
+ if(type==='sport'&&!locked&&menuShut('Counter'))callMark(x+w-6,v-4)
  });
- txt('Snacks  ×'+(t.snacks||0),X-42,y+199,'b');txt('Water  ×'+left(t,'water'),X+43,y+199,'b');
+ txt('Snacks  ×'+(t.snacks||0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+256,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
- if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+252);
- doorBtn('Goals','Goals',X-85,y+218,48,32,()=>show('goals'));
- doorBtn('Counter','Counter',X-35,y+218,52,32,()=>visitCounter());
- doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+218,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
+ btn(out?'Map  /  Trap set '+wildTime(trapLeft(z)):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+198);
+ doorBtn('Goals','Goals',X-85,y+164,48,32,()=>show('goals'));
+ doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());
+ doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
 }
 function startGame(mode){
  let t=tank(),p=t.pet;
@@ -4043,7 +4056,6 @@ function leaveGame(){game=null;tool='';hover=-1;down=null}
 function winGame(g){
  if(game!==g||g.done)return;g.done=true;let t=g.t,p=t.pet,kind=g.mode,day=ledger(),msg='';
  if(kind==='bugs'){let prev=t.snacks||0;t.snacks=min(9,prev+2);msg=t.snacks>prev?'Snacks  +'+(t.snacks-prev):'Snack box full'}
- else if(kind==='dew'){t.history=[];if((t.dew||0)<8){t.dew=(t.dew||0)+1;msg='One free pour'}else msg='Dew bottle full'}
  else if(kind==='search'){
  let k=['leaves','twigs','moss'][g.seed%3];
  if(day.digs<3){day.digs++;let find=searchFind(t,now(),'forage');t.bag[k]++;t.history=[];msg=stock[k][0]+' found!';if(day.digs===3){unlockDecor('crystal');msg='Found a crystal!'}if(find)msg='Found '+find+'!'}
@@ -4053,7 +4065,7 @@ function winGame(g){
  }else{
  care(t,'play');let n=day.plays++<5?2+g.seed%3:0;state.coins+=n;msg=n?'Great play!  +'+n+' coins':'Playtime complete';progress('games')
  }
- if(['bugs','dew','search'].includes(kind))progress('finds');
+ if(['bugs','search'].includes(kind))progress('finds');
  g.result=msg;until=0;fx('win');save()
 }
 function pointGame(g,x,y,n){
@@ -4062,9 +4074,9 @@ function pointGame(g,x,y,n){
 }
 function activityLayer(t){
  let g=game;if(!g||g.t!==t){leaveGame();return}
- if(!t.pet&&!['search','dew','bugs'].includes(g.mode)){leaveGame();return}
+ if(!t.pet&&!['search','bugs'].includes(g.mode)){leaveGame();return}
  hits=hits.filter(h=>h.y<33&&!['Explore','Watch'].includes(h.label));
- let mode=g.mode,p=t.pet,a=T-g.step,r=rng(g.seed),target=mode==='feed'?1:mode==='dew'?5:mode==='search'?1:3;
+ let mode=g.mode,p=t.pet,a=T-g.step,r=rng(g.seed),target=mode==='feed'?1:mode==='search'?1:3;
  let name=activities.find(v=>v[2]===mode)?.[0]||profileOf(p.kind).game,help='',y=Y+77;
  let playHit=(label,x,y,fn,w=25)=>hit(label,x-w/2,y-w/2,w,w,fn);
  let good=(x,y)=>pointGame(g,x,y,target);
@@ -4084,14 +4096,14 @@ function activityLayer(t){
  for(let [i,b] of t.cells.entries())if(['rock','log','leaves','twigs'].includes(b.o)){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
- }else if(mode==='bugs'||mode==='catch'||mode==='dew'){
- help=mode==='dew'?'Catch five falling drops for a free pour.':mode==='catch'?p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':'Tap the flies before they dart away.':'Find three little insects for two snacks.';
- let count=mode==='dew'?4:mode==='bugs'?3:1;
+ }else if(mode==='bugs'||mode==='catch'){
+ help=mode==='catch'?p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':'Tap the flies before they dart away.':'Find three little insects for two snacks.';
+ let count=mode==='bugs'?3:1;
  for(let i=0;i<count;i++){
  let dx=r(110)-55,dv=r(90)-45,ph=(a+r(10))%3/3;
- let x=X+dx+sin(a*3+i)*(mode==='catch'?14:5),v=Y+(mode==='dew'?ph*102-53:dv+sin(a*4+i)*5);
+ let x=X+dx+sin(a*3+i)*(mode==='catch'?14:5),v=Y+dv+sin(a*4+i)*5;
  if(mode==='catch'){x=X+sin(a*2)*48;v=Y+cos(a*3.4)*33}
- spr(mode==='dew'?'drop':mode==='catch'?{Gecko:'moth',Axolotl:'worm','Ember drake':'flame'}[p.kind]||'bug':'bug',x,v,2);
+ spr(mode==='catch'?{Gecko:'moth',Axolotl:'worm','Ember drake':'flame'}[p.kind]||'bug':'bug',x,v,2);
  playHit('Catch '+i,x,v,()=>good(x,v),28)
  }
  }else if(mode==='memory'||mode==='sequence'){
@@ -4162,7 +4174,7 @@ function unlockDecor(k){
  let s=design();if(!s.owned.includes(k)){s.owned.push(k);s.placed.push(k)}
 }
 function visitCounter(){
- cameFrom=null;leaveGame();dismiss();scene='room';tool='';zoom=null
+ if(scene!=='room')waveAt=T;cameFrom=null;leaveGame();dismiss();scene='room';tool='';zoom=null
 }
 // ---- Weather. It changes at 9 am and 9 pm local time, when critters wake or settle down. Every four spells hold one of each kind.
 const skyNames={sun:['Sunny','Clear'],cloud:['Cloudy','Cloudy'],rain:['Rainy','Rainy'],wind:['Windy','Windy']};
@@ -4302,13 +4314,29 @@ function coinJar(x,y){
  rect(x-13,y-31,2,20,'w');rect(x-13,y-9,2,3,'w');rect(x+12,y-28,1,22,'u');alpha(.35,()=>rect(x-9,y-33,3,30,'w'));
  box(x-14,y-42,28,8,'k',2);rect(x-13,y-41,26,5,'d');rect(x-13,y-41,26,2,'f');rect(x-13,y-37,26,1,'c');for(let i=0;i<6;i++)rect(x-11+i*4,y-39,1,2,'c')
 }
-// Mabel's shoulders, apron and arms, so she leans on the counter.
-function keeperBody(x,y,nod){
- let v=y-19;box(x-23,v,47,22,'k',6);box(x-22,v+1,45,21,'j',5);rect(x-18,v+1,37,2,'l');rect(x-21,v+6,3,15,'a');rect(x+19,v+6,3,15,'a');
- rect(x-5,v-3+nod,11,7,'k');rect(x-4,v-3+nod,9,6,'p');rect(x-4,v-1+nod,9,1,'#d98f72');
- rect(x-12,v+4,25,18,'k');rect(x-11,v+5,23,17,'h');rect(x-11,v+5,23,1,'w');rect(x+10,v+6,2,16,'D');for(let d of [-1,1]){rect(x+d*9-1,v,3,5,'k');rect(x+d*9,v,1,5,'h')}
- spr('leaf',x,v+13);
- for(let d of [-1,1]){let u=x+d*19;box(u-6,y-5,13,9,'k',3);box(u-5,y-4,11,6,'j',2);rect(u-4,y-4,8,1,'l');}
+// The shopkeeper behind a worktop, from the hat down. Whatever they lean on is drawn next, then keeperArms on top of it.
+// waveAt is when they last waved. They wave when you arrive, when you pick them and after you help someone.
+let waveAt=-99,cheered=false;
+const waving=()=>T-waveAt<1.5;
+function plate(id,l,y,flip=false){
+ let rows=sprites[id],w=rows[0].length;l=round(l);y=round(y);
+ rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,c);i=n}})
+}
+function keeperBust(x,y,man,wave=waving()){
+ let id=man?'bigKeeperMan':'bigMabel',nod=sin(T*1.7)>.2?1:0,breath=sin(T*1.7-.6)>.2?1:0,v=y+nod,at=T%4.6,shut=at<.16||at>.36&&at<.48&&floor(T/4.6)%3===1,half=!shut&&at<.22;
+ plate(id+'Body',x-28,y+44+breath);drawing(id,x,v+27);
+ for(let u of man?[19,32]:[20,32]){
+ let l=x-28+u,t=v+(man?33:31);
+ // Lids are skin, exactly over the eyes, with a lash line where they close.
+ if(wave){rect(l,t,5,7,'p');rect(l+1,t+1,3,1,'k');rect(l,t+2,1,2,'k');rect(l+4,t+2,1,2,'k')}
+ else if(shut){rect(l,t,5,7,'p');rect(l,t+4,1,1,'k');rect(l+4,t+4,1,1,'k');rect(l+1,t+5,3,1,'k')}
+ else if(half){rect(l,t,5,3,'p');rect(l,t+3,5,1,'k')}
+ else if(sin(T*.55)>.72){rect(l+1,t+1,2,2,'k');rect(l+2,t+1,2,1,'w');rect(l+3,t+2,1,1,'w')}
+ }
+}
+function keeperArms(x,y,wave=waving()){
+ plate('keeperArm',x-25,y+63);
+ if(wave)plate('keeperWave'+floor((T-waveAt)*6)%2,x+13,y+31);else plate('keeperArm',x,y+63,true)
 }
 // Seen from the front: a sunlit worktop, a thick edge and a painted front with panels.
 function counterTop(y){
@@ -4342,8 +4370,8 @@ function drawer(x,y,w,label,goods,fn){
  for(let u of [x+3,x+w-6])for(let v of [y+12,y+30]){rect(u,v,3,3,brass?'g':'e');dot(u+1,v+1,'k')}
  frame(x+10,y+13,w-20,18,'h',brass?'e':'c','w');txt(label,x+w/2,y+18,'b');hit(label,x,y-1,w,39,fn)
 }
-function rainBarrel(x,y){
- oval(x,y,22,4,'#24152f77');let full=state.barrel/capacity(),big=!!state.bigBarrel,wide=big?20:17,metal=big?['f','h','e']:['B','D','A'],half=j=>wide+round(3.4*sin(Math.PI*j/34));
+function rainBarrel(x,y,pours=state.barrel){
+ oval(x,y,22,4,'#24152f77');let full=pours/(capacity()||3),big=!!state.bigBarrel,wide=big?20:17,metal=big?['f','h','e']:['B','D','A'],half=j=>wide+round(3.4*sin(Math.PI*j/34));
  // The bigger one has painted staves, brass hoops and a pipe from the roof.
  if(big){rect(x+wide-6,y-52,6,20,'k');rect(x+wide-5,y-52,4,19,'f');rect(x+wide-5,y-52,1,19,'h');rect(x+wide-7,y-40,8,3,'k');rect(x+wide-6,y-39,6,1,'e')}
  for(let j=0;j<34;j++){let q=half(j),v=y-34+j;rect(x-q-1,v,2*q+3,1,'k');for(let i=0;i<7;i++){let u=x-q+round(i*(2*q+1)/7),p=x-q+round((i+1)*(2*q+1)/7)-u;rect(u,v,p,1,(big?['n','t','u','t','t','a','n']:['c','d','e','d','d','c','b'])[i]);rect(u+p-1,v,1,1,big?'n':'b')}}
@@ -4359,7 +4387,7 @@ function seedSack(x,y,w,h,cloth,shade,seed){
 // Whoever is waiting leans in at the counter window.
 function windowGuest(id,y,h){
  let x=X-39,name=locals[id][0],w=max(tw(name),tw('Tap to help'))+13,u=X-19,v=y+min(24,h-52);
- ctx.save();ctx.beginPath();ctx.rect(X-58,y+4,116,h-5);ctx.clip();customerArt(id,x,y+h+8+round(sin(T*2)*.6),0,1);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(X-58,y+4,116,h-5);ctx.clip();customerArt(id,x,y+h+13,0,1);ctx.restore();
  frame(u,v,w,28,'w','d','h');rect(u-3,v+13,4,5,'k');rect(u-2,v+14,4,3,'w');txt(name,u+w/2,v+5,'j');txt('Tap to help',u+w/2,v+16,'b');
  callMark(u+w-3,v-4);hit('Talk to '+name,X-58,y,116,h,meetCustomer)
 }
@@ -4376,13 +4404,11 @@ function room(){
  let rows=floor((windowH+8)/33);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+27+j*33+(sign?3:0),j*2+(d>0?1:0));
  // Panelling behind the counter.
  let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');rect(X-92,rail+1,184,desk-rail,a[0]);for(let i=0;i<184;i+=12){rect(X-92+i,rail+4,1,desk-rail,a[3]);rect(X-91+i,rail+4,1,desk-rail,a[1])}rect(X-92,rail+1,184,3,a[1]);rect(X-92,rail+1,184,1,a[2]);
- let nod=round(sin(T*2)*.6),head=desk-51+nod;
- keeperBody(X-1,desk-14,nod);drawing(keeperOf().man?'bigKeeperMan':'bigMabel',X-1,head);
- if(T%4.6<.15)for(let d of [-1,1]){let u=X-1+d*6;rect(u-3,head-3,7,8,'p');rect(u-2,head+2,5,1,'k')}
+ if(cheered&&!panel){cheered=false;waveAt=T}
+ keeperBust(X-1,desk-81,keeperOf().man);
  let face=desk+28,floorY=h-24,ground=floorY-24;
  counterFront(desk+5,ground);counterTop(desk-15);
- // Her hands rest on the near side of the worktop.
- for(let d of [-1,1]){let u=X-1+d*11;box(u-5,desk-17,11,7,'k',2);box(u-4,desk-16,9,5,'p',2);for(let j=0;j<3;j++)rect(u-2+j*2,desk-13,1,2,'#d98f72')}
+ keeperArms(X-1,desk-81);
  coinJar(X-55,desk-3);if(state.heart)spr('heart',X-83,desk-10,2,false,{r:'g',o:'f',i:'h'});
  oval(X+53,desk-3,20,3,'#24152f66');drawing('bigBook',X+53,desk-22);if(fitted('crystal'))spr('gem',X+81,desk-9,2);
  function label(s,x,v,w,fn,height=19){
@@ -4394,10 +4420,10 @@ function room(){
  drawer(X+4,face,84,'Decor',(x,y)=>{for(let i=0;i<5;i++){let u=x-32+i*8;for(let j=0;j<5;j++)rect(u-3+j*.6,y-6+j,7-j*1.2,1,['r','g','t','w','o'][i])}spr('gem',x+15,y-4);spr('heart',x+30,y-4)},door('Decor',()=>show('decor')));
  if(ground-face>=60)cubby(X-88,face+41,176,ground-face-45);
  tiles(X-93,ground,186,h-ground-2);alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
- rainBarrel(X-60,floorY+3);
+ if(state.noBarrel){alpha(.35,()=>rainBarrel(X-60,floorY+3,0));callMark(X-44,floorY-34)}else rainBarrel(X-60,floorY+3);
  oval(X+1,floorY+2,24,4,'#24152f77');seedSack(X+10,floorY,19,20,'#d9b98a','#b98f63','g');seedSack(X-10,floorY+3,21,24,'D','C','o');
  oval(X+59,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+59,floorY-15);
- label('Water '+state.barrel+'/'+capacity(),X-60,floorY,63,()=>show('barrel'));
+ label(state.noBarrel?'Get barrel':'Water '+state.barrel+'/'+capacity(),X-60,floorY,63,()=>show('barrel'));
  label('Compost',X+59,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
  label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop('soil')});
  hit('Talk to '+keeperName(),X-26,desk-78,52,74,()=>show('goals'));
@@ -4419,7 +4445,18 @@ function decorView(){
  });
  {let n=Math.ceil(keys(decor).length/6);btn('Page '+(decorPage+1)+'/'+n,X-85,y+244,84,23,()=>decorPage=(decorPage+1)%n,'green')};btn('Back',X+1,y+244,84,23,dismiss,'gold')
 }
+function barrelLesson(){
+ let y=modalBox(301,'Your rain barrel'),x=X-85,cost=firstBarrel();
+ frame(x,y,170,62,'#dff1fb','s','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();keeperArt(X-66,y+60);ctx.restore();rainBarrel(X+61,y+54,3);
+ textBlock('Every home needs water, and rain is free! Let\'s get a barrel.',X-47,y+8,84,'b','left',12);
+ [['drop','It fills by itself','One free pour every four hours, up to three.'],['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug in the shop costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
+ let v=y+67+i*45;frame(x,v,170,43,'w','d','g');frame(x+4,v+5,28,31,'u','g','w');spr(k,x+18,v+21);txt(a,x+38,v+6,'j','left');textBlock(b,x+38,v+18,128,'b','left',10)
+ });
+ btn('Buy barrel',x,y+207,170,32,()=>{if(!buyFirstBarrel())return;fx('pour');chime(880);let build=moving(tank());dismiss();if(build)openBasics();notify('Your barrel came with '+state.barrel+' free pours!');save()},'green','drop',cost);
+ txt('It stands beside your shop counter.',X,y+247,'c')
+}
 function barrelView(){
+ if(state.noBarrel)return barrelLesson();
  let y=modalBox(276,'Rain barrel'),x=X-85,big=state.bigBarrel,ok=state.slots>1,rich=state.coins>=BARREL;
  frame(x,y,170,58,'#dff1fb','s','w');rainBarrel(X-56,y+51);txt(state.barrel+' of '+capacity(),X+25,y+12,'n','center',2);txt('free pours',X+25,y+34,'b');
  textBlock((big?'Two pours':'One pour')+' every four hours, and full after rain. Use them from My supplies in the Shop.',X,y+66,160,'b');
@@ -4637,7 +4674,8 @@ function moreTile(x,y,w,h,q,fn,mark){
  hit('More items',x,y,w,h,fn);if(mark)callMark(x+w-6,y-3)
 }
 function pickItem(k,own=panel==='crate'){selected=k;tab=aisleOf(k);storePage=max(0,floor((own?ownedItems():aisleItems(tab)).indexOf(k)/7))}
-function openShop(k){pickItem(k,false);show('shop')}
+// Nothing can be built before there is water for it.
+function openShop(k){pickItem(k,false);show(state.noBarrel?'barrel':'shop')}
 function openSupplies(k){let t=tank(),own=ownedItems(t);pickItem(k&&left(t,k)?k:own.includes(selected)?selected:own[0]||'soil',true);show('crate')}
 function modalBox(h,s){hits=[];alpha(.52,()=>rect(0,0,W,H,'k'));let y=round((H-h)/2);frame(X-92,y,184,h,'h','c','g',4);titleBar(s,y+4);return y+34}
 function store(){
@@ -4645,7 +4683,7 @@ function store(){
  if(!t)return;
  let away=hasBack();
  [['Shop','shop'],['My supplies','crate']].forEach(([s,k],i)=>{let a=away?[X-62,X-14][i]:[X-85,X-23][i],w=away?[47,77][i]:[61,86][i];btn(s,a,y-28,w,21,()=>k==='shop'?openShop(selected):openSupplies(),panel===k?'green':'gold',away?'':k);hits.at(-1).label=k==='shop'?'Buy supplies':'My supplies'});
- shop?keeperArt(X-69,y+17):spr('crate',X-69,y+17,2);spr('coin',X+48,y+7);txt(state.coins,X+57,y+4,'b','left');
+ shop?keeperArt(X-69,y+40):spr('crate',X-69,y+17,2);spr('coin',X+48,y+7);txt(state.coins,X+57,y+4,'b','left');
  txt(shop?keeperName():'My supplies',X-48,y+4,'c','left');
  let guest=moving(t),wants=guest?wanted(t,guest):[];
  textBlock(shop?(wants.length?'The marks show what your '+guest.kind.toLowerCase()+' needs next.':t.ever?'Pack items to sell for half price.':'Full refunds until a critter moves in.'):'Things you own for '+bayName().toLowerCase()+', ready to place in its tank.',X-48,y+16,130,'b','left');
@@ -5051,11 +5089,11 @@ function quickWater(t,i){
 function supplyWater(t){
  let y=modalBox(236,'Get water');
  spr('water',X,y+17,2);txt(state.coins+' coins',X,y+37,'c');
- textBlock('Buy a jug for 8 pours or catch dew for a free pour. The barrel gains '+(state.bigBarrel?'two':'one')+' every four hours.',X,y+54,154);
+ textBlock('A jug holds 8 pours. Your barrel gathers '+(state.bigBarrel?'two':'one')+' for free every four hours.',X,y+54,154);
  btn('Buy jug and water',X-83,y+99,166,27,()=>{
  if(buy(t,'water')){quickWater(t,focusTile);show('object')}
  },state.coins>=6?'green':'off','',6);
- btn('Catch dew',X-83,y+132,166,27,()=>startGame('dew'),'gold','drop');
+ btn('Rain barrel  '+state.barrel+'/'+capacity(),X-83,y+132,166,27,()=>show('barrel'),'gold','drop');hits.at(-1).label='Rain barrel';
  btn('Back',X-83,y+165,166,25,()=>show('object'),'gold')
 }
 function barLine(label,n,x,y,ink='l'){
@@ -5622,10 +5660,13 @@ const locals=[
  ['Ada','Florist','leaf','#99508d','D','p','Could I buy some spare twigs?'],
  ['Theo','Pond keeper','drop','s','k','#94543c','Show me a clean watering spot.']
 ];
+// A new game has no barrel: state.noBarrel is true until it is bought, and absent in every older save. It is the first thing a new shop buys.
+const FIRSTBARREL=25,firstBarrel=()=>min(FIRSTBARREL,state.coins);
+function buyFirstBarrel(){if(!state.noBarrel)return false;state.coins-=firstBarrel();delete state.noBarrel;state.rain=now();state.barrel=capacity();return true}
 // The bigger barrel holds seven more pours and gathers two at a time.
 const BARREL=200;
-function capacity(){return (reputation()>=3?5:3)+(state.bigBarrel?7:0)}
-function buyBarrel(){if(state.bigBarrel||state.slots<2||state.coins<BARREL)return false;state.coins-=BARREL;state.bigBarrel=true;return true}
+function capacity(){return state.noBarrel?0:(reputation()>=3?5:3)+(state.bigBarrel?7:0)}
+function buyBarrel(){if(state.bigBarrel||state.noBarrel||state.slots<2||state.coins<BARREL)return false;state.coins-=BARREL;state.bigBarrel=true;return true}
 function shopData(s=state){
  return s.street??={name:'Mosswood',styles:[0,0,0,0,0,0,0],regulars:[0,0,0,0,0,0],day:'',served:0,turn:0,next:0,tips:0,visits:0,passed:0}
 }
@@ -5729,7 +5770,7 @@ function serve(id,t,turn,answer){
  if(id===4)t.bag.twigs--;
  let bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
- visitResult={id,pay,first:!!task.bonus};earnVisitMemory(t,id,n);earns(1);fx('win');save()
+ visitResult={id,pay,first:!!task.bonus};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
 }
 function passVisit(turn){
  let s=refreshStreet(now());if(caller()<0||s.turn!==turn)return;
@@ -5762,7 +5803,7 @@ function visitorView(){
  let y=modalBox(337,'At the counter'),s=shopData(),id=visitResult?.id??caller();
  if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+80,'j');textBlock('Six requests each day. A healthy, comfortable resident can also earn a tip every half hour.',X,y+112,155);btn('My shop',X-80,y+250,160,28,openShopfront);return}
  let [name,role,icon,,,,hello]=locals[id],repeat=s.regulars[id],turn=s.turn;
- frame(X-85,y,170,58,'w','d','h');customerArt(id,X-60,y+51,0,1);
+ frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
  if(visitResult){
  txt('Thank you!',X,y+84,'j','center',2);
@@ -5853,37 +5894,39 @@ function seasonal(x,y,w,h){
  for(let i=0;i<34;i++){let u=x+4+(i*29+w+sin(T+i)*4)%(w-8),v=y+(i*17+T*(8+i%12))%h;
  rect(u,v,k===2?3:2,2,k===1?'w':'i');if(k===2)dot(u+2,v-1,'w')}
 }
-const keeperLook=['','','','j','#74422f','p'];
-function customerArt(id,x,y,stride=0,dir=1){
- let [,,,coat,hair,skin]=locals[id]||keeperLook,s=round(stride*3),b=abs(s)>1?1:0;
- x=round(x);y=round(y);
- oval(x,y-1,14,3,'#2d172872');
- for(let d of [-1,1]){
- let u=x+4*d+s*d;rect(u-3,y-13,6,11,'k');rect(u-2,y-12,4,9,'A');box(u-4+dir,y-4,9,4,'k',1);rect(u-2+dir,y-4,5,1,'D')
+// ---- People. Each is built from a head, a body, two arms and legs, drawn facing right and mirrored to face left.
+// Heads: 1 skin, 2 its shade, 3 blush, 4 to 6 hair, 7 to 9 clothes. The eyes are drawn here, so everyone can blink and look about.
+const looks=[
+ ['poppy','p','#dd9a7c','f','g','e','r','o','#a8372f'],['idris','#b97651','#96583c','b','c','#3a2630','t','v','a'],
+ ['mina','p','#dd9a7c','A','B','#38394b','z','s','n'],['noah','#df9963','#bd7748','d','e','c','j','l','a'],
+ ['ada','p','#dd9a7c','D','w','C','#99508d','#c077b4','#6f3869'],['theo','#94543c','#743f30','#30212d','A','#201620','s','q','z'],
+ ['mabel','p','#dd9a7c','c','d','b','j','l','a'],['alfie','p','#dd9a7c','c','d','b','j','l','a']
+].map(([id,...a])=>({id,swap:{1:a[0],2:a[1],3:['#b97651','#94543c'].includes(a[0])?a[1]:'i',4:a[2],5:a[3],6:a[4],7:a[5],8:a[6],9:a[7]}}));
+// One part, with its middle column on x and its top row on y.
+function part(id,x,y,flip,swap){
+ let rows=sprites[id],w=rows[0].length,l=x-(w-1)/2;
+ rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,swap[c]||c);i=n}})
+}
+const lookOf=id=>looks[id===6&&keeperOf().man?7:id];
+// A blink every few seconds, a different moment for everyone, and now and then two in a row.
+function blinking(id){let t=(T+id*1.7)%(4.3+id*.31);return t<.13||t>.32&&t<.43&&floor((T+id*1.7)/(4.3+id*.31))%3===0}
+function personHead(id,x,y,flip,glance=0){
+ let {id:name,swap}=lookOf(id),d=flip?-1:1;part(name+'Head',x,y,flip,swap);
+ for(let e of [-3,5]){
+ let u=x+d*(e+.5)-.5,v=y+23;
+ if(blinking(id))rect(u-1,v+1,4,1,swap[6]==='#201620'?'k':swap[1]==='p'?'b':'k');
+ else{rect(u,v-1,2,4,'k');rect(u+(glance>0?1:0),v-1,1,1,'w')}
  }
- y-=b;
- box(x-10,y-24,21,15,'k',3);box(x-9,y-23,19,13,coat);rect(x-6,y-23,3,12,'#ffffff30');
- for(let d of [-1,1]){
- let u=x+d*10-s;box(u-3,y-21,7,11,'k');box(u-2,y-20,5,7,coat);rect(u-1,y-14,3,3,skin)
- }
- rect(x-7,y-23,15,4,'h');rect(x+3,y-20,3,7,'g');
- if(id===2||id===0||id===4)box(x-13,y-37,27,17,'k',4);
- box(x-12,y-42,25,22,'k',5);box(x-11,y-41,23,20,hair,4);
- box(x-9+dir,y-36,19,15,skin,3);rect(x-9,y-37,8,5,hair);rect(x-4,y-38,7,4,hair);rect(x+6,y-37,5,4,hair);
- for(let d of [-1,1]){
- let u=x+d*5+dir*2;
- if(id===3||id===4){box(u-4,y-32,9,7,'k');box(u-3,y-31,7,5,skin);dot(u-2,y-31,'w')}
- rect(u-1+dir,y-30,2,sin(T*3+id)>.98?1:3,'k');rect(u-2,y-25,3,1,'#df755e')
- }
- rect(x+dir,y-24,3,1,'b');
- if(id===0){box(x-10,y-44,21,7,'k');box(x-9,y-43,19,5,'r');rect(x-12,y-39,25,3,'o');bloom(x-8,y-39,'h',2)}
- if(id===1||id===5){box(x-12,y-43,25,8,'k');box(x-11,y-42,23,6,coat);rect(x-12,y-38,25,3,id===5?'q':'m');if(id===5)oval(x,y-44,3,2,'h')}
- if(id===2){oval(x-9,y-41,6,5,'k');oval(x-9,y-41,5,4,'A');rect(x-11,y-42,5,1,'B')}
- if(id===3||id===4)rect(x,y-30,3,1,'k');
- if(id===4)bloom(x+9,y-36,'i',2);
- if(id===6&&keeperOf().man){box(x-13,y-49,27,15,'k',5);box(x-12,y-48,25,12,'t',5);box(x-12,y-48,13,8,'v',4);rect(x-9,y-47,7,2,'u');rect(x-1,y-48,1,9,'a');rect(x-13,y-39,27,2,'f');rect(x-13,y-37,27,2,'a');rect(x,y-52,1,4,'j');leaf(x,y-50,-1,5,'j','m');leaf(x,y-50,1,5,'l','y');rect(x-5,y-18,11,9,'h')}
- else if(id===6){for(let d of [-1,1])rect(x+d*10-2,y-27,5,9,hair);oval(x,y-39,17,3,'k');oval(x,y-40,16,2,'g');box(x-9,y-47,19,8,'k',3);box(x-8,y-46,17,7,'y',3);rect(x-8,y-41,17,2,'j');bloom(x+8,y-41,'w');rect(x-5,y-18,11,9,'h')}
- if(id===1||id===3){rect(x-8,y-24,4,3,hair);rect(x+6,y-24,4,3,hair);rect(x-5,y-22,12,2,hair)}
+}
+// stride runs from -1 to 1 through a step. Seated people hang their legs over the edge.
+function customerArt(id,x,y,stride=0,dir=1,sit=false){
+ let {id:name,swap}=lookOf(id),flip=dir<0,step=sit||!stride?0:stride>.45?1:stride<-.45?-1:2,d=flip?-1:1;
+ x=round(x);y=round(y);oval(x,y-1,13,3,'#2d172866');
+ let up=step===2?1:0,breath=!step&&sin(T*1.8+id)>.35?1:0,hip=y-(sit?9:13)-up,neck=hip-13+breath;
+ part('legs'+(sit?'Sit':step===1?'A':step===-1?'B':step?'Pass':'Stand'),x,hip,flip,swap);
+ let swing=step===1?0:step===-1?2:1;
+ part('arm'+(2-swing),x+d*10,neck+2,flip,swap);part(name+'Body',x,neck,flip,swap);part('arm'+swing,x-d*9,neck+2,flip,swap);
+ personHead(id,x,neck-31,flip,sin(T*.7+id*2)>.6?1:0)
 }
 let enteredAt=0,lastCaller=-1;
 function aisle(y){
@@ -5969,7 +6012,7 @@ function customerBook(){
  txt(s.visits+' bay visits    '+s.tips+' in tips',X,y+1,'j');
  locals.forEach(([name,role],id)=>{
  let x=X-85+(id%2)*86,v=y+17+floor(id/2)*71,n=s.regulars[id];
- frame(x,v,84,69,'w','d','h');customerArt(id,x+41,v+46,0,id%2?-1:1);
+ frame(x,v,84,69,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,v+2,80,43);ctx.clip();customerArt(id,x+41,v+(id===1||id===3||id===4?53:60),0,id%2?-1:1);ctx.restore();
  txt(name+'  ×'+n,x+42,v+47,'b');txt(role==='Landscape gardener'?'Gardener':role,x+42,v+57,'c')
  });
  txt('Repeat requests pay 2 extra coins.',X,y+237,'c');btn('My shop',X-84,y+257,168,26,openShopfront)
@@ -6117,7 +6160,7 @@ function shelfSpace(r,k='bays'){
 // Finds the shelf a place in shops furnished before it existed. Returns true when it has just arrived.
 function settleShelf(){
  let d=interiorData();if(shelfSpot())return false;
- if(JSON.stringify(d.rooms[0].items)===layout12){d.rooms[0].items=firstLayout.map(a=>({...a}));return true}
+ if(JSON.stringify(d.rooms[0].items)===layout12){d.rooms[0].items=[...firstLayout.map(a=>({...a})),{k:'moss',x:4,y:4}];return true}
  for(let r of d.rooms){let at=shelfSpace(r);if(at){r.items.push({k:'bays',...at});return true}}
  return false
 }
@@ -6592,8 +6635,8 @@ function headFor(f,a){
 }
 function person(f,x,y){
  let walking=f.path.length>0,seat=f.sit&&f.seat;
- if(seat){let [u,v]=piecePoint(seat);x=u;y=v-5}
- customerArt(f.id,x,y,walking?sin(T*12):0,f.dir||1);
+ if(seat){let [u,v]=piecePoint(seat);x=u;y=v-1}
+ customerArt(f.id,x,y,walking?sin(T*11):0,f.dir||1,!!seat);
  if(f.id===caller())hit('Talk to '+locals[f.id][0],x-14,y-62,29,62,meetCustomer,'floor');
  else if(f.id===6)hit(keeperName(),x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
  else hit(locals[f.id][0],x-13,y-46,27,46,()=>notify(folkSays(f)),'floor')
@@ -7955,7 +7998,7 @@ function trapProp(y,z,s){
  // Paw prints lead a new player's first critter to the trap.
  if(near)for(let k=0;k<6;k++)if(near>.12+k*.13)spr('paw',X-70+k*10,y+(k%2?66:72))
  if(a>=.3&&a<.8)for(let j=0;j<12;j++){let q=(a-.3)*2,d=j%2?1:-1;rect(X+d*(12+(5+j*2)*q),y+69-(j%4)*5*q+5*q*q,3,3,j%3?'h':'d')}
- }else if(s<0){keeperArt(X-10,y+54);spr('basketTrap',X+8,y+64,2)}
+ }else if(s<0){keeperArt(X-10,y+72);spr('basketTrap',X+8,y+64,2)}
 }
 // The Wetland banner. Bog, reed bed and quiet pool share the light and water but not the foreground.
 function marsh(y,s=-1,z=null){
@@ -8327,7 +8370,7 @@ function forestView(){
  if(z.quick&&!z.ready){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
- frame(X-85,y+144,170,78,'n','a','t');keeperArt(X-62,y+186,2);textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+24,y+180,104,'w');
+ frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
  textBlock('Traps usually take up to two hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){

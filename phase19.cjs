@@ -53,7 +53,7 @@ function run(){
  let old=blank(noon);reset(old);delete state.menus;startTrip();draw();assert(has('Clearing')&&has('Brook'));begin();beginPractice();startTrip();draw();assert(has('Brook'));endPractice()}
  console.log('One spot, then the forest passed');
  // ---- The first catch leads to its tank, whichever way the card is closed.
- for(let how of ['Set up its home','×']){let p=meet('Snail'),coins=state.coins;everywhere();assert(!has('Find it a home'));tap(how);assert.equal(scene,'home');assert.equal(panel,'basics');assert(!has('Go back'),'Nothing to go back to');assert.equal(state.tanks.length,1);assert.equal(state.coins,coins,'The first tank is free');assert.equal(carriedOne(),p);ok();
+ for(let how of ['Set up its home','×']){let p=meet('Snail'),coins=state.coins;everywhere();assert(!has('Find it a home'));tap(how);assert.equal(scene,'home');assert.equal(state.coins,coins,'The first tank is free');assert.equal(panel,'barrel');everywhere();tap('Buy barrel');assert.equal(panel,'basics');assert(!has('Go back'),'Nothing to go back to');assert.equal(state.tanks.length,1);assert.equal(carriedOne(),p);ok();
  assert(sees('Every species needs')&&sees('How to find this again')&&sees('These are for a snail.'));everywhere();tap('Tank status');tap('Go back');assert.equal(panel,'basics');tap('Start building');assert.equal(panel,'');quiet();draw();everywhere()}
  {meet('Woodlouse');panel='';let saved=copy(state);state=restoreWorld(saved);draw();assert(sees('I have a spare tank'));everywhere();tap('Set up its home');assert.equal(state.tanks.length,1);firstHome();assert.equal(state.tanks.length,1,'Only one gift')}
  // ---- The bar and the shop follow the build of every species, then hand over to moving in.
@@ -73,7 +73,7 @@ function run(){
  tab=2;tap('Breeding');tap('Go back');assert.equal(panel,'book');assert.equal(tab,2);dismiss();
  openMenu();tap('Goals');tap('Go back');assert.equal(panel,'menu');tap('Goals');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
  show('wild');openForest();show('outfit');assert.equal(trail.length,2);tap('Go back');assert.equal(panel,'forest');show('wild');assert.equal(trail.length,0,'Returning by a button shortens the way back');dismiss();
- openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();
+ buyFirstBarrel();openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();
  show('outfit');openShop('soil');assert(has('Go back')&&has('Buy supplies')&&has('My supplies'));everywhere();dismiss();
  // A page that no longer makes sense is skipped.
  show('carrier');openCritter(carriedOne());show('odds');state.wild.carrier=[];draw();tap('Go back');assert.equal(panel,'carrier');dismiss();

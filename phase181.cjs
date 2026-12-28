@@ -33,7 +33,7 @@ function run(){
  assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Find a critter']);everywhere();
  tap('Find a critter');assert.equal(panel,'wild');for(let l of ['Supplies','Catch bait','Carrier'])assert(!has(l),l+' waits');everywhere();
  tap('Wildlife supplies');assert.equal(panel,'wild');tap('Nature reserve');assert.equal(panel,'wild');assert(look().includes('Locked'));tap('Leaf litter');
- tap('Set your first trap');assert(!has('Shop')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Set up its home');assert.equal(panel,'basics');tap('Start building');quiet();
+ tap('Set your first trap');assert(!has('Shop')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Set up its home');tap('Buy barrel');assert.equal(panel,'basics');tap('Start building');quiet();
  // ---- The bar is all there, with only Shop open, and every closed button says why.
  const reasons=o=>{for(let [k,why] of Object.entries(o)){panel='';quiet();bar().find(h=>h.label===k).fn();assert.equal(toast,why,k);assert.equal(panel,'',k);assert.equal(scene,'home')}};
  const reasons2=o=>{for(let [k,why] of Object.entries(o)){changeView('home');panel='';quiet();bar().find(h=>h.label===k).fn();assert.equal(toast,why,k);assert.equal(panel,'',k)}};
@@ -80,7 +80,7 @@ function run(){
  // ---- A hint or a link that leads somewhere opens it.
  {begin();startTank();let t=tank();t.step=8;t.ever=true;draw();assert(menuShut('Helpers'));show('helpers');draw();assert.equal(menuShut('Helpers'),'');assert(!isFresh('Helpers'));dismiss()}
  // ---- Letting the first critter go never leaves a player stuck.
- {begin();startTank();discover('Woodlouse');draw();assert.equal(menuShut('Map'),'');assert(!shut().includes('Shop'));let g=guideStep(tank(),stats(tank()));g[1]();assert.equal(panel,'wild')}
+ {begin();startTank();buyFirstBarrel();discover('Woodlouse');draw();assert.equal(menuShut('Map'),'');assert(!shut().includes('Shop'));let g=guideStep(tank(),stats(tank()));g[1]();assert.equal(panel,'wild')}
  // ---- Shops that had already started keep every button, with no cards. So does practice.
  {let old=blank(noon);old.tanks=[newTank(noon)];old.known=['Snail'];reset(old);assert.equal(state.menus,undefined);assert.deepEqual([...shut()],[]);assert.deepEqual([...rest()],[]);ok();
  begin();beginPractice();assert.deepEqual([...shut()],[]);changeView('bays');assert.equal(scene,'bays');endPractice();assert(state.menus);assert(shut().length>10)}

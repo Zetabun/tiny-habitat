@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.27.0 · Phase 27 · 28 December 2026
+Game version 0.28.0 · Phase 28 · 28 December 2026
 
 Read this before changing the game. Update the version, gameplay notes, test coverage and outstanding work when shipping a change. The current playable build and its tests are the baseline. The original Tiny Habitat Game Design Document sets out the longer plan.
 
@@ -29,7 +29,7 @@ Keep the build and care loop appealing as species are added. There are now twent
 1. Layered terrain edges, damp patches, roots, spreading grass, moss, flowers, sand, condensation, pond bubbles and ripples. Keep decorative growth separate from purchased tile contents. Show placement clearly in build mode.
 2. Persistent personal traits, movement seeds, species-specific destinations, glass reactions, behaviours worth watching and different sleep schedules. A resident's character should be visible in how it moves and responds.
 3. Tap the glass, drag a snack, take photos, manipulate objects and do chores in the tank itself. Preserve the simple Care controls too.
-4. Explore offers Bug hunt, Forage, Catch dew, Hand feed, Play and Photo. Three daily forage finds unlock a river crystal. Daily limits control income while leaving play available. Photos are small in-game PNG crops. Keep four per species, with a one-time five-coin bonus for each special behaviour.
+4. Explore offers Bug hunt, Forage, Hand feed, Play and Photo. Three daily forage finds unlock a river crystal. Daily limits control income while leaving play available. Photos are small in-game PNG crops. Keep four per species, with a one-time five-coin bonus for each special behaviour.
 5. Bays → Counter opens Mabel's shop. The jar leads to Goals, the book opens the journal, the drawers hold supplies and decor, and the barrel and compost bin show resources. Six decorations, weather and earned items change the scene.
 6. Book tracks discoveries, observations, personalities, growth, photos, awards and keepsakes. Daily and weekly goals pay once each. The original five goal ranks now feed into the six-rank system below. Bond levels at 0, 12, 32, 65 and 100 are New face, Familiar, Friend, Best friend and Companion. Benefits include responding to taps, a trick and better gifts, a gold nameplate and greeting, and a golden heart at the counter. Bond gains have a one-minute cooldown and an eight-point daily limit. Release is optional, requires an adult with at least five days in residence and confirmation, pays 60 coins, records a keepsake and preserves the habitat. A player can keep their favourite indefinitely.
 7. Web Audio supplies rain, rustling, pond sounds, creature calls and gesture feedback. Start sound from a gesture, respect mute and visibility, and tolerate suspended or unavailable audio.
@@ -60,7 +60,7 @@ Shipped scope for 26 December 2026. This phase shipped with six starters and two
 ### Controls and balance
 
 - Finish an equipped tool with Done. Tap soil, a plant, a water source or a placed object. If a visitor or a chore blocks the spot, use Care → Inspect tank items, then tap the exact square. Tap the upper glass or an empty patch to interact with the visitor. Drag to invite a curious resident to follow.
-- Water soil and Water plant spend one pour. Fill dish takes one and Fill pond takes up to six, limited to the missing amount and available supplies. Get water offers a six-coin jug of eight pours or Catch dew. Damp soil stays on the ground when a plant is moved. Move transfers an item's growth, health, relevant chores and stored water. Pack up returns supplies and resets the item's progress. Use Inspect ground to check the substrate.
+- Water soil and Water plant spend one pour. Fill dish takes one and Fill pond takes up to six, limited to the missing amount and available supplies. Get water offers a six-coin jug of eight pours and a way to the rain barrel. Damp soil stays on the ground when a plant is moved. Move transfers an item's growth, health, relevant chores and stored water. Pack up returns supplies and resets the item's progress. Use Inspect ground to check the substrate.
 - Plants have health and growth percentages. Damp roots, compost, nearby clean ponds and the right conditions help growth. Mud, mould and poor health can stop it. The time shown estimates growth at the current rate. Recovery is possible by watering or feeding a plant. Plant height and the Trim timer remain separate. A sparkle or insect marks a usable food source.
 - An awake resident at 42 or less food automatically takes one compatible, healthy, mature yield at 100%, gains up to 54 food and leaves the source to regrow. At 50 or less drink it drinks from a clean filled pond or dish. Sips do not spend a whole pour. Evaporation depletes water. Autonomous meals count in Habits and the activity log. Direct feeds still teach favourite spots and unlock treats. Play and cleaning still need the player.
 - Conditions now shows dirt and a habitat tip. Unresolved scooping, mould, weeds and algae build dirt. Gnats and haze appear from 25%, growth drops to 45% of its rate from 50%, and comfort suffers. Cleaning and time without these jobs reverse the changes. Algae blocks drinking and pond flies. Mould blocks foraging on the affected tile.
@@ -558,6 +558,29 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - Names have up to 10 letters and must fit the counter sign (`cleanKeeper`). `validKeeper` checks imported saves.
 - A practice habitat borrows the real shop's keeper.
 
+## Phase 28 · Redrawn people, a barrel to buy and no more dew
+
+### People
+- `looks` describes the eight walking figures: six locals in `locals` order, then the two shopkeepers. Each has its own `…Head` and `…Body`. Arms and legs are shared (`arm0` to `arm2`, `legsStand`, `legsA`, `legsB`, `legsPass`, `legsSit`). Digits in that art are placeholders for skin, hair and clothes, filled from `swap`. A new person needs a head, a body and an entry there.
+- `customerArt(id,x,y,stride,dir,sit)` stands them on `y`. Id 6 is the player's shopkeeper. Pass `sit` for a seat.
+- `keeperBust(x,y,man,wave)` is the shopkeeper behind a worktop. Draw it, then the worktop, then `keeperArms`. Its neck, collar and shoulders belong to the body art, so there is nothing to line up by hand.
+- **Eyes are drawn by code, never in the art**, so a blink can cover exactly the eyes and nothing else. The old blink painted skin over the fringe, which looked like flickering eyebrows. `phase280.cjs` compares every frame of 30 seconds and fails if anything outside the eyes changes.
+- `waveAt` starts a wave: on arriving at the counter, on being picked, and after helping someone (`cheered`).
+- `keeperArt` stands the small portrait on `y`. Clip it to its frame.
+
+### The first rain barrel
+- A new game has `state.noBarrel: true`. Absent means owned, so every older save keeps its barrel. Only `restoreWorld` (for a game with no `menus`) and `beginPractice` set it.
+- It is the first thing the opening lesson asks for. `firstHome` opens `barrelLesson`, which explains how it fills, where to pour and what a jug is for, then leads to the basics. Until it is bought, the first hint and `openShop` both lead back there, so nobody builds without water.
+- It costs `min(25, coins)`, so an empty purse can never block a game. It arrives with three pours. Practice starts with 25 extra coins for it.
+- `capacity()` is 0 without it, and neither time nor rain fills it.
+
+### Dew
+- The user asked for Catch dew to go. Do not bring it back. `restoreWorld` pours any saved `t.dew` into `t.bag.water`, and an undo saved by an older version does the same. The firefly's dewdrops are its food and stay.
+
+### Shops start without a rug
+- `firstLayout` and `starterPieces` no longer hold `moss`. It is sold in Furnish like the other rugs. Older shops keep theirs, and it can now be sold.
+- `phase280.cjs` covers all of this.
+
 ## Phase 27 · The Sun shelf, a bigger rain barrel and typing in the game
 
 ### The Sun shelf
@@ -570,7 +593,7 @@ A new game starts by asking who runs the shop. Players pick a female or male sho
 - **Shop floor.** `sunshelf` is built in like `bays` and `rack`, but only ever stands in room 1. `settleSun` places it.
 - `tempTag` puts the temperature on every tank on the Bays screen, once the thermometer is open. Blue is too cold for whoever lives there, red too warm.
 
-### Rain barrel
+### Bigger rain barrel
 - `state.bigBarrel` costs 200 from bay 2 (`BARREL`). It holds seven more pours and gathers two every four hours. The price and bay come from the design document.
 
 ### Typing
@@ -986,6 +1009,7 @@ node phase244.cjs
 node phase250.cjs
 node phase260.cjs
 node phase270.cjs
+node phase280.cjs
 ```
 
 The first suite covers recipes, arrival, affordability, multi-day care, departure, undo, evaporation and layout. Phase 4 covers independent chores, gestures, compost, milestones, day cycle, tutorial and second bay. Phase 4.5 covers old saves, invalid imports, traits, all starter games, photo retention and rewards, shared activities, goals, release and keepsakes. Phase 4.6 checks age boundaries, memory and migration, trust and curiosity, inspection, location shortcuts, watch gestures, six viewport sizes and independent elapsed-time habitat changes. Phase 4.7 checks all diets, soil and pond interactions, item moves, growth, hygiene, Watch time and cooldowns, log pagination, colour odds, display uniqueness, old and invalid saves, screen bounds, offline events, duplicate rewards, reload and guide version. Phase 4.8 tests customers, shop customisation, rank upgrades, payments, memories, old saves, offline catch-up, duplicate reloads, mocked audio lifecycle and standalone file dependencies. Phase 4.9 tests day and night schedules, all five greetings, trust, cooldowns, meal learning, object attachment, old and malformed saves, all ten habitat effects, sleep and missing conditions, two-bay elapsed versus active progress, repeated resume, return greetings and six viewport sizes. The shelf suite compares the actual drawing calls in two different tanks with the full views, verifies bay isolation and covers the status panel, clock clearance and tap targets at eight sizes. Phase 4.9.2 tests all 16 preference combinations per species, feeding, resting, Watch and customer answers, alerts, shelter, movement, pond relocation, bounded history, old and malformed saves, active versus offline growth at each stage, duplicate advances, confidence and new panels at six sizes. The simulation tests use a stub canvas, so they cannot establish visual or audio quality.

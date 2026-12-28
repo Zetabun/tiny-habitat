@@ -139,7 +139,7 @@ function play(){
  }
  // The first hour is played in one sitting.
  track('bays',startTank);dismiss();
- {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
+ {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];state.noBarrel=true;track('supplies',buyFirstBarrel);t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
  visit();
  for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit()}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);known.push(state.known.length)}
  delete count.n;delete count.retired;for(let k of ['hungry on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k[0]==='h'&&k[1]==='u'?100:1);send(JSON.stringify({who:opt.who,first,coins,known,flow,count}))
