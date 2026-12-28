@@ -1,4 +1,4 @@
-# Tiny Habitat 0.39.1
+# Tiny Habitat 0.39.2
 
 ## Play online
 
@@ -14,7 +14,7 @@ Your progress lives in the browser. To move an existing game, export your save f
 
 - Read `AGENTS.md` for the current features, controls, save format and release checklist.
 - Use `Tiny Habitat Game Design Document.pdf` for the original vision. Some ideas in the PDF are planned for later releases.
-- Edit `dist/index.html` directly. Keep the documentation and relevant tests up to date with any changes.
+- Edit the files in `src`, then run `node tools/build.cjs` to join them into `dist/index.html`. Never edit that page itself. Keep the documentation and relevant tests up to date with any changes.
 - To run every test, install Node.js and run `node tools/test.cjs` from this folder. Node.js 24 was used for this package. No additional packages are required.
 - `AGENTS.md` is the short guide for anyone changing the game. It leads to the right code, notes and tests.
 

@@ -1,0 +1,168 @@
+// Traps, bait, odds, tides and partner trips.
+function wildStats(){return statNames.map(()=>1+floor((Math.random()+Math.random())*4))}
+// Store a single result and its absolute resolution time as soon as bait is spent.
+function validWild(s){
+ const a=s.wild,num=n=>Number.isSafeInteger(n)&&n>=0,list=(x,len,test)=>Array.isArray(x)&&x.length===len&&x.every(test);
+ if(a!=null){
+ if(a.sky!=null&&typeof a.sky!=='boolean'||!list(a.traps,3,n=>typeof n==='boolean')||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
+ let z=a.set;
+ if(z!=null&&(z.pair!=null&&!num(z.pair)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||![z.trap,z.bait].every(v=>num(v)&&v<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?z.due===z.start+WINDOW_MS:sites[z.spot][3].some(i=>kinds[i]===z.kind))))return false
+ }
+ return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&(!t.egg||!t.pet)&&
+ (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
+ keys(furnishings).every(k=>t.bag?.[k]===undefined||num(t.bag[k])))
+}
+function wildStock(){return state.wild??={traps:[false,false,false],bait:[0,0,0],eggs:{},set:null}}
+// Areas open as species are found. Visiting one, or leaving a trap there, keeps it open.
+function openAreas(){
+ let w=state.wild,i=areas.length-1;
+ while(i&&!(state.known.length>=areas[i].need||(state.far||0)>=i||w?.[areas[i].key]||w?.set?.spot>=i*3))i--;
+ return i+1
+}
+// The first open area nobody has visited yet, or 0.
+function newArea(){let open=openAreas();return max(0,areas.findIndex((a,i)=>i&&i<open&&!state.wild?.[a.key]))}
+let mapPeek=null;
+// A new player starts with one spot. The rest of the forest opens with the first catch.
+const oneSpot=()=>!!state.menus&&!state.known.length;
+const spotShut=(s,open=openAreas())=>areaOf(s)>=open||oneSpot()&&s>0;
+let spotID=0,trapID=0,lureID=0,eggID=0;
+function buyGear(i,isBait){
+ let w=wildStock(),cost=(isBait?lures:trapTypes)[i][2];
+ if(!isBait&&w.traps[i])return false;
+ if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
+ state.coins-=cost;
+ if(isBait){w.bait[i]++;lureID=i}else{w.traps[i]=true;trapID=i}
+ chime(805);save();return true
+}
+// One spot has fresh tracks each day. The same day gives every trip the same tracks.
+function freshTracks(n=now()){
+ let r=rng([...dateKey(n)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),s=r(openAreas()*3),pool=sites[s][3];r();
+ return {spot:s,kind:kinds[pool[r(pool.length)]]}
+}
+// ---- Tides. The moon raises the sea twice in each lunar day, and pulls hardest when it is new or full.
+const ROCKPOOL=12;
+function seaLevel(n){let d=new Date(n),hour=d.getHours()+d.getMinutes()/60+d.getSeconds()/3600,age=moonAge(n);return (.75+.25*cos(age*4*Math.PI))*cos(4*Math.PI*((hour-12)/24-age))}
+function seaPull(n){return .75+.25*cos(moonAge(n)*4*Math.PI)}
+// Low tide is the lowest third of the curve, about four hours. Spring tides around a new or full moon go out furthest.
+function seaAt(n=now()){let pull=seaPull(n),level=seaLevel(n);return {level,pull,low:level<-.5*pull,spring:pull>.9}}
+const crabLuck=(n=now())=>{let q=seaAt(n);return q.low?q.spring?5:3:1};
+let tideMemo=null;
+// The next times low tide starts or ends, to the nearest minute.
+function tideTurns(n=now(),count=5){
+ let at=floor(n/60000);if(tideMemo?.at===at&&tideMemo.list.length>=count)return tideMemo.list;
+ let list=[],low=seaAt(at*60000).low;
+ for(let m=1;m<3600&&list.length<count;m++){let q=seaAt((at+m)*60000).low;if(q!==low){low=q;list.push({at:(at+m)*60000,low})}}
+ tideMemo={at,list};return list
+}
+function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);return q.low?(short?'Low tide to ':'Low tide until ')+t:(short?'Low tide ':'Next low tide at ')+t}
+function chances(s,j,b,n=now()){
+ let site=sites[s],pool=site[3],fresh=freshTracks(n);
+ let rate=48+[25,11,0][(j-s%3+3)%3]+[20,10,0][site[2].indexOf(b)];
+ let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b);
+ return {rate,pool,weights,sum}
+}
+// The first trip always works within ten seconds. A brand new player meets a critter that is easy to house.
+const starters=['Woodlouse','Snail','Cricket'];
+const firstTrip=()=>!state.wild?.trips&&!state.wild?.set;
+// In a new game the second trap is short and always brings somebody new, so the first visit has a second surprise.
+const SOON_MS=600000;
+const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.set&&state.known.length===1&&state.slots<3;
+const trapSpan=z=>z.short?SOON_MS:WINDOW_MS;
+function oddsAt(s,j,b,n=now()){
+ let q=chances(s,j,b,n);if(!soonTrip())return q;
+ let weights=q.weights.map((v,i)=>met(kinds[q.pool[i]])?0:v);return {...q,rate:100,weights,sum:weights.reduce((a,b)=>a+b)}
+}
+function setTrap(s,j,b,n=now(),random=Math.random){
+ let w=wildStock();
+ if(w.set||!w.traps[j]||!w.bait[b])return false;
+ let {rate,pool,weights,sum}=oddsAt(s,j,b,n),kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip();
+ if(quick&&!state.known.length){weights=weights.map((v,i)=>starters.includes(kinds[pool[i]])?v:0);sum=weights.reduce((a,b)=>a+b)}
+ if(quick||random()*100<rate){
+ let v=random()*sum,i=0;
+ while(i<pool.length-1&&v>=weights[i]){v-=weights[i];i++}
+ while(!weights[i])i--;
+ kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):n+1+floor(random()*WINDOW_MS)
+ }
+ w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:b,start:n,due,kind,ready:false};
+ if(kind)w.set.critter=rollCritter(kind,moonChance());
+ // The very first critter is already grown up, so it can have a family soon.
+ if(quick){w.set.quick=true;let c=w.set.critter;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}}
+ if(short)w.set.short=true;
+ save();return true
+}
+function trapReady(){return !!state.wild?.set?.ready}
+// ---- Partner trips. A lone adult's own bedding goes in the trap, so only its species answers, and only a match for it.
+// The first one is short and certain. `pair` on the trap and `meant` on the catch hold the seed of the one it is for.
+const SEEK=85,seekOpen=()=>!practice&&!firstTrip()&&!soonTrip()&&state.known.length>1;
+function suitors(t){
+ let list=[];carried().forEach(a=>{if(canPair(t,a))list.push([a,'carrier'])});
+ state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
+ return list
+}
+const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
+function seekPlan(t){
+ if(!seekOpen()||!lonely(t))return null;
+ let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;
+ return {spot:q.s,trap:w.traps[q.j]?q.j:w.traps.findIndex(Boolean),sure:!w.seeks}
+}
+const seekers=()=>state.tanks.filter(t=>seekPlan(t)&&!suitors(t).length);
+function setSeek(t,n=now()){
+ let w=wildStock(),q=seekPlan(t),p=t?.pet;if(!q||w.set||q.trap<0)return false;
+ let kind=q.sure||Math.random()*100<SEEK?p.kind:null,due=!kind?n+WINDOW_MS:q.sure?n+SOON_MS*.8+floor(Math.random()*SOON_MS*.2):n+1+floor(Math.random()*WINDOW_MS);
+ w.trips=(w.trips||0)+1;w.seeks=(w.seeks||0)+1;w.set={spot:q.spot,trap:q.trap,bait:0,start:n,due,kind,ready:false,pair:p.seed};
+ if(kind){
+ let c=rollCritter(kind,moonChance());c.gender=p.gender==='Male'?'Female':'Male';if(p.breed)c.breed=p.breed;else delete c.breed;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}
+ w.set.critter=c;if(q.sure)w.set.short=true
+ }
+ let place=areas[areaOf(q.spot)];if(place.key)w[place.key]=true;
+ save();return true
+}
+const seekFor=z=>z?.pair!=null&&state.tanks.map(t=>t.pet).find(p=>p&&p.seed===z.pair&&(!z.kind||p.kind===z.kind))||null;
+const meantFor=p=>p?.meant!=null&&state.tanks.find(t=>t.pet?.seed===p.meant&&canPair(t,p))||null;
+function openSeek(t){let i=state.tanks.indexOf(t);if(i<0)return;if(i!==state.current||scene!=='home')changeView('home',i);show('pair')}
+// The home it was caught for, or its page if that home needs work first.
+function takeHome(p){let t=meantFor(p);if(!t)return openCritter(p,1);if(eggFits(t,p.kind))moveIn(t,p);else openCritter(p,1)}
+function checkTrap(n){
+ let z=state.wild?.set;
+ if(!z||z.ready||n<z.due)return;
+ z.ready=true;
+ if(panel==='forest'&&!document.hidden)fx('trap');
+ else if(!watching&&!game&&!panel&&!document.hidden)notify(z.kind?'Something is in your trap!':'Your trap is ready to check')
+}
+let caught=null,caughtNew=false,caughtKind=false,revealAt=-99;
+// Every wild find ends here, whether it came to a trap or was met on a trail.
+function bringHome(p,n,words){
+ let w=wildStock(),m=moonBook();p.held=n;caughtNew=discover(p.kind);caughtKind=discoverKind(p,n);
+ (w.carrier??=[]).push(p);(w.tally??={})[p.kind]=(w.tally[p.kind]||0)+1;entry(p);thought(p,n,words,'leaf');m.miss=p.moonlit?0:m.miss+1;moonRewards();
+ caught=p;carryID=w.carrier.length-1
+}
+function collectTrap(){
+ let w=wildStock(),z=w.set,n=now();
+ if(!z?.ready||z.kind&&carrierFull())return false;
+ w.set=null;spotID=z.spot;
+ if(z.kind){
+ let p=makePet(z.critter||rollCritter(z.kind),n);p.from=z.spot;if(z.pair!=null)p.meant=z.pair;bringHome(p,n,'I came in from the wild.');revealAt=T
+ }else chime(420);
+ save();return true
+}
+// Presentation only. The countdown and bar cover the whole search window, never the hidden catch time.
+let trapDrop=-99;
+function trapLeft(z,n=now()){return clamp(z.start+trapSpan(z)-n,0,trapSpan(z))}
+function trapBadge(x,y){
+ let z=state.wild?.set;if(!z)return;
+ if(z.ready){frame(x,y,11,12,'r','k','o');txt('!',x+5,y+2,'w')}
+ else{frame(x-1,y,13,12,'g','d','h');spr('trapMini',x+5,y+6)}
+}
+function trapSign(y,z){
+ let label=!z?'No trap set':z.ready?'Trap ready!':'Trap set',w=tw(label)+(z?22:14);
+ frame(X-82,y+4,w,19,!z?'D':z.ready?'r':'j',!z?'C':z.ready?'b':'n',!z?'w':z.ready?'o':'m');
+ if(z)z.ready?txt('!',X-74,y+10,'w'):spr('tick',X-73,y+13);
+ txt(label,X-82+(z?16:7),y+10,z?'w':'b','left')
+}
+function trapBar(z,x,y,w){
+ rect(x,y,w,6,'k');rect(x+1,y+1,w-2,4,'a');rect(x+1,y+1,(w-2)*(1-trapLeft(z)/trapSpan(z)),4,'m')
+}
+function wildTime(ms){
+ let t=max(0,Math.ceil(ms/1000));
+ return floor(t/3600)+':'+String(floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+}

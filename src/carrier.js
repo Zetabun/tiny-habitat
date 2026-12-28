@@ -1,0 +1,105 @@
+// The carrier, a critter's own page and a new catch.
+function portrait(p,x,y,awake=false){
+ box(x-26,y+5,52,57,'a');box(x-25,y+6,50,54,p.moonlit?'#2b2f66':'t');box(x-24,y+7,48,50,p.moonlit?'#4f58a8':'u');
+ for(let j=0;j<4;j++)oval(x-19+j*12,y+46,6,6+round(sin(j)*4),'j');
+ box(x-24,y+47,48,11,'l');oval(x,y+47,17,3,'j');
+ petSprite(p,x,y+31+sin(T*2),2,false,{},awake?false:undefined);
+ bloom(x-19,y+49,'w');bloom(x+17,y+51,'g')
+}
+function openCritter(p,to){
+ carryID=max(0,carried().indexOf(p));critterTab=to??0;delete p.fresh;delete p.flown;
+ let list=state.tanks,at=[t=>t===meantFor(p),t=>!t.pet&&!t.egg&&!t.gone&&eggFits(t,p.kind),t=>canPair(t,p)&&eggFits(t,p.kind),t=>t===tank()&&!t.pet&&!t.egg&&!t.gone,t=>!t.pet&&!t.egg&&!t.gone].map(f=>list.findIndex(f)).find(i=>i>=0);
+ homeBay=at??(smallTanks().length<state.slots?list.length:state.current);show('critter')
+}
+function critterView(){
+ let p=carried()[carryID];if(!p)return show(carried().length?'carrier':'wild');
+ let y=modalBox(332,p.name||kindOf(p)),cx=X+29;
+ frame(X-86,y,172,68,'w','d','g');portrait(p,X-56,y);
+ txt(within((p.moonlit?'Moonlit ':'')+kindOf(p),kindOf(p)),cx,y+8,p.moonlit?'z':'j');spr(p.gender==='Male'?'male':'female',cx-26,y+24);txt(p.gender,cx+4,y+21,'b');if(p.moonlit)moonLink(cx,y+4);
+ txt(stage(p)+' / '+ageText(p).replace(' old',''),cx,y+33,'c');lookLink(p,coats[p.coat]+' / '+p.trait,cx,y+45);starRow(p,cx,y+59);
+ ['Traits','Home'].forEach((s,i)=>btn(s,X-85+i*86,y+73,84,23,()=>critterTab=i,critterTab===i?'green':'gold'));
+ if(!critterTab){
+ traitBars(p,y+103,13);txt(lifeLine(p),X,y+170,isElder(p)?'r':'j');txt(familyLine(p),X,y+182,'c');redChip(idOf(p),y+195);
+ btn('Find it a home',X-85,y+214,170,30,()=>critterTab=1,'green','leaf')
+ }else homeTab(p,y+101);
+ btn('Carrier',X-85,y+250,84,26,()=>show('carrier'),'gold','carrier');
+ btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? It will return to the wild for good. You get 8 coins.',()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
+}
+// Nowhere to live yet: every bay is open and full, and nobody at home could pair with it.
+const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p));
+function roomSoon(){
+ if(state.slots>1)return 'Every bay is full for now';
+ if(bayGoal(1))return state.coins>=bayCosts[1]?'Bay 2 is ready to open!':'Bay 2 costs '+bayCosts[1]+' coins';
+ return 'Finish your first habitat first'
+}
+function homeTab(p,y){
+ let max=state.tanks.length+(smallTanks().length<state.slots?1:0);homeBay=min(homeBay,max-1);
+ let t=state.tanks[homeBay],c=t?stats(t):stats(newTank(now())),fits=t&&eggFits(t,p.kind),pair=t&&canPair(t,p),free=t&&!t.pet&&!t.egg&&!t.gone;
+ let what=!t?'No tank yet':t.gone?'Away':t.egg?'Egg inside':t.mate?'Pair inside':t.pet?(t.pet.name||kindOf(t.pet)):'Empty';
+ btn(bayName(homeBay)+'  /  '+what,X-85,y,170,21,()=>{homeBay=(homeBay+1)%max},'gold',max>1?'goto':'');hits.at(-1).label='Choose bay';
+ eggNeeds(p.kind,c).forEach(([label,n,goal,low],i)=>{
+ let v=y+25+i*21,ok=low?n<=goal:n>=goal;
+ frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(label,X-76,v+6,'b','left');txt(n+' / '+(low?'max ':'')+goal+needUnit(label),X+76,v+6,ok?'j':'c','right')
+ });
+ let go=()=>changeView('home',homeBay),v=y+113;
+ if(!t)btn('Buy tank',X-85,v,170,30,()=>{if(state.coins<TANK)return notify('Save '+(TANK-state.coins)+' more coins for a tank');state.current=homeBay;startTank()},state.coins<TANK?'off':'green','',TANK);
+ else if(pair)btn(fits?'Move in with '+(t.pet.name||'its match'):'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
+ else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop');
+ else if(noHome(p))btn(roomSoon(),X-85,v,170,30,()=>changeView('bays'),'gold');
+ else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')
+}
+const shadowInk=Object.fromEntries(keys(P).map(k=>[k,'#8a4526']));
+function carrierView(){
+ let list=carried(),stuck=list.length>0&&list.every(noHome),y=modalBox(stuck?328:318,'Critter carrier');
+ txt(list.length?list.length+' of '+CARRIER+' spaces  /  Napping happily':'Nobody here yet',X,y+2,'c');
+ for(let i=0;i<CARRIER;i++){
+ let p=list[i],x=X-85+i%2*86,v=y+15+floor(i/2)*64;
+ frame(x,v,84,62,p?p.moonlit?'#dfe6ff':'w':'p',p?.moonlit?'z':'d',p?'g':'h');
+ if(!p){spr('paw',x+42,v+30);continue}
+ petSprite(p,x+31,v+20,2,false,{},false);spr(p.gender==='Male'?'male':'female',x+70,v+13);txt(stage(p),x+80,v+22,'c','right');
+ let name=p.name||kindOf(p);txt(within(name,name.split(' ').at(-1).replace(/^./,a=>a.toUpperCase()),80),x+42,v+38,'b');starRow(p,x+42,v+52);
+ if(p.fresh||p.flown){frame(x+2,v+2,28,13,'r','k','o');txt('New',x+16,v+5,'w')}
+ hit((p.fresh?'Baby ':'')+name+' '+(i+1),x,v,84,62,()=>p.fresh?meetBaby(p):openCritter(p))
+ }
+ btn('Wildlife map',X-85,y+212,112,30,()=>show('wild'),'green','leaf');btn('Done',X+31,y+212,54,30,dismiss,'gold');
+ let cups=state.incubator;btn('Old friends'+(state.friends?.length&&!cups?'   ×'+state.friends.length:''),X-85,y+247,cups?84:170,25,()=>{friendPage=0;show('friends')},'gold','heart');
+ if(cups)btn('Incubator',X+1,y+247,84,25,()=>openIncubator(),'gold','incubator');
+ if(stuck)txt(roomSoon(),X,y+276,'j')
+}
+// Opening a trap or an egg. The box shakes, then shows who is inside.
+// A baby that has already grown a little is out of its shell, so skip the hatching.
+function meetBaby(p){delete p.fresh;caught=p;caughtNew=caughtKind=false;revealAt=stage(p)==='Baby'?T:T-1.5;carryID=max(0,carried().indexOf(p));show('catch')}
+function catchView(){
+ let p=caught,nest=p&&state.tanks.find(t=>t.young===p);if(!p||!nest&&!carried().includes(p))return show('wild');
+ let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;
+ let y=modalBox(open?!baby&&noHome(p)&&!meantFor(p)?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
+ let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
+ frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
+ rect(x,y,170,94,sky[0]);oval(X,v+4,78,46,sky[1]);oval(X,v+4,52,34,sky[2]);
+ if(open)for(let k=0;k<12;k++){let q=k*Math.PI/6+T*.25;for(let r=22;r<96;r+=2){let w=1+floor(r/16);alpha(moon?.16:.22,()=>rect(X+cos(q)*r-w/2,v+sin(q)*r*.8-w/2,w,w,moon?'x':'h'))}}
+ for(let i=0;i<26;i++){let u=x+(i*47)%166,q=y+6+(i*29)%50;if(moon&&sin(T*2+i)>-.3)dot(u,q,'w')}
+ oval(X,y+86,96,15,moon?'#2f5f7a':'j');oval(X,y+88,90,13,moon?'#417f93':'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+94,3,40+i);
+ if(!open){
+ let shake=round(sin(a*38)*3*min(1,a)*(floor(a*2.4)%2?1:.35));
+ oval(X,v+27,22,4,'n');if(baby){spr('nest',X,v+21,3);eggArt(p.kind,X+shake,v+6,3)}else spr('basketTrap',X+shake,v+10,3);
+ for(let j=0;j<4;j++){let q=(a*1.6+j/4)%1;alpha(1-q,()=>oval(X+(j%2?1:-1)*(20+q*18),v+25-q*7,2,2,'h'))}
+ }else{
+ let q=a-1.5,s=q<.1?1:q<.22?2:3;
+ petSprite(p,X,v+6-(q<.5?round(sin(q*6.28)*10):round(abs(sin(T*2))*2)),s,false,{},false);
+ if(q<.35)alpha(1-q/.35,()=>oval(X,v+4,round(20+q*190),round(14+q*120),'w'));
+ if(p.look){let l=lookName(p),w=tw(l)+14;frame(X-w/2,y+76,w,15,moon?'n':'c',moon?'k':'b',moon?'z':'e');txt(l,X,y+80,'w')}
+ if(caughtNew||caughtKind){frame(X-81,y+8,58,15,'r','k','o');txt(caughtNew?'New species':'New kind',X-52,y+12,'w')}
+ if(p.moonlit)spr('moon',X+66,y+18,2)
+ }
+ ctx.restore();
+ if(!open){textBlock(baby?'A little crack... and another...':'Shh. Lift the lid slowly.',X,y+113,150,'b');hit('Open now',x,y,170,94,()=>revealAt=min(revealAt,T-1.5));return}
+ txt(p.gender+'  /  '+stage(p)+'  /  '+p.trait,X,y+101,'b');starRow(p,X,y+117);traitBars(p,y+127,14);
+ txt(baby&&p.lift!=null?'Three gentle turns  /  '+statNames[p.lift]+' +1':caughtNew?'New in the Field book  +25 coins':caughtKind?sortsFound(p.kind)>3?'All four kinds found!  +'+(25+SORTPAY)+' coins':'Kind '+sortsFound(p.kind)+' of 4 found  +25 coins':p.moonlit?'A Moonlit critter is a very rare find!':familyLine(p),X,y+200,'j');
+ if(nest){btn('See it with its parents',X-85,y+214,170,31,()=>{changeView('home',state.tanks.indexOf(nest));show(state.family?'young':'family')},'green','heart')}
+ else if(homeless()){btn('Set up its home',X-85,y+214,170,31,firstHome,'green','leaf');if(!p.moonlit){txt(keeperName()+' has a spare tank for it!',X,y+253,'j');txt('Tap a trait to see what it does.',X,y+269,'c')}}
+ else if(meantFor(p)){let who=petName(meantFor(p).pet);btn('Take it to '+who,X-85,y+214,170,31,()=>takeHome(p),'green','heart')}
+ else if(noHome(p)){btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(),X,y+281,'c')}
+ else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
+ let away=baby||!menuShut('Map');if(away)btn(nest?'Later':baby?'Carrier':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>nest?dismiss():show(baby?'carrier':'wild'),'gold');
+ if(p.moonlit){btn('What is this?',away?X+1:X-85,y+250,away?84:170,26,()=>openMoon(),'dark','moon');hits.at(-1).label='About Moonlit'}
+}

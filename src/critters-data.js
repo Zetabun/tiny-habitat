@@ -1,0 +1,35 @@
+// Critter names, traits, lifespans, and how long pairs and eggs take.
+const species={
+ Woodlouse:['Look under leaves in sheltered soil.','Soil, leaf litter and 3 cover.','Morsel','Old leaves',c=>c.soil&&c.leaves&&c.cover>=3,2],
+ Snail:['Look for a damp bed of leaves.','Soil, leaf litter and 3 moisture.','Pip','Fresh leaves',c=>c.soil&&c.leaves&&c.moist>=3,3],
+ Cricket:['Listen in tall grass with a hiding place.','Two grass tufts and 1 cover.','Chirp','Grass tips',c=>c.grass>=2&&c.cover,3],
+ Ladybird:['Flowers near water bring tiny wings.','A flower, water and 5 greenery.','Dot','Aphids',c=>c.flower&&c.wet&&c.green>=5,4],
+ Frog:['A cool splash and a place to hide.','A full pond, 5 moisture and 3 cover.','Basil','Little flies',c=>c.pool&&c.moist>=5&&c.cover>=3,5],
+ 'Sand lizard':['Warm stones and dry sand suit a sunbather.','Sand, 28°C, 2 cover and at most 2 moisture.','Sunny','Small insects',c=>c.sand&&c.warm>=6&&c.moist<=2&&c.cover>=2,5],
+ Butterfly:['Bright blooms in good light bring painted wings.','Three flowers, 4 light and 6 greenery.','Petal','Nectar',c=>c.flower>=3&&c.light>=4&&c.green>=6,6],
+ Hedgehog:['A deep, leafy den draws a night wanderer.','Three leaf piles, a log and 8 cover.','Bramble','Beetles',c=>c.leaves>=3&&c.log&&c.cover>=8,6],
+ Newt:['A cool, reedy pond hides a little dragon.','A full pond, reeds, moss and at most 20°C.','Ripple','Tiny worms',c=>c.pool&&c.reeds&&c.moss&&c.warm<=2,7],
+ Firefly:['Damp reeds and moss glimmer after dark.','Reeds, moss and 6 moisture.','Glimmer','Dewdrops',c=>c.reeds&&c.moss&&c.moist>=6,7],
+ 'Field mouse':['A log in long grass, with seeds to nibble.','A log, three grass tufts and a seed pile.','Hazel','Seeds',c=>c.log&&c.grass>=3&&c.seeds,7],
+ Toad:['An old log by a dim pond suits a grumpy guest.','A full pond, a log and at most 2 light.','Bumble','Slugs',c=>c.pool&&c.log&&c.light<=2,6],
+ Spider:['A web on a branch, in a well-hidden corner.','A branch, twigs and 5 cover.','Velvet','Gnats',c=>c.branch&&c.twigs&&c.cover>=5,7],
+ Gecko:['A warm branch and a dry den suit a wall climber.','A branch, a burrow and 28°C.','Pebble','Moths',c=>c.branch&&c.burrow&&c.warm>=6,7],
+ 'Hermit crab':['Warm sand, a drink and a spare shell to try on.','Sand, a shell, water and 22°C.','Pinch','Seaweed',c=>c.sand&&c.shell&&c.wet&&c.warm>=3,7],
+ Scorpion:['Hot, dry stones hide a shy night hunter.','Sand, two rocks, 24°C and no moisture.','Ember','Beetles',c=>c.sand&&c.rock>=2&&c.warm>=4&&!c.moist,8],
+ Axolotl:['Deep, cool water hides a rare smile.','A large tank, a large pond and at most 18°C.','Coral','Water snails',c=>c.big&&c.lake&&c.warm<=1,9],
+ Earthworm:['Deep, dark, damp soil hides a quiet gardener.','Three soil, 6 moisture and at most 3 light.','Wriggle','Old leaves',c=>c.soil>=3&&c.moist>=6&&c.light<=3,4],
+ 'Moss sprite':['A mossy, spotless home may draw an old friend.','Six moss and a log.','Tuft','Moss tea',c=>c.moss>=6&&c.log,10],
+ 'Ember drake':['Stones that stay hot may wake an old fire.','Two rocks or slabs and 36°C.','Cinder','Hot embers',c=>c.rock+c.slab>=2&&c.warm>=10,10]
+};
+const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
+
+// Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
+const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
+const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
+const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75};
+const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,FAMILY=2*DAY,MOONLIT=.02;
+// The first family of a shop is quick and certain: a short courtship, a sure egg, and a last hour in the incubator. The incubator arrives with the first egg, so its absence marks it.
+const FIRSTCOURT=2*HR,FIRSTEGG=HR,firstPair=()=>!state.incubator,courtTime=()=>firstPair()?FIRSTCOURT:COURT,eggChance=(a,b)=>firstPair()?1:eggOdds(a,b);
+// Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
+const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[0,150,300];
+const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5};

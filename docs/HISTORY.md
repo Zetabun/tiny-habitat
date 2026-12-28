@@ -2,6 +2,13 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 39.2 · One file for each area
+
+- **The game is written in `src`** and joined by `tools/build.cjs` into `dist/index.html`, still one page that works offline. Older notes that say to edit `dist/index.html` mean the right file in `src`.
+- **Nothing was rewritten.** All 1,793 statements kept their exact text, and everything that runs while the page loads kept its order. Only functions and plain values moved.
+- **`ORDER` in `tools/build.cjs` matters.** Functions can be in any file. A value that is used while the page loads must come first.
+- `dist/index.html` is still committed, because GitHub Pages serves it. `guide.cjs` fails if it was not built from `src`.
+
 ## Phase 39.1 · Neat and tidy, and a guide that is quick to use
 
 - **`AGENTS.md` is now one short page** with a table that leads to the right code, notes and suites. This history, `docs/GAME.md` and `docs/NEW-CRITTER.md` hold the rest, word for word. "This guide" and "above" in older sections mean the old single file.

@@ -1,0 +1,98 @@
+// Resizing, the main loop, touch and keys, and starting the game. Always last.
+// Pointer coordinates are transformed back to the pixel grid.
+function resize(){
+ let width=innerWidth,height=innerHeight;scale=watching?min(width/178,height/198):min(width/194,height/354);
+ W=round(width/scale);H=round(height/scale);X=floor(W/2);Y=watching?floor(H*.5)+8:max(168,floor(H*.47)-5);
+ canvas.width=W;canvas.height=H;grain=1;lens=null;ctx.imageSmoothingEnabled=false;greenhouse();draw()
+}
+function syncUI(){
+ let id=W+' '+H+hits.map(h=>h.label).join('|');if(id===lastUI){if(ui.children)hits.forEach((h,i)=>{let b=ui.children[i];if(b.dataset.xy!==h.x+','+h.y){b.style.left=h.x/W*100+'%';b.style.top=h.y/H*100+'%';b.dataset.xy=h.x+','+h.y}});return}lastUI=id;ui.replaceChildren();
+ hits.forEach((h,i)=>{let b=document.createElement('button');b.textContent=h.label;b.style.cssText='left:'+h.x/W*100+'%;top:'+h.y/H*100+'%;width:'+h.w/W*100+'%;height:'+h.h/H*100+'%';b.onclick=()=>{if(!elsewhere)unlockAudio();hits[i]?.fn();save();draw()};ui.append(b)})
+}
+function draw(){
+ if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
+ if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
+ setGrain(scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:1);
+ if(elsewhere){scenery();elsewhereView();return syncUI()}
+ if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
+ hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else bays();
+ if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
+ if(absence&&!practice&&!panel&&!game&&!down)show('away');
+ if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&!zoom){show('menunews');fx('win')}
+ // A new player's first critter gets its home before any celebration.
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fx('win')}
+ cardBanner();overlay();zoomFrame();
+ particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
+ if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
+ let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
+ if(trouble&&!panel&&!game&&!down&&!absence){
+ if(!savingShown){savingShown=true;show('saving')}
+ else if(until<=now()){frame(X-84,36,168,20,'r','k','o');txt('!  Not saving. Tap for help',X,42,'w');hit('Saving problem',X-84,36,168,20,()=>show('saving'))}
+ }
+ syncUI()
+}
+let last=0;
+// The next frame is booked first, so one bad frame can never stop the game.
+function loop(time){
+ requestAnimationFrame(loop);if(document.hidden)return;
+ if(hiddenAt)foreground();
+ if(elsewhere){if(time-last>40){last=time;T=time/1000;draw()}return}
+ if(time-last>40){if(watching){let stamp=now();learn(tank(),tank()?.pet,min(500,max(0,stamp-watchStamp)),stamp);watchStamp=stamp}
+ T=time/1000;last=time;ambience();if(down?.job&&tank())holdJob(tank(),down);
+ let p=tank()?.pet;
+ if(now()-lastSave>=1000){if(lastSave&&now()-lastSave>=60000)resumeWorld();else tick();lastSave=now();if(!absence&&!p&&tank()?.pet&&scene==='home'&&!game&&!watching){tool='';show(tank().pet.name?'back':'pet');chime(940);keepStorage()}
+ checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){
+ if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();show('backup')}
+ }if(!down&&floor(time/1000)%10===0)save()}
+ draw()}
+}
+function point(e){let r=canvas.getBoundingClientRect();return [floor((e.clientX-r.left)*W/r.width),floor((e.clientY-r.top)*H/r.height)]}
+function find(x,y){return hits.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)}
+// Soil and sand follow the finger. One stroke is one step to undo.
+function layGround(d){
+ let t=tank();if(!t||!layable(tool)||hover<0)return;
+ let from=d.last??tileAt(...inTank([d.sx,d.sy])),to=hover;if(from<0)from=to;if(d.last===to)return;d.last=to;
+ let a=tileCol[from],b=tileRow[from],p=tileCol[to]-a,q=tileRow[to]-b,n=max(abs(p),abs(q));
+ for(let j=0;j<=n&&tool;j++){
+ let i=n?tileId(a+round(p*j/n),b+round(q*j/n)):to;if(canPlace(t,tool,i)||!place(t,tool,i))continue;
+ if(d.laid&&!t.ever)t.history.pop();
+ d.laid=(d.laid||0)+1;fx('leaves');dust(...tileDust(i));chime(560+d.laid*20);if(!left(t,tool))tool=''
+ }
+}
+function updateDrag(x,y){
+ if(!down)return;let d=down;gameMove(d,x,y);if(d.job){choreDrag(d,x,y);return}
+ if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
+ if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
+ if(d.drag==='piece'&&arranging)dragPiece(d,x,y);
+ if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
+ if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
+ if(d.drag==='tile'&&d.moved)layGround(d)
+}
+canvas.onpointerdown=e=>{
+ if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y);if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y};updateDrag(x,y);if(!watching)chime(400);draw()
+}
+canvas.onpointermove=e=>{let [x,y]=point(e);if(down&&e.pointerId===down.id)updateDrag(x,y);else if(!down){canvas.style.cursor=find(x,y)?'pointer':'default';if(watching&&e.pointerType==='mouse'&&e.buttons===0)followFinger(tank(),x,y);if(!panel&&scene==='home'&&tool)hover=tileAt(...inTank([x,y]))}};
+canvas.onpointerup=e=>{
+ if(!down||down.id!==e.pointerId)return;
+ let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
+ if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
+ if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
+ if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
+ if(d.laid){}else if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){
+ if(place(tank(),tool,hover)){fx(tool==='water'?'pour':'leaves');dust(...tileDust(hover));chime(620);if(tool!=='pack'&&!left(tank(),tool))tool=''}
+ }else if(!d.moved||x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)d.fn(x,y);
+ hover=-1;save();draw()
+}
+canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if(arranging)arranging.at=null;down=null;hover=-1};
+window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
+document.onvisibilitychange=()=>document.hidden?background():foreground();
+window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
+restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
+// A tab opened in the background waits until it is looked at.
+let moveNote=hasMoved();
+if(WEB){
+ if(!document.hidden)claim();
+ window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}});
+ goOffline()
+}

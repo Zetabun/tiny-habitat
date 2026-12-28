@@ -1,48 +1,50 @@
 # Tiny Habitat
 
-Game version 0.39.1 · Phase 39.1 · 28 December 2026
+Game version 0.39.2 · Phase 39.2 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
-**Read this page first, and only this page.** Then use the table to open just the code, notes and tests for your task. Do not read the whole game or the whole history.
+**Read this page first, and only this page.** Then use the table to open just the code, notes and tests for your task. Do not read all of `src` or the whole history.
 
 ## How to find things
 
-- The whole game is `dist/index.html`: one file, about 11,500 lines. **Never read it from top to bottom.** Search for a name from the table, then read that function.
-- Print one function: `awk '/^(async )?function rainBarrel\(/{p=1} p{print FNR": "$0} p&&/^}/{exit}' dist/index.html`
+- The game is written in `src`, one file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
+- `head -qn1 src/*.js` says what each file is for. The largest is about 650 lines.
+- `node tools/build.cjs --where rainBarrel` finds a function or constant. Give it the line number from a test error to find the line in `src`.
+- Print one function: `awk '/^(async )?function rainBarrel\(/{p=1} p{print FNR": "$0} p&&/^}/{exit}' src/water.js`
 - Notes are in `docs/HISTORY.md`, newest first. Read one section: `awk '/^## /{p=/^## Phase 34 /} p' docs/HISTORY.md`
 - Newer notes win over older ones, and the code wins over both.
 
-| Task | Start at | Notes | Suites |
-| --- | --- | --- | --- |
-| Drawing basics: text, boxes, buttons, sprites | `rect` `txt` `textBlock` `frame` `btn` `art` `spr` `modalBox` | Phase 6 | shelf phase391 |
-| Critter art, coats, markings, eyes | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
-| Adding a critter | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
-| How critters move and behave | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
-| Needs, growth, sleep, time away | `advance` `drain` `thrive` `comfort` `sleepAt` | Phase 24 patch 1, Phase 7 patch 1 | check phase71 phase132 phase14 |
-| Feeding, drinking, live bait | `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` | Phase 34, Phase 34.1, Phase 34.2, Phase 5.1 | phase340 phase341 phase342 phase242 phase51 phase47 |
-| Tank contents, plants, grounds | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
-| What a tank needs, and hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
-| Tank temperature, heaters, Sun shelf | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
-| Tank sizes, camera, large rack | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
-| Bays and the Bays screen | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
-| Catching, traps, wildlife map | `setTrap` `chances` `rollCritter` `mapView` `sites` | Phase 8, Phase 33 | phase8 phase52 phase5 phase243 phase244 |
-| Areas: Wetland, Orchard, Heather hill, shore, Deep wood | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |
-| Weather, seasons, night critters | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
-| Pairs, eggs, incubator, families | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |
-| The four kinds of spider, lizard, butterfly and frog | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 38, Phase 39 | phase380 phase390 |
-| Moonlit critters, album, statues | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
-| Conservation status, native maps, graphs | `redList` `nature` `storyAt` `rangeMap` `historyView` | Phase 37, Phase 10, Phase 14 | phase370 phase10 phase14 |
-| Reserve, releases, notices, habitat work | `notices` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39 | phase10 phase14 phase390 |
-| Cards, Field book, photos | `cardInfo` `folderView` `keepsakePage` `capture` `syncPhotos` | Phase 23, Phase 39, Phase 6 patch 1 | phase23 phase61 phase45 |
-| Counter, visitors and their stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
-| Shop floor, furniture, decor | `interior` `shopPieces` `furnishArt` `piecePoint` | Phase 12 | phase12 phase13 |
-| Buying supplies, rain barrel, helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
-| Menus, bottom bar, tabs, Back | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
-| First day, tutorial, keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
-| Music, sounds, volumes | `compose` `playMusic` `fx` `ambience` `soundView` | Phase 39 | phase390 phase48 |
-| Saves, backups, offline play | `valid` `validExtras` `restoreWorld` `save` `offlineView` | Phase 35.1, Phase 13.2, docs/GAME.md | phase351 phase132 phase61 phase45 |
-| Balance and pacing | `tools/balance.cjs` | Phase 14, Phase 24 patch 2, Phase 33 | phase14 phase242 |
+| Task | Files in `src` | Start at | Notes | Suites |
+| --- | --- | --- | --- | --- |
+| Drawing basics: text, boxes, buttons, sprites | draw sprites | `rect` `txt` `textBlock` `frame` `btn` `art` `spr` `modalBox` | Phase 6 | shelf phase391 |
+| Critter art, coats, markings, eyes | looks sprites | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
+| Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
+| How critters move and behave | tank-view behaviour watching | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
+| Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` | Phase 24 patch 1, Phase 7 patch 1 | check phase71 phase132 phase14 |
+| Feeding, drinking, live bait | care bait | `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` | Phase 34, Phase 34.1, Phase 34.2, Phase 5.1 | phase340 phase341 phase342 phase242 phase51 phase47 |
+| Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
+| What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
+| Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
+| Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
+| Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
+| Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `rollCritter` `mapView` `sites` | Phase 8, Phase 33 | phase8 phase52 phase5 phase243 phase244 |
+| Areas: Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |
+| Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
+| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |
+| The four kinds of spider, lizard, butterfly and frog | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 38, Phase 39 | phase380 phase390 |
+| Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
+| Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `storyAt` `rangeMap` `historyView` | Phase 37, Phase 10, Phase 14 | phase370 phase10 phase14 |
+| Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39 | phase10 phase14 phase390 |
+| Cards, Field book, photos | cards fieldbook photos | `cardInfo` `folderView` `keepsakePage` `capture` `syncPhotos` | Phase 23, Phase 39, Phase 6 patch 1 | phase23 phase61 phase45 |
+| Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
+| Shop floor, furniture, decor | shop-floor shop-data | `interior` `shopPieces` `furnishArt` `piecePoint` | Phase 12 | phase12 phase13 |
+| Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
+| Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
+| First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
+| Music, sounds, volumes | sound settings | `compose` `playMusic` `fx` `ambience` `soundView` | Phase 39 | phase390 phase48 |
+| Saves, backups, offline play | saves offline | `valid` `validExtras` `restoreWorld` `save` `offlineView` | Phase 35.1, Phase 13.2, docs/GAME.md | phase351 phase132 phase61 phase45 |
+| Balance and pacing | - | `tools/balance.cjs` | Phase 14, Phase 24 patch 2, Phase 33 | phase14 phase242 |
 
 ## Rules that always hold
 
@@ -64,17 +66,17 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Each save lives on one device. There is no cloud save.
 
 **Code and saves**
-- The game must stay one self-contained file that works offline. It has no build step and loads nothing.
+- Players must get one self-contained page that works offline and loads nothing.
 - Old saves must keep working. New save fields are optional, checked in `valid` or `validExtras`, and filled in by `restoreWorld`. Never rename a saved key. Add to the end of a list whose positions are saved, such as `species`, `stock`, `cardIds` and `areas`.
-- Saves are checked while the script is still loading. Anything that check uses must be declared above it.
-- Function names are shared by the whole file, so search before adding one.
+- All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
+- Saves are checked while the script is still loading. Anything that check uses must be in a file that comes earlier in `ORDER`, or above it in the same file.
 - `advance` moves time on, for play and for time away. Never pay a reward from a drawing function.
 - A new panel goes in `wildViews`, and in `noTank` if it works without a tank. A new menu needs a `menuInfo` rule.
 
 ## Standing release rule
 
-1. Change `dist/index.html` with small edits.
-2. Set `VERSION`, `dist/version.json`, the version line above and the README title to the same number.
+1. Change `src` with small edits, then run `node tools/build.cjs`.
+2. Set `VERSION` in `src/version.js`, `dist/version.json`, the version line above and the README title to the same number.
 3. Add a page at the top of `CHANGES`: the version, a short title, and one to six plain lines about what players will notice.
 4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page if a decision, a name in the table or a suite changes.
 5. Add or extend a suite. Its first line says what it covers. Put it in the table.
@@ -88,7 +90,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Each suite runs the real script with a stand-in canvas, so it cannot judge how things look or sound.
 - The runner also stops on any text that runs out of the bottom of its box, on every screen a suite opens (`tools/spill.cjs`).
 - **No test may depend on today's date.** Set `Date.now` in every run. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
-- `guide.cjs` checks this page: every name, section and suite in the table must exist, and every suite must be listed.
+- `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.
 
 ## More detail
 

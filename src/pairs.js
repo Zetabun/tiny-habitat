@@ -1,0 +1,225 @@
+// Pairing up, courtship, young, and the page on raising a family.
+function homeWith(t,p,n){
+ t.plan=null;t.ever=true;t.history=[];t.paid=0;t.pet=p;t.tipDue=n+HR/2;t.note='';t.step=p.feeds||homeDone()?8:5;
+ routine(t,p);thought(p,n,'I moved into my new home.','leaf');entry(p)
+}
+const carried=()=>state.wild?.carrier||[],carrierFull=()=>carried().length>=CARRIER;
+const carriedOne=()=>carried()[carryID]||carried()[0];
+let carryID=0;
+// Time stands still in the carrier, so a critter's age picks up where it stopped.
+function pickUp(t,p,n=now()){
+ if(carrierFull()||![t.pet,t.mate].includes(p))return false;
+ advance(t,n);
+ if(![t.pet,t.mate].includes(p)||carrierFull())return false;
+ // The last parent to leave takes the baby along, so there must be room for both.
+ if(!t.mate&&t.young&&(carried().length+2>CARRIER||!freeYoung(t,n)))return false;
+ historyEvent(t,n,'leaf',(p.name||p.kind)+' moved to the carrier.');
+ if(p===t.pet)t.pet=t.mate||null;
+ delete t.mate;delete t.court;uproot(p);p.held=n;tidyPlaces(t,t.pet);
+ (wildStock().carrier??=[]).push(p);if(reaction?.p===p)reaction=null;save();return true
+}
+function canPair(t,p){return !!t?.pet&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
+function settle(t,p,n=now()){
+ let bag=carried(),i=bag.indexOf(p);
+ if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p))return false;
+ advance(t,n);
+ if(!eggFits(t,p.kind)||t.pet&&!canPair(t,p))return false;
+ bag.splice(i,1);let shift=n-p.held;p.born+=shift;if(p.farewell)p.farewell+=shift;
+ delete p.held;delete p.fresh;delete p.flown;delete p.meant;p.next=n+3.5*HR;
+ if(!t.pet)homeWith(t,p,n);
+ else{
+ let old=t.pet;t.mate=old;t.pet=p;t.court=0;delete t.closer;setPals(old,p,palTime(old,p));t.introduce=true;delete t.missed;tidyPlaces(t,old);routine(t,p);entry(p);
+ thought(p,n,'I moved in with '+(old.name||'a friend')+'.','heart');thought(old,n,'I have company now!','heart')
+ }
+ historyEvent(t,n,'leaf',(p.name||oneKind(p.kind).replace('a','A'))+' moved in.');save();return true
+}
+// The profile, games and photos follow one partner at a time.
+function swapPair(t){if(!t.mate)return;[t.pet,t.mate]=[t.mate,t.pet];tidyPlaces(t,t.pet);den(t,t.pet);reaction=null;finger=null}
+function setFree(p){
+ let bag=carried(),i=bag.indexOf(p);if(i<0)return false;
+ bag.splice(i,1);if(p.name)remind(p,now());state.coins+=8;save();return true
+}
+// Nobody dies. At the end of a long life a critter waits three days for a goodbye, then goes home by itself.
+function growOld(t,p,n){
+ if(lifeLeft(p,n)>0)return;
+ if(!p.farewell){p.farewell=floor(n);thought(p,n,'I have had a wonderful life here. The wild is calling.','leaf');historyEvent(t,n,'leaf',(p.name||p.kind)+' is ready to return to the wild.')}
+ else if(n-p.farewell>=FAREWELL)retire(t,p,floor(n))
+}
+const grown=(p,n)=>stage(p,n)==='Adult';
+// What a pair needs, in the order shown to the player.
+function pairNeeds(t,c,n=now()){
+ let a=t.pet,b=t.mate,low=k=>min(a[k],b[k]);
+ return [[grown(a,n)&&grown(b,n),'Both are adults'],[!isElder(a,n)&&!isElder(b,n),'Neither is an elder'],[tuckedIn(t,n)||low('food')>=25&&low('drink')>=25,'Fed and watered'],
+ [low('health')>=60&&comfort(t,c)>=60,'Healthy in a tidy tank'],[homeFits(a.kind,c,a)&&homeFits(b.kind,c,b),'The habitat suits them']]
+}
+const tuckedIn=(t,n=now())=>!!t.breakfast&&sleepAt(t.pet,n);
+const courting=(t,c,n)=>!!t.mate&&!t.brood&&!t.young&&n>=(t.restAt||0)&&pairNeeds(t,c,n).every(a=>a[0]);
+// Happy pairs court twice as fast. Each full bar is one chance of an egg.
+// Only announce what happens in front of the player. The away report and the hint cover the rest.
+function pairNews(at,s){if(now()-at<60000&&!watching&&!game&&!panel&&!document.hidden)notify(s)}
+// One reading of a pair for the tank meter, the pair panel and the introduction. A pause always names what would end it.
+function pairStatus(t,c,n=now()){
+ let a=t.pet,b=t.mate,e=t.brood;
+ if(e){
+ return {egg:true,f:1,on:true,word:'Egg laid!',line:'An egg is waiting in the nest',tip:'Take it to the incubator to hatch it.'}
+ }
+ if(!b)return null;
+ let all=courtTime(),f=min(1,(t.court||0)/all),pause=(word,tip)=>({f,on:false,word,line:'Paused  /  '+word,tip});
+ if(t.young){let left=FAMILY-t.young.raise;return {f:t.young.raise/FAMILY,on:false,rest:true,baby:true,word:'Raising',line:left>0?'Raising a baby  /  '+shortWait(left):'The baby is ready to move out',tip:left>0?'They will try for another egg once it moves out.':'Make room in the carrier and it will move out.'}}
+ if(n<(t.restAt||0))return {f:0,on:false,rest:true,word:'Resting',line:'Resting for '+shortWait(t.restAt-n),tip:'After an egg, the pair rests for a day.'};
+ let young=[a,b].filter(p=>!grown(p,n)),old=[a,b].find(p=>isElder(p,n)),low=k=>a[k]<=b[k]?a:b;
+ if(young.length){let p=young.reduce((x,y)=>(x.healthy||0)<=(y.healthy||0)?x:y),d=max(1,Math.ceil((120-(p.healthy||0))/24));return pause('Too young',petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'.')}
+ if(old)return pause('Too old',petName(old)+' is an elder and has stopped raising young.');
+ let fed=tuckedIn(t,n);if(!fed&&low('drink').drink<25)return pause('Thirsty',petName(low('drink'))+(napping(a)?' will want a drink when it wakes.':' needs a drink. Open Care.'));
+ if(!fed&&low('food').food<25)return pause('Hungry',petName(low('food'))+(napping(a)?' will want a meal when it wakes.':' needs a meal. Open Care.'));
+ if(low('health').health<60)return pause('Unwell','Food, water and a clean home will help '+petName(low('health'))+'.');
+ {let p=[a,b].find(q=>tempOff(q.kind,c,q)),off=p&&tempOff(p.kind,c,p);if(p&&species[p.kind][4]({...c,warm:needsHeat(p.kind)?99:-99}))return pause(off>0?'Too warm':'Too cold','It is '+c.deg+'°C. They need '+rangeText(p.kind,p)+'. Tap the thermometer.')}
+ if(!homeFits(a.kind,c,a)||!homeFits(b.kind,c,b))return pause('Habitat','This home no longer suits them. Tap Fit to see why.');
+ if(comfort(t,c)<60)return pause('Untidy',t.chores.length?'Clean the yellow markers in the tank.':'The tank is too muddy or stale. Give it time.');
+ let fast=min(a.fun,b.fun)>=25;
+ return {f,on:true,fast,word:floor(f*100)+'%',line:'Courtship '+floor(f*100)+'%  /  '+shortWait(max(0,all-(t.court||0))/(fast?2:1)),tip:fast?'Both are having fun. Twice as fast!':'Play with them to make it twice as fast.'}
+}
+function courtship(t,c,end,h){
+ if(!courting(t,c,end))return;
+ let a=t.pet,b=t.mate;t.court=min(COURT,round((t.court||0)+h*HR*(min(a.fun,b.fun)>=25?2:1)));
+ if(t.court<courtTime())return;
+ t.court=0;delete t.missed;
+ if(Math.random()<eggChance(a,b)){
+ t.brood={ms:firstPair()?round(BROOD*(1-FIRSTEGG/INCUBATE)):0,at:floor(end),child:childOf(a,b)};state.incubator??=newIncubator(floor(end));t.restAt=floor(end+REST);
+ historyEvent(t,end,'shellEgg','The pair laid an egg!');for(let p of [a,b])thought(p,end,'We have an egg! Please look after it.','heart');
+ pairNews(end,petName(a.gender==='Female'?a:b)+' laid an egg!')
+ }else{
+ t.missed=floor(end);historyEvent(t,end,'heart','The pair built a nest, but no egg this time. They will try again.');
+ pairNews(end,'No egg this time. Trying again!')
+ }
+}
+const youngName=b=>b.name||'The baby';
+function bagYoung(b,n){
+ uproot(b);delete b.raise;delete b.used;b.held=floor(n);if(!b.fresh)b.flown=true;(wildStock().carrier??=[]).push(b)
+}
+function freeYoung(t,n){
+ let b=t.young;if(!b)return true;if(carrierFull())return false;
+ delete t.young;bagYoung(b,n);thought(b,n,'I am off to find a home of my own!','leaf');
+ for(let p of [t.pet,t.mate])if(p)thought(p,n,youngName(b)+' has moved out. How it has grown!','heart');
+ historyEvent(t,n,'leaf',youngName(b)+' moved to the carrier.');return true
+}
+function learnHabit(t,b,n){
+ let list=[t.pet,t.mate].filter(Boolean),fresh=list.filter(p=>habitNo(p)!==habitNo(b)),p=any(fresh.length?fresh:list);
+ b.learnt=habitNo(p);b.taught=p.name||p.kind;
+ thought(b,n,b.taught+' taught me a habit: '+habitOf(b).toLowerCase()+'.','heart');thought(p,n,youngName(b)+' copies everything I do!','heart')
+}
+function raise(t,c,end,h){
+ let b=t.young,left=FAMILY-b.raise,on=min(h,left/HR);
+ Object.assign(b,{food:100,drink:100,fun:100,energy:100,health:100,low:0,glum:0});
+ if(on>0){
+  b.raise=min(FAMILY,round(b.raise+on*HR));
+  let cosy=comfort(t,c);if(!tempOff(b.kind,c,b)){goodTime(b,on,cosy);if(cosy>=70)b.good+=on}
+  if(b.learnt==null&&b.raise>=DAY)learnHabit(t,b,floor(end));
+  entry(b)
+ }
+ if(b.raise>=FAMILY&&freeYoung(t,floor(end)))pairNews(end,youngName(b)+' moved to the carrier')
+}
+function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');save();return true}
+function openPair(t=tank()){if(t?.brood)return show('newegg');if(!t?.pet)return notify('No resident yet');delete t.missed;show('pair')}
+function moveIn(t,p){
+ let i=state.tanks.indexOf(t);if(!settle(t,p))return notify('Check the habitat first');
+ changeView('home',i);fx('win');if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
+}
+function pairScene(p,m,y,happy){
+ let x=X-85;frame(x,y,170,66,'t','n','v');box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m');
+ petSprite(p,X-38,y+32+sin(T*2),2);if(m){petSprite(m,X+38,y+32+cos(T*2),2,true);spr('heart',X,y+24+round(sin(T*3)*2),happy?2:1,false,happy?{}:paleHeart)}
+ else{spr(idOf(p),X+38,y+32,2,true,Object.fromEntries(keys(P).map(q=>[q,'t'])));txt('?',X+38,y+24,'w','center',2)}
+ for(let [a,d] of [[p,-1],[m,1]])if(a){let s=a.name||within(kindOf(a),a.kind,76);box(X+d*40-floor(tw(s)/2)-3,y+52,tw(s)+6,11,'n');txt(s,X+d*40,y+54,'w')}
+}
+// The search for a partner: what goes in the trap, where it goes, and who will come.
+function seekCard(t,q,z,out,v){
+ let p=t.pet,x=X-85,other=p.gender==='Male'?'female':'male';
+ frame(x,v,170,114,'w','d','g');
+ if(out){spr(trapTypes[z.trap][1],x+22,v+24,2);textBlock(z.ready?'Your trap at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The trap is out at the '+sites[z.spot][0].toLowerCase()+' with bedding from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
+ if(!z.ready){txt('Time left  '+wildTime(trapLeft(z)),X,v+66,'j');trapBar(z,x+12,v+82,146)}return}
+ frame(x+5,v+6,36,34,'l','j','m');spr('nest',x+23,v+27);spr('heart',x+23,v+14+round(sin(T*3)));
+ textBlock('Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
+ [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':SEEK+'% chance in two hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
+}
+function pairView(){
+ let t=tank(),p=t?.pet;if(!p)return dismiss();
+ let m=t.mate,y=modalBox(344,m?'A happy pair':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
+ let x=X-85,s=pairStatus(t,c,n);pairScene(p,m,y,!!(s?.on||s?.baby));
+ if(!m){
+ textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could share this tank. Happy adult pairs may lay an egg, and young take after both parents.',X,y+74,164,'b');
+ let list=suitors(t),z=state.wild?.set,out=z&&z.pair===p.seed,plan=!list.length&&seekPlan(t),d=max(1,Math.ceil((120-(p.healthy||0))/24));
+ if(!list.length&&(plan||out))seekCard(t,plan,z,out,y+110);
+ else if(!list.length&&!s&&!mythic(p.kind)&&!grown(p,n))textBlock(petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'. Then you can look for a partner.',X,y+126,160,'j');
+ else if(!list.length&&!s&&isElder(p,n))textBlock(petName(p)+' is an elder now, and happy with its own company.',X,y+126,160,'j');
+ else if(!list.length){let at=sites.flatMap((s,i)=>i<openAreas()*3&&s[3].includes(kinds.indexOf(p.kind))?[s[0]]:[]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
+ list.slice(0,3).forEach(([a,from,b],i)=>{
+ let v=y+118+i*36;frame(x,v,170,34,'w','d','g');petSprite(a,X-67,v+16,1,false,{},false);txt(a.name||within(kindOf(a),a.kind,88),X-51,v+6,'b','left');starRow(a,X-34,v+23);txt('In '+from,X-8,v+20,'c','left');
+ btn('Pair',X+45,v+5,37,24,()=>{
+ if(!eggFits(t,p.kind))return notify('Restore the habitat first');
+ if(b&&!pickUp(b,a))return notify('Make room in the carrier first');
+ let i=state.current;if(settle(t,a)){state.current=i;fx('win');if(!a.name)show('pet');else if(!meetPair(t))show('pair')}
+ },'green');hits.at(-1).label='Pair with '+(a.name||a.kind)+' '+(i+1)
+ });
+ btn('To carrier',x,y+232,84,25,()=>moveOut(t,p),'gold','carrier');btn('How it works',X+1,y+232,84,25,()=>openBreeding('pair'),'gold');
+ if(z&&(plan||out))btn(z.ready?'Check your trap':'Watch your trap',x,y+262,112,30,openForest,'green','basketTrap');
+ else if(plan&&plan.trap<0)btn('Get a trap',x,y+262,112,30,()=>show('outfit'),'green','basketTrap');
+ else if(plan)btn('Set the trap',x,y+262,112,30,()=>{if(setSeek(t)){trapDrop=T;fx('trap');show('forest')}},'green','heart');
+ else btn('Wildlife map',x,y+262,112,30,()=>show('wild'),'green','leaf');
+ btn('Done',X+31,y+262,54,30,dismiss,'gold');return
+ }
+ txt(s.line,X,y+74,s.on?'j':s.rest?'b':'r');
+ rect(X-70,y+87,140,8,'b');rect(X-69,y+88,138,6,'p');rect(X-69,y+88,round(138*s.f),6,s.egg?'g':s.baby?'m':s.on?'r':'C');
+ pairNeeds(t,c,n).forEach(([ok,s],i)=>{let v=y+102+i*17;frame(x,v,170,16,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');if(ok)spr('tick',X-74,v+8);else txt('-',X-74,v+4,'r');txt(s,X-62,v+4,'b','left')});
+ txt('Egg chance '+round(eggChance(p,m)*100)+'%  /  Moonlit '+max(1,round(moonOdds(p,m)*100))+'%',X,y+194,'j');hit('About Moonlit',X-85,y+189,170,16,()=>openMoon());
+ textBlock(s.tip,X,y+206,168,'c','center',10);
+ ['Female','Male'].forEach((g,i)=>btn('Move '+g.toLowerCase()+' out',X-85+i*86,y+229,84,26,()=>moveOut(t,p.gender===g?p:m),'gold'));
+ btn(t.young?'Baby':'How it works',x,y+260,68,30,()=>t.young?openYoung(t):openBreeding('pair'),t.young?'green':'gold');btn('Together',x+69,y+260,58,30,()=>openDuo(p.kind),'green');btn('Done',x+128,y+260,42,30,dismiss);
+ let level=palLevel(p,m);box(X-39,y+5,78,12,'n');for(let j=0;j<3;j++)rect(X-35+j*5,y+9,3,3,j<=level?'o':'B');txt(palNames[level],X+7,y+7,'w');hit('Their friendship',X-41,y+3,82,18,()=>openDuo(p.kind))
+}
+function hoursOf(ms){let h=round(ms/HR);return h+(h===1?' hour':' hours')}
+// Shown once when two critters start sharing a tank.
+function pairedView(){
+ let t=tank(),p=t?.pet,m=t?.mate;if(!p||!m)return dismiss();
+ let y=modalBox(344,'They\'re a pair!'),s=pairStatus(t,stats(t)),x=X-85;pairScene(p,m,y,true);
+ textBlock(petName(p)+' and '+petName(m)+' share a home now. They will grow closer, and may raise a family.',X,y+73,166,'b','center',10);
+ [['heart','Courtship takes '+hoursOf(courtTime())+', or '+round(courtTime()/HR/2)+' while both are having fun.'],
+ ['shellEgg',firstPair()?'Your first pair are sure to lay an egg. Later pairs may need a few tries.':'Then there is a '+round(eggOdds(p,m)*100)+'% chance of an egg. If not, they try again.'],
+ ['incubator','You hatch it in the incubator. '+(firstPair()?'This first one needs just an hour of good care.':'That takes '+hoursOf(INCUBATE)+' of good care.')]].forEach(([icon,line],i)=>{
+ let v=y+107+i*36;frame(x,v,170,35,'w','d','g');spr(icon,x+16,v+17,icon==='incubator'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)
+ });
+ let good=s.on||s.rest,v=y+217;frame(x,v,170,37,good?'#e1f3bc':'#ffe0b0',good?'j':'e',good?'m':'g');
+ txt(s.egg?s.line:s.on?'Courtship has begun!':s.rest?s.line:'Before they start',X,v+4,good?'j':'c');textBlock(s.tip,X,v+15,164,'b','center',10);
+ btn('How it works',x,y+260,84,30,()=>openBreeding('paired'),'gold');btn('Lovely!',X+1,y+260,84,30,dismiss,'green','heart')
+}
+let breedingBack='book';
+function openBreeding(from){breedingBack=from;show('breeding')}
+function breedingView(){
+ let y=modalBox(344,'Raising a family'),x=X-85;
+ [['paw','Pair up','A male and a female of the same kind can share a tank. Tap an adult to begin.'],
+ ['heart','Courtship','It takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun. Hunger, illness or mess pauses it.'],
+ ['shellEgg','The egg','High Fertility makes one more likely. If there is none, they try again. Your first is certain.'],
+ ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+' of the right warmth and mist. Three turns lift its weakest trait.'],
+ ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
+ let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
+ });
+ txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 2 with their parents.',X,y+256,'c');
+ btn('Back',x,y+271,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
+}
+function moveOut(t,p){
+ if(carrierFull())return notify('The carrier is full');
+ if(!p.name)return show('pet');
+ if(!t.mate&&t.young&&carried().length+2>CARRIER)return notify('Make room for the baby too');
+ if(pickUp(t,p)){notify(p.name+' is in the carrier');if(t.pet)show('pair');else openCritter(p,1)}
+}
+function farewellView(){
+ let t=tank(),p=t?.pet;if(!p?.farewell)return dismiss();
+ let y=modalBox(312,'Time to go home'),n=now(),days=max(0,floor((n-p.born)/DAY)),wait=max(0,p.farewell+FAREWELL-n);
+ forestBanner(y,0,null);petSprite(p,X-26+round(sin(T*.5)*10),y+62-abs(round(sin(T*3)*2)),2,false,{},false);
+ textBlock((p.name||p.kind)+' has lived a long, happy life with you. The wild is calling it home.',X,y+92,160,'b');
+ frame(X-85,y+130,170,58,'w','d','g');txt(days+(days===1?' day':' days')+' together  /  '+(p.feeds+(p.grazed||0))+' meals',X,y+138,'j');txt(bondLevel(p.bond)+'  /  '+p.awards.length+(p.awards.length===1?' ribbon':' ribbons'),X,y+152,'b');txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+168,'c');
+ txt(wait<DAY?'It will be on its way before long':'It will stay a little longer for you',X,y+197,'c');
+ btn('Say goodbye',X-85,y+213,170,31,()=>{let q=noticeFor(p.kind);if(q&&!noticeDone(q)&&!countsFor(t,p))return show('letgo');releaseResident(t,p)},'green','leaf');
+ btn('A little longer',X-85,y+249,170,25,dismiss,'gold')
+}
+// ---------- The nature reserve. Six corners of one landscape recover as their notices fill.
+let noticeID='frog',redID='Frog',redFrom='',doneID='frog';

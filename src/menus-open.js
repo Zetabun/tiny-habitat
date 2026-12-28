@@ -1,0 +1,47 @@
+// When each menu opens in a new game, and its short introduction.
+// Fertility decides most of it. Each step of friendship adds 4 points.
+const eggOdds=(a,b)=>.1+.06*average(a,b,1)+.04*palLevel(a,b);
+// Menus open one at a time in a new game. Each has an icon, what it is for, when it opens and what to do until then.
+const homeDone=()=>state.slots>1||state.known.length>1||state.tanks.some(t=>t.step>=8);
+const helped=()=>state.street?.regulars?.reduce((a,b)=>a+b,0)||0,VISITS=3;
+const adultHere=()=>state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&grown(p,now())));
+const firstCare=()=>state.tanks.some(t=>t.step===7)?'Tap Bays first':'Care for your first critter first';
+// After the first home there are two short steps: a second trap, then a game. They keep a new player from meeting everything at once.
+const settledIn=()=>homeDone()&&((state.wild?.trips||0)>1||state.known.length>1||state.slots>1);
+const madeFriends=()=>settledIn()&&(state.dayBook?.plays>0||state.slots>1||state.known.length>1||state.awards.includes('Settled in')||state.tanks.some(t=>t.pet&&sleepAt(t.pet,now())));
+const notYet=()=>!homeDone()?firstCare():!settledIn()?'Set another trap first':'Play with your critter first';
+const menuInfo={
+ Shop:['shop','',()=>state.tanks.length>0,'Buy a tank first'],
+ Care:['care','',()=>state.tanks.some(t=>t.ever),'Move your critter in first'],
+ Bays:['bays','',()=>homeDone()||state.tanks.some(t=>t.step>=7),'Feed your critter and tidy up first'],
+ Map:['map','Catch more critters. Two more forest spots are open!',()=>homeDone()||state.known.length>0&&state.tanks.length>0&&!carried().length&&!state.tanks.some(t=>t.pet||t.gone||t.plan||t.egg),firstCare],
+ Book:['book','Every species you meet gets a page, with clues to finding more.',settledIn,notYet],
+ More:['','Daily goals, and places to visit. The locked ones open as you play.',madeFriends,notYet],
+ Tank:['tankIcon','',homeDone,firstCare],Goals:['goalList','',madeFriends,notYet],Guide:['book','',madeFriends,notYet],Routine:['clockIcon','',madeFriends,notYet],
+ Counter:['till','Visitors stop by here. Help them to earn coins.',madeFriends,notYet],
+ Visitors:['caller','Get to know your regulars and what they like.',()=>helped()>0,'Help a visitor first'],
+ 'My shop':['shop','Name your shop, choose its style and raise its rank.',()=>helped()>0,'Help a visitor first'],
+ Decor:['gem','Put up the decorations you earn.',()=>helped()>0,'Help a visitor first'],
+ Floor:['armchair','Walk around inside your shop and arrange the furniture.',()=>helped()>=VISITS,'Help '+VISITS+' visitors first'],
+ Carrier:['carrier','New catches wait here safely until they have a home.',()=>homeDone()&&(carried().length>0||state.known.length>1),'Catch another critter first'],
+ Bait:['blueFly','Raise live bugs as meals for your critters.',()=>state.known.length>1,'Find 2 species first'],
+ Helpers:['crew','A mister, a clean-up crew and a feeder can share your chores.',()=>state.known.length>2,'Find 3 species first'],
+ Eggs:['shellEgg','Keep eggs warm and damp here until they hatch.',()=>!!state.incubator||state.tanks.some(t=>t.mate||t.brood),'Pair two critters first'],
+ Reserve:['leaf','Release healthy adults here to help their species recover.',()=>!!state.reserve||state.known.length>1&&adultHere(),()=>adultHere()?'Find 2 species first':'Raise a critter to adult first'],
+ Graphs:['graphIcon','See how each species does over time, with your help.',()=>!!state.reserve,'Release an adult to start the graphs'],
+ Cards:['cardIcon','',()=>cardsHeld()>0,notYet],
+ Moonlit:['moonIcon','',()=>state.known.length>2,'Find 3 species first'],
+ Finds:['jarIcon','',()=>(state.finds||[]).length>0,'Forage in Explore first'],
+ Status:['badgeIcon','',()=>state.known.length>1,'Find 2 species first'],
+ Kinds:['paw','Some critters come in four kinds, each a real species. See who you have met.',()=>state.known.length>3&&keys(breeds).some(met),()=>state.known.length>3?'Keep catching critters first':'Find 4 species first'],
+ Friends:['heart','Old friends who went back to the wild are remembered here.',()=>state.friends?.length>0,'Opens after your first goodbye']
+};
+const barMenus=['Shop','Care','Bays','Map','Book','More'],newMenus=()=>({open:[],fresh:[],news:[]});
+// Why a menu is still closed, or nothing if it is open.
+// Places under More open one at a time. The next waits until the last has been visited, or for two hours.
+const PACE=2*HR,paced=k=>!barMenus.includes(k)&&!!menuInfo[k][1]&&!['Counter','Carrier','Eggs'].includes(k);
+const isFresh=k=>!!state.menus?.fresh.includes(k);
+// Once open, a menu never closes again.
+const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',front:'My shop',decor:'Decor',carrier:'Carrier',jars:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',better:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status',sorts:'Kinds'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+// A closed door says what opens it.
+const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};

@@ -1,0 +1,212 @@
+// Music, sound effects and nature sounds.
+// Rain, calls and taps are made on the spot. The audio context starts on a gesture, including after iOS interruption.
+let noiseBuffer=null,nextAmbience=0,nextCall=0;
+function hiss(freq,life,gain,delay=0){
+ if(!noiseBuffer){noiseBuffer=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate);let s=noiseBuffer.getChannelData(0);for(let i=0;i<s.length;i++)s[i]=Math.random()*2-1}
+ let src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),at=audio.currentTime+delay;
+ src.buffer=noiseBuffer;f.type='bandpass';f.frequency.value=freq;f.Q.value=.68;
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+min(.2,life*.15));g.gain.exponentialRampToValueAtTime(.0001,at+life);
+ src.connect(f);f.connect(g);g.connect(lane||buses.fx||output||audio.destination);src.start(at);src.stop(at+life)
+}
+function blip(start,end,time,vol,delay=0,type='sine'){
+ let o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+delay;
+ o.type=type;o.frequency.setValueAtTime(start,at);o.frequency.exponentialRampToValueAtTime(end,at+time);
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(vol,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+time);
+ o.connect(g);g.connect(lane||buses.fx||output||audio.destination);o.start(at);o.stop(at+time)
+}
+function fx(key){
+ if(!audio||state.muted||document.hidden||audio.state!=='running')return;
+ try{
+ if(['pour','Refill','bubble'].includes(key)){
+ if(key!=='bubble')hiss(1350,.49,.07);
+ for(let i=0;i<4;i++)blip(280+Math.random()*320,1100+i*146,.083,.026,.065*i)
+ }else if(key==='Cricket'){for(let i=0;i<5;i++)blip(3500,4210,.066,.009,.078*i)}
+ else if(key==='Frog'){for(let i=0;i<8;i++)blip(200+i*18,93,.11,.027,i*.044,'triangle')}
+ else if(key==='Hedgehog'){for(let i=0;i<4;i++)hiss(620+i%2*180,.08,.055,i*.12)}
+ else if(key==='Newt'){for(let i=0;i<3;i++)blip(240+i*70,620+i*90,.12,.03,i*.11)}
+ else if(key==='Firefly'){for(let i=0;i<4;i++)blip(1500+i%2*620,1520+i%2*630,.09,.018,i*.13)}
+ else if(key==='Field mouse'){for(let i=0;i<3;i++)blip(2700+i*260,3300+i*200,.05,.012,i*.09)}
+ else if(key==='Toad'){for(let i=0;i<3;i++)blip(420,390,.13,.03,i*.24,'triangle')}
+ else if(key==='Spider'){for(let i=0;i<5;i++)blip(980+i%2*120,900+i%2*120,.03,.014,i*.07)}
+ else if(key==='Gecko'){for(let i=0;i<4;i++)blip(1250,760,.05,.024,i*.15,'triangle')}
+ else if(key==='Hermit crab'){for(let i=0;i<4;i++)blip(1900-i%2*500,1300,.03,.02,i*.1,'triangle')}
+ else if(key==='Scorpion'){for(let i=0;i<5;i++)hiss(3400,.04,.04,i*.08)}
+ else if(key==='Axolotl'){for(let i=0;i<4;i++)blip(420+i*60,900+i*160,.09,.028,i*.13)}
+ else if(key==='Earthworm'){for(let i=0;i<3;i++)hiss(380+i*90,.12,.05,i*.16)}
+ else if(key==='Moss sprite'){for(let i=0;i<5;i++)blip([660,880,990,1320,1100][i],[660,880,990,1320,1100][i]*1.01,.16,.02,i*.11)}
+ else if(key==='Ember drake'){hiss(900,.35,.06);blip(150,95,.3,.03,.05,'triangle')}
+ else if(key==='Butterfly'){for(let i=0;i<3;i++)hiss(5200,.05,.016,i*.09)}
+ else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
+ else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
+ else if(key==='trap'){hiss(900,.16,.16,.3);blip(190,85,.16,.12,.3,'triangle');blip(660,665,.12,.06,.5);blip(990,995,.24,.06,.62)}
+ else if(key==='win'){blip(910,2110,.28,.07);blip(1270,2800,.18,.09,.1)}
+ else if(key==='feed'||key==='pet')blip(490,710,.23,.06);
+ else if(key==='tap')blip(1470,970,.13,.045);
+ else hiss(2280,.34,.069)
+ }catch{}
+}
+function ambience(){
+ playMusic();
+ if(!audio||state.muted||document.hidden||audio.state!=='running'||!volumeOf('nature'))return;
+ lane=buses.nature;try{outdoors()}finally{lane=null}
+}
+function outdoors(){
+ let t=tank(),k=t?.pet?.kind;
+ if(T>=nextAmbience){
+ nextAmbience=T+1.7;
+ if(raining())hiss(3700,2.9,.024);else if(weatherAt()==='wind')hiss(430,2.7,.026);
+ if(t&&stats(t).pool&&Math.random()<.44)fx('bubble');
+ if(Math.random()<.34)hiss(1280,1.8,.018);
+ if(clockPhase()==='Night'&&Math.random()<.33)fx('Cricket')
+ }
+ if(T>=nextCall){
+ nextCall=T+7+Math.random()*13;
+ if(k&&!sleepAt(t.pet,now()))fx(k)
+ }
+}
+
+// ---- Music. The game writes its own short pieces from soft chords and small tunes, so nothing repeats exactly.
+// Each piece lasts a minute or two, then the room is quiet for a while. The quiet grows with every piece in one sitting.
+// Three volumes, each from 0 to 3: music, the sounds of nature and the taps and rewards.
+const channels=['music','nature','fx'],levels=[0,.34,.66,1],volumeOf=k=>state.sound?.[k]??(k==='music'?2:3);
+let buses={},lane=null,band=null;
+// A mood is seconds for each beat, beats in a bar, the root note, the lead voice, and how often a beat stays silent.
+const moods={
+ day:{beat:.84,bar:4,root:53,lead:'pluck',rest:.12,chords:[['I','vi','IV','V'],['I','iii','IV','V'],['IV','I','ii','V']]},
+ evening:{beat:.98,bar:4,root:50,lead:'soft',rest:.2,chords:[['IV','I','vi','V'],['I','IV','vi','V'],['ii','V','I','vi']]},
+ night:{beat:1.16,bar:4,root:48,lead:'bell',rest:.32,chords:[['vi','IV','I','V'],['IV','vi','ii','IV'],['I','iii','vi','IV']]},
+ rain:{beat:1.06,bar:4,root:51,lead:'soft',rest:.26,chords:[['vi','IV','I','iii'],['ii','IV','vi','V']]},
+ shop:{beat:.62,bar:3,root:55,lead:'pluck',rest:.14,chords:[['I','vi','ii','V'],['I','IV','I','V'],['IV','I','ii','V']]}
+};
+// Each chord is its bass note, then three notes to hold. All of them sit well under the five notes the tunes use.
+const harmony={I:[0,4,7,14],ii:[2,5,9,12],iii:[4,7,11,14],IV:[5,9,12,16],V:[7,12,14,19],vi:[9,12,16,19]},fiveNotes=[0,2,4,7,9];
+// Where the notes of a two-bar phrase begin, in beats.
+const phrases={4:[[0,1.5,2,4,6],[0,1,2,3,4],[0,2,3,4,5.5],[0,3,4,5,6],[0,.5,1,2.5,4,6]],3:[[0,1,2,3],[0,2,3,4],[0,1.5,3,5],[0,2,3]]};
+function moodNow(){
+ let part=clockPhase();if(['room','floor'].includes(scene))return 'shop';
+ return raining()?'rain':part==='Night'?'night':part==='Evening'?'evening':'day'
+}
+const pitch=n=>fiveNotes[(n%5+5)%5]+12*floor(n/5);
+// Writes one piece as a list of notes: start in seconds, length, note number, loudness, voice.
+function compose(name,shift=0,rnd=Math.random){
+ let m=moods[name],pick=a=>a[floor(rnd()*a.length)],bar=m.beat*m.bar,root=m.root+shift,out=[],add=(at,len,note,vol,voice)=>out.push([max(0,at),len,note,vol,voice]);
+ let progA=pick(m.chords),progB=pick(m.chords.filter(a=>a!==progA)),motif=()=>{let r=pick(phrases[m.bar]),n=pick([4,5,6]),lift=pick([1,-1]);return r.map((b,i)=>({b,n:i?n=clamp(n+(rnd()<.72?lift*pick([1,1,2]):-lift),2,9):n}))};
+ let a=motif(),b=motif(),c=motif(),plan=[null,...pick(m.bar===3?[[a,a,b,a,c,a],[a,b,a,c,b,a]]:[[a,a,b,a],[a,b,a,b],[a,b,c,a]]),null];
+ plan.forEach((tune,part)=>{
+ let edge=!tune,from=part?2+(part-1)*4:0,prog=tune&&tune!==a?progB:progA;
+ for(let i=0;i<(edge?2:4);i++){
+ let at=(from+i)*bar,last=part===plan.length-1&&i===1,[bass,...held]=harmony[last?'I':edge&&part?'IV':prog[i%4]];
+ held.forEach((n,j)=>add(at+j*.05,bar*(last?1.7:1.12),root+n+(n>14?-12:0),.6-j*.07,'pad'));
+ add(at,bar*.95,root+bass-(bass>6?24:12),.8,'bass');
+ // The middle part has a slow broken chord under it.
+ if(tune&&tune!==a&&m.bar===4)[1,2,3].forEach((n,j)=>{if(rnd()>m.rest)add(at+(n+.5)*m.beat,m.beat*1.6,root+held[j%3]+(held[j%3]>14?0:12),.2,'pluck')});
+ }
+ if(edge){if(part)add(from*bar+m.beat*2,bar*1.5,root+pitch(5),.42,m.lead);return}
+ for(let half=0;half<2;half++)tune.forEach(({b:beat,n},i)=>{
+ let end=half&&i===tune.length-1;if(!end&&i&&rnd()<m.rest)return;
+ // The second time round the ending turns towards home, so a phrase answers itself.
+ let k=end?pick([5,7]):n+(half&&i>1&&rnd()<.35?pick([-1,1]):0),at=(from+half*2)*bar+beat*m.beat+(rnd()-.5)*.024,chord=harmony[prog[(half*2+floor(beat/m.bar))%4]];
+ // Notes on a strong beat lean towards the chord beneath them.
+ if(beat%m.bar===0&&!chord.some(c=>(c-pitch(k)+120)%12===0)){let near=[-1,1].find(d=>chord.some(c=>(c-pitch(k+d)+120)%12===0));if(near)k+=near}
+ add(at,m.beat*(end?3:1.9),root+12+pitch(k-5),(beat%m.bar?.62:.78)+(rnd()-.5)*.14,m.lead)
+ })
+ });
+ return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:(plan.length*4-4)*bar+3}
+}
+function openBand(){
+ let g=audio.createGain(),low=audio.createBiquadFilter(),echo=audio.createDelay(1),back=audio.createGain(),dull=audio.createBiquadFilter(),wet=audio.createGain();
+ low.type=dull.type='lowpass';low.frequency.value=2100;dull.frequency.value=1500;echo.delayTime.value=.42;back.gain.value=.3;wet.gain.value=.3;
+ g.connect(low);low.connect(buses.music);low.connect(echo);echo.connect(dull);dull.connect(back);back.connect(echo);dull.connect(wet);wet.connect(buses.music);
+ return {out:g,piece:null,next:0,from:0,played:0}
+}
+// One note. Every voice is built from plain waves with slow edges, so nothing clicks or stabs.
+function sing([,len,note,vol,voice],at){
+ let f=440*2**((note-69)/12),wave=(type,freq,gain,rise,life,flat)=>{
+ let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain,at+rise);
+ if(flat)g.gain.setValueAtTime(gain,at+max(rise,life-1.3));g.gain.exponentialRampToValueAtTime(.0001,at+life);o.connect(g);g.connect(band.out);o.start(at);o.stop(at+life+.05)
+ };
+ if(voice==='pad'){wave('triangle',f*1.002,.021*vol,min(1.1,len*.4),len+.9,true);wave('sine',f*.998,.024*vol,min(1.3,len*.4),len+.9,true)}
+ else if(voice==='bass')wave('sine',f,.07*vol,.06,len+.6);
+ else if(voice==='bell'){wave('sine',f,.062*vol,.012,len+1.6);wave('sine',f*3,.007*vol,.008,.7)}
+ else if(voice==='soft'){wave('triangle',f,.052*vol,.05,len+1);wave('sine',f*2,.008*vol,.05,len*.6)}
+ else{wave('triangle',f,.058*vol,.012,len+.7);wave('square',f,.007*vol,.01,.32)}
+}
+// Runs every frame, but only starts notes that are about to be heard. Time stands still while the game is out of sight.
+function playMusic(){
+ if(!audio||state.muted||document.hidden||audio.state!=='running'||!buses.music)return;
+ try{
+ let n=audio.currentTime;if(!volumeOf('music')){if(band)band.piece=null;return}
+ band??=openBand();band.wait??=n+1.5;
+ if(tuneUntil>T){if(band.piece){hush(true);band.piece=null}band.wait=n+(tuneUntil-T)+20;return}
+ if(!band.piece){
+ if(n<band.wait)return;hush(false);
+ band.piece=compose(moodNow(),[2,0,-2,-3][seasonOf()]);band.next=0;band.from=n+.15
+ }
+ let p=band.piece;
+ while(band.next<p.notes.length&&band.from+p.notes[band.next][0]<n+.9){let a=p.notes[band.next++],at=band.from+a[0];if(at>n-.25)sing(a,max(n,at))}
+ if(n>band.from+p.length){band.piece=null;band.wait=n+quietTime(band.played++)}
+ }catch{band=null}
+}
+const quietTime=(played,r=Math.random())=>35+25*min(5,played)+r*30;
+// Fades the music under something else, such as the music box on the shop floor.
+function hush(on){let g=band?.out.gain;g?.setTargetAtTime?.(on?0:1,audio.currentTime,on?.25:.05)}
+function setVolume(k,n){
+ (state.sound??={music:2,nature:3,fx:3})[k]=n;if(state.muted){state.muted=false}unlockAudio();
+ let g=buses[k]?.gain;if(g)g.setTargetAtTime?.(levels[n],audio.currentTime,.08);
+ // Turning the music up during a quiet spell brings it back at once.
+ if(k==='music'&&n&&band&&!band.piece)band.wait=min(band.wait??0,(audio?.currentTime||0)+.6);
+ if(k==='fx')chime(720);save()
+}
+
+// Single output bus. Ignore stale async results when the user mutes or leaves.
+let output=null,probe=null,soundState='',checkSerial=0;
+function closeSound(){
+ let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};band=lane=null;checkSerial++;soundState='';
+ try{old?.close?.()?.catch?.(()=>{})}catch{}
+}
+function unlockAudio(gesture=true){
+ if(state.muted||document.hidden||!gesture&&!audio)return;
+ try{
+ if(audio?.state==='closed')closeSound();
+ if(!audio){
+ // Ambient sound mixes with other apps and obeys the silent switch.
+ try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch{}
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+ if(audio.createAnalyser){
+ probe=audio.createAnalyser();probe.fftSize=512;probe.connect(audio.destination)
+ }
+ output=probe||audio.destination;for(let k of channels){let g=buses[k]=audio.createGain();g.gain.value=levels[volumeOf(k)];g.connect(output)}
+ nextAmbience=nextCall=T+.25
+ }
+ if(audio.state!=='running')audio.resume()?.catch?.(()=>{});
+ return audio
+ }catch{closeSound()}
+}
+function toggleAudio(){
+ state.muted=!state.muted;
+ if(state.muted)closeSound();else{unlockAudio();chime(720)}
+ save()
+}
+function chime(f=550){
+ if(state.muted||document.hidden||!audio||audio.state==='closed')return;
+ try{blip(f,f,.1,.075,0,'triangle')}catch{}
+}
+function soundTest(){
+ if(document.hidden)return;
+ if(audio&&audio.state!=='running')closeSound();
+ state.muted=false;let a=unlockAudio();save();
+ if(!a){soundState='Audio unavailable';return}
+ soundState='Testing sound...';let id=++checkSerial;
+ try{
+ lane=output;try{blip(480,740,.32,.12);blip(820,610,.31,.1,.34)}finally{lane=null}
+ let wave=new Uint8Array(probe?.fftSize||512),i=0;
+ function measure(){
+ if(id!==checkSerial||a!==audio)return;
+ if(probe){probe.getByteTimeDomainData(wave);
+ if(wave.some(x=>abs(x-128)>2)){soundState='Audio signal detected';return}}
+ if(i++<15)setTimeout(measure,60);
+ else soundState='No signal. Tap to retry'
+ }
+ setTimeout(measure,65)
+ }catch{soundState='Tap to retry'}
+}

@@ -1,0 +1,151 @@
+// What to do next: the first hour, guides and tank readings.
+const goalCount=g=>g.n+'/'+g.of+(g.unit||'');
+// Whichever partner is worse off speaks for both.
+function needy(t){let a=t.pet,b=t.mate,low=p=>min(p.food,p.drink,p.fun);return b&&(b.low>a.low||b.low===a.low&&low(b)<low(a))?b:a}
+// Every hint comes with the action it describes, so tapping it always helps.
+function guide(t,c){return guideStep(t,c)[0]}
+// The open spot most likely to hold somebody new, for the trap and bait the player owns.
+function likelySpot(){
+ let w=wildStock(),open=openAreas(),j=max(0,w.traps.findIndex(Boolean)),b=max(0,w.bait.findIndex(Boolean)),best=0,top=-1;
+ sites.forEach((q,i)=>{if(spotShut(i,open))return;let {rate,pool,weights,sum}=chances(i,j,b),v=rate*pool.reduce((a,k,n)=>a+(met(kinds[k])?0:weights[n]),0)/sum;if(v>top){top=v;best=i}});
+ return best
+}
+function nextTrap(){spotID=likelySpot();openMap()}
+// One steady hint at a time, from the first home to the first visitor.
+function firstHour(t){
+ if(!state.menus||!state.guide||practice||t.step<8)return null;
+ if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take two hours. Tap here to set another now, and play while you wait.',nextTrap];
+ if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
+ return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
+}
+// Someone caught as a partner comes first. Then, until a shop has had its first pair, a lone adult asks for company on every other beat.
+function seekHint(){
+ let match=!menuShut('Carrier')&&carried().find(p=>meantFor(p)),beat=floor(T/10);
+ if(match&&beat%2===0)return [petName(meantFor(match).pet)+' has company waiting in the carrier! Tap here to bring them together.',()=>takeHome(match)];
+ if(!state.guide||!firstPair()||state.wild?.seeks||state.wild?.set||carrierFull()||beat%2||state.tanks.some(t=>t.mate))return null;
+ let t=seekers()[0];return t?[petName(t.pet)+' is all grown up and might like a partner. Tap here to find one.',()=>openSeek(t)]:null
+}
+// What opens the next part of the shop.
+function menuNudge(){
+ if(!state.menus)return null;
+ let n=helped(),here=caller()>=0;
+ return n<VISITS&&here?['Help '+(VISITS-n)+' more visitor'+(VISITS-n>1?'s':'')+' and you can walk around inside your shop.',visitCounter]:null
+}
+function guideStep(t,c){
+ if(state.noBarrel)return ['First, a rain barrel! Every home needs water. Tap here to get yours.',()=>show('barrel')];
+ let p=t.pet,care=()=>show('care'),clean=()=>{task=t.chores[0];tool='brush'},get=k=>()=>{if(left(t,k))tool=k;else openShop(k)},bays=()=>changeView('bays');
+ if(t.egg)return [t.egg.kind+' egg. '+(eggFits(t,t.egg.kind)?'Hatches in '+wildTime(HATCH-t.egg.ms)+'.':'Paused. Tap here for habitat needs.'),openBasket];
+ if(t.note)return [t.note,()=>answerNote(t)];
+ let q=p&&needy(t);
+ if(q?.name&&leaving(q))return [q.name+' may leave in '+leaveTime(q)+'! It needs '+lacking(q)+'. Tap here to help.',care];
+ if(t.soiling>=50&&t.chores.length)return ['Stale air has slowed growth. Clean yellow markers to clear it.',clean];
+ if(!p&&!t.plan&&t.chores.length)return [chores[t.chores[0].name][0]+' at the yellow marker for coins.',clean];
+ if(p){
+ if(!p.name)return ['Your critter has moved in! Tap to give it a name.',()=>show('pet')];
+ let old=[p,t.mate].find(a=>a?.farewell);if(old)return [petName(old)+' is ready to return to the wild. Tap here to say goodbye.',()=>{if(old!==t.pet)swapPair(t);show('farewell')}];
+ if(!p.feeds&&state.guide)return ['Tap Care and feed '+p.name+' its first meal. This one is free.',care];
+ if(t.step===7&&state.guide)return ['Tap Bays to see the whole shop and your next expansion.',bays];
+ if(!napping(q)&&q.drink<25&&q.drink<=q.food&&drinkFrom(t)==='sip'&&state.coins>=6)return [petName(q)+' is thirsty and the water has run out. Tap here for a jug.',()=>openShop('water')];
+ if(!napping(q)&&q.drink<25&&q.drink<=q.food)return [petName(q)+' needs water. Open Care for a drink.',care];
+ if(!napping(q)&&q.food<25)return [petName(q)+' needs food. Open Care for a meal.',care];
+ if(sulking(q)&&!sleepAt(q,now()))return [petName(q)+' is sulking. A quick game will win it over.',()=>show('explore')];
+ if(q.fun<25)return [petName(q)+' wants to play. Try Explore.',()=>show('explore')];
+ if(t.chores.length)return [t.step===6?p.name+' left a dropping. Tap the yellow marker to scoop it up and earn coins.':chores[t.chores[0].name][0]+' at the yellow marker to earn coins.',clean];
+ if(tempOff(p.kind,c,p)&&thermoOpen(t)&&bayFit(t,c).hot)return [petName(p)+' is '+(tempOff(p.kind,c,p)>0?'too warm':'too cold')+' at '+c.deg+'°C. Tap here to put it right.',openTemp];
+ if(!homeFits(p.kind,c,p))return [bayFit(t,c).rows[0].tip,()=>show('fit')];
+ if(t.mate&&t.introduce)return [petName(p)+' and '+petName(t.mate)+' are a pair! Tap here to see how they can raise a family.',()=>meetPair(t)];
+ let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);
+ if(baby)return ['A baby '+baby.kind.toLowerCase()+' has hatched! Tap here to meet it.',()=>meetBaby(baby)];
+ if(state.reserve?.ups?.length&&!state.reserve.news.length)return [plural(state.reserve.ups[0][0],2).replace(/^./,a=>a.toUpperCase())+' are doing better in your story! Tap here for the good news.',openReserve];
+ if(state.reserve?.news.length)return [notices.find(q=>q.id===state.reserve.news[0]).title+' is complete! Tap here to see the reserve.',openReserve];
+ let stuck=state.tanks.find(b=>b.young?.raise>=FAMILY);if(stuck)return [youngName(stuck.young)+' is ready to move out. Tap here to make room in your carrier.',()=>show('carrier')];
+ let grown1=carried().find(a=>a.flown);if(grown1&&floor(T/10)%2===0)return [youngName(grown1)+' has left its parents. Tap here to find it a home.',()=>openCritter(grown1)];
+ let egg=eggHint(t)||helperHint(t);if(egg)return egg;
+ if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
+ if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
+ if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
+ if(t.mate&&t.closer&&now()-t.closer<DAY&&floor(T/10)%2===0)return [petName(t.pet)+' and '+petName(t.mate)+' are '+palNames[palLevel(t.pet,t.mate)].toLowerCase()+' now. Tap here to see what they do together.',()=>openDuo(t.pet.kind)];
+ let lead=firstHour(t);if(lead)return lead;
+ let lone=seekHint();if(lone)return lone;
+ let told=yarnsReady();if(told.length&&!menuShut('Visitors')&&floor(T/10)%3===0)return [locals[told[0]][0]+' has something to tell you. Tap here to listen.',()=>openYarn(told[0])];
+ let nudge=state.guide&&t.step>=8&&floor(T/10)%2===1&&menuNudge();if(nudge)return nudge;
+ let beat=floor(T/10),goal=t.step>=8&&state.guide&&beat%4===0&&nextGoal();
+ if(goal)return ['Next goal ('+goalCount(goal)+'): '+goal.s,goal.go];
+ if(state.guide&&beat%5===0)return ['Tap Tank status to see habitat fit, personal likes and bay history.',()=>show('stats')];
+ if(dozing(t)&&!t.breakfast&&min(q.food,q.drink)<50&&floor(T/10)%3!==1)return [(t.mate?'They are':p.name+' is')+' asleep. Tap here to leave breakfast out.',care];
+ if(state.guide&&thermoOpen(t)&&state.temps===1&&floor(T/10)%3===1)return ['There is a thermometer on the tank now. Tap here to read it.',openTemp];
+ if(state.guide&&weatherOpen()&&!state.wild?.sky&&!menuShut('Map')&&floor(T/10)%3===2)return ['The weather changes who comes to your traps. Tap here to see how.',openWeather];
+ if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
+ if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
+ if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
+ let ask=openFavour(),tips=[...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
+ // Goals and other news take some beats. Each round of tips is shuffled afresh, so no tip can fall on a taken beat every time.
+ let n=tips.length,r=rng(floor(beat/n)*7919+31),order=tips.map((_,i)=>i);r(9);for(let i=n-1;i;i--){let j=r(i+1);[order[i],order[j]]=[order[j],order[i]]}return tips[order[beat%n]]
+ }
+ return [p.name+(p.food<30?' is hungry. Offer a meal in Care.':p.fun<30?' wants to play. Try Care.':p.drink<30?' needs a drink. Try Care.':' looks happy! Tap your resident to check its needs.'),min(p.food,p.fun,p.drink)<30?care:()=>show('pet')]
+ }
+ if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Tiny tracks! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
+ let egg=eggHint(t)||helperHint(t);if(egg)return egg;
+ let z=state.wild?.set,next=carriedOne();
+ if(next)return homeStep(t,c,next,get);
+ if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
+ if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
+ return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
+}
+// One set of labels and readings for the strip, its accessible control and the detail sheet.
+function readings(c){
+ return [
+ ['drop','Moisture','Moisture',c.moist,['Dry','Damp','Wet']],
+ ['log','Cover','Cover',c.cover,['Bare','Cosy','Dense']],
+ ['leaf','Plants','Greenery',c.green,['Sparse','Fresh','Lush']],
+ ['temp','Heat','Warmth',c.deg,c.deg<20?'Cool':c.deg<25?'Mild':c.deg<31?'Warm':'Hot'],
+ ['sun','Light','Light',c.light,['Dim','Lit','Bright']]
+ ].map(([icon,short,name,n,levels])=>({icon,short,name,n,word:Array.isArray(levels)?levels[n>=5?2:n>0?1:0]:levels}))
+}
+const meterWidths=[40,32,34,31,33];
+function tankPanel(){
+ let bottom=Y-78-depth(),icons=bottom>=98,h=icons?51:37;
+ return {x:X-87,y:bottom-h,w:174,h,icons}
+}
+// Every need in eggNeeds has an icon, a short name, how to meet it, the supply that helps and, for a limit, how to stay under it.
+const needInfo={
+ Soil:['soil','Soil','Lay soil on the floor','soil'],Sand:['sand','Sand','Lay sand on the floor','sand'],
+ 'Leaf litter':['leaves','Leaves','Add leaf litter','leaves'],Cover:['log','Cover','Add twigs, logs or leaves','twigs'],
+ Moisture:['drop','Moisture','Water the soil and leaves','water','Keep it dry'],'Wet tiles':['drop','Water','Water some soil','water'],
+ 'Grass tufts':['grass','Grass','Plant grass on bare soil','grass'],Flower:['flower','Flower','Plant a flower','flower'],Flowers:['flower','Flowers','Plant flowers','flower'],
+ Greenery:['leaf','Plants','Plant grass, moss or flowers','grass'],'Full pond':['pond','Pond','Fill a pond with six pours','pond'],
+ Warmth:['temp','Warmth','Add rocks, a lamp or a heater','rock','Keep it cool'],Light:['sun','Light','Add a lamp or a lantern','lantern','Keep it dim'],
+ Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
+ Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
+ Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
+};
+// The carried critter an empty tank is being built for.
+const moving=t=>t&&!t.pet&&!t.egg&&!t.plan&&!t.gone&&!t.nursery?carriedOne():null;
+const needMet=([,n,goal,low])=>low?n<=goal:n>=goal,oneKind=k=>(/^[AEIOU]/.test(k)?'an ':'a ')+k.toLowerCase();
+// The next supply Mabel would ask for, and everything still missing from the crate.
+function nextSupply(t){let p=moving(t);return p&&homeStep(t,stats(t),p,k=>({k}))[1]?.k||''}
+let basicsKind='';
+function tankStatus(t,c){
+ let guest=!game&&!watching&&moving(t);if(guest)return needsBar(t,c,guest);
+ let {x,y,w,h,icons}=tankPanel(),rows=readings(c),bay=bayName(),far=large(tank())?6:0;
+ let preview=hover>=0&&tool&&!['food','drink','play','brush'].includes(tool)&&!canPlace(t,tool,hover);
+ let targets={sand:['temp'],water:['drop'],rock:['log','temp'],log:['log'],twigs:['log'],leaves:['log'],flower:['leaf'],lily:['leaf'],feedplant:['leaf'],grass:['leaf'],moss:['leaf','drop'],lamp:['temp','sun']};
+ if(preview&&furnishings[tool])targets[tool]=keys(furnishings[tool][2]).map(k=>({cover:'log',moist:'drop',green:'leaf',warm:'temp',light:'sun'})[k]);
+ frame(x,y,w,h+2,'n','k','t',2);
+ txt(bay,x+6,y+4,'y','left');rect(x+35+far,y+4,1,7,'t');
+ txt('Tank status',x+41+far,y+4,'w','left');
+ if(t.pet)txt(bayFit(t,c).score+'%',x+117+far,y+4,'y','right');
+ if(!game){txt('Details',x+w-7,y+4,'h','right');rect(x+w-7-tw('Details'),y+12,tw('Details'),1,'f')}
+ let top=y+14,l=x+2;
+ rect(x+2,top,170,h-14,'w');
+ rows.forEach(({icon,short,word,n},i)=>{
+ let width=meterWidths[i],u=l+floor(width/2),on=preview&&targets[tool]?.includes(icon);
+ if(on)rect(l,top,width,h-14,'y');
+ if(i)rect(l,top+2,1,h-18,'p');
+ if(icons)spr(icon,u,top+8);
+ txt(short,u,y+h-21,'c');txt(icon==='temp'?n+'°C':word,u,y+h-11,'n');l+=width
+ });
+ if(!game)hit(bay+' tank status. '+rows.map(r=>r.name+' '+r.word+(r.icon==='temp'?' '+r.n+'°C':'')).join(', ')+'. Details',x,y,w,h,()=>show('stats'))
+}
+function tilePoint(i){return [X-70+tileCol[i]*20,Y-60+tileRow[i]*16]}
+function tileAt(x,y,t=tank()){let i=tileId(floor((x-X+80)/20),floor((y-Y+68)/16));return i<(t?.cells.length??64)?i:-1}

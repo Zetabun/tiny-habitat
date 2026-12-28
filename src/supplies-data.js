@@ -1,0 +1,202 @@
+// Traps, places to catch critters, and everything the shop sells for a tank.
+// Wildlife supplies are shared, separate from refundable bay inventories.
+const HATCH=600000,WINDOW_MS=7200000;
+const trapTypes=[
+ ['Willow basket','basketTrap',10,'Leaf litter'],
+ ['Silk net','meshTrap',14,'Clearing'],
+ ['Reed box','boxTrap',16,'Brook']
+];
+const lures=[['Berries','berry',2],['Seeds','clover',3],['Grubs','bug',4]];
+const sites=[
+ ['Leaf litter','leaves',[0,1,2],[0,1,3,7]],
+ ['Clearing','flower',[1,2,0],[2,3,5,6]],
+ ['Brook','pond',[2,0,1],[4,1,2,17]],
+ ['Moss bog','moss',[0,1,2],[1,9,8,17]],
+ ['Reed bed','reeds',[1,0,2],[3,9,4]],
+ ['Quiet pool','pond',[2,0,1],[4,8,6,16]],
+ ['Windfalls','windfall',[0,1,2],[10,7,6,0]],
+ ['Long grass','grass',[1,0,2],[2,10,3,11]],
+ ['Old well','oldwall',[2,0,1],[11,1,4,0]],
+ ['Heather bank','heather',[2,1,0],[12,2,6,5]],
+ ['Stone wall','slab',[2,0,1],[13,5,1,0]],
+ ['Lone pine','branch',[0,2,1],[13,12,7,0]],
+ ['Rock pool','shell',[2,0,1],[14,1,0]],
+ ['Sandy cove','castle',[0,2,1],[14,5,2,11]],
+ ['Sunny cliff','thrift',[2,1,0],[15,13,5,6]]
+];
+// Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
+const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:9,key:'heather'},{name:'Rocky shore',need:12,key:'shore'}],areaOf=s=>floor(s/3);
+// Heather hill is a name of its own, so it takes no "the".
+const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
+// One weight per species, used by the pools in sites. The last two never come to a trap, so theirs are 0.
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0]];
+
+// New stock follows the legacy fourteen slots. Icons double as miniature props.
+const furnishings={
+ bridge:['Bridge',14,{cover:1},'A timber crossing with 1 cover.'],
+ lantern:['Lantern',16,{light:2},'Adds 2 light without extra heat.'],
+ hut:['Cottage',22,{cover:4},'A thatched home with 4 cover.'],
+ cave:['Cave',18,{cover:3,warm:1},'A stone den with 3 cover and 2°C.'],
+ nest:['Nest',10,{cover:2},'Soft bedding woven from straw. Adds 2 cover.'],
+ acorn:['Acorn hut',18,{cover:3},'A cosy shell home with 3 cover.'],
+ tent:['Tent',12,{cover:2},'A canvas hideaway with 2 cover.'],
+ pot:['Clay pot',9,{cover:1,warm:1},'A snug clay bed. Adds 1 cover and 2°C.'],
+ stump:['Stump',16,{cover:3,green:1},'A hollow home with 3 cover and 1 greenery.'],
+ caphouse:['Cap house',24,{cover:4,moist:1},'A mushroom home with 4 cover and 1 moisture.'],
+ frond:['Fern',9,{green:2},'Adds 2 greenery. Snails eat the tender tips.'],
+ berry:['Berry bush',15,{green:2,cover:1},'2 greenery and 1 cover. Attracts aphids.'],
+ reeds:['Reeds',12,{green:2,moist:1},'Adds 2 greenery and 1 moisture. Shelters flies.'],
+ cactus:['Cactus',10,{green:1,warm:1},'Adds 1 greenery and 2°C. Attracts insects.'],
+ clover:['Clover',8,{green:1},'Adds 1 greenery. Crickets eat the shoots.'],
+ shroom:['Fungi',10,{moist:1},'Adds 1 moisture. Feeds woodlice.'],
+ arch:['Arch',16,{cover:2},'A climbing arch with 2 cover.'],
+ prism:['Crystal',20,{light:2},'A glowing cluster with 2 light.'],
+ seeds:['Seeds',8,{},'A heap of seeds and nuts. Field mice love it.'],
+ windfall:['Windfall',9,{moist:1},'A fallen apple. Adds 1 moisture and feeds nibblers.'],
+ applebox:['Box',18,{cover:3},'An upturned apple crate with 3 cover.'],
+ oldwall:['Wall',16,{cover:2,green:1},'Mossy old stones with 2 cover and 1 greenery.'],
+ branch:['Branch',14,{cover:1},'A climbing branch with 1 cover. Spiders hang webs on it.'],
+ burrow:['Burrow',18,{cover:2,warm:1},'A dry den with 2 cover and 2°C.'],
+ heather:['Heather',10,{green:2},'Adds 2 greenery. Beetles and moths love it.'],
+ slab:['Slab',12,{warm:2},'A flat stone that soaks up heat. Adds 4°C.'],
+ shell:['Shell',12,{cover:1},'A big empty shell with 1 cover. Hermit crabs try it on.'],
+ driftwood:['Drift log',14,{cover:2},'Wood smoothed by the sea. Adds 2 cover.'],
+ castle:['Castle',20,{cover:3},'A sandcastle with a flag. A grand den with 3 cover.'],
+ thrift:['Thrift',10,{green:2},'Pink flowers from the cliffs. Adds 2 greenery.'],
+ kelp:['Kelp',12,{green:2,moist:1},'Damp seaweed with 2 greenery and 1 moisture.'],
+ coral:['Coral',18,{green:1,light:1},'A pretty branch with 1 greenery and 1 light.'],
+ seaglass:['Glass',15,{light:2},'Sea glass catches the sun. Adds 2 light.'],
+ bucket:['Bucket',10,{cover:1,moist:1},'Left on the beach. Adds 1 cover and 1 moisture.'],
+ nettle:['Nettles',9,{green:2},'Adds 2 greenery. Tortoiseshell caterpillars eat nettles.'],
+ sage:['Sage',12,{green:2},'Adds 2 greenery. Garden spiders hang webs in it.'],
+ thyme:['Thyme',12,{green:1,light:1},'Adds 1 greenery and 1 light. Large blues lay eggs on it.'],
+ parsley:['Parsley',13,{green:2,moist:1},'Milk-parsley, for swallowtails. Adds 2 greenery and 1 moisture.'],
+ cotton:['Cotton',11,{green:1,moist:1},'Cotton grass from the bogs. Adds 1 greenery and 1 moisture.'],
+ ivy:['Ivy',14,{green:1,cover:2},'Adds 1 greenery and 2 cover. Tree frogs climb in it.'],
+ cork:['Cork',11,{cover:2},'A curl of cork bark with 2 cover. Lizards doze on top.'],
+ cobbles:['Cobbles',15,{cover:3},'A stack of round stones with 3 cover.']
+};
+const dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork'],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy'];
+// Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
+const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
+// The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
+const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton'};
+function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
+function propArt(k,x,y,i){
+ if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));
+ spr(k,x,y-1,1,i%2);
+ if(k==='lantern')dot(x,y-1,sin(T*4)>0?'w':'g');
+ if(k==='prism'&&sin(T*2+i)>.4){rect(x+3,y-9,1,5,'w');rect(x+1,y-7,5,1,'w')}
+}
+// ---- Basics for more kinds of home: three more grounds, six wild plants and two shelters.
+art('coir','...kkkkk.... ..kfeeefk... ..kdddddk... .keodeodek... .kdeodedok... kedeoddeodk. keodedeodek. kdedodeodek. keodeedodek. kdeddodeddk. .kcccccccck. ..kkkkkkkk..');
+art('gravel','...kkkkk.... ..kDCCCDk... ..kBBBBBk... .kCDBCCDBk.. .kDCkDCBCk.. kCBDCCkDCBk. kDCCkBDCCDk. kBkDCCBkCCk. kCDBkDCCBDk. kBCCDBkCDBk. .kAAAAAAAk.. ..kkkkkkk...');
+art('bark','..kkk...kkk.. .kfedk.kedck. .kedcckkdcbbk ..kkcbkfekkk. .kkkkkkedck.. kgfedkkdcbkk. kfedcckkkkfek kddcbbkfekdck .kkkkkkedckk. ..kfekkdcbbk. .kedcbkkkkk.. ..kkkk.......');
+art('nettle','.....kk...... ...kkymkk.... ..kmmylmmk... .kkjkyjkjkk.. kymkkmlkkmyk. kjlmmlymmljk. .kkjjklkjjkk. ..kymkmkmyk.. .kmlmmymmlmk. .kjjkkljkkjjk ..kk.klk..kk. ....kjjk..... ....kkkk.....');
+art('sage','..kk...kk.... .kIJk.kIIk.kk .kJIkkkJIkkIJk .kIJkIJkJkkJIk ..kJkJIkIkkIJk .kIjkIJkjkkJk. ..kjkkJkjk.kj. .kkjkkjkjkkjk. kljkjljkjlkjk. kmljljjljljmlk .kljjljjljjlk. ..kkkkkkkkkk..');
+art('thyme','...kk....kk... ..kIik.kkiIk.. .kIwIkkIikIJk. .kJIJkIwIkJkk. ..kkjkJIJkjkk. .kImkjkJkjkIIk kIiIkljkljkiwk kJIJmljmljmJJk .kjljmljmljljk kjljljljljljjk .kkjjjjjjjjkk. ...kkkkkkkk...');
+art('parsley','...kkk.kkk.... ..kwhwkwhwkkk. .kwhwhkhwhkwhk ..kkjkkkjkkwhk .kkkljkljkkjk. kwhwkljljkljk. khwhkkljkljk.. .kjkkkljljkkk. ..kljkjljkmlk. .kkkljjljjmlmk kmlkkljjlkklk. kjlmlljjjlljk. .kkkkkkkkkkk..');
+art('cotton','..kkk......... .kwwwk..kkk... kwwhwkkkwwwk.. kwhwwkkwwhwwk. .kwwk.kwhwwwk. ..kjkkkkwwkk.. .kk.kjkwwkjk.. kwwkkjkkkkjk.. kwwkkljkjkjk.. .kjkkljjljkjk. .kljkljjljljk. kmljljljjljlmk .kkkkkkkkkkkk.');
+art('ivy','..kkk..kkk.... .kmlkkkmmlkk.. kmlljkmlljkmk. kljjkmkljkmlk. .kkkmljkkmlljk kmkkljjkkljjk. klmkkkkmkkkkk. kjljkkmlkmlk.. .kjkkmlljkljk. kkkmlkljkkmlkk kmllljkkkmlljk .kljjkkbkkljk. ..kkk.kkk.kk..');
+art('cork','....kkkkkkk.... ..kkfeedfedkk.. .kfedcdedcdedk. .kedkdcdkdcdek. kfdcdcdcdcdcddk kedcdkkkkkdcdck kdcdkbbbbbkdcck kedkbnnnnnbkcdk kdckbnnnnnbkcck kdkbnnnnnnnbkck kkkkkkkkkkkkkkk');
+art('cobbles','.....kkkk...... ....kDDCCk..... ...kDCCCBBk.... ...kCCCBBAk.... .kkkkkBBAkkkk.. kDDCCkkkkDDCCk. kDCCCBkkDCCCBBk kCCCBBAkCCCBBAk kCBBBAAkkBBBAAk .kkAAAk.kkAAAk. ..kkkk....kkk..');
+art('seeds','.......kk...... ..kk..kgfk..... .khgk.kfek.kk.. .kgfkkkkkkkhgk. ..kkkhgkkhgkfk. .khgkgfkkgfkkk. khggfkkkhgkkhgk kgffekhggfekgfk .kkkkkkkkkkkkk.')
+art('windfall','.....kk..kk. ....kck.kmlk .kkkkckkklk. kroorrkrrkk. kowwrrrrrrk. kowrrrrrrrk. krrrrrrrkkk. krrrrrrkhhk. .krrrrdkhhk. ..kkdkkkkk..')
+art('applebox','.kkkkkkkkkkkkk. kfeeeeeeeeeeedk kkkkkkkkkkkkkkk kfkbbbbbbbbbkdk kekbbbbbbbbbkdk kfkbbbbbbbbbkdk kkkkkkkbbbbbkkk kfeeeekbbbbbkdk kkkkkkkbbbbbkkk kfeeeekbbbbbkdk kkkkkkkkkkkkkkk')
+art('oldwall','....kkkkk.kkkk.. ..kkmmlmkkmlljk. .kmljkkjkkjkkkk. kDDCkDCCkDDCBkk. kCCBkCBBkCCBAkBk kkkkkkkkkkkkkkkk kCkDDCCkDDCCBkCk kBkCBBAkCCBBAkBk kkkkkkkkkkkkkkkk kDDCCkDDCCkDCCBk kCBBAkCBBAkCBBAk kkkkkkkkkkkkkkkk')
+art('branch','...........kk.. ..kk......kmyk. .kmyk....kdkk.. .kjlk...kdek... ..kkdk.kdek.... ...kedkdek..kk. ....kedekkkkmyk .....kfedeekjlk ......kfeekkkk. ......kdek..... .....kfdeck.... ....kkkkkkkk...')
+art('burrow','.....kkkkk..... ...kkgffgfkk... ..kgfffeffefk.. .kffekkkkkefdk. .kfekbbbbbkedk. kffekbbbbbbkedk kfekbbbbbbbkedk kedkbbbbbbbkdck kdekbbbbbbbkdck kkkhgkbbbkgfkkk .kfgfffffgfgek. ..kkkkkkkkkkk..')
+art('heather','....kk...kk.... ...kIJk.kIJkkk. .kkkJIk.kJIkIJk kIJkkIkkkIkkJIk kJIkkjkIJkjkIk. kIJk.kjJIkjkjk. .kIkkjkIkjkjk.. ..kjkjkjkjkjk.. ...kjjkjljkjk.. ..kmljjljjlmjk. ...kkkkkkkkkk..')
+art('slab','....kkkkkkkkkk.. ..kkCCCCCDCCCCk. .kCDCCBCCCCCDCCk kCCCCCCCBCCCCCBk kCCDCCCCCCCBCCCk kkkkkkkkkkkkkkkk kBBABBBBkBBABBAk kAABAAAAkAAAAAAk .kkkkkkkkkkkkkk.')
+art('shell','......kkkk.... ....kkhDDDkk.. ...khhDeeDDCk. ..khDeeDDeDDCk ..khDeDkkDeDCk .khDeDkDDkeDCk .khDeDDkDkeDCk .kDDDeDDDkeCCk .kDDDDeeeeDCik ..kCDDDDDDCiik ...kCCDDCCiirk ....kkCCCCirk. ......kkkkkk..')
+art('driftwood','...........kk... ..........kDDk.. ..kkkkk..kDCk... .kDDDDDkkkDDkkk. kDeDCDDDDDDDDDDk kDkDCCDDDCDDDCDk kDeDCDDCDDDDCCCk .kDDkCCCCCCCBBk. ..kkkCBkkkkkkk.. ....kCk......... ....kk..........')
+art('thrift','...kkk......... ..kIIik...kkk.. .kIiwIJk.kIiIk. .kJIIIJkkIiwIJk ..kJJJkkkJIIIJk ...kjkkIIkJJJk. ...kjkIiwIkjk.. ...kjkJIIJkjk.. ..k.kjkJJkkjkk. .kmkkjkjkkjkkmk .klmmkjjkjkmmlk ..kjlmmlmlmljk. ...kkkkkkkkkk..')
+art('seaglass','......kkk...... .....kuuvk..... .kkk.kuvvtk.... kxxqkkvvvtk.... kxqqqkkttkkkk.. kqqqsk.kkkhggk. .kqssk..khgggfk ..kkkkkkkgggffk .....kixikgffk. ....kixiiikkk.. ....kiiiipk.... .....kkkkk.....')
+art('castle','.......kk...... .......krrk.... .......krrrk... .......krkk.... .k.k.k.kk.k.k.k kgkgkgkfkgkgkgk kgffffkkkgffffk kgfkkfekkgfkkfk kgfkkfekkgfkkfk kgffffgfgffffek kgffffkkkffffek kgfefkbbbkfefek kggffkbbbkffeek .kkkkkkkkkkkkk.')
+art('kelp','....kk......... ...kllk...kk... ...kmlk..kllk.. ..kmlk...klmk.. ..klmk.kkkmlk.. ...kljkmmklmk.. .kkkmlklljkljk. kmlkljkmlkklmk. klmlkmlkljkmlkk .kljkljkmlkljmk ..kjljjljjljlk. .kkjtjljjljtjkk kvtvttjjjttvtvk .kkkkkkkkkkkkk.')
+art('coral','...kk....kk... ..kiik..kiik.. ..kiok.kkiok.. .kkiokkiikokk. kiikoikiokoiik kiokooikokooik .kioorioroook. ..kkoirorokk.. ....kiorok.... .kk.kiorrk.kk. kCBkkiorrkkCBk kCCBBkkkkBCBAk .kkkkkkkkkkkk.')
+art('bucket','....kkkkkk.... ..kkC....Ckk.. .kC........Ck. .kkkkkkkkkkkk. kxxqqqqqqqqqsk .kwwwwwwwwwwk. .kqxqqggqqqsk. .kqxqgggfqqsk. ..kxqqgfqqsk.. ..kqqqqqqqsk.. ..kkqqqqqskk.. ....kkkkkk....')
+art('web','...CCCwCCC... ..CC..w..CC.. .Cw...w...wC. CC.w.CwC.w.CC C...w.w.w...C C..C.www.C..C wwwwwwwwwwwww C..C.www.C..C C...w.w.w...C CC.w.CwC.w.CC .Cw...w...wC. ..CC..w..CC.. ...CCCwCCC...')
+art('moth','..k...k.. ...k.k... .kkkBkkk. kDCkBkCDk kCDDkDDCk kDBCkCBDk .kDkBkDk. ..k.k.k..')
+art('bridge','..kk.......kk.. .kffkkkkkkkffk. .keedfffffdeek. .kddkkkkkkkddk. kkddkkkkkkkddkk kfffeffeffefffk kdddedddedddedk keffefffefffeek kdddkdddkddkddk .kkk.kkk.kk.kk.')
+art('lantern','....kkk.... ...kDDCk... ...kC.Ck... ..kkAAAkk.. .kBBCCBBBk. kAAAAAAAAAk .kbghhhgbk. .kbhwwwhbk. .kbghhhgbk. .kbfgfgfbk. kBBBAAABBBk .kkkkkkkkk.')
+art('hut','.......kk...... ......kggk..... .....khhggk.... ....khggffgk... ...kggffegffk.. ..kgffefefeffk. .kffefefeeefefk keededddededdek .kkhggggggghkk. ..kfgkkkghgfk.. ..kfkbbbkfffk.. ..kfkbbbkffek.. ..kekbbbkedek.. ..kkkkkkkkkkk..')
+art('cave','.....kkkkk..... ...kkDDCCCkk... ..kDDCCCCCBBk.. .kCCCCBBBBBBAk. .kCCBBkkkkBBAk. kCBBBkbbbbkBBAk kCBBAkbbbkkkBAk kBBAkkbkkkAkAAk kAAAkkk..kkAAAk .kkk.......kkk.')
+art('nest','.ke.........fk. .kfkk.....kkgk. kffdekkkkkdefek kegffdcccdffgek .kdeffgggfeddk. .kffdeeeedfffk. ..kdeffffdedk.. ...kddeddddk... ....kkkkkkk....')
+art('acorn','......kk..... .....kek..... ....kkdkk.... ..kkfeefekk.. .kfefefefedk. kdededededdck kccccccccccck .kgffffffeek. .khfgkkkefdk. .kgfkbbbkeek. ..kekbbbkdk.. ..kdkbbbkck.. ...kkkkkkk...')
+art('tent','......k....... .....kgk...... ....khfgk..... ....kgfogk.... ...kfgrofgk... ..kfgkbrofgk.. ..kgkbbkrofgk. .kfgkbbbkrofk. .kgkbbkbkroogk kffkbbkbkrrork kkgkkkkkkggkkk')
+art('pot','..kkkkkk....... .kiffppikkkkk.. .kfeeddpeeffek. kfekkkkpeeeedk. kekbbbbkeeeedk. kekbbbbkddddck. kdkbbkkkdddcck. .kdkkkkdcccck.. .kdddddckkkk... ..kkkkkk.......')
+art('stump','..kkk....kkk.. .kmylkkkkyljk. .kjjghgghgjjk. .kehffddffelk. .kdegggggfedk. .kcdeddddcdck. .kdcekkkdcdek. .keckbbbkdcdk. kddckbbbkdcedk kecckbbbkccdck kkkk.....kkkkk')
+art('caphouse','.....kkkkk..... ...kkorrrrkk... ..kiiowwrrrok.. .kwworrooorwwk. kiorroorrorrrok krrwwrrrwwrrrrk kddddccddddccdk .kkhhgggggggkk. ..khhkkkkghgk.. ..khkbbbbkggk.. ..kgkbbbbkfgk.. .kggkbbbbkfgfk. .kkkkkkkkkkkkk.')
+art('frond','......kmk..... ...kk.kmk.kk.. ..kymkkmkkymk. ...klmlmlmlk.. .kk.kljlmlk.kk kymkkkjjjkkmmk .kllmmjmmlllk. ..kkjjljjjkk.. .kmymljlymlk.. kjjllkjklljjk. .kkk.kjk.kkk.. .....kkk......')
+art('berry','....kkkkk.... ..kkymmmlkk.. .kmlorlmymlk. kyymlrmlorlmk kmlmlmjlrrjlk klorjlymljmlk .krlmljlorjjk .kjjlljjrjjk. ..kkjjjjjkk.. ...kdk.kdk... ...kkk.kkk...')
+art('reeds','..kk........ ..kfk...kk.. ..kek...kfk. ..kdk...kek. ..kjk...kdk. k.kjk.k.kjk. kmklkmkkjkmk klmjlmjllmlk .kljlmjljlk. ..kjlljljk.. .kvtvuvvtvk. ..kkkkkkkk..')
+art('cactus','.....kkk.... ....kmmmk... ....kmllk... .kk.kmllk.kk kmkkkmlmkklk kmlkkmllkllk kmljkmljljjk .klmlmlljkk. ..kkkmllk... ....kmljk... ....kmljk... ...kffefek.. ...kkkkkkk..')
+art('clover','..kk..kk... .kymkkymk.. .kmlkmlmk.. ..kjljjk... .kmljlmk... .kllkjlk.kk ..kkjkkkklk ....kjkmljk ....kjljkk. .....kkk...')
+art('shroom','....kkkk..... ...kiwrok.... ..koworrrk... .krrroowrrk.. .kdddddddk... ..kkhhkk.kkk. ....khk.kigfk ....kgkkefefk .kkkhgkkkggkk kljkgfkmlkgk. .kkkkkkkkkk..')
+art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk....kBmk. .kCBk....kClk. .kDBk....kCBk. .kBAk....kBAk. kCCBBk..kCCBBk kBAAAk..kBAAAk .kkkk....kkkk.')
+art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
+art('turnEgg','....kkkk.... ..kkgffgkk.. .kgfkkkkfgk. .kfk....kfkk kfk....kfffk kgk.....kfk. kgk......k.. kfk......... .kfk...kkk.. .kgfkkkfgk.. ..kkgffkk... ....kkkk....');
+art('heater','....kkk.... ...kAAAk... ...kkkkk... ...kxxxk... ...kofok... ...kxoxk... ...kofok... ...kxoxk... ...kofok... ...kxxxk... ....kkk....')
+art('cooler','.kkkkkkkkk. kwwwwwwwwwk kwqwwqwwqwk kwwqwqwqwwk kwwwqqqwwwk kwqqqzqqqwk kwwwqqqwwwk kwwqwqwqwwk kwqwwqwwqwk kDDDDDDDDDk .kkkkkkkkk.')
+art('mister','.....kkkk... ....kxqqsk.. ....kxqqsk.. ..kkkkkkkkk. .kgfffffffdk .kxwqqqqqsk .kxqqqqqqsk .kxqqqqqssk .kqqqqqsssk .kgfffffffdk ..kkkkkkkkk.');
+art('feeder','kkkkkkkkkkkk kuuuuuuuuuvk kuwfdfdfdfvk kuwdfdfdfdvk .kufdfdfdvk. ..kufdfdvk.. ...kkkkkk... ..kooorrrrk. ..korrrrrbk. ...kkkkkk... ....kfdk.... .....kk.....');
+art('crew','...kkkkk... ..kwhwhwhk. .kwhwhwhwhk kwhwhwhwhDk khDhDhDhDCk .kkkkkkkkk. ..k.k.k.k..');
+art('incubator','....kkkkk.... ..kkuuuuukk.. .kuwukkkuuvk. .kwukwwhkuvk. kuuukwhhkuuvk kuuukhhfkuuvk kuuuukkkuuuvk kkkkkkkkkkkkk kgffrfffgffdk kdddddddddddk .kkkkkkkkkkk.');
+art('shellEgg','....kkk.... ...khwwk... ..khwggwk.. .khwwghwwk. .khwwwwgwk. khggwwggwhk khggwwwwwhk khhwwgghhfk .kfhhhhffk. ..kfffffk.. ...kkkkk...')
+art('basketTrap','...kkkkkkk... ..kfdddddfk.. .kek.....kek. .kdk.....kdk. kgggggggggggk kddfddfddfddk .kffeffefffk. .kdedddededk. ..keefeefek.. ...kkkkkkk...')
+art('trapMini','.kkkkk. k.....k kgggggk kedededk .kdedk. ..kkk..'.replace('kedededk','kededek'))
+art('phone','.kkkkkkk. kcccccccc kqqqqqqqk kqqqmmqqk kqqmllmqk kqqmllmqk kqqqjqqqk kjmjjmjjk kjjjjjjjk kcccgcccc .kkkkkkk.')
+art('tick','.......kk ......kwk k....kwk. kk..kwk.. kwkkwk... .kwwk.... ..kk.....')
+art('meshTrap','...kkkkkkk... ..kxtxtxtxk.. .ktxtxtxtxtk. kxtxtkkktxtxk ktxtkbbbktxtk kxtxkbbbkxtxk ktxtkbbbktxtk kgggggggggggk .kdddddddddk. ..kkkkkkkkk..')
+art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkkefk. .kekbbbbkddk. .kekbbbbkddk. .kekbbbbkddk. kdegfffffgdek .kkkkkkkkkkk.')
+
+// Ordering is stable for saves. The first three spots match the Forest map.
+const baitKinds=[
+ {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl'],hint:'Look in the soil around the log.'},
+ {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird'],hint:'Check the new leaves for nymphs.'},
+ {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion'],hint:'Watch for larvae in the shallows.'}
+];
+const baitCapacity=6,moistSpan=6*3600000,spawnPeriod=8500;
+art('scrapBowl',`
+....l...r...
+...lm..rrg..
+..lmgghhrhg.
+kkkkkkkkkkkk
+kgggggggggdk
+.kdgggggdck.
+..kdddddck..
+...kkkkkk...`);
+art('worm','..kkk....... .kiipk.....k kioorpk...kik kpkkorpk.kirk .k.kporpkpork ...kkporriok .....kkkkkk.')
+art('aphid','..k...k.. .k.kkk.k. ..kyymk.. .kmwymmk. kklmyllkk .kjlmmlk. k.kljlk.k ...kkk...')
+art('blueFly','..kk...kk.. .kxxk.kxxk. kxwwxkxwwxk kqxqbbbqxqk .kkkCBBkkk. .kkrAAArkk. ..kAzszAk.. .k.kzqzk.k. ...kAAAk... ....kkk....')
+art('larva','........kk. ......kkhhk ....kkhhgfk .kkkhgghfk. khghghffk.. kfgffkkk... .kkkk......')
+art('trowel','.........kk. ........kefk .......kefdk ......kefdk. .....kBek... ...kkDBk.... .kkDDCk..... kDDCCCBk.... kDCBBBk..... kCBBkk...... kkkk........')
+art('softBrush','..........kk .........kfk ........kfdk .......kfdk. ......kfdk.. .....kCBk... ...kkDCk.... ..kgggk..... .khhgfk..... khwhgfk..... kggffk...... .kkkk.......')
+art('dipNet','..kkkkkk..... .kwwwwwxk.... kxkxxxxkxk... kxxkkkkxxk... kuxxuxxxuk... .kuxxxxuk.... ..kuuuukdk... ...kkkkkefk.. ........kefk. .........kefk ..........kk.')
+
+// Versioned local save. Times in milliseconds, needs measured in waking hours.
+const HR=3600000,DAY=24*HR,KEY='tinyHabitat.v1';
+const stock={
+ soil:['Soil bag',10,6,'Spread soil to grow plants and hold water.'],
+ sand:['Sand bag',10,6,'Four sandy tiles add 2°C. Water drains away.'],
+ water:['Water jug',6,8,'Pour on soil, in a dish or in a pond liner.'],
+ pond:['Pond liner',15,1,'Needs 2 by 2 tiles. 6 pours fill it for 3 moisture. Two side by side make a large pond in a large tank.'],
+ dish:['Water dish',4,1,'Fill with 1 pour for drinking water and 1 moisture.'],
+ twigs:['Twigs',6,1,'A little shelter adds 1 cover.'],
+ leaves:['Leaf litter',8,1,'Adds 2 cover. Damp soil makes rich humus.'],
+ grass:['Grass tuft',8,1,'Plant on soil for 2 greenery.'],
+ rock:['Rock',10,1,'Adds 2°C and 1 cover.'],
+ moss:['Moss',12,1,'Adds 1 greenery and 1 moisture.'],
+ flower:['Flower',18,1,'Adds 1 greenery and attracts pollinators.'],
+ log:['Log',20,1,'A shady home with 3 cover.'],
+ lamp:['Heat lamp',40,1,'Adds 6°C and 2 light. Warms rocks.'],
+ lily:['Star lily',16,1,'Glows at night. Adds 2 greenery and counts as a flower.']
+};
+for(let [id,[name,cost,effects,desc]] of Object.entries(furnishings))stock[id]=[name,cost,1,desc];
+Object.assign(stock,{
+ coir:['Coir',12,6,'Coconut fibre. Works like soil and stays damp twice as long.'],
+ gravel:['Gravel',10,6,'Four tiles take off 2°C. Water drains away.'],
+ bark:['Bark chips',10,6,'Every three tiles add 1 cover. Water drains away.']
+});
