@@ -14,7 +14,8 @@ function rollCritter(kind,moonlit=MOONLIT){
 // Any trap that can bring one of the four can bring any of its kinds, once the first has been met. Kinds still to be found are likelier.
 function rollBreed(kind){
  if(!breeds[kind]||!state.known.includes(kind))return 0;
- let w=[45,...breeds[kind].map(k=>state.sorts?.[k]?13:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
+ // The first repeat of any species that has other kinds always brings one of them, so a new player soon learns that they exist.
+ let w=[breedNames.some(k=>state.sorts?.[k])?45:0,...breeds[kind].map(k=>state.sorts?.[k]?13:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
 }
 function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,

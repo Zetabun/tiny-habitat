@@ -85,8 +85,11 @@ function drain(p,wake){
  p.food=max(0,p.food-rate*25);p.drink=max(0,p.drink-rate*25);p.fun=max(0,p.fun-wake*100/3)
 }
 function thrive(t,p,c,end,h,wake){
- let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,kept=p.drink>=10&&p.scrapAt!=null&&end-p.scrapAt<DAY,hard=starved&&wake>0&&!kept||cosy<10;
- p.low=starved?p.low+h:0;p.glum=bored?(p.glum||0)+wake:0;p.health=clamp(p.health+(hard?-4:bored||starved?0:5)*h,0,100);
+ let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,filthy=cosy<10;
+ p.low=starved?p.low+h:0;p.grim=filthy?(p.grim||0)+h:0;
+ // One good visit a day keeps anyone well. Hunger, thirst and dirt only do harm after a whole day of it.
+ let hard=starved&&wake>0&&p.low>=WARN_HOURS||p.grim>=WARN_HOURS;
+ p.glum=bored?(p.glum||0)+wake:0;p.health=clamp(p.health+(hard?-4:bored||starved?0:5)*h,0,100);
  if(cosy>=70)p.good+=h;
  // Too warm or too cold pauses growing up, but never harms anyone.
  if(!tempOff(p.kind,c,p))goodTime(p,h,cosy,rest);
@@ -254,6 +257,8 @@ function livingEvents(t,p,end,sleep,c){
  }
 }
 // Compare once at the end of a real absence. Opening this panel never grants a reward.
+// A short break only gets a page for news that matters. Switching apps for a minute should not cost a tap.
+const BREAK_MS=30*60000,bigNews=['heart','alert','sulk','shellEgg','carrier','gem'];
 let absence=null,awayPage=0;
 const freshBabies=()=>[...carried(),...state.tanks.map(t=>t.young)].filter(p=>p?.fresh).length;
 function snapshot(t){
@@ -314,6 +319,7 @@ function resumeWorld(n=now()){
  for(let id of (s.finds||[]).slice(found))common.push(['gem','Found '+treasures[id][0]]);
  if(common.length)pages[0].rows.unshift(...common);
  for(let q of pages)q.rows.unshift(...q.urgent);
+ if(elapsed<BREAK_MS&&!pages.some(q=>q.rows.some(([icon])=>bigNews.includes(icon)))){s.seenAt=n;return save()}
  pages.sort((a,b)=>!!b.urgent.length-!!a.urgent.length);
  absence={elapsed,pages:pages.flatMap(q=>Array.from({length:Math.ceil(q.rows.length/7)},(_,i)=>({...q,rows:q.rows.slice(i*7,i*7+7)})))};
  s.seenAt=n;save();awayPage=0;

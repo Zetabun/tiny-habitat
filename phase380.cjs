@@ -42,7 +42,7 @@ function run(){
  // ---- The first catch is always the kind the critter is named after. After that, the ones still to find are likelier.
  steady(()=>{fresh();for(let b in breeds)for(let i=0;i<60;i++)assert(!rollCritter(b).breed,'The first one is the usual kind');
  state.known=kinds.slice();for(let k of kinds)if(!breeds[k])for(let i=0;i<20;i++)assert(!('breed' in rollCritter(k)));
- for(let b in breeds){let n=[0,0,0,0];for(let i=0;i<4000;i++)n[rollBreed(b)]++;assert(n[0]>1500&&n[0]<1950,n.join());for(let i of [1,2,3])assert(n[i]>620&&n[i]<920,n.join())}
+ for(let b in breeds){state.sorts=undefined;for(let i=0;i<80;i++)assert(rollBreed(b)>0,'The first repeat is always a new kind');state.sorts={[breeds[b==='Frog'?'Spider':'Frog'][0]]:{at:clock}};let n=[0,0,0,0];for(let i=0;i<4000;i++)n[rollBreed(b)]++;assert(n[0]>1500&&n[0]<1950,n.join());for(let i of [1,2,3])assert(n[i]>620&&n[i]<920,n.join())}
  state.sorts={'Pool frog':{at:clock}};let n=[0,0,0,0];for(let i=0;i<6000;i++)n[rollBreed('Frog')]++;assert(n[1]<n[2]*.8&&n[1]<n[3]*.8,'Found kinds come less often');ok()});
  console.log('Which kind turns up passed');
  // ---- Finding a kind pays once, and all three pay a little more.

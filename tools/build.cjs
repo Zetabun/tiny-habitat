@@ -19,6 +19,9 @@ function build(){
  const shell=fs.readFileSync(path.join(src,'page.html'),'utf8'),at=[];if(shell.split(MARK).length!==2)throw Error('src/page.html needs one line that says '+MARK.trim());
  // Line numbers count from the script tag, as test errors do.
  let line=2,code='';for(const f of ORDER){const text=fs.readFileSync(path.join(src,f+'.js'),'utf8');if(!text.endsWith('\n'))throw Error(f+'.js must end with a new line');at.push([f,line]);line+=text.split('\n').length-1;code+=text}
+ // Every file shares one scope, so a second function of the same name would quietly replace the first.
+ const names=[...code.matchAll(/^(?:async )?function (\w+)/gm)].map(m=>m[1]),twice=names.filter((n,i)=>names.indexOf(n)!==i);
+ if(twice.length)throw Error('Two functions share a name: '+twice.join(', '));
  return {html:shell.replace(MARK,()=>code),at}
 }
 module.exports={build,ORDER};

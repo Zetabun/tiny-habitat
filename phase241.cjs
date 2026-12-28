@@ -44,7 +44,7 @@ function run(){
  {let t=asleepFrog(),m=caughtOne('Frog',{name:'Moss',gender:t.pet.gender==='Male'?'Female':'Male'});state.wild.carrier=[];delete m.held;m.feeds=1;m.born=clock;m.food=40;routine(t,m);initLife(m);t.mate=m;assert(!dozing(t));care(t,'food',20);assert.equal(m.food,100);m.born=clock-DAY;m.food=t.pet.food=40;care(t,'food',20);assert.equal(m.food,40);assert(toast.includes('They sleep'));}
  // ---- Hunger harms nobody who cannot be fed, and nothing asks for a meal that would be refused.
  {let t=asleepFrog({food:0,drink:0,health:80});for(let i=0;i<8;i++)advance(t,clock+=HR);assert(t.pet.health>=80,'Asleep '+t.pet.health);assert.equal(bayAlert(t)?.[1]==='Hungry'||bayAlert(t)?.[1]==='Thirsty',false);for(T=0;T<200;T+=10)assert(!guide(t,stats(t)).includes('Open Care'),guide(t,stats(t)));T=5;
- clock=noon+30*HR;t.last=clock;assert(!sleepAt(t.pet,clock));t.pet.low=0;let h=t.pet.health;advance(t,clock+=HR);assert(t.pet.health<h,'Awake and starving still hurts');assert(['Hungry','Thirsty'].includes(bayAlert(t)[1]))}
+ clock=noon+30*HR;t.last=clock;assert(!sleepAt(t.pet,clock));t.pet.low=WARN_HOURS;let h=t.pet.health;advance(t,clock+=HR);assert(t.pet.health<h,'Awake and starving still hurts');assert(['Hungry','Thirsty','Leaving'].includes(bayAlert(t)[1]))}
  console.log('Sleeping critters, first meals, emergencies, pairs and hunger passed');
  // ---- The guide lists every night critter with the best open spot, and only real places.
  {assert.deepEqual(copy(nightOwls()),['Snail','Hedgehog','Firefly','Toad','Spider','Scorpion','Axolotl','Earthworm','Ember drake']);for(let k of kinds)assert.equal(sleepAt({kind:k,born:0},night),!nightOwls().includes(k),k);

@@ -2,6 +2,22 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 42 · The first two weeks
+
+A check of the pace after ten updates, with `tools/balance.cjs`, a played first hour and frame times. No new features.
+
+- **Found: once-a-day players had unwell critters.** Health averaged 60, and a cricket reached 0 by day 8 although it was fed, watered and cleaned at every visit. Its dish ran dry in the day, which cancelled the protection of scraps, and a day of chores counted as filth. A full meal protected less than scraps did.
+- **The rule now:** hunger and thirst only harm once `p.low` reaches `WARN_HOURS` (24), the same moment the leaving warning starts. Filth (comfort below 10) has its own count, `p.grim`, with the same limit. Three days without care still ends in an adventure. This replaces the scraps rule (`kept`) in Phase 34. `scrapAt` now only times the next scraps.
+- **Found: one trap a visit was too slow for them.** They met 8 species in two weeks. The first ordinary trap of a day (`dawnTrip`) now takes up to `DAWN_MS` (two minutes) and always works. `wild.dawn` holds the day it was used, and the trap has `dawn`. A new game's first day already has two quick traps, so it starts on the second. Partner trips do not use it up. It is guaranteed inside `oddsAt`, so every page shows the right odds.
+- **Found: the newer kinds came late.** The first repeat of any species with kinds now always brings another one (`rollBreed`). After that the odds are as before.
+- **Found: short breaks.** While you were away opened after one minute, even with nothing to say. Under `BREAK_MS` (30 minutes) it needs an icon from `bigNews`.
+- **Drawing.** Large tanks took three times as long as small ones. `still` draws an unchanging picture once per tank and copies it: the hills, the trees behind the glass and the ground. `groundKey` must hold everything the ground's look depends on. Nothing that moves or reads `T` may go inside. Frames have 35 to 50% fewer shapes, a large tank takes about a third less time, and the pictures match 0.41.0 pixel for pixel.
+- The build now stops if two functions share a name, because the second quietly replaces the first.
+- **The simulator** is up to date with everything since 0.34. Partners it fetches now join their mate, kinds nobody has kept get a home first, and it watches habits, buys lamps and counts cards.
+- Middle of 14 simulated runs, before and after: a once-a-day player meets 12 species in two weeks (was 8), three visits a day 17 (was 15), and many visits 19 (the same). First pairs, adults and bays 2 and 4 come when they did. Everyone's health stays near 100 on one visit a day.
+- Still slow, on purpose: a once-a-day player meets the first extra kind around day 14 and the first habit around day 21.
+- `phase420.cjs` covers all of this.
+
 ## Phase 41 · A tune and twelve habits
 
 - **The music has a theme.** The user asked for a repeated melody that stays in the head, in the same soft style. This replaces the note in Phase 39 that tunes hardly ever repeat. `theme` holds it bar by bar, once in four beats and once as a waltz for the shop. The hook is its first two bars.

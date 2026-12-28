@@ -25,6 +25,8 @@ function run(){
  }
  assert.equal(readings(stats(sunny)).map(q=>q.word).join('/'),'Dry/Cosy/Sparse/Warm/Lit');
  assert.equal(readings(stats(pond))[0].word,'Wet');
+ // Backgrounds are normally drawn once and copied. Here every layer is drawn, so the two views can be compared.
+ still=(t,name,key,x,y,w,h,fn)=>fn();
  let front=ctx,full=[],mini=[],paint=paintHabitat;
  paintHabitat=function(t,c,build,small){
  let log=[];ctx.record=log;

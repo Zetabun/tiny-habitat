@@ -3,10 +3,28 @@
 const groundInk={soil:['d','c',['c','e']],coir:['e','d',['d','f','c']],sand:['g','g',['h','f']],gravel:['B','B',['C','D','A']],bark:['c','c',['b','d','e']]};
 function pebbles(x,y,r){for(let j=0;j<10;j++){let u=x+r(17),v=y+r(13),n=r(4),w=2+r(3);rect(u,v+1,w,2,'A');rect(u,v,w,2,'CDCB'[n]);if(n<3)dot(u,v,n===1?'w':'D')}}
 function chips(x,y,r){for(let j=0;j<11;j++){let u=x+r(16),v=y+r(14),n=r(3);if(r(2)){rect(u,v,4,2,'def'[n]);rect(u,v+2,4,1,'b')}else{rect(u,v,2,3,'def'[n]);rect(u+2,v,1,3,'b')}}}
+// Pictures that only change when their key does are drawn once for each tank, then copied. Everything in one must be opaque or lie on something that is.
+const stills=new WeakMap();
+function still(t,name,key,x,y,w,h,fn){
+ if(fineness>1||dye>=0)return fn();
+ let all=stills.get(t);if(!all)stills.set(t,all={});
+ let a=all[name]??={image:document.createElement('canvas')};
+ if(a.key!==key||a.w!==w||a.h!==h){
+ let main=ctx;Object.assign(a,{key:null,w,h});a.image.width=w;a.image.height=h;
+ try{ctx=a.image.getContext('2d');ctx.save();ctx.translate?.(-x,-y);fn();ctx.restore();a.key=key}finally{ctx=main}
+ }
+ ctx.drawImage(a.image,x,y)
+}
+// Everything about the ground that floorArt draws the same way in every frame.
+function groundKey(t,base,wet,build){
+ let bare=t.cells.some(b=>b.g||b.o),n=now();
+ return base+wet+!!build+bare+t.cells.map(a=>(a.g||'-')+(a.w>1?2:a.w?1:0)+(a.o==='dish'||a.o==='pond'?'p':'')+(!a.w&&a.g==='soil'&&n-a.placed>DAY?'d':'')).join()
+}
 function floorArt(t,l,top,build,c,mini){
  let sand=c.sand>=4,wet=c.moist>=4;
  let base=sand?'#af8760':wet?'#397963':'#64906a';
- let {w,h}=area(t);rect(l,top,w,h,base);
+ let {w,h}=area(t);
+ still(t,'floor',groundKey(t,base,wet,build),l-10,top-14,w+20,h+24,()=>{rect(l,top,w,h,base);
  for(let [i,a] of tilesOf(t)){
  let [x,y]=tilePoint(i),r=rng(i*847+77),soil=loamy(a),mud=soil&&a.w&&!['dish','pond'].includes(a.o);x-=10;y-=8;
  if(a.g){
@@ -34,6 +52,7 @@ function floorArt(t,l,top,build,c,mini){
  if(!sand){
  for(let j=0;j<floor(w/13);j++){let x=l+7+j*13;leaf(x,top+4,j%2?1:-1,6,'j','l');if(wet)spr('moss',x,top+1)}
  }
+ });
  groundEdges(t,build);if(!build)trailArt(t);
  for(let [i,a] of tilesOf(t))if(a.o)objectArt(t,i,a,mini);
  if(!build){naturalArt(t,c);matureArt(t);gardenArt(t);findArt(t)}
@@ -131,8 +150,11 @@ function vitrine(t,c){
  for(let i=0;i<w/11+1;i++){oval(l+i*11,base,18,round(10+6*sin(i*1.8)),'f');oval(l+i*11,base,12,round(5+4*sin(i*2)),'e')}
  for(let i=0;i<floor(w/32);i++)spr('rock',l+13+i*32,base-1,1,i%2,{C:'f',B:'e',A:'d'})
  }else if(c.green>1||c.moist>1){
+ still(t,'trees','',l,base-z,w,z,()=>{
  for(let i=0;i<w/17;i++){let x=l+2+i*17;grove(x,base+2,8,119+i);if(i%3===1)vine(x,base-z,min(z-3,9+i),i+3)}
- for(let i=0;i<floor(w/40);i++){let u=l+13+i*39;fern(u,base+6,5,422+i);bloom(u+sin(T+i),base-7,i%2?'h':'w')}
+ for(let i=0;i<floor(w/40);i++){fern(l+13+i*39,base+6,5,422+i)}
+ });
+ for(let i=0;i<floor(w/40);i++)bloom(l+13+i*39+sin(T+i),base-7,i%2?'h':'w')
  }
  tankScape(l,base-z,w,z);
  if(clockPhase()==='Night')alpha(.39,()=>rect(l,base-z,w,z,'z'));

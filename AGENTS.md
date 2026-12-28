@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.41.0 · Phase 41 · 28 December 2026
+Game version 0.42.0 · Phase 42 · 28 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -21,7 +21,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Critter art, coats, markings, eyes | looks sprites | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | How critters move and behave | tank-view behaviour watching | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
-| Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` | Phase 24 patch 1, Phase 7 patch 1 | check phase71 phase132 phase14 |
+| Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, drinking, live bait | care bait | `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` | Phase 34, Phase 34.1, Phase 34.2, Phase 5.1 | phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
@@ -46,7 +46,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
 | Music, sounds, volumes | sound settings | `compose` `theme` `playMusic` `fx` `ambience` `soundView` | Phase 41, Phase 39 | phase390 phase410 phase48 |
 | Saves, backups, offline play | saves offline | `valid` `validExtras` `restoreWorld` `save` `offlineView` | Phase 35.1, Phase 13.2, docs/GAME.md | phase351 phase132 phase61 phase45 |
-| Balance and pacing | - | `tools/balance.cjs` | Phase 14, Phase 24 patch 2, Phase 33 | phase14 phase242 |
+| Balance and pacing | - | `tools/balance.cjs` | Phase 42, Phase 14, Phase 24 patch 2, Phase 33 | phase420 phase14 phase242 |
 
 ## Rules that always hold
 
@@ -61,6 +61,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Critters are caught, never given. Nothing dies. Elders return to the wild and are remembered.
 - Most critters sleep from 9 pm to 9 am, and night critters the other way round. Sleeping critters cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
+- One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
 - The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.

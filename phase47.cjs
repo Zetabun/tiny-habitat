@@ -77,7 +77,7 @@ function run(){
  dismiss()
  }
  console.log('Classic migration, colour odds, unique displays, import rejection and phone bounds passed');
- t=fresh();p=t.pet;let start=n-300000;p.born=t.last=state.seenAt=start;p.food=p.drink=25;
+ t=fresh();p=t.pet;let start=n-HR;p.born=t.last=state.seenAt=start;p.food=p.drink=25;
  t.cells[4]={g:'soil',o:'grass',at:start,yieldPct:100};t.cells[1]={o:'dish',w:1,dry:n+DAY};
  state.slots=2;let other=newTank(start);state.tanks.push(other);
  other.plan={kind:'Snail'};arrive(other,start);other.pet.name='Cloud';

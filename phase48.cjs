@@ -74,7 +74,7 @@ function run(){
  assert.equal(t.totals.ate,1);assert.equal(t.totals.drank,1);assert.equal(other.totals.ate,1);
  assert.ok(s.pages.some(a=>a.id===4));assert.ok(absence.pages.some(a=>a.rows.some(r=>r[1].includes('Tips'))));
  tap('Continue');assert.equal(panel,'settings');resumeWorld();assert.equal(state.coins,balance+4);assert.equal(absence,null);
- dismiss();watchMode(true);learn(t,p,1200,clock);document.hidden=true;document.onvisibilitychange();clock+=600000;document.hidden=false;document.onvisibilitychange();assert.equal(p.studied,1200);assert.equal(panel,'');watchMode(false);assert.equal(panel,'away');tap('Continue');
+ dismiss();watchMode(true);learn(t,p,1200,clock);document.hidden=true;document.onvisibilitychange();clock+=HR;document.hidden=false;document.onvisibilitychange();assert.equal(p.studied,1200);assert.equal(panel,'');watchMode(false);assert.equal(panel,'away');tap('Continue');
  t=fresh();s=shopData();clock+=11*HR;resumeWorld(clock);assert.equal(s.visits,16);assert.ok(s.tips<=16);assert.equal(state.barrel,2);
  let tips=s.tips;resumeWorld(clock);assert.equal(s.tips,tips);
  t=fresh();p=t.pet;p.food=31;t.cells[3].yieldPct=100;let start=copy(state);

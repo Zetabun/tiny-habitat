@@ -457,7 +457,7 @@ function forestView(){
  txt(wildTime(trapLeft(z)),X,y+161,'w','center',2);
  trapBar(z,X-73,y+181,146);txt('Finished by '+clockText(z.start+trapSpan(z)),X,y+192,'u');
  textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+212,160);
- txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to two hours.':'Your catch stays safe in the trap.',X,y+246,'j');
+ txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to two hours.':z.dawn?'The first trap each day is a quick one.':'Your catch stays safe in the trap.',X,y+246,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)
  }else{
@@ -486,7 +486,7 @@ function forestView(){
  choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
- txt(first?'First catch guaranteed':soon?'A new species, guaranteed':rate+'% catch chance in 2 hours',X,y+203,'w');
+ txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 2 hours',X,y+203,'w');
  txt(first?'In less than ten seconds!':soon?'In about ten minutes':'Likely find   '+(known?best:'someone new'),X,y+219,'y');
  if(calm)txt('Who will it be?',X,y+232,'u');
  else{hit('See catch odds',X-85,y+195,170,48,()=>show('odds'));txt('Tap to see who lives here',X,y+232,'u')}
@@ -639,7 +639,7 @@ function oddsView(){
  if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });
- txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
+ txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':dawnTrip()?'The first trap today always works':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
  if(spotID===ROCKPOOL){let q=seaAt();frame(X-85,y+180,170,32,q.low?'y':'w',q.low?'j':'d','h');spr('drop',X-74,y+195);txt(tideNote(),X-64,y+185,'b','left');txt(q.low?(met('Hermit crab')?'Hermit crabs are ':'One visitor is ')+crabLuck()+' times as likely':'The pool is under water for now',X-64,y+198,q.low?'j':'c','left');hit('Tide times',X-85,y+180,170,32,openTides)}
  else textBlock(seasonOpen()?'Traps, bait, tracks, weather and the season change who comes.':weatherOpen()?'Traps, bait, tracks and the weather change who comes.':'Approximate odds. Traps, bait and fresh tracks change who comes.',X,y+186,156);
  frame(X-85,y+214,170,29,'#2b2f66','z','#7f8fdc');spr('moon',X-72,y+228);txt(moonChance()>MOONLIT?'Moonlit chance is up to '+round(moonChance()*100)+'%':'1 catch in '+round(1/MOONLIT)+' is Moonlit',X-3,y+224,'w');frame(X+68,y+221,13,15,'w','k','w',1);txt('?',X+75,y+225,'z');hit('About Moonlit',X-85,y+214,170,29,()=>openMoon());

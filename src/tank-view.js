@@ -44,12 +44,14 @@ function depth(){
 function paintHabitat(t,c,build,mini){
  let {l,top,w,z}=area(t),ridge=top-z;
  ctx.save();ctx.beginPath();ctx.rect(l,ridge-1,w,z+3);ctx.clip();
+ still(t,'hills','',l,ridge,w,z,()=>{
  rect(l,ridge,w,z,'u');
  for(let a=0;a<w;a+=7){let v=top-4+sin(a/16)*3;
  oval(l+a,v,10,round(z*.53+sin(a/6)*3),'t');oval(l+a,top,10,round(z*.28+sin(a/8)*3),'a')}
  for(let i=0;i<w/22;i++)fern(l+4+i*22,top+6,3,88+i);
  for(let i=0;i<w/45;i++)bloom(l+13+i*45,top-5,i%2?'g':'w');
  for(let u of [l+4,l+w-12])alpha(.57,()=>{line(u,ridge+8,u+5,ridge,'w',2);line(u+6,ridge+6,u+9,ridge,'w')});
+ });
  ctx.restore();vitrine(t,c);rect(l,top-1,w,2,'n');
 
  floorArt(t,l,top,build,c,mini);
