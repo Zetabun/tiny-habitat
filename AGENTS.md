@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.69.0 · Phase 69 · 29 December 2026
+Game version 0.70.0 · Phase 70 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -34,16 +34,17 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42, Phase 14, Phase 33 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs and Moonlit blooms, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
-| Garden critters, pots by the door, garden bait, plants no shop sells | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `liftPot` `rustle` `yardFindView` `pottingView` `noteStrip` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
+| Garden critters, pots by the door, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `liftPot` `rustle` `yardFindView` `pottingView` `noteStrip` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, daily food, finds, treasures, tank gifts that are never sold | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` `validCrows` | Phase 59 | phase590 |
-| The Back Garden: plots, daily jobs, wild guests, and the basket that must never become coins | back-garden building store | `yard` `workPlot` `takeGathered` `squareBasket` `yardGuests` `garden` `paintYard` | Phase 58 | phase580 |
+| The Back Garden: plots, daily jobs, wild guests, and the basket that must never become coins | back-garden building store | `yard` `workPlot` `squareBasket` `yardGuests` `paintYard` | Phase 58 | phase580 |
 | Living terrariums: self-sown cover, ageing wood, tiny life | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `easing` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
 | Water plants, pond book, cuttings, fish and plant help, water toys, snails, shrimps | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `pondScene` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
+| Photo challenges, their prints and photo string | photo-challenges fieldbook play | `snaps` `snapNow` `snapPhoto` `snapsView` `printString` | Phase 70 | phase700 |
 | Toys on land, and pages that introduce a new part once | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Large hiding places and backdrops in water tanks | hideouts water-tank building | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` `footprint` | Phase 51 | phase510 |
-| Map areas: River and Lake, Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `wetSpot` `fishPool` `riverside` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
-| Special habits: extra kinds, fish, and the first twenty species | signatures fish-habits water-tank habits behaviour watching fieldbook | `signatures` `signPoint` `signArt` `observe` `swimSpot` `habitArt` `signTurn` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
+| Map areas: River and Lake, Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
+| Special habits: extra kinds, fish, and the first twenty species | signatures fish-habits water-tank habits behaviour watching fieldbook | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `tripView` `goalsView` | Phase 54, Phase 53 | phase540 phase530 |

@@ -71,7 +71,7 @@ function albumView(){
  if(q){
  let has=tierDone(q),left=q[0]-m.got.length;oval(x+22,v+24,17,17,has?'#2b2f66':'p');spr(q[4],x+22,v+24,2,false,has?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
  txt(q[2],x+44,v+5,'j','left');if(!has)textBlock(q[3],x+44,v+17,122,'b','left',10);else textBlock(q[3],x+44,v+17,pick==='telescope'||pick==='nightsky'||decor[pick]?80:122,'b','left',9);
- if(has)btn(pick==='telescope'?moonAt(pick)>=0?'See it':'Place':decor[pick]?'Decor':'Use it',x+126,v+13,41,24,()=>{if(pick==='telescope')placeMoon(pick);else if(decor[pick]){decorPage=1;show('decor')}else useNightSky()},'green');
+ if(has)btn(pick==='telescope'?moonAt(pick)>=0?'See it':'Place':decor[pick]?'Decor':'Use it',x+126,v+13,41,24,()=>{if(pick==='telescope')placeMoon(pick);else if(decor[pick]){decorPage=floor(keys(decor).indexOf(pick)/6);show('decor')}else useNightSky()},'green');
  else txt(left+' more',X+81,v+5,'c','right')
  }else{
  let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);

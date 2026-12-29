@@ -5,7 +5,9 @@ const decor={
  // Gifts from the warden. They change the plants and ponds in every tank.
  pads:['Pond garden',0,'lily',0,'frog'],goldbloom:['Golden flowers',0,'flower',0,'butterfly'],glowcap:['Glow mushrooms',0,'shroom',0,'glow'],
  // Rewards for finding Moonlit species. The number is how many.
- moonvine:['Moonflowers',0,'moonflower',0,1],moonpool:['Moon pool',0,'moonpool',0,3],goldmoon:['Golden moon',0,'goldmoon',0,16]
+ moonvine:['Moonflowers',0,'moonflower',0,1],moonpool:['Moon pool',0,'moonpool',0,3],goldmoon:['Golden moon',0,'goldmoon',0,16],
+ // For the first roll of photo challenges.
+ prints:['Photo string',0,'camera',0,'snaps']
 };
 let decorPage=0;
 function design(){

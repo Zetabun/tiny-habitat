@@ -8,7 +8,7 @@ const ORDER=`
 draw sprites scenery supplies-data hideouts critters-data real-life-data collections-data shop-data weeks-data traits menus-open version
 saves photos spare offline temperature moonlamp reserve pairs helpers time building incubator screen keeper menus hints shelves
 camera pond care tank-view water-tank water-plants seasons tank-floor behaviour signatures habits fish-habits shoal water-life land-toys pairs-together watching bays play nature-weeks week-trips weather counter fieldbook
-sound fanfares store water settings meals growing terrarium looks family-tree moonlit visitors stories shopfront shop-floor back-garden crows garden-life rare-plants plant-life pond-book cards mind habitat-fit home-rewards earning introductions
+sound fanfares store water settings meals growing terrarium looks family-tree moonlit visitors stories shopfront shop-floor back-garden crows garden-life rare-plants plant-life pond-book cards mind habitat-fit home-rewards earning photo-challenges introductions
 trapping map old-stories carrier conservation panels bait input
 `.trim().split(/\s+/);
 const MARK='/* game */\n';

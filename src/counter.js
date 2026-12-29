@@ -67,6 +67,7 @@ function roomWindow(y,h){
  if(fitted('lamp'))for(let d of [-1,1]){let x=X+44*d,v=y+29;rect(x,y+8,1,14,'k');alpha(.19,()=>oval(x,v,17,18,'f'));oval(x,v,9,12,'b');oval(x,v,8,10,'o');oval(x,v,6,9,'g');for(let j=-2;j<3;j++)rect(x-7,v+4*j,15,1,'e')}
  if(fitted('lily'))for(let j=0;j<3;j++){let u=X+34+j*10;rect(u-3,y+h-6,7,7,'k');rect(u-2,y+h-5,5,5,'d');spr('lily',u,y+h-11+round(sin(T+j)))}
  if(fitted('goldmoon'))goldenMoon(X-15,y+round(h*.42));
+ if(fitted('prints'))printString(y+43);
  awning(l-8,y-6,w+16)
 }
 function goldenMoon(x,y){
@@ -206,10 +207,10 @@ function decorView(){
  keys(decor).slice(decorPage*6,decorPage*6+6).forEach((k,i)=>{
  let [name,cost,icon,level,from]=decor[k],v=y+20+i*37,owned=s.owned.includes(k),active=fitted(k),locked=rank<level;
  frame(X-86,v,172,35,'w','d','g');spr(icon,X-72,v+16);
- txt(name,X-60,v+8,'b','left');txt(owned?active?'On display':'Stored':k==='crystal'?'Forage 3 times':typeof from==='number'?from+' Moonlit species':from?noticeTitle(notices.find(q=>q.id===from)):locked?'Rank '+level:cost+' coins',X-60,v+20,'c','left');
+ txt(name,X-60,v+8,'b','left');txt(owned?active?'On display':'Stored':k==='crystal'?'Forage 3 times':typeof from==='number'?from+' Moonlit species':from==='snaps'?'Photo challenges':from?noticeTitle(notices.find(q=>q.id===from)):locked?'Rank '+level:cost+' coins',X-60,v+20,'c','left');
  btn(owned?active?'Store':'Place':from||k==='crystal'?'Find':locked?'Locked':'Buy',X+31,v+5,50,24,()=>{
  if(owned){s.placed=active?s.placed.filter(a=>a!==k):[...s.placed,k]}
- else{if(typeof from==='number')return openAlbum('decor',k);if(from)return openNotice(notices.find(q=>q.id===from));if(k==='crystal')return notify('Explore - Forage three times');if(locked)return notify('Complete goals to rank up');if(!state.tanks.length)return notify('Start with a tank');if(cost>state.coins)return notify('Save a few more coins');state.coins-=cost;unlockDecor(k)}
+ else{if(typeof from==='number')return openAlbum('decor',k);if(from==='snaps'){let why=snapsShut();return why?notify(why):openSnaps(snapIds[0])}if(from)return openNotice(notices.find(q=>q.id===from));if(k==='crystal')return notify('Explore - Forage three times');if(locked)return notify('Complete goals to rank up');if(!state.tanks.length)return notify('Start with a tank');if(cost>state.coins)return notify('Save a few more coins');state.coins-=cost;unlockDecor(k)}
  dismiss();fx('win')
  },locked?'off':active?'gold':'green')
  });

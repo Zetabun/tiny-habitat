@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 70 · Photo challenges
+
+The second of the three features asked for with toys. A reason to use the camera, at the player's own pace.
+
+- **Twelve challenges** (`snaps` in `src/photo-challenges.js`), in three rolls of four. Each has a name, an icon, how to do it, and a test on the critter, its pose and its tank. The next roll opens after three of the last.
+- **`capture` asks `snapNow` first.** One photo can finish several. Each pays `SNAPCOINS` (8) once, so 96 in all. The result adds any rare moment bonus to the sum.
+- **The camera helps:** in photo mode the name of a challenge shows while the moment counts.
+- **Prints** are drawn from what `state.snaps` holds (kind, colour, seed, name and date), so they need no photo storage and survive the four photo limit in the Field book.
+- **Opening:** two named critters, then a page of its own (`snapsnews` in `intros`). The Photos tab in Collection gives the reason until then. Five tabs are as wide as their names need (`tabSpot`).
+- **Photo string** (`prints` in `decor`) for the first roll: the five newest prints in the shop window.
+- Older photos do not count, as they never recorded what was going on.
+
 ## Phase 69 · Toys for critters on land
 
 Asked for: toys for critters on land, then photo challenges, then open days, in phases, without breaking saves. This is the first of the three.

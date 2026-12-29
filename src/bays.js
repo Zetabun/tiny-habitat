@@ -313,7 +313,7 @@ let cameFrom=null;
 // ---- Places with tabs. Each tab is [name, its row in menuInfo, its panel, how to open it, why it may be closed].
 const hubs={
  'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Decor','Decor','decor',()=>show('decor')],['Visitors','Visitors','regulars',()=>show('regulars')]],
- Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
+ Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Photos','Photos','snaps',()=>openSnaps(),()=>snapsShut()],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
  Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}],['Kinds','Kinds','sorts',()=>openSorts()]]
 };
 const hubOf=p=>keys(hubs).find(k=>hubs[k].some(a=>a[2]===p)),hubTab=k=>keys(hubs).flatMap(h=>hubs[h]).find(a=>a[1]===k),tabShut=a=>menuShut(a[1])||a[4]?.()||'';
@@ -322,11 +322,16 @@ const hubShut=h=>hubs[h].some(a=>!tabShut(a))?'':tabShut(hubs[h][0]);
 function openHub(h){let a=hubs[h].find(a=>!tabShut(a));if(a)door(a[1],a[3])()}
 // The title and tabs stay in the same place on every tab. Only the bottom edge moves, to fit what is inside.
 const HUB=345;
+// Four tabs or fewer share the width evenly. Five are as wide as their names need.
+function tabSpot(list,i){
+ let n=list.length,w=floor((172-2*n)/n);if(n<5)return [X-85+i*(w+2),w];
+ let all=list.map(a=>tw(a[0])),pad=floor((170-(n-1)-all.reduce((a,b)=>a+b,0))/n);return [X-85+all.slice(0,i).reduce((a,b)=>a+b+pad+1,0),all[i]+pad]
+}
 function hubBox(h,s){
- let y=round((H-HUB)/2),list=hubs[hubOf(panel)],n=list.length,w=floor((172-2*n)/n),calls=navCalls();
+ let y=round((H-HUB)/2),list=hubs[hubOf(panel)],n=list.length,calls=navCalls();
  hits=[];alpha(.52,()=>rect(0,0,W,H,'k'));frame(X-92,y,184,h,'h','c','g',4);titleBar(s,y+4);
  list.forEach((a,i)=>{
- let [name,key,p,go]=a,x=X-85+i*(w+2),on=panel===p,shut=!on&&tabShut(a);
+ let [name,key,p,go]=a,[x,w]=tabSpot(list,i),on=panel===p,shut=!on&&tabShut(a);
  btn(name,x,y+31,w,21,()=>{if(on)return;if(shut)return notify(shut);menuSeen(key);go()},on?'green':shut?'off':'gold');hits.at(-1).label=name+' tab';
  if(!on&&!shut){if(isFresh(key))callMark(x+w-10,y+22,'New');else if(calls.has(key))callMark(x+w-5,y+22)}
  });

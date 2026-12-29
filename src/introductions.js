@@ -1,7 +1,7 @@
 // Pages that introduce a new part of the game once, in new games and in old ones. They come one at a time, some hours apart.
 // state.intro holds when each page was shown. From then on that part is open for good.
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
-const intros={toys:[()=>toysReady()&&landHome()>=0,'toysnews']};
+const intros={toys:[()=>toysReady()&&landHome()>=0,'toysnews'],snaps:[()=>snapsReady(),'snapsnews']};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';

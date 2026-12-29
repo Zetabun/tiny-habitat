@@ -180,7 +180,7 @@ function activityLayer(t){
  let good=(x,y)=>pointGame(g,x,y,target);
  if(!g.done){
  if(mode==='photo'){
- name='Field camera';help=t.mate&&motion(t).duo?.f>.6?'They are together! Tap the shutter now.':'Watch for a special moment. Tap the shutter to save it in the book.';
+ name='Field camera';let now_=snapNow(t);help=now_.length?'This counts for a photo challenge. Tap the shutter now!':t.mate&&motion(t).duo?.f>.6?'They are together! Tap the shutter now.':'Watch for a special moment. Tap the shutter to save it in the book.';
  for(let d of [-1,1])for(let e of [-1,1]){
  let u=X+74*d,v=Y+54*e;rect(u-(d>0?10:0),v,12,2,'w');rect(u,v-(e>0?10:0),2,12,'w')}
  }else if(mode==='feed'){
@@ -231,10 +231,11 @@ function activityLayer(t){
  }
  }
  frame(X-91,y,182,57,'w','d','g');txt(name,X-81,y+6,'c','left');
+ if(!g.done&&mode==='photo'&&introOpen('snaps')){let a=snapNow(t)[0];txt(a?snaps[a][0]+'!':'Challenges '+snapCount()+'/'+snapIds.length,X+79,y+6,a?'j':'c','right')}
  if(!g.done&&mode!=='photo')txt(g.score+'/'+target,X+79,y+6,'j','right');
  if(g.done){txt(g.result,X,y+23,'j');txt(!['bugs','search','feed','photo'].includes(g.mode)&&p&&playRest(p)||'Saved to your habitat',X,y+37,'c')}
  else textBlock(help,X,y+20,162,'b','center',10);
- btn('Done',X-90,H-38,53,29,leaveGame,'gold');
+ btn(g.snap?'See it':'Done',X-90,H-38,53,29,()=>{let k=g.snap;leaveGame();if(k)openSnaps(snapPick)},'gold');
  btn(g.done?'Again':mode==='photo'?'Shutter':'Activities',X-33,H-38,123,29,()=>{
  if(g.done){let type=activities.some(a=>a[2]===mode)?mode:'sport';leaveGame();startGame(type)}
  else if(mode==='photo')capture(t,g);else{leaveGame();show('explore')}

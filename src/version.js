@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.69.0';
+const VERSION='0.70.0';
 const CHANGES=[
+ ['0.70.0','Photo challenges',[
+  'Twelve moments to photograph, from a sleepy critter to one busy at play.',
+  'The camera tells you when a moment counts. Each one pays 8 coins, once.',
+  'Your best prints are kept under More, in Collection. Look for the Photos tab.',
+  'Fill the first roll to hang a string of your photos in the shop window.']],
  ['0.69.0','Toys for critters',[
   'Six toys for critters on land: a ball, leaf pile, pinwheel, swing, wheel and fountain.',
   'Every species has a favourite toy for you to discover, and its own way to play.',

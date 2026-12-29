@@ -5,7 +5,7 @@ const graphics={fillRect(){},save(){},restore(){},drawImage(){},beginPath(){},cl
 let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren(){},getBoundingClientRect(){return {width:390,height:844,left:0,top:0}},setPointerCapture(){}};
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
-function run(){
+function run(){introDue=()=>'';snapsShut=()=>'';
 introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
@@ -39,7 +39,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  {second('Frog');delete state.menus;state.known=kinds.slice();state.reserve=newReserve(clock);
  every(()=>{for(let h in hubs){openMenu();T+=1;tap(h);let where=copy(tabs().map(b=>[b.label,b.x,b.y,b.w,b.h])),close=copy(hits.find(b=>b.label==='×')),depth_=trail.length;assert.equal(where.length,hubs[h].length);assert.equal(depth_,1);
  for(let [n,,p] of [...hubs[h],...hubs[h].slice().reverse()]){tap(n+' tab');assert.equal(panel,p,h+' '+n);layout();assert.deepEqual(copy(tabs().map(b=>[b.label,b.x,b.y,b.w,b.h])),where,p);assert.equal(hits.find(b=>b.label==='×').y,close.y);assert.equal(trail.length,depth_,'Still one step');
- for(let b of tabs()){assert(b.w>=41&&b.h>=21);for(let c of hits)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,[p,b.label,c.label].join())}}
+ for(let b of tabs()){assert(b.w>=28&&b.h>=21);for(let c of hits)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,[p,b.label,c.label].join())}}
  tap('Go back');assert.equal(panel,'menu');dismiss()}});ok()}
  // ---- Full and empty screens at every size.
  every(()=>{for(let full of [false,true]){second('Frog');delete state.menus;state.friends=[];if(full){state.known=kinds.slice();state.finds=[0,1,2,3,4,5,6,7];state.reserve=newReserve(clock);for(let q of notices)state.reserve.pop[q.id]=q.need;state.friends=[...Array(7)].map((_,i)=>({name:'Bartholomew1',kind:kinds[i],coat:0,gender:'Female',trait:'Shy',stats:[5,5,5,5,5],gen:0,at:clock,days:99}));shopData().regulars=[9,9,9,9,9,9];shopData().unread=9;state.rep=99}
