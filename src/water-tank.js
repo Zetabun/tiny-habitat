@@ -281,7 +281,7 @@ function waterTankView(){
 // Looking after the water.
 function waterCareView(){
  let t=tank();if(!t?.water)return dismiss();
- let n=round(100-(t.soiling||0)),y=modalBox(318,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
+ let n=round(100-(t.soiling||0)),y=modalBox(324,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
  frame(x,y,170,62,'w','d','g');rect(x+5,y+6,52,50,'k');rect(x+6,y+7,50,48,'#d9f3ea');waterInk.slice(0,5).forEach((k,i)=>rect(x+6,y+14+i*8,50,9,k));ripples(x+6,y+14,50);
  if(t.pet)fishArt(t.pet,x+31,y+35+round(sin(T*1.7)*2),1,false,sleepAt(t.pet,now()));wetTint(t,x+6,y+15,50,40);bubble(x+14,y+50-round(T*8%30),1);
  txt(clearWord(n),x+66,y+8,n>=CLOUDY?'j':'r','left',2);rect(x+66,y+27,96,8,'b');rect(x+67,y+28,94,6,'p');rect(x+67,y+28,round(94*n/100),6,n>=CLOUDY?'q':'r');rect(x+67+round(94*CLOUDY/100),y+26,1,10,'k');
@@ -296,7 +296,7 @@ function waterCareView(){
  let empty=!t.pet&&!t.egg&&!t.gone&&!t.plan;
  btn('Status',x,y+225,48,26,()=>show('stats'),'gold');hits.at(-1).label='Tank status';btn('Backdrop',x+50,y+225,62,26,openScenes,'gold');hits.at(-1).label='Backdrops';
  if(empty)btn('Drain it',x+114,y+225,56,26,()=>ask('Drain this tank? Its items go back to your supplies. You can fill it again for free.',()=>{if(fillTank(t))dismiss()}),'gold');else btn(mess?'Clean':'Tidy',x+114,y+225,56,26,()=>{if(!t.chores.length)return notify('All tidy!');task=t.chores[0];tool='brush';dismiss()},mess?'gold':'off');hits.at(-1).label=mess?'Clean up':'All tidy';
- btn('Done',x,y+256,170,27,dismiss,t.water?'green':'gold')
+ btn('How fish live',x,y+256,84,27,()=>openHelp('fish'),'gold');btn('Done',X+1,y+256,84,27,dismiss,'green')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.
 const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap and set it at the Brook. It works like any other trap.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];

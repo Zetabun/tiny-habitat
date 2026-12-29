@@ -1169,7 +1169,7 @@ const FINDDAYS=3,FINDPAY=10,SEASONBOOST=1.5,seasonFinds=[
 const seasonLikes={Frog:0,Toad:0,Newt:0,Ladybird:0,Butterfly:1,Cricket:1,'Sand lizard':1,Firefly:1,Gecko:1,Scorpion:1,Spider:2,Snail:2,Hedgehog:2,Woodlouse:2,'Field mouse':3,Earthworm:3,Axolotl:3,'Hermit crab':3,Stickleback:0,Minnow:1,Bullhead:3,Perch:0,'Crucian carp':1,'Arctic char':3,Eel:2};
 // Saves are checked while the script is still loading, so everything validCards needs stays above that point.
 const editions=[
- ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9'],['Plant card','Uncommon','#a8446f','F','#ffeaf1']
+ ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9'],['Plant card','Uncommon','#a8446f','F','#ffeaf1'],['Pond card','Uncommon','#2f6f7d','#8fd3e0','#e2f5f3']
 ];
 const starCards=[
  ['home','First home','ribbon','Keep a critter comfortable for its first 24 hours.',s=>+s.awards.includes('Settled in'),1],
@@ -1194,7 +1194,10 @@ const setCards=keys(breeds).map(k=>{let a=k==='Sand lizard'?'lizard':k.toLowerCa
 // The eight rare plants of the garden, in the order that rare-plants.js grows them. Their cards come last.
 const plantIds=['marshMarigold','scabious','basilThyme','globeflower','birdsEye','pasqueflower','springGentian','ladysSlipper'],
 plantSet=['rareplants','Rare garden','seedPacket','Bring all eight rare plants into flower. Pressed flowers for your shop come with it.',s=>plantsMet(s),8];
-const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0]),...keys(breeds).flatMap((k,i)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[i][0]]),...plantIds.map(k=>'plant:'+k),'star:rareplants'];
+// The eight pond plants. Their cards come after everything older.
+const pondIds=['pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'],
+pondSet=['pondplants','Full pond','waterlily','Grow all eight pond plants to their full size.',s=>pondIds.filter(k=>s.pond?.got[k]).length,8];
+const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0]),...keys(breeds).flatMap((k,i)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[i][0]]),...plantIds.map(k=>'plant:'+k),'star:rareplants',...pondIds.map(k=>'pond:'+k),'star:pondplants'];
 const cardSlots={cardframe:1,goldframe:1,cardstand:1,cardcase:3,cardboard:4};
 // ---- Old stories. Two species never come to a trap. A home that matches a story, kept that way for long enough,
 // leaves a trail in the Deep wood. Each tank keeps its own count, which waits while the home does not match.
@@ -1529,8 +1532,14 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.64.0';
+const VERSION='0.65.0';
 const CHANGES=[
+ ['0.65.0','The pond book',[
+  'Eight pond plants have a page in the Field book and a card, once you grow them fully.',
+  'Take a cutting from a grown pond plant every 3 days, and plant it for free.',
+  'New help pages for fish and plants. Find them in the Guide, or tap the hint.',
+  'An empty water tank now tells you how to find its first fish.'
+ ]],
  ['0.64.0','Water plants',[
   'Five new plants for water tanks: hornwort, milfoil, water-lily, starwort and bistort.',
   'Each does a job. Lilies shade out algae, hornwort hides fish, starwort makes a carpet.',
@@ -1794,7 +1803,7 @@ function mended(s){
 function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)&&validLamps(s)&&validWater(s)}
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validTree(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&validYard(s)&&validCrows(s)&&validGardenLife(s)&&validBeds(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validTree(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&validYard(s)&&validPond(s)&&validCrows(s)&&validGardenLife(s)&&validBeds(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.every(t=>t&&(t.sun==null||t.sun===true&&!large(t)))&&s.tanks.filter(t=>t.sun).length<=(s.sunny?.n||0)&&s.tanks.filter(t=>!t.sun&&!(s.rack&&large(t))).length<=s.slots&&(!s.rack||s.tanks.filter(large).length<=s.rack.n)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||layable(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'||bigHomes.includes(t.cells[c.ref]?.o)))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -3354,8 +3363,8 @@ function itemPanel(t){
  let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water'),level=drink?waterLevel(t,a):0;
  let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':k==='dish'?!n?'Empty':level>TOPUP?'Full':level>.4?'Half full':'Nearly empty':drink?n+' of '+cap+' pours':n>1?'Muddy':loamy(a)||plant?wet?'Watered':'Dry':stock[k][0];
  frame(X-85,y,170,43,'w','d','g');if(k==='dish')spr(dishLook(t,a),X-62,y+22,2,false,n?{}:dryDish);else spr(k,X-62,y+22,2);
- txt(status,X+19,y+9,bad?'r':'j');txt('Water you have  '+free,X+19,y+25,'c');
- let desc='',rate=bedRate(t,c,a,i,now());
+ let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
+ let value0=a.yieldPct||0,desc='',rate=bedRate(t,c,a,i,now());
  if(plant||food){
  let value=a.yieldPct||0;barLine(plant?'Growth':'Food',value,X-79,y+53);
  if(plant)barLine('Health',a.vigour??90,X-79,y+69,'t');
@@ -3377,6 +3386,7 @@ function itemPanel(t){
  if(a.boostUntil>now())txt('Growth +30% until '+clockText(a.boostUntil),X,y+141,'j');
  else if(t.soiling>=50)txt('Clean up for faster growth',X,y+141,'r');
  else if(plant&&!wet)txt('Water for healthier growth',X,y+141,'c');
+ else if(pondIds.includes(k)&&t.water){let why=cutBlock(t,i);if(value0>=100||cutWait(k))txt(why||'Ready for a cutting',X,y+141,why?'c':'j')}
  else if(drink&&n&&!bad)txt('Lasts '+lastsFor(waterLasts(t,i)),X,y+141,'j');
  else if(a.o&&a.g)txt('On '+stock[a.g][0].split(' ')[0].toLowerCase(),X,y+141,'c');
  let waterable=!t.water&&(drink||plant||loamy(a)),full=k==='dish'?level>TOPUP:n>=cap||!drink&&a.soaked>now();
@@ -3385,11 +3395,12 @@ function itemPanel(t){
  if(full)label=drink?'Full':n>1?'Muddy':'Already watered';
  else if(!free)label='Get water';else label=k==='dish'&&n?'Top up  ×1':label+'  ×'+min(cap-n,free);
  btn(label,X-84,y+156,168,26,()=>{if(!full)quickWater(t,i)},full?'off':'green','drop')
- }else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
- let facts=!!plantFacts[k],wide=facts?54:82;
+ }else if(pondIds.includes(k)&&t.water&&!cutBlock(t,i))btn('Take a cutting',X-84,y+156,168,26,()=>{takeCutting(t,i)},'green','snip');
+ else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
+ let facts=!!plantFacts[k]||pondIds.includes(k),wide=facts?54:82;
  btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
  btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
- if(facts)btn('Facts',X+30,y+188,54,26,()=>show('plantfact'),'gold');
+ if(facts)btn('Facts',X+30,y+188,54,26,()=>pondIds.includes(k)?openPond(k,{t,i}):show('plantfact'),'gold');
  if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
@@ -3731,7 +3742,7 @@ function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -4177,6 +4188,7 @@ function guideStep(t,c){
  if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
+ let aid=floor(T/10)%2===1&&helpHint(t);if(aid&&state.guide)return aid;
  if(t.mate&&t.closer&&now()-t.closer<DAY&&floor(T/10)%2===0)return [petName(t.pet)+' and '+petName(t.mate)+' are '+palNames[palLevel(t.pet,t.mate)].toLowerCase()+' now. Tap here to see what they do together.',()=>openDuo(t.pet.kind)];
  let lead=firstHour(t);if(lead)return lead;
  let lone=seekHint();if(lone)return lone;
@@ -4205,6 +4217,7 @@ function guideStep(t,c){
  if(next)return homeStep(t,c,next,get);
  if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
+ let fishy=fishStep(t);if(fishy)return fishy;
  return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
 }
 // One set of labels and readings for the strip, its accessible control and the detail sheet.
@@ -5196,7 +5209,7 @@ function waterTankView(){
 // Looking after the water.
 function waterCareView(){
  let t=tank();if(!t?.water)return dismiss();
- let n=round(100-(t.soiling||0)),y=modalBox(318,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
+ let n=round(100-(t.soiling||0)),y=modalBox(324,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
  frame(x,y,170,62,'w','d','g');rect(x+5,y+6,52,50,'k');rect(x+6,y+7,50,48,'#d9f3ea');waterInk.slice(0,5).forEach((k,i)=>rect(x+6,y+14+i*8,50,9,k));ripples(x+6,y+14,50);
  if(t.pet)fishArt(t.pet,x+31,y+35+round(sin(T*1.7)*2),1,false,sleepAt(t.pet,now()));wetTint(t,x+6,y+15,50,40);bubble(x+14,y+50-round(T*8%30),1);
  txt(clearWord(n),x+66,y+8,n>=CLOUDY?'j':'r','left',2);rect(x+66,y+27,96,8,'b');rect(x+67,y+28,94,6,'p');rect(x+67,y+28,round(94*n/100),6,n>=CLOUDY?'q':'r');rect(x+67+round(94*CLOUDY/100),y+26,1,10,'k');
@@ -5211,7 +5224,7 @@ function waterCareView(){
  let empty=!t.pet&&!t.egg&&!t.gone&&!t.plan;
  btn('Status',x,y+225,48,26,()=>show('stats'),'gold');hits.at(-1).label='Tank status';btn('Backdrop',x+50,y+225,62,26,openScenes,'gold');hits.at(-1).label='Backdrops';
  if(empty)btn('Drain it',x+114,y+225,56,26,()=>ask('Drain this tank? Its items go back to your supplies. You can fill it again for free.',()=>{if(fillTank(t))dismiss()}),'gold');else btn(mess?'Clean':'Tidy',x+114,y+225,56,26,()=>{if(!t.chores.length)return notify('All tidy!');task=t.chores[0];tool='brush';dismiss()},mess?'gold':'off');hits.at(-1).label=mess?'Clean up':'All tidy';
- btn('Done',x,y+256,170,27,dismiss,t.water?'green':'gold')
+ btn('How fish live',x,y+256,84,27,()=>openHelp('fish'),'gold');btn('Done',X+1,y+256,84,27,dismiss,'green')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.
 const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap and set it at the Brook. It works like any other trap.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
@@ -5254,6 +5267,7 @@ const plantFacts={
  starwort:['Callitriche stagnalis','Newts lay their eggs among its soft leaves, and fold a leaf around each one to hide it.'],
  bistort:['Persicaria amphibia','It can live two ways: floating on a pond, or standing up on dry land beside it.'],
  crowfoot:['Ranunculus aquatilis','A buttercup that lives in water. Its leaves are fine threads below, and small and flat on top.'],
+ pondweed:['Potamogeton crispus','Its narrow leaves have wavy edges. It also makes hard winter buds, which sink and grow into new plants.'],
  duckweed:['Lemna minor','Each tiny leaf is a whole plant with one root. It splits in two, and can soon cover a pond.'],
  flower:['Primula vulgaris','One of the first flowers of spring. Brimstone butterflies drink from it when they wake from winter.']
 };
@@ -7629,8 +7643,9 @@ function guideView(y){
  let lines=['Set a trap on the Wildlife map. Your first catch takes seconds.','Every species needs its own basics. The bar above its new tank lists them.','Buy a rain barrel and tap soil to water it. The carrier moves your critter in.','Feed from Care, tap the mess and open Bays to finish.'];
  lines.forEach((s,i)=>textBlock(s,X-78,y+31+i*34,156,'b','left',10));
  btn('Milestones',X-82,y+169,81,23,()=>show('journal'),'gold','ribbon');btn('Breeding',X+1,y+169,81,23,()=>openBreeding('book'),'gold','heart');
- btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','star');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
- btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice))
+ btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','goldmoon');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
+ btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice));
+ [['Fish','fish','fishTrap',pondSeen()],['Plants','plants','leaf',true],['Garden','yard','snip',!!state.yard]].forEach(([s,k,icon,on],i)=>btn(s,X-82+i*55,y+253,54,23,()=>{if(!on)return notify(k==='fish'?'Fill a water tank first':'The garden opens later on');if(k==='yard')return show('yardhelp');openHelp(k)},on?'gold':'off'))
 }
 function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;
@@ -8634,7 +8649,7 @@ function diary(p){
 }
 let bookPage=0;
 function fieldBook(){
- let t=tank(),y=modalBox(tab===0?state.weeks?.theme?343:318:tab===3?320:296,'Field book'),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;
+ let t=tank(),y=modalBox(tab===0?state.weeks?.theme?343:318:tab===3?bedsOpen()&&pondSeen()?348:320:tab===2?322:296,'Field book'),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;
  tabs.forEach(([s,id],i)=>{let four=tabs.length>3;btn(s,X-85+(four?[0,49,91,131][i]:i*57),y,four?[48,41,39,39][i]:55,22,()=>{tab=id},tab===id?'green':'gold')});
  if(tab===0){
  txt(state.known.length+' of '+kinds.length+' species found',X,y+30,'c');
@@ -9103,7 +9118,7 @@ function store(){
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
  });
  let [name,cost,n]=stock[selected];frame(X-85,y+159,170,51,'w','d','g');
- txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);
+ txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)&&pondIds.includes(selected)?'You have '+yardHas(selected)+(yardHas(selected)>1?' cuttings, ':' cutting, ')+(shop?'free to place from My supplies.':'free to plant but not to sell.'):yardHas(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);
  if(first&&!wants.length)btn(nextSupply(t)?'Back to the tank':'See what is next',X-85,y+214,170,24,()=>{let k=nextSupply(t);dismiss();if(k&&left(t,k))tool=k},'green','tankIcon');
  else if(shut(selected))btn('Not needed yet',X-85,y+214,170,24,()=>{pickItem(wants[0],false);notify('Pick a marked item for now')},'off','lock');
  else if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);
@@ -9376,7 +9391,7 @@ function ecosystem(t,c,end,h){
  if(a.o==='pond'&&!waterSource(t,i)){a.yieldPct=0;continue}
  let before=a.yieldPct;
  a.yieldPct=min(100,before+h*bedRate(t,c,a,i,end,end-h*HR));
- if(before<100&&a.yieldPct===100)countEvent(t,'ripe')
+ if(before<100&&a.yieldPct===100){countEvent(t,'ripe');if(t.water)pondGrown(a.o,end)}
  }
 }
 function freeRange(t,p,end,wake){
@@ -11422,7 +11437,7 @@ function usePiece(a){
  if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(seasonPieces[a.k]){fx('win');return openSeason(seasonKeys.indexOf(a.k))}
  if(weekPieces[a.k]){fx('win');return openStamps(weekOfPiece(a.k))}
- if(plantPieces[a.k]){fx('win');tab=3;return show('book')}
+ if(plantPieces[a.k]){fx('win');tab=3;bookPond=false;return show('book')}
  if(giftPieces[a.k]){fx('win');return openRegular(giftKeys.indexOf(a.k))}
  if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+callKind(moonFace(q)).toLowerCase())}
  switch(a.k){
@@ -11562,7 +11577,7 @@ art('bumbleBee','...kk.kk. ..kwwkwwk ..kwxkwxk .kkgkkgk. kbkggbbggk kkkbgbbwwk .
 art('ringletFly','.kk.....kk. kddk...kddk kdgdk.kdgdk kdddkkkdddk .kdddkdddk. ..kkdkdkk.. .kdgdkdgdk. .kdddkdddk. ..kkk.kkk..');
 const yardSeen=()=>keys(yardGuests).filter(k=>state.yard?.seen[k]).length;
 function yard(){return state.yard??={plots:yardPlan.map(()=>({n:0,at:floor(now())})),basket:{},day:'',used:0,done:0,last:'',seen:{}}}
-const yardHas=k=>state.yard?.basket[k]||0,yardLeft=()=>state.yard?.day===dateKey(now())?max(0,YARDJOBS-state.yard.used):YARDJOBS;
+const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0,yardLeft=()=>state.yard?.day===dateKey(now())?max(0,YARDJOBS-state.yard.used):YARDJOBS;
 // How many wild plots have stood untouched, fully grown, for this many days.
 const wildFor=d=>wildPlots.filter(i=>{let p=state.yard.plots[i];return !p.n&&now()-p.at>=d*DAY}).length;
 function growYard(n=now()){
@@ -11583,8 +11598,9 @@ function workPlot(i){
  yardFly={k,x,y,at:T};notify(p.n>2&&!wildPlots.includes(i)?'Plot cleared!  '+(room?name+' +1':''):msg);save();return true
 }
 // ---- Used by building.js. Garden things are used before bought ones.
-function takeGathered(k){let b=state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
-function returnGathered(k,n=1){let b=yard().basket;b[k]=(b[k]||0)+n}
+// Cuttings of pond plants keep to their own place, state.pond.cuts, as a tank can have them before there is a garden.
+function takeGathered(k){let b=pondIds.includes(k)?state.pond?.cuts:state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
+function returnGathered(k,n=1){let b=pondIds.includes(k)?pondBook().cuts:yard().basket;b[k]=(b[k]||0)+n}
 const pickedIn=cells=>{let c={};for(let a of cells)if(a.picked&&gathered.includes(a.o))c[a.o]=(c[a.o]||0)+1;return c};
 // Undo swaps a tank's tiles for older ones, so the basket takes up the difference. It says no if those things are in use elsewhere.
 function squareBasket(from,to){
@@ -11711,11 +11727,11 @@ function guestsView(){
 }
 function gatheredView(){
  // Everything that is not one of the four basics shares a tray below them, five to a row.
- let extra=gathered.slice(4).filter(yardHas).slice(0,10),rows=Math.ceil(extra.length/5),up=max(0,rows*36-32),y=modalBox(262+up,'Garden basket');yard();
+ let extra=gathered.slice(4).filter(k=>!pondIds.includes(k)&&yardHas(k)).slice(0,10),rows=Math.ceil(extra.length/5),up=max(0,rows*36-32),y=modalBox(262+up,'Garden basket');yard();
  gathered.slice(0,4).forEach((k,i)=>{let x=X-85+i%2*86,v=y+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=BASKET?' full':''),x+33,v+26,n?'j':'c','left')});
  if(rows){txt('Grown here, or from the crows',X-83,y+105,'j','left');extra.forEach((k,i)=>{let x=round(X-85+i%5*34.2),v=y+117+floor(i/5)*36;frame(x,v,33,35,'w','d','h');spr(k,x+16,v+14);txt('x'+yardHas(k),x+16,v+24,'j')})}
  else textBlock('Yours to use in any land tank. Find them in My supplies. Garden things are never sold, and packing one up puts it back here.',X,y+107,166,'b');
- btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158+up,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(yardHas);if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
+ btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158+up,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(k=>!pondIds.includes(k)&&yardHas(k));if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
  btn('Done',X-85,y+189+up,170,27,dismiss,'gold')
 }
 function newYardView(){
@@ -11987,15 +12003,12 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- [['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
+ helpRows(y,[['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
  ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
- ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]].forEach(([icon,name,s,shut],i)=>{
-  let v=y+i*43;frame(x,v,170,41,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+20);else spr(icon,x+18,v+20);
-  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+16,130,'b','left',10)
- });
+ ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]]);
  btn('Done',x,y+262,170,28,dismiss)
 }
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];
@@ -12209,8 +12222,9 @@ function plantStoryView(){
  btn('All plants',X-85,y+238,84,27,()=>show('rareplants'),'gold');btn('About it',X+1,y+238,84,27,()=>{show('rareplant')},'gold','book')
 }
 // ---- The Field book has a page of plants once the beds open.
-const darkMoon={w:'#5a64b8'},cardPlant={scabious:"Devil's- bit",birdsEye:"Bird's- eye",globeflower:'Globe- flower',pasqueflower:'Pasque- flower',ladysSlipper:"Lady's- slipper"},shortPlant={scabious:"Devil's-bit",birdsEye:"Bird's-eye"},bookTabs=()=>[['Critters',0],...(bedsOpen()?[['Plants',3]]:[]),['Notes',1],['Guide',2]];
+const darkMoon={w:'#5a64b8'},cardPlant={scabious:"Devil's- bit",birdsEye:"Bird's- eye",globeflower:'Globe- flower',pasqueflower:'Pasque- flower',ladysSlipper:"Lady's- slipper"},shortPlant={scabious:"Devil's-bit",birdsEye:"Bird's-eye"},bookTabs=()=>[['Critters',0],...(bedsOpen()||pondSeen()?[['Plants',3]]:[]),['Notes',1],['Guide',2]];
 function plantLeaf(y){
+ if(!bedsOpen()||bookPond&&pondSeen())return pondLeaf(y);
  growBeds();let met=rareIds.filter(k=>bedPlants()[k]?.s>2).length,moons=moonPlantCount();txt(met+' of '+rareIds.length+' in flower'+(moons?'   '+moons+' Moonlit':''),X,y+30,'c');
  rareIds.forEach((k,i)=>{
  let x=X-85+86*(i%2),v=y+41+floor(i/2)*52,q=bedPlants()[k],full=q?.s>2,moon=moonBloom(k);frame(x,v,84,50,q?moon?'#dfe6ff':'w':'p',moon?'z':'d',moon?'w':'g');
@@ -12218,7 +12232,8 @@ function plantLeaf(y){
  txt(q?shortPlant[k]||rarePlants[k][0]:'???',x+42,v+38,full?'b':'c');if(q)rareBadge(k,x+64,v+3);if(moon)spr('moon',x+10,v+10,1,false,darkMoon);
  hit(q?rarePlants[k][0]+' page':'Mystery plant '+(i+1),x,v,84,50,()=>{if(!q)return notify('Its seed will come to your garden');rareID=k;plantTab=0;show('rareplant')})
  });
- let t=townOpen();btn('In the garden',X-85,y+252,t?84:170,24,()=>show('rareplants'),'green',t?'':'seedPacket');if(t)btn('Town flowers',X+1,y+252,84,24,()=>show('town'),'gold')
+ let t=townOpen();btn('In the garden',X-85,y+252,t?84:170,24,()=>show('rareplants'),'green',t?'':'seedPacket');if(t)btn('Town flowers',X+1,y+252,84,24,()=>show('town'),'gold');
+ if(pondSeen())btn('Pond plants',X-85,y+280,170,24,()=>{bookPond=true},'gold','pondweed')
 }
 // ---- Pressed flowers hang in the shop once all eight have flowered.
 const plantPieces={pressed:['Pressed flowers',0,1,2,0,5,'All eight, from your garden.']},plantsMet=(s=state)=>plantIds.filter(k=>s.yard?.beds?.plants?.[k]?.met).length;
@@ -12297,6 +12312,119 @@ function townView(){
 function validTown(s){
  const g=s.yard?.town;return g==null||typeof g==='object'&&Array.isArray(g.at)&&g.at.length===12&&g.at.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14)&&Array.isArray(g.told)&&g.told.length===12&&g.told.every((x,i)=>typeof x==='boolean'&&(!x||g.at[i]>0))&&typeof g.day==='string'&&g.day.length<40
 }
+// The pond plants' pages, their cards' rules, cuttings, and the help pages for fish and plants.
+// Saved in state.pond: got is when each plant first grew fully, cuts the cuttings waiting, at when each kind was last cut, told which help has been read.
+// A cutting is like a garden thing: to use, never to sell. It counts through yardHas, and a placed one is marked a.picked, so packing gives it back as a cutting.
+// How each one really grows from a piece. Sources: docs/HISTORY.md, Phase 65.
+const CUTWAIT=3*DAY,CUTS=3,pondSpread={
+ pondweed:'Gardeners plant pieces of its stem in spring, and they take root.',crowfoot:'Roots sprout from the joints of its stem, so a young shoot will grow.',
+ duckweed:'New leaves bud from the old ones, then drift away to start again.',hornwort:'It snaps easily. Any piece that floats off can become a new plant.',
+ milfoil:'Its stems break up after flowering, and the pieces grow roots.',waterlily:'It creeps on thick stems in the mud. A piece with a bud will grow.',
+ starwort:'Roots sprout from the joints of its stem, so a short piece will grow.',bistort:'Its floating stems grow roots wherever a leaf joins them.'
+};
+gathered.push(...pondIds);
+const pondBook=()=>state.pond??={got:{},cuts:{},at:{}},pondMet=k=>!!state.pond?.got[k],pondSeen=()=>state.tanks.some(t=>t.water!=null)||pondIds.some(pondMet),pondCuts=()=>pondIds.reduce((n,k)=>n+yardHas(k),0),
+ pondEaters=k=>fishKinds.filter(f=>diets[f]?.[k]);
+function pondGrown(k,at){if(!practice&&pondIds.includes(k)&&!pondMet(k))pondBook().got[k]=floor(at)}
+// Plants that were already fully grown before the book had a page for them.
+function pondCatchUp(){for(let t of state.tanks)if(t.water)for(let a of t.cells)if(a.yieldPct>=100)pondGrown(a.o,now())}
+// ---- Cuttings. One from each kind of plant every CUTWAIT, from a healthy, fully grown one, which then has to grow back.
+const cutWait=k=>max(0,(state.pond?.at[k]||0)+CUTWAIT-now());
+const cutText=k=>{let h=Math.ceil(cutWait(k)/HR);return h>36?round(h/24)+' days':h+(h>1?' hours':' hour')};
+function cutBlock(t,i){
+ let a=t?.cells[i],k=a?.o;if(!pondIds.includes(k))return 'Not a pond plant';
+ return cutWait(k)?'Next cutting in '+cutText(k):yardHas(k)>=CUTS?'You have enough cuttings':hasJob(t,'Mould',i)?'Clean it first':a.yieldPct<100?'Fully grown plants only':a.vigour<60?'It needs to be healthier':''
+}
+function findCut(k){for(let t of state.tanks)if(t.water)for(let i=0;i<t.cells.length;i++)if(t.cells[i].o===k&&!cutBlock(t,i))return {t,i}}
+function takeCutting(t,i){
+ let why=cutBlock(t,i);if(why){notify(why);return false}
+ let a=t.cells[i],b=pondBook();b.at[a.o]=floor(now());b.cuts[a.o]=(b.cuts[a.o]||0)+1;a.yieldPct=35;fx('snip');notify(stock[a.o][0]+' cutting  +1');save();return true
+}
+function validPond(s){
+ const p=s.pond,nat=(x,most)=>Number.isSafeInteger(x)&&x>=0&&x<=most,each=(o,most)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,n])=>pondIds.includes(k)&&nat(n,most));
+ return p==null||typeof p==='object'&&each(p.got,1e14)&&each(p.at,1e14)&&each(p.cuts,1e6)&&(p.told==null||typeof p.told==='object'&&Object.entries(p.told).every(([k,v])=>['fish','plants'].includes(k)&&v===true))
+}
+// ---- A stretch of pond with the plant at its full size, for its page and its card.
+function pondScene(k,x,y,w,h){
+ let top=y+(afloat.includes(k)?22:k==='waterlily'?13:5),bed=y+h-11;
+ rect(x,y,w,h,'#d9f3ea');waterInk.forEach((c,i)=>rect(x,top+floor(i*(y+h-top)/6),w,Math.ceil((y+h-top)/6)+1,c));if(top>y+8){oval(x+w-18,y+7,6,5,'g');oval(x+24,y+7,12,2,'w')}
+ rect(x,bed,w,11,'#8a7d6c');for(let i=0;i<w;i++)rect(x+i,bed-1+round(sin(i/9)),1,2,'#a99b84');for(let i=0;i<34;i++)rect(x+(i*37)%(w-2),bed+3+(i*5)%7,2,1,i%2?'#77695b':'#c4b596');
+ let old=9*DAY,n=max(1,floor((w-20)/(k==='waterlily'?46:k==='starwort'?18:27))),gap=(w-20)/n;
+ for(let j=0;j<n;j++){let u=round(x+10+gap*(j+.5)),v=bed-1+j%2*2,i=j*3+1;if(['pondweed','crowfoot'].includes(k))wetPlant(null,i,{o:k,at:0},u,v);else if(!afloat.includes(k))bedWeedArt(k,i,old,u,v,top)}
+ for(let i=0;i<3;i++)bubble(x+24+i*37,bed-3-round((T*7+i*19)%max(9,bed-top-8)),1+i%2);ripples(x,top,w);
+ for(let j=0;j<n;j++){let u=round(x+10+gap*(j+.5));if(k==='waterlily')lilyPads(j*3+1,old,u,x,top,w);else if(k==='bistort')bistortArt(j,old,u,top)}
+ if(k==='duckweed')for(let i=0;i*20<w-16;i++)floaters(null,i,{},x+8+i*20-tileCol[i]*20,top)
+}
+function pondFrame(k,x,y,w,h){let old=ctx;rect(x,y,w,h,'k');ctx.save();ctx.beginPath();ctx.rect(x+1,y+1,w-2,h-2);ctx.clip();pondScene(k,x+1,y+1,w-2,h-2);ctx.restore();ctx=old}
+// ---- The Field book's pond page, and the page of one plant.
+let bookPond=false,pondPick='pondweed',pondFrom=null;
+function openPond(k,from=null){pondPick=k;pondFrom=from;show('pondplant')}
+function pondLeaf(y){
+ let n=pondIds.filter(pondMet).length,cuts=pondCuts();txt(n+' of '+pondIds.length+' fully grown'+(cuts?'   '+cuts+(cuts>1?' cuttings':' cutting'):''),X,y+30,'c');
+ pondIds.forEach((k,i)=>{
+ let x=X-85+86*(i%2),v=y+41+floor(i/2)*52,has=pondMet(k);frame(x,v,84,50,has?'#d9f3ea':'p',has?'s':'d',has?'w':'g');
+ spr(k,x+42,v+19,2,false,has?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(stock[k][0],x+42,v+38,has?'b':'c');if(findCut(k))spr('snip',x+72,v+10);if(yardHas(k)){frame(x+3,v+3,17,13,'#fff1b2','e','w',1);txt('x'+yardHas(k),x+11,v+6,'b')}
+ hit(stock[k][0]+' page',x,v,84,50,()=>openPond(k))
+ });
+ btn('How plants work',X-85,y+252,170,24,()=>openHelp('plants'),'green','leaf');if(bedsOpen())btn('Garden plants',X-85,y+280,170,24,()=>{bookPond=false},'gold','seedPacket')
+}
+function pondPlantView(){
+ let k=pondPick,x=X-85,full=pondMet(k),at=pondFrom&&pondFrom.t.cells[pondFrom.i]?.o===k&&state.tanks.includes(pondFrom.t)?pondFrom:null,cut=at&&!cutBlock(at.t,at.i)?at:findCut(k),fish=pondEaters(k),y=modalBox(full?330:264,stock[k][0]),[label,colour]=redLevels.LC;
+ if(!full){
+ frame(x,y,170,70,'w','d','g');spr(k,X,y+35,3,false,Object.fromEntries(keys(P).map(c=>[c,'c'])));txt('Not fully grown yet',X,y+79,'j');
+ textBlock('Plant it in a water tank and wait for its growth to reach 100%. Then this page fills in, and its card is yours.',X,y+95,160);
+ let grow=max(0,...state.tanks.flatMap(t=>t.water?t.cells.filter(a=>a.o===k).map(a=>a.yieldPct||0):[]));rect(x,y+146,170,9,'b');rect(x+1,y+147,168,7,'p');rect(x+1,y+147,round(168*grow/100),7,'l');txt(floor(grow)+'% grown',X,y+160,'c');
+ btn('Back',x,y+192,84,28,()=>at?show('object'):show('book'),'gold');btn('Pond plants',X+1,y+192,84,28,()=>{tab=3;bookPond=true;show('book')},'green');return
+ }
+ pondFrame(k,x,y,170,66);txt(plantFacts[k][0],X,y+71,'c');
+ let s=label+' in Britain, 2025',w=tw(s)+22,u=X-round(w/2);frame(u,y+82,w,16,'w','d','h');rect(u+5,y+86,7,6,'b');rect(u+6,y+87,5,4,colour);txt(s,u+15,y+86,'b','left');
+ frame(x,y+102,170,56,'w','d','h');txt('In real life',X,y+106,'c');textBlock(plantFacts[k][1],X,y+118,158);
+ frame(x,y+161,170,46,'#dff0c0','j','w');txt('How it spreads',X,y+165,'j');textBlock(pondSpread[k],X,y+177,158);
+ frame(x,y+210,170,31,'w','d','h');txt('Food for',x+7,y+221,'c','left');fish.forEach((f,i)=>{let v=x+57+i*22,on=met(f);spr(f,v+8,y+225,1,false,on?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])))});
+ txt(cut?'Ready for a cutting':yardHas(k)?yardHas(k)+(yardHas(k)>1?' cuttings':' cutting')+' in My supplies':cutWait(k)?'Next cutting in '+cutText(k):'Grow one fully to take a cutting',X,y+246,'j');
+ btn('Back',x,y+260,56,28,()=>at?show('object'):show('book'),'gold');
+ if(cut)btn('Take cutting',x+58,y+260,112,28,()=>{takeCutting(cut.t,cut.i)},'green','snip');else if(yardHas(k))btn('Plant it',x+58,y+260,112,28,()=>plantCutting(k),'green','leaf');else btn('Pond plants',x+58,y+260,112,28,()=>{tab=3;bookPond=true;show('book')},'green')
+}
+// Straight to a water tank with the cutting in hand.
+function plantCutting(k){
+ let t=tank();if(!t?.water){let i=state.tanks.findIndex(q=>q.water===1);if(i<0)return notify('It needs a water tank');changeView('home',i)}
+ scene='home';dismiss();tool=k
+}
+// ---- Help pages: a picture, a name and a line for each part. Locked parts say what opens them.
+function helpRows(y,rows){
+ rows.forEach(([icon,name,s,shut],i)=>{
+  let x=X-85,v=y+i*43;frame(x,v,170,41,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+20);else spr(icon,x+18,v+20);
+  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+16,130,'b','left',10)
+ })
+}
+function openHelp(k){(pondBook().told??={})[k]=true;save();show(k+'help')}
+function fishHelpView(){
+ let y=modalBox(334,'How fish live'),x=X-85;
+ helpRows(y,[['drop','Clean water','Fish cloud it slowly. Tap Water to change some.'],['filterBox','Filter','Clears the water all day, even while you are away.'],
+ ['food','Feeding','Feed them from Care. Most also nibble grown plants.'],['pondweed','Plants and stones','Each fish likes its own. Tank status shows which.'],
+ ['Minnow','Company','Minnows live in shoals. Other fish can have one partner.'],['temp','Temperature','Water is 2°C cooler than the room. Some like it cold.']]);
+ btn('Plants',x,y+262,84,28,()=>openHelp('plants'),'gold','leaf');btn('Done',X+1,y+262,84,28,()=>hasBack()?goBack():dismiss())
+}
+function plantsHelpView(){
+ let y=modalBox(334,'How plants work'),x=X-85,pond=pondSeen(),garden=!!state.yard,beds=bedsOpen();
+ helpRows(y,[['drop','Water','Plants on land like damp soil. Pond plants need no watering.'],['grass','Growth','Tap a plant to see how it is growing. 100% is full size.'],
+ ['food','Food','Your critter eats from plants it likes, once they are grown.'],['moss','Spreading','Grass, moss, clover and ferns creep over damp soil.'],
+ ['snip','Cuttings',pond?'Tap a grown pond plant and take one, to plant for free.':'Fill a water tank to grow pond plants.',!pond],
+ ['seedPacket','Garden',beds?'Rare plants grow in your garden beds. Share their seed.':garden?'Clear all nine plots, and rare seeds will come.':'A garden opens behind the shop later on.',!beds]]);
+ btn(pond?'Pond plants':'Field book',x,y+262,84,28,()=>{tab=pond?3:0;bookPond=pond;show('book')},'gold','book');btn('Done',X+1,y+262,84,28,()=>hasBack()?goBack():dismiss())
+}
+// Each is offered once, when it first matters: the first named fish, and the first plant to grow fully.
+function helpHint(t){
+ if(practice||!t?.pet?.name||!t.pet.feeds)return null;let told=state.pond?.told||{};
+ if(t.water&&!told.fish)return ['Fish live a little differently. Tap here to see how.',()=>openHelp('fish')];
+ if(!told.plants&&settledIn()&&t.cells.some(a=>a.yieldPct>=100&&leafy(a)&&a.o!=='leaves'))return ['One of your plants is fully grown! Tap here to see what plants can do.',()=>openHelp('plants')];
+ return null
+}
+// An empty water tank asks for a fish, step by step.
+function fishStep(t){
+ if(!t.water||t.pet||carriedOne()||state.wild?.set)return null;
+ return state.wild?.traps[3]?['This tank is ready for a fish. Tap here to set your fish trap.',()=>{if(!areaOpen(0))return openMap();spotID=2;trapID=FISHTRAP;openMap()}]:['Fish need a fish trap. Tap here to see one.',()=>show('outfit')]
+}
 // Species cards, the folder, frames and stands.
 function seasonGot(q,s=state){return s.season?.got.filter(i=>floor(i/4)===q).length||0}
 function validSeason(s){
@@ -12316,7 +12444,8 @@ const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.
 function hatchCount(){if(!practice)cardBook().hatched++}
 function cardInfo(id){
  let [k,e]=id.split(':');
- if(k==='star'){let a=[...starCards,...setCards,plantSet].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),garden:a===plantSet,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(k==='star'){let a=[...starCards,...setCards,plantSet,pondSet].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),garden:a===plantSet,ponds:a===pondSet,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(k==='pond')return {pond:e,e:7,title:stock[e][0],icon:e,known:true,how:'Grow it to its full size in a water tank.',n:+pondMet(e),of:1};
  if(k==='plant'){let p=rarePlants[e],q=bedPlants()[e];return {plant:e,e:6,title:q?p[0]:'Mystery card',icon:e,known:!!q,how:q?'Bring it into flower in your garden.':bedsOpen()?'Grow the next rare seed in your garden.':'Clear all nine garden plots, and rare seeds will come.',n:+!!q?.met,of:1}}
  if(baseOf(k)!==k){let b=baseOf(k),known=met(k);return {kind:k,e:5,title:known?k:'Mystery card',how:met(b)?'Trap more '+plural(b==='Sand lizard'?'Lizard':b,2)+' to find this kind.':'Find the first '+(b==='Sand lizard'?'lizard':b.toLowerCase())+' before its other kinds can turn up.',n:+known,of:1,known}}
  e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[...residents(t),t.young]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
@@ -12326,14 +12455,14 @@ function cardInfo(id){
 // Runs a few times a second. Several at once, as when an older save first meets cards, share one banner.
 function checkCards(){
  if(practice||!state.known.length||!homeDone()||menuShut('More')||abs(T-cardsAt)<.4)return;cardsAt=T;
- let won=cardIds.filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
+ let won=(pondCatchUp(),cardIds).filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
  let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id)}
  bannerAt=T;chime(1050);save()
 }
 function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}
 // The folder has the species first, then a page of kinds, then achievements and seasons.
-const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),plantPage=()=>starPage()+Math.ceil(starCards.length/STARS),cardPages=()=>plantPage()+1,
- pageOf=id=>{if(id.startsWith('plant:')||id==='star:rareplants')return plantPage();let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
+const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),plantPage=()=>starPage()+Math.ceil(starCards.length/STARS),pondPage=()=>plantPage()+1,cardPages=()=>pondPage()+1,
+ pageOf=id=>{if(id.startsWith('pond:')||id==='star:pondplants')return pondPage();if(id.startsWith('plant:')||id==='star:rareplants')return plantPage();let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
  cardArt=q=>q.e===3?moonFace(q.kind):q.kind,pips=e=>e>4?2:min(4,e+1);
 function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fanfare(id.startsWith('star:')?'fresh':'star');save()}show('card')}
 function cardBanner(){
@@ -12397,13 +12526,17 @@ function bigCard(id,x,y){
  box(x+3,y+4,w,208,'#24152f66',4);box(x,y,w,208,'k',4);box(x+1,y+1,w-2,206,edge,4);box(x+3,y+3,w-6,202,top,3);box(x+5,y+5,w-10,198,sheet,2);
  rect(x+5,y+5,w-10,17,edge);txt(q.title,x+11,y+10,'w','left');for(let i=0;i<pips(q.e);i++){let u=x+w-13-i*8;rect(u-1,y+11,5,5,'k');rect(u,y+12,3,3,q.e===4?'I':'g');dot(u,y+12,'w')}
  let ax=x+8,ay=y+25,aw=w-16,ah=66,old=ctx;rect(ax-1,ay-1,aw+2,ah+2,'k');ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
- if(q.star)starScene(q,ax,ay,aw,ah);else if(q.plant)plantScene(q.plant,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:art,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
+ if(q.star)starScene(q,ax,ay,aw,ah);else if(q.plant)plantScene(q.plant,ax,ay,aw,ah);else if(q.pond)pondScene(q.pond,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:art,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
  // A slow gleam crosses the rarer cards.
  if(q.e>1){let u=ax-40+(T*42)%(aw+170);alpha(.2,()=>{for(let j=0;j<ah;j++)rect(u-j*.5,ay+j,13,1,'w')})}
  ctx.restore();ctx=old;let v=y+96;
  // Which of its colours the player has owned.
  if(k){let n=coloursOf(k).length,u=ax+2;box(u,ay+2,74,12,'k');box(u+1,ay+3,72,10,'#2c2440');coatBeads(k,u+4,ay+5);txt(n+'/6',u+70,ay+4,'w','right')}
- if(q.star){txt(q.set?'All four kinds':q.garden?'Garden achievement':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+(q.garden?68:58),'j')}
+ if(q.star){txt(q.set?'All four kinds':q.garden?'Garden achievement':q.ponds?'Pond achievement':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+(q.garden?68:58),'j')}
+ else if(q.pond){
+ let k=q.pond,[level,colour]=redLevels.LC;txt(plantFacts[k][0],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
+ txt('Listed for',x+11,v+34,'c','left');txt('Britain, 2025',x+w-11,v+34,'b','right');txt('Grows',x+11,v+45,'c','left');txt(k==='waterlily'?'In deep mud':afloat.includes(k)?'On the surface':'Under water',x+w-11,v+45,'b','right');rect(x+11,v+55,w-22,1,edge);let lines=wrap(pondSpread[k],128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
+ }
  else if(q.plant){
  let p=rarePlants[q.plant],[level,colour]=redLevels[p[2]];txt(p[1],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
  txt('Listed for',x+11,v+34,'c','left');txt('Britain, 2025',x+w-11,v+34,'b','right');txt('Flowers',x+11,v+45,'c','left');txt(p[4],x+w-11,v+45,'b','right');rect(x+11,v+55,w-22,1,edge);let lines=wrap(p[6],128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
@@ -12417,9 +12550,10 @@ function bigCard(id,x,y){
 }
 function folderView(){
  let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=starPage(),sorts=cardPage>=first&&!last,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
- let green=cardPage===plantPage();txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(green?'Rare plants':last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds '+(cardPage-first+1)+'/'+sortPages():'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
+ let green=cardPage===plantPage(),wet=cardPage===pondPage();txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(wet?'Pond plants':green?'Rare plants':last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds '+(cardPage-first+1)+'/'+sortPages():'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
  if(sorts)keys(breeds).slice((cardPage-first)*CARDROWS,(cardPage-first+1)*CARDROWS).forEach((k,r)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[(cardPage-first)*CARDROWS+r][0]].forEach((id,e)=>slot(id,X-83+e*43,y+13+r*53,'')));
  else if(green)[...plantIds.map(k=>['plant:'+k,cardPlant[k]||rarePlants[k][0]]),['star:rareplants',plantSet[1]]].forEach(([id,s],i)=>slot(id,X-83+i%4*43,y+16+floor(i/4)*71,cardInfo(id).known===false?'':s));
+ else if(wet)[...pondIds.map(k=>['pond:'+k,stock[k][0]]),['star:pondplants',pondSet[1]]].forEach(([id,s],i)=>slot(id,X-83+i%4*43,y+16+floor(i/4)*71,s));
  else if(last)starCards.slice((cardPage-starPage())*STARS,(cardPage-starPage()+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
   function slot(id,x,v,name){
@@ -12449,7 +12583,7 @@ function hintView(){
  let id=cardID,q=cardInfo(id),y=modalBox(226,q.star?q.title:q.known?q.kind||q.title:'Mystery card'),x=X-85;
  frame(x,y,170,116,'n','a','t');pocket(id,X-68,y+33);txt(editions[q.e][0],X+28,y+16,'y');if(!q.star)txt(editions[q.e][1],X+28,y+29,'h');textBlock(q.how,X+28,y+(q.star?38:48),98,'w');
  txt('Progress',x+4,y+125,'c','left');txt(q.n+' / '+q.of,X+81,y+125,'j','right');rect(x,y+137,170,9,'b');rect(x+1,y+138,168,7,'p');rect(x+1,y+138,round(168*q.n/q.of),7,'l');
- btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.known?q.kind:baseOf(q.kind);leafPage=0;show('detail')},'green','book');else if((q.plant||q.garden)&&bedsOpen())btn('Rare plants',X+1,y+155,84,28,()=>show('rareplants'),'green');else btn('Done',X+1,y+155,84,28,dismiss,'green')
+ btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.known?q.kind:baseOf(q.kind);leafPage=0;show('detail')},'green','book');else if(q.pond||q.ponds)btn('Pond plants',X+1,y+155,84,28,()=>{if(q.pond)return openPond(q.pond);tab=3;bookPond=true;show('book')},'green');else if((q.plant||q.garden)&&bedsOpen())btn('Rare plants',X+1,y+155,84,28,()=>show('rareplants'),'green');else btn('Done',X+1,y+155,84,28,dismiss,'green')
 }
 function needFrameView(){
  let y=modalBox(188,'Show off your cards');frame(X-85,y,170,72,'#7ea98a','j','m');[['cardframe',-55],['cardstand',0],['cardboard',52]].forEach(([k,d])=>furnishArt({k,x:0,y:shopPieces[k][4]?0:-1},X+d,shopPieces[k][4]?y+58:y+35,true));
@@ -14977,7 +15111,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

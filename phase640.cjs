@@ -52,8 +52,8 @@ function run(){
  // Meals grow on them, and every meal has a name.
  {for(let k of ['Stickleback','Minnow','Perch','Crucian carp'])assert(five.some(p=>diets[k][p]),k);console.log('Meals passed')}
  // Facts: one tap from the plant, with its place on the list, and on every screen size.
- {let t=pool();for(let k of [...five,'crowfoot','duckweed']){bare(t);let i=afloat.includes(k)?3:52;lay(t,k,'',i);focusTile=i;show('object');layout();tap('Facts');assert.equal(panel,'plantfact');assert(sees(plantFacts[k][0])&&sees('Least concern in Britain, 2025')&&sees('In real life'),k);every(layout);tap('Back');assert.equal(panel,'object')}
- bare(t);lay(t,'pondweed','',52);focusTile=52;show('object');assert(!has('Facts')&&has('Pack up'));quiet();
+ {let t=pool();for(let k of [...five,'crowfoot','duckweed']){bare(t);let i=afloat.includes(k)?3:52;lay(t,k,'',i);focusTile=i;show('object');layout();tap('Facts');assert.equal(panel,'pondplant');state.pond={got:{[k]:1},cuts:{},at:{}};assert(sees(plantFacts[k][0])&&sees('Least concern in Britain, 2025')&&sees('In real life'),k);every(layout);tap('Back');assert.equal(panel,'object')}
+ quiet();
  t=bare(fresh());lay(t,'flower','soil',20);focusTile=20;show('object');every(layout);assert(sees('Primrose'));tap('Facts');assert(sees('Primula vulgaris'));bare(t);assert.doesNotThrow(look);console.log('Facts passed')}
  // The Primrose keeps its old key, so older saves and refunds are unchanged.
  {let t=fresh();assert.equal(stock.flower[0],'Primrose');assert.equal(stock.flower[1],18);assert(buy(t,'flower'));lay(t,'','soil',20);assert(place(t,'flower',20,clock));assert(stats(t).flower===1);ok();console.log('Primrose passed')}

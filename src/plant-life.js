@@ -44,8 +44,9 @@ function plantStoryView(){
  btn('All plants',X-85,y+238,84,27,()=>show('rareplants'),'gold');btn('About it',X+1,y+238,84,27,()=>{show('rareplant')},'gold','book')
 }
 // ---- The Field book has a page of plants once the beds open.
-const darkMoon={w:'#5a64b8'},cardPlant={scabious:"Devil's- bit",birdsEye:"Bird's- eye",globeflower:'Globe- flower',pasqueflower:'Pasque- flower',ladysSlipper:"Lady's- slipper"},shortPlant={scabious:"Devil's-bit",birdsEye:"Bird's-eye"},bookTabs=()=>[['Critters',0],...(bedsOpen()?[['Plants',3]]:[]),['Notes',1],['Guide',2]];
+const darkMoon={w:'#5a64b8'},cardPlant={scabious:"Devil's- bit",birdsEye:"Bird's- eye",globeflower:'Globe- flower',pasqueflower:'Pasque- flower',ladysSlipper:"Lady's- slipper"},shortPlant={scabious:"Devil's-bit",birdsEye:"Bird's-eye"},bookTabs=()=>[['Critters',0],...(bedsOpen()||pondSeen()?[['Plants',3]]:[]),['Notes',1],['Guide',2]];
 function plantLeaf(y){
+ if(!bedsOpen()||bookPond&&pondSeen())return pondLeaf(y);
  growBeds();let met=rareIds.filter(k=>bedPlants()[k]?.s>2).length,moons=moonPlantCount();txt(met+' of '+rareIds.length+' in flower'+(moons?'   '+moons+' Moonlit':''),X,y+30,'c');
  rareIds.forEach((k,i)=>{
  let x=X-85+86*(i%2),v=y+41+floor(i/2)*52,q=bedPlants()[k],full=q?.s>2,moon=moonBloom(k);frame(x,v,84,50,q?moon?'#dfe6ff':'w':'p',moon?'z':'d',moon?'w':'g');
@@ -53,7 +54,8 @@ function plantLeaf(y){
  txt(q?shortPlant[k]||rarePlants[k][0]:'???',x+42,v+38,full?'b':'c');if(q)rareBadge(k,x+64,v+3);if(moon)spr('moon',x+10,v+10,1,false,darkMoon);
  hit(q?rarePlants[k][0]+' page':'Mystery plant '+(i+1),x,v,84,50,()=>{if(!q)return notify('Its seed will come to your garden');rareID=k;plantTab=0;show('rareplant')})
  });
- let t=townOpen();btn('In the garden',X-85,y+252,t?84:170,24,()=>show('rareplants'),'green',t?'':'seedPacket');if(t)btn('Town flowers',X+1,y+252,84,24,()=>show('town'),'gold')
+ let t=townOpen();btn('In the garden',X-85,y+252,t?84:170,24,()=>show('rareplants'),'green',t?'':'seedPacket');if(t)btn('Town flowers',X+1,y+252,84,24,()=>show('town'),'gold');
+ if(pondSeen())btn('Pond plants',X-85,y+280,170,24,()=>{bookPond=true},'gold','pondweed')
 }
 // ---- Pressed flowers hang in the shop once all eight have flowered.
 const plantPieces={pressed:['Pressed flowers',0,1,2,0,5,'All eight, from your garden.']},plantsMet=(s=state)=>plantIds.filter(k=>s.yard?.beds?.plants?.[k]?.met).length;

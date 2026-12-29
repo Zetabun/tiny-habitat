@@ -57,7 +57,7 @@ function store(){
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
  });
  let [name,cost,n]=stock[selected];frame(X-85,y+159,170,51,'w','d','g');
- txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);
+ txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)&&pondIds.includes(selected)?'You have '+yardHas(selected)+(yardHas(selected)>1?' cuttings, ':' cutting, ')+(shop?'free to place from My supplies.':'free to plant but not to sell.'):yardHas(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);
  if(first&&!wants.length)btn(nextSupply(t)?'Back to the tank':'See what is next',X-85,y+214,170,24,()=>{let k=nextSupply(t);dismiss();if(k&&left(t,k))tool=k},'green','tankIcon');
  else if(shut(selected))btn('Not needed yet',X-85,y+214,170,24,()=>{pickItem(wants[0],false);notify('Pick a marked item for now')},'off','lock');
  else if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);

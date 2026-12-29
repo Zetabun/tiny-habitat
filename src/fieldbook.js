@@ -152,7 +152,7 @@ function diary(p){
 }
 let bookPage=0;
 function fieldBook(){
- let t=tank(),y=modalBox(tab===0?state.weeks?.theme?343:318:tab===3?320:296,'Field book'),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;
+ let t=tank(),y=modalBox(tab===0?state.weeks?.theme?343:318:tab===3?bedsOpen()&&pondSeen()?348:320:tab===2?322:296,'Field book'),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;
  tabs.forEach(([s,id],i)=>{let four=tabs.length>3;btn(s,X-85+(four?[0,49,91,131][i]:i*57),y,four?[48,41,39,39][i]:55,22,()=>{tab=id},tab===id?'green':'gold')});
  if(tab===0){
  txt(state.known.length+' of '+kinds.length+' species found',X,y+30,'c');

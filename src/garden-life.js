@@ -126,15 +126,12 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- [['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
+ helpRows(y,[['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
  ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
- ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]].forEach(([icon,name,s,shut],i)=>{
-  let v=y+i*43;frame(x,v,170,41,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+20);else spr(icon,x+18,v+20);
-  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+16,130,'b','left',10)
- });
+ ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]]);
  btn('Done',x,y+262,170,28,dismiss)
 }
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];

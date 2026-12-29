@@ -150,8 +150,8 @@ function itemPanel(t){
  let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water'),level=drink?waterLevel(t,a):0;
  let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':k==='dish'?!n?'Empty':level>TOPUP?'Full':level>.4?'Half full':'Nearly empty':drink?n+' of '+cap+' pours':n>1?'Muddy':loamy(a)||plant?wet?'Watered':'Dry':stock[k][0];
  frame(X-85,y,170,43,'w','d','g');if(k==='dish')spr(dishLook(t,a),X-62,y+22,2,false,n?{}:dryDish);else spr(k,X-62,y+22,2);
- txt(status,X+19,y+9,bad?'r':'j');txt('Water you have  '+free,X+19,y+25,'c');
- let desc='',rate=bedRate(t,c,a,i,now());
+ let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
+ let value0=a.yieldPct||0,desc='',rate=bedRate(t,c,a,i,now());
  if(plant||food){
  let value=a.yieldPct||0;barLine(plant?'Growth':'Food',value,X-79,y+53);
  if(plant)barLine('Health',a.vigour??90,X-79,y+69,'t');
@@ -173,6 +173,7 @@ function itemPanel(t){
  if(a.boostUntil>now())txt('Growth +30% until '+clockText(a.boostUntil),X,y+141,'j');
  else if(t.soiling>=50)txt('Clean up for faster growth',X,y+141,'r');
  else if(plant&&!wet)txt('Water for healthier growth',X,y+141,'c');
+ else if(pondIds.includes(k)&&t.water){let why=cutBlock(t,i);if(value0>=100||cutWait(k))txt(why||'Ready for a cutting',X,y+141,why?'c':'j')}
  else if(drink&&n&&!bad)txt('Lasts '+lastsFor(waterLasts(t,i)),X,y+141,'j');
  else if(a.o&&a.g)txt('On '+stock[a.g][0].split(' ')[0].toLowerCase(),X,y+141,'c');
  let waterable=!t.water&&(drink||plant||loamy(a)),full=k==='dish'?level>TOPUP:n>=cap||!drink&&a.soaked>now();
@@ -181,11 +182,12 @@ function itemPanel(t){
  if(full)label=drink?'Full':n>1?'Muddy':'Already watered';
  else if(!free)label='Get water';else label=k==='dish'&&n?'Top up  ×1':label+'  ×'+min(cap-n,free);
  btn(label,X-84,y+156,168,26,()=>{if(!full)quickWater(t,i)},full?'off':'green','drop')
- }else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
- let facts=!!plantFacts[k],wide=facts?54:82;
+ }else if(pondIds.includes(k)&&t.water&&!cutBlock(t,i))btn('Take a cutting',X-84,y+156,168,26,()=>{takeCutting(t,i)},'green','snip');
+ else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
+ let facts=!!plantFacts[k]||pondIds.includes(k),wide=facts?54:82;
  btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
  btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
- if(facts)btn('Facts',X+30,y+188,54,26,()=>show('plantfact'),'gold');
+ if(facts)btn('Facts',X+30,y+188,54,26,()=>pondIds.includes(k)?openPond(k,{t,i}):show('plantfact'),'gold');
  if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');

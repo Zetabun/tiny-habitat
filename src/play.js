@@ -83,8 +83,9 @@ function guideView(y){
  let lines=['Set a trap on the Wildlife map. Your first catch takes seconds.','Every species needs its own basics. The bar above its new tank lists them.','Buy a rain barrel and tap soil to water it. The carrier moves your critter in.','Feed from Care, tap the mess and open Bays to finish.'];
  lines.forEach((s,i)=>textBlock(s,X-78,y+31+i*34,156,'b','left',10));
  btn('Milestones',X-82,y+169,81,23,()=>show('journal'),'gold','ribbon');btn('Breeding',X+1,y+169,81,23,()=>openBreeding('book'),'gold','heart');
- btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','star');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
- btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice))
+ btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','goldmoon');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
+ btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice));
+ [['Fish','fish','fishTrap',pondSeen()],['Plants','plants','leaf',true],['Garden','yard','snip',!!state.yard]].forEach(([s,k,icon,on],i)=>btn(s,X-82+i*55,y+253,54,23,()=>{if(!on)return notify(k==='fish'?'Fill a water tank first':'The garden opens later on');if(k==='yard')return show('yardhelp');openHelp(k)},on?'gold':'off'))
 }
 function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;

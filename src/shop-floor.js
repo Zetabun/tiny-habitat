@@ -475,7 +475,7 @@ function usePiece(a){
  if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(seasonPieces[a.k]){fx('win');return openSeason(seasonKeys.indexOf(a.k))}
  if(weekPieces[a.k]){fx('win');return openStamps(weekOfPiece(a.k))}
- if(plantPieces[a.k]){fx('win');tab=3;return show('book')}
+ if(plantPieces[a.k]){fx('win');tab=3;bookPond=false;return show('book')}
  if(giftPieces[a.k]){fx('win');return openRegular(giftKeys.indexOf(a.k))}
  if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+callKind(moonFace(q)).toLowerCase())}
  switch(a.k){

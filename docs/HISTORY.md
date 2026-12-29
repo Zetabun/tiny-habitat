@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 65 · The pond book
+
+Asked for: a page and a card for each pond plant, a way to grow more of them, and clearer first steps for fish and plants. It is in `src/pond-book.js`.
+
+- **Saved in `state.pond`:** `got` (when each plant first grew fully), `cuts` (cuttings waiting), `at` (when each kind was last cut) and `told` (help pages read). All optional. `pondIds` in `collections-data.js` is the one list.
+- **Filling a page:** `pondGrown` runs when a plant in water reaches 100%, also while the player is away. `pondCatchUp` counts plants that were grown before the update.
+- **Cuttings are for planting, never for selling.** They are in `gathered`, count through `yardHas`, and a placed one is marked `a.picked`, just like garden things. They live in `state.pond.cuts`, not the garden basket, because a player can have a water tank long before a garden.
+- **Limits:** one from each kind every 3 days (`CUTWAIT`), three waiting at most (`CUTS`), only from a plant at 100% growth and 60% health. The plant drops to 35% and grows back in a few hours. The wait belongs to the kind, so a tank full of one plant is no faster.
+- **Cards** 162 to 170 are at the end of `cardIds`. There are no Moonlit pond plants, so that Moonlit stays with critters and rare garden plants.
+- **Pondweed is curled pondweed.** Its page needed a real species for its status.
+- **Help:** `helpRows` draws every help page, the garden's too. `helpHint` offers each page once: fish help after the first fish has a name and a meal, plant help when a plant first reaches 100%. Both stay in the Guide tab. `fishStep` speaks for an empty water tank.
+
+Sources: curled pondweed is Least Concern in the GB Red List data of June 2026 (list of 2025). Its leaves: NatureSpot, RHS; winter buds: State of Massachusetts; stem cuttings: RHS. Crowfoot rooting at its joints: University of Washington, RHS. Duckweed budding: three papers in PubMed Central. Hornwort pieces: Maryland and West Virginia state guides, Washington State. Milfoil: Wisconsin DNR, Michigan Technological University. Yellow water-lily division: RHS, South Dakota State University, Natural England. Starwort: RHS, Washington State. Bistort: RHS, South Dakota State University and a German floodplain guide.
+
 ## Phase 64 · Water plants
 
 Asked for: more plants for water tanks, each with a job, and a real name for the shop's Flower. Art and facts are in `src/water-plants.js`, prices and lists in `supplies-data.js`.

@@ -77,6 +77,7 @@ function guideStep(t,c){
  if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
+ let aid=floor(T/10)%2===1&&helpHint(t);if(aid&&state.guide)return aid;
  if(t.mate&&t.closer&&now()-t.closer<DAY&&floor(T/10)%2===0)return [petName(t.pet)+' and '+petName(t.mate)+' are '+palNames[palLevel(t.pet,t.mate)].toLowerCase()+' now. Tap here to see what they do together.',()=>openDuo(t.pet.kind)];
  let lead=firstHour(t);if(lead)return lead;
  let lone=seekHint();if(lone)return lone;
@@ -105,6 +106,7 @@ function guideStep(t,c){
  if(next)return homeStep(t,c,next,get);
  if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
  if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
+ let fishy=fishStep(t);if(fishy)return fishy;
  return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
 }
 // One set of labels and readings for the strip, its accessible control and the detail sheet.

@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.64.0';
+const VERSION='0.65.0';
 const CHANGES=[
+ ['0.65.0','The pond book',[
+  'Eight pond plants have a page in the Field book and a card, once you grow them fully.',
+  'Take a cutting from a grown pond plant every 3 days, and plant it for free.',
+  'New help pages for fish and plants. Find them in the Guide, or tap the hint.',
+  'An empty water tank now tells you how to find its first fish.'
+ ]],
  ['0.64.0','Water plants',[
   'Five new plants for water tanks: hornwort, milfoil, water-lily, starwort and bistort.',
   'Each does a job. Lilies shade out algae, hornwort hides fish, starwort makes a carpet.',

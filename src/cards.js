@@ -17,7 +17,8 @@ const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.
 function hatchCount(){if(!practice)cardBook().hatched++}
 function cardInfo(id){
  let [k,e]=id.split(':');
- if(k==='star'){let a=[...starCards,...setCards,plantSet].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),garden:a===plantSet,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(k==='star'){let a=[...starCards,...setCards,plantSet,pondSet].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),garden:a===plantSet,ponds:a===pondSet,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
+ if(k==='pond')return {pond:e,e:7,title:stock[e][0],icon:e,known:true,how:'Grow it to its full size in a water tank.',n:+pondMet(e),of:1};
  if(k==='plant'){let p=rarePlants[e],q=bedPlants()[e];return {plant:e,e:6,title:q?p[0]:'Mystery card',icon:e,known:!!q,how:q?'Bring it into flower in your garden.':bedsOpen()?'Grow the next rare seed in your garden.':'Clear all nine garden plots, and rare seeds will come.',n:+!!q?.met,of:1}}
  if(baseOf(k)!==k){let b=baseOf(k),known=met(k);return {kind:k,e:5,title:known?k:'Mystery card',how:met(b)?'Trap more '+plural(b==='Sand lizard'?'Lizard':b,2)+' to find this kind.':'Find the first '+(b==='Sand lizard'?'lizard':b.toLowerCase())+' before its other kinds can turn up.',n:+known,of:1,known}}
  e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[...residents(t),t.young]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
@@ -27,14 +28,14 @@ function cardInfo(id){
 // Runs a few times a second. Several at once, as when an older save first meets cards, share one banner.
 function checkCards(){
  if(practice||!state.known.length||!homeDone()||menuShut('More')||abs(T-cardsAt)<.4)return;cardsAt=T;
- let won=cardIds.filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
+ let won=(pondCatchUp(),cardIds).filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
  let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id)}
  bannerAt=T;chime(1050);save()
 }
 function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}
 // The folder has the species first, then a page of kinds, then achievements and seasons.
-const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),plantPage=()=>starPage()+Math.ceil(starCards.length/STARS),cardPages=()=>plantPage()+1,
- pageOf=id=>{if(id.startsWith('plant:')||id==='star:rareplants')return plantPage();let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
+const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),plantPage=()=>starPage()+Math.ceil(starCards.length/STARS),pondPage=()=>plantPage()+1,cardPages=()=>pondPage()+1,
+ pageOf=id=>{if(id.startsWith('pond:')||id==='star:pondplants')return pondPage();if(id.startsWith('plant:')||id==='star:rareplants')return plantPage();let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
  cardArt=q=>q.e===3?moonFace(q.kind):q.kind,pips=e=>e>4?2:min(4,e+1);
 function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fanfare(id.startsWith('star:')?'fresh':'star');save()}show('card')}
 function cardBanner(){
@@ -98,13 +99,17 @@ function bigCard(id,x,y){
  box(x+3,y+4,w,208,'#24152f66',4);box(x,y,w,208,'k',4);box(x+1,y+1,w-2,206,edge,4);box(x+3,y+3,w-6,202,top,3);box(x+5,y+5,w-10,198,sheet,2);
  rect(x+5,y+5,w-10,17,edge);txt(q.title,x+11,y+10,'w','left');for(let i=0;i<pips(q.e);i++){let u=x+w-13-i*8;rect(u-1,y+11,5,5,'k');rect(u,y+12,3,3,q.e===4?'I':'g');dot(u,y+12,'w')}
  let ax=x+8,ay=y+25,aw=w-16,ah=66,old=ctx;rect(ax-1,ay-1,aw+2,ah+2,'k');ctx.save();ctx.beginPath();ctx.rect(ax,ay,aw,ah);ctx.clip();
- if(q.star)starScene(q,ax,ay,aw,ah);else if(q.plant)plantScene(q.plant,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:art,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
+ if(q.star)starScene(q,ax,ay,aw,ah);else if(q.plant)plantScene(q.plant,ax,ay,aw,ah);else if(q.pond)pondScene(q.pond,ax,ay,aw,ah);else{cardScene(q,ax,ay,aw,ah);oval(x+w/2,ay+55,28,4,'#1d393b55');petSprite({kind:art,coat:0,moonlit:q.e===3,seed:3},x+w/2,ay+38+round(sin(T*2)),3,false,{},false)}
  // A slow gleam crosses the rarer cards.
  if(q.e>1){let u=ax-40+(T*42)%(aw+170);alpha(.2,()=>{for(let j=0;j<ah;j++)rect(u-j*.5,ay+j,13,1,'w')})}
  ctx.restore();ctx=old;let v=y+96;
  // Which of its colours the player has owned.
  if(k){let n=coloursOf(k).length,u=ax+2;box(u,ay+2,74,12,'k');box(u+1,ay+3,72,10,'#2c2440');coatBeads(k,u+4,ay+5);txt(n+'/6',u+70,ay+4,'w','right')}
- if(q.star){txt(q.set?'All four kinds':q.garden?'Garden achievement':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+(q.garden?68:58),'j')}
+ if(q.star){txt(q.set?'All four kinds':q.garden?'Garden achievement':q.ponds?'Pond achievement':'Shop achievement',x+w/2,v+4,'#6b3a78');textBlock(q.how,x+w/2,v+24,124,'b');txt('You did it!',x+w/2,v+(q.garden?68:58),'j')}
+ else if(q.pond){
+ let k=q.pond,[level,colour]=redLevels.LC;txt(plantFacts[k][0],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
+ txt('Listed for',x+11,v+34,'c','left');txt('Britain, 2025',x+w-11,v+34,'b','right');txt('Grows',x+11,v+45,'c','left');txt(k==='waterlily'?'In deep mud':afloat.includes(k)?'On the surface':'Under water',x+w-11,v+45,'b','right');rect(x+11,v+55,w-22,1,edge);let lines=wrap(pondSpread[k],128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
+ }
  else if(q.plant){
  let p=rarePlants[q.plant],[level,colour]=redLevels[p[2]];txt(p[1],x+w/2,v+2,'j');frame(x+w/2-53,v+13,106,15,colour,'b','w',1);txt(level,x+w/2,v+16,'k');
  txt('Listed for',x+11,v+34,'c','left');txt('Britain, 2025',x+w-11,v+34,'b','right');txt('Flowers',x+11,v+45,'c','left');txt(p[4],x+w-11,v+45,'b','right');rect(x+11,v+55,w-22,1,edge);let lines=wrap(p[6],128);lines.forEach((l,i)=>txt(l,x+w/2,v+59+i*(lines.length>3?9:10),'b'))
@@ -118,9 +123,10 @@ function bigCard(id,x,y){
 }
 function folderView(){
  let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=starPage(),sorts=cardPage>=first&&!last,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
- let green=cardPage===plantPage();txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(green?'Rare plants':last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds '+(cardPage-first+1)+'/'+sortPages():'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
+ let green=cardPage===plantPage(),wet=cardPage===pondPage();txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(wet?'Pond plants':green?'Rare plants':last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds '+(cardPage-first+1)+'/'+sortPages():'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
  if(sorts)keys(breeds).slice((cardPage-first)*CARDROWS,(cardPage-first+1)*CARDROWS).forEach((k,r)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[(cardPage-first)*CARDROWS+r][0]].forEach((id,e)=>slot(id,X-83+e*43,y+13+r*53,'')));
  else if(green)[...plantIds.map(k=>['plant:'+k,cardPlant[k]||rarePlants[k][0]]),['star:rareplants',plantSet[1]]].forEach(([id,s],i)=>slot(id,X-83+i%4*43,y+16+floor(i/4)*71,cardInfo(id).known===false?'':s));
+ else if(wet)[...pondIds.map(k=>['pond:'+k,stock[k][0]]),['star:pondplants',pondSet[1]]].forEach(([id,s],i)=>slot(id,X-83+i%4*43,y+16+floor(i/4)*71,s));
  else if(last)starCards.slice((cardPage-starPage())*STARS,(cardPage-starPage()+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
   function slot(id,x,v,name){
@@ -150,7 +156,7 @@ function hintView(){
  let id=cardID,q=cardInfo(id),y=modalBox(226,q.star?q.title:q.known?q.kind||q.title:'Mystery card'),x=X-85;
  frame(x,y,170,116,'n','a','t');pocket(id,X-68,y+33);txt(editions[q.e][0],X+28,y+16,'y');if(!q.star)txt(editions[q.e][1],X+28,y+29,'h');textBlock(q.how,X+28,y+(q.star?38:48),98,'w');
  txt('Progress',x+4,y+125,'c','left');txt(q.n+' / '+q.of,X+81,y+125,'j','right');rect(x,y+137,170,9,'b');rect(x+1,y+138,168,7,'p');rect(x+1,y+138,round(168*q.n/q.of),7,'l');
- btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.known?q.kind:baseOf(q.kind);leafPage=0;show('detail')},'green','book');else if((q.plant||q.garden)&&bedsOpen())btn('Rare plants',X+1,y+155,84,28,()=>show('rareplants'),'green');else btn('Done',X+1,y+155,84,28,dismiss,'green')
+ btn('Folder',x,y+155,84,28,()=>show('cards'),'gold');if(q.kind)btn('Field book',X+1,y+155,84,28,()=>{detail=q.known?q.kind:baseOf(q.kind);leafPage=0;show('detail')},'green','book');else if(q.pond||q.ponds)btn('Pond plants',X+1,y+155,84,28,()=>{if(q.pond)return openPond(q.pond);tab=3;bookPond=true;show('book')},'green');else if((q.plant||q.garden)&&bedsOpen())btn('Rare plants',X+1,y+155,84,28,()=>show('rareplants'),'green');else btn('Done',X+1,y+155,84,28,dismiss,'green')
 }
 function needFrameView(){
  let y=modalBox(188,'Show off your cards');frame(X-85,y,170,72,'#7ea98a','j','m');[['cardframe',-55],['cardstand',0],['cardboard',52]].forEach(([k,d])=>furnishArt({k,x:0,y:shopPieces[k][4]?0:-1},X+d,shopPieces[k][4]?y+58:y+35,true));

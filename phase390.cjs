@@ -80,7 +80,7 @@ function run(){
  fresh();let p=meet('Frog',{name:'Ivy',coat:3});state.wild.carrier=[];state.log.Frog.bond=70;delete state.log.Frog.kin;state=restoreWorld(copy(state));assert.equal(kinOf('Frog').name,'Ivy');assert.equal(kinOf('Frog').coat,3);assert.equal(kinOf('Frog').bond,70);
  let once=JSON.stringify(state.log);state=restoreWorld(copy(state));assert.equal(JSON.stringify(state.log),once,'Only once');ok();console.log('Book passed')}
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
- {assert.equal(cardIds.length,161);assert.equal(cardIds.indexOf('star:winter'),123);assert.equal(cardPages(),12);fresh();state.muted=true;cardBook();
+ {assert.equal(cardIds.length,170);assert.equal(cardIds.indexOf('star:winter'),123);assert.equal(cardPages(),13);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
  meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}

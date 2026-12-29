@@ -9,6 +9,7 @@ const plantFacts={
  starwort:['Callitriche stagnalis','Newts lay their eggs among its soft leaves, and fold a leaf around each one to hide it.'],
  bistort:['Persicaria amphibia','It can live two ways: floating on a pond, or standing up on dry land beside it.'],
  crowfoot:['Ranunculus aquatilis','A buttercup that lives in water. Its leaves are fine threads below, and small and flat on top.'],
+ pondweed:['Potamogeton crispus','Its narrow leaves have wavy edges. It also makes hard winter buds, which sink and grow into new plants.'],
  duckweed:['Lemna minor','Each tiny leaf is a whole plant with one root. It splits in two, and can soon cover a pond.'],
  flower:['Primula vulgaris','One of the first flowers of spring. Brimstone butterflies drink from it when they wake from winter.']
 };

@@ -110,7 +110,7 @@ function ecosystem(t,c,end,h){
  if(a.o==='pond'&&!waterSource(t,i)){a.yieldPct=0;continue}
  let before=a.yieldPct;
  a.yieldPct=min(100,before+h*bedRate(t,c,a,i,end,end-h*HR));
- if(before<100&&a.yieldPct===100)countEvent(t,'ripe')
+ if(before<100&&a.yieldPct===100){countEvent(t,'ripe');if(t.water)pondGrown(a.o,end)}
  }
 }
 function freeRange(t,p,end,wake){
