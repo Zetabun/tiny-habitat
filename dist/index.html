@@ -1505,8 +1505,13 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.54.1';
+const VERSION='0.54.2';
 const CHANGES=[
+ ['0.54.2','Saved games open again',[
+  'Fixed: the game could say Save not readable when it opened, although nothing was wrong with the save.',
+  'If you saw that message and did not start again, your old game comes back by itself.',
+  'Fixed: the game no longer thinks it is open in another tab each time you come back.'
+ ]],
  ['0.54.1','A new name for a card',[
   'The star card Red List hero is now called Wildlife hero. If you have it already, it is still yours.'
  ]],
@@ -1688,8 +1693,12 @@ function validCore(s){
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.every(t=>t&&(t.sun==null||t.sun===true&&!large(t)))&&s.tanks.filter(t=>t.sun).length<=(s.sunny?.n||0)&&s.tanks.filter(t=>!t.sun&&!(s.rack&&large(t))).length<=s.slots&&(!s.rack||s.tanks.filter(large).length<=s.rack.n)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||layable(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'||bigHomes.includes(t.cells[c.ref]?.o)))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
+// loadSave is called once, from the end of input.js. The rules use values from every other file, so checking a save any
+// earlier throws, and a good save is then refused.
 let hadSave=false,saveFailed=0,savingShown=false;
-try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=mended(JSON.parse(data));if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
+function loadSave(){
+ try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=mended(JSON.parse(data));if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
+}
 let practice=null;
 // ---- One copy of the game saves at a time. The newest one opened, or returned to, takes over. Any other stops
 // saving and reads the save again before it carries on, so an old tab never writes over newer progress.
@@ -13876,11 +13885,12 @@ canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if
 window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
-restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
+// This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.
 // A tab opened in the background waits until it is looked at.
+if(WEB&&!document.hidden)claim();
+loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
- if(!document.hidden)claim();
  window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}});
  goOffline()
 }

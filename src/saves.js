@@ -65,8 +65,12 @@ function validCore(s){
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.every(t=>t&&(t.sun==null||t.sun===true&&!large(t)))&&s.tanks.filter(t=>t.sun).length<=(s.sunny?.n||0)&&s.tanks.filter(t=>!t.sun&&!(s.rack&&large(t))).length<=s.slots&&(!s.rack||s.tanks.filter(large).length<=s.rack.n)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||layable(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'||bigHomes.includes(t.cells[c.ref]?.o)))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
+// loadSave is called once, from the end of input.js. The rules use values from every other file, so checking a save any
+// earlier throws, and a good save is then refused.
 let hadSave=false,saveFailed=0,savingShown=false;
-try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=mended(JSON.parse(data));if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
+function loadSave(){
+ try{let data=localStorage.getItem(KEY);if(data){hadSave=true;try{let s=mended(JSON.parse(data));if(valid(s))state=s;else storageBad=true}catch{storageBad=true}}}catch{saveFailed=Date.now()}
+}
 let practice=null;
 // ---- One copy of the game saves at a time. The newest one opened, or returned to, takes over. Any other stops
 // saving and reads the save again before it carries on, so an old tab never writes over newer progress.

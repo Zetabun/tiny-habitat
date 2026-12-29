@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.54.1';
+const VERSION='0.54.2';
 const CHANGES=[
+ ['0.54.2','Saved games open again',[
+  'Fixed: the game could say Save not readable when it opened, although nothing was wrong with the save.',
+  'If you saw that message and did not start again, your old game comes back by itself.',
+  'Fixed: the game no longer thinks it is open in another tab each time you come back.'
+ ]],
  ['0.54.1','A new name for a card',[
   'The star card Red List hero is now called Wildlife hero. If you have it already, it is still yours.'
  ]],

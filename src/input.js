@@ -88,11 +88,12 @@ canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if
 window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
-restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
+// This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.
 // A tab opened in the background waits until it is looked at.
+if(WEB&&!document.hidden)claim();
+loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
- if(!document.hidden)claim();
  window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}});
  goOffline()
 }

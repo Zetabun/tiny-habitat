@@ -2,6 +2,14 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 54.2 · Saved games open again
+
+A good save could be refused with "Save not readable" each time the page opened. The save was checked while `saves.js` was still loading, but the rules in `valid` use values from later files (`lineSteps`, `sameKind`, `SOON_MS`, `DAWN_MS`). Reading one of those too early throws, and any error counted as an unreadable save. Small cases go back to at least 0.31.0. From 0.44.0 almost every game with a family tree was refused. The save itself was never changed.
+
+- `loadSave` now runs once, from the end of `input.js`, after every file has loaded. Never check a save earlier than that.
+- The first bug hid a second. The first save of a visit ran before the page had marked itself as the copy in use, so it found the last visit's mark and showed "Open in another tab". The page now takes over before it loads the save.
+- No suite had opened the page with a full save already in storage: they all checked saves after loading. `phase542.cjs` plays five real games, then opens the page with each of them four times.
+
 ## Phase 54.1 · Wildlife hero
 
 The star card "Red List hero" is now "Wildlife hero", because the Red List is IUCN's name and belongs only where a status is explained. The card's id is still `hero`, so saved games keep it. `phase521.cjs` checks that no card uses the name.
