@@ -33,6 +33,8 @@ function run(){
  state=blank(clock);state.muted=true;state.coins=900;state.keeper={name:'Robin',man:true};panel=tool='';startTank();tank().step=8;state.slots=6;for(let k of kinds)discover(k);wildStock().trips=40;wildStock().traps=[true,true,true,true];wildStock().bait=[3,3,3];
  for(let [w,h] of [[320,568]]){innerWidth=w;innerHeight=h;resize();
  for(let s=0;s<sites.length;s++){if(typeof sites[s]==='undefined')continue;for(let j=0;j<4;j++)for(let b=0;b<3;b++){spotID=s;trapID=j;lureID=b;for(let k of ['wild','odds','forest','outfit'])try{look(k,[sites[s][0],j,b].join(' '))}catch(e){bug('ERROR '+k+' '+e.message)}
+  // The same pages for somebody who has bought nothing yet, where Buy buttons stand beside the names.
+  if(!j&&!b)try{let w=wildStock();for(let coins of [0,900]){w.set=null;w.traps=[false,false,false,false];w.bait=[0,0,0];state.coins=coins;for(let k of ['wild','forest','outfit'])look(k,'bare '+sites[s][0])}w.traps=[true,true,true,true];w.bait=[3,3,3]}catch(e){bug('ERROR bare '+e.message)}
   if(!b)try{let w=wildStock();w.set=null;state.coins=900;if(setTrap(s,j,b,clock)){for(let k of ['wild','forest','outfit','explore'])look(k,'set '+[sites[s][0],j].join(' '))}w.set=null;w.traps=[true,true,true,true];w.bait=[3,3,3]}catch(e){bug('ERROR set '+e.message)}}}
  for(let id of cardIds)try{panel='';openCard(id);cardAt=T-9;where=id;n++;draw();look('cardhint',id)}catch(e){bug('ERROR card '+e.message)}
  for(let q of notices)try{panel='';openHistory(q);where=q.id;n++;draw();noticeID=q.id;look('notice',q.id);look('restored',q.id)}catch(e){bug('ERROR history '+e.message)}

@@ -58,7 +58,7 @@ function run(){
  // ---- From the hint to the pair, by tapping only.
  const cosy=t=>{build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'twigs',28);for(let i of [26,27,28,34]){t.bag.water=9;place(t,'water',i,clock)}assert(eggFits(t,'Snail'));Object.assign(t.pet,{food:90,drink:90,fun:90})};
  for(let away of [false,true]){let t=lone();cosy(t);quiet();T=20;assert(guide(t,stats(t)).startsWith('Pip is all grown up'));tap('Hint');assert.equal(panel,'pair');assert(sees("Pip's bedding")&&sees('only a grown male will come')&&sees('Sure to work in ten minutes'));every(layout);
- tap('Set the trap');assert.equal(panel,'forest');assert(sees('With bedding from Pip')&&sees('Later ones can take up to 3 hours'));every(layout);show('pair');assert(sees('The trap is out')&&sees('Out for'));every(layout);tap('Watch your trap');assert.equal(panel,'forest');dismiss();
+ tap('Set the trap');assert.equal(panel,'forest');assert(sees('With bedding from Pip')&&sees('Later catches can take a while longer.'));every(layout);show('pair');assert(sees('The trap is out')&&sees('Out for'));every(layout);tap('Watch your trap');assert.equal(panel,'forest');dismiss();
  T=20;assert(!guide(t,stats(t)).includes('might like a partner'),'Not while a trap is out');ok();
  if(away){state=restoreWorld(copy(state));t=tank()}clock+=10*60000;t.last=clock;checkTrap(clock);assert(trapReady());quiet();show('pair');assert(sees('Go and see who came'));tap('Check your trap');assert(sees('Could this be a partner for Pip?'));every(layout);
  state.wild.set.critter.moonlit=false;tap('Open the trap');revealAt=T-9;let p=caught;assert.equal(p.meant,t.pet.seed);assert.equal(meantFor(p),t);assert(has('Take it to Pip'));every(layout);ok();

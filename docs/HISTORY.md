@@ -2,6 +2,14 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 65.2 · Somebody is close by
+
+Version 0.65.2. Asked for: the tutorial should not warn a new player about a wait of three hours. The first catches now say that somebody is close by, and that later ones can take a while longer. The words are in `map.js` (the first trap and the ten minute traps), `hints.js` (`firstHour`) and `menus.js` (`nextView`). The trap page still gives the chance over 3 hours, so the real time is never hidden.
+
+Also fixed: on Wildlife supplies, a long place name ran under the Buy button of a trap that was not bought yet. `phase651.cjs` now opens the trap pages for a player who owns nothing, too.
+
+The music was measured in a browser at the same time: it drops to 30% under a fanfare, starts back as the tune ends and is at 90% within about two seconds. There are also planned quiet spells between two pieces (`quietTime`), about 35 seconds at first and up to three minutes later.
+
 ## Phase 65.1 · A first fish, step by step
 
 Version 0.65.1. A check of the whole game before people test it: a new player's way to a first fish and first plants, six simulated weeks, and every page looked at on a small phone.

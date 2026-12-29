@@ -516,7 +516,9 @@ function outfitView(){
  let [label,icon,cost,spot]=(b?lures:trapTypes)[i],owned=!b&&w.traps[i],v=y+(b?four?162:151:four?15:19)+i*step;
  frame(X-85,v,170,step-2,owned?'#e2f0bc':'w','d','g');spr(icon,X-72,v+16-up);
  txt(label,X-60,v+6-up,'b','left');
- txt(b?'In bag  ×'+w.bait[i]:i===FISHTRAP?'Works in any water':'Best in '+(area&&area<LANDS?sites[area*3+i][0]:spot),X-60,v+19-2*up,'c','left');
+ let where=area&&area<LANDS?sites[area*3+i][0]:spot;
+ // The Buy button starts at X+25, so a long name gets a shorter word in front.
+ txt(b?'In bag  ×'+w.bait[i]:i===FISHTRAP?'Works in any water':(owned||tw('Best in '+where)<82?'Best in ':'Suits ')+where,X-60,v+19-2*up,'c','left');
  if(owned)txt(w.set?.trap===i?'Out now':'Owned',X+79,v+13-up,w.set?.trap===i?'r':'j','right');
  else{btn('Buy',X+25,v+3-up,57,27,()=>buyGear(i,b),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Buy '+label}
  }
@@ -541,7 +543,7 @@ function forestView(){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
  frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
- textBlock('Later traps can take up to three hours, and you can leave while you wait.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
+ textBlock('Somebody is already close by! Later catches can take a while longer.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
@@ -553,7 +555,7 @@ function forestView(){
  txt(trapClock(z),X,y+158,'w','center',2);
  trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
  textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+220,160);
- txt(z.short?'Later '+(z.pair!=null?'ones':'traps')+' can take up to 3 hours.':z.dawn?'The first trap each day is a quick one.':'The odds climb as you wait.',X,y+250,'j');
+ txt(z.short?'Later catches can take a while longer.':z.dawn?'The first trap each day is a quick one.':'The odds climb as you wait.',X,y+250,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)
  }else{
