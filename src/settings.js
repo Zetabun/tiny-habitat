@@ -53,7 +53,7 @@ function statsView(){
  let heat=icon==='temp';rect(X+19,v+8,heat?round(39*clamp((n-8)/36,0,1)):name==='Water'?round(.39*n):min(39,4*n),5,i===0?'q':i<3?'l':'f');txt(heat?n+'°C':name==='Water'?n+'%':n,X+(heat||name==='Water'?83:80),v+7,'k','right');
  if(heat)hit('Temperature',X-84,v,168,24,openTemp)
  });
- if(t.water){txt('Filter',X-79,y+137,'b','left');txt(t.filter?'Running, so the water stays clear':'None fitted',X+79,y+137,t.filter?'j':'c','right')}else barLine('Dirt',t.soiling||0,X-79,y+137,t.soiling>=50?'r':'f');
+ if(t.water){txt('Filter',X-79,y+137,'b','left');txt(t.filter?'Keeping the water clear':'None fitted',X+79,y+137,t.filter?'j':'c','right')}else barLine('Dirt',t.soiling||0,X-79,y+137,t.soiling>=50?'r':'f');
  textBlock(t.water&&t.soiling>=50?'Cloudy water slows growth. Change some, and clean the marked spots.':t.soiling>=50?'Stale air slows growth. Clean the marked spots.':t.pet?influences[t.pet.kind]:'Tidying up keeps the air fresh.',X,y+154,162,'j');
  let fit=bayFit(t,c);
  if(fit)btn('Habitat fit   '+fit.score+'%',X-84,y+194,168,29,()=>show('fit'),'green','heart');

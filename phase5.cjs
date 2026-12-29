@@ -49,7 +49,7 @@ function run(){
  for(let x of hex){tap(x.label);assert.equal(panel,'wild');assert(!x.label.startsWith('Locked')||spotID<3)}
  tap('Leaf litter');assert.equal(spotID,0);tap('Critters at Leaf litter');tap('To the forest');tap('See catch odds');tap('To the forest');tap('Next Spot');tap('Previous Spot');
  tap('Get supplies');tap('Buy Willow basket');tap('Buy Berries');assert.equal(state.coins,488);
- assert(!buyGear(0,false));assert.equal(state.coins,488);tap('Go to forest');tap('Set trap');
+ assert(!buyGear(0,false));assert.equal(state.coins,488);tap('To forest');tap('Set trap');
  assert.equal(state.wild.bait[0],0);assert(state.wild.set);assert(!setTrap(0,0,0));assert(!collectTrap());
  t=fresh();state.coins=0;assert(!buyGear(0,true));assert(!setTrap(0,0,0));
  console.log('Map tiles, locks, shop, no double charge and trap setup passed');

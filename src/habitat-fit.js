@@ -7,7 +7,7 @@ function homeStep(t,c,p,get){
  if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop(t.water?'gravel':'soil')];
  let ground=['Sand lizard','Gecko','Hermit crab','Scorpion','Ember drake'].includes(k)?'sand':'soil';
  if(!c.soil&&!c.sand&&k!=='Axolotl'&&!t.water)return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Shop and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
- let list=eggNeeds(k,c).filter(([,n,goal,low])=>low?n>goal:n<goal),[label,n,goal,low]=list[0],more=goal-n,add=(item,text)=>[text,get(item)];
+ let list=eggNeeds(k,c).filter(([,n,goal,low])=>low?n>goal:n<goal),[label,n,goal,low]=list[0],more=goal-n,add=(item,text)=>[n||['Cover','Greenery'].includes(label)?text:text.replace(/(\d) more /,'$1 '),get(item)];
  if(low)return [label==='Light'?who+' likes it dim. Pack up a lamp or a lantern.':label==='Warmth'?heatTip(t,c,1,k).tip:who+' likes it dry. Pack wet items or wait for the soil to dry.',label==='Warmth'&&({gravel:get('gravel'),climate:openTemp,sunshelf:openSun})[heatTip(t,c,1,k).item]||(()=>{tool='pack'})];
  if(label==='Warmth'&&t.cool?.lv)return [heatTip(t,c,-1,k).tip,openTemp];
  if(label==='Warmth'&&heatTip(t,c,-1,k).item==='sunshelf')return [who+' needs '+goal+'°C. The Sun shelf is 6°C warmer. Tap here to move this tank.',openSun];

@@ -89,7 +89,7 @@ function guideView(y){
 }
 function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;
- let c=stats(t);return t.pet?t.pet.name?t.pet.feeds?t.step>=7?8:7:6:5:carriedOne()&&eggFits(t,carriedOne().kind)?5:c.soil||c.sand?c.sand||c.wet||c.cover?4:3:2
+ let c=stats(t);return t.pet?t.pet.name?t.pet.feeds?t.step>=7?8:7:6:5:guestFor(t)&&eggFits(t,guestFor(t).kind)?5:c.soil||c.sand?c.sand||c.wet||c.cover?4:3:2
 }
 function drawLesson(t){
  let s=starPoints(t);if(!s||scene!=='home')return;

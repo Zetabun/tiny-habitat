@@ -20,6 +20,8 @@ function groundKey(t,base,wet,build){
  let bare=t.cells.some(b=>b.g||b.o),n=now();
  return base+wet+!!build+bare+t.cells.map(a=>(a.g||'-')+(a.w>1?2:a.w?1:0)+(a.o==='dish'||a.o==='pond'?'p':'')+(!a.w&&a.g==='soil'&&n-a.placed>DAY?'d':'')).join()
 }
+// An empty land tank can become a water tank, once the player has heard about fish.
+const mayFlood=t=>!t.water&&!t.pet&&!t.note&&!t.egg&&!t.gone&&!t.plan&&!large(t)&&settledIn()&&fishOpen()&&!t.cells.some(a=>a.g||a.o);
 function floorArt(t,l,top,build,c,mini){
  let sand=c.sand>=4,wet=c.moist>=4;
  let base=sand?'#af8760':wet?'#397963':'#64906a';
@@ -66,7 +68,8 @@ function floorArt(t,l,top,build,c,mini){
  }
  if(fitted('moonvine')&&!build)for(let d of [-1,1])moonVine(l+(d<0?3:w-4),top+3,-d);
  if(!mini&&!watching&&!t.cells.some(a=>a.g||a.o)&&!build&&!t.pet&&!t.note&&!t.egg){
- frame(X-52,Y-13,104,25,'a','n','t');spr('shop',X-38,Y);txt('Choose ground',X+9,Y-4,'w');hit('Choose ground',l,top,w,h,()=>openShop('soil'))
+ frame(X-52,Y-13,104,25,'a','n','t');spr('shop',X-38,Y);txt('Choose ground',X+9,Y-4,'w');hit('Choose ground',l,top,w,h,()=>openShop('soil'));
+ if(mayFlood(t)){frame(X-52,Y+15,104,25,'#26598a','n','s');spr('drop',X-38,Y+28);txt('Fill with water',X+9,Y+24,'w')}
  }
 }
 // Layers above the playable grid use stable tile seeds, never fresh randomness per frame.

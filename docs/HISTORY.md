@@ -2,6 +2,22 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 65.1 · A first fish, step by step
+
+Version 0.65.1. A check of the whole game before people test it: a new player's way to a first fish and first plants, six simulated weeks, and every page looked at on a small phone.
+
+**The way to a first fish**
+
+- **Who a tank is for** is now `guestFor(t)` in `hints.js`, not simply the first critter in the carrier. Before, a player who had just filled a tank was told to drain it again, because a field mouse was waiting. A water tank asks for a fish, and a dry one never asks to be flooded while a water tank stands empty. Use `guestFor` for any hint about an empty tank.
+- **Fill with water** is a second button in an empty tank once fish are open (`mayFlood`). Its tap area is added in `board`, after the glass, because the glass covers everything drawn before it.
+- **No empty tank?** The fish page's Water tank button goes to the bays and says what to do, where it used to only say no.
+- **The fish news** has beats of its own in `guideStep`, one in six until it is read. It used to be one of about 25 tips that take turns. Goals, weather, the thermometer and fish news together must leave some beats free, or the everyday tips are never seen. `phase310.cjs` checks this.
+- **First amounts** read as Plant 2, and only later ones as Plant 1 more.
+
+**Words hidden under buttons.** `phase651.cjs` opens about 12,000 pages, every kind of critter on every page about it, and fails if a line ends up under a box, a button or another line, or if a button is too narrow for its words. It found Find a partner (nearly every species), The shoal, Wildlife supplies and Tank status. When it fails, shorten the words first.
+
+**Balance**, `tools/balance.cjs 42 3`, now with water plants and cuttings (`CUT=off` to compare): nobody fell ill or packed to leave. Coins on day 42 were 277, 500, 423 and 517, so there is always something to save for. The garden and cuttings together save 5 to 11 coins a day on supplies, and new species, bays and cards come at about the same time without them. Every kind of player opened all six bays between day 14 and day 21. A daily player had 25 of 27 species after six weeks, others all 27. Cards run from 62 to 87 of 170, so the folder lasts. No prices or odds were changed.
+
 ## Phase 65 · The pond book
 
 Asked for: a page and a card for each pond plant, a way to grow more of them, and clearer first steps for fish and plants. It is in `src/pond-book.js`.

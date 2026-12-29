@@ -84,7 +84,7 @@ function shoalView(){
  btn('Rename',x,y+180,55,26,()=>rename(p,true),'gold');btn('Carrier',x+57,y+180,55,26,()=>{if(carrierFull())return notify('The carrier is full');if(!p.name)return rename(p,true);if(pickUp(t,p)){notify(p.name+' is in the carrier');shoalPick=0;if(!t.pet)dismiss()}},'gold');
  btn(p===t.pet?'Profile':'To front',x+114,y+180,56,26,()=>{if(p===t.pet)return show('pet');if(leadShoal(t,p)){shoalPick=0;chime(700);notify(petName(p)+' swims in front now')}},'green');
  textBlock(big?'Together they are braver. Fun lasts much longer in a shoal, and visitors love to watch one.':'Three minnows or more make a shoal. Fun lasts much longer for them, and they swim as one.',X,y+214,164,'b','center',10);
- textBlock(list.length<SHOAL+2?'Any kind of minnow can join. Catch one with a fish trap, then find it a home here.':'The shoal is full. A filter keeps the water clear for this many.',X,y+246,164,'c','center',10);
+ textBlock(list.length<SHOAL+2?'Any kind of minnow can join. Catch more with a fish trap.':'The shoal is full. A filter keeps the water clear for this many.',X,y+246,164,'c','center',10);
  btn(list.length<SHOAL+2?carried().some(a=>canJoin(t,a)||canPair(t,a))?'See the carrier':'Wildlife map':'Watch them swim',x,y+272,112,28,()=>list.length>=SHOAL+2?dismiss():carried().some(a=>canJoin(t,a)||canPair(t,a))?show('carrier'):doorTo('Map'),'green',list.length<SHOAL+2?'leaf':'');btn('Done',x+114,y+272,56,28,dismiss,'gold')
 }
 const doorTo=k=>menuShut(k)?notify('The map opens a little later'):show('wild');

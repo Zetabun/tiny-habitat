@@ -286,7 +286,7 @@ function waterCareView(){
  if(t.pet)fishArt(t.pet,x+31,y+35+round(sin(T*1.7)*2),1,false,sleepAt(t.pet,now()));wetTint(t,x+6,y+15,50,40);bubble(x+14,y+50-round(T*8%30),1);
  txt(clearWord(n),x+66,y+8,n>=CLOUDY?'j':'r','left',2);rect(x+66,y+27,96,8,'b');rect(x+67,y+28,94,6,'p');rect(x+67,y+28,round(94*n/100),6,n>=CLOUDY?'q':'r');rect(x+67+round(94*CLOUDY/100),y+26,1,10,'k');
  txt(n+'% clean',x+66,y+41,'b','left');txt(rate>0?'Falling':n>=100?'Steady':'Clearing',x+162,y+41,rate>0?'c':'j','right');
- textBlock(n<CLOUDY?'Cloudy water is no fun for fish. It never makes them ill, but they grow more slowly until it clears.':rate>0?'Fish cloud the water a little every hour. It needs to stay above 50%.':'The filter is keeping up nicely.',X,y+70,164,'b','center',10);
+ textBlock(n<CLOUDY?'Cloudy water is no fun for fish. It never makes them ill, but they grow more slowly until it clears.':rate>0?'Fish cloud the water a little every hour. It needs to stay above 50%.':t.filter?'The filter is keeping up nicely.':t.pet?'The water is as clear as it can be.':'Fresh and ready. Once a fish moves in, it clouds the water a little every hour.',X,y+70,164,'b','center',10);
  btn(have?'Change some water':'Get water',x,y+105,170,32,()=>{if(!have)return openShop('water');changeWater(t)},n>95?'off':'green','drop');hits.at(-1).label='Change some water';
  txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
  frame(x,y+155,170,64,t.filter?'#e8f4c8':'w',t.filter?'j':'d',t.filter?'m':'g');box(x+5,y+160,26,26,'c');box(x+6,y+161,24,24,'u');spr('filterBox',x+18,y+173);
@@ -306,7 +306,7 @@ function fishTip(){
  return [['You can keep fish now! Tap here to see how.',openFishNews]]
 }
 function fishNewsView(){
- let y=modalBox(326,'River fish'),x=X-85,owned=!!state.wild?.traps[3],free=state.tanks.findIndex(t=>!waterBlock(t)&&t.water!==1),wet=state.tanks.some(t=>t.water);
+ let y=modalBox(334,'River fish'),x=X-85,owned=!!state.wild?.traps[3],free=state.tanks.findIndex(t=>!waterBlock(t)&&t.water!==1),wet=state.tanks.some(t=>t.water);
  frame(x,y,170,74,'k','k','D',2);waterInk.slice(0,5).forEach((k,i)=>rect(x+3,y+12+i*10,164,11,k));rect(x+3,y+3,164,9,'#d9f3ea');rect(x+3,y+60,164,11,'#a99b84');
  for(let i=0;i<56;i++)rect(x+4+(i*37)%160,y+61+(i*5)%9,2,1,i%2?'#77695b':'#d0c3a4');
  ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,68);ctx.clip();
@@ -316,7 +316,7 @@ function fishNewsView(){
  textBlock('Three fish live in the Brook, and four more in the River and the Lake.',X,y+81,164,'b','center',10);
  fishSteps.forEach(([k,s],i)=>{let v=y+110+i*43;frame(x,v,170,40,'w','d','g');spr(k,x+16,v+20);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
  btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');spotID=2;trapID=FISHTRAP;openMap()},'green','');
- btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0)return notify('You need an empty tank first');changeView('home',free);openWaterTank()},'gold','drop');
+ btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0){changeView('bays');return notify(state.tanks.length<state.slots?'Buy a tank for your empty bay':'Open another bay for it first')}changeView('home',free);openWaterTank()},'gold','drop');
  btn('Got it',x,y+274,170,24,dismiss,'gold')
 }
 // The river as a picture, for cards.

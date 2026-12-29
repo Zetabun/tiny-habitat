@@ -27,7 +27,7 @@ if(!who){
  const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0],out=[];
  for(let i=0;i<+runs;i++){
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
- const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
+ const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
  vm.runInNewContext(src+'\n('+play.toString()+')()',box)
  }
  console.log(JSON.stringify(out))
@@ -90,6 +90,13 @@ function play(){
  for(let g=0;g<(n?1:opt.games);g++){game={mode:'sport',t,seed:floor(Math.random()*1000)};winGame(game);game=null;clock+=61000}
  careAward=real;flow['gifts and games']=(flow['gifts and games']||0)+state.coins-c-(flow.ribbons||0)+r;
  if(t.brood){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
+ }
+ // Water plants: one of each kind that is still missing, and cuttings used before anything is bought. Run with CUT=off to compare.
+ if(typeof pondBook==='function')for(let t of state.tanks)if(t.water&&t.pet){
+ let has=k=>state.tanks.some(q=>q.water&&q.cells.some(a=>a.o===k)),spot=k=>t.cells.findIndex((a,i)=>!a.o&&a.ref==null&&canPlace({...t,bag:{...t.bag,[k]:1}},k,i)==='');
+ for(let k of pondIds){if(pondMet(k)||has(k)&&!yardHas(k))continue;let i=spot(k);if(i<0)break;if(yardHas(k)||left(t,k)){if(yardHas(k))count['cuttings planted']=(count['cuttings planted']||0)+1;place(t,k,i,clock)}else if(state.coins>200)track('water plants',()=>{if(buy(t,k))place(t,k,i,clock)})}
+ if(opt.cut)for(let k of pondIds){let at=findCut(k);if(at&&takeCutting(at.t,at.i))count['cuttings taken']=(count['cuttings taken']||0)+1}
+ count['pond plants grown, of 8']=pondIds.filter(pondMet).length;if(pondIds.some(pondMet))mark('first pond plant in the book');if(pondIds.every(pondMet))mark('all eight pond plants')
  }
  // The first trap of the day is ready before they leave.
  if(typeof dawnTrip==='function'&&dawnTrip())trap();

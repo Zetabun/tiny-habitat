@@ -108,6 +108,6 @@ function helpHint(t){
 }
 // An empty water tank asks for a fish, step by step.
 function fishStep(t){
- if(!t.water||t.pet||carriedOne()||state.wild?.set)return null;
+ if(!t.water||t.pet||guestFor(t)||state.wild?.set)return null;
  return state.wild?.traps[3]?['This tank is ready for a fish. Tap here to set your fish trap.',()=>{if(!areaOpen(0))return openMap();spotID=2;trapID=FISHTRAP;openMap()}]:['Fish need a fish trap. Tap here to see one.',()=>show('outfit')]
 }

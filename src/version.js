@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.65.0';
+const VERSION='0.65.1';
 const CHANGES=[
+ ['0.65.1','A first fish, step by step',[
+  'An empty tank now has a Fill with water button, once you can keep fish.',
+  'With a new water tank, tips lead to a fish trap, a catch and its home.',
+  'The news about river fish comes sooner, and shows you where to put a tank.',
+  'Fixed words that were hidden under a button on small screens.']],
  ['0.65.0','The pond book',[
   'Eight pond plants have a page in the Field book and a card, once you grow them fully.',
   'Take a cutting from a grown pond plant every 3 days, and plant it for free.',

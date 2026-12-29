@@ -517,7 +517,7 @@ function outfitView(){
  frame(X-85,v,170,step-2,owned?'#e2f0bc':'w','d','g');spr(icon,X-72,v+16-up);
  txt(label,X-60,v+6-up,'b','left');
  txt(b?'In bag  ×'+w.bait[i]:i===FISHTRAP?'Works in any water':'Best in '+(area&&area<LANDS?sites[area*3+i][0]:spot),X-60,v+19-2*up,'c','left');
- if(owned)txt(w.set?.trap===i?'In '+place.toLowerCase():'Owned',X+54,v+13-up,'j');
+ if(owned)txt(w.set?.trap===i?'Out now':'Owned',X+79,v+13-up,w.set?.trap===i?'r':'j','right');
  else{btn('Buy',X+25,v+3-up,57,27,()=>buyGear(i,b),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Buy '+label}
  }
  for(let i=0;i<(four?4:3);i++)product(i,false);
@@ -525,7 +525,7 @@ function outfitView(){
  for(let i=0;i<3;i++)product(i,true);
  btn('Tools',X-85,y+269,53,29,showBaitShop,'dark');
  btn('Map',X-30,y+269,36,29,()=>show('wild'),'gold');
- btn('Go to '+place.toLowerCase(),X+8,y+269,77,29,openForest,'green')
+ btn('To '+place.toLowerCase(),X+8,y+269,77,29,openForest,'green')
 }
 // Two eyes blinking in the dark of a full trap.
 function trapEyes(x,y,s){

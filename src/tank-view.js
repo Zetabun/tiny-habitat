@@ -78,6 +78,7 @@ function board(t){
  frontage(t,c,build);
  if(!watching&&t.plan){let i=floor(T*2)%5;for(let a=0;a<=i;a++){let x=X-41+a*19,y=Y+(a%2)*6;oval(x,y,2,1,'b');dot(x-2,y-3,'b');dot(x,y-3,'b');dot(x+2,y-3,'b')}}
  if(!tool&&!watching&&!game&&!t.pet)hit('Inspect tile',l,top,wide,tall,(x=X,y=Y)=>tileTap(t,x,y),'glass');
+ if(!tool&&!watching&&!game&&mayFlood(t))hit('Make it a water tank',X-52,Y+15,104,25,openWaterTank);
  if(t.pet){
  if(!build)hit(tool==='food'?'Feed here':'Tap glass',l,top,wide,tall,(x=X,y=Y)=>tool==='food'?serveAt(t,tileAt(x,y)):tool?tapGlass(t,x,y):tileTap(t,x,y),tool?'':'glass');
  if(!tool&&!watching&&!game)hit('Upper glass',l,top-sky,wide,sky,(x=X,y=top)=>tapGlass(t,x,y),'glass');

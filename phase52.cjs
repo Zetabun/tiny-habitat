@@ -26,7 +26,7 @@ function run(){
  assert(sees('Out for'));assert(sees('0:00:00'));assert(sees('Catch chance now:  low'));
  assert(!('trapDrop' in state));assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at '+sites[s][0]));
- tap('Supplies');assert(sees(s<3?'In forest':'In wetland'));tap('\u00d7');tap('Explore');assert(sees('Trap out 0:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
+ tap('Supplies');assert(sees('Out now'));tap('\u00d7');tap('Explore');assert(sees('Trap out 0:00:00'));tap('Wildlife map');assert.equal(panel,'wild')
  }
  console.log('Nine trap and spot pairs, missing gear, deployment, map, shop and Explore status passed');
  let frames=[];

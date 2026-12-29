@@ -32,7 +32,7 @@ function run(){
  for(let name of ['Reed bed','Quiet pool','Moss bog']){tap('Next Spot');assert(sees(name))}
  tap('Previous Spot');assert.equal(spotID,5);tap('See catch odds');assert(sees('Quiet pool')&&sees('Not found yet')&&sees('Moonlit'));state.known.push('Newt');assert(sees('Newt'));state.known.pop();tap('To the wetland');
  // One trap covers both areas, and the map leads back to it.
- tap('Get supplies');assert(sees('Best in Quiet pool'));buyGear(2,false);buyGear(2,true);tap('Go to wetland');tap('Set trap');
+ tap('Get supplies');assert(sees('Best in Quiet pool'));buyGear(2,false);buyGear(2,true);tap('To wetland');tap('Set trap');
  assert(sees('Reed box at Quiet pool'));assert.equal(state.wild.set.spot,5);assert(valid(copy(state)));
  tap('Back to map');assert(sees('Trap set at Quiet pool'));tap('Leaf litter');assert(sees('Trap set at Quiet pool'));tap('Watch your trap');assert(sees('Reed box at Quiet pool'));
  let saved=copy(state);for(let bad of [sites.length,-1,1.5,'5']){let s=copy(saved);s.wild.set.spot=bad;assert(!valid(s),'spot '+bad)}

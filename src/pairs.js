@@ -161,7 +161,7 @@ function pairView(){
  let x=X-85,s=pairStatus(t,c,n);
  pairScene(p,m,y,m&&(s.on||s.egg));
  if(!m){
- textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could share this tank. Happy adult pairs may lay an egg, and young take after both parents.',X,y+74,164,'b');
+ textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could live here too. Adult pairs may lay an egg, and young take after both.',X,y+74,164,'b');
  let list=suitors(t),z=state.wild?.set,out=z&&z.pair===p.seed,plan=!list.length&&seekPlan(t),d=max(1,Math.ceil((120-(p.healthy||0))/24));
  if(!list.length&&(plan||out))seekCard(t,plan,z,out,y+110);
  else if(!list.length&&!s&&!mythic(p.kind)&&!grown(p,n))textBlock(petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'. Then you can look for a partner.',X,y+126,160,'j');
