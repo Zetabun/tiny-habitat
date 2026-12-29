@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 67.1 · Room to stretch
+
+Asked for: critters on the shop floor looked too big for their tanks, and the Living tank box ended abruptly under its last buttons.
+
+- `sideTank` drew sprites at full size in tanks about 30 units wide. The shop floor now uses the finer canvas (`setGrain` 2 in `draw`) and `sideSize` draws every critter, plant and badge at half size, or two thirds where the canvas is 3 times as fine.
+- `sidePlants` picks up to 8 things (12 in a wide tank), one of each kind first, and each stands at its own column and row.
+- A fish tank there has air, a surface, water and a gravel bed. Fish swim at their real depth and nothing has a shadow in water.
+- 23 pages left less than 7 units under their lowest button, and three ran over the edge. Their boxes are taller, and `tools/spill.cjs` now stops on any page that leaves less than 7.
+- The Field book chose its height before it left a tab that is no longer there. It settles the tab first.
+
 ## Phase 67 · A perfect home
 
 Asked for: coins for a tank that reaches 100% fit, once per tank, as a goal; a reward for maxed personal likes; both for older saves too, with a page that says so; and coins that turn up in a tank for a short time, to reward active play. Also asked for: make sure that old saves keep working.

@@ -123,7 +123,7 @@ function seedNewsView(){
  let b=y+(all?176:150);btn('Town flowers',X-85,b,84,30,()=>show('town'),'gold');btn('Lovely!',X+1,b,84,30,dismiss)
 }
 function townView(){
- let y=modalBox(324,'Town flowers');txt(townCount()+' of 12 places in flower',X,y+1,'j');
+ let y=modalBox(337,'Town flowers');txt(townCount()+' of 12 places in flower',X,y+1,'j');
  locals.forEach(([name],id)=>{
  let v=y+14+id*36;frame(X-85,v,170,34,'w','d','h');txt(name,X-77,v+8,'j','left');let mine=townSpots.map((a,i)=>i).filter(i=>townSpots[i][0]===id),wait=mine.find(i=>townAt(i)&&!townGrown(i));
  txt(wait!=null?'Growing':mine.every(i=>townGrown(i))?'In flower':townOpen()?'May ask you':'',X-77,v+20,'c','left');

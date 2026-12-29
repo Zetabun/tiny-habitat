@@ -65,7 +65,7 @@ function followTrail(k){
 // Three lights lead the way. There is no wrong turn and no hurry.
 function trailView(){
  let k=taleKind;if(!state.tales?.[k]?.out)return openTales(k);
- let y=modalBox(270,'The Deep wood'),x=X-85,s=trailStep,a=min(1,(T-trailAt)/.7);
+ let y=modalBox(283,'The Deep wood'),x=X-85,s=trailStep,a=min(1,(T-trailAt)/.7);
  frame(x,y,170,166,'k','n','t');deepWood(x+3,y+3,164,160,k,s+1);
  let [u,v]=[[X-44,y+66],[X+46,y+92],[X-6,y+48]][s],[p,q]=s?[[X-44,y+66],[X+46,y+92]][s-1]:[X,y+176],e=a*a*(3-2*a),bx=p+(u-p)*e+sin(T*1.7)*3,by=q+(v-q)*e+sin(T*2.6)*3;
  for(let j=1;j<5;j++)alpha(.5-j*.1,()=>oval(p+(u-p)*max(0,e-j*.09),q+(v-q)*max(0,e-j*.09),2,2,tales[k].light[0]));

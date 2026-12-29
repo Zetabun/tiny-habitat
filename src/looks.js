@@ -146,7 +146,7 @@ let trueColours=false,lookAt=null;
 function openLook(p){lookAt=p;trueColours=false;show('look')}
 function lookView(){
  let p=lookAt;if(!p)return dismiss();
- let y=modalBox(p.moonlit?330:304,(p.name?p.name+'\'s':'Its')+' look'),x=X-85,moon=p.moonlit&&!trueColours;
+ let y=modalBox(p.moonlit?333:307,(p.name?p.name+'\'s':'Its')+' look'),x=X-85,moon=p.moonlit&&!trueColours;
  frame(x,y,170,86,moon?'#2b2f66':'t',moon?'z':'n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,79);ctx.clip();
  if(isFish(p.kind))riverScene(x+3,y+3,164,79,moon);else{oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j)}
  petSprite({kind:p.kind,breed:p.breed,coat:p.coat,look:p.look,seed:p.seed,...(moon&&{moonlit:true})},X,y+42+round(sin(T*2)),4,false,{},false);ctx.restore();

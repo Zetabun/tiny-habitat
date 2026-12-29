@@ -190,7 +190,7 @@ function familyView(){
 }
 function youngView(){
  let t=tank(),b=t?.young;if(!b)return hasBack()?goBack():dismiss();
- let y=modalBox(324,b.name||'Their baby'),x=X-85,cx=X+29,c=stats(t),off=tempOff(b.kind,c,b),left=FAMILY-b.raise,folk=[t.pet,t.mate].filter(Boolean).map(p=>p.name||p.kind);
+ let y=modalBox(327,b.name||'Their baby'),x=X-85,cx=X+29,c=stats(t),off=tempOff(b.kind,c,b),left=FAMILY-b.raise,folk=[t.pet,t.mate].filter(Boolean).map(p=>p.name||p.kind);
  frame(X-86,y,172,68,'w','d','g');portrait(b,X-56,y);
  txt(within((b.moonlit?'Moonlit ':'')+kindOf(b),kindOf(b)),cx,y+8,b.moonlit?'z':'j');spr(b.gender==='Male'?'male':'female',cx-26,y+24);txt(b.gender,cx+4,y+21,'b');if(b.moonlit)moonLink(cx,y+4);
  txt(stage(b)+' / '+ageText(b).replace(' old',''),cx,y+33,'c');lookLink(b,coats[b.coat]+' / '+b.trait,cx,y+45);starRow(b,cx,y+59);

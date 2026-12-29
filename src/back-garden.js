@@ -170,7 +170,7 @@ function guestView(){
  txt('A garden guest',X,y+70,'j');textBlock(fact,X,y+85,164,'b');btn('Garden guests',X-85,y+145,84,27,()=>show('guests'),'gold');btn('Done',X+1,y+145,84,27,dismiss)
 }
 function guestsView(){
- let y=modalBox(318,'Garden guests'),g=yard();txt('Wild visitors, free to come and go',X,y+1,'c');
+ let y=modalBox(321,'Garden guests'),g=yard();txt('Wild visitors, free to come and go',X,y+1,'c');
  keys(yardGuests).forEach((k,i)=>{let [icon,,how]=yardGuests[k],v=y+14+i*39,met=!!g.seen[k];frame(X-85,v,170,37,met?'w':'p','d','h');spr(icon,X-70,v+18,1,false,met?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(met?k:'Not met yet',X-55,v+4,met?'j':'c','left');textBlock(met?'Met '+new Date(g.seen[k]).toLocaleDateString('en-GB')+'. Tap to read.':how,X-55,v+15,134,'b','left',10);if(met)hit(k,X-85,v,170,37,()=>{guestCard=k;show('guest')})});
  btn('Done',X-85,y+251,170,27,dismiss)
 }

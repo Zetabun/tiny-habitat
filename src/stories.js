@@ -95,7 +95,7 @@ function yarnReply(i){
 const yarnText=(v,r)=>typeof v==='function'?v(r):v;
 function yarnView(){
  let id=yarnID,y0=yarnBook(),q=yarns[id],part=q.parts[yarnPart],heard=y0.n[id]>yarnPart,r=y0.r[id],name=locals[id][0];
- let y=modalBox(341,name),x=X-85;
+ let y=modalBox(345,name),x=X-85;
  yarnScene(id,yarnPart,x,y,heard);
  txt('Chapter '+(yarnPart+1)+'   '+part[0],X,y+77,'j');
  let v=y+91+11*textBlock(yarnText(part[1],r),X,y+91,164,'b');
@@ -113,7 +113,7 @@ function yarnView(){
  btn(yarnPart===1&&!favourDone(id)?"I'll do my best":'See you soon',x,y+276,170,26,close);return v
 }
 function regularView(){
- let id=yarnID,q=yarns[id],y=modalBox(318,locals[id][0]),x=X-85,n=yarnCount(id),v=shopData().regulars[id],ready=yarnReady(id);
+ let id=yarnID,q=yarns[id],y=modalBox(323,locals[id][0]),x=X-85,n=yarnCount(id),v=shopData().regulars[id],ready=yarnReady(id);
  frame(x,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,53);ctx.clip();customerArt(id,x+25,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
  txt(locals[id][1],X+20,y+8,'j');txt(v===1?'Helped once':v?'Helped '+v+' times':'Not met yet',X+20,y+22,'b');for(let i=0;i<4;i++)spr('heart',X+2+i*12,y+43,1,false,i<n?{}:{r:'C',o:'D',i:'D',b:'B'});
  txt(q.title,X,y+66,'c');

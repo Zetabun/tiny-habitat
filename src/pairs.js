@@ -148,7 +148,7 @@ function seekCard(t,q,z,out,v){
 }
 // Eels never pair. This says why, and what a player can do for them instead.
 function lonerView(t,p){
- let y=modalBox(318,'Happy alone'),x=X-85,who=petName(p);
+ let y=modalBox(331,'Happy alone'),x=X-85,who=petName(p);
  frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit);petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
  let v=y+78;v+=textBlock(who+' will not look for a partner here. No eel ever does in a tank.',X,v,164,'b')*11+7;
  frame(x,v,170,92,'#dff0f2','s','w');spr('map',x+18,v+21,1);txt('The longest journey',X+12,v+8,'z');textBlock('One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.',X,v+34,158,'b','center',11);v+=99;
@@ -228,7 +228,7 @@ function moveOut(t,p){
 }
 function farewellView(){
  let t=tank(),p=t?.pet;if(!p?.farewell)return dismiss();
- let y=modalBox(312,'Time to go home'),n=now(),days=max(0,floor((n-p.born)/DAY)),wait=max(0,p.farewell+FAREWELL-n);
+ let y=modalBox(317,'Time to go home'),n=now(),days=max(0,floor((n-p.born)/DAY)),wait=max(0,p.farewell+FAREWELL-n);
  forestBanner(y,0,null);petSprite(p,X-26+round(sin(T*.5)*10),y+62-abs(round(sin(T*3)*2)),2,false,{},false);
  textBlock((p.name||p.kind)+' has lived a long, happy life with you. The wild is calling it home.',X,y+92,160,'b');
  frame(X-85,y+130,170,58,'w','d','g');txt(days+(days===1?' day':' days')+' together  /  '+(p.feeds+(p.grazed||0))+' meals',X,y+138,'j');txt(bondLevel(p.bond)+'  /  '+p.awards.length+(p.awards.length===1?' ribbon':' ribbons'),X,y+152,'b');txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+168,'c');

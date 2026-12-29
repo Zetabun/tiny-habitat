@@ -142,7 +142,7 @@ function skyView(){
  txt((list.length?skyPick%list.length+1:0)+' of '+list.length,X,y+230,'b');btn('Done',x,y+245,170,27,dismiss)
 }
 function moonView(){
- let y=modalBox(332,'Moonlit critters'),x=X-85,known=kinds.filter(k=>state.known.includes(k)),found=kinds.filter(k=>state.log?.[k]?.moonlit),list=known.length?known:['Frog'],k=list[floor(T/3)%list.length],pct=v=>round(v*100)+'%';
+ let y=modalBox(335,'Moonlit critters'),x=X-85,known=kinds.filter(k=>state.known.includes(k)),found=kinds.filter(k=>state.log?.[k]?.moonlit),list=known.length?known:['Frog'],k=list[floor(T/3)%list.length],pct=v=>round(v*100)+'%';
  frame(x,y,170,60,'a','n','z');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,53);ctx.clip();
  rect(x,y,170,60,'#1c1f4d');oval(X+42,y+26,56,34,'#2b2f66');oval(X+42,y+26,36,24,'#3d4590');
  for(let i=0;i<30;i++)if(sin(T*2+i)>-.4)dot(x+(i*47)%168,y+5+(i*29)%38,i%4?'x':'w');

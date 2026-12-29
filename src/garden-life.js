@@ -99,7 +99,7 @@ function potScene(){
 function pottingView(){
  if(!state.yard)return dismiss();let q=state.yard.pots?.[potID],x=X-85;
  if(q){
- let y=modalBox(252,potReady(potID)?'Ready!':'Growing'),a=potAge(q),left=Math.ceil((POTTIME-(now()-q.at))/HR);
+ let y=modalBox(257,potReady(potID)?'Ready!':'Growing'),a=potAge(q),left=Math.ceil((POTTIME-(now()-q.at))/HR);
  frame(x,y,170,82,'#8a5a3a','k','d');for(let j=0;j<5;j++)rect(x+2,y+8+j*16,166,1,'#6d4824');rect(x+2,y+66,166,14,'e');rect(x+2,y+66,166,1,'f');
  potArt(potID,X,y+70,3);
  txt(furnishings[q.k][0],X,y+90,'j');box(x+20,y+104,130,8,"k");rect(x+21,y+105,128,6,"p");rect(x+21,y+105,round(128*a),6,"l");rect(x+21,y+105,round(128*a),1,"m");txt(a>=1?'Ready to go in a tank':left>24?'About '+Math.ceil(left/24)+' days to go':left>1?'About '+left+' hours to go':'Nearly there',X,y+118,'c');

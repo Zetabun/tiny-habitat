@@ -105,7 +105,7 @@ function newBedsView(){
 function rarePlotView(){
  if(!state.yard?.beds)return dismiss();growBeds();let k=bedAt(rarePlotID),x=X-85;
  if(!k){
- k=nextRare();if(!packetIn())return dismiss();let p=rarePlants[k],y=modalBox(282,'Seeds to sow');bedPicture(k,3,y,72);txt(p[0],X,y+80,'j');txt(p[1],X,y+92,'c');rareChip(k,y+105);
+ k=nextRare();if(!packetIn())return dismiss();let p=rarePlants[k],y=modalBox(289,'Seeds to sow');bedPicture(k,3,y,72);txt(p[0],X,y+80,'j');txt(p[1],X,y+92,'c');rareChip(k,y+105);
  frame(x,y+126,170,56,'w','d','h');textBlock(p[5],X,y+133,160,'b');btn('Sow them here',x,y+189,170,30,()=>{if(sowRare(rarePlotID)){rareID=k}},'green','seedPacket');btn('Not now',x,y+222,170,24,dismiss,'gold');return
  }
  let q=bedPlants()[k],p=rarePlants[k];

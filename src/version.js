@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.67.0';
+const VERSION='0.67.1';
 const CHANGES=[
+ ['0.67.1','Room to stretch',[
+  'Critters and plants in the tanks on your shop floor are now the right size.',
+  'Fish tanks on the shop floor are filled with water, with their plants in place.',
+  'Alert badges there are smaller, so they no longer hide who is inside.',
+  'Living tank and about 20 other pages no longer end right under their buttons.']],
  ['0.67.0','A perfect home',[
   'A tank with all four of its critter\'s favourites now earns 25 coins.',
   'Reach 100% habitat fit for a Perfect home and 75 coins, once for each tank.',

@@ -120,25 +120,35 @@ function bayCell(i,x,y,w,h){
  if(own)txt('+',cx+1,v+floor(q/2)-3,'w');else spr(ready?'leaf':'lock',cx,v+floor(q/2)+1)
 }
 // A tank from the front, as in a pet shop: lit hood, ground, a few of its real plants and whoever lives there.
+// Everything inside is drawn small, so the tank looks as roomy as it is. The canvas is finer here (setGrain in input.js).
 const sideOrder=['log','burrow','castle','shell','driftwood','branch','slab','heather','thrift','kelp','coral','oldwall','applebox','reeds','flower','lily','grass','rock','moss','leaves','twigs'];
+function sideSize(){return grain===3?2/3:grain===2?1/2:1}
+// What stands in a tank: one of each kind first, then more of the same, back row first.
+function sidePlants(t,n){
+ let all=t.cells.map((a,i)=>i).filter(i=>{let o=t.cells[i].o;return o&&o!=='pond'&&sprites[o]&&!['water','dish','bowl'].includes(o)}),rank=i=>{let q=sideOrder.indexOf(t.cells[i].o);return q<0?0:q},seen=new Set(),first=[],rest=[];
+ for(let i of all.sort((a,b)=>rank(a)-rank(b)||a-b)){let o=t.cells[i].o;(seen.has(o)?rest:first).push(i);seen.add(o)}
+ return [...first,...rest].slice(0,n).sort((a,b)=>a-b)
+}
 function sideTank(t,x,y,w,h){
- let c=stats(t),wide=w-4,l=x+2,top=y+5,deep=h-8,ground=max(6,round(deep*.3)),floorY=top+deep-ground,sandy=c.sand>c.soil,wet=c.moist>=5,warn=bayAlert(t);
- let [back,far,earth,crust]=sandy?['#f0cf8e','#dba65f','#c98c4c','#f3d591']:wet?['#7fcac1','#3f8f86','#5b3a32','#4f9a55']:['#a9d6a2','#5da36b','#6b4230','#6fb356'];
+ let c=stats(t),wide=w-4,l=x+2,top=y+5,deep=h-8,ground=max(6,round(deep*.3)),floorY=top+deep-ground,sandy=c.sand>c.soil,wet=c.moist>=5,warn=bayAlert(t),s=sideSize(),small=fn=>fine(s<1?grain:1,fn),cols=t.cells.length>64?12:8,rows=t.cells.length/cols,lowBy=i=>floorY+2+round(tileRow[i]/(rows-1)*(ground-5));
+ let [back,far,earth,crust]=t.water?['#8fd0d6','#5fb0bf','#8a7d6c','#c4b596']:sandy?['#f0cf8e','#dba65f','#c98c4c','#f3d591']:wet?['#7fcac1','#3f8f86','#5b3a32','#4f9a55']:['#a9d6a2','#5da36b','#6b4230','#6fb356'];
  rect(x,y,w,h,'k');rect(l,top,wide,deep,back);rect(l,top,wide,2,'w');alpha(.4,()=>rect(l,top+2,wide,3,'w'));
  ctx.save();ctx.beginPath();ctx.rect(l,top,wide,deep);ctx.clip();
- for(let i=0;i<wide;i+=5)oval(l+i+1,floorY,4,3+(i*7+w)%4,far);
+ if(t.water){alpha(.35,()=>rect(l,top+round(deep*.45),wide,deep,far));rect(l,top,wide,4,'#d9f3ea');rect(l,top+4,wide,1,'w');for(let i=0;i<3;i++)rect(l+(i*13+floor(T*1.5))%wide,top+5,4,1,'#c9f1f0')}
+ else for(let i=0;i<wide;i+=5)oval(l+i+1,floorY,4,3+(i*7+w)%4,far);
  rect(l,floorY,wide,ground,earth);rect(l,floorY,wide,2,crust);for(let i=0;i<wide/3;i++)dot(l+(i*11+3)%wide,floorY+3+(i*5)%max(1,ground-3),i%3?'k':'d');
  let pond=t.cells.findIndex(a=>a.o==='pond'),px=0;
  if(pond>=0){let full=t.cells[pond].w>=6,q=round(wide*.44);px=tileCol[pond]<4?l:l+wide-q;rect(px,floorY,q,ground-1,full?'z':'#4a4a5a');if(full){rect(px,floorY,q,1,'w');rect(px+2+round(sin(T)*1),floorY+2,5,1,'q')}}
- // One of each kind, where it really stands from left to right.
- let seen=sideOrder.map(k=>t.cells.findIndex(a=>a.o===k)).filter(i=>i>=0).slice(0,wide>40?6:3).sort((a,b)=>tileCol[a]-tileCol[b]);
- seen.forEach((i,j)=>{let k=t.cells[i].o,rows=sprites[k];if(rows)spr(k,l+round((j+.5)*wide/seen.length),floorY+2-floor(rows.length/2))});
+ // Each stands where it does in the tank, from left to right and back to front.
+ for(let i of sidePlants(t,wide>40?12:8)){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
  if(c.lamp){rect(l+wide-9,top,1,3,'k');rect(l+wide-12,top+3,7,3,'r');rect(l+wide-11,top+6,5,1,'g');alpha(.25,()=>{for(let j=0;j<deep-ground-4;j++)rect(l+wide-11-floor(j/3),top+7+j,5+2*floor(j/3),1,'g')})}
  for(let v of t.pet?t.mate?[t,partnerView(t)]:[t]:[]){
- let m=motion(v,false),p=v.pet,rows=sprites[idOf(p)]||[],half=floor((rows[0]?.length||14)/2),tall=floor(rows.length/2);
- let q=area(t),u=clamp(l+round((m.x-q.l-12)*wide/(q.w-24)),l+min(half,floor(wide/2)),l+wide-min(half,floor(wide/2))),low=floorY+3+round((m.y-q.top-11)/(q.h-20)*(ground-4));
- petSprite(p,u,low-tall-(profileOf(p.kind).mode==='fly'&&!m.sleep?5+round(sin(T*2)*2):round(m.lift/4)),1,m.flip,{},m.sleep);
- if(m.sleep)txt('z',u+half-1,top+2,'k')
+ let m=motion(v,false),p=v.pet,rows=sprites[idOf(p)]||[],half=Math.ceil((rows[0]?.length||14)*s/2),tall=rows.length*s/2;
+ let q=area(t),u=clamp(l+round((m.x-q.l-12)*wide/(q.w-24)),l+min(half,floor(wide/2)),l+wide-min(half,floor(wide/2))),low=floorY+3+round((m.y-q.top-11)/(q.h-20)*(ground-4)),up=profileOf(p.kind).mode==='fly'&&!m.sleep?deep*.3+sin(T*2)*2:m.lift/4;
+ if(t.water){let roof=poolRoof(t);low=top+7+tall+round(clamp((m.y-roof)/(q.top+q.h-roof),0,1)*(deep-10-2*tall))+tall;up=0}
+ else if(s<1)small(()=>oval(u,low,max(2,half-1),1,'#24152f55'));
+ let mid=max(top+1+tall,low-tall-up);small(()=>petSprite(p,u,mid,s,m.flip,{},m.sleep));
+ if(m.sleep)small(()=>{let a=u+half-1,b=mid-tall-3;rect(a,b,2.5,s,'k');rect(a+1.5,b+s,s,s,'k');rect(a+1,b+2*s,s,s,'k');rect(a+.5,b+3*s,s,s,'k');rect(a,b+4*s,2.5,s,'k')})
  }
  if(lampLit(t))for(let k of [1,.6])alpha(.13,()=>{for(let j=0;j<deep;j++){let q=round((3+wide*.36*j/deep)*k);rect(l+round(wide/2)-q,top+j,2*q,1,'x')}});
  if(moonAtHome(t)&&clockPhase()==='Night'){for(let q of [11,6])alpha(.16,()=>{for(let j=0;j<deep;j++)rect(l+wide-8-floor(j*.5)-q,top+j,q+floor(j*.3),1,'#cfdcff')});for(let i=0;i<5;i++)if(sin(T*2.3+i*1.8)>0)dot(l+3+(i*13)%(wide-5),top+4+(i*7)%max(1,deep-8),i%2?'x':'w')}
@@ -146,7 +156,7 @@ function sideTank(t,x,y,w,h){
  rect(x-1,y,w+2,4,'k');rect(x,y+1,w,2,'a');rect(x,y+1,w,1,'t');rect(x+3,y+4,w-6,1,'h');
  for(let u of [x+1,x+w-2])rect(u,y+4,1,h-6,'u');rect(x,y+h-3,w,3,'k');rect(x+1,y+h-2,w-2,1,'n');
  alpha(.55,()=>{line(x+6,top+2,x+3,top+8,'w',1);line(x+9,top+2,x+5,top+10,'w',1)});
- if(warn&&!arranging){let bad=urgent(warn[1]);frame(x+w-11,y-3,13,13,bad?'r':'h',bad?'b':'d',bad?'o':'w',2);spr(warn[0],x+w-4,y+4)}
+ if(warn&&!arranging){let bad=urgent(warn[1]);if(s<1)small(()=>{frame(x+w-8,y-2,10,10,bad?'r':'h',bad?'b':'d',bad?'o':'w',2);spr(warn[0],x+w-3,y+3,s)});else{frame(x+w-11,y-3,13,13,bad?'r':'h',bad?'b':'d',bad?'o':'w',2);spr(warn[0],x+w-4,y+4)}}
 }
 function legs(x,y,w,h,c='c'){for(let d of [-1,1]){let u=x+d*w-(d>0?3:0);rect(u-1,y-h,5,h+1,'k');rect(u,y-h,3,h,c);rect(u,y-h,1,h,'e')}}
 function newestPhoto(){return photoList().filter(q=>q.data).sort((a,b)=>b.when-a.when)[0]}
@@ -559,7 +569,7 @@ function sellPiece(k){
 }
 let furnishPage=0;
 function furnishView(){
- let y=modalBox(312,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
+ let y=modalBox(315,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
  spr('coin',X-79,y+6);txt(state.coins,X-70,y+2,'b','left');hearts(X+32,y+6,cosyLevel());
  furnishTabs.forEach((s,i)=>btn(s,X-86+[0,30,57,90,116,142][i],y+16,[29,26,32,25,25,30][i],21,()=>{furnishTab=i;furnishPage=0;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));btn('',X-14,y-3,28,17,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
  let page=shelfPage(list,6,furnishPage);if(page.pages>1)moreTile(X+30,y+114,56,70,page,()=>{furnishPage=page.page+1;furnishPick=shelfPage(list,6,furnishPage).items[0]});

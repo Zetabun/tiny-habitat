@@ -669,7 +669,7 @@ function goTrip(k){
  spotID=q.s;trapID=q.j;lureID=q.b;let place=areas[areaOf(q.s)];if(place.key)wildStock()[place.key]=true;show('forest')
 }
 function nightView(){
- let y=modalBox(344,'Night critters'),x=X-85,owls=nightOwls();
+ let y=modalBox(347,'Night critters'),x=X-85,owls=nightOwls();
  ['How it works','Where to look'].forEach((s,i)=>btn(s,x+i*86,y,84,22,()=>nightTab=i,nightTab===i?'green':'gold'));
  if(!nightTab){
   let k=owls.find(met)||owls[0],shade=met(k)?{}:Object.fromEntries(keys(P).map(c=>[c,'k'])),h=new Date(now()).getHours(),dark=h>=21||h<9;
@@ -705,7 +705,7 @@ function nightView(){
 function openTides(){if(panel!=='tides')tideFrom=panel||'wild';show('tides')}
 // Today's tide as a picture: a day of sea from left to right, with the dry spells marked.
 function tidesView(){
- let y=modalBox(326,'Tides'),q=seaAt(),x=X-80,wide=160,top=y+22,tall=92,n=now(),turns=tideTurns(n,5),age=moonAge(),at=h=>top+tall/2-6-h*30;
+ let y=modalBox(334,'Tides'),q=seaAt(),x=X-80,wide=160,top=y+22,tall=92,n=now(),turns=tideTurns(n,5),age=moonAge(),at=h=>top+tall/2-6-h*30;
  txt(tideNote(),X,y+3,q.low?'j':'b');
  frame(X-83,top-3,166,tall+6,'a','n','z');rect(x,top,wide,tall,'#a6dcec');
  for(let i=0;i<wide;i++){

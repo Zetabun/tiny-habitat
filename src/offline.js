@@ -78,7 +78,7 @@ function updateView(){
 function step(n,s,y,done){oval(X-75,y+5,7,7,'j');txt(n,X-75,y+1,'w');return y+max(1,textBlock(s,X-62,y+1,146,'b','left'))*11+7}
 const bringGame=()=>{file.value='';file.click()};
 function offlineView(){
- let app=installed(),apple=appleTouch(),y=modalBox(apple&&!app?262:app?236:226,'Play offline'),ready=offline==='ready';
+ let app=installed(),apple=appleTouch(),y=modalBox(apple&&!app?266:app?240:230,'Play offline'),ready=offline==='ready';
  frame(X-85,y,170,26,ready?'#e1f3bc':'w',ready?'j':'d',ready?'m':'g');if(ready)spr('tick',X-74,y+13);
  txt(ready?'Ready to open offline':offline?'Not available in this browser':'Getting ready. Stay online...',X+(ready?6:0),y+9,ready?'j':'c');
  y+=34;

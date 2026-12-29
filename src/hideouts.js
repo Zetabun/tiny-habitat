@@ -101,7 +101,7 @@ function scenePicture(k,x,y,w,h){
 }
 function scenesView(){
  let t=tank();if(!t?.water)return dismiss();
- let y=modalBox(316,'Backdrops'),x=X-85,now=keys(scenes).find(k=>scenes[k]===sceneOf(t)),q=scenes[scenePick]||scenes.river;
+ let y=modalBox(323,'Backdrops'),x=X-85,now=keys(scenes).find(k=>scenes[k]===sceneOf(t)),q=scenes[scenePick]||scenes.river;
  keys(scenes).forEach((k,i)=>{
   let u=x+i%2*86,v=y+floor(i/2)*55,on=k===scenePick;frame(u,v,84,52,on?'y':'w',on?'j':'d',on?'m':'g');scenePicture(k,u+4,v+4,76,31);
   txt(scenes[k].name,u+42,v+39,'c');if(k===now){box(u+66,v+6,13,12,'w');spr('tick',u+72,v+12)}else if(!ownScene(k)){let s=String(scenes[k].cost),a=tw(s)+17;box(u+79-a,v+6,a,12,'w');spr('coin',u+79-a+8,v+12);txt(s,u+79-a+14,v+9,'b','left')}

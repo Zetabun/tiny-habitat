@@ -114,7 +114,7 @@ function goStep(id){
 }
 function weekView(){
  if(!weekOn())return dismiss();
- let w=weekOn(),q=weekTheme(),y=modalBox(328,q.name),x=X-85;
+ let w=weekOn(),q=weekTheme(),y=modalBox(333,q.name),x=X-85;
  weekPicture(w.theme,x+2,y+2,166,50);txt(q.lead,X,y+59,'b');{let s=weekDays(),n=tw(s)+9;frame(x+165-n,y+5,n,14,'w','k','w',1);txt(s,x+165-n/2,y+8,'b')}
  q.steps.forEach(([id,words,goal,icon],i)=>{
  let v=y+72+i*42,n=stepCount(i),paid=w.paid.includes(i),done=n>=goal;frame(x,v,170,40,paid?'#e1f3bc':'w',paid?'j':'d',paid?'w':'g');spr(icon,x+15,v+20);

@@ -203,7 +203,7 @@ const lifeStarted=t=>t.cells.some(a=>a.lush>=12||a.age>=24||a.grey>=24)||(t.life
 function openLiving(){wildStock().living=true;show('living')}
 function livingTip(t){return t.pet&&!state.wild?.living&&lifeStarted(t)?[['Something in this tank is growing by itself. Tap here to see what.',openLiving]]:[]}
 function livingView(){
- let t=tank(),c=stats(t),parts=lifeParts(t,c),bal=t.life?.bal||0,y=modalBox(324,'Living tank'),p=round(100*easing(t));
+ let t=tank(),c=stats(t),parts=lifeParts(t,c),bal=t.life?.bal||0,y=modalBox(331,'Living tank'),p=round(100*easing(t));
  frame(X-85,y,170,33,'n','a','t');txt(lifeWords[lifeLevel(t)],X-77,y+7,'h','left');txt(floor(bal)+'%',X+77,y+7,'w','right');
  rect(X-77,y+20,154,6,'k');rect(X-76,y+21,152,4,'a');rect(X-76,y+21,round(152*bal/100),4,'m');for(let j=1;j<4;j++)rect(X-76+j*38,y+20,1,6,'k');
  parts.forEach((q,j)=>{
