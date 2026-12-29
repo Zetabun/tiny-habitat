@@ -1,7 +1,13 @@
 // Loaded before each suite by tools/test.cjs. It makes the game stop if a block of text runs out of the bottom of the
 // box it was written in, so every screen the suites open is checked. It changes nothing in dist.
+// It also saves time. Most suites draw on a pretend screen whose fillRect does nothing, and over half their time went on
+// painting leaves there. After the first strokes, those are skipped while fillRect is that empty function. A suite that
+// watches the drawing, by replacing rect, ctx or fillRect, always gets the real thing.
 const fs=require('node:fs'),read=fs.readFileSync;
 const watch=`
+;{let empty=/^(function\\s*\\w*|\\w+)?\\s*\\(.*?\\)\\s*(=>)?\\s*\\{\\s*\\}$/.test(String(ctx?.fillRect))?ctx.fillRect:null,strokes=0,paint=rect,round1=oval,leaf1=leaf;
+ if(empty){let quick=rect=(x,y,w,h,c)=>{if(strokes>30000&&ctx.fillRect===empty)return;strokes++;return paint(x,y,w,h,c)},skip=()=>strokes>30000&&rect===quick&&ctx.fillRect===empty;
+  oval=(...a)=>skip()?undefined:round1(...a);leaf=(...a)=>skip()?undefined:leaf1(...a)}}
 ;{let boxes=[],oldFrame=frame,oldBlock=textBlock,oldDraw=draw,oldModal=modalBox;
  frame=(x,y,w,h,...a)=>{boxes.push([x,y,w,h]);return oldFrame(x,y,w,h,...a)};
  draw=(...a)=>{boxes=[];return oldDraw(...a)};

@@ -2,6 +2,12 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Faster tests (no change to the game)
+
+- `tools/test.cjs --part 2/4` runs one of four equal shares. `pages.yml` runs the four shares on four machines at once. Publishing waits for all of them.
+- `tools/spill.cjs` skips painting when a suite's screen has an empty `fillRect`, after the first 30,000 strokes. Suites that watch the drawing get every stroke. A run takes about 100 seconds instead of 200 on four cores.
+- The slowest suites are listed in `test.cjs`, so each share gets some of them. Update the list when one becomes slow.
+
 ## Phase 54.2 · Saved games open again
 
 A good save could be refused with "Save not readable" each time the page opened. The save was checked while `saves.js` was still loading, but the rules in `valid` use values from later files (`lineSteps`, `sameKind`, `SOON_MS`, `DAWN_MS`). Reading one of those too early throws, and any error counted as an unreadable save. Small cases go back to at least 0.31.0. From 0.44.0 almost every game with a family tree was refused. The save itself was never changed.

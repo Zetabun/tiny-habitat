@@ -102,7 +102,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 5. Add or extend a suite. Its first line says what it covers. Put it in the table.
 6. Look at the changed screens in a real browser, on a small and a tall phone.
 7. Run `node tools/test.cjs --twice`. Everything must pass both times. Do not edit the game while it runs.
-8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again and publishes only if all pass. Check that the live `version.json` has the new number.
+8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and publishes only if all pass. Check that the live `version.json` has the new number.
 
 ## Tests
 

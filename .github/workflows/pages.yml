@@ -12,13 +12,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Four machines share the suites. Publishing waits for all four, and stops if any suite fails.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - name: Run every suite
-        run: node tools/test.cjs
+        run: node tools/test.cjs --part ${{ matrix.part }}/4
 
   deploy:
     needs: test
