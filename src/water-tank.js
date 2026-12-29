@@ -152,6 +152,8 @@ const eggDads=['Stickleback','Bullhead'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.
 // Sticklebacks glue weed into a nest, minnows lay among clean gravel and bullheads use the hollow under a stone.
 function wetNestArt(k,x,y,s=1){
  if(k==='Bullhead'){spr('riverstones',x,y-2*s,s);return}
+ // Perch and crucian carp hang their eggs on water plants.
+ if(k==='Perch'||k==='Crucian carp'){oval(x,y+5*s,12*s,3*s,'#2a344266');for(let e of [-1,0,1])spr('pondweed',x+e*8*s,y-(e?1:4)*s,s);return}
  oval(x,y+3*s,13*s,4*s,'#2a344266');
  if(k==='Stickleback'){
   // A mound of woven weed with a hollow in the middle.
@@ -169,7 +171,7 @@ function wetNest(t){
 // ---- Swimming. A fish goes from place to place, pauses there, and never leaves the water. A bullhead has no swim bladder, so it stays on the bed.
 function poolRoof(t){let {top,z}=area(t);return top-z+max(8,round(z*.4))}
 function swimSpot(t,p,n,sleep){
- let A=area(t),low=p.kind==='Bullhead',roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
+ let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
  if(t.brood&&n%2===0&&fanning(t.host||t)===p){let [x,y]=nestSpot();return [x+15,low?y+4:y-7,'nest']}
@@ -177,17 +179,18 @@ function swimSpot(t,p,n,sleep){
  if(isTile(spot)&&(bedTile(spot)||surfaceTile(spot))&&n%7===3&&(!low||bedTile(spot)))return at(spot);
  if(homes.length&&(low?n%3:n%3===1))return at(homes[(n+p.seed)%homes.length]);
  let u=sin(n*2.4+p.seed),v=cos(n*3.8+p.seed);
+ if(p.kind==='Crucian carp')return [X+round((A.w/2-22)*u),floorY+7+round(v*9),'open'];
  return low?[X+round((A.w/2-22)*u),floorY+17+round(v*15),'']:[X+round((A.w/2-20)*u),round((roof+floorY+14)/2+(floorY+14-roof)/2*v*(p.kind==='Minnow'?.7:.95)),'open']
 }
 function swim(t,close){
- let A=area(t),p=personality(t.pet),low=p.kind==='Bullhead',pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
+ let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=low?.24:p.kind==='Minnow'?.6:.5,q=sleep?0:min(1,u/e),f=low?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
  if(!low&&!sleep&&!go){x+=sin((u-e)*9)*2.5}
  let action=-1,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
- if(!sleep&&!go&&s%2===0){let near=to&&to!=='open';action=low?(near?1:0):p.kind==='Stickleback'?(near?0:1):near?1:0}
+ if(!sleep&&!go&&s%2===0){let near=to&&to!=='open';action=['Stickleback','Arctic char','Eel'].includes(p.kind)?(near?0:1):near?1:0}
  if(responding){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
   x=x*(1-r)+(reaction.x+(u1-reaction.x)*m)*r;y=y*(1-r)+(reaction.y+(v1-reaction.y)*m)*r;flip=u1<reaction.x;action=-1
@@ -214,7 +217,14 @@ function fishMoves(t,m,x,z,s){
  if(m.action===1&&k==='Stickleback'){y+=round(sin(T*7)*2);for(let j=0;j<3;j++)alpha(.5,()=>rect(x-d*(13+j*4)*s,y-3+j*3,3*s,1,'w'))}
  if(m.action===0&&k==='Minnow')for(let j=0;j<4;j++){let f=(T*1.1+j/4)%1;alpha(1-f,()=>rect(x+(j-1.5)*7*s,z-f*9,2,1,j%2?'w':'g'))}
  if(m.action===1&&k==='Bullhead'){for(let e of [-1,1])for(let j=0;j<3;j++){let f=(T*1.2+j/3)%1;alpha(.7*(1-f),()=>oval(x+e*(6+f*9)*s,z+5*s-f*3,2,1,'#c4b596'))}}
+ if(m.action===0&&k==='Crucian carp')for(let j=0;j<6;j++){let f=(T*.9+j/6)%1;alpha(.7*(1-f),()=>rect(x+d*(10+(j%3-1)*4*f)*s,z+(5-f*7)*s,2,1,j%2?'#e8d9ae':'#c4b596'))}
+ if(m.action===1&&k==='Eel'){y+=round(sin(T*5)*1.5);for(let j=0;j<4;j++){let f=(T*.8+j/4)%1;alpha(.5*(1-f),()=>rect(x-d*(10+f*14)*s,z+(sin(f*7+T*4)*3)*s,3,1,'w'))}}
+ if(m.action===0&&k==='Arctic char')for(let j=0;j<3;j++)alpha(.45,()=>rect(x-d*(13+j*5+T*9%5)*s,y-3+j*3,4*s,1,'w'));
+ if(m.action===1&&k==='Arctic char')alpha(.35+.2*sin(T*4),()=>oval(x-s,y+2*s,9*s,3*s,'o'));
  fishArt(p,x,y,s,m.flip,m.sleep,m.go);
+ // A bold perch lifts the spines on its back.
+ if(k==='Perch'&&m.action===0){let up=round(2+sin(T*6)*1.4);for(let j=0;j<4;j++)rect(x+d*(j*2-4)*s,y-(6+up-abs(j-1))*s,1,(up+1)*s,j%2?'a':'j')}
+ if(k==='Perch'&&m.action===1)alpha(.3,()=>{for(let j=0;j<4;j++)rect(x+(j*7-11)*s,y-9*s,2,17*s,'#1d3b3a')});
  if(k==='Bullhead'&&m.action===0){let f=.5+.5*sin(T*5);rect(x+d*3*s-s,z+3*s,3*s,round((1+f*2)*s),'f');rect(x+d*3*s-s,z+3*s+round((1+f*2)*s),3*s,1,'d')}
  if(m.action===0&&k!=='Bullhead'||T%7<1.6&&!m.sleep)puff(m.action===0?3:2,1);
  if(m.sleep&&T%9<3)puff(1,1);
@@ -273,9 +283,9 @@ function fishNewsView(){
  for(let i=0;i<56;i++)rect(x+4+(i*37)%160,y+61+(i*5)%9,2,1,i%2?'#77695b':'#d0c3a4');
  ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,68);ctx.clip();
  for(let [u,o] of [[18,'pondweed'],[34,'crowfoot'],[146,'pondweed']])wetPlant(null,u,{o,at:0},x+u,y+61);spr('riverstones',x+112,y+59);
- fishKinds.forEach((k,i)=>{let p={kind:k,coat:0,seed:i*3},u=[52,95,128][i],v=[28,38,61][i];fishArt(p,x+u+round(sin(T*.5+i*2)*(i===2?2:14)),y+v+round(sin(T*1.6+i)*(i===2?0:2)),1,cos(T*.5+i*2)<0,false,false)});
+ fishKinds.slice(0,3).forEach((k,i)=>{let p={kind:k,coat:0,seed:i*3},u=[52,95,128][i],v=[28,38,61][i];fishArt(p,x+u+round(sin(T*.5+i*2)*(i===2?2:14)),y+v+round(sin(T*1.6+i)*(i===2?0:2)),1,cos(T*.5+i*2)<0,false,false)});
  bubble(x+78,y+58-round(T*9%42),2);bubble(x+84,y+58-round((T*9+20)%42),1);ripples(x+3,y+12,164);ctx.restore();
- textBlock('Three kinds of fish live in the Brook. They need a home full of water, and a pair can raise a family.',X,y+81,164,'b','center',10);
+ textBlock('Three fish live in the Brook, and four more in the River and the Lake.',X,y+81,164,'b','center',10);
  fishSteps.forEach(([k,s],i)=>{let v=y+110+i*43;frame(x,v,170,40,'w','d','g');spr(k,x+16,v+20);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
  btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');spotID=2;trapID=FISHTRAP;openMap()},'green','');
  btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0)return notify('You need an empty tank first');changeView('home',free);openWaterTank()},'gold','drop');

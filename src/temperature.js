@@ -1,7 +1,7 @@
 // What a tank measures (stats), its temperature, thermometer, heater and cooler.
 // ---- Temperature. Warmth is counted in points of 2 degrees, and an ordinary tank has two of them: 20 degrees.
 // Each species has the range it lives in. Figures follow care guides where there are any, and careful guesses elsewhere (see AGENTS.md).
-const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18]};
+const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26]};
 // The Sun shelf stands by the glass, where the room is three points (6 degrees) warmer.
 const SUNPOINTS=3,degrees=warm=>16+2*warm;
 // A critter that was already at home when ranges arrived keeps the temperature it is used to.
@@ -113,7 +113,7 @@ function climateView(){
  let c=stats(t),y=modalBox(337,bayName()+' temperature'),x=X-85,p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,who=p&&(p.name||(t.pet?p.kind:'Your '+p.kind.toLowerCase()));
  frame(x,y,170,130,'w','d','g');thermometer(x+24,y+7,116,c.deg,p&&rangeOf(p.kind,p),2);
  txt(c.deg+'°C',x+52,y+8,off<0?'s':off?'r':'j','left',2);
- txt(!p?'Nobody lives here yet':fitName(who,60)+(!t.pet?off<0?' needs heat':off?' needs it cooler':' will like this':off<0?' is too cold':off?' is too warm':' feels fine'),x+52,y+27,off?'r':'j','left');
+ txt(!p?'Nobody lives here yet':(p.name?fitName(who,60):off?'':'It')+(!p.name&&off?off<0?'Needs more heat':'Needs it cooler':!t.pet?off<0?' needs heat':off?' needs it cooler':' will like this':off<0?' is too cold':off?' is too warm':' feels fine'),x+52,y+27,off?'r':'j','left');
  if(p)txt(p.kind+'  '+rangeText(p.kind,p).replace(' or more','+'),x+52,y+39,'c','left');
  let parts=heatParts(t,c),room=off?4:6;
  if(parts.length>room){parts=[parts[0],...parts.slice(1).sort((a,b)=>abs(b[1])-abs(a[1]))];parts=[...parts.slice(0,room-1),['Other items',parts.slice(room-1).reduce((n,a)=>n+a[1],0),1]]}

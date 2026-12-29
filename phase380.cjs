@@ -28,7 +28,7 @@ function run(){
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  const steady=f=>{let seed=11;Math.random=()=>(seed=seed*16807%2147483647)/2147483647;try{return f()}finally{Math.random=dice}};
  // ---- Every kind has its own art, closed eyes, colours, markings, status, facts, map and work in the reserve.
- {assert.equal(breedNames.length,12);assert.equal(new Set([...kinds,...breedNames]).size,35);
+ {assert.equal(breedNames.length,12);assert.equal(new Set([...kinds,...breedNames]).size,39);
  for(let b in breeds){assert(kinds.includes(b));breeds[b].forEach((k,i)=>{
  assert.equal(baseOf(k),b);assert.equal(breedOf(k),i+1);assert.equal(idOf({kind:b,breed:i+1}),k);assert.equal(idOf({kind:b}),b);
  let rows=sprites[k],wide=max(...rows.map(r=>r.length));assert(wide<=22&&rows.length<=16,k);assert.notEqual(rows.join(),sprites[b].join(),k+' has its own art');for(let r of rows)for(let c of r)assert(c==='.'||P[c],k+' uses known colours: '+c);

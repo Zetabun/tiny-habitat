@@ -43,8 +43,8 @@ function run(){
  console.log('Forecast passed');
  // ---- Traps. Liked weather helps wherever there is somebody else to outnumber, and the chance of a catch stays the same.
  // The same odds with the weather taken out.
- const calm=(s,j,b,n=clock)=>{let q=chances(s,j,b,n),weights=q.weights.map((v,i)=>v/(suits(kinds[q.pool[i]],n)?SKYBOOST:1));return {...q,weights,sum:weights.reduce((a,b)=>a+b)}};
- {for(let kind of kindsOf){let n=on(kind);clock=n;world(kind,14,20);let gain=0;for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let wet=chances(s,j,b,n),dry=calm(s,j,b,n);assert(wet.rate>=48&&wet.rate<=93);wet.pool.forEach((i,k)=>{let a=wet.weights[k]/wet.sum,d=dry.weights[k]/dry.sum;if(skyLikes[kinds[i]]===kind){assert(a>=d-1e-9);gain=max(gain,a/d)}else assert(a<=d+1e-9)})}assert(gain>2,kind+' '+gain)}
+ const calm=(s,j,b,n=clock)=>{let q=chances(s,j,b,n),weights=q.weights.map((v,i)=>v/(suits(kinds[q.pool[i]],n)?SKYBOOST:1));return {...q,weights,sum:weights.reduce((a,b)=>a+b,0)}};
+ {for(let kind of kindsOf){let n=on(kind);clock=n;world(kind,14,20);let gain=0;for(let s=0;s<3*LANDS;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++){let wet=chances(s,j,b,n),dry=calm(s,j,b,n);assert(wet.rate>=48&&wet.rate<=93);wet.pool.forEach((i,k)=>{let a=wet.weights[k]/wet.sum,d=dry.weights[k]/dry.sum;if(skyLikes[kinds[i]]===kind){assert(a>=d-1e-9);gain=max(gain,a/d)}else assert(a<=d+1e-9)})}assert(gain>2,kind+' '+gain)}
  for(let k of keys(skyLikes)){world(skyLikes[k],14,20);let id=kinds.indexOf(k),best=0;sites.forEach((q,s)=>{for(let j=0;j<4;j++)if(dwellers(s,j).includes(id))for(let b=0;b<3;b++){let a=chances(s,j,b),i=a.pool.indexOf(id),d=calm(s,j,b);best=max(best,a.weights[i]/a.sum/(d.weights[i]/d.sum))}});assert(best>1.25,k+' gains '+best)}}
  // Nothing changes until the third species.
  {world('rain',14,2);assert(!weatherOpen()&&!suits('Frog'));show('wild');draw();assert(!almanac().some(a=>a[1]==='weather'));state.barrel=0;state.wet=weatherPart()-4;state.rain=clock;tick();assert.equal(state.barrel,0)}

@@ -195,8 +195,68 @@ function shoreline(y,s=-1,z=null){
  let u=X+8+sin(T*.5)*46,v=y+22+sin(T*1.3)*5,f=floor(T*3)%3-1;rect(u-6,v-f,5,1,'w');rect(u-6,v-f+1,3,1,'#a9a5b5');rect(u-1,v,4,2,'w');dot(u+3,v,'f');rect(u+3,v-f,5,1,'w');rect(u+5,v-f+1,3,1,'#a9a5b5');
  undyed(()=>trapProp(y,z,s));ctx.restore()
 }
+// Water with the light of the sky on it, for the river and the lake.
+function openWater(x,y,h,inks,speed){for(let i=0;i<h;i++)rect(x,y+i,166,1,inks[min(inks.length-1,floor(i*inks.length/h))]);for(let i=0;i<h*1.1;i++){let v=y+2+(i*7)%max(1,h-3);rect(x+((i*53)%178+T*speed*(1+i%3*.4))%178-10,v,3+i%7,1,i%3?'#8fdbe4':'#d5f6f2')}}
+function skyOver(x,y){undyed(()=>{let top=[['#a3dcef','#c4eaf0','#e9f5e2'],0,['#f3c892','#f8dcae','#fdeccb'],['#bcd3e2','#d3e2ea','#e8eff0']][seasonOf()]||['#86cfe9','#b0e1ee','#dbf1e6'];for(let i=0;i<34;i++)rect(x,y+i,166,1,top[min(2,floor(i/11))])});oval(x+128,y+12,8,8,'h');oval(x+128,y+12,6,6,'w');for(let i=0;i<3;i++){let u=x+(i*71+T*2)%206-20,v=y+8+i*5;oval(u,v,14,2,'w');oval(u+4,v-2,8,2,'w')}}
+function bankGrass(x,y,from,to,step=5){for(let u=from;u<to;u+=step){let h=5+(u*7)%7,w=round(sin(T*1.2+u/9)*1.4);line(x+u,y,x+u+w,y-h,['j','l','m'][floor(u/step)%3])}}
+function riverside(y,s=-1,z=null){
+ let x=X-83,weir=s===15,bend=s===16,willow=s===17;
+ ctx.save();ctx.beginPath();ctx.rect(x,y,166,78);ctx.clip();skyOver(x,y);
+ for(let i=0;i<11;i++)foliage(i,()=>oval(x+i*17,y+33,15,9+i*5%7,i%2?'#7dbb8a':'#94c998'));
+ rect(x,y+34,166,10,'l');for(let i=0;i<40;i++)rect(x+(i*41)%166,y+35+(i*5)%8,3,1,i%2?'m':'j');
+ for(let [u,r] of [[14,8],[34,6],[62,7],[118,7],[146,9],[160,7]])if(willow?u<110:!weir||u<110)roundTree(x+u,y+38,r,leafy1);
+ openWater(x,y+43,24,['#2b7796','#2f86a8','#3f9fbd','#55b6cd'],bend?5:9);
+ rect(x,y+42,166,2,'#3f7f45');
+ if(weir){
+  // The mill, its turning wheel and the water falling over the weir.
+  let u=x+139,v=y+15;rect(u-17,v+6,34,28,'k');rect(u-16,v+7,32,26,'#c9bfae');for(let j=0;j<5;j++)for(let i=0;i<5;i++)rect(u-15+i*6+j%2*3,v+9+j*5,4,1,'#a79c8d');for(let j=0;j<9;j++)rect(u-20+j,v+6-j,40-2*j,1,j%2?'#8a3f2c':'#c65a45');rect(u-10,v+14,7,8,'k');rect(u-9,v+15,5,6,'g');rect(u-7,v+15,1,6,'c');
+  let a=u-24,b=v+26;oval(a,b,12,12,'k');oval(a,b,11,11,'#81443a');oval(a,b,8,8,'#2f6a86');for(let j=0;j<8;j++){let q=T*.7+j*Math.PI/4;line(a,b,a+cos(q)*11,b+sin(q)*11,'#ae5f3d',2);rect(a+cos(q)*11-2,b+sin(q)*11-1,4,3,'#c58a55')}oval(a,b,2,2,'k');
+  for(let i=0;i<100;i++){let k=y+45+round(sin(i/9)*1.4);rect(x+i,k-2,1,3,'#77738c');rect(x+i,k-2,1,1,'#b5b1c0');rect(x+i,k+1,1,12,['#9adbe6','#7ccbdc','#b9e9ef','#8bd3e1'][(i*7+floor(i/5))%4]);if(i%3===0)rect(x+i,k+1+(T*11+i*5)%10,1,3,'w')}
+  for(let i=0;i<30;i++){let f=(T*.7+i*.13)%1;alpha(1-f,()=>oval(x+3+i*3.2,y+59-f*3,2,1,'w'))}
+ }
+ if(bend){
+  // A fallen willow trunk lies in the slow water, where perch like to wait.
+  for(let i=0;i<44;i++){let a=x+6+i,b=y+46+round(i*.22);rect(a,b,1,7,'k');rect(a,b+1,1,5,i%9<6?'#8b5a3c':'#a9714a');rect(a,b+1,1,1,'#c99a68')}for(let [a,b,c,d] of [[18,47,13,38],[31,50,37,41],[25,49,22,42]])line(x+a,y+b,x+c,y+d,'#81443a',2);
+  for(let j=0;j<9;j++){let u=x+128+j*4,h=17+(j*5)%8,w=round(sin(T+j)*1);line(u,y+59,u+w,y+59-h,j%2?'#4f9a4a':'#8bbf55');if(j%2===0){rect(u+w-1,y+56-h,3,6,'#6d3f2c');dot(u+w,y+55-h,'g')}}
+  let q=(T*.09)%1.3;if(q<.5){let u=x+70+q*60;for(let j=0;j<3;j++)rect(u-j*3,y+55-round(sin(q*2*Math.PI)*0),2,1,'w');alpha(.7,()=>spr('Perch',u,y+58,1))}
+ }
+ if(willow){
+  // The old willow trails its branches in the water.
+  rect(x+118+14,y+10,13,40,'k');rect(x+118+15,y+10,11,39,'#6d4a35');rect(x+118+16,y+10,3,39,'#94683f');for(let j=0;j<5;j++)rect(x+118+15+j*2,y+14+j*7,3,1,'#523038');oval(x+118+20,y+50,12,3,'#523038');
+  foliage(3,()=>{for(let [a,b,r] of [[20,6,22],[42,8,15],[4,10,13]]){oval(x+118+a,y+b+2,r,9,'#2d6d47');oval(x+118+a,y+b,r-1,8,'#4b9658');oval(x+118+a-3,y+b-3,r-6,5,'#8cc665')}for(let i=0;i<23;i++){let a=x+105+i*3,h=22+(i*11)%25,w=sin(T*.9+i*.5)*2;for(let j=0;j<h;j+=2)rect(a+w*j/h,y+10+j,i%3?1:2,2,j%6<3?'#4b9658':i%2?'#8cc665':'#2d6d47')}});
+  for(let i=0;i<4;i++)ripple(x+118+10+i*14,y+55+i%2*3,6,i);
+ }
+ // The near bank, where the trap goes in.
+ for(let i=0;i<166;i++){let v=y+64+round(sin(i/17)*2+abs(i-83)/-26);rect(x+i,v,1,20,'#6f9f48');rect(x+i,v,1,2,'#c9b071');rect(x+i,v+2,1,2,i%4?'l':'m')}
+ bankGrass(x,y+78,0,52);bankGrass(x,y+78,116,166);for(let [a,b] of [[18,72],[37,75],[131,73],[152,71]])if(dye<2)bloom(x+a,y+b,a%2?'i':'g',1);
+ if(!weir)for(let j=0;j<2;j++){let u=x+60+sin(T*.8+j*3)*32+j*22,v=y+48+sin(T*2+j)*5;rect(u-3,v,7,1,'#55cadd');rect(u+3,v,2,1,'k');if(floor(T*14+j)%2){rect(u-2,v-2,2,2,'w');rect(u+1,v-2,2,2,'w')}else{rect(u-2,v+1,2,1,'w');rect(u+1,v+1,2,1,'w')}}
+ undyed(()=>trapProp(y,z,s));ctx.restore()
+}
+function lakeside(y,s=-1,z=null){
+ let x=X-83,bay=s===18,stony=s===19,deep=s===20;
+ ctx.save();ctx.beginPath();ctx.rect(x,y,166,78);ctx.clip();skyOver(x,y);
+ // Mountains stand behind the lake, and the water carries their reflection.
+ for(let [a,h,w] of [[22,20,34],[62,27,40],[108,22,38],[150,29,42]])for(let j=0;j<h;j++){let k=round(j*w/h/2);rect(x+a-k,y+38-h+j,2*k+1,1,j<h*.3?'w':'#6f7f97');rect(x+a-k,y+38-h+j,k,1,j<h*.3-abs(j*3%5-2)?'w':'#93a3b5')}
+ for(let i=0;i<24;i++)pineTree(x+i*7.3,y+39,6+(i*5)%6);
+ openWater(x,y+38,40,deep?['#3d8fb0','#2b7796','#215878','#1b4866']:['#79c3d6','#55b0ca','#3f9fbd','#3a93b3'],2);
+ for(let [a,h] of [[22,10],[62,14],[108,11],[150,14]])alpha(.25,()=>{for(let j=0;j<h;j++){let k=round((h-j)*1.1);rect(x+a-k+round(sin(T*1.4+j)*1.2),y+40+j,2*k+1,1,'#4d5f7c')}});
+ if(bay){
+  for(let [a,b,w] of [[16,52,9],[39,57,8],[8,63,8],[126,53,9],[150,59,10],[112,60,7],[60,49,6]]){oval(x+a,y+b+1,w,2,'#1f5b56');oval(x+a,y+b,w,2,'#3d8a48');rect(x+a-w+2,y+b-1,w,1,'#8bcf5a');rect(x+a+1,y+b,w-2,1,'#2d6d47')}
+  if(dye<2)for(let [a,b] of [[16,49],[150,56],[39,54]]){oval(x+a,y+b,4,2,'#ff9fb0');oval(x+a,y+b-1,2,2,'w');dot(x+a,y+b-1,'g')}
+  for(let j=0;j<8;j++){let u=x+2+j*3,h=15+(j*7)%11,w=round(sin(T+j)*1);line(u,y+70,u+w,y+70-h,j%2?'#4f9a4a':'#8bbf55')}
+ }
+ if(deep){
+  // A wooden jetty with a rowing boat tied to it, over the deepest water.
+  for(let i=0;i<58;i++){let b=y+58+round(i*.1);rect(x+108+i,b,1,6,'k');rect(x+108+i,b+1,1,4,i%7?'#c58a55':'#81443a');rect(x+108+i,b+1,1,1,'#e5b27a')}for(let a of [112,133,154]){rect(x+a,y+53,4,20,'k');rect(x+a+1,y+54,2,18,'#81443a')}
+  let b=y+58+round(sin(T*1.2)*1.2);for(let j=0;j<8;j++)rect(x+16+j,b+j,44-2*j,1,j<2?'#e5b27a':j%3?'#ae5f3d':'#81443a');rect(x+15,b-1,46,1,'k');rect(x+27,b+1,4,2,'#523038');rect(x+44,b+1,4,2,'#523038');line(x+60,b,x+111,y+60,'#d9bf7a');line(x+34,b-2,x+17,b+10,'#c58a55',2);
+ }
+ for(let i=0;i<166;i++){let v=y+(deep?71:66)+round(sin(i/15)*1.6+abs(i-83)/-(deep?60:30));rect(x+i,v,1,20,stony||deep?'#b8ab95':'#7fae4f');rect(x+i,v+round(sin(T+i/8)),1,1,'w');rect(x+i,v+1,1,2,stony||deep?'#8f8474':'#c9b071')}
+ if(stony){for(let i=0;i<46;i++){let u=x+(i*37)%166,v=y+63+(i*11)%14-abs(u-X)*.02,w=2+i%4;oval(u,v+1,w+1,max(2,w-1),'k');oval(u,v,w,max(1,w-1),['#8d8a93','#b9b4b6','#a08f86','#77738c'][i%4]);rect(u-w+1,v-1,w,1,'#ded8d0')}}
+ else if(!deep)bankGrass(x,y+78,100,166);
+ undyed(()=>trapProp(y,z,s));ctx.restore()
+}
 function forestBanner(y,s,z,area=max(0,areaOf(s))){
- frame(X-85,y,170,82,'a','n','j');inSeason(()=>[woodland,marsh,orchard,moor,shoreline][area](y+2,s,z));weatherOver(X-83,y+2,166,78);
+ frame(X-85,y,170,82,'a','n','j');inSeason(()=>[woodland,marsh,orchard,moor,shoreline,riverside,lakeside][area](y+2,s,z));weatherOver(X-83,y+2,166,78);
  if(area===4){let q=seaAt(),label=tideNote(true),w=tw(label)+22;frame(X+82-w,y+4,w,19,q.low?'y':'z',q.low?'j':'k',q.low?'w':'s');spr('drop',X+92-w,y+13);txt(label,X+99-w,y+10,q.low?'b':'w','left');hit('Tide times',X+82-w,y+2,w,23,openTides)}
 }
 // ---------- The wildlife map. Each hex is a drawn tile: column, row, terrain, then a trap spot or a locked area.
@@ -206,10 +266,18 @@ const hexes=[
  [0,2,'clearing',1],[1,2,'brook',2],[2,2,'camp','camp'],[3,2,'bog',3],[4,2,'cove',13],
  [0,3,'reserve','reserve'],[1,3,'orchard',6],[2,3,'longgrass',7],[3,3,'well',8]
 ];
+// The other side of the map follows a river from the hills to a lake. Tiles without a place are only scenery.
+const wetHexes=[
+ [0,0,'peak'],[1,0,'pines'],[2,0,'deep',20],[3,0,'stony',19],[4,0,'fell'],
+ [0,1,'weir',15],[1,1,'wood'],[2,1,'lilybay',18],[3,1,'reeds'],
+ [0,2,'meadow'],[1,2,'bend',16],[2,2,'inlet'],[3,2,'fields'],[4,2,'wood'],
+ [0,3,'longgrass'],[1,3,'willows',17],[2,3,'inlet2'],[3,3,'meadow']
+];
+let mapSide=0;
 const hexAt=([a,b])=>[19+a*32+b%2*16,21+b*27];
 const hexHalf=j=>15-max(0,round((abs(j)-9)*1.75));
 function hexClip(u,v){ctx.beginPath();for(let j=-16;j<=16;j++){let w=hexHalf(j)-1;if(w>=0)ctx.rect(u-w,v+j,2*w+1,1)}ctx.clip()}
-const ground={peak:['#8a8f5f','#a3a86c','#6f754c'],heather:['#8a6fa8','#a98ac0','#6c568c'],pines:['#8d8a5c','#a7a56b','#6f6f49'],cliff:['#8dc05a','#a9d76d','#6f9f48'],rockpool:['#ecd08c','#f7e3a9','#d3ae6d'],cove:['#ecd08c','#f7e3a9','#d3ae6d'],
+const ground={deep:['#2b7796','#3a8dab','#215f7c'],stony:['#58aec6','#79c3d6','#3f94b0'],lilybay:['#4aa3bb','#63b7ca','#3a8ba5'],weir:['#86b85a','#a0cc68','#6c9d4a'],bend:['#8dc05a','#a7d46a','#73a64c'],willows:['#7fb457','#9bca65','#659a48'],inlet:['#86b85a','#a0cc68','#6c9d4a'],inlet2:['#8dc05a','#a7d46a','#73a64c'],fields:['#c9bb62','#ddd07c','#a99b4a'],fell:['#93995f','#adb16f','#777c4c'],peak:['#8a8f5f','#a3a86c','#6f754c'],heather:['#8a6fa8','#a98ac0','#6c568c'],pines:['#8d8a5c','#a7a56b','#6f6f49'],cliff:['#8dc05a','#a9d76d','#6f9f48'],rockpool:['#ecd08c','#f7e3a9','#d3ae6d'],cove:['#ecd08c','#f7e3a9','#d3ae6d'],
  leaves:['#a9804a','#c29a58','#8b653e'],wood:['#4f8f4d','#63a452','#3f7746'],pool:['#64a95a','#7bbd62','#4f9150'],reeds:['#6fa65c','#89ba66','#568d52'],clearing:['#8dc653','#a9d862','#73ad4b'],brook:['#79b955','#92cb60','#61a04d'],
  camp:['#a5c667','#bcd878','#8bad58'],bog:['#5d8a55','#72a05c','#4a7450'],reserve:['#93c957','#b2de6d','#78b04c'],meadow:['#9ccc5a','#b5dc6b','#82b34e'],orchard:['#8cc05a','#a5d26a','#72a64f'],longgrass:['#c2b95a','#d9cf74','#a39c47'],well:['#7fae5a','#98c46b','#648f4a']};
 function pineTree(x,y,h,c=['#1b4640','#2a6a4d','#4b9658']){
@@ -223,7 +291,19 @@ function roundTree(x,y,r,c){
 const leafy1=['#24573f','#3d8a48','#6db04f','#a9d862'],autumn=['#8a3f2c','#c9672f','#eb9a3e','#ffd06b'],redleaf=['#7c2f35','#b5473a','#e06f44','#ffab6b'],blossom=['#9c4f72','#e289a6','#ffc3cf','#fff1ee'];
 const k2=a=>a%2?'#ffb0c4':'#d9a0dc';
 function ripple(x,y,w,i){rect(x+round(sin(T*1.3+i)*2),y,w,1,'#bff0ef')}
+// A stretch of river across one tile, from one edge to another: where it enters, where it leaves, and how much it swings.
+function stream(u,v,a,b,swing=3){for(let j=-17;j<=17;j++){let c=u+round(a+(b-a)*(j+17)/34+sin(j/5)*swing);rect(c-6,v+j,13,1,'#c9b071');rect(c-5,v+j,11,1,'#2d7c9f');rect(c-4,v+j,9,1,'#48b0cc');if((j+40+floor(T*7))%8<2)rect(c-2+(j&1)*2,v+j,3,1,'#c8f3f2')}}
 const terrain={
+ deep(u,v){for(let j=0;j<10;j++)ripple(u-14+(j*11)%24,v-14+j*3,4,j);oval(u,v+3,11,8,'#215878');oval(u,v+3,8,5,'#1b4866');let b=v+2+round(sin(T*1.3)*1);for(let j=0;j<4;j++)rect(u-7+j,b+j,14-2*j,1,j?'#ae5f3d':'#e5b27a');rect(u-3,b+1,2,1,'k');rect(u+2,b+1,2,1,'k');line(u-2,b,u-9,b+4,'#c58a55');ripple(u-8,b+7,7,1)},
+ stony(u,v,r){for(let j=0;j<6;j++)ripple(u-13+(j*9)%20,v+1+j*3,4,j);for(let j=-17;j<2;j++)rect(u-17,v+j,35-round(4+sin(j/3)*3)-(j+17),1,'#b8ab95');for(let k=0;k<17;k++){let a=u-13+r(20),b=v-14+r(13);oval(a,b+1,2,1,'#77738c');rect(a-1,b-1,3,2,k%2?'#ded8d0':'#a9a5b5')}pineTree(u-10,v-6,9);pineTree(u-3,v-9,8)},
+ lilybay(u,v){for(let j=0;j<6;j++)ripple(u-13+(j*9)%22,v-13+j*5,4,j);for(let [a,b,w] of [[-7,-7,4],[5,-3,4],[-3,3,4],[8,7,3],[-8,10,4],[2,12,3]]){oval(u+a,v+b+1,w,1,'#1f5b56');oval(u+a,v+b,w,1,'#3d8a48');rect(u+a-w+1,v+b-1,w,1,'#8bcf5a')}if(dye<2)for(let [a,b] of [[-7,-9],[-3,1],[8,5]]){rect(u+a-1,v+b,3,2,'#ffb0c4');dot(u+a,v+b-1,'w')}for(let k=0;k<6;k++)line(u+9+k,v-3,u+9+k+round(sin(T+k)*.7),v-10-k%3*2,k%2?'#4f9a4a':'#8bbf55')},
+ weir(u,v){stream(u,v,-2,7,2);rect(u-7,v+2,17,2,'#77738c');rect(u-7,v+2,17,1,'#b5b1c0');for(let j=0;j<14;j++)rect(u-6+j,v+4,1,4,(j+floor(T*8))%4?'#c8f3f2':'w');rect(u-13,v-7,11,11,'k');rect(u-12,v-6,9,9,'#c9bfae');for(let j=0;j<5;j++)rect(u-14+j,v-7-j,13-2*j,1,j%2?'#8a3f2c':'#c65a45');rect(u-10,v-3,3,3,'g');oval(u-1,v,4,4,'#523038');for(let j=0;j<6;j++){let q=T*.9+j*Math.PI/3;rect(u-1+cos(q)*4-1,v+sin(q)*4,2,1,'#c58a55')}roundTree(u+12,v-6,4,leafy1);roundTree(u-10,v+12,4,leafy1)},
+ bend(u,v){stream(u,v,-7,7,5);for(let j=0;j<11;j++){rect(u-12+j,v+4+floor(j/4),1,3,'#523038');rect(u-12+j,v+4+floor(j/4),1,1,'#c99a68')}line(u-7,v+4,u-9,v,'#81443a');roundTree(u+11,v-7,4,leafy1);roundTree(u-12,v-7,3,leafy1);for(let k=0;k<5;k++){line(u+9+k*2,v+12,u+9+k*2,v+5-k%2*2,'#4f9a4a');if(k%2)rect(u+8+k*2,v+3,2,3,'#6d3f2c')}},
+ willows(u,v){stream(u,v,-7,9,2);rect(u-10,v-1,3,9,'#6d4a35');foliage(3,()=>{oval(u-8,v-6,9,6,'#2d6d47');oval(u-8,v-7,8,5,'#4b9658');oval(u-10,v-9,5,3,'#8cc665');for(let i=0;i<9;i++)for(let j=0;j<7+i%3*3;j++)rect(u-16+i*2+round(sin(T+i)*j/9),v-4+j,1,1,j%3?'#4b9658':'#8cc665')});roundTree(u+13,v+8,3,leafy1)},
+ inlet(u,v){stream(u,v,-3,-9,2);roundTree(u+7,v-6,4,leafy1);roundTree(u+11,v+5,4,leafy1);for(let k=0;k<5;k++){rect(u+2+k*2,v+11+k%2,2,1,'w');dot(u+3+k*2,v+10,'g')}},
+ inlet2(u,v){for(let j=0;j<33;j++)rect(u-2+round(sin(j/6)*2),v-16+j,4,1,'#d9bf7a');roundTree(u-9,v-4,4,leafy1);roundTree(u+9,v-7,4,leafy1);rect(u+4,v+2,9,8,'k');rect(u+5,v+3,7,6,'#fff1b2');for(let j=0;j<5;j++)rect(u+3+j,v+2-j,11-2*j,1,j%2?'#8a3f2c':'#c65a45');rect(u+7,v+6,2,3,'#81443a')},
+ fields(u,v){for(let j=-16;j<17;j+=3)rect(u-16,v+j,33,1,j%2?'#e8dc86':'#a99b4a');rect(u-1,v-16,2,33,'#6f9f48');for(let [a,b] of [[-8,-4],[8,5],[-7,9]]){oval(u+a,v+b,3,3,'#c9a24a');oval(u+a,v+b-1,2,2,'#ffe49a')}},
+ fell(u,v,r){for(let k=0;k<20;k++)rect(u-15+r(30),v-15+r(30),2,1,k%2?'#777c4c':'#c3c67f');oval(u+4,v-5,8,5,'#77738c');oval(u+3,v-6,7,4,'#a9a5b5');rect(u-1,v-9,5,1,'#ded8d0');oval(u-8,v+7,4,3,'#77738c');rect(u-10,v+5,4,1,'#ded8d0');pineTree(u+9,v+12,9);for(let k=0;k<2;k++){let a=u-7+k*9,b=v+k*4;rect(a,b,4,3,'w');rect(a+4,b,1,2,'k')}},
  // A dry stone wall runs below the mountains.
  peak(u,v,r){for(let [a,b,h] of [[-6,3,18],[7,4,13]])for(let j=0;j<h;j++){let w=round(j*.62);rect(u+a-w,v+b-h+j,2*w+1,1,j<h*.33?'w':'#77738c');rect(u+a-w,v+b-h+j,w,1,j<h*.33-abs((j*3)%5-2)?'w':'#a9a5b5');if(j<h*.4)rect(u+a+1,v+b-h+j,w-1,1,'#cfd8e8')}
   rect(u-16,v+3,33,15,'#8a8f5f');for(let k=0;k<26;k++)rect(u+r(32)-16,v+4+r(13),2,1,['#b99ad0','#8a6fa8','#a3a86c','#6f754c'][r(4)]);
@@ -313,21 +393,29 @@ function seasonTouch(kind,u,v){
  if(s===1&&kind==='camp')for(let k=0;k<3;k++){let a=u-13+k*4,b=v+6+k%2*2;rect(a,b,1,8,'j');oval(a,b-1,2,2,'g');dot(a,b-1,'c')}
 }
 function mapLand(){
- let open=openAreas(),key=[floor(T*8),spotID,open,oneSpot(),clockPhase(),weatherAt(),seasonOf(),round(seaAt().level*6),...notices.map(popOf),talesOpen()].join();
+ let list=mapSide?wetHexes:hexes,open=openAreas(),key=[mapSide,areas.filter((_,i)=>areaOpen(i,open)).length,floor(T*8),spotID,open,oneSpot(),clockPhase(),weatherAt(),seasonOf(),round(seaAt().level*6),...notices.map(popOf),talesOpen()].join();
  mapImage??=document.createElement('canvas');
  if(key===mapKey)return mapImage;
  mapKey=key;mapImage.width=166;mapImage.height=130;let main=ctx;
  try{
  ctx=mapImage.getContext('2d');rect(0,0,166,130,'#2f86a8');
  for(let i=0;i<60;i++){let a=(i*37)%166,b=(i*53)%130;rect(a+round(sin(T+i)*2),b,3+i%4,1,i%3?'#3d9ab8':'#6cc4d3')}
- for(let a of hexes){let [u,v]=hexAt(a);oval(u,v+5,18,18,'#5fb9c9')}
- for(let a of hexes){let [u,v]=hexAt(a);oval(u,v+4,17,17,'#a8e0dd')}
+ for(let a of list){let [u,v]=hexAt(a);oval(u,v+5,18,18,'#5fb9c9')}
+ for(let a of list){let [u,v]=hexAt(a);oval(u,v+4,17,17,'#a8e0dd')}
  {let a=157+round(sin(T*.3)*2),v=46;rect(a-5,v+4,11,1,'k');rect(a-4,v+5,9,2,'#81443a');rect(a,v-7,1,11,'k');for(let j=0;j<8;j++)rect(a+1,v-6+j,1+j*.6,1,'w');ripple(a-6,v+8,5,1)}
- for(let a of hexes){let [u,v]=hexAt(a),s=a[3],spot=s>=0&&s!=='camp',shut=spot&&spotShut(s,open)&&(areaOf(s)>=open?areas[areaOf(s)].need:true)||s==='tales'&&!talesOpen()&&TALES;hexTile(u,v,a[2],shut,spot&&s===spotID?3:0,spot&&s===spotID)}
+ for(let a of list){let [u,v]=hexAt(a),s=a[3],spot=s>=0&&s!=='camp',shut=spot&&spotShut(s,open)&&(areaOpen(areaOf(s),open)?true:areas[areaOf(s)].need)||s==='tales'&&!talesOpen()&&TALES;hexTile(u,v,a[2],shut,spot&&s===spotID?3:0,spot&&s===spotID)}
  let phase=clockPhase();if(phase!=='Day')alpha(phase==='Night'?.38:.14,()=>rect(0,0,166,130,phase==='Night'?'#141b4d':'#f3834b'));
  weatherOver(0,0,166,130)
  }finally{ctx=main}
  return mapImage
+}
+// The sign at the edge of the map that turns it over. It shows a boat on the land side and a tree on the water side.
+function sideSign(x,y){
+ let fresh=newArea(),z=state.wild?.set,call=z?.ready&&wetSpot(z.spot)!==!!mapSide||fresh&&(fresh>=LANDS)!==!!mapSide,u=x+9,v=y+9;
+ rect(u-1,y+17,3,9,'k');rect(u,y+17,1,8,'d');frame(x,y,19,19,mapSide?'#cfe8a5':'#bfeaf5','k','w',2);
+ if(mapSide){rect(u-1,v+1,3,5,'c');oval(u,v-1,5,4,'j');oval(u-1,v-2,3,2,'m')}else{for(let j=0;j<3;j++)rect(u-5+j,v+2+j,11-2*j,1,j?'#ae5f3d':'#e5b27a');rect(u,v-6,1,8,'k');for(let j=0;j<6;j++)rect(u+1,v-5+j,1+j*.7,1,'w');rect(u-6+round(sin(T*2)),v+6,12,1,'s')}
+ if(call)callMark(x+10,y-8,z?.ready?'!':'New');
+ hit(mapSide?'Back to the land':'River and lake',x-2,y-5,25,32,()=>{mapSide=mapSide?0:1;mapPeek=null;chime(620);if(wetSpot(spotID)!==!!mapSide){let s=mapSide?[15,16,17,18,19,20].find(i=>!spotShut(i)):0;if(s!=null)spotID=s}})
 }
 function mapPin(s,u,v){
  let z=state.wild?.set,track=freshTracks(),bob=round(sin(T*4)*1.5);
@@ -341,8 +429,8 @@ function mapPin(s,u,v){
 }
 // What a misty tile hides, and what opens it. Everyone found only there is shown as a shadow.
 function lockedCard(v){
- let id=mapPeek,park=id==='reserve',old=id==='tales',a=park||old?0:areaOf(id),far=old||!park&&a>=openAreas(),have=state.known.length;
- let who=park?[]:kinds.map((k,i)=>i).filter(i=>old?mythic(kinds[i]):far?areas[a]&&!mythic(kinds[i])&&areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[0][3].includes(i)).slice(0,2);
+ let id=mapPeek,park=id==='reserve',old=id==='tales',a=park||old?0:areaOf(id),wet=!park&&!old&&a>=LANDS,far=old||!park&&!areaOpen(a),have=state.known.length;
+ let who=park?[]:kinds.map((k,i)=>i).filter(i=>old?mythic(kinds[i]):wet?sites.some((_,s)=>areaOf(s)===a&&fishPool(s).includes(i))&&!met(kinds[i])&&!fishPool(2).includes(i):far?areas[a]&&!mythic(kinds[i])&&areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[0][3].includes(i)).slice(0,2);
  txt(park?'Nature reserve':old?'Deep wood':far?areas[a].name:sites[id][0],X-78,v+6,'j','left');spr('lock',X+36,v+9);txt('Locked',X+78,v+6,'c','right');
  if(park){frame(X-80,v+18,39,43,'p','d','h');spr('leaf',X-61,v+39,2)}
  who.forEach((i,k)=>{let u=X-80+k*40;frame(u,v+18,39,43,'p','d','h');spr(kinds[i],u+19,v+33,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])));txt('???',u+19,v+47,'b')});
@@ -353,10 +441,13 @@ function lockedCard(v){
 }
 function mapView(){
  let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,seasonNames[seasonOf()]+' wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
- if(spotShut(s,open))s=spotID=0;
- txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':open<areas.length?areas[open].name+(open>3?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
+ if(wetSpot(s)&&!spotShut(s,open))mapSide=1;
+ if(!mapSide&&(wetSpot(s)||spotShut(s,open)))s=spotID=0;
+ let side=mapSide?wetHexes:hexes,sheet=calm?0:fishOpen();if(mapSide&&!sheet){mapSide=0;s=spotID=0;side=hexes}
+ if(mapSide&&(!wetSpot(s)||spotShut(s,open))){s=[15,16,17,18,19,20].find(i=>!spotShut(i,open))??null;if(s!=null)spotID=s;else mapPeek??=15}
+ txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide?'River and lake':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
- for(let a of hexes){
+ for(let a of side){
  let [u,v]=hexAt(a),id=a[3];if(id==null)continue;
  u+=x;v+=top;
  if(id==='camp')hit('Wildlife supplies',u-14,v-13,29,27,()=>calm?notify(keeperName()+' lent you all you need'):show('outfit'));
@@ -366,12 +457,13 @@ function mapView(){
  }
  else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
  else{
- let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(areaOf(id)>=open){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
+ let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(!areaOpen(areaOf(id),open)){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
  hit((shut?'Locked ':'')+sites[id][0],u-14,v-13,29,27,()=>{if(shut){mapPeek=id;return chime(330)}mapPeek=null;spotID=id;chime(520)})
  }
  }
  if(!calm)almanacSign(x+140,top+107);
- if(found){let [u,v]=hexAt(hexes.find(a=>a[3]===found.spot));mapFind(found,x+u,top+v)}
+ if(sheet)sideSign(x+1,top+103);
+ if(found&&!mapSide){let [u,v]=hexAt(hexes.find(a=>a[3]===found.spot));mapFind(found,x+u,top+v)}
  let v=y+149;frame(X-85,v,170,66,'w','d','g');
  if(mapPeek!=null&&(mapPeek==='reserve'||mapPeek==='tales'&&!talesOpen()||spotShut(mapPeek,open)))lockedCard(v);
  else if(z){
@@ -381,12 +473,12 @@ function mapView(){
  else{txt('Out for  '+trapClock(z),X-45,v+25,'b','left');trapBar(z,X-45,v+40,122,16)}
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
- let [name,icon,,land]=sites[s],pool=fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
+ let wet=wetSpot(s),[name,icon]=sites[s],land=wet?fishPool(s):sites[s][3],pool=!wet&&fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
  txt(name,X-78,v+6,'j','left');let edge=pool===land?78:36;txt(track.spot===s?'Fresh tracks!':s===ROCKPOOL?tideNote(true):areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+edge,v+6,track.spot===s?'r':s===ROCKPOOL&&seaAt().low?'s':'c','right');
  land.forEach((i,k)=>{
  let u=X-80+k*40,known=state.known.includes(kinds[i]),n=w.tally?.[kinds[i]]||0;
  frame(u,v+18,39,43,known?'#e1f3bc':'p',track.spot===s&&track.kind===kinds[i]?'r':'d','h');
- spr(kinds[i],u+19,v+33,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
+ spr(kinds[i],u+19,v+33,1,false,known?tints[kinds[i]]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
  if(!calm&&easyNow(kinds[i]))goodMark(u+27,v+19);
  if(!calm)daySign(kinds[i],u+27,v+47);txt(known?n?'×'+n:'Seen':'???',u+(calm?20:14),v+49,'b')
  });
@@ -412,7 +504,7 @@ function openForest(){
  if(!w.bait[lureID]&&w.bait.some(Boolean))lureID=w.bait.findIndex(Boolean)
  }
  let place=areas[areaOf(w.set?.spot??spotID)];if(place.key)w[place.key]=true;
- show('forest')
+ fitTrap(w.set?.spot??spotID);show('forest')
 }
 function outfitView(){
  let y=modalBox(349,'Wildlife supplies'),w=wildStock(),area=areaOf(w.set?.spot??spotID),place=areas[area].name;
@@ -423,7 +515,7 @@ function outfitView(){
  let [label,icon,cost,spot]=(b?lures:trapTypes)[i],owned=!b&&w.traps[i],v=y+(b?four?162:151:four?15:19)+i*step;
  frame(X-85,v,170,step-2,owned?'#e2f0bc':'w','d','g');spr(icon,X-72,v+16-up);
  txt(label,X-60,v+6-up,'b','left');
- txt(b?'In bag  ×'+w.bait[i]:i===FISHTRAP?'Brook, Quiet pool':'Best in '+(area?sites[area*3+i][0]:spot),X-60,v+19-2*up,'c','left');
+ txt(b?'In bag  ×'+w.bait[i]:i===FISHTRAP?'Works in any water':'Best in '+(area&&area<LANDS?sites[area*3+i][0]:spot),X-60,v+19-2*up,'c','left');
  if(owned)txt(w.set?.trap===i?'In '+place.toLowerCase():'Owned',X+54,v+13-up,'j');
  else{btn('Buy',X+25,v+3-up,57,27,()=>buyGear(i,b),state.coins>=cost?'green':'off','',cost);hits.at(-1).label='Buy '+label}
  }
@@ -440,7 +532,7 @@ function trapEyes(x,y,s){
  for(let d of [-1,1]){rect(x+d*2*s-floor(s/2)-1,y-2*s+(shut?s:0),s+1,shut?1:s+1,'g');if(!shut)rect(x+d*2*s,y-2*s+1,1,s,'k')}
 }
 function forestView(){
- let w=wildStock(),z=w.set,first=firstTrip(),calm=first&&!!state.menus,s=z?.spot??spotID,area=areaOf(s),y=modalBox(350,areas[area].name);
+ let w=wildStock(),z=w.set,first=firstTrip(),calm=first&&!!state.menus,s=z?.spot??spotID,area=areaOf(s),y=modalBox(350,areas[area].name);mapSide=+wetSpot(s);
  forestBanner(y,s,z);trapSign(y,z);
  if(!area&&!(state.menus&&(first||z?.quick)))btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
  if(z){
@@ -474,7 +566,7 @@ function forestView(){
  return
  }
  // A fish trap needs water, so other spots go back to an ordinary one.
- let kits=fishOpen()&&fishPool(s).length?4:3;if(trapID>=kits)trapID=max(0,w.traps.findIndex((a,i)=>a&&i!==FISHTRAP));
+ let wet=wetSpot(s),kits=fishOpen()&&fishPool(s).length?4:3;fitTrap(s);
  let soon=soonTrip(),{rate,pool,weights}=oddsAt(s,trapID,lureID),best=kinds[pool[weights.indexOf(max(...weights))]];
  function choice(row,title,icon,label,step,ok=true){
  let v=y+88+row*34;
@@ -487,7 +579,7 @@ function forestView(){
  hit(title,X-58,v,116,32,()=>step(1))
  }
  choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=area*3+(s%3+d)%3);
- choice(1,w.traps[trapID]?'Trap / owned':'Trap / buy first',trapTypes[trapID][1],trapTypes[trapID][0],d=>trapID=(trapID+(d===2?kits-1:1))%kits,w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,y+122);
+ choice(1,w.traps[trapID]?'Trap / owned':'Trap / buy first',trapTypes[trapID][1],trapTypes[trapID][0],d=>{if(wet)return notify('Only a fish trap works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,y+122);
  choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
@@ -549,7 +641,7 @@ function weatherView(){
  }
  let list=kinds.filter(k=>skyLikes[k]===kind),step=170/list.length;
  frame(x,y+165,170,55,'w','d','g');txt('Easier to catch in this weather',X,y+171,'j');
- list.forEach((k,i)=>{let u=round(x+step*(i+.5)),known=met(k);spr(k,u,y+194,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));if(!known)txt('?',u,y+207,'c')});
+ list.forEach((k,i)=>{let u=round(x+step*(i+.5)),known=met(k);spr(k,u,y+194,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));if(!known)txt('?',u,y+207,'c')});
  textBlock('Your trap counts the weather when you set it. Each spell of rain also fills your barrel.',X,y+226,162,'b','center',10);
  almanacTabs(x,y+262)
 }
@@ -593,14 +685,14 @@ function nightView(){
   let list=owls.slice(nightPage*5,nightPage*5+5),found=owls.filter(met).length;txt(found+' of '+owls.length+' found',X,y+28,'c');
   list.forEach((k,i)=>{
    let v=y+40+i*39,known=met(k),old=mythic(k),q=old?null:bestTrip(k),ready=old?talesOpen():!!q,name=known?k:'Mystery critter';
-   frame(x,v,170,37,known?'#e1f3bc':'w',known?'j':'d',known?'m':'g');spr(k,x+17,v+19,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(name,x+34,v+4,'b','left');
+   frame(x,v,170,37,known?'#e1f3bc':'w',known?'j':'d',known?'m':'g');spr(k,x+17,v+19,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(name,x+34,v+4,'b','left');
    if(ready){
     txt(old?'Deep wood':sites[q.s][0]+(q.more?'  +'+q.more+' more':''),x+34,v+15,'j','left');
     txt(old?'Follow its story':(q.j===FISHTRAP?trapTypes[3][0]:trapTypes[q.j][0].split(' ')[1].replace(/^./,c=>c.toUpperCase()))+' and '+lures[q.b][0].toLowerCase(),x+34,v+26,'c','left');
     btn('Go',x+136,v+6,31,25,()=>goTrip(k),'green');hits.at(-1).label='Find '+name+(known?'':' '+(nightPage*5+i+1))
    }else{
-    let home=old?-1:areaOf(spotsFor(kinds.indexOf(k))[0]),need=old?TALES:isFish(k)?6:areas[home].need;
-    txt(old?'Deep wood':isFish(k)?'Brook':areas[home].name,x+34,v+15,'c','left');txt('Opens at '+need+' species',x+34,v+26,'c','left');spr('lock',x+151,v+18)
+    let home=old?-1:areaOf(spotsFor(kinds.indexOf(k))[0]),brook=isFish(k)&&home<LANDS,need=old?TALES:brook?6:areas[home].need;
+    txt(old?'Deep wood':brook?'Brook':areas[home].name,x+34,v+15,'c','left');txt('Opens at '+need+' species',x+34,v+26,'c','left');spr('lock',x+151,v+18)
    }
   });
   textBlock('The best choices right now. Tap Go to set them up.',x+2,y+241,116,'b','left',10);btn('Page '+(nightPage+1)+'/'+Math.ceil(owls.length/5),X+35,y+239,50,24,()=>nightPage=(nightPage+1)%Math.ceil(owls.length/5),'green');hits.at(-1).label='More night critters'
@@ -633,13 +725,14 @@ function tidesView(){
  btn('Back',X-85,y+264,84,27,()=>show(tideFrom),'gold');btn('Rock pool',X+1,y+264,84,27,()=>{if(state.wild?.set)return show('wild');spotID=ROCKPOOL;openForest()},'green','shell')
 }
 function oddsView(){
+ fitTrap(spotID);
  let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
  txt(trapTypes[trapID][0]+'  /  '+lures[lureID][0],X,y+3,'c');
  let used=0;
  pool.forEach((id,i)=>{
  let step=pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
- frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
+ frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
  txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():night?'Night explorer':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
  if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')

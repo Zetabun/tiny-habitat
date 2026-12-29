@@ -40,7 +40,7 @@ function run(){
  openCard('Frog:0');every(layout);console.log('Cards passed')}
  // ---- One row under a species page, with the rest under More.
  {know();const extra=['Its basics','Pairs','Kinds','Colours','Field book'],apart=(row,id)=>row.forEach((a,i)=>row.slice(i+1).forEach(b=>assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,id+' '+a.label+' overlaps '+b.label)));
- for(let id of ids){let k=baseOf(id),want=extra.filter(l=>l==='Kinds'?!!breeds[k]:true);detail=id;leafPage=0;show('detail');draw();assert(!hits.some(h=>extra.includes(h.label)),id);
+ for(let id of ids){let k=baseOf(id),want=extra.filter(l=>l==='Kinds'?!!breeds[k]:l==='Pairs'?!isLoner(k):true);detail=id;leafPage=0;show('detail');draw();assert(!hits.some(h=>extra.includes(h.label)),id);
  let row=hits.filter(h=>['Profile','Photos','History','Status','More pages'].includes(h.label));assert.equal(row.length,5);assert.equal(new Set(row.map(h=>h.y)).size,1);apart(row,id);for(let h of row)assert(tw(h.label==='More pages'?'More':h.label)+4<=h.w,h.label);
  tap('More pages');let list=hits.filter(h=>extra.includes(h.label));assert.deepEqual(list.map(h=>h.label).join(),want.join(),id);apart(list,id);every(()=>{layout();for(let l of want){let h=hits.find(q=>q.label===l);assert.equal(find(h.x+h.w/2,h.y+h.h/2).label,l,id+' '+l+' can be tapped')}});
  tap('Close menu');assert.equal(panel,'detail');assert(!has('Colours'));tap('More pages');tap('Colours');assert.equal(panel,'colours');assert(look().includes(k+'   '),id);goBack();assert.equal(panel,'detail');assert(!has('Colours'),'More closes behind you')}

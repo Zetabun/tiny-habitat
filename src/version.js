@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.48.0';
+const VERSION='0.49.0';
 const CHANGES=[
+ ['0.49.0','River and lake',[
+  'Turn the wildlife map over with the boat sign. The River opens at 8 species and the Lake at 11, with six new places for a fish trap.',
+  'Four new fish live there: the perch, crucian carp, Arctic char and eel. Each has real facts, a home map and a graph.',
+  'Arctic char need cold water. Eels live alone, and a new page tells you why.',
+  'The Moonlit album has a page for land and one for water.'
+ ]],
  ['0.48.0','Fish families',[
   'Two fish of one kind can now share a water tank and raise young. Their eggs need fresh water and a gentle fan.',
   'Icons are back above Moisture, Cover and Heat on short screens.',

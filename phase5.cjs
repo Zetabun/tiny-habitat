@@ -43,8 +43,8 @@ function run(){
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();state.known=['Woodlouse'];tap('Explore');tap('Wildlife map');
- let names=sites.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ','')));assert.equal(hex.length,sites.length);
- assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,sites.length-3);
+ let land=sites.filter((_,i)=>!wetSpot(i)),names=land.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ','')));assert.equal(hex.length,land.length);
+ assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,land.length-3);
  for(let a of hex)for(let b of hex)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' overlaps '+b.label);
  for(let x of hex){tap(x.label);assert.equal(panel,'wild');assert(!x.label.startsWith('Locked')||spotID<3)}
  tap('Leaf litter');assert.equal(spotID,0);tap('Critters at Leaf litter');tap('To the forest');tap('See catch odds');tap('To the forest');tap('Next Spot');tap('Previous Spot');
@@ -56,7 +56,7 @@ function run(){
  let outcomes=new Set(),rates=new Set();
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(!dwellers(s,j).length)continue;
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
- assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
+ assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);if(!wetSpot(s))assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
  let offset=0;
  for(let i=0;i<pool.length;i++){
  fresh();buyGear(j,false);buyGear(b,true);

@@ -7,7 +7,7 @@ function guide(t,c){return guideStep(t,c)[0]}
 // The open spot most likely to hold somebody new, for the trap and bait the player owns.
 function likelySpot(){
  let w=wildStock(),open=openAreas(),j=max(0,w.traps.findIndex((a,i)=>a&&i!==FISHTRAP)),b=max(0,w.bait.findIndex(Boolean)),best=0,top=-1;
- sites.forEach((q,i)=>{if(spotShut(i,open))return;let {rate,pool,weights,sum}=chances(i,j,b),v=rate*pool.reduce((a,k,n)=>a+(met(kinds[k])?0:weights[n]),0)/sum;if(v>top){top=v;best=i}});
+ sites.forEach((q,i)=>{if(wetSpot(i)||spotShut(i,open))return;let {rate,pool,weights,sum}=chances(i,j,b),v=rate*pool.reduce((a,k,n)=>a+(met(kinds[k])?0:weights[n]),0)/sum;if(v>top){top=v;best=i}});
  return best
 }
 function nextTrap(){spotID=likelySpot();openMap()}
@@ -129,6 +129,7 @@ const needInfo={
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
  'Water tank':['waterTank','Water tank','Fill this empty tank with water',''],'Dry tank':['waterTank','Dry tank','Drain this one, or use another',''],Pondweed:['pondweed','Pondweed','Plant pondweed on the bed','pondweed'],
+ Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],Duckweed:['duckweed','Duckweed','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
  'Water plants':['crowfoot','Plants','Plant crowfoot or pondweed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
  Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
 };

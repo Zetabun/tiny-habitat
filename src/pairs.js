@@ -18,7 +18,7 @@ function pickUp(t,p,n=now()){
  delete t.mate;delete t.court;uproot(p);p.held=n;tidyPlaces(t,t.pet);
  (wildStock().carrier??=[]).push(p);if(reaction?.p===p)reaction=null;save();return true
 }
-function canPair(t,p){return !!t?.pet&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
+function canPair(t,p){return !!t?.pet&&!isLoner(p.kind)&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
 function settle(t,p,n=now()){
  let bag=carried(),i=bag.indexOf(p);
  if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p))return false;
@@ -141,8 +141,17 @@ function seekCard(t,q,z,out,v){
  textBlock(wet?'Put a jar of water from '+petName(p)+' in the fish trap, and only a grown '+other+' will come.':'Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
  [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?wet?'You need a fish trap first':'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
+// Eels never pair. This says why, and what a player can do for them instead.
+function lonerView(t,p){
+ let y=modalBox(318,'Happy alone'),x=X-85,who=petName(p);
+ frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit);petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
+ let v=y+78;v+=textBlock(who+' will not look for a partner here. No eel ever does in a tank.',X,v,164,'b')*11+7;
+ frame(x,v,170,92,'#dff0f2','s','w');spr('map',x+18,v+21,1);txt('The longest journey',X+12,v+8,'z');textBlock('One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.',X,v+34,158,'b','center',11);v+=99;
+ textBlock('Raise '+who+' well, then set it free. Every eel in the reserve helps your story.',X,v,164,'j');
+ btn('Real facts',x,y+261,55,27,()=>openRed(p.kind,'pair'),'gold');btn('To carrier',x+57,y+261,57,27,()=>moveOut(t,p),'gold');btn('Done',x+116,y+261,54,27,dismiss,'green')
+}
 function pairView(){
- let t=tank(),p=t?.pet;if(!p)return dismiss();
+ let t=tank(),p=t?.pet;if(!p)return dismiss();if(isLoner(p.kind))return lonerView(t,p);
  let m=t.mate,y=modalBox(344,m?'A happy pair':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
  let x=X-85,s=pairStatus(t,c,n);
  pairScene(p,m,y,m&&(s.on||s.egg));

@@ -84,7 +84,7 @@ function run(){
  for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){
  innerWidth=w;innerHeight=h;resize();
  for(let k of kinds){t.pet.kind=k;for(let p of ['pet','fit','likes','jars','care','impact','clock']){show(p);layout()}}
- t.pet.kind='Newt';for(spotID=0;spotID<sites.length;spotID++)for(let p of ['wild','forest','odds','outfit','basket','explore']){show(p);layout()}spotID=3;
+ t.pet.kind='Newt';for(let s=0;s<sites.length;s++)for(let p of ['wild','forest','odds','outfit','basket','explore']){spotID=s;show(p);layout()}spotID=3;
  show('basket');draw();let tabs=hits.filter(b=>b.label.endsWith(' eggs'));assert.equal(tabs.length,kinds.filter(k=>!isFish(k)).length);
  for(let a of tabs)for(let b of tabs)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y);
  for(let k of kinds.filter(k=>!isFish(k))){tap(k+' eggs');assert.equal(kinds[eggID],k)}

@@ -27,7 +27,7 @@ function run(){
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 
- const home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)}},fish=keys(home);
+ const home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)}},fish=keys(home).filter(k=>!isLoner(k));
  function couple(kind,o={}){let t=resident(kind,{gender:'Male',...o}),q=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o,gender:'Female'},clock);t.pet.gender='Male';t.pet.name='Fern';q.name='Reed';q.feeds=1;q.born=clock-6*DAY;t.mate=q;routine(t,q);initLife(q);entry(q);tick(clock);return t}
  const laid=(t)=>{t.brood={ms:0,at:clock,child:{...childOf(t.pet,t.mate),kin:kinFor(t.pet,t.mate,clock)}};state.incubator??=newIncubator(clock);return t.brood};
  // ---- Pairing: the same kind, opposite genders, and only one of each.
@@ -43,7 +43,7 @@ function run(){
  let out=setSeek(t,clock);assert(out);assert.equal(w.set.trap,FISHTRAP);assert.equal(w.set.kind,k);assert.notEqual(w.set.critter.gender,t.pet.gender);show('pair');every(layout);ok()}
  console.log('Pairs passed');
  // ---- Both swim, and stay in the water, awake, asleep, together and with young.
- for(let k of fish){let t=couple(k);home[k](t);let low=k==='Bullhead',A=area(t),roof=poolRoof(t),spots=new Set(),apart=0;t.young=makePet({...childOf(t.pet,t.mate),kin:null},clock);t.young.raise=0;t.young.name='Bit';t.young.fresh=false;
+ for(let k of fish){let t=couple(k);home[k](t);let low=bedFish.includes(k),A=area(t),roof=poolRoof(t),spots=new Set(),apart=0;t.young=makePet({...childOf(t.pet,t.mate),kin:null},clock);t.young.raise=0;t.young.name='Bit';t.young.fresh=false;
  for(let level of [0,1,2])for(let hour of [12,23]){t.pet.pals=[[t.mate.seed,PALS[level]]];t.mate.pals=[[t.pet.seed,PALS[level]]];clock=new Date(2026,11,26,hour).getTime();for(let p of [t.pet,t.mate])Object.assign(p,{food:90,drink:100,fun:90,health:100});
  for(T=60;T<600;T+=.25){let a=motion(t),b=motion(partnerView(t)),c=youngAt(t);for(let [m,who] of [[a,'one'],[b,'two'],[c,'young']]){assert(m.x>=A.l&&m.x<=A.l+A.w&&m.y>roof+4&&m.y<=A.top+A.h-5,[k,who,hour,T,m.x,m.y].join(' '));if(low&&who!=='young')assert(m.y>=A.top+BED*16-5,k+' left the bed '+m.y)}let q=duoNow(t);if(q)spots.add(q.id);if(Math.hypot(a.x-b.x,a.y-b.y)>12)apart++}}
  assert(spots.size>=4,k+' moments '+[...spots]);assert(apart>9000,k+' overlap too often '+apart);T=5;clock=noon}

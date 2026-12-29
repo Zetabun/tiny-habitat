@@ -20,6 +20,7 @@ function homeStep(t,c,p,get){
  }
  return {
  Pondweed:()=>add('pondweed',who+' wants weed to hide in. Plant '+more+' more pondweed on the bed.'),'Water plants':()=>add('crowfoot',who+' likes plants that sway. Plant '+more+' more.'),Gravel:()=>add('gravel',who+' likes a stony bed. Lay '+more+' more gravel.'),
+ Driftwood:()=>add('driftwood',who+' likes to wait beside sunken wood. Add some driftwood.'),Duckweed:()=>add('duckweed',who+' likes some shade. Float duckweed on the water.'),Cobbles:()=>add('cobbles',who+' swims among cobbles. Add '+(more>1?'two.':'one more.')),
  'Den stones':()=>add('riverstones',who+' hides under stones. Add '+more+' more den stone'+(more===1?'':'s')+'.'),'Clean water':()=>['The water is too cloudy for '+own+'. Tap here to change some.',openWaterTank],
  Soil:()=>add('soil',who+' needs a patch of soil.'),Sand:()=>add('sand',t.water?who+' likes a sandy bed. Lay '+more+' more sand.':who+' needs dry sand to lie on.'),
  'Leaf litter':()=>add('leaves',who+' hides under leaf litter. Add '+(goal>1?more+' more pile'+(more===1?'':'s'):'some on the soil')+'.'),
@@ -74,7 +75,7 @@ function basicsView(){
  v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');
  textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b');v+=53;
  if(!here)return btn('Done',X-85,v,170,28,dismiss);
- let grow=list[next]?.[0]==='Large tank';btn(fits?'Move in':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':'shop');
+ let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');
  btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')
 }
 
@@ -103,7 +104,11 @@ const tastes={
  'Ember drake':[['rock','twigs'],['rock','log'],['lamp','twigs'],[10,11]],
  Stickleback:[['pondweed','crowfoot'],['pondweed','crowfoot'],['driftwood','shell'],[1,1]],
  Minnow:[['crowfoot','pondweed'],['crowfoot','pondweed'],['rock','duckweed'],[1,1]],
- Bullhead:[['riverstones','cobbles'],['riverstones','cobbles'],['driftwood','slab'],[1,1]]
+ Bullhead:[['riverstones','cobbles'],['riverstones','cobbles'],['driftwood','slab'],[1,1]],
+ Perch:[['driftwood','pondweed'],['driftwood','pondweed'],['rock','crowfoot'],[1,1]],
+ 'Crucian carp':[['duckweed','pondweed'],['pondweed','duckweed'],['driftwood','crowfoot'],[1,1]],
+ 'Arctic char':[['cobbles','rock'],['cobbles','rock'],['slab','crowfoot'],[-2,-2]],
+ Eel:[['riverstones','driftwood'],['riverstones','driftwood'],['shell','cobbles'],[1,1]]
 };
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
@@ -203,14 +208,26 @@ function bayFit(t,c=stats(t),n=now()){
  requirement(c.gravel>=6,'Lay gravel on six tiles for a clean, stony bed.','gravel');break;
  case 'Bullhead':
  cloudy();requirement(c.riverstones>=2,'Add two den stones to hide under. You have '+c.riverstones+'.','riverstones');requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
- requirement(c.gravel>=6,'Lay gravel on six tiles so I can settle into it.','gravel');break
+ requirement(c.gravel>=6,'Lay gravel on six tiles so I can settle into it.','gravel');break;
+ case 'Perch':
+ cloudy();requirement(c.driftwood,'Sink a piece of driftwood to wait beside.','driftwood');requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.gravel>=3,'Lay gravel on three tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
+ requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to hide my stripes.','crowfoot');break;
+ case 'Crucian carp':
+ cloudy();requirement(c.pondweed>=3,'Plant three pondweed. You have '+c.pondweed+'.','pondweed');requirement(c.duckweed,'Float some duckweed on top for shade.','duckweed');requirement(c.sand>=4,'Lay sand on four tiles of the bed. You have '+c.sand+'.','sand');warmth();
+ requirement(c.sand>=6,'Lay sand on six tiles so I can sift for food.','sand');break;
+ case 'Arctic char':
+ cloudy();requirement(c.gravel>=6,'Lay gravel on six tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.cobbles>=2,'Add two cobbles. You have '+c.cobbles+'.','cobbles');warmth();
+ requirement(c.gravel>=8,'Lay gravel on eight tiles, like the shore of a cold lake.','gravel');break;
+ case 'Eel':
+ cloudy();requirement(c.riverstones>=2,'Add two den stones to hide under. You have '+c.riverstones+'.','riverstones');requirement(c.sand>=4,'Lay sand on four tiles to burrow in. You have '+c.sand+'.','sand');warmth();
+ requirement(c.light<=3,'Too bright for me. Pack a lamp or lantern.','pack');requirement(c.sand>=6,'Lay sand on six tiles so I can bury myself.','sand');break
  }
  function row(group,title,icon,points,cap,tip,item='',index=-1){
  let a={title,icon,points,cap,tip,item,index,done:points===cap};group.push(a);return a
  }
  warmth();let need=needs[0],native=homeFits(k,c,p);
  row(rows,'Terrain','soil',28-7*needs.length,28,need?.tip||'The terrain and shelter suit this species.',need?.item,need?.index);
- let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock',Stickleback:'pondweed',Minnow:'crowfoot',Bullhead:'riverstones'}[k];
+ let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock',Stickleback:'pondweed',Minnow:'crowfoot',Bullhead:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles',Eel:'riverstones'}[k];
  let inspect=typeTile(t,task),workHint='Set up '+work[k][1].toLowerCase()+'.';
  if(['Ladybird','Butterfly'].includes(k)&&inspect<0)inspect=typeTile(t,'lily');
  if(wi<0&&inspect>=0){
@@ -227,6 +244,7 @@ function bayFit(t,c=stats(t),n=now()){
  else if(k==='Scorpion'){workHint='Add a lamp or a heater to reach 24°C.';task='lamp';inspect=-1}
  else if(k==='Ember drake'){workHint='Add a lamp or a heater to reach 36°C.';task='lamp';inspect=-1}
  else if(k==='Bullhead')workHint='Lay gravel beside the den stones.';
+ else if(k==='Eel')workHint='Lay sand beside the den stones.';
  else workHint=k==='Frog'||k==='Newt'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
  }
  row(rows,'Habitat task','leaf',wi<0?0:12,12,wi<0?workHint:work[k][2],task,wi<0?inspect:wi);
@@ -441,6 +459,10 @@ function needRows(k,c){
  'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.deg,36]],
  Stickleback:[['Pondweed',c.pondweed,2],['Sand',c.sand,3],['Clean water',c.clean,CLOUDY]],
  Minnow:[['Gravel',c.gravel,4],['Water plants',c.pondweed+c.crowfoot,2],['Clean water',c.clean,CLOUDY]],
- Bullhead:[['Den stones',c.riverstones,2],['Gravel',c.gravel,4],['Clean water',c.clean,CLOUDY]]
+ Bullhead:[['Den stones',c.riverstones,2],['Gravel',c.gravel,4],['Clean water',c.clean,CLOUDY]],
+ Perch:[['Driftwood',c.driftwood,1],['Pondweed',c.pondweed,2],['Gravel',c.gravel,3],['Clean water',c.clean,CLOUDY]],
+ 'Crucian carp':[['Pondweed',c.pondweed,3],['Duckweed',c.duckweed,1],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
+ 'Arctic char':[['Gravel',c.gravel,6],['Cobbles',c.cobbles,2],['Warmth',c.deg,14,true],['Clean water',c.clean,CLOUDY]],
+ Eel:[['Den stones',c.riverstones,2],['Sand',c.sand,4],['Light',c.light,3,true],['Clean water',c.clean,CLOUDY]]
  })[k]
 }

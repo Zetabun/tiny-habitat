@@ -27,7 +27,7 @@ function run(){
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 
- const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)}};
+ const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)}};
  const river=(kind,o)=>{let t=resident(kind,o);state.coins=900;home[kind](t);state.barrel=5;t.pet.name='Fern';t.last=clock;return t};
  // ---- Buying, draining and what may change.
  {let t=fresh();build(t,'soil',26);build(t,'log',30);let own=[left(t,'soil'),left(t,'log')];state.coins=WATERTANK-1;assert(!fillTank(t));assert.equal(t.water,undefined);assert(toast.includes('Need 1 more'));
@@ -51,7 +51,7 @@ function run(){
  // ---- Catching. The fish trap only works in water, and the other traps never bring a fish.
  {fresh();state.known=kinds.slice(0,5);assert(!fishOpen());state.known=kinds.slice(0,6);assert(fishOpen());let w=wildStock();w.traps=[true,true,true,true];w.bait=[99,99,99];
  for(let s=0;s<sites.length;s++){assert(!dwellers(s,0).some(i=>isFish(kinds[i])));if(!fishPool(s).length)assert(!setTrap(s,FISHTRAP,0,clock,()=>.1),sites[s][0])}
- let got={};steady(()=>{for(let i=0;i<90;i++){w.set=null;w.carrier=[];w.bait=[9,9,9];assert(setTrap(2,FISHTRAP,i%3,clock));ok();clock=w.set.due;checkTrap(clock);if(w.set.kind)got[w.set.kind]=(got[w.set.kind]||0)+1;collectTrap()}});assert.deepEqual(keys(got).sort(),fish.slice().sort());
+ let got={};steady(()=>{for(let i=0;i<90;i++){w.set=null;w.carrier=[];w.bait=[9,9,9];assert(setTrap(2,FISHTRAP,i%3,clock));ok();clock=w.set.due;checkTrap(clock);if(w.set.kind)got[w.set.kind]=(got[w.set.kind]||0)+1;collectTrap()}});assert.deepEqual(keys(got).sort(),['Bullhead','Minnow','Stickleback']);
  function steady(f){let seed=7;Math.random=()=>(seed=(seed*16807)%2147483647)/2147483647;try{f()}finally{Math.random=dice}}console.log('Fish trap passed',JSON.stringify(got))}
  // ---- From the carrier to a new water tank, by tapping only.
  {let t=fresh(),p=caughtOne('Minnow',{name:'Dart'});state.known=kinds.slice(0,8);carryID=0;critterTab=1;show('critter');every(layout);tap('Make it a water tank');assert.equal(panel,'watertank');every(layout);tap('Fill with water');assert.equal(t.water,1);home.Minnow(t);clock+=1;openCritter(p,1);every(layout);tap('Move in');assert.equal(t.pet,p);ok();console.log('Moving in passed')}
@@ -63,7 +63,7 @@ function run(){
  assert(cardIds.includes(k+':0')&&cardIds.includes(k+':3'));for(let e=0;e<4;e++){cardBook().got[k+':'+e]=clock;openCard(k+':'+e);every(layout)}
  detail=k;for(leafPage=0;leafPage<4;leafPage++){show('detail');every(layout);assert(sees(realName(k)))}leafPage=0;for(factTab=0;factTab<3;factTab++){let f=factTab;openRed(k,'status');factTab=f;every(layout)}factTab=0;dismiss();ok()}
  // ---- Moonlit fish: their own colours, their place in the album, and a statue.
- {fresh();for(let k of fish){caughtOne(k,{moonlit:true});state.log[k].moonlit=true}moonRewards();assert.equal(moonCount(),3);assert(fish.every(k=>state.moon.news.includes(k)));openAlbum();every(layout);for(let k of fish)assert(has('Moonlit '+k));for(let k of fish){assert.equal(furOf({kind:k,coat:3,moonlit:true}),moonFur);openAlbum('',k);every(layout)}dismiss();ok()}
+ {fresh();for(let k of fish){caughtOne(k,{moonlit:true});state.wild.carrier=[];state.log[k].moonlit=true}moonRewards();assert.equal(moonCount(),fish.length);assert(fish.every(k=>state.moon.news.includes(k)));openAlbum();every(layout);for(let k of fish)assert(has('Moonlit '+k));for(let k of fish){assert.equal(furOf({kind:k,coat:3,moonlit:true}),moonFur);openAlbum('',k);every(layout)}dismiss();ok()}
  // ---- Every screen for a fish, clear and cloudy, day and night.
  for(let k of fish){let t=river(k);state.known=kinds.slice();delete state.menus;for(let soil of [0,70])for(let at of [noon,noon+12*HR]){clock=at;t.last=at;t.soiling=soil;addJob(t,'Algae',20);every(()=>{for(let v of ['','care','feed','stats','fit','watercare','temp','pair','lamp','impact','critters','pet','clock','fishnews','map','outfit','odds','night']){panel=v;layout()}panel='';for(let v of ['bays','shop','room']){scene=v;layout()}scene='home'})}dismiss()}
  // ---- Older saves have no water, and broken ones are refused.

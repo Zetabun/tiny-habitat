@@ -66,7 +66,7 @@ function run(){
  assert(valid(old));restoreWorld(old);assert.equal(old.tanks[0].pet.gender,gender);old.tanks[0].pet.gender='invalid';assert(!valid(old));
  let bag=insectary();bag.jar=[2,2,2];let snacks=t.snacks;
  for(let k of [0,1,2]){
- let can=k===1?kind==='Ladybird':['Hedgehog','Newt','Hermit crab','Axolotl'].includes(kind)?k===0:['Spider','Gecko','Scorpion','Minnow','Bullhead'].includes(kind)?k===2:['Stickleback','Frog','Sand lizard','Toad'].includes(kind);
+ let can=k===1?kind==='Ladybird':['Perch','Crucian carp'].includes(kind)?true:kind==='Eel'?k===0:kind==='Arctic char'?k===2:['Hedgehog','Newt','Hermit crab','Axolotl'].includes(kind)?k===0:['Spider','Gecko','Scorpion','Minnow','Bullhead'].includes(kind)?k===2:['Stickleback','Frog','Sand lizard','Toad'].includes(kind);
  p.food=40;assert.equal(offerBait(t,k),can);assert.equal(p.food,can?100:40);assert.equal(bag.jar[k],can?1:2);
  assert(!offerBait(t,k));if(can)assert(p.events.some(e=>e.s.includes('live '+baitKinds[k].adult.toLowerCase())));
  assert.equal(t.snacks,snacks)

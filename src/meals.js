@@ -24,7 +24,11 @@ const diets={
  'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'},
  Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas'},
  Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies'},
- Bullhead:{riverstones:'Freshwater shrimps',cobbles:'Caddis larvae',rock:'Caddis larvae',driftwood:'Freshwater shrimps'}
+ Bullhead:{riverstones:'Freshwater shrimps',cobbles:'Caddis larvae',rock:'Caddis larvae',driftwood:'Freshwater shrimps'},
+ Perch:{driftwood:'Little shrimps',pondweed:'Mayfly larvae',cobbles:'Caddis larvae',crowfoot:'Mayfly larvae'},
+ 'Crucian carp':{duckweed:'Soft weed',pondweed:'Water fleas',crowfoot:'Soft weed',driftwood:'Tiny worms'},
+ 'Arctic char':{cobbles:'Mayfly larvae',rock:'Little shrimps',crowfoot:'Mayfly larvae',driftwood:'Little shrimps'},
+ Eel:{riverstones:'River snails',driftwood:'Little shrimps',shell:'River snails',cobbles:'Caddis larvae'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -63,7 +67,11 @@ const influences={
  'Ember drake':'Hot stones hold their embers longer.',
  Stickleback:'Water fleas gather faster in the pondweed.',
  Minnow:'Crowfoot shelters more mayfly larvae.',
- Bullhead:'Shrimps gather faster under the den stones.'
+ Bullhead:'Shrimps gather faster under the den stones.',
+ Perch:'Shrimps gather faster around the sunken wood.',
+ 'Crucian carp':'Duckweed spreads faster over the water.',
+ 'Arctic char':'Mayfly larvae gather faster between the cobbles.',
+ Eel:'River snails gather faster under the den stones.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;

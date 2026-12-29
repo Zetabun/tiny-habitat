@@ -23,7 +23,11 @@ const profiles={
  'Ember drake':{nocturnal:true,home:['rock','slab','sand'],haunt:'rock',pace:6,mode:'dash',acts:['Breathing fire','Curled up warm'],game:'Spark chase',style:'catch',token:'flame'},
  Stickleback:{home:['pondweed','crowfoot'],haunt:'pondweed',pace:5.5,mode:'swim',acts:['Zigzag dance','Watching you'],game:'Weed weave',style:'path',token:'drop'},
  Minnow:{home:['crowfoot','pondweed','duckweed'],haunt:'crowfoot',pace:3.6,mode:'swim',acts:['Flashing its side','Tasting the water'],game:'Fly snap',style:'catch',token:'blueFly'},
- Bullhead:{nocturnal:true,home:['riverstones','cobbles','rock'],haunt:'riverstones',pace:7.5,mode:'rest',acts:['Big yawn','Settling into the gravel'],game:'Stone turn',style:'memory',token:'riverstones'}
+ Bullhead:{nocturnal:true,home:['riverstones','cobbles','rock'],haunt:'riverstones',pace:7.5,mode:'rest',acts:['Big yawn','Settling into the gravel'],game:'Stone turn',style:'memory',token:'riverstones'},
+ Perch:{home:['driftwood','pondweed','crowfoot'],haunt:'driftwood',pace:4.8,mode:'swim',acts:['Raising its spiny fin','Hiding behind its stripes'],game:'Shrimp dash',style:'catch',token:'larva'},
+ 'Crucian carp':{home:['pondweed','duckweed','crowfoot'],haunt:'pondweed',pace:7,mode:'swim',acts:['Sifting the sand','Resting in the weed'],game:'Lily steps',style:'sequence',token:'lily'},
+ 'Arctic char':{home:['cobbles','rock','slab'],haunt:'cobbles',pace:4.4,mode:'swim',acts:['Gliding over the stones','Showing its red belly'],game:'Cold current',style:'path',token:'drop'},
+ Eel:{nocturnal:true,home:['riverstones','driftwood','cave','pot'],haunt:'riverstones',pace:7,mode:'rest',acts:['Peeping out','Rippling along'],game:'Moon tide',style:'sun',token:'moon'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],

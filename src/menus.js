@@ -55,7 +55,7 @@ aboutFaces=['Hedgehog','Axolotl','Frog','Field mouse','Butterfly','Newt'];
 function aboutView(){
  let y=modalBox(342,'About Tiny Habitat'),x=X-85,k=aboutFaces[floor(T/5)%aboutFaces.length],h=maps.world.h;
  rangeMap(k,'world',X-84,y+2);let s=redList[k][1],v=y+h+7;
- frame(X-81,y+h-23,30,22,'w','d','g');spr(k,X-66,y+h-12);txt(s,X,v+2,'j');txt(redLevels[redList[k][0]][0]+'  /  '+redList[k][2],X,v+13,'c');
+ frame(X-81,y+h-23,30,22,'w','d','g');spr(k,X-66,y+h-12,1,false,tints[k]||{});txt(s,X,v+2,'j');txt(redLevels[redList[k][0]][0]+'  /  '+redList[k][2],X,v+13,'c');
  aboutLines.forEach(([icon,line],i)=>{let u=v+26+i*41;frame(x,u,170,39,'w','d','g');spr(icon,x+17,u+19);textBlock(line,x+36,u+20-wrap(line,128).length*5,128,'b','left',10)});
  textBlock('The facts come from the Red List and published studies. Old story creatures and your own reserve are made up.',X,v+153,166,'c','center',10);
  btn(unstaffed()?'Back':'Done',x,y+269,170,28,dismiss,'green')
@@ -64,7 +64,7 @@ function aboutView(){
 // A tool or a game only makes sense at the tank, so draw() goes there if either starts somewhere else.
 let menuAt=-9;
 const needTank=fn=>()=>tank()?fn():notify('Buy a tank first');
-function openMap(){if(!state.tanks.length&&!state.known.length&&!wildStock().set)return startTrip();show('wild')}
+function openMap(){if(!state.tanks.length&&!state.known.length&&!wildStock().set)return startTrip();mapSide=+wetSpot(state.wild?.set?.spot??spotID);show('wild')}
 function openMenu(){state.menu=true;menuSeen('More');menuAt=T;show('menu')}
 function backToTank(){if(scene==='home')dismiss();else changeView('home')}
 // What needs the player now, by button name.
@@ -157,6 +157,8 @@ function menuView(){
 // The first trip opens the map, Explore and Watch.
 function openedUp(){return state.known.length>0||!!state.wild}
 // The next thing worth working towards, with its progress.
+// The River and the Lake open between two areas on land, so each has its turn as the next step.
+const wetNext=i=>fishOpen()&&!areaOpen(i)&&state.known.length<areas[i].need;
 function nextGoal(){
  if(practice||!state.tanks.length)return null;
  let found=state.known.length,bays=()=>changeView('bays'),book=()=>{tab=0;show('book')};
@@ -178,9 +180,12 @@ function nextGoal(){
  if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:pins.filter(b=>met(b.kind)).length,of:pins.length,icon:'leaf',go:()=>show('wild')};
  if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more healthy '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
  }
+ let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishTrap',go:book});
+ if(wetNext(5))return water(5);
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
  if(!state.sunny&&sunRoomOpen()&&state.tanks.some(t=>t.pet&&!large(t)&&needsHeat(t.pet.kind)))return {s:state.coins>=SUNSHELF[0]?'The Sun shelf is ready to buy! It keeps tanks warm.':'Save '+SUNSHELF[0]+' coins for a warm Sun shelf.',n:min(state.coins,SUNSHELF[0]),of:SUNSHELF[0],icon:'sun',go:openSun};
+ if(wetNext(6))return water(6);
  if(openAreas()<=4)return {s:'Find '+areas[4].need+' species to open the Rocky shore.',n:found,of:areas[4].need,icon:'leaf',go:book};
  if(up===5&&found<15)return {s:'Find 15 species to unlock bay 6.',n:found,of:15,icon:'leaf',go:book};
  if(found<kinds.length&&kinds.every(k=>met(k)||mythic(k)))return {s:trailOut()?'Follow the lights in the Deep wood.':'Follow the old stories of the Deep wood.',n:found,of:kinds.length,icon:'book',go:()=>openTales()};

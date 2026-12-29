@@ -43,7 +43,7 @@ const FINDDAYS=3,FINDPAY=10,SEASONBOOST=1.5,seasonFinds=[
  ['Snowdrop','snDrop','It can push up through frozen soil. The tips of its leaves are extra hard.']
 ];
 // Each species that comes to traps has one season when it is easier to find. None is ever locked to it.
-const seasonLikes={Frog:0,Toad:0,Newt:0,Ladybird:0,Butterfly:1,Cricket:1,'Sand lizard':1,Firefly:1,Gecko:1,Scorpion:1,Spider:2,Snail:2,Hedgehog:2,Woodlouse:2,'Field mouse':3,Earthworm:3,Axolotl:3,'Hermit crab':3,Stickleback:0,Minnow:1,Bullhead:3};
+const seasonLikes={Frog:0,Toad:0,Newt:0,Ladybird:0,Butterfly:1,Cricket:1,'Sand lizard':1,Firefly:1,Gecko:1,Scorpion:1,Spider:2,Snail:2,Hedgehog:2,Woodlouse:2,'Field mouse':3,Earthworm:3,Axolotl:3,'Hermit crab':3,Stickleback:0,Minnow:1,Bullhead:3,Perch:0,'Crucian carp':1,'Arctic char':3,Eel:2};
 // Saves are checked while the script is still loading, so everything validCards needs stays above that point.
 const editions=[
  ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9']
@@ -52,7 +52,7 @@ const starCards=[
  ['home','First home','ribbon','Keep a critter comfortable for its first 24 hours.',s=>+s.awards.includes('Settled in'),1],
  ['walker','Nature walker','map','Find 10 different species.',s=>s.known.length,10],
  ['full','Full field book','book','Find every species in the game.',s=>s.known.length,()=>kinds.length],
- ['paths','Every path','basketTrap','Open all five wildlife areas.',()=>openAreas(),5],
+ ['paths','Every path','basketTrap','Open five wildlife areas.',()=>areas.filter((_,i)=>areaOpen(i)).length,5],
  ['shelf','Full shelf','bays','Open all six bays on the tank shelf.',s=>s.slots,6],
  ['roam','Room to roam','tankIcon','Give a critter a large tank.',s=>s.tanks.filter(t=>large(t)&&t.pet).length,1],
  ['little','Little ones','shellEgg','Hatch 5 eggs.',s=>s.cards?.hatched||0,5],

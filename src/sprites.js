@@ -89,6 +89,13 @@ art('Ember drake','...............k..k... .k............kgkkgk.. kgk..........kg
 art('Stickleback','.........k...k........ ........kDk.kDk.k..... .k......kDkkkDkkCk.... kCk..kkkAAAAAAAAAAkk.. kDCkkAAjAjjAjjAjjjjjkk .kDCCjlBlBlBlBllkwwjjk .kCCBBCmCmCmCmllkwkBBk kDCkkCDDDDCkkCDDirrBk. kDk..kkDDDkCDkDDiirk.. .k.....kkkCDkkkkkkk... .........kkk..........');
 art('Minnow','........kkk.......... .......kDDk.......... kk...kkkkkkkkkkk..... kDkkkeddeddeddeddkk.. .kDCeAeAeAeAeAeAwwkk. .kDCAAAAAAAAAAAAwkek. kDkkDhDhDhDhDCkDDDk.. kk..kkkDDDDDDhDCkk... ......kDkkkkkkk...... .......k.............');
 art('Bullhead','.....k.k.............. ....kfkfkkkkk......... .k..keekfkfkek.kkk.... kfkkkkkkkkkkkkkwwkk... kefedcdecdeddcdwkedk.. kfedeccedccedcedeeddk. kekkkdecdedkkkedccdek. .k...kkkddkgfgkhhbbbk. ........kkfgkgfkhhhk.. ..........kkfkkkkkk... ............k.........');
+art('Perch','..........k........... .........kakk......... .......kkjajakk....... .k....kjajajajakk..... kok..klljlljlljllkk... kookklljlljlljlljllk.. .koomljmmjmmjmmjmkwmk. ..komyjyyjyyjyyjykkyyk .koommymymymymymyyyik. kookkhhhhhhhhhhhhhhk.. kok..khhohhhhoohhhk... .k....kookkkkookkk.... ......kok...kok....... .......k.....k........');
+art('Crucian carp','.........kkkk......... .......kkddddkkk...... ......kddedededdkk.... .k...kdeeeeeeeeeddk... kdk.keefeefeefeefedk.. kddkefefefefefefeeedk. .kddfgfgfgfgfgfgfkwfk. ..kdgfgfgfgfgfgfgkkffk .kdcgggggggggggggfffik kdckkgghgghgghgghgfkk. kdk..khhhhhhhhhhhhk... .k....khhdhhhhdhhk.... .......kddkkkddkk..... ........kk...kk.......');
+art('Arctic char','..........kk.......... ....k....knnk......... .k.kjkkkknjjnkkkk..... knk.kjjnjjjnjjnjjkk... knnkjlljlljlljlljjjk.. .knjjlhllhllhllkwllk.. ..kjollllollllokklllk. .knjooooooooooooolik.. knnkkrooorooorooook... knk..krrwkkkrrwkkk.... .k....kwk...kwk....... .......k.....k........');
+art('Eel','...............kkkk... ..............kjjjjk.. ......kkkk...kjllljjk. .....kjjjjkkkjllljkwjk ....kjlllljjkjlljjkkjk .k.kjllyyllljjlllyyyyk kjkkjlykkyjlllllyykkk. kjjjllyk.kyjllllyk.... .kjjlyk...kyyyyyk..... ..kyyk.....kkkkk...... ...kk.................');
+art('shrimp','.....kkkk.. ..kkkiiwkk. .kiiipiikk. kiopopopk.. kik.k.k.k.. .kk........');
+art('willow','....kkkkk.... ..kklmmllkk.. .klmllmllmlk. klllmllllljlk kljlljlljlljk kjljkljdkjljk kjkjkkedkjkjk .kjk.kdk.kjk. ..k..kdk..k.. ....kddck.... .....kkk.....');
+art('rowboat','...........kk.. .........kkek.. ...kk..kkek.... kkkkekkkekkkkkk kfeeeeeeeeeeefk kdkkddddddkkdck .kdkkkkkkkkkck. ..kddcdcdcdck.. ...kkkkkkkkk...');
 art('flame','....k... ...kok.. ..kook.k ..kofkok .koffook kofggfok kofhgfok .kofhfok ..kkkkk.')
 art('Worm head','.kkkkk.. kEEEEFk. kEkFkFk. kFkFkGk. kiFFFik. kFFkFGk. kEFFGk.. EFFGk... .kFFGk.. .kFFGk..')
 art('note','..kkk. ..kwwk ..kwkk ..kwk. kkkwk. kwwwk. kwwk.. .kk...')
@@ -118,7 +125,11 @@ const lids={
  'Ember drake':[[5,16,'oo'],[6,17,'kk']],
  Stickleback:[[5,16,'lBB'],[6,16,'kkk']],
  Minnow:[[4,16,'eb'],[5,16,'kk']],
- Bullhead:[[3,15,'ee'],[4,15,'kk']]
+ Bullhead:[[3,15,'ee'],[4,15,'kk']],
+ Perch:[[6,17,'mm'],[7,17,'kk']],
+ 'Crucian carp':[[6,17,'fg'],[7,17,'kk']],
+ 'Arctic char':[[5,15,'ll'],[6,15,'kk']],
+ Eel:[[3,19,'ll'],[4,19,'kk']]
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
@@ -160,7 +171,7 @@ idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
-const tints={Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
+const tints={'Arctic char':{j:'#23554a',l:'#399982'},Eel:{j:'#23554a',l:'#399982',y:'#fff1b2'},Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
  'Common lizard':{g:'#c9a06a',f:'#a3744a',e:'#825639',d:'#5d3b2c'},'Wall lizard':{g:'#d2c7a6',f:'#a59a7f',e:'#7d745f',d:'#514a42'},'Green lizard':{g:'#c6ee4e',f:'#84cf3c',e:'#4fa53a',d:'#2f7a3a'},
  'Small tortoiseshell':{e:'#c4452a',f:'#ff8a3a',g:'#ffd96b'},'Large blue':{e:'#3a6fc0',f:'#5fa8ea',g:'#a9dcff'},Swallowtail:{f:'#f2cf55',g:'#fff0a0'},
  'Pool frog':{y:'#d6d77e',m:'#a3a146',l:'#7c7d35',j:'#4c5227',g:'#f0ea96'},'Tree frog':{y:'#eaff8f',m:'#a9e83a',l:'#66bb35',j:'#3a8a3c'},'Moor frog':{y:'#c4f0ff',m:'#6fc0ee',l:'#4390cf',j:'#2a5f9e',d:'#4a5a86'},'Moor frog brown':{y:'#e6c79a',m:'#b98a5c',l:'#91653f',j:'#66442f',d:'#4e3128'}};

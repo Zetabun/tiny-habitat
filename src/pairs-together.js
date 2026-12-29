@@ -9,7 +9,8 @@ const duoWays={
  Newt:['splash','fan','Tail fanning'],Firefly:['fly','flash','Flashing back'],'Field mouse':['chase','touch','Nose to nose'],Toad:['splash','sing','Soft calls'],
  Spider:['hide','drum','Drum dance'],Gecko:['chase','sing','Chirping back'],'Hermit crab':['hide','touch','Feeler wave'],Scorpion:['chase','turn','Claw dance'],
  Axolotl:['splash','turn','Slow waltz'],Earthworm:['race','hug','Group hug'],'Moss sprite':['hide','swap','Swapping flowers'],'Ember drake':['chase','swap','Passing a spark'],
- Stickleback:['chase','turn','Zigzag together'],Minnow:['chase','swap','Side by side'],Bullhead:['hide','touch','Sharing a stone']
+ Stickleback:['chase','turn','Zigzag together'],Minnow:['chase','swap','Side by side'],Bullhead:['hide','touch','Sharing a stone'],
+ Perch:['chase','swap','Fin to fin'],'Crucian carp':['race','hug','Resting together'],'Arctic char':['chase','turn','Circling slowly'],Eel:['race','touch','Twined together']
 };
 const duoWay=k=>duoWays[k]||['chase','touch','Nose to nose'];
 const duoNames=k=>[playNames[duoWay(k)[0]],'Sharing a meal','Curled up together',duoWay(k)[2],'Side by side'];

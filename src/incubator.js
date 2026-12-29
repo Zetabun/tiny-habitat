@@ -95,7 +95,7 @@ function hatchEgg(t,n){
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 // Fish eggs are a clump of clear beads, each with a tiny eye.
-const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e'][kinds.indexOf(k)];
+const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x'][kinds.indexOf(k)];
 function eggArt(k,x,y,size=1){
  let c=eggInk(k);if(isFish(k)){
   // Drawn bead by bead, so it stays crisp at any size.
@@ -229,7 +229,10 @@ function incubatorView(){
 const nestFacts={
  Stickleback:'In the wild the father builds the nest, then guards and fans the eggs. Here, that is your job!',
  Minnow:'In the wild a minnow lays sticky eggs deep in clean gravel. This one hatches in the incubator.',
- Bullhead:'In the wild the father guards the eggs under a stone and fans them. Here, that is your job!'
+ Bullhead:'In the wild the father guards the eggs under a stone and fans them. Here, that is your job!',
+ Perch:'In the wild a perch hangs one long ribbon of eggs on water plants. These hatch in the incubator.',
+ 'Crucian carp':'In the wild a crucian carp sticks its eggs to water plants. This one hatches in the incubator.',
+ 'Arctic char':'In the wild an Arctic char lays its eggs among clean gravel in cold water. Keep this one cool!'
 };
 function newEggView(){
  let t=tank();if(!t?.brood)return dismiss();

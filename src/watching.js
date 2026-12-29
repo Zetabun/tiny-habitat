@@ -167,7 +167,11 @@ const speciesFacts={
  'Ember drake':['I sleep on hot stones by day and glow after dark.','I toast my supper with one small puff. I am always careful.'],
  Stickleback:['Count the spines on my back. Most of us have three.','In spring a male turns red and builds a nest of weed. Then he guards the eggs.'],
  Minnow:['I love cool, clear water with plenty of bubbles in it.','In the wild I swim in a crowd. If one of us is hurt, the rest can smell the danger.'],
- Bullhead:['I hide under a stone by day and come out as it gets dark.','I cannot float like other fish, so I rest on the river bed.']
+ Bullhead:['I hide under a stone by day and come out as it gets dark.','I cannot float like other fish, so I rest on the river bed.'],
+ Perch:['My dark stripes hide me among the stems.','The fin on my back has sharp spines. I raise it when I feel bold.'],
+ 'Crucian carp':['I can last for months in a frozen pond with no air at all.','I love thick weed and a soft bed to sift through.'],
+ 'Arctic char':['My family has lived in deep, cold lakes since the Ice Age.','When I am ready for a family, my belly turns bright red.'],
+ Eel:['I hide by day and come out as it gets dark.','One day I will swim thousands of kilometres to the Sargasso Sea.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];

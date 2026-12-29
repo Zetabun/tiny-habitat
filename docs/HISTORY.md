@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 49 · River and lake
+
+- **Two areas on the water side.** `areas` has the River (8 species) and the Lake (11) after the five on land. `LANDS` is 5 and `wetSpot(s)` says which side a spot is on. Use `areaOpen(i)` to ask about one area. `openAreas()` still counts only those on land, which open in order. The water areas also need `fishOpen()`, and stay open once visited (`wild.river`, `wild.lake`).
+- **Spots 15 to 20** take only a fish trap. Their pool in `sites` is empty and `fishPools` says who lives there. `fitTrap` changes the trap when the spot changes. Code that adds up `chances` must cope with an empty pool.
+- **The map has two sides.** `mapSide` picks `hexes` or `wetHexes`, and the sign in the corner (`sideSign`) turns it over. The sign appears with the fish trap, so new players see one map.
+- **Four fish.** Perch wait by driftwood, crucian carp want weed, shade and sand, Arctic char need 14°C or less, so a cooler, and eels want den stones, sand and dim light. `bedFish` (bullhead, eel) stay on the bed.
+- **Eels live alone** (`loners`, `isLoner`). They never pair, look for a partner or lay an egg, and `lonerView` says why. Real eels breed only in the Sargasso Sea. Code that expects every species to pair must skip them.
+- **Goals** name the River before Heather hill and the Lake before the Rocky shore (`wetNext`).
+- **Moonlit album.** Land and water have a page each (`albumWet`).
+- **Its basics** has a button to the thermometer when the temperature is what is missing.
+- `Heather hill opens at 9 species / 7 found` was too wide for the map and says `at` now.
+- `phase490.cjs` covers all of this.
+- **Status sources.** Eel: Critically Endangered, 2020 (ICES advice for 2026 through daera-ni.gov.uk, European Parliament briefing BRI(2024)762306, IUCN press release of April 2026). Arctic char: Least Concern, 29 August 2023 (fishbase 247), and Vulnerable in Britain and Ireland in 2011. Crucian carp: Least Concern and falling (fishbase 270). Perch: Least Concern, 27 May 2022 (fishbase 358).
+- **Fact sources.** Eel: young eels reaching the North Sea were 0.7% (2025, provisional) and 1.3% (2024) of the 1960 to 1979 level (ICES). Journey of 5,000 to 10,000 km, never seen breeding in the wild: PMC9562336, frontiersin frish.2025.1580250, animaldiversity.org. Char: about 30% of 74 known Irish populations gone (review of 2007, nora.nerc.ac.uk), core.ac.uk 11020094, maine.gov. Crucian carp: 72% of Norfolk ponds lost and 17 of 18 releases alive (discovery.ucl.ac.uk 10109012), brought to England by people (PMC5415527). Perch: iucngisd.org species 548, nies.go.jp 50990e.
+
 ## Phase 48 · Fish families
 
 - **Pairs.** `canPair` now takes fish. The same rules hold: one male and one female of the same kind. A lone fish can look for a partner like anybody else, but only with the fish trap (`seekPlan` gives trap -1 without one).

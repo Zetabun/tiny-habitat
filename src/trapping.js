@@ -15,17 +15,27 @@ function validWild(s){
 function wildStock(){return state.wild??={traps:[false,false,false],bait:[0,0,0],eggs:{},set:null}}
 // Areas open as species are found. Visiting one, or leaving a trap there, keeps it open.
 function openAreas(){
- let w=state.wild,i=areas.length-1;
- while(i&&!(state.known.length>=areas[i].need||(state.far||0)>=i||w?.[areas[i].key]||w?.set?.spot>=i*3))i--;
+ let w=state.wild,i=LANDS-1;
+ while(i&&!(state.known.length>=areas[i].need||(state.far||0)>=i||w?.[areas[i].key]||w?.set?.spot>=i*3&&!wetSpot(w.set.spot)))i--;
  return i+1
 }
+// The River and the Lake need somebody who can keep fish, and enough species of any kind.
+function areaOpen(i,open=openAreas()){
+ if(i<LANDS)return i<open;
+ let w=state.wild;return fishOpen()&&state.known.length>=areas[i].need||!!w?.[areas[i].key]||w?.set!=null&&areaOf(w.set.spot)===i
+}
 // The first open area nobody has visited yet, or 0.
-function newArea(){let open=openAreas();return max(0,areas.findIndex((a,i)=>i&&i<open&&!state.wild?.[a.key]))}
+function newArea(){let open=openAreas();return max(0,areas.findIndex((a,i)=>i&&areaOpen(i,open)&&!state.wild?.[a.key]))}
 let mapPeek=null;
 // A new player starts with one spot. The rest of the forest opens with the first catch.
 const oneSpot=()=>!!state.menus&&!state.known.length;
-const spotShut=(s,open=openAreas())=>areaOf(s)>=open||oneSpot()&&s>0;
+const spotShut=(s,open=openAreas())=>!areaOpen(areaOf(s),open)||oneSpot()&&s>0;
 let spotID=0,trapID=0,lureID=0,eggID=0;
+// Water spots only take the fish trap, and most spots on land never do.
+function fitTrap(s){
+ if(wetSpot(s))trapID=FISHTRAP;
+ else if(trapID===FISHTRAP&&!(fishOpen()&&fishPool(s).length))trapID=max(0,wildStock().traps.findIndex((a,i)=>a&&i!==FISHTRAP))
+}
 function buyGear(i,isBait){
  let w=wildStock(),cost=(isBait?lures:trapTypes)[i][2];
  if(!isBait&&w.traps[i])return false;
@@ -58,7 +68,7 @@ function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);retu
 function chances(s,j,b,n=now()){
  let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
  let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+[20,10,0][site[2].indexOf(b)];
- let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b);
+ let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b,0);
  return {rate,pool,weights,sum}
 }
 // A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
@@ -106,7 +116,7 @@ function suitors(t){
  state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
  return list
 }
-const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
+const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell&&!isLoner(p.kind)};
 function seekPlan(t){
  if(!seekOpen()||!lonely(t))return null;
  let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;

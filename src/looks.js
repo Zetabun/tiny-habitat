@@ -39,7 +39,11 @@ const hide={
  'Ember drake':{keys:'oref',body:[[4,5,11,12]],mask:[12,5,20,6],star:[14,4],feet:[[4,13,13,14]]},
  Stickleback:{keys:'mlBCjA',body:[[5,3,14,6]],mask:[15,5,20,6],star:[14,4],feet:[[9,7,14,9]]},
  Minnow:{keys:'AeDh',body:[[5,3,14,6]],mask:[14,4,19,5],star:[14,3],feet:[[7,7,15,8]]},
- Bullhead:{keys:'edc',body:[[3,3,12,6]],mask:[13,3,20,4],star:[12,4],feet:[[9,7,15,10]]}
+ Bullhead:{keys:'edc',body:[[3,3,12,6]],mask:[13,3,20,4],star:[12,4],feet:[[9,7,15,10]]},
+ Perch:{keys:'lmyja',body:[[5,4,15,8]],mask:[14,5,20,7],star:[14,5],feet:[[7,10,15,13]]},
+ 'Crucian carp':{keys:'efgd',body:[[5,3,15,9]],mask:[14,5,20,7],star:[13,4],feet:[[8,10,15,13]]},
+ 'Arctic char':{keys:'jloh',body:[[5,4,14,8]],mask:[13,4,19,6],star:[13,4],feet:[[8,9,15,11]]},
+ Eel:{keys:'jly',body:[[1,2,17,8]],mask:[16,2,21,4],star:[15,3],feet:[[10,7,17,9]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};

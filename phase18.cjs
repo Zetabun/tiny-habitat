@@ -30,7 +30,7 @@ function run(){
  state.current=0;state.ribbons=[];panel='';return state
  }
  // ---- The shore opens at twelve species, stays open and has no misty tiles left behind it.
- {fresh();state.known=kinds.slice(0,11);for(let a of areas.slice(1,4))wildStock()[a.key]=true;assert.equal(openAreas(),4);show('wild');assert(sees('Rocky shore at 12 species'));for(let s of ['Rock pool','Sandy cove','Sunny cliff'])assert(has('Locked '+s));tap('Locked Rock pool');assert(sees('12 species'));assert(!setTrap(ROCKPOOL,0,0),'No trap on a locked shore');dismiss();
+ {fresh();state.known=kinds.slice(0,11);for(let a of areas.filter(a=>a.key&&a.key!=='shore'))wildStock()[a.key]=true;assert.equal(openAreas(),4);show('wild');assert(sees('Rocky shore at 12 species'));for(let s of ['Rock pool','Sandy cove','Sunny cliff'])assert(has('Locked '+s));tap('Locked Rock pool');assert(sees('12 species'));assert(!setTrap(ROCKPOOL,0,0),'No trap on a locked shore');dismiss();
  state.known=kinds.slice(0,12);assert.equal(openAreas(),5);show('wild');draw();assert.deepEqual(copy(hits.filter(h=>h.label.startsWith('Locked')).map(h=>h.label)),['Locked Deep wood']);for(let s of [12,13,14]){tap(sites[s][0]);assert.equal(spotID,s);tap('Critters at '+sites[s][0]);assert(sees(sites[s][0]));tap('To the rocky shore');assert.equal(panel,'forest');layout();show('wild')}
  state.known=[];assert.equal(openAreas(),5,'It never closes again');ok();
  // An older save knows nothing about it.
@@ -86,9 +86,9 @@ function run(){
  {shop();state.current=5;for(let p of ['care','stats','fit','helpers','clock','away']){if(p!=='away'){show(p);layout()}}dismiss();state.incubator=newIncubator(clock);state.incubator.n=3;state.tanks.forEach((t,i)=>{let a=t.pet,b=makePet({...rollCritter(a.kind),breed:0,grown:true},clock);b.name='Mate';b.feeds=1;b.born=clock-6*DAY;routine(t,b);initLife(b);a.gender='Male';b.gender='Female';t.mate=b;t.brood={ms:BROOD,at:clock,child:childOf(a,b)}});ok();for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();openIncubator();layout();changeView('bays');zoom=null;layout()}innerWidth=390;innerHeight=844;resize()}
  console.log('Bays five and six passed');
  // ---- The golden moon needs sixteen species, but nobody loses one they earned.
- {fresh();state.known=kinds.slice();let find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true};kinds.slice(0,14).forEach(find);moonRewards();assert(!fitted('goldmoon'));openAlbum();assert(sees('14 of 23 found')&&sees('2 more for the Golden moon'));
+ {fresh();state.known=kinds.slice();let find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true};kinds.slice(0,14).forEach(find);moonRewards();assert(!fitted('goldmoon'));openAlbum();assert(sees('14 of 27 found')&&sees('2 more for the Golden moon'));
  // The same save as it stood in the last version, with the golden moon already hung.
- (state.decor??={owned:[],hidden:[]});design().owned.push('goldmoon');moonBook().news=[];state=restoreWorld(copy(state));ok();assert(design().owned.includes('goldmoon'));openAlbum();assert(sees('9 more to find them all'));assert(!sees('for the Golden moon'));
+ (state.decor??={owned:[],hidden:[]});design().owned.push('goldmoon');moonBook().news=[];state=restoreWorld(copy(state));ok();assert(design().owned.includes('goldmoon'));openAlbum();assert(sees('13 more to find them all'));assert(!sees('for the Golden moon'));
  let c=state.coins;find(crab);moonRewards();find('Scorpion');moonRewards();assert.equal(state.coins,c+200);find('Axolotl');moonRewards();assert.deepEqual(copy(state.moon.news),[crab,'Scorpion','Axolotl'],'The golden moon is not given twice');assert.equal(design().owned.filter(k=>k==='goldmoon').length,1);for(let k of kinds.slice(17))find(k);moonRewards();for(let k of kinds.slice(17))find(k);moonRewards();openAlbum();assert(sees('You found them all!'));ok()}
  console.log('Moonlit album passed');
  // ---- Everything fits at every size, at both tides, by day and night.
