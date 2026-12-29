@@ -59,7 +59,7 @@ function enlargeView(){
  if(big){textBlock(bayName()+' is a large tank. It has a place on the rack.',X,y+196,150,'j');btn('Done',X-76,y+222,152,30,dismiss);return}
  txt('For '+bayName().toLowerCase()+'. You have '+state.coins+' coins.',X,y+194,'c');
  if(rackFree()<1)return btn(state.rack?'The rack needs a space':'See the large rack',X-76,y+211,152,32,()=>show('bigrack'),'green','bays');
- btn(ok?'Enlarge':'Need '+(ENLARGE-state.coins)+' more',X-76,y+211,152,32,()=>{if(enlarge(t)){dismiss();scene='home';chime(990);fx('win');notify('Room to roam!');save()}else notify('Earn '+(ENLARGE-state.coins)+' more coins first')},ok?'green':'off','bays',ENLARGE)
+ btn(ok?'Enlarge':'Need '+(ENLARGE-state.coins)+' more',X-76,y+211,152,32,()=>{if(enlarge(t)){dismiss();scene='home';fanfare('star');notify('Room to roam!');save()}else notify('Earn '+(ENLARGE-state.coins)+' more coins first')},ok?'green':'off','bays',ENLARGE)
 }
 // ---- Large ponds. In a large tank, two full ponds that touch side by side join into one, which keeps the tank 2°C cooler.
 function touching(t,full=true){

@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.60.1';
+const VERSION='0.61.0';
 const CHANGES=[
+ ['0.61.0','Ta-da!',[
+  'Every find now opens with a ta-da. New species get a bigger one, and Moonlit critters have a tune all of their own.',
+  'Hatchings, new pairs, releases, crow gifts, cards and other big moments have tunes too.',
+  'We checked all 46 real animals again. Each status now shows its year, and we corrected the wasp spider and the large blue.',
+  'If an animal is not at risk but its numbers are falling, its Status page now says so.'
+ ]],
  ['0.60.1','Garden help',[
   'The first time a critter hides in the Back Garden, a message tells you what to do.',
   'Another points out the pots by the door when they open.',

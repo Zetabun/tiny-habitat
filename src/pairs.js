@@ -124,7 +124,7 @@ function raise(t,c,end,h){
  }
  if(b.raise>=FAMILY&&freeYoung(t,floor(end)))pairNews(end,youngName(b)+' moved to the carrier')
 }
-function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');save();return true}
+function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');fanfare('pair');save();return true}
 function openPair(t=tank()){if(t?.brood)return show('newegg');if(!t?.pet)return notify('No resident yet');delete t.missed;show('pair')}
 function moveIn(t,p){
  let i=state.tanks.indexOf(t);if(!settle(t,p))return notify('Check the habitat first');

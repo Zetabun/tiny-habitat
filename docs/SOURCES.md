@@ -14,7 +14,10 @@ Tiny Habitat is meant to be sold. Everything in it must be ours, or free to use 
 
 - We show only the category, the place and the year. The Red List terms (version 3.1) put no restriction on using the category given to a species.
 - Always name the Red List as the source, as the Credits page does. Never show its logo, its maps, its text or its trend. Never bulk copy its data.
-- IUCN asks commercial users of its data to get in touch first. Doing so before the game goes on sale is still to be done.
+- For species that live in Britain, use JNCC's GB Red List dataset (hub.jncc.gov.uk). It is under the Open Government Licence v3, which allows commercial use as long as the Credits page keeps its exact wording: "Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026". Change the year when the data changes.
+- Show the year a status was published. JNCC updates its data every six months.
+- iucnredlist.org refuses automated visitors. Do not try to get round that. Look at its pages by hand.
+- IUCN's terms need permission for commercial use of its data and of works built on it, but not for the category. We use only the category. Telling IUCN about the game is a courtesy, and the safest choice, but it is not required.
 
 ## Names, logos and real projects
 
@@ -30,6 +33,7 @@ Tiny Habitat is meant to be sold. Everything in it must be ours, or free to use 
 
 ## Still to settle before the game is sold
 
-- Tell IUCN how the status words are used.
+- Look up the worldwide and European ratings by hand on iucnredlist.org. The list is in `docs/HISTORY.md`, Phase 61.
+- Optional: tell IUCN how the status words are used.
 - Confirm where the lettering and the first 76 sprites, which came with version 0.5.1, were made.
 - Check that the name Tiny Habitat is free to use in the places where the game will be sold.

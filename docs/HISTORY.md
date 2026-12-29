@@ -2,6 +2,30 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 61 · Ta-da!
+
+### Tunes for big moments
+
+`src/fanfares.js` holds one short tune for each kind of big moment. Everyday taps, tools and purchases stay in `fx`, so that these feel special.
+
+- **A find** (`revealSound`): the lid taps, then `find`, `fresh` (a new species or kind), `hatch` or `moonlit`. The taps are the same for everybody, so they never give away who is inside. Each part is heard once for each critter, however often the page is drawn. In the garden it plays as the grass parts.
+- `moonlit` is the longest by far and outranks everything. Keep it the only sound of its kind.
+- Also: `pair`, `goodbye` (the start of the main theme), `treasure` (crows, stories), `star` (cards, awards, pots, garden guests, week steps) and `grand` (a new bay, a rank, a better status, a stamp).
+- They play in the key of the music (`keyNote`), which dips to make room, and follow the Taps volume. A smaller tune never cuts off a bigger one (`rank`).
+
+### Every status checked
+
+All 46 real species, in December 2026.
+
+- **One rule for years:** the year a status was published. Some had shown the year of the assessment, and ten had none. Where a species lives wild in Britain and the British list is the newest, we show that one.
+- **British lists** come from JNCC's GB Red List dataset of 9 June 2026, under the Open Government Licence v3. It allows commercial use if the wording on the Credits page is kept. All 22 we show match it. It is updated every six months, so check it again then.
+- **Corrected:** the wasp spider was not evaluated here, but the 2017 review of British spiders lists it as least concern. The large blue went from endangered to near threatened in Europe in 2025. The small tortoiseshell's fall in the UK is now 87% (1976 to 2025).
+- **Least concern but falling** (`statusMeaning`): the Status page says so, because a status measures the risk of dying out and not how many have gone.
+- A corrected status never counts as progress in the player's story (`storyBest`).
+- **Not confirmed at the source:** iucnredlist.org refuses automated visitors. Years for the worldwide and European ratings come from the citations others give, so look at those pages by hand before the game goes on sale. The seven-spot ladybird stays not evaluated: EUNIS and Buglife say so, but Wikispecies cites a least concern rating from 2014. No British or worldwide rating was found for the earthworm, hermit crab or scorpion.
+
+Sources: JNCC GB Red List dataset (hub.jncc.gov.uk) and official statistics on UK butterflies, 1976 to 2025 (jncc.gov.uk, ukbms.org, bto.org). European Red List of Butterflies 2025 (bc-europe.eu, eea.europa.eu). First Red List for Britain's Mammals, 2020 (mammal.org.uk). European glow-worms, 2024 (buglife.org.uk). Eel: ICES advice for 2026. Crucian carp: US Fish and Wildlife Service screening, 2025. Arctic char: Freshwater Biological Association.
+
 ## Phase 60.1 · Garden help
 
 Garden critters and pots had nothing to introduce them, least of all for players who had already seen the welcome page.

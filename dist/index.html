@@ -30,7 +30,7 @@ glyphs("ABCDEFGHIJKLMNOPQRSTUVWXYZ","50e11111f111111 51e11111e11111e 50f10101010
 glyphs("abcdefghijklmnopqrstuvwxyz","400000e010f090f 408080e0909090e 400000708080807 401010709090907 4000006090f0807 40708080e080808 4000007090907010e 408080e09090909 101000101010101 3020002020202020204 40808090a0c0a09 202020202020201 500001a15151515 400000e09090909 400000609090906 400000e0909090e0808 4000007090909070101 300000304040404 40000070806010e 304040704040403 400000909090907 500001111110a04 50000111115150a 50000110a040a11 4000009090907010e 400000f0106080f")
 glyphs("0123456789","50e11131519110e 302060202020207 50e11010204081f 51e01010e01011e 502060a121f0202 51f10101e01011e 50e10101e11110e 51f010204080808 50e11110e11110e 50e11110f01010e")
 glyphs(" .,!?'-+/():%&×","200000000000000 101000000000001 20000000000010102 101010101010001 50e110102040004 101010000000000 300000007000000 50004041f040400 501010204081010 302040404040402 302010101010102 100000100000100 5191a0204080b13 50c12140815120d 50000110a040a11")
-glyphs('°','3020502');
+glyphs('°','3020502');glyphs('©','73e415d515d413e');
 F['.']=[1,[0,0,0,0,0,0,1]];
 function tw(s){return [...String(s)].reduce((n,c)=>n+(F[c]||F['?'])[0]+1,-1)}
 function txt(s,x,y,c='k',align='center',size=1){
@@ -970,12 +970,12 @@ const FIRSTCOURT=2*HR,FIRSTEGG=HR,firstPair=()=>!state.incubator,courtTime=()=>f
 const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[0,150,300];
 const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5,Stickleback:2,Minnow:2,Bullhead:1,Perch:2,'Crucian carp':3,'Arctic char':1,Eel:2};
 // Real conservation status, native ranges, facts and trends, and the reserve notices. Every fact needs a source.
-// Real Red List categories. Each critter stands for one real species, with the place and year of its assessment.
+// Real Red List categories. Each critter stands for one real species, with the place its status covers and the year it was published. Where a species lives wild in Britain and the British list is the newest, use that one.
 // Never guess one: AGENTS.md lists the sources. NE means nobody has assessed it. FT marks a creature from folk tales, and is not a Red List category.
 const redLevels={LC:['Least concern','#8bc34a','Not close to dying out at the moment.'],NT:['Near threatened','#d6cf3f','Close to being at risk of dying out.'],VU:['Vulnerable','#f7ac59','At high risk of dying out in the wild.'],EN:['Endangered','#ee7d43','At very high risk of dying out in the wild.'],CR:['Critically endangered','#dd4f3d','At extreme risk of dying out in the wild.'],NE:['Not evaluated','#C6b8ac','We found no Red List assessment for it.'],FT:['Only in stories','#c9a6e8','It is not a real animal, so it has no Red List status.']};
 const redList={
- Woodlouse:['LC','Common rough woodlouse','Great Britain','Very common. It helps to turn dead wood and leaves into soil.','Leave a pile of old logs to rot in a quiet corner.'],
- Snail:['LC','Garden snail','Europe','At home in most gardens, parks and hedges.','Skip the slug pellets. They harm other wildlife too.'],
+ Woodlouse:['LC','Common rough woodlouse','Great Britain, 2015','Very common. It helps to turn dead wood and leaves into soil.','Leave a pile of old logs to rot in a quiet corner.'],
+ Snail:['LC','Garden snail','Great Britain, 2014','At home in most gardens, parks and hedges.','Skip the slug pellets. They harm other wildlife too.'],
  Cricket:['VU','Field cricket','Great Britain, 2015','It once clung on at a single site in Britain. Careful releases are helping it return.','Keep to the paths on wild heaths and take litter home.'],
  Ladybird:['NE','Seven-spot ladybird','No assessment yet','The most common ladybird in Britain, and a hungry hunter of aphids.','Leave dead stems standing in winter for it to hide in.'],
  Frog:['LC','Common frog','Great Britain, 2021','Still widespread, but it needs ponds to raise its young.','Even a small pond helps. Give it a gentle slope to climb.'],
@@ -984,22 +984,22 @@ const redList={
  Hedgehog:['VU','European hedgehog','Great Britain, 2020','In 2024 it was listed as near threatened worldwide too.','A gap as wide as a CD case under a fence lets it roam.'],
  Newt:['LC','Great crested newt','Great Britain, 2021','Still found across Britain, where the law protects it.','Keep fish out of wildlife ponds. They eat newt eggs.'],
  Firefly:['NT','Common glow-worm','Red List, 2024','A glowing beetle. Its numbers are falling, most of all in the UK.','Turn off outdoor lights at night so it can find a mate.'],
- 'Field mouse':['LC','Wood mouse','Great Britain','Also called the long-tailed field mouse. It may be the most common wild mammal in Britain.','Leave a patch of long grass and a pile of logs.'],
+ 'Field mouse':['LC','Wood mouse','Great Britain, 2020','Also called the long-tailed field mouse. It may be the most common wild mammal in Britain.','Leave a patch of long grass and a pile of logs.'],
  Toad:['NT','Common toad','Great Britain, 2021','Still widespread, but its numbers have fallen a great deal.','Look out for toads on the road on mild, wet nights in spring.'],
- Spider:['VU','Ladybird spider','Great Britain','Once thought extinct in Britain. Found again in 1979, it is being helped to spread.','Keep to the paths on heaths, and never light fires there.'],
- Gecko:['LC','Moorish gecko','Red List','It lives around the Mediterranean, often on walls near lights. It is not a wild British species.','If you meet one on holiday, enjoy the show and let it be.'],
+ Spider:['VU','Ladybird spider','Great Britain, 2017','Once thought extinct in Britain. Found again in 1979, it is being helped to spread.','Keep to the paths on heaths, and never light fires there.'],
+ Gecko:['LC','Moorish gecko','Red List, 2025','It lives around the Mediterranean, often on walls near lights. It is not a wild British species.','If you meet one on holiday, enjoy the show and let it be.'],
  'Hermit crab':['NE',"St Piran's hermit crab",'South-west England','It vanished from Britain in the 1980s and was found in Cornwall again in 2016.','Leave empty shells on the beach. One could be a crab\'s next home.'],
  Scorpion:['NE','Yellow-tailed scorpion','Southern Europe','A colony has lived in the walls of Sheerness docks in Kent for over 150 years.','If you spot one, look but do not touch. It would rather hide.'],
- Axolotl:['CR','Mexican axolotl','Red List, 2019','Wild only in southern Mexico City. Counts fell from 6,000 per square km in 1998 to 36 in 2014.','Never set a pet one free. It could spread disease.'],
+ Axolotl:['CR','Mexican axolotl','Red List, 2020','Wild only in southern Mexico City. Counts fell from 6,000 per square km in 1998 to 36 in 2014.','Never set a pet one free. It could spread disease.'],
  Earthworm:['NE','Common earthworm','No assessment yet','A 2023 study estimated that the UK lost about a third of its earthworms in 25 years.','Leave fallen leaves on the soil and dig less. Worms do the digging.'],
  'Moss sprite':['FT','Moss folk','German forest legends','The Brothers Grimm wrote of little men and women dressed in green moss.','Real moss shelters tiny animals. Leave some on walls and stones.'],
  'Ember drake':['FT','Fire dragon','Old English legends','In Beowulf, a poem over 1,000 years old, a dragon guards a hoard of treasure.','Real lizards need wild, sunny places. Keep to paths on heaths.'],
- Stickleback:['LC','Three-spined stickleback','Red List, 2022','In spring the male turns red, builds a nest and guards the eggs until they hatch.','It loves a weedy pond. Never move fish from place to place.'],
- Minnow:['LC','Eurasian minnow','Red List, 2024','A hurt minnow gives off a smell that warns the whole shoal of danger.','Never pour paint down an outside drain. It can reach a river.'],
- Bullhead:['LC','European bullhead','Red List, 2023','It has no swim bladder, so it rests on the river bed. The male guards the eggs.','If you lift a stone in a stream, put it gently back where it was.'],
- Perch:['LC','European perch','Red List, 2022','She lays one ribbon of white eggs, up to a metre long, over water plants.','Leave fallen branches in rivers. Fish shelter there.'],
- 'Crucian carp':['LC','Crucian carp','Red List','In winter it can live for months in water with no oxygen left in it.','Never tip a goldfish into a pond. It crowds this fish out.'],
- 'Arctic char':['LC','Arctic char','Red List, 2023','Safe worldwide, but listed as vulnerable in Britain and in Ireland.','Saving energy slows warming, and that keeps lakes cold.'],
+ Stickleback:['LC','Three-spined stickleback','Great Britain, 2023','In spring the male turns red, builds a nest and guards the eggs until they hatch.','It loves a weedy pond. Never move fish from place to place.'],
+ Minnow:['LC','Eurasian minnow','Great Britain, 2023','A hurt minnow gives off a smell that warns the whole shoal of danger.','Never pour paint down an outside drain. It can reach a river.'],
+ Bullhead:['LC','European bullhead','Red List, 2024','It has no swim bladder, so it rests on the river bed. The male guards the eggs.','If you lift a stone in a stream, put it gently back where it was.'],
+ Perch:['LC','European perch','Great Britain, 2023','She lays one ribbon of white eggs, up to a metre long, over water plants.','Leave fallen branches in rivers. Fish shelter there.'],
+ 'Crucian carp':['LC','Crucian carp','Red List, 2024','In winter it can live for months in water with no oxygen left in it.','Never tip a goldfish into a pond. It crowds this fish out.'],
+ 'Arctic char':['LC','Arctic char','Red List, 2024','Safe worldwide, but listed as vulnerable in Britain and in Ireland.','Saving energy slows warming, and that keeps lakes cold.'],
  Eel:['CR','European eel','Red List, 2020','It swims 5,000 km or more to the Sargasso Sea. Nobody has seen it breed there.','Tell an adult if a river is blocked or dirty. Eels must reach the sea.']
 };
 // ---- Facts and native maps. Real information only: docs/SOURCES.md has the rules, and every source is in docs/HISTORY.md. Say "Not known" rather than guess.
@@ -1039,27 +1039,27 @@ const nature={
 };
 // The other kinds of spider, lizard, butterfly and frog. The same rules hold: real facts with a source, and never a guess.
 Object.assign(redList,{
- 'Garden spider':['LC','European garden spider','Germany','The most common orb web spider in Britain. It wears a white cross on its back.','Leave tall plants standing in autumn, so it can hang its web.'],
- 'Wasp spider':['NE','Wasp spider','No assessment yet','It only looks like a wasp. It was first seen in Britain in 1922, at Rye in Sussex.','Leave long grass uncut in summer, so it can hang its web.'],
- 'Zebra spider':['LC','Zebra jumping spider','Great Britain','It leaps on its prey, and can jump up to 14 times its own length.','Look for it on sunny walls and fences, and let it hunt.'],
- 'Common lizard':['LC','Common lizard','Red List, 2010','It gives birth to live young. No other land reptile lives so far north.','Leave a pile of logs in the sun for it to bask on.'],
- 'Wall lizard':['LC','Common wall lizard','Red List','Jersey has the only native ones in the British Isles. People brought those in England.','Never set a pet one free. It does not belong in every wild place.'],
+ 'Garden spider':['LC','European garden spider','Great Britain, 2017','The most common orb web spider in Britain. It wears a white cross on its back.','Leave tall plants standing in autumn, so it can hang its web.'],
+ 'Wasp spider':['LC','Wasp spider','Great Britain, 2017','It only looks like a wasp. It was first seen in Britain in 1922, at Rye in Sussex.','Leave long grass uncut in summer, so it can hang its web.'],
+ 'Zebra spider':['LC','Zebra jumping spider','Great Britain, 2017','It leaps on its prey, and can jump up to 14 times its own length.','Look for it on sunny walls and fences, and let it hunt.'],
+ 'Common lizard':['LC','Common lizard','Great Britain, 2021','It gives birth to live young. No other land reptile lives so far north.','Leave a pile of logs in the sun for it to bask on.'],
+ 'Wall lizard':['LC','Common wall lizard','Red List, 2009','Jersey has the only native ones in the British Isles. People brought those in England.','Never set a pet one free. It does not belong in every wild place.'],
  'Green lizard':['LC','Western green lizard','Red List, 2009','The giant of the four. Males often have a bright blue throat.','If you meet one on holiday, watch from a few steps away.'],
- 'Small tortoiseshell':['NT','Small tortoiseshell','Europe, 2025','Britain listed it as least concern in 2022, but its numbers keep falling.','Let some nettles grow in the sun. Its caterpillars eat them.'],
- 'Large blue':['NT','Large blue','Great Britain, 2022','It died out in Britain in 1979 and was brought back. Across Europe it is endangered.','Keep to the paths on flowery hillsides. Wild thyme grows there.'],
+ 'Small tortoiseshell':['NT','Small tortoiseshell','Europe, 2025','Britain called it least concern in 2022, but its numbers there are down 87% since 1976.','Let some nettles grow in the sun. Its caterpillars eat them.'],
+ 'Large blue':['NT','Large blue','Great Britain, 2022','It died out in Britain in 1979 and was brought back. Across Europe it is near threatened too.','Keep to the paths on flowery hillsides. Wild thyme grows there.'],
  Swallowtail:['VU','Swallowtail','Great Britain, 2022','In Britain it lives only in the Norfolk Broads. Across Europe it is least concern.','Keep to the boardwalks in wet fens, where its food plant grows.'],
  'Pool frog':['CR','Pool frog','Great Britain, 2021','It died out in England in the 1990s. Frogs from Sweden brought it back from 2005.','Never move frogs or spawn. It can spread disease.'],
- 'Tree frog':['LC','European tree frog','Red List','A tiny frog that climbs with sticky toes. It is not a wild British species.','Leave bushes beside a pond, so frogs have somewhere to shelter.'],
- 'Moor frog':['LC','Moor frog','Red List, 2009','Males turn bright blue for a few days in spring. It is not a wild British species.','Choose compost without peat. Peat is dug from wet bogs.'],
- 'Ninespine stickleback':['LC','Ninespine stickleback','Red List, 2022','A small fish of the cold north. The male builds a nest of plants and looks after the eggs.','Leave some weed when you tidy a pond. Fish hide in it.'],
- 'Greek stickleback':['EN','Greek stickleback','Red List, 2023','It lives in one valley in Greece, in streams and ponds fed by cool springs.','Turn off the tap as you brush your teeth. Rivers need water.'],
- 'Brook stickleback':['LC','Brook stickleback','Red List, 2011','It lives in Canada and the northern USA, in cool, weedy streams and ponds.','Never let fish go in a new place. It can harm the wildlife.'],
+ 'Tree frog':['LC','European tree frog','Red List, 2022','A tiny frog that climbs with sticky toes. It is not a wild British species.','Leave bushes beside a pond, so frogs have somewhere to shelter.'],
+ 'Moor frog':['LC','Moor frog','Red List, 2023','Males turn bright blue for a few days in spring. It is not a wild British species.','Choose compost without peat. Peat is dug from wet bogs.'],
+ 'Ninespine stickleback':['LC','Ninespine stickleback','Great Britain, 2023','A small fish of the cold north. The male builds a nest of plants and looks after the eggs.','Leave some weed when you tidy a pond. Fish hide in it.'],
+ 'Greek stickleback':['EN','Greek stickleback','Red List, 2024','It lives in one valley in Greece, in streams and ponds fed by cool springs.','Turn off the tap as you brush your teeth. Rivers need water.'],
+ 'Brook stickleback':['LC','Brook stickleback','Red List, 2013','It lives in Canada and the northern USA, in cool, weedy streams and ponds.','Never let fish go in a new place. It can harm the wildlife.'],
  'Swamp minnow':['LC','Swamp minnow','Red List, 2024','In Poland, people have released 21,000 young ones to start new homes. Five have worked.',"Never fill in a small pond. It may be somebody's only home."],
- 'Fathead minnow':['LC','Fathead minnow','Red List, 2018','The male guards the eggs alone for three to five weeks.','Never tip a pet fish or spare bait into a pond or river.'],
- 'Blackside dace':['EN','Blackside dace','Red List, 2011','It lives only in small, shady streams near the upper Cumberland River in the USA.','Help to plant a tree by a stream. Shade keeps the water cool.'],
- 'Alpine bullhead':['LC','Alpine bullhead','Red List, 2023','It lives in cold mountain streams, and in the far north of Europe and Siberia.','Keep soap out of streams, even when you are camping.'],
- 'Mottled sculpin':['LC','Mottled sculpin','Red List, 2011','It can hunt in the dark, because it feels tiny movements in the water.','Keep mud out of streams. It fills the gaps between stones.'],
- 'Lez bullhead':['CR','Lez bullhead','Red List, 2023','It lives in the first few kilometres of one small French river, and nowhere else.','Cross a stream by the bridge. Feet can crush hidden eggs.']
+ 'Fathead minnow':['LC','Fathead minnow','Red List, 2019','The male guards the eggs alone for three to five weeks.','Never tip a pet fish or spare bait into a pond or river.'],
+ 'Blackside dace':['EN','Blackside dace','Red List, 2014','It lives only in small, shady streams near the upper Cumberland River in the USA.','Help to plant a tree by a stream. Shade keeps the water cool.'],
+ 'Alpine bullhead':['LC','Alpine bullhead','Red List, 2024','It lives in cold mountain streams, and in the far north of Europe and Siberia.','Keep soap out of streams, even when you are camping.'],
+ 'Mottled sculpin':['LC','Mottled sculpin','Red List, 2013','It can hunt in the dark, because it feels tiny movements in the water.','Keep mud out of streams. It fills the gaps between stones.'],
+ 'Lez bullhead':['CR','Lez bullhead','Red List, 2024','It lives in the first few kilometres of one small French river, and nowhere else.','Cross a stream by the bridge. Feet can crush hidden eggs.']
 });
 Object.assign(nature,{
  'Garden spider':['Araneus diadematus','Females 10 to 18 mm long','Flying insects','down','in Switzerland','A search in 2019 found fewer than 1 for every 100 that lived in the same area last century.','Europe and Asia, as far as Japan','People also took it to North America.',[[EU_WEST+' DK IS ES PT IT UA BY TR GE AM AZ KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['NO SE FI',0,66],['RU',42,62],['KZ',44],['CN',38,55]]],
@@ -1068,7 +1068,7 @@ Object.assign(nature,{
  'Common lizard':['Zootoca vivipara','10 to 15 cm long','Insects and spiders','down','in Britain','Nobody has a full count. Surveys show a general fall in Britain.','Europe and northern Asia, as far as Japan','',[['GB IE BE NL LU DE CH AT DK BY PL CZ SK SI NO SE FI '+BALTIC],['FR',43,51.5],['ES',42.8],['IT',45.6],['HU UA',47.5],['RO BG RS BA ME MK',42],['RU',48,69],['KZ MN',47.5],['CN',44,55],['JP',43.4]]],
  'Wall lizard':['Podarcis muralis','Up to about 20 cm, with its tail','Ants, beetles and flies','none','','Nobody has counted them all. It lives on walls and rocks, even in towns.','Mainland Europe, but not the far north or south','Ring: Jersey, where it is native.',[['FR BE LU CH AT IT HU SI HR BA RS ME XK AL MK BG RO SK'],['NL',0,51.2],['DE',0,51],['ES',40.5],['GR',38],['TR',40,42.5,26,36],['@',49.2,-2.1]]],
  'Green lizard':['Lacerta bilineata','Up to 40 cm, with its tail','Mostly insects','none','','Nobody has counted them all, and reports disagree on how it is doing.','France, Italy, northern Spain and nearby lands','Ring: Jersey, where it is native.',[['FR',0,48.8],['IT'],['ES',41.5],['CH',0,46.8],['DE',47.8,50.5,6,9],['SI',0,47,0,14.2],['@',49.2,-2.1]]],
- 'Small tortoiseshell':['Aglais urticae','Wings 4.5 to 6.2 cm across','Nectar. Caterpillars eat nettles','down','in the UK','UK numbers fell by 86% from 1976 to 2024, and 2024 was its worst year so far.','Europe and the cooler parts of Asia','',[[EU_WEST+' DK IT UA BY NO SE FI GE AM AZ '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['ES PT',40],['TR',39],['RU',44,68],['KZ MN',45],['CN',38,55],['KP KR JP',36]]],
+ 'Small tortoiseshell':['Aglais urticae','Wings 4.5 to 6.2 cm across','Nectar. Caterpillars eat nettles','down','in the UK','UK numbers fell by 87% from 1976 to 2025. Its worst year was 2024, and 2025 was better.','Europe and the cooler parts of Asia','',[[EU_WEST+' DK IT UA BY NO SE FI GE AM AZ '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['ES PT',40],['TR',39],['RU',44,68],['KZ MN',45],['CN',38,55],['KP KR JP',36]]],
  'Large blue':['Phengaris arion','Wings 3.8 to 5.2 cm across','Caterpillars eat thyme, then ant grubs','up','in Britain','By 1980 Britain had none. In 2022 most of its sites here had record numbers.','Europe, and across Asia to China','',[['FR DE CH AT PL CZ SK HU SI IT HR BA RS ME XK AL MK BG RO UA BY GE AM '+BALTIC],['GB',50.6,52,-4.4,-1.8],['DK SE',0,60],['ES',41.8],['GR',39.5],['RU',50,58,20,95],['KZ',48],['CN',28,34,98,108]]],
  Swallowtail:['Papilio machaon','Wings about 9 cm across','Nectar. Caterpillars eat milk-parsley','down','in Britain','British numbers fell by 32% from 2010 to 2019, so it is listed as vulnerable here.','Europe, Asia and parts of North America','',[['FR BE NL LU DE CH AT DK ES PT IT UA BY TR GE AM AZ NO SE FI KZ MN KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['GB',52.4,53,1,2],['MA DZ TN',33],['RU',42,69],['CN',30],['US',58,72,-170,-140],['CA',50,69,-141,-80]]],
  'Pool frog':['Pelophylax lessonae','Up to about 9 cm long','Insects, spiders and worms','up','in England','More than 1,000 tadpoles have been released at Thompson Common in Norfolk. Worldwide it is least concern.','Central Europe, from France to western Russia','',[['FR',46.5],['BE NL LU DE CH AT PL CZ SK HU SI UA BY RO MD '+BALTIC],['IT',44.5],['GB',52.3,52.9,.3,1.3],['SE',60,61,16.5,19],['RU',50,57,20,50]]],
@@ -1511,8 +1511,14 @@ const menuPanels={yardhelp:'Garden',yardfind:'Garden',potting:'Garden',crows:'Ga
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.60.1';
+const VERSION='0.61.0';
 const CHANGES=[
+ ['0.61.0','Ta-da!',[
+  'Every find now opens with a ta-da. New species get a bigger one, and Moonlit critters have a tune all of their own.',
+  'Hatchings, new pairs, releases, crow gifts, cards and other big moments have tunes too.',
+  'We checked all 46 real animals again. Each status now shows its year, and we corrected the wasp spider and the large blue.',
+  'If an animal is not at risk but its numbers are falling, its Status page now says so.'
+ ]],
  ['0.60.1','Garden help',[
   'The first time a critter hides in the Back Garden, a message tells you what to do.',
   'Another points out the pots by the door when they open.',
@@ -2432,14 +2438,14 @@ const popBands=[0,10,25,50],POP_TOP=230,workCosts=[250,500,1000,2000,3000],
 workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil',Stickleback:'Plant pondweed',Minnow:'Clean the gravel',Bullhead:'Put back stones',Perch:'Sink old branches','Crucian carp':'Restore farm ponds','Arctic char':'Cool the lakes',Eel:'Build eel ladders','Garden spider':'Grow tall plants','Wasp spider':'Leave long grass','Zebra spider':'Build a sunny wall','Common lizard':'Pile up logs','Wall lizard':'Stack warm rocks','Green lizard':'Plant sunny scrub','Small tortoiseshell':'Grow nettles','Large blue':'Plant wild thyme',Swallowtail:'Restore the fens','Pool frog':'Dig sunny pools','Tree frog':'Plant pond bushes','Moor frog':'Rewet the bog','Ninespine stickleback':'Grow weedy edges','Greek stickleback':'Guard the springs','Brook stickleback':'Keep marshes wet','Swamp minnow':'Dig mossy ponds','Fathead minnow':'Mend pond banks','Blackside dace':'Plant shady trees','Alpine bullhead':'Cool the streams','Mottled sculpin':'Clear the silt','Lez bullhead':'Protect the river'};
 const workDates=q=>state.reserve?.[q.free?'care':'work']?.[q.id]||[],worksOf=q=>workDates(q).length;
 const storyFrom=q=>min(state.reserve.at,storyEvents(q)[0]?.at??Infinity);
-const storyBand=v=>clamp(floor(v+1e-9),0,5),storyBest=q=>state.reserve?.best?.[q.kind]??storyBand(storyStart[redList[q.kind][0]]);
+const storyBand=v=>clamp(floor(v+1e-9),0,5),storyBest=q=>max(state.reserve?.best?.[q.kind]??0,storyBand(storyStart[redList[q.kind][0]]));
 // Reaching a better status for the first time is good news. It waits at the reserve, with its coins.
 let storySeen=0;
 const bandOf=v=>v>=50?3:v>=25?2:v>=10?1:0;
 function releaseResident(t,p){
  if(t.pet!==p||!canLeave(p))return;
  if(!retire(t,p,now()))return notify('Make room for the baby first');
- tool='';show('released');fx('win');save()
+ tool='';show('released');fanfare('goodbye');save()
 }
 function letGoView(){
  let t=tank(),p=t?.pet;if(!canLeave(p))return dismiss();
@@ -2595,7 +2601,7 @@ function raise(t,c,end,h){
  }
  if(b.raise>=FAMILY&&freeYoung(t,floor(end)))pairNews(end,youngName(b)+' moved to the carrier')
 }
-function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');save();return true}
+function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.introduce=false;show('paired');fanfare('pair');save();return true}
 function openPair(t=tank()){if(t?.brood)return show('newegg');if(!t?.pet)return notify('No resident yet');delete t.missed;show('pair')}
 function moveIn(t,p){
  let i=state.tanks.indexOf(t);if(!settle(t,p))return notify('Check the habitat first');
@@ -3440,7 +3446,7 @@ function hatchCup(i,n,live){
  else{p.held=floor(n);(wildStock().carrier??=[]).push(p)}
  entry(p);thought(p,n,e.turns?'I felt you '+(isFish(p.kind)?'fanning':'turning')+' my egg. Hello!':'I hatched in the incubator!','heart');
  if(!live||watching||game||document.hidden)return;
- if(panel==='incubator'&&cupID===i){fx('win');meetBaby(p)}else if(!panel)notify('An egg has hatched!')
+ if(panel==='incubator'&&cupID===i)meetBaby(p);else if(!panel)notify('An egg has hatched!')
 }
 // One reading of an egg for the panel, the shelf, hints and the away report. A pause always names what would end it.
 function eggStatus(e){
@@ -3867,7 +3873,8 @@ function aboutView(){
 // Who the real information comes from. The game is meant to be sold, so docs/SOURCES.md says what may be used and how.
 let creditPage=0;
 const credits=[
- ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year, if we know it. Things change, so look up the latest before you rely on one.','Great Britain: Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
+ ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year it was published. Things change, so look up the latest before you rely on one.','British lists have a page of their own. It is next.']],
+ ['British lists',['We checked these against the GB Red List data of June 2026, used under the Open Government Licence v3.','Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026.','The lists are the work of Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
  ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
  ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, Buglife, Plantlife, RHS, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the crows: Audubon, the National Wildlife Federation and the University of Washington.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and its numbers are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
@@ -4316,7 +4323,7 @@ function enlargeView(){
  if(big){textBlock(bayName()+' is a large tank. It has a place on the rack.',X,y+196,150,'j');btn('Done',X-76,y+222,152,30,dismiss);return}
  txt('For '+bayName().toLowerCase()+'. You have '+state.coins+' coins.',X,y+194,'c');
  if(rackFree()<1)return btn(state.rack?'The rack needs a space':'See the large rack',X-76,y+211,152,32,()=>show('bigrack'),'green','bays');
- btn(ok?'Enlarge':'Need '+(ENLARGE-state.coins)+' more',X-76,y+211,152,32,()=>{if(enlarge(t)){dismiss();scene='home';chime(990);fx('win');notify('Room to roam!');save()}else notify('Earn '+(ENLARGE-state.coins)+' more coins first')},ok?'green':'off','bays',ENLARGE)
+ btn(ok?'Enlarge':'Need '+(ENLARGE-state.coins)+' more',X-76,y+211,152,32,()=>{if(enlarge(t)){dismiss();scene='home';fanfare('star');notify('Room to roam!');save()}else notify('Earn '+(ENLARGE-state.coins)+' more coins first')},ok?'green':'off','bays',ENLARGE)
 }
 // ---- Large ponds. In a large tank, two full ponds that touch side by side join into one, which keeps the tank 2°C cooler.
 function touching(t,full=true){
@@ -5174,7 +5181,7 @@ function seasonFind(n=now()){
 }
 function takeFind(){
  let q=seasonFind();if(!q)return;let b=seasonBook();
- b.got.push(q.id);b.at=floor(now());state.coins+=FINDPAY;justFound=q.id;fx('win');show('seasonfound');save()
+ b.got.push(q.id);b.at=floor(now());state.coins+=FINDPAY;justFound=q.id;fanfare('star');show('seasonfound');save()
 }
 function openSeason(s=seasonOf()){if(!seasonOpen())return;seasonTab=s;findPick=-1;seasonBook().seen=seasonKey();show('season');save()}
 // Says so once when a new season begins, as soon as nothing else is on the screen.
@@ -7242,7 +7249,7 @@ function sunView(){
  textBlock('Move an ordinary tank here to save on heating. Good for geckos, lizards, crabs and scorpions.',X,y+99,164,'b');
  textBlock(open?'It frees a bay on the tank shelf.':'First open the Sun room. It is next to your shop floor and costs '+interiorRooms[1][1]+' coins.',X,y+136,160,'c');
  if(!open)btn('Go to the Sun room',x,y+168,170,30,door('Floor',()=>{openFloor();if(panel)trail=[];if(!sunRoomOpen()){dismiss();roomID=1}}),menuShut('Floor')?'off':'green','sun');
- else{let rich=state.coins>=SUNSHELF[0];btn(rich?'Buy the shelf':'Need '+(SUNSHELF[0]-state.coins)+' more',x,y+168,170,30,()=>{if(buySun()){fx('win');chime(990);notify('Your Sun shelf is here!');save()}else notify('Save '+(SUNSHELF[0]-state.coins)+' more coins')},rich?'green':'off','sun',SUNSHELF[0])}
+ else{let rich=state.coins>=SUNSHELF[0];btn(rich?'Buy the shelf':'Need '+(SUNSHELF[0]-state.coins)+' more',x,y+168,170,30,()=>{if(buySun()){fanfare('grand');notify('Your Sun shelf is here!');save()}else notify('Save '+(SUNSHELF[0]-state.coins)+' more coins')},rich?'green':'off','sun',SUNSHELF[0])}
  btn('Done',x,y+203,170,26,dismiss,'gold');return
  }
  let free=sunFree(),spare=state.slots-smallTanks().length,ready=t=>{let p=t.pet||moving(t);return !p||suitsMove(t,p.kind,p)};
@@ -7280,7 +7287,7 @@ function bigRackView(){
  rackGoals().forEach(([s,n,goal],i)=>{let ok=n>=goal,u=v+i*25;frame(x,u,170,24,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');spr(ok?'tick':i?'book':'bays',x+13,u+12);txt(s,x+27,u+8,ok?'j':'b','left');txt(n+' / '+goal,X+78,u+8,ok?'j':'c','right')});
  textBlock('The first space is included. Then move a tank there, or start a new one. Your shelf bay becomes free again.',X,v+58,160,'b');
  let ok=rackReady(),rich=state.coins>=RACK[0];
- btn(!ok?'Not ready yet':rich?'Buy the rack':'Need '+(RACK[0]-state.coins)+' more',x,y+202,170,32,()=>{if(!rackReady())return notify('Finish both steps first');if(buyRack()){setSide('rack');chime(990);fx('win');notify('Your rack is here!');save()}else notify('Save '+(RACK[0]-state.coins)+' more coins')},ok&&rich?'green':'off','bays',RACK[0]);
+ btn(!ok?'Not ready yet':rich?'Buy the rack':'Need '+(RACK[0]-state.coins)+' more',x,y+202,170,32,()=>{if(!rackReady())return notify('Finish both steps first');if(buyRack()){setSide('rack');fanfare('grand');notify('Your rack is here!');save()}else notify('Save '+(RACK[0]-state.coins)+' more coins')},ok&&rich?'green':'off','bays',RACK[0]);
  btn('Done',x,y+240,170,26,dismiss,'gold');return
  }
  txt(largeTanks().length+' of '+own.n+(own.n===1?' space':' spaces')+' in use',X,v,'j');txt('You have '+state.coins+' coins',X,v+12,'c');
@@ -7367,7 +7374,7 @@ function bayView(){
  let pal=closestFriend();
  textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('You also need a tank, for 20 coins.',X,y+108,'c');
- if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;chime(990);save();return show('newtank')}dismiss()},'green','',price);
+ if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;fanfare('grand');save();return show('newtank')}dismiss()},'green','',price);
  else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
  }
 }
@@ -7720,7 +7727,7 @@ function stepCount(i){
 const stepReady=i=>stepCount(i)>=weekTheme().steps[i][2]&&!weekOn().paid.includes(i),weekReady=()=>!!weekOn()&&[0,1,2].some(stepReady),stepsDone=()=>weekOn().paid.length;
 function claimStep(i){
  let w=weekOn();if(!w||!stepReady(i))return;
- w.paid.push(i);state.coins+=WEEKPAY;earns(1);fx('win');if(w.paid.length===3){giveStamp(now());show('stamped')}save()
+ w.paid.push(i);state.coins+=WEEKPAY;earns(1);if(w.paid.length===3){giveStamp(now());show('stamped');fanfare('grand')}else fanfare('star');save()
 }
 const weekBoost=k=>weekTheme()?.likes(k)?WEEKBOOST:1;
 // The species that most needs it, first among those the theme is about and then among all the ones you have met.
@@ -7745,7 +7752,7 @@ let sighted=0;
 function spotVisitor(q){
  let w=weekOn(),n=now();if(!visitorsOut(n).some(a=>a.spot===q.spot))return;
  if(w.day!==dateKey(n)){w.day=dateKey(n);w.seen=0}w.seen++;weekStep('spot');sighted=q.who;let name=weekTheme().wild[q.who][0];if(!w.wild.includes(name))w.wild.push(name);
- fx('win');show('sighted');save()
+ fanfare('star');show('sighted');save()
 }
 function mapVisitor(q,u,v){
  let b=round(abs(sin(T*2.6+q.spot))*3),x=u+8,y=v-7-b,icon=weekTheme().wild[q.who][1];
@@ -8741,8 +8748,9 @@ function compose(name,shift=0,rnd=Math.random){
  }
  // The hook once more, slower and softer, as a goodbye.
  bed('IV');[4,7].forEach((n,i)=>add(at+(i*1.5)*m.beat,m.beat*2,root+12+n,.44-i*.04,m.lead));at+=bar;bed('I',1.5);add(at+.04,bar*1.5,root+24,.42,m.lead);
- return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:at+bar+3}
+ return {name,root,notes:out.sort((p,q)=>p[0]-q[0]),length:at+bar+3}
 }
+const musicShift=()=>[2,0,-2,-3][seasonOf()];
 function openBand(){
  let g=audio.createGain(),low=audio.createBiquadFilter(),echo=audio.createDelay(1),back=audio.createGain(),dull=audio.createBiquadFilter(),wet=audio.createGain();
  low.type=dull.type='lowpass';low.frequency.value=2100;dull.frequency.value=1500;echo.delayTime.value=.42;back.gain.value=.3;wet.gain.value=.3;
@@ -8770,7 +8778,7 @@ function playMusic(){
  if(tuneUntil>T){if(band.piece){hush(true);band.piece=null}band.wait=n+(tuneUntil-T)+20;return}
  if(!band.piece){
  if(n<band.wait)return;hush(false);
- band.piece=compose(moodNow(),[2,0,-2,-3][seasonOf()]);band.next=0;band.from=n+.15
+ band.piece=compose(moodNow(),musicShift());band.next=0;band.from=n+.15
  }
  let p=band.piece;
  while(band.next<p.notes.length&&band.from+p.notes[band.next][0]<n+.9){let a=p.notes[band.next++],at=band.from+a[0];if(at>n-.25)sing(a,max(n,at))}
@@ -8791,7 +8799,7 @@ function setVolume(k,n){
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
 function closeSound(){
- let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};blowing={};band=lane=null;checkSerial++;soundState='';
+ let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};blowing={};band=lane=onNow=null;checkSerial++;soundState='';
  try{old?.close?.()?.catch?.(()=>{})}catch{}
 }
 function unlockAudio(gesture=true){
@@ -8839,6 +8847,62 @@ function soundTest(){
  }
  setTimeout(measure,65)
  }catch{soundState='Tap to retry'}
+}
+// Short tunes for big moments: opening a find, a Moonlit find, a hatching, a new pair, a goodbye, a gift and a reward.
+// They play in the key of the music, which dips to make room. Everyday taps, tools and purchases stay in fx, so that these feel special.
+// A tune is a list of notes: start in seconds, length, notes above the key note, loudness, voice. A bigger moment is never cut short by a smaller one.
+const fanfares={
+ // Taps on the lid, quicker and quicker. The same for every find, so it never gives away who is inside.
+ lid:{rank:0,notes:[[0,.07,0,.5,'knock'],[.34,.07,0,.55,'knock'],[.64,.07,2,.6,'knock'],[.88,.07,2,.65,'knock'],[1.07,.07,4,.7,'knock'],[1.22,.07,4,.75,'knock'],[1.34,.07,7,.8,'knock'],[1.43,.07,7,.85,'knock']]},
+ treasure:{rank:1,notes:[[0,.5,24,.5,'bell'],[.09,.5,28,.5,'bell'],[.18,.9,31,.55,'bell'],[.42,.8,36,.25,'bell']]},
+ star:{rank:1,notes:[[0,.3,12,.6,'pluck'],[.1,.3,16,.6,'pluck'],[.2,.9,19,.7,'pluck'],[.2,1,24,.6,'bell'],[.22,.8,16,.35,'warm']]},
+ pair:{rank:2,notes:[[0,.6,12,.6,'warm'],[.26,.6,16,.6,'bell'],[.52,.6,19,.6,'warm'],[.78,.5,16,.55,'bell'],[1.04,1.5,24,.65,'bell'],[1.04,1.5,19,.5,'warm'],[1.06,1.4,12,.45,'warm']]},
+ // The start of the main theme, slower, as somebody goes home.
+ goodbye:{rank:2,notes:[[0,.9,16,.6,'bell'],[.42,.9,19,.6,'bell'],[.84,1.2,24,.65,'bell'],[1.5,1.7,19,.55,'bell'],[0,1.4,0,.5,'warm'],[1.5,1.7,0,.5,'warm'],[1.52,1.7,4,.4,'warm'],[1.54,1.7,7,.4,'warm']]},
+ hatch:{rank:2,notes:[[0,.3,24,.45,'bell'],[.13,.3,28,.45,'bell'],[.34,.4,19,.55,'pluck'],[.5,1.3,24,.6,'bell'],[.5,1.3,16,.45,'warm'],[.52,1.3,12,.4,'warm'],[.95,.6,31,.25,'bell']]},
+ // Ta-da!
+ find:{rank:2,notes:[[0,.16,7,.6,'warm'],[0,.16,11,.55,'pluck'],[0,.16,14,.6,'pluck'],[.19,1.3,0,.7,'warm'],[.19,1.2,12,.6,'warm'],[.2,1.2,16,.65,'pluck'],[.215,1.2,19,.65,'pluck'],[.23,1.4,24,.75,'bell']]},
+ // Ta-ta-ta-daa!
+ fresh:{rank:3,notes:[[0,.14,7,.6,'pluck'],[.13,.14,12,.6,'pluck'],[.26,.16,16,.65,'pluck'],[.42,1.8,0,.7,'warm'],[.42,1.7,12,.6,'warm'],[.43,1.7,16,.6,'warm'],[.44,1.7,19,.7,'pluck'],[.455,1.9,24,.75,'bell'],[.47,1.6,28,.55,'bell'],[.8,.7,31,.35,'bell'],[.92,.7,36,.3,'bell'],[1.04,1,40,.22,'bell']]},
+ // Home by way of the fourth chord, like the end of a hymn.
+ grand:{rank:4,notes:[[0,.5,5,.55,'warm'],[0,.5,12,.6,'pluck'],[.01,.5,17,.6,'pluck'],[.02,.6,21,.6,'bell'],[.42,.45,7,.55,'warm'],[.42,.45,14,.6,'pluck'],[.43,.45,19,.6,'pluck'],[.44,.6,23,.6,'bell'],[.84,2,0,.7,'warm'],[.84,2,12,.6,'warm'],[.85,2,16,.55,'warm'],[.86,2,19,.65,'pluck'],[.875,2.2,24,.75,'bell'],[.89,2,28,.5,'bell'],[1.3,1,31,.3,'bell'],[1.45,1.2,36,.25,'bell']]},
+ // Moonlight: a deep soft chord, a long climb of bells, one held star, then glints that fade. Nothing else in the game sounds like it.
+ moonlit:{rank:5,notes:[[0,3.6,0,.75,'glow'],[.1,3.5,7,.55,'glow'],[.2,3.4,11,.45,'glow'],[.3,3.3,16,.4,'glow'],
+ [.15,1.1,12,.5,'bell'],[.32,1.1,19,.52,'bell'],[.49,1.1,23,.54,'bell'],[.66,1.1,26,.56,'bell'],[.83,1.1,28,.58,'bell'],[1,1.2,31,.6,'bell'],[1.17,1.2,35,.6,'bell'],[1.42,2.6,36,.75,'bell'],[1.44,2.4,28,.5,'bell'],[1.46,2.4,24,.45,'warm'],
+ [2.05,.9,43,.24,'bell'],[2.28,.9,38,.22,'bell'],[2.56,1,40,.2,'bell'],[2.9,1,47,.14,'bell'],[3.2,1.2,43,.12,'bell']]}
+};
+const fanLength=name=>max(...fanfares[name].notes.map(a=>a[0]+a[1]));
+let onNow=null;
+// The key note of the piece being played, or of the one that would come next, brought up near middle C.
+const keyNote=()=>54+((band?.piece?.root??moods[moodNow()].root+musicShift())%12+6)%12;
+function strike([,len,note,vol,voice],root,at,out){
+ let f=440*2**((root+note-69)/12),wave=(type,freq,gain,rise,life,end=freq)=>{
+ let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);if(end!==freq)o.frequency.exponentialRampToValueAtTime(end,at+life);
+ g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(gain*vol,at+rise);g.gain.exponentialRampToValueAtTime(.0001,at+life);o.connect(g);g.connect(out);o.start(at);o.stop(at+life+.03)
+ };
+ if(voice==='bell'){wave('sine',f,.07,.006,len+.35);wave('sine',f*2,.016,.005,len*.6);wave('sine',f*4,.005,.004,.16)}
+ else if(voice==='warm'){wave('triangle',f,.05,.018,len+.2);wave('sine',f*2,.012,.02,len*.7)}
+ else if(voice==='glow'){wave('sine',f,.05,.6,len+.4);wave('triangle',f*1.003,.018,.8,len+.2)}
+ else if(voice==='knock')wave('triangle',f*.5,.11,.004,len,f*.34);
+ else{wave('triangle',f,.062,.006,len+.15);wave('square',f,.007,.005,.12)}
+}
+function fanfare(name){
+ if(!audio||state.muted||document.hidden||audio.state!=='running')return false;
+ try{
+ let q=fanfares[name],n=audio.currentTime;if(onNow&&n<onNow.until&&onNow.rank>q.rank)return false;
+ // Whatever was playing fades at once, so tapping past the lid never leaves its taps behind.
+ onNow?.out.gain.setTargetAtTime(.0001,n,.03);
+ let out=audio.createGain(),root=keyNote();out.connect(buses.fx||output||audio.destination);for(let a of q.notes)strike(a,root,n+.02+a[0],out);
+ let len=fanLength(name);onNow={out,rank:q.rank,until:n+len*.7};if(q.rank)dip(len);return true
+ }catch{return false}
+}
+// The music steps back under a tune, then returns slowly. The music box on the shop floor has it silent already.
+function dip(len){let g=band?.out.gain,n=audio.currentTime;if(!g||tuneUntil>T)return;g.cancelScheduledValues?.(n);g.setTargetAtTime(.3,n,.08);g.setTargetAtTime(1,n+len*.8,.7)}
+// Opening a find. Each part is heard once for each critter, however often its page is drawn or opened again.
+let lidOf=null,shownOf=null;
+function revealSound(p,open,isNew=caughtNew||caughtKind){
+ if(!open){if(lidOf!==p){lidOf=p;fanfare('lid')}return}
+ if(shownOf===p)return;shownOf=p;fanfare(p.moonlit?'moonlit':p.hatched?'hatch':isNew?'fresh':'find')
 }
 // The Shop and My supplies panels.
 // The shop's aisles. Add new stock to the aisle it belongs in: an aisle with more than eight items gets pages by itself.
@@ -10080,7 +10144,7 @@ function shopData(s=state){
 }
 function earns(n){
  let before=reputation();state.rep=(state.rep||0)+n;
- if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fx('win')}
+ if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
 }
 function nextRank(){
  let r=reputation();if(r===6)return 'All perks unlocked';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
@@ -10379,7 +10443,7 @@ function checkFavours(){
  if(practice||!state.street?.yarn)return;let y=state.street.yarn;
  y.n.forEach((n,id)=>{
  if(n!==2||y.ok.includes(id)||yarns[id].favour[3]()<yarns[id].favour[2])return;
- y.ok.push(id);if(!watching&&!game&&!document.hidden){notify(locals[id][0]+' will love this!');fx('win')}
+ y.ok.push(id);if(!watching&&!game&&!document.hidden){notify(locals[id][0]+' will love this!');fanfare('treasure')}
  })
 }
 const openFavour=()=>practice?-1:[0,1,2,3,4,5].find(id=>yarnCount(id)===2&&!favourDone(id))??-1;
@@ -11081,7 +11145,7 @@ function openRoom(){
  let d=interiorData(),i=d.rooms.length,q=interiorRooms[i];
  if(!q||roomID!==i||reputation()<q[2])return;
  if(state.coins<q[1])return notify('Save '+(q[1]-state.coins)+' more coins');
- state.coins-=q[1];d.rooms.push({paper:q[3],floor:q[4],items:[]});settleShelf();folk=[];chime(990);fx('win');notify(q[0]+' is open!');save()
+ state.coins-=q[1];d.rooms.push({paper:q[3],floor:q[4],items:[]});settleShelf();folk=[];fanfare('grand');notify(q[0]+' is open!');save()
 }
 function openFloor(){
  let first=!state.interior;leaveGame();dismiss();cameFrom=null;interiorData();let arrived=settleShelf(),rackIn=settleRack(),sunIn=settleSun();scene='floor';tool='';zoom=null;arranging=null;roomID=min(roomID,state.interior.rooms.length-1);folk=[];floorStamp=T;save();
@@ -11486,7 +11550,7 @@ function garden(){
  {let u=W-78;frame(u,8,22,22,'e','c','f',3);txt('?',u+11,12,'w','center',2);hit('Garden help',u,8,22,22,()=>show('yardhelp'))}
  noteStrip();nav()
 }
-function meetGuest(k){let g=yard(),first=!g.seen[k];if(first){g.seen[k]=floor(now());chime(990);save()}guestCard=k;show('guest')}
+function meetGuest(k){let g=yard(),first=!g.seen[k];if(first){g.seen[k]=floor(now());fanfare('star');save()}guestCard=k;show('guest')}
 function guestView(){
  let [icon,,,fact]=yardGuests[guestCard]||yardGuests[guestCard='Robin'],y=modalBox(214,guestCard);frame(X-85,y,170,62,'#cfe6a8','j','w');for(let q=0;q<24;q++)line(X-80+q*7,y+59,X-79+q*7+q%3,y+47-q*5%7,q%2?'j':'l');spr(icon,X,y+30,3);
  txt('A garden guest',X,y+70,'j');textBlock(fact,X,y+85,164,'b');btn('Garden guests',X-85,y+145,84,27,()=>show('guests'),'gold');btn('Done',X+1,y+145,84,27,dismiss)
@@ -11584,7 +11648,7 @@ function takeGift(){
  else if(g.t==='tank'){q.took[g.id]=(q.took[g.id]||0)+1;returnGathered(g.id)}
  else if(g.t==='twig'){if(yardHas('twigs')<BASKET)returnGathered('twigs')}
  else{q.coins+=g.n;state.coins+=g.n}
- fx('win');save();return g
+ fanfare(g.nest?'grand':'treasure');save();return g
 }
 function validCrows(s){
  const q=s.crows,nat=(x,most=1e6)=>Number.isSafeInteger(x)&&x>=0&&x<=most,time=x=>nat(x,1e14),has=id=>trinkets.some(a=>a[0]===id),all=(o,f)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(f);
@@ -11730,7 +11794,7 @@ function potUp(i,k,n=now()){
 }
 function liftPot(i){
  let g=state.yard;if(!potReady(i))return false;let k=g.pots[i].k;if(yardHas(k)>=BASKET){notify('Your basket has enough of those');return false}
- g.pots[i]=null;returnGathered(k);g.grown=(g.grown||0)+1;fx('win');save();return k
+ g.pots[i]=null;returnGathered(k);g.grown=(g.grown||0)+1;fanfare('star');save();return k
 }
 // z is the drawing size: 1 beside the door, 3 on its page.
 function potArt(i,x,y,z=1){
@@ -11764,7 +11828,7 @@ function pottingView(){
 // Someone who has already met a critter or used a pot is told nothing.
 const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot']};
 const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':''};
-function seeYard(k){(state.yard.told??={})[k]=true;save();show(k==='find'?'yardfind':'potting')}
+function seeYard(k){(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
  let k=panel?'':yardNote();if(!k)return;
  // Along the bottom, unless whoever is hiding is down there.
@@ -11829,7 +11893,7 @@ function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=page
 const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),cardPages=()=>starPage()+Math.ceil(starCards.length/STARS),
  pageOf=id=>{let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
  cardArt=q=>q.e===3?moonFace(q.kind):q.kind,pips=e=>e===5?2:min(4,e+1);
-function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fx('win');save()}show('card')}
+function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fanfare(id.startsWith('star:')?'fresh':'star');save()}show('card')}
 function cardBanner(){
  let c=state.cards;if(!c?.news.length||T-bannerAt>6||T<bannerAt)return;
  // It waits its turn behind anything already on the screen.
@@ -14010,7 +14074,7 @@ function carrierView(){
 function meetBaby(p){delete p.fresh;caught=p;caughtNew=caughtKind=false;revealAt=stage(p)==='Baby'?T:T-1.5;carryID=max(0,carried().indexOf(p));show('catch')}
 function catchView(){
  let p=caught,nest=p&&state.tanks.find(t=>t.young===p);if(!p||!nest&&!carried().includes(p))return show('wild');
- let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;
+ let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;revealSound(p,open);
  let y=modalBox(open?!baby&&noHome(p)&&!meantFor(p)?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
  let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
  frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
@@ -14107,8 +14171,8 @@ function candidate(q){
 }
 function openReserve(){rescueCheck();if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
 let better=[];
-function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fx('win');save()}
-function openRestored(){doneID=state.reserve.news.shift();show('restored');fx('win');save()}
+function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fanfare('grand');save()}
+function openRestored(){doneID=state.reserve.news.shift();show('restored');fanfare('grand');save()}
 function openNotice(q){noticeID=q.id;show('notice')}
 // A species keeps its name, status and notices to itself until it has been found.
 const met=k=>state.known.includes(k)||!!state.sorts?.[k]&&!breeds[k],noticeTitle=q=>met(q.kind)?q.title:'Mystery notice';
@@ -14127,12 +14191,17 @@ function redLinks(k,y){
  list.forEach(([s,label,fn],i)=>{btn(s,X-80+i*(w+3),y,w,24,fn,'gold',['map','book','leaf'][i]);hits.at(-1).label=label})
 }
 // One species on the Red List scale. It fills 190 units under y.
+// A safe status can hide falling numbers, so say so. A status looks at the risk of dying out, and not at how many have gone.
+function statusMeaning(k){
+ let code=redList[k][0],[,,,trend,where]=nature[k];
+ return code==='LC'&&trend==='down'?'Not close to dying out yet, but falling '+where+'.':redLevels[code][2]
+}
 function redCard(k,y){
- let [code,name,where,fact,tip]=redList[k],[label,colour,meaning]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
+ let [code,name,where,fact,tip]=redList[k],[label,colour]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
  txt(name,X,y,'j');frame(X-64,y+12,128,18,colour,'b','w');txt(label,X,y+17,'k');
  if(code==='FT'){frame(X-75,y+36,150,19,'#efe3fb','#7d5aa6','w',1);txt('Not on the Red List',X,y+42,'#5a3c80')}
  else scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||code!=='NE'?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
- txt(where,X,y+62,'c');textBlock(meaning,X,y+74,156,'b');
+ txt(where,X,y+62,'c');textBlock(statusMeaning(k),X,y+74,156,'b');
  let n=wrap(fact,150).length;textBlock(fact,X,y+101-(n>3?5:0),150,'j');
  frame(X-79,y+138,158,51,'#e1f3bc','j','w');txt('You can help',X,y+143,'j');textBlock(tip,X,y+156,146,'b')
 }
@@ -14890,10 +14959,10 @@ function draw(){
  hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
- if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');
+ if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&!zoom){show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
- if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fx('win')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
  particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}

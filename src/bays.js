@@ -251,7 +251,7 @@ function sunView(){
  textBlock('Move an ordinary tank here to save on heating. Good for geckos, lizards, crabs and scorpions.',X,y+99,164,'b');
  textBlock(open?'It frees a bay on the tank shelf.':'First open the Sun room. It is next to your shop floor and costs '+interiorRooms[1][1]+' coins.',X,y+136,160,'c');
  if(!open)btn('Go to the Sun room',x,y+168,170,30,door('Floor',()=>{openFloor();if(panel)trail=[];if(!sunRoomOpen()){dismiss();roomID=1}}),menuShut('Floor')?'off':'green','sun');
- else{let rich=state.coins>=SUNSHELF[0];btn(rich?'Buy the shelf':'Need '+(SUNSHELF[0]-state.coins)+' more',x,y+168,170,30,()=>{if(buySun()){fx('win');chime(990);notify('Your Sun shelf is here!');save()}else notify('Save '+(SUNSHELF[0]-state.coins)+' more coins')},rich?'green':'off','sun',SUNSHELF[0])}
+ else{let rich=state.coins>=SUNSHELF[0];btn(rich?'Buy the shelf':'Need '+(SUNSHELF[0]-state.coins)+' more',x,y+168,170,30,()=>{if(buySun()){fanfare('grand');notify('Your Sun shelf is here!');save()}else notify('Save '+(SUNSHELF[0]-state.coins)+' more coins')},rich?'green':'off','sun',SUNSHELF[0])}
  btn('Done',x,y+203,170,26,dismiss,'gold');return
  }
  let free=sunFree(),spare=state.slots-smallTanks().length,ready=t=>{let p=t.pet||moving(t);return !p||suitsMove(t,p.kind,p)};
@@ -289,7 +289,7 @@ function bigRackView(){
  rackGoals().forEach(([s,n,goal],i)=>{let ok=n>=goal,u=v+i*25;frame(x,u,170,24,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');spr(ok?'tick':i?'book':'bays',x+13,u+12);txt(s,x+27,u+8,ok?'j':'b','left');txt(n+' / '+goal,X+78,u+8,ok?'j':'c','right')});
  textBlock('The first space is included. Then move a tank there, or start a new one. Your shelf bay becomes free again.',X,v+58,160,'b');
  let ok=rackReady(),rich=state.coins>=RACK[0];
- btn(!ok?'Not ready yet':rich?'Buy the rack':'Need '+(RACK[0]-state.coins)+' more',x,y+202,170,32,()=>{if(!rackReady())return notify('Finish both steps first');if(buyRack()){setSide('rack');chime(990);fx('win');notify('Your rack is here!');save()}else notify('Save '+(RACK[0]-state.coins)+' more coins')},ok&&rich?'green':'off','bays',RACK[0]);
+ btn(!ok?'Not ready yet':rich?'Buy the rack':'Need '+(RACK[0]-state.coins)+' more',x,y+202,170,32,()=>{if(!rackReady())return notify('Finish both steps first');if(buyRack()){setSide('rack');fanfare('grand');notify('Your rack is here!');save()}else notify('Save '+(RACK[0]-state.coins)+' more coins')},ok&&rich?'green':'off','bays',RACK[0]);
  btn('Done',x,y+240,170,26,dismiss,'gold');return
  }
  txt(largeTanks().length+' of '+own.n+(own.n===1?' space':' spaces')+' in use',X,v,'j');txt('You have '+state.coins+' coins',X,v+12,'c');
@@ -376,7 +376,7 @@ function bayView(){
  let pal=closestFriend();
  textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('You also need a tank, for 20 coins.',X,y+108,'c');
- if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;chime(990);save();return show('newtank')}dismiss()},'green','',price);
+ if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;fanfare('grand');save();return show('newtank')}dismiss()},'green','',price);
  else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
  }
 }

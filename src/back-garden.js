@@ -162,7 +162,7 @@ function garden(){
  {let u=W-78;frame(u,8,22,22,'e','c','f',3);txt('?',u+11,12,'w','center',2);hit('Garden help',u,8,22,22,()=>show('yardhelp'))}
  noteStrip();nav()
 }
-function meetGuest(k){let g=yard(),first=!g.seen[k];if(first){g.seen[k]=floor(now());chime(990);save()}guestCard=k;show('guest')}
+function meetGuest(k){let g=yard(),first=!g.seen[k];if(first){g.seen[k]=floor(now());fanfare('star');save()}guestCard=k;show('guest')}
 function guestView(){
  let [icon,,,fact]=yardGuests[guestCard]||yardGuests[guestCard='Robin'],y=modalBox(214,guestCard);frame(X-85,y,170,62,'#cfe6a8','j','w');for(let q=0;q<24;q++)line(X-80+q*7,y+59,X-79+q*7+q%3,y+47-q*5%7,q%2?'j':'l');spr(icon,X,y+30,3);
  txt('A garden guest',X,y+70,'j');textBlock(fact,X,y+85,164,'b');btn('Garden guests',X-85,y+145,84,27,()=>show('guests'),'gold');btn('Done',X+1,y+145,84,27,dismiss)

@@ -345,7 +345,7 @@ function openRoom(){
  let d=interiorData(),i=d.rooms.length,q=interiorRooms[i];
  if(!q||roomID!==i||reputation()<q[2])return;
  if(state.coins<q[1])return notify('Save '+(q[1]-state.coins)+' more coins');
- state.coins-=q[1];d.rooms.push({paper:q[3],floor:q[4],items:[]});settleShelf();folk=[];chime(990);fx('win');notify(q[0]+' is open!');save()
+ state.coins-=q[1];d.rooms.push({paper:q[3],floor:q[4],items:[]});settleShelf();folk=[];fanfare('grand');notify(q[0]+' is open!');save()
 }
 function openFloor(){
  let first=!state.interior;leaveGame();dismiss();cameFrom=null;interiorData();let arrived=settleShelf(),rackIn=settleRack(),sunIn=settleSun();scene='floor';tool='';zoom=null;arranging=null;roomID=min(roomID,state.interior.rooms.length-1);folk=[];floorStamp=T;save();

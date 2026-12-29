@@ -45,7 +45,7 @@ function stepCount(i){
 const stepReady=i=>stepCount(i)>=weekTheme().steps[i][2]&&!weekOn().paid.includes(i),weekReady=()=>!!weekOn()&&[0,1,2].some(stepReady),stepsDone=()=>weekOn().paid.length;
 function claimStep(i){
  let w=weekOn();if(!w||!stepReady(i))return;
- w.paid.push(i);state.coins+=WEEKPAY;earns(1);fx('win');if(w.paid.length===3){giveStamp(now());show('stamped')}save()
+ w.paid.push(i);state.coins+=WEEKPAY;earns(1);if(w.paid.length===3){giveStamp(now());show('stamped');fanfare('grand')}else fanfare('star');save()
 }
 const weekBoost=k=>weekTheme()?.likes(k)?WEEKBOOST:1;
 // The species that most needs it, first among those the theme is about and then among all the ones you have met.
@@ -70,7 +70,7 @@ let sighted=0;
 function spotVisitor(q){
  let w=weekOn(),n=now();if(!visitorsOut(n).some(a=>a.spot===q.spot))return;
  if(w.day!==dateKey(n)){w.day=dateKey(n);w.seen=0}w.seen++;weekStep('spot');sighted=q.who;let name=weekTheme().wild[q.who][0];if(!w.wild.includes(name))w.wild.push(name);
- fx('win');show('sighted');save()
+ fanfare('star');show('sighted');save()
 }
 function mapVisitor(q,u,v){
  let b=round(abs(sin(T*2.6+q.spot))*3),x=u+8,y=v-7-b,icon=weekTheme().wild[q.who][1];

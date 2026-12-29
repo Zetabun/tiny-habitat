@@ -26,7 +26,7 @@ function hatchCup(i,n,live){
  else{p.held=floor(n);(wildStock().carrier??=[]).push(p)}
  entry(p);thought(p,n,e.turns?'I felt you '+(isFish(p.kind)?'fanning':'turning')+' my egg. Hello!':'I hatched in the incubator!','heart');
  if(!live||watching||game||document.hidden)return;
- if(panel==='incubator'&&cupID===i){fx('win');meetBaby(p)}else if(!panel)notify('An egg has hatched!')
+ if(panel==='incubator'&&cupID===i)meetBaby(p);else if(!panel)notify('An egg has hatched!')
 }
 // One reading of an egg for the panel, the shelf, hints and the away report. A pause always names what would end it.
 function eggStatus(e){

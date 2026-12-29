@@ -82,7 +82,7 @@ function potUp(i,k,n=now()){
 }
 function liftPot(i){
  let g=state.yard;if(!potReady(i))return false;let k=g.pots[i].k;if(yardHas(k)>=BASKET){notify('Your basket has enough of those');return false}
- g.pots[i]=null;returnGathered(k);g.grown=(g.grown||0)+1;fx('win');save();return k
+ g.pots[i]=null;returnGathered(k);g.grown=(g.grown||0)+1;fanfare('star');save();return k
 }
 // z is the drawing size: 1 beside the door, 3 on its page.
 function potArt(i,x,y,z=1){
@@ -116,7 +116,7 @@ function pottingView(){
 // Someone who has already met a critter or used a pot is told nothing.
 const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot']};
 const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':''};
-function seeYard(k){(state.yard.told??={})[k]=true;save();show(k==='find'?'yardfind':'potting')}
+function seeYard(k){(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
  let k=panel?'':yardNote();if(!k)return;
  // Along the bottom, unless whoever is hiding is down there.

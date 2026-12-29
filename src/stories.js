@@ -73,7 +73,7 @@ function checkFavours(){
  if(practice||!state.street?.yarn)return;let y=state.street.yarn;
  y.n.forEach((n,id)=>{
  if(n!==2||y.ok.includes(id)||yarns[id].favour[3]()<yarns[id].favour[2])return;
- y.ok.push(id);if(!watching&&!game&&!document.hidden){notify(locals[id][0]+' will love this!');fx('win')}
+ y.ok.push(id);if(!watching&&!game&&!document.hidden){notify(locals[id][0]+' will love this!');fanfare('treasure')}
  })
 }
 const openFavour=()=>practice?-1:[0,1,2,3,4,5].find(id=>yarnCount(id)===2&&!favourDone(id))??-1;

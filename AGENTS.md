@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.60.1 · Phase 60 · 29 December 2026
+Game version 0.61.0 · Phase 61 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -50,7 +50,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
 | The four kinds of spider, lizard, butterfly, frog, stickleback, minnow and bullhead | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
-| Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `storyAt` `rangeMap` `historyView` | Phase 37, Phase 10, Phase 14 | phase370 phase10 phase14 |
+| Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
 | Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `coatBeads` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 |
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
@@ -60,7 +60,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Games with a critter, and what they pay | play | `winGame` `playRest` `PLAYWAIT` | Phase 48 | phase480 |
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
-| Music, sounds, volumes | sound settings | `compose` `theme` `playMusic` `fx` `ambience` `soundView` | Phase 41, Phase 39 | phase390 phase410 phase48 |
+| Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, Phase 13.2, docs/GAME.md | phase550 phase542 phase351 phase132 phase61 phase45 |
 | Balance and pacing | - | `tools/balance.cjs` | Phase 42, Phase 14, Phase 24 patch 2, Phase 33 | phase420 phase14 phase242 |
 

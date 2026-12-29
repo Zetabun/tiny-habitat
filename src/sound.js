@@ -149,8 +149,9 @@ function compose(name,shift=0,rnd=Math.random){
  }
  // The hook once more, slower and softer, as a goodbye.
  bed('IV');[4,7].forEach((n,i)=>add(at+(i*1.5)*m.beat,m.beat*2,root+12+n,.44-i*.04,m.lead));at+=bar;bed('I',1.5);add(at+.04,bar*1.5,root+24,.42,m.lead);
- return {name,notes:out.sort((p,q)=>p[0]-q[0]),length:at+bar+3}
+ return {name,root,notes:out.sort((p,q)=>p[0]-q[0]),length:at+bar+3}
 }
+const musicShift=()=>[2,0,-2,-3][seasonOf()];
 function openBand(){
  let g=audio.createGain(),low=audio.createBiquadFilter(),echo=audio.createDelay(1),back=audio.createGain(),dull=audio.createBiquadFilter(),wet=audio.createGain();
  low.type=dull.type='lowpass';low.frequency.value=2100;dull.frequency.value=1500;echo.delayTime.value=.42;back.gain.value=.3;wet.gain.value=.3;
@@ -178,7 +179,7 @@ function playMusic(){
  if(tuneUntil>T){if(band.piece){hush(true);band.piece=null}band.wait=n+(tuneUntil-T)+20;return}
  if(!band.piece){
  if(n<band.wait)return;hush(false);
- band.piece=compose(moodNow(),[2,0,-2,-3][seasonOf()]);band.next=0;band.from=n+.15
+ band.piece=compose(moodNow(),musicShift());band.next=0;band.from=n+.15
  }
  let p=band.piece;
  while(band.next<p.notes.length&&band.from+p.notes[band.next][0]<n+.9){let a=p.notes[band.next++],at=band.from+a[0];if(at>n-.25)sing(a,max(n,at))}
@@ -199,7 +200,7 @@ function setVolume(k,n){
 // Single output bus. Ignore stale async results when the user mutes or leaves.
 let output=null,probe=null,soundState='',checkSerial=0;
 function closeSound(){
- let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};blowing={};band=lane=null;checkSerial++;soundState='';
+ let old=audio;audio=null;output=probe=noiseBuffer=null;buses={};blowing={};band=lane=onNow=null;checkSerial++;soundState='';
  try{old?.close?.()?.catch?.(()=>{})}catch{}
 }
 function unlockAudio(gesture=true){

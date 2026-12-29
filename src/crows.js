@@ -67,7 +67,7 @@ function takeGift(){
  else if(g.t==='tank'){q.took[g.id]=(q.took[g.id]||0)+1;returnGathered(g.id)}
  else if(g.t==='twig'){if(yardHas('twigs')<BASKET)returnGathered('twigs')}
  else{q.coins+=g.n;state.coins+=g.n}
- fx('win');save();return g
+ fanfare(g.nest?'grand':'treasure');save();return g
 }
 function validCrows(s){
  const q=s.crows,nat=(x,most=1e6)=>Number.isSafeInteger(x)&&x>=0&&x<=most,time=x=>nat(x,1e14),has=id=>trinkets.some(a=>a[0]===id),all=(o,f)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(f);

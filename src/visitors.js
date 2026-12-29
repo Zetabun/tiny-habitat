@@ -26,7 +26,7 @@ function shopData(s=state){
 }
 function earns(n){
  let before=reputation();state.rep=(state.rep||0)+n;
- if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fx('win')}
+ if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
 }
 function nextRank(){
  let r=reputation();if(r===6)return 'All perks unlocked';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)

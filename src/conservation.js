@@ -63,8 +63,8 @@ function candidate(q){
 }
 function openReserve(){rescueCheck();if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
 let better=[];
-function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fx('win');save()}
-function openRestored(){doneID=state.reserve.news.shift();show('restored');fx('win');save()}
+function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fanfare('grand');save()}
+function openRestored(){doneID=state.reserve.news.shift();show('restored');fanfare('grand');save()}
 function openNotice(q){noticeID=q.id;show('notice')}
 // A species keeps its name, status and notices to itself until it has been found.
 const met=k=>state.known.includes(k)||!!state.sorts?.[k]&&!breeds[k],noticeTitle=q=>met(q.kind)?q.title:'Mystery notice';
@@ -83,12 +83,17 @@ function redLinks(k,y){
  list.forEach(([s,label,fn],i)=>{btn(s,X-80+i*(w+3),y,w,24,fn,'gold',['map','book','leaf'][i]);hits.at(-1).label=label})
 }
 // One species on the Red List scale. It fills 190 units under y.
+// A safe status can hide falling numbers, so say so. A status looks at the risk of dying out, and not at how many have gone.
+function statusMeaning(k){
+ let code=redList[k][0],[,,,trend,where]=nature[k];
+ return code==='LC'&&trend==='down'?'Not close to dying out yet, but falling '+where+'.':redLevels[code][2]
+}
 function redCard(k,y){
- let [code,name,where,fact,tip]=redList[k],[label,colour,meaning]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
+ let [code,name,where,fact,tip]=redList[k],[label,colour]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
  txt(name,X,y,'j');frame(X-64,y+12,128,18,colour,'b','w');txt(label,X,y+17,'k');
  if(code==='FT'){frame(X-75,y+36,150,19,'#efe3fb','#7d5aa6','w',1);txt('Not on the Red List',X,y+42,'#5a3c80')}
  else scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||code!=='NE'?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
- txt(where,X,y+62,'c');textBlock(meaning,X,y+74,156,'b');
+ txt(where,X,y+62,'c');textBlock(statusMeaning(k),X,y+74,156,'b');
  let n=wrap(fact,150).length;textBlock(fact,X,y+101-(n>3?5:0),150,'j');
  frame(X-79,y+138,158,51,'#e1f3bc','j','w');txt('You can help',X,y+143,'j');textBlock(tip,X,y+156,146,'b')
 }
