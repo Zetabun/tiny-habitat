@@ -54,7 +54,7 @@ const rackShelf=['Large rack',0,1,3,1,0,''],builtIn=k=>k==='bays'||k==='rack'||k
 const sunShelf=['Sun shelf',0,1,3,1,0,''];
 // ---- The Moonlit collection. Each new species earns coins and a statue, and these counts earn something more.
 const moonTiers=[
- [1,'moonvine','Moonflowers','They climb inside every tank and open after dark.','moonflower'],
+ [1,'moonvine','Moonflowers','Up in every tank already! They open after dark.','moonflower'],
  [3,'moonpool','Moon pool','Ponds and water dishes hold the moon after dark.','moonpool'],
  [6,'nightsky','Night sky','New walls and floor for any room of your shop.','nightsky'],
  [10,'telescope','Telescope','Tap it on the shop floor to see the stars tonight.','telescope'],

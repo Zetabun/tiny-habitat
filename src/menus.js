@@ -98,6 +98,7 @@ function navCalls(){
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
  if(weekCall()||openGoals().some(([id,,goal],i)=>{let b=i<3?state.dayBook:state.weekBook;return b?.id===(i<3?dateKey(n):weekKey(n))&&(b.counts[id]||0)>=goal&&!b.paid.includes(id)}))out.add('Goals');
+ if(fairCall())out.add('Events');
  if(!state.interior&&state.known.length)out.add('Floor');
  return out
 }
@@ -107,7 +108,7 @@ function menuGroups(){
  return [
  ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['More to explore',[hub('My shop','shop',' '),hub('Collection','cardIcon',' '),hub('Reserve','leaf',' ')]]
+ ['More to explore',[hub('My shop','shop',42),hub('Collection','cardIcon',49),hub('Reserve','leaf',42),['Events','ribbon',()=>openFair(),fairShut(),36]]]
  ]
 }
 // Every row of menuInfo that a tile in the drawer leads to.
@@ -164,7 +165,7 @@ function menuView(){
  menuGroups().forEach(([title,list],g)=>{
  let v=y+6+g*49;txt(title,X-84,v,'c','left');rect(X-80+tw(title),v+3,164-tw(title),1,'p');
  list.forEach(([s,id,fn,old,line],i)=>{
- let w=line?56:42,x=X-86+i*(w+1),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+(line?28:21),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
+ let w=line||42,x=X-86+list.slice(0,i).reduce((n,a)=>n+(a[4]||42)+1,0),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+floor(w/2),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
  frame(x,v+10,w,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
  let icon=v+22;spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
  txt(s,mid,v+33,shut?'B':'b');

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.70.0';
+const VERSION='0.71.0';
 const CHANGES=[
+ ['0.71.0','Open days',[
+  'Show off three tanks to visitors every few days. Look for Events, under More.',
+  'Six themes, from Happy homes to Family day, with rosettes for each and coins to earn.',
+  'It unlocks once you have helped 3 visitors and named critters in 3 tanks.',
+  'Moonflowers now say they are already up, and See it shows them open in your tank.']],
  ['0.70.0','Photo challenges',[
   'Twelve moments to photograph, from a sleepy critter to one busy at play.',
   'The camera tells you when a moment counts. Each one pays 8 coins, once.',

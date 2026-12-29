@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 71 · Open days
+
+The third feature asked for with toys and photo challenges: a reason to look after several homes at once.
+
+- **An open day** (`src/open-days.js`) shows three tanks. `fairMarks` gives each up to 5 hearts: 1 for care, 2 for how well the home suits, 2 for the theme. A sleeping critter loses nothing.
+- **Six themes** (`fairThemes`) take turns, and the next one shows while resting, so there is time to get ready. Each must be possible on land and in water, apart from Fun and games, as toys are for land.
+- **Pay:** `FAIRBASE` (10) and 2 for each heart, so 40 at most, and `FAIRGOLD` (15) for the first gold of a theme. Then `FAIRREST` (3 days). It waits for the player and nothing is lost by missing one. In the balance check it is 7 to 11 coins a day.
+- **`holdFair` pays as the doors open.** The walk round is only a picture of the result, so closing it or the game loses nothing.
+- **Opening:** three visitors helped and a named critter in three tanks, then a page of its own (`fairnews` in `intros`). Until then the Events tile in More gives the reason.
+- `state.fair` holds how many, the last time and the best hearts for each theme. It is optional.
+- **Moonflowers looked as if they had to be placed.** They go up by themselves but stay in bud by day. The gift and the album now say so, and `seeDecor` goes to the tank and opens them for 12 seconds. Statues and the night sky give the reason while the shop floor is locked.
+- **The balance player had stopped housing critters** since 0.67.0, as a new variable hid its list of homes. Coins from 0.67.0 to 0.70.0 measured with it past the first day or two were too low. Fixed. It now also holds open days.
+
 ## Phase 70 · Photo challenges
 
 The second of the three features asked for with toys. A reason to use the camera, at the player's own pace.

@@ -45,7 +45,7 @@ function openAlbum(from=panel,pick=''){
 function moonAt(k){return (state.interior?.rooms||[]).findIndex(r=>r.items.some(a=>a.k===k))}
 // Takes a statue or the telescope to the shop floor, ready to be dragged into place.
 function placeMoon(k){
- dismiss();
+ let why=menuShut('Floor');if(why)return notify(why);dismiss();
  if(scene!=='floor'||!roomNow())openFloor();
  let at=moonAt(k);if(at>=0){roomID=at;return}
  placePiece(k)
@@ -54,7 +54,15 @@ function nightBox(x,y,w,h){
  frame(x,y,w,h,'a','n','z');rect(x+3,y+3,w-6,h-7,'#1c1f4d');
  for(let i=0;i<w*h/330;i++)if(sin(T*2+i)>-.5)dot(x+5+(i*47)%(w-10),y+5+(i*29)%(h-12),i%4?'x':'w')
 }
-let albumWet=false;
+let albumWet=false,bloomUntil=-1;
+// Moonflowers, the moon pool and the golden moon put themselves up. This goes to where they show, and opens the flowers for a while.
+function seeDecor(k){
+ if(k!=='goldmoon'&&!tank())return notify('Start with a tank');
+ let s=design(),up=!fitted(k);if(up){s.placed.push(k);save()}
+ dismiss();if(k==='goldmoon')return visitCounter();
+ if(scene!=='home')changeView('home');bloomUntil=T+12;
+ notify(k==='moonpool'?tank().cells.some(a=>['pond','dish'].includes(a.o)&&a.w)?'The water shines here':'Fill a pond or a dish to see it':'They open like this after dark')
+}
 function albumView(){
  let y=hubBox(335,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>!tierDone(q)),pick=albumPick||next?.[1]||'goldmoon';
  txt(m.got.length+' of '+kinds.length+' found',x+2,y+1,'j','left');txt('Next catch  '+round(moonChance()*100)+'%',X+83,y+1,'c','right');hit('About Moonlit',X+5,y-4,80,17,()=>openMoon());
@@ -70,8 +78,8 @@ function albumView(){
  let q=moonTiers.find(a=>a[1]===pick),v=y+128;frame(x,v,170,50,'w','d','g');
  if(q){
  let has=tierDone(q),left=q[0]-m.got.length;oval(x+22,v+24,17,17,has?'#2b2f66':'p');spr(q[4],x+22,v+24,2,false,has?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(q[2],x+44,v+5,'j','left');if(!has)textBlock(q[3],x+44,v+17,122,'b','left',10);else textBlock(q[3],x+44,v+17,pick==='telescope'||pick==='nightsky'||decor[pick]?80:122,'b','left',9);
- if(has)btn(pick==='telescope'?moonAt(pick)>=0?'See it':'Place':decor[pick]?'Decor':'Use it',x+126,v+13,41,24,()=>{if(pick==='telescope')placeMoon(pick);else if(decor[pick]){decorPage=floor(keys(decor).indexOf(pick)/6);show('decor')}else useNightSky()},'green');
+ txt(q[2],x+44,v+5,'j','left');if(!has)textBlock(pick==='moonvine'?'They climb inside every tank and open after dark.':q[3],x+44,v+17,122,'b','left',10);else textBlock(q[3],x+44,v+17,pick==='telescope'||pick==='nightsky'||decor[pick]?80:122,'b','left',9);
+ if(has)btn(pick==='telescope'?moonAt(pick)>=0?'See it':'Place':decor[pick]?fitted(pick)?'See it':'Put up':'Use it',x+126,v+13,41,24,()=>{if(pick==='telescope')placeMoon(pick);else if(decor[pick])seeDecor(pick);else useNightSky()},'green');
  else txt(left+' more',X+81,v+5,'c','right')
  }else{
  let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);
@@ -87,7 +95,7 @@ function albumView(){
  btn(albumFrom?'Back':'Done',x,w+60,170,26,()=>albumFrom?show(albumFrom):dismiss(),albumFrom?'gold':'green')
 }
 function useNightSky(){
- dismiss();if(scene!=='floor'||!roomNow())openFloor();
+ let why=menuShut('Floor');if(why)return notify(why);dismiss();if(scene!=='floor'||!roomNow())openFloor();
  let r=roomNow();r.paper=r.floor=6;arranging=null;fx('win');save();notify('The night sky is up!')
 }
 // Opens by itself for each statue or reward, one at a time.
@@ -101,9 +109,9 @@ function moonGiftView(){
  txt(q?q[2]:'Moonlit '+callKind(moonFace(id)),X,y+118,'j');textBlock(q?q[3]:'A glowing statue for your shop floor, and '+MOONGIFT+' coins.',X,y+132,158,'b');
  let n=moonCount(),next=moonTiers.find(a=>!tierDone(a));txt(n+' of '+kinds.length+' found'+(next?'   /   next reward at '+next[0]:''),X,y+161,'c');
  let piece=q?id==='telescope'?id:'':statueOf(id);
- btn('Album',x,y+176,piece||id==='nightsky'?55:84,32,()=>{let k=id;dismiss();openAlbum('',k)},'gold','');
- if(piece)btn('Place it',X-28,y+176,56,32,()=>placeMoon(piece),'gold');else if(id==='nightsky')btn('Use it',X-28,y+176,56,32,useNightSky,'gold');
- btn('Lovely!',piece||id==='nightsky'?X+30:X+1,y+176,piece||id==='nightsky'?55:84,32,dismiss)
+ let shown=!!decor[id],three=piece||shown||id==='nightsky';btn('Album',x,y+176,three?55:84,32,()=>{let k=id;dismiss();openAlbum('',k)},'gold','');
+ if(piece)btn('Place it',X-28,y+176,56,32,()=>placeMoon(piece),'gold');else if(id==='nightsky')btn('Use it',X-28,y+176,56,32,useNightSky,'gold');else if(shown)btn('See it',X-28,y+176,56,32,()=>seeDecor(id),'gold');
+ btn('Lovely!',three?X+30:X+1,y+176,three?55:84,32,dismiss)
 }
 // ---- The sky through the telescope: the moon as it really is tonight, and a constellation for each Moonlit species found.
 function moonAge(n=now()){let p=((n-Date.UTC(2000,0,6,18,14))/DAY/29.530588853)%1;return p<0?p+1:p}

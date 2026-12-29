@@ -115,7 +115,7 @@ function seasonArt(k,x,y,dir=1){
 }
 function seasonPot(x,y,c,hi,lo){for(let j=0;j<9;j++){let w=9-floor(j/3);rect(x-w-1,y-9+j,2*w+3,1,'k');rect(x-w,y-9+j,2*w+1,1,c);rect(x-w,y-9+j,3,1,hi);rect(x+w-2,y-9+j,3,1,lo)}rect(x-8,y,17,1,'k');rect(x-11,y-12,23,4,'k');rect(x-10,y-11,21,2,c);rect(x-10,y-11,21,1,hi)}
 function moonVine(x,y,d){
- let night=clockPhase()==='Night';
+ let night=clockPhase()==='Night'||T<bloomUntil&&T>bloomUntil-20;
  for(let i=0;i<64;i++){let u=x+round(sin(i/7+d)*1.6);rect(u,y+i,1,1,i%5<3?'j':'a');if(i%11===4)leaf(u,y+i+2,i%2?d:-d,5,'a','l')}
  [[7,5],[27,7],[48,5]].forEach(([v,q],i)=>{
  let u=x+d*q+round(sin((v+3)/7+d)),b=y+v+round(sin(T*.9+i+d)*.6);line(x,b+3,u,b+1,'j');

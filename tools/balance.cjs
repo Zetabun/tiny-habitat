@@ -71,7 +71,7 @@ function play(){
  for(let t of state.tanks)if(t.gone)t.was=true;
  for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&p.feeds){seen++;count['hungry on arrival, %']+=min(p.food,p.drink)<10;count['thirsty on arrival, %']+=p.drink<10;count['health, average']+=p.health}
  let real=careAward;careAward=(p,id,c)=>{let a=state.coins;real(p,id,c);awards+=state.coins-a};
- tick(clock);careAward=real;let tip=(state.street?.tips||0)-tips;flow['bay tips']=(flow['bay tips']||0)+tip;flow.ribbons=(flow.ribbons||0)+awards;let homes=(state.homes?.news||[]).reduce((n,a)=>n+prizeSum(a),0);if(state.homes){if(homes)mark('first home reward');if(state.homes.news.some(a=>a.ids.includes('home')))mark('first perfect home');state.homes.news=[]}flow['home rewards']=(flow['home rewards']||0)+homes;flow['daily visit']=(flow['daily visit']||0)+state.coins-before-tip-awards-homes;
+ tick(clock);careAward=real;let tip=(state.street?.tips||0)-tips;flow['bay tips']=(flow['bay tips']||0)+tip;flow.ribbons=(flow.ribbons||0)+awards;let prize=(state.homes?.news||[]).reduce((n,a)=>n+prizeSum(a),0);if(state.homes){if(prize)mark('first home reward');if(state.homes.news.some(a=>a.ids.includes('home')))mark('first perfect home');state.homes.news=[]}flow['home rewards']=(flow['home rewards']||0)+prize;flow['daily visit']=(flow['daily visit']||0)+state.coins-before-tip-awards-prize;
  for(let t of state.tanks)if(t.gone&&!t.was){count['went exploring']++;t.was=true}else if(!t.gone)t.was=false;
  state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby in the carrier')}});
  // The Back Garden: whatever is scarcest in the basket first. Run with GARDEN=off to compare.
@@ -106,6 +106,7 @@ function play(){
  for(let e of state.incubator?.eggs||[])if(e){e.wet=max(e.wet,MIST);if(eggStatus(e).turn)turnEgg(e)}
  // The day's small jobs, then the visitors.
  if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);earns(1);state.coins+=pay}}))}
+ if(typeof fairReady==='function'&&fairReady())(state.intro??={}).fair??=clock;if(typeof fairCall==='function'&&fairCall()){mark('first open day');track('open days',holdFair);fairShow=null;count['open days held']=(count['open days held']||0)+1;count['open day golds']=Object.values(state.fair.best).filter(n=>n>=13).length;dismiss()}
  track('visitors',()=>{for(let end=clock+opt.stay*60000;clock<end;clock+=91000){let id=caller(clock);if(id<0)continue;let t=state.tanks.find(t=>t.pet?.name&&jobFor(id,t).ok);if(id===4&&!t){t=state.tanks.find(t=>t.pet?.name);if(t&&state.coins>=6)buy(t,'twigs')}if(!t||!jobFor(id,t).ok){passVisit?.(state.street.turn);continue}let task=jobFor(id,t);if(task.options.length&&Math.random()<.4)serve(id,t,state.street.turn,task.options.find(o=>o!==task.answer));serve(id,t,state.street.turn,task.answer);visitResult=null;dismiss()}});
  if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}

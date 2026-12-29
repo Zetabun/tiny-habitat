@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.70.0 · Phase 70 · 29 December 2026
+Game version 0.71.0 · Phase 71 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -41,6 +41,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
 | Water plants, pond book, cuttings, fish and plant help, water toys, snails, shrimps | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `pondScene` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
 | Photo challenges, their prints and photo string | photo-challenges fieldbook play | `snaps` `snapNow` `snapPhoto` `snapsView` `printString` | Phase 70 | phase700 |
+| Open days: themes, hearts, rosettes | open-days | `fairThemes` `fairMarks` `holdFair` `fairShowView` | Phase 71 | phase710 |
 | Toys on land, and pages that introduce a new part once | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Large hiding places and backdrops in water tanks | hideouts water-tank building | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` `footprint` | Phase 51 | phase510 |
 | Map areas: River and Lake, Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
@@ -112,11 +113,11 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## Tests
 
-- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run the suites in the table, then everything before a release.
-- Suites use a stand-in canvas, so they cannot judge how things look or sound.
-- `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Run it before a release, and add a check there for anything only a browser can do. Webkit is Safari's engine, but not an iPhone.
+- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table.
+- Suites use a stand-in canvas: they cannot judge looks or sound.
+- `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Add a check there for anything only a browser can do. Webkit is Safari's engine.
 - The runner also stops on text that leaves its box, or under 7 units below a page's last button (`tools/spill.cjs`).
-- **No test may depend on today's date.** Set `Date.now` in every run. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
+- **No test may depend on today's date.** Set `Date.now`. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.
 
 ## More detail

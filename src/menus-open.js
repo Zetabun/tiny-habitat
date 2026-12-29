@@ -36,6 +36,7 @@ const menuInfo={
  Finds:['jarIcon','',()=>(state.finds||[]).length>0,'Forage in Explore first'],
  Status:['badgeIcon','',()=>state.known.length>1,'Find 2 species first'],
  Kinds:['paw','Some critters come in four kinds, each a real species. See who you have met.',()=>state.known.length>3&&keys(breeds).some(met),()=>state.known.length>3?'Keep catching critters first':'Find 4 species first'],
+ Events:['ribbon','',()=>introOpen('fair'),()=>fairShut()||'Open days start very soon'],
  Photos:['camera','',()=>introOpen('snaps'),()=>snapsShut()||'Photo challenges open very soon'],
  Friends:['heart','Old friends who went back to the wild are remembered here.',()=>state.friends?.length>0,'Opens after your first goodbye']
 };
