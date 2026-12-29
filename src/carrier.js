@@ -24,7 +24,7 @@ function critterView(){
  btn('Find it a home',X-85,y+214,170,30,()=>critterTab=1,'green','leaf')
  }else homeTab(p,y+101);
  btn('Carrier',X-85,y+250,84,26,()=>show('carrier'),'gold','carrier');
- btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? It will return to the wild for good. You get 8 coins.',()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
+ btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
 }
 // Nowhere to live yet: every bay is open and full, and nobody at home could pair with it.
 const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));
@@ -103,6 +103,6 @@ function catchView(){
  else if(meantFor(p)){let who=petName(meantFor(p).pet);btn('Take it to '+who,X-85,y+214,170,31,()=>takeHome(p),'green','heart')}
  else if(noHome(p)){btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(),X,y+281,'c')}
  else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
- let away=baby||!menuShut('Map');if(away)btn(nest?'Later':baby?'Carrier':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>nest?dismiss():show(baby?'carrier':'wild'),'gold');
+ let away=baby||!menuShut('Map');if(away)btn(nest?'Later':baby?'Carrier':p.yard?'Back to the garden':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>nest?dismiss():p.yard&&!baby?openYard():show(baby?'carrier':'wild'),'gold');
  if(p.moonlit){btn('What is this?',away?X+1:X-85,y+250,away?84:170,26,()=>openMoon(),'dark','moon');hits.at(-1).label='About Moonlit'}
 }

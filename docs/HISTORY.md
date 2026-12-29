@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 60 · Garden life
+
+Common critters found by looking, and plants that only the garden grows. Everything is in `src/garden-life.js` and saved inside `state.yard`.
+
+- **Finds** (`hideCritter`): at most one a day, chosen when the garden is first opened that day and saved, so opening it again changes nothing. Nobody hides on the first visit. The next one is certain. After that the chance is 25%, plus 10% for each wild plot left alone for a day, halved in winter.
+- Woodlice and snails hide under logs and twigs, crickets and ladybirds in long grass, ladybirds and woodlice in leaves. They are ordinary critters with `p.yard` set. `freeFee` pays nothing when one is set free, so the garden cannot be farmed. Traps are still the only way to meet anybody else.
+- **Bait:** cutting long grass can turn up an aphid for a player with the soft brush, sharing the limit of one a day with the worm under the log.
+- **Pots** (`potUp`, `liftPot`): two by the door, once three plots are clear. A plant takes three days, and one wild plot must be fully grown to take it from. The four plants are in `giftOnly`: used, packed back in the basket, never bought or sold.
+- **Balance:** `tools/balance.cjs 14 8`, before and after: species on day 14 were 12, 23, 12, 26 and then 11, 22, 11, 26. Bays opened on the same days.
+
+Sources: log piles, dead wood and who lives there (rspb.org.uk, rhs.org.uk and buglife.org.uk). Long grass as shelter (rhs.org.uk, buglife.org.uk). Ladybirds in winter (rhs.org.uk, RSPB community blog). Oxeye daisy (plantlife.org.uk, wildlifewatch.org.uk). Wild strawberry (woodlandtrust.org.uk; runners from rhs.org.uk). Teasel and its water cups (PubMed 21445274). Foxglove: two-year life, bumblebees and poison (rhs.org.uk, hort.extension.wisc.edu).
+
 ## Phase 59 · The crows
 
 **Asked for as a gentle version of a free chest on a timer.** Once six plots of the garden are clear (`CROWPLOTS`), a crow comes. It lives in `src/crows.js` and `state.crows`.

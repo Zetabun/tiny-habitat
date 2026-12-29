@@ -41,8 +41,9 @@ function workPlot(i){
  let [,k,sound,name]=yardWork[job],p=g.plots[i],[x,y]=plotPoint(i);
  g.used++;g.done++;g.last=job;p.n++;p.at=floor(n);fx(sound);dust(x,y);
  let room=yardHas(k)<BASKET,msg=room?name+'  +1':'Your basket has enough '+name.toLowerCase();if(room)g.basket[k]=yardHas(k)+1;
- // One young worm a day at most, and only for a player who keeps worms.
- if(job==='lift'&&g.worm!==g.day){let a=insectary();if(a.gear[0]&&a.caught[0]<4){a.caught[0]++;g.worm=g.day;msg=(room?name+' and a':'A')+' young worm!'}}
+ // One young bait animal a day at most, and only for a player who has the tool for it: a worm under a log, or an aphid on long grass.
+ let bait={lift:0,cut:1}[job];
+ if(bait!=null&&g.worm!==g.day){let a=insectary();if(a.gear[bait]&&a.caught[bait]<4){a.caught[bait]++;g.worm=g.day;msg=(room?name+' and a':'A')+['  young worm!','n aphid!'][bait].replace('  ',' ')}}
  yardFly={k,x,y,at:T};notify(p.n>2&&!wildPlots.includes(i)?'Plot cleared!  '+(room?name+' +1':''):msg);save();return true
 }
 // ---- Used by building.js. Garden things are used before bought ones.
@@ -64,7 +65,7 @@ function validYard(s){
 }
 // ---- The scene.
 let yardFly=null,yardArt=null,guestCard='';
-function openYard(){let first=!state.yard;leaveGame();cameFrom=null;yard();growYard();scene='yard';tool='';zoom=null;arranging=null;dismiss();if(first)show('newyard');save()}
+function openYard(){let first=!state.yard;leaveGame();cameFrom=null;yard();growYard();hideCritter();scene='yard';tool='';zoom=null;arranging=null;dismiss();if(first)show('newyard');save()}
 function yardArea(){let wall=clamp(floor(H*.17),58,92),top=36+wall,bottom=H-66,w=186;return {l:X-93,top,w,h:bottom-top,wall,pw:62,ph:(bottom-top)/4}}
 function plotPoint(i){let a=yardArea();return [round(a.l+a.pw*(i%3+.5)),round(a.top+a.ph*(floor(i/3)+.5))]}
 // Tussocks: a dark foot, then blades fanning out of it. Each has its own height and shade, so a plot is never one flat noise.
@@ -146,9 +147,9 @@ function garden(){
  let left=yardLeft();
  g.plots.forEach((p,i)=>{
  let [x,y]=plotPoint(i),job=yardJob(i);if(job)hit(yardWork[job][0]+', plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>workPlot(i));else hit('Cleared plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>notify('All clear. Room for something later'));
- if(job&&left&&!panel){let v=round(y+a.ph/2-10);alpha(.92,()=>box(x-8,v-8,16,16,'k'));box(x-7,v-7,14,14,'h');spr({cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]in sprites?{cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]:'log',x,v)}
+ if(job&&left&&!panel&&g.find?.plot!==i){let v=round(y+a.ph/2-10);alpha(.92,()=>box(x-8,v-8,16,16,'k'));box(x-7,v-7,14,14,'h');spr({cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]in sprites?{cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]:'log',x,v)}
  });
- crowScene();
+ potScene();crowScene();rustle();
  // Someone comes by if the garden suits them.
  let k=yardGuest();
  if(k){let i=k==='Song thrush'?g.plots.findIndex(p=>p.n>2):k==='Robin'?max(0,g.plots.findIndex((p,j)=>p.n&&yardPlan[j][p.n-1]==='lift')):guestSpot(k),[x,y]=plotPoint(i),fly=['Bumblebee','Ringlet'].includes(k),u=x+(fly?round(sin(T*1.3)*17):-13),v=y-6+(fly?round(cos(T*2.1)*6)-6:abs(sin(T*4))>.93?-2:0);
@@ -171,11 +172,13 @@ function guestsView(){
  btn('Done',X-85,y+251,170,27,dismiss)
 }
 function gatheredView(){
- let y=modalBox(262,'Garden basket');yard();
- gathered.slice(0,4).forEach((k,i)=>{let x=X-85+i%2*86,v=y+i*0+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23,n?1:1);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=BASKET?' full':''),x+33,v+26,n?'j':'c','left')});
- let extra=keys(crowGifts).filter(yardHas);if(extra.length){txt('From the crows',X-83,y+108,'j','left');extra.slice(0,6).forEach((k,i)=>{let x=X-85+i*28.7;frame(round(x),y+118,27,34,'w','d','h');spr(k,round(x)+13,y+129);txt('x'+yardHas(k),round(x)+13,y+139,'j')})}else textBlock('Yours to use in any land tank. Find them in My supplies. Garden things are never sold, and packing one up puts it back here.',X,y+107,166,'b');
- btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(yardHas);if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
- btn('Done',X-85,y+189,170,27,dismiss,'gold')
+ // Everything that is not one of the four basics shares a tray below them, five to a row.
+ let extra=gathered.slice(4).filter(yardHas).slice(0,10),rows=Math.ceil(extra.length/5),up=max(0,rows*36-32),y=modalBox(262+up,'Garden basket');yard();
+ gathered.slice(0,4).forEach((k,i)=>{let x=X-85+i%2*86,v=y+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=BASKET?' full':''),x+33,v+26,n?'j':'c','left')});
+ if(rows){txt('Grown here, or from the crows',X-83,y+105,'j','left');extra.forEach((k,i)=>{let x=round(X-85+i%5*34.2),v=y+117+floor(i/5)*36;frame(x,v,33,35,'w','d','h');spr(k,x+16,v+14);txt('x'+yardHas(k),x+16,v+24,'j')})}
+ else textBlock('Yours to use in any land tank. Find them in My supplies. Garden things are never sold, and packing one up puts it back here.',X,y+107,166,'b');
+ btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158+up,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(yardHas);if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
+ btn('Done',X-85,y+189+up,170,27,dismiss,'gold')
 }
 function newYardView(){
  let y=modalBox(276,'The Back Garden');frame(X-85,y,170,52,'#4c7a3c','j','l');for(let q=0;q<26;q++)line(X-81+q*6.4,y+48,X-80+q*6.4+q%3-1,y+22+q*7%13,q%2?'l':'m');spr('robinBird',X-40,y+16,2);spr('log',X+34,y+30,2);

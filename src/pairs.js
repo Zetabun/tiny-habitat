@@ -38,9 +38,11 @@ function settle(t,p,n=now()){
 }
 // The profile, games and photos follow one partner at a time.
 function swapPair(t){if(!t.mate)return;[t.pet,t.mate]=[t.mate,t.pet];tidyPlaces(t,t.pet);den(t,t.pet);reaction=null;finger=null}
+// A garden find goes back to the garden, so it pays nothing.
+const freeFee=p=>p.yard?0:8;
 function setFree(p){
  let bag=carried(),i=bag.indexOf(p);if(i<0)return false;
- bag.splice(i,1);if(p.name)remind(p,now());leaveTree(p,now());state.coins+=8;save();return true
+ bag.splice(i,1);if(p.name)remind(p,now());leaveTree(p,now());state.coins+=freeFee(p);save();return true
 }
 // Nobody dies. At the end of a long life a critter waits three days for a goodbye, then goes home by itself.
 function growOld(t,p,n){
