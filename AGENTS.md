@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.67.1 · Phase 67 · 29 December 2026
+Game version 0.68.0 · Phase 68 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -24,7 +24,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, drinking, live bait | care bait | `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` `baitNewsView` | Phase 66, Phase 34, Phase 5.1 | phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
-| Home rewards, tank coins | home-rewards habitat-fit | `checkHomes` `homePrizes` `homeTip` `digTime` `digArt` | Phase 67 | phase670 |
+| Home rewards, tank coins, ways to earn | home-rewards earning visitors | `checkHomes` `homePrizes` `digTime` `earnRows` `WELCOME` | Phase 68, Phase 67 | phase680 phase670 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
 | Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 49, Phase 48, Phase 46 | phase490 phase480 phase460 |
@@ -114,7 +114,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## Tests
 
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run the suites in the table, then everything before a release.
-- Each suite runs the real script with a stand-in canvas, so it cannot judge how things look or sound.
+- Suites use a stand-in canvas, so they cannot judge how things look or sound.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Run it before a release, and add a check there for anything that depends on the browser itself. Webkit is Safari's engine, but not an iPhone.
 - The runner also stops on text that leaves its box, or under 7 units below a page's last button (`tools/spill.cjs`).
 - **No test may depend on today's date.** Set `Date.now` in every run. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
@@ -123,7 +123,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## More detail
 
 - `docs/GAME.md`: how the game plays today, the save format, what the older suites cover and later work.
-- `docs/HISTORY.md`: what changed in each release and why.
+- `docs/HISTORY.md`: what changed and why.
 - `docs/NEW-CRITTER.md`: everything a new critter needs.
 - `docs/SOURCES.md`: what a commercial game may use, and what is still to settle.
 - `Tiny Habitat Game Design Document.pdf`: the original long plan.

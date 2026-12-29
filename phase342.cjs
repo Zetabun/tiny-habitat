@@ -54,12 +54,12 @@ function run(){
  const second=(kind,at=noon)=>{let t=starter(kind,at);care(t,'food',20);clean(t,0);t.step=8;quiet();draw();dismiss();return t};
  {let t=starter();assert(!homeDone()&&!bayGoal(1)&&!bayReady(1));assert.equal(nextGoal(),null);state.coins=500;openBay(1);assert(sees('Finish your first habitat'));assert(!has('Unlock bay'));every(layout);dismiss();assert.equal(roomSoon(),'Finish your first habitat first');
  t=second('Woodlouse');t.pet.good=0;assert(!state.awards.includes('Settled in'));assert(bayReady(1)&&!bayReady(2));
- state.coins=149;openBay(1);assert(sees('Care and games earn coins.')&&sees('Need 1 more coins'));assert(!has('Unlock bay'));every(layout);dismiss();
+ state.coins=149;openBay(1);assert(sees('Tap below for ways to earn.')&&sees('Need 1 more coins'));assert(!has('Unlock bay'));every(layout);dismiss();
  state.coins=150;openBay(1);assert(sees('This shelf space is ready.'));every(layout);let go=hits.find(h=>h.label==='Unlock bay').fn;go();go();assert.equal(state.slots,2);assert.equal(state.coins,0,'Paid once');ok();
  // The quick second trap is still there for whoever buys the bay first.
  assert(soonTrip());assert(setTrap(0,0,0,clock,()=>.5));assert(state.wild.set.short);ok()}
  // Menus still open one at a time: a home that could buy bay 2 has not opened More by itself.
- {let t=second('Woodlouse');state.coins=500;assert(bayReady(1));draw();for(let k of ['Book','More','Goals','Guide','Routine','Counter'])assert(menuShut(k),k);let g=nextGoal();assert(g.s.includes('Bay 2 is ready'));state.coins=20;g=nextGoal();assert(g.s.includes('Save 170')&&g.n===20);g.go();assert.equal(scene,'bays','Goals is still closed');checkMenus();assert(menuShut('Goals'));
+ {let t=second('Woodlouse');state.coins=500;assert(bayReady(1));draw();for(let k of ['Book','More','Goals','Guide','Routine','Counter'])assert(menuShut(k),k);let g=nextGoal();assert(g.s.includes('Bay 2 is ready'));state.coins=20;g=nextGoal();assert(g.s.includes('Save 170')&&g.n===20);g.go();assert.equal(panel,'earn','It lists ways to earn');assert(sees('Bay 2 and a tank  20/170'));every(layout);{let g=hits.find(h=>h.label==='Goals').fn;g();assert.equal(panel,'earn','Goals is still closed')}dismiss();changeView('bays');dismiss();zoom=null;checkMenus();assert(menuShut('Goals'));
  state.wild.trips=2;assert(!madeFriends());state.awards.push('Settled in');assert(madeFriends())}
  // Anyone who earned it the old way keeps it, whatever their tank says.
  {let t=starter();state.awards=['Settled in'];state.known=[];t.step=3;assert(!homeDone()&&bayReady(1))}

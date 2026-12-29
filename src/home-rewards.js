@@ -1,7 +1,7 @@
 // Rewards for a home that suits its critter, and coins that turn up while the player looks at a tank.
 // t.won holds likes and home: when this tank earned each reward. A tank earns each once, whoever lives in it later.
 // state.homes.news lists the rewards the player has not been shown yet. They are already paid.
-const homePrizes={likes:['Favourite things',25],home:['Perfect home',75]},prizeIds=['likes','home'];
+const homePrizes={likes:['Favourite things',40],home:['Perfect home',75]},prizeIds=['likes','home'];
 const prizeSum=a=>a.ids.reduce((n,k)=>n+homePrizes[k][1],0);
 // Runs with the clock, never while drawing. The first time an older save is opened, homes that already qualify are paid.
 function checkHomes(n=now()){

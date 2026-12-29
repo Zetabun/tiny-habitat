@@ -76,7 +76,7 @@ function run(){
  console.log('Five kinds of question for every species passed');
  // ---- The bonus is for the first answer only. Mistakes cost nothing else.
  for(let id of [0,3]){
- let t=resident('Cricket',{stats:[8,2,3,4,5]}),q=visit(id,t),c=state.coins,rep0=state.rep||0;assert(sees('Right first time  +8 coins'));tap(q.answer);assert.equal(state.coins,c+8);assert(sees('Right first time!')&&sees('+8 coins'));assert.equal(shopData().served,1);ok();
+ let t=resident('Cricket',{stats:[8,2,3,4,5]}),q=visit(id,t),c=state.coins,rep0=state.rep||0;assert(sees('Right first time  +16 coins'));tap(q.answer);assert.equal(state.coins,c+16,'8 and a welcome tip');assert(sees('Right first time!')&&sees('+16 coins'));assert.equal(shopData().served,1);ok();
  q=visit(id,t,1,id+6);c=state.coins;let wrong=q.options.find(a=>a!==q.answer);tap(wrong);assert.equal(state.coins,c);assert.equal(shopData().served,0);assert.equal(caller(),id);assert.equal(toast,q.clue);assert(sees('Not quite. Still  +7 coins'));
  tap(wrong);assert.equal(state.coins,c);serve(id,t,id+6,'Nonsense');assert.equal(state.coins,c);
  // Closing the visit, or the game, does not bring the bonus back.

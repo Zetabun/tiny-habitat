@@ -183,7 +183,7 @@ function nextGoal(){
  if(practice||!state.tanks.length)return null;
  let found=state.known.length,bays=()=>changeView('bays'),book=()=>{tab=0;show('book')};
  if(state.slots===1){
- if(bayReady(1))return state.coins>=BAY2?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:BAY2,of:BAY2,icon:'coin',go:bays}:{s:'Save '+BAY2+' coins for bay 2 and a tank.',n:state.coins,of:BAY2,icon:'coin',go:menuShut('Goals')?bays:()=>show('goals')};
+ if(bayReady(1))return state.coins>=BAY2?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:BAY2,of:BAY2,icon:'coin',go:bays}:{s:'Save '+BAY2+' coins for bay 2 and a tank.',n:state.coins,of:BAY2,icon:'coin',go:()=>show('earn')};
  return null
  }
  if(smallTanks().length<state.slots)return {s:'Set up a habitat in bay '+(smallTanks().length+1)+'.',n:smallTanks().length,of:state.slots,icon:'bays',go:bays};

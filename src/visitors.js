@@ -112,7 +112,9 @@ let browsingBay=0,visitResult=null,wrongTry={turn:-1,list:[]};
 function meetCustomer(){
  let id=caller();browsingBay=id>=0?bestBay(id):0;visitResult=null;show('visitor')
 }
-function extraPay(id){return (shopData().regulars[id]>0?2:0)+cosyTip()}
+// The first time each visitor is helped they leave a one-off welcome tip. After that they are a regular and add a little each time.
+const WELCOME=8;
+function extraPay(id){return (shopData().regulars[id]>0?2:WELCOME)+cosyTip()}
 function serve(id,t,turn,answer){
  let n=now(),s=refreshStreet(n);
  if(visitResult||caller(n)!==id||turn!==s.turn||!state.tanks.includes(t)||!t.pet?.name)return;
@@ -123,9 +125,9 @@ function serve(id,t,turn,answer){
  wrongTry.list.push(answer);s.miss=turn;fx('tap');save();return notify(task.clue)
  }
  if(id===4)t.bag.twigs--;
- let bonus=extraPay(id),pay=task.price+bonus+task.bonus;
+ let meet=!s.regulars[id],bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
- visitResult={id,pay,first:!!task.bonus};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
+ visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
 }
 function passVisit(turn){
  let s=refreshStreet(now());if(caller()<0||s.turn!==turn)return;
@@ -164,8 +166,8 @@ function visitorView(){
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
  if(visitResult){
  txt('Thank you!',X,y+84,'j','center',2);
- txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');if(visitResult.first)txt('Right first time!  '+FIRST_TRY+' coin bonus',X,y+127,'r');
- textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143,146);
+ txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
+ textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143+(extra.length>1?13:0),146);
  let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
  if(!state.tanks[browsingBay]?.pet?.name)browsingBay=bestBay(id);

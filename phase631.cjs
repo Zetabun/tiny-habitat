@@ -49,7 +49,8 @@ function run(){
   let ask=n=>{beat(n);return cosyHint(t)};
   assert(ask(3)[0].includes('nowhere to drink'));assert.equal(ask(1),null);assert.equal(ask(2),null);ask(3)[1]();assert.equal(panel,'shop');assert.equal(selected,'dish');panel='';
   build(t,'dish',40);t.bag.water=2;assert(ask(3)[0].includes('Now fill it up'));ask(3)[1]();assert.equal(tool,'water');assert.equal(cosyHint(t),null,'Never over a tool');place(t,'water',40,clock);tool='';
-  let s=bayFit(t).score;assert(s<80);assert(ask(3)[0].includes(s+'% right for Fern'));ask(3)[1]();assert.equal(panel,'fit');every(layout);panel='';
+  let s=bayFit(t).score;assert(s<80);assert(ask(3)[0].includes('A perfect home earns 115 coins!'));ask(3)[1]();assert.equal(panel,'likes');every(layout);panel='';
+  t.won={likes:1};assert(ask(3)[0].includes(s+'% right for Fern. A perfect home earns 75 coins!'));ask(3)[1]();assert.equal(panel,'fit');panel='';t.won={likes:1,home:1};assert(ask(3)[0].includes('Tap here to make it cosier'));delete t.won;
   state.known=kinds.slice(0,5);assert.equal(ask(3),null,'Only for a new shop');state.known=['Snail'];t.water=1;assert.equal(ask(3),null);delete t.water}
  // ---- A second critter with nowhere to live asks for bay 2, and the price always includes a tank.
  {let t=resident('Snail');t.pet.name='Fern';state.menus={open:Object.keys(menuInfo),fresh:[],news:[],at:clock};let p=caughtOne('Ladybird');state.slots=1;quiet();assert.equal(BAY2,bayCosts[1]+20);

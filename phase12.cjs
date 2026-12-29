@@ -106,7 +106,7 @@ function run(){
  // A cosier shop pays a little more, and the offer always matches the payment.
  for(let [n,tip] of [[0,0],[7,0],[8,1],[18,1],[19,2],[30,2]]){
  let d=floorOpen();d.rooms.push({paper:0,floor:0,items:[]},{paper:0,floor:0,items:[]});d.rooms[0].items=[];roomID=0;for(let k of pieces.slice(0,n)){d.owned[k]=1;for(let r of d.rooms){let at=freeSpot(r,k);if(at){r.items.push({k,...at});break}}}ok();assert.equal(cosyScore(),n);assert.equal(cosyTip(),tip,n+' pieces');
- let t=tank(),p=makePet({...rollCritter('Cricket'),breed:0,stats:[8,2,3,4,5]},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);let s=refreshStreet(clock);s.next=0;s.turn=0;meetCustomer();let c=state.coins;assert(sees('+'+(8+tip)+' coins'));tap(jobFor(0,t).answer);assert.equal(state.coins,c+8+tip);dismiss()
+ let t=tank(),p=makePet({...rollCritter('Cricket'),breed:0,stats:[8,2,3,4,5]},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);let s=refreshStreet(clock);s.next=0;s.turn=0;meetCustomer();let c=state.coins;assert(sees('+'+(8+WELCOME+tip)+' coins'));tap(jobFor(0,t).answer);assert.equal(state.coins,c+8+WELCOME+tip);dismiss()
  }
  {let d=floorOpen();d.owned.stool=5;d.rooms[0].items=[0,1,2,3,4].map(x=>({k:'stool',x,y:3}));assert.equal(cosyScore(),1,'Copies count once');show('cosy');assert(sees('1 different piece on show'))}
  console.log('Visitors, browsers and cosy tips passed');

@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 68 · Ways to earn
+
+Asked for: a check of how coins feel early on, after a new player struggled to afford the second tank and felt stuck.
+
+- **What was measured:** four kinds of beginner, minute by minute, from a new game. Before, a typical one could afford bay 2 and its tank (170 coins) after 9 to 15 hours, time away included. Nobody ran out of coins, but nothing said where to find more, and the second critter waited in the carrier.
+- **Ways to earn** (`src/earning.js`): `earnRows` lists every source with its pay, ready ones first. A row that is not ready says why: closed menu, used up today, or nothing to clean. It never pays anything itself. A new source of coins needs a row, and seven rows are the most that fit.
+- It opens from the short-of-coins buttons in `bayView` and `newTankView`, from the bay 2 goal and from `roomHint`.
+- **The welcome tip:** the first time each of the six visitors is helped they add `WELCOME` (8) coins, inside `extraPay`, so every price shown includes it. It is a one-off, worth 48 in all. A regular still adds 2.
+- **Favourite things pays 40, not 25.** The favourites can cost up to 38 coins, so it could lose money. A tank now earns 115 in all. Tanks that already earned the 25 are not topped up.
+- `cosyHint` names the coins a perfect home earns, and leads to the favourites first.
+- **After:** a typical beginner can afford it in about an hour. One who never opens the counter or follows a hint still needs about a day. Bay 2 stays at 150 and the tank at 20.
+
 ## Phase 67.1 · Room to stretch
 
 Asked for: critters on the shop floor looked too big for their tanks, and the Living tank box ended abruptly under its last buttons.

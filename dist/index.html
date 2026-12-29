@@ -1533,8 +1533,13 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.67.1';
+const VERSION='0.68.0';
 const CHANGES=[
+ ['0.68.0','Ways to earn',[
+  'Short of coins? A new page shows every way to earn them, and what is ready now.',
+  'Tap one and it takes you there. Find it when a new bay costs more than you have.',
+  'Every visitor leaves 8 extra coins the first time you help them.',
+  'A tank with all four favourite things now earns 40 coins instead of 25.']],
  ['0.67.1','Room to stretch',[
   'Critters and plants in the tanks on your shop floor are now the right size.',
   'Fish tanks on the shop floor are filled with water, with their plants in place.',
@@ -3766,7 +3771,7 @@ function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -4084,7 +4089,7 @@ function nextGoal(){
  if(practice||!state.tanks.length)return null;
  let found=state.known.length,bays=()=>changeView('bays'),book=()=>{tab=0;show('book')};
  if(state.slots===1){
- if(bayReady(1))return state.coins>=BAY2?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:BAY2,of:BAY2,icon:'coin',go:bays}:{s:'Save '+BAY2+' coins for bay 2 and a tank.',n:state.coins,of:BAY2,icon:'coin',go:menuShut('Goals')?bays:()=>show('goals')};
+ if(bayReady(1))return state.coins>=BAY2?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:BAY2,of:BAY2,icon:'coin',go:bays}:{s:'Save '+BAY2+' coins for bay 2 and a tank.',n:state.coins,of:BAY2,icon:'coin',go:()=>show('earn')};
  return null
  }
  if(smallTanks().length<state.slots)return {s:'Set up a habitat in bay '+(smallTanks().length+1)+'.',n:smallTanks().length,of:state.slots,icon:'bays',go:bays};
@@ -4158,12 +4163,13 @@ function cosyHint(t){
  let p=t.pet,beat=floor(T/10);if(!p?.name||t.water||state.known.length>4||tool||beat%3)return null;
  if(!t.cells.some(a=>a.o==='dish'||a.o==='pond'))return [p.name+' has nowhere to drink. Tap here for a water dish.',()=>{if(left(t,'dish'))tool='dish';else openShop('dish')}];
  if(left(t,'water')&&!t.cells.some((a,i)=>waterSource(t,i)))return ['Now fill it up. Tap here, then tap the '+(t.cells.some(a=>a.o==='dish')?'dish':'pond')+'.',()=>{tool='water'}];
- let score=bayFit(t).score;return score<80?['This home is '+score+'% right for '+p.name+'. Tap here to make it cosier.',()=>show('fit')]:null
+ let score=bayFit(t).score;if(!prizeLeft(t)&&score>=80)return null;
+ return prizeLeft(t)?[(t.won?.likes?'This home is '+score+'% right for '+p.name:p.name+' has a few favourite things')+'. A perfect home earns '+prizeLeft(t)+' coins! Tap here to see how.',()=>show(t.won?.likes?'fit':'likes')]:['This home is '+score+'% right for '+p.name+'. Tap here to make it cosier.',()=>show('fit')]
 }
 // Somebody is in the carrier and the only bay is taken.
 function roomHint(){
  let p=state.slots===1&&bayReady(1)&&state.menus&&carried().find(p=>!meantFor(p)&&noHome(p));if(!p)return null;
- let who='your '+p.kind.toLowerCase();return state.coins>=BAY2?['You can afford a home for '+who+'! Tap here to open bay 2.',()=>changeView('bays')]:[who[0].toUpperCase()+who.slice(1)+' needs a home. Bay 2 and a tank cost '+BAY2+' coins.',()=>menuShut('Goals')?changeView('bays'):show('goals')]
+ let who='your '+p.kind.toLowerCase();return state.coins>=BAY2?['You can afford a home for '+who+'! Tap here to open bay 2.',()=>changeView('bays')]:[who[0].toUpperCase()+who.slice(1)+' needs a home. Bay 2 and a tank cost '+BAY2+' coins.',()=>show('earn')]
 }
 // Someone caught as a partner comes first. Then, until a shop has had its first pair, a lone adult asks for company on every other beat.
 function seekHint(){
@@ -7567,8 +7573,8 @@ function newTankView(){
  frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+58,y+137);txt(TANK,X+66,y+133,'b','left');
  txt('You have',X-77,y+148,'c','left');spr('coin',X+58,y+152);txt(state.coins,X+66,y+148,short>0?'r':'j','left');
  if(short>0){
- btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>notify('Tidying up and games earn coins.'),'off','coin');
- doorBtn('Goals','See today\'s goals',X-85,y+209,170,26,()=>show('goals'),'gold','goalList')
+ btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>show('earn'),'off','coin');
+ btn('See ways to earn',X-85,y+209,170,26,()=>show('earn'),'green','goalList')
  }else btn('Buy tank',X-85,y+173,170,30,()=>{if(panel!=='newtank'||state.coins<TANK)return;state.current=state.tanks.length;startTank()},'green','',TANK)
 }
 function bayView(){
@@ -7576,10 +7582,10 @@ function bayView(){
  spr('lock',X,y+18,2);spr('coin',X-14,y+47);txt(price+' coins',X+1,y+43,'b','left');
  {
  let pal=closestFriend();
- textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
+ textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Tap below for ways to earn.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('You also need a tank, for 20 coins.',X,y+108,'c');
  if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;fanfare('grand');save();return show('newtank')}dismiss()},'green','',price);
- else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
+ else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,ok?()=>show('earn'):dismiss,'gold',ok?'coin':'')
  }
 }
 function zoomFrame(){
@@ -10428,7 +10434,9 @@ let browsingBay=0,visitResult=null,wrongTry={turn:-1,list:[]};
 function meetCustomer(){
  let id=caller();browsingBay=id>=0?bestBay(id):0;visitResult=null;show('visitor')
 }
-function extraPay(id){return (shopData().regulars[id]>0?2:0)+cosyTip()}
+// The first time each visitor is helped they leave a one-off welcome tip. After that they are a regular and add a little each time.
+const WELCOME=8;
+function extraPay(id){return (shopData().regulars[id]>0?2:WELCOME)+cosyTip()}
 function serve(id,t,turn,answer){
  let n=now(),s=refreshStreet(n);
  if(visitResult||caller(n)!==id||turn!==s.turn||!state.tanks.includes(t)||!t.pet?.name)return;
@@ -10439,9 +10447,9 @@ function serve(id,t,turn,answer){
  wrongTry.list.push(answer);s.miss=turn;fx('tap');save();return notify(task.clue)
  }
  if(id===4)t.bag.twigs--;
- let bonus=extraPay(id),pay=task.price+bonus+task.bonus;
+ let meet=!s.regulars[id],bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
- visitResult={id,pay,first:!!task.bonus};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
+ visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
 }
 function passVisit(turn){
  let s=refreshStreet(now());if(caller()<0||s.turn!==turn)return;
@@ -10480,8 +10488,8 @@ function visitorView(){
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
  if(visitResult){
  txt('Thank you!',X,y+84,'j','center',2);
- txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');if(visitResult.first)txt('Right first time!  '+FIRST_TRY+' coin bonus',X,y+127,'r');
- textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143,146);
+ txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
+ textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143+(extra.length>1?13:0),146);
  let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
  if(!state.tanks[browsingBay]?.pet?.name)browsingBay=bestBay(id);
@@ -13604,7 +13612,7 @@ function needRows(k,c){
 // Rewards for a home that suits its critter, and coins that turn up while the player looks at a tank.
 // t.won holds likes and home: when this tank earned each reward. A tank earns each once, whoever lives in it later.
 // state.homes.news lists the rewards the player has not been shown yet. They are already paid.
-const homePrizes={likes:['Favourite things',25],home:['Perfect home',75]},prizeIds=['likes','home'];
+const homePrizes={likes:['Favourite things',40],home:['Perfect home',75]},prizeIds=['likes','home'];
 const prizeSum=a=>a.ids.reduce((n,k)=>n+homePrizes[k][1],0);
 // Runs with the clock, never while drawing. The first time an older save is opened, homes that already qualify are paid.
 function checkHomes(n=now()){
@@ -13708,6 +13716,37 @@ function digArt(t){
  hit('Pick up the coin',x-r,y-r-3,2*r,2*r+4,takeCoin)
 }
 function coinHint(t){return coinSpot?.t===t&&!state.dug&&digReady(t)?['Look, a coin! Tap it before it sinks back in. You may spot a few each day.',takeCoin]:null}
+// Ways to earn: every source of coins, with what is ready right now, for a player who is short.
+// Each row is [icon, name, note, pay, ready, go]. Ready rows come first. Nothing is paid here.
+const prizeLeft=t=>prizeIds.reduce((n,k)=>n+(t.won?.[k]?0:homePrizes[k][1]),0);
+function earnRows(){
+ let rows=[],home=t=>{state.current=state.tanks.indexOf(t);changeView('home')},s=shopData(),id=caller(),shut=menuShut('Counter');
+ {let best=id>=0&&!shut?state.tanks[bestBay(id)]:null,pay=best?jobFor(id,best).price+extraPay(id):0;
+ rows.push(['shop',best?'Help '+locals[id][0]:'Help visitors',shut||(!best?s.served>=6?'More visitors tomorrow':waitLabel():s.regulars[id]?'Waiting at your counter now':'First visit, so '+WELCOME+' extra coins'),pay?'+'+pay:'',!!best,shut?()=>notify(shut):visitCounter])}
+ {let shut=menuShut('Goals'),day=ledger(),wk=state.weekBook,n=openGoals().filter(([k,,goal],i)=>{let b=i<3?day:wk;return (b.counts[k]||0)>=goal&&!b.paid.includes(k)}).length;
+ rows.push(['goalList','Goals',shut||(n?n+(n>1?' rewards':' reward')+' ready to claim':'Small jobs with rewards'),'',!shut,shut?()=>notify(shut):()=>show('goals')])}
+ {let t=[...state.tanks].sort((a,b)=>b.chores.length-a.chores.length)[0],n=t?.chores.length||0;
+ rows.push(['brush','Tidy a tank',n?n+(n>1?' yellow markers':' yellow marker')+' to clean':'All clean for now',n?'+'+t.chores.reduce((a,j)=>a+chores[j.name][1],0):'',n>0,()=>{if(!n)return notify('Nothing to clean yet');home(t);task=t.chores[0];tool='brush'}])}
+ {let t=[...new Set([tank(),...state.tanks])].find(t=>t?.pet?.name&&t.pet.feeds&&prizeLeft(t));
+ if(t)rows.push(['ribbon','A perfect home',within('Make it right for '+t.pet.name,'Once for each tank',126),'+'+prizeLeft(t),true,()=>{home(t);show(t.won?.likes?'fit':'likes')}])}
+ if(settledIn()){let n=DIGS-dugToday();rows.push(['coin','Coins in the tank',n?n+' left to spot in it today':'You spotted them all today',n?'+3 to 5':'',n>0,()=>changeView('home')])}
+ {let t=tank(),p=t?.pet?.name?t.pet:null,rest=p&&playRest(p);if(p)rows.push(['heart','Play a game',rest||'With '+p.name,rest?'':'+2 to 4',!rest,()=>show('explore')])}
+ if(kinds.some(k=>!met(k))){let z=state.wild?.set,shut=menuShut('Map'),full=!z&&carrierFull();
+ rows.push(['basketTrap','Find a new species',shut||(z?z.ready?'Something is in your trap!':'Your trap is out in the wild':full?'Your carrier is full':'Set a trap on the map'),'+25',!shut&&!full&&(!z||z.ready),shut?()=>notify(shut):z?openForest:full?()=>show('carrier'):nextTrap])}
+ return rows.filter(a=>a[4]).concat(rows.filter(a=>!a[4]))
+}
+function earnView(){
+ let rows=earnRows(),aim=state.slots===1&&bayReady(1)?BAY2:0,top=aim?32:18,y=modalBox(top+rows.length*34+73,'Ways to earn');
+ if(aim){txt('Bay 2 and a tank  '+min(state.coins,aim)+'/'+aim,X,y+1,'j');rect(X-81,y+15,162,8,'k');rect(X-80,y+16,160,6,'D');rect(X-80,y+16,round(160*min(1,state.coins/aim)),6,'y')}
+ else txt('You have '+state.coins+' coins',X,y+1,'j');
+ rows.forEach(([icon,name,note,pay,ready,go],i)=>{
+  let v=y+top+i*34;frame(X-85,v,170,31,ready?'w':'D',ready?'j':'d','g');if(ready)spr(icon,X-71,v+15);else alpha(.5,()=>spr(icon,X-71,v+15));
+  txt(name,X-55,v+5,ready?'b':'c','left');txt(within(note,ready?'Ready now':'Not ready yet',ready?126:136),X-55,v+17,'c','left');
+  if(pay){txt(pay,X+68,v+5,'j','right');spr('coin',X+77,v+8)}else if(ready)spr('goto',X+77,v+15);
+  hit(name,X-85,v,170,31,go)
+ });
+ btn('Done',X-85,y+top+rows.length*34+3,170,27,()=>hasBack()?goBack():dismiss(),'gold')
+}
 // Traps, bait, odds, tides and partner trips.
 function wildStats(){return statNames.map(()=>1+floor((Math.random()+Math.random())*4))}
 // Store a single result and its absolute resolution time as soon as bait is spent.
@@ -15266,7 +15305,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

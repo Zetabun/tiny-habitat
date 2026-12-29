@@ -19,11 +19,11 @@ function run(){
  // ---- Every tank earns each reward once.
  {let t=player(),f=bayFit(t);assert.equal(f.score,100,JSON.stringify([...f.rows,...f.likes].filter(a=>!a.done).map(a=>a.title)));
  let rock=t.cells.findIndex(a=>a.o==='leaves'),kept=t.cells[rock];t.cells[rock]={g:'soil'};let c=state.coins;checkHomes();
- if(bayFit(t).likes.every(a=>a.done)){assert.equal(state.coins,c+25,'Favourites first');assert(t.won.likes&&!t.won.home);checkHomes();assert.equal(state.coins,c+25,'Only once')}
- t.cells[rock]=kept;checkHomes();assert.equal(state.coins,c+100,'Both together are 100');assert(t.won.home);for(let i=0;i<5;i++)checkHomes();assert.equal(state.coins,c+100);
+ if(bayFit(t).likes.every(a=>a.done)){assert.equal(state.coins,c+40,'Favourites first');assert(t.won.likes&&!t.won.home);checkHomes();assert.equal(state.coins,c+40,'Only once')}
+ t.cells[rock]=kept;checkHomes();assert.equal(state.coins,c+115,'Both together are 115');assert(t.won.home);for(let i=0;i<5;i++)checkHomes();assert.equal(state.coins,c+115);
  assert(t.garden.events.some(e=>e.text==='A perfect home for Moss!'));
  // Spoiling and mending it, or a new resident, pays nothing more.
- t.cells[rock]={g:'soil'};checkHomes();t.cells[rock]=kept;checkHomes();assert.equal(state.coins,c+100);let p=t.pet;t.pet=null;checkHomes();t.pet={...p,name:'Fern'};checkHomes();assert.equal(state.coins,c+100,'Belongs to the tank');
+ t.cells[rock]={g:'soil'};checkHomes();t.cells[rock]=kept;checkHomes();assert.equal(state.coins,c+115);let p=t.pet;t.pet=null;checkHomes();t.pet={...p,name:'Fern'};checkHomes();assert.equal(state.coins,c+115,'Belongs to the tank');
  // It is a save that opens again, with the page still waiting.
  let s=restoreWorld(copy(state));assert(valid(s));assert(s.tanks[0].won.home&&s.homes.news.length);
  for(let bad of [{won:3},{won:{home:'x'}},{won:{likes:-1}}]){let q=copy(state);Object.assign(q.tanks[0],bad);assert(!valid(q),JSON.stringify(bad))}
@@ -31,17 +31,17 @@ function run(){
  // ---- Nobody is paid for an empty tank, before a name and a first meal, or in practice.
  {let t=player();t.pet.name='';checkHomes();t.pet.name='Moss';t.pet.feeds=0;checkHomes();t.pet.feeds=1;practice={};checkHomes();practice=null;assert(!t.won&&state.coins===100);checkHomes();assert(t.won.home)}
  // ---- The page shows by itself, and only once.
- {player();checkHomes();quiet();draw();assert.equal(panel,'homeprize');assert(sees('Perfect home!')&&sees('+100 coins')&&sees('Moss'));every(layout);assert(!hasBack());let c=state.coins;tap('Lovely!');assert.equal(state.coins,c,'Already paid');assert.equal(state.homes.news.length,0);quiet();draw();assert.notEqual(panel,'homeprize');
- state.homes.news=[{who:'Marmaduke123',kind:'Snail',look:'Snail',ids:['likes']}];quiet();draw();assert.equal(panel,'homeprize');assert(sees('Favourite things!')&&sees('+25 coins')&&sees('earn 75 more'));every(layout);dismiss();assert.equal(state.homes.news.length,0)}
+ {player();checkHomes();quiet();draw();assert.equal(panel,'homeprize');assert(sees('Perfect home!')&&sees('+115 coins')&&sees('Moss'));every(layout);assert(!hasBack());let c=state.coins;tap('Lovely!');assert.equal(state.coins,c,'Already paid');assert.equal(state.homes.news.length,0);quiet();draw();assert.notEqual(panel,'homeprize');
+ state.homes.news=[{who:'Marmaduke123',kind:'Snail',look:'Snail',ids:['likes']}];quiet();draw();assert.equal(panel,'homeprize');assert(sees('Favourite things!')&&sees('+40 coins')&&sees('earn 75 more'));every(layout);dismiss();assert.equal(state.homes.news.length,0)}
  // ---- An older save: every home that already qualifies is paid at once, on one page. The others can still earn it.
  for(let n of [1,3,6]){player(n);let bare=state.tanks[1];if(bare)bare.cells=bare.cells.map(()=>({}));delete state.homes;let s=copy(state);assert(valid(s),'Older saves have none of this');state=restoreWorld(s);let c=state.coins,right=n-(n>1);checkHomes();
- assert.equal(state.coins,c+100*right);assert.equal(state.homes.news.length,right);assert(state.homes.news.every(a=>a.old));if(bare)assert(!state.tanks[1].won);quiet();draw();assert.equal(panel,'homeprize');assert(sees('Rewards for your homes')&&sees('had already')&&sees('+'+100*right+' coins in all'));every(layout);
- dismiss();checkHomes();assert.equal(state.coins,c+100*right,'Paid once');quiet();draw();assert.notEqual(panel,'homeprize')}
- {player(6);state.homes.news=Array.from({length:8},(_,i)=>({who:'Marmaduke12'+i,kind:'Frog',look:'Frog',ids:['likes','home'],old:true}));quiet();draw();assert(sees('and 3 more')&&sees('+800 coins in all'));every(layout);dismiss()}
+ assert.equal(state.coins,c+115*right);assert.equal(state.homes.news.length,right);assert(state.homes.news.every(a=>a.old));if(bare)assert(!state.tanks[1].won);quiet();draw();assert.equal(panel,'homeprize');assert(sees('Rewards for your homes')&&sees('had already')&&sees('+'+115*right+' coins in all'));every(layout);
+ dismiss();checkHomes();assert.equal(state.coins,c+115*right,'Paid once');quiet();draw();assert.notEqual(panel,'homeprize')}
+ {player(6);state.homes.news=Array.from({length:8},(_,i)=>({who:'Marmaduke12'+i,kind:'Frog',look:'Frog',ids:['likes','home'],old:true}));quiet();draw();assert(sees('and 3 more')&&sees('+920 coins in all'));every(layout);dismiss()}
  // A new game never gets the page for older saves.
  {state=blank(clock);checkHomes();assert(state.homes&&!state.homes.news.length);assert(valid(copy(state)))}
  // ---- Where it is explained: both fit pages, the tips and the next goal.
- {let t=player();show('fit');assert(sees('Reach 100% to earn 75 coins'));every(layout);show('likes');assert(sees('Find all four to earn 25 coins'));every(layout);checkHomes();state.homes.news=[];assert(sees('Favourite things reward earned'));show('fit');assert(sees('Perfect home reward earned'));dismiss();
+ {let t=player();show('fit');assert(sees('Reach 100% to earn 75 coins'));every(layout);show('likes');assert(sees('Find all four to earn 40 coins'));every(layout);checkHomes();state.homes.news=[];assert(sees('Favourite things reward earned'));show('fit');assert(sees('Perfect home reward earned'));dismiss();
  assert.equal(homeTip(t).length,0);assert.equal(homeGoal(),null);delete t.won;let leaves=t.cells.findIndex(a=>a.o==='dish');t.cells[leaves]={};let f=bayFit(t);assert(f.score>=88&&f.score<100,f.score);
  let [say,go]=homeTip(t)[0];assert(say.includes('4 of 4 favourites'));t.won={likes:1};[say,go]=homeTip(t)[0];assert(say.includes(f.score+'% right'));go();assert.equal(panel,'fit');dismiss();let q=homeGoal();assert(q.s.includes('Moss')&&q.n===f.score&&goalCount(q)===f.score+'/100%');assert(!nextGoal()?.s.includes('perfect home'),'It never hides the other goals');{let said=new Set;for(let i=0;i<96;i++){T=i*10+1;let s=guideStep(t,stats(t))[0];if(s.startsWith('Next goal'))said.add(s.includes('perfect home'))}T=5;assert.equal(said.size,2,'They take turns')}changeView('bays');q.go();assert.equal(panel,'fit');dismiss()}
  // ---- Coins in the tank. They come while the player looks, wait twenty seconds, and cost nothing when missed.

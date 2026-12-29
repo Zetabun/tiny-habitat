@@ -65,7 +65,7 @@ function run(){
  console.log('Locked tabs, New marks, the guide and the routine passed');
  // ---- An empty bay: what a tank costs, what you have, and never the front page.
  {let t=second('Frog');delete state.menus;state.slots=2;state.coins=8;changeView('bays');dismiss();zoom=null;tap('Bay 2');assert.equal(panel,'newtank');assert.equal(scene,'bays');assert.equal(state.current,0);assert(sees('This bay is yours')&&sees('Need 12 more coins')&&sees('You have'));assert(!has('Buy tank'));every(layout);
- toast='';hits.find(h=>h.label==='Need 12 more coins').fn();assert.equal(state.tanks.length,1);assert(toast);tap("See today's goals");assert.equal(panel,'goals');tap('Go back');assert.equal(panel,'newtank');dismiss();assert.equal(scene,'bays');
+ toast='';hits.find(h=>h.label==='Need 12 more coins').fn();assert.equal(state.tanks.length,1);assert.equal(panel,'earn');tap('Go back');assert.equal(panel,'newtank');tap('See ways to earn');assert.equal(panel,'earn');tap('Goals');assert.equal(panel,'goals');tap('Go back');assert.equal(panel,'earn');tap('Go back');assert.equal(panel,'newtank');dismiss();assert.equal(scene,'bays');
  state.coins=19;openBay(1);assert(sees('Need 1 more coin')&&!sees('Need 1 more coins'));dismiss();state.coins=20;openBay(1);every(layout);let go=(draw(),hits.find(h=>h.label==='Buy tank').fn);go();go();assert.equal(state.tanks.length,2);assert.equal(state.coins,0);assert.equal(state.current,1);assert.equal(scene,'home');assert(tank());ok();
  // Opening a bay leads straight to its tank.
  state.known=kinds.slice(0,8);state.coins=405;openBay(2);tap('Unlock bay');assert.equal(state.slots,3);assert.equal(panel,'newtank');assert(sees('Bay 3')&&sees('Need 15 more coins'));dismiss();

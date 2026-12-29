@@ -366,8 +366,8 @@ function newTankView(){
  frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+58,y+137);txt(TANK,X+66,y+133,'b','left');
  txt('You have',X-77,y+148,'c','left');spr('coin',X+58,y+152);txt(state.coins,X+66,y+148,short>0?'r':'j','left');
  if(short>0){
- btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>notify('Tidying up and games earn coins.'),'off','coin');
- doorBtn('Goals','See today\'s goals',X-85,y+209,170,26,()=>show('goals'),'gold','goalList')
+ btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>show('earn'),'off','coin');
+ btn('See ways to earn',X-85,y+209,170,26,()=>show('earn'),'green','goalList')
  }else btn('Buy tank',X-85,y+173,170,30,()=>{if(panel!=='newtank'||state.coins<TANK)return;state.current=state.tanks.length;startTank()},'green','',TANK)
 }
 function bayView(){
@@ -375,10 +375,10 @@ function bayView(){
  spr('lock',X,y+18,2);spr('coin',X-14,y+47);txt(price+' coins',X+1,y+43,'b','left');
  {
  let pal=closestFriend();
- textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Care and games earn coins.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
+ textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Tap below for ways to earn.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('You also need a tank, for 20 coins.',X,y+108,'c');
  if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;fanfare('grand');save();return show('newtank')}dismiss()},'green','',price);
- else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,dismiss,'gold')
+ else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,ok?()=>show('earn'):dismiss,'gold',ok?'coin':'')
  }
 }
 function zoomFrame(){

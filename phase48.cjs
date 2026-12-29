@@ -20,16 +20,16 @@ function run(){
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  let t=fresh(),p=t.pet,s=shopData();
  scene='bays';tap('Talk to Poppy');let c=state.coins;
- {let q=jobFor(0,t);assert.equal(q.options.length,3);assert.equal(q.answer,'Grass tips');tap(q.options.find(a=>a!==q.answer))}assert.equal(state.coins,c);tap('Grass tips');assert.equal(state.coins,c+5);
- serve(0,t,0,'Grass tips');assert.equal(state.coins,c+5);assert.equal(s.served,1);
+ {let q=jobFor(0,t);assert.equal(q.options.length,3);assert.equal(q.answer,'Grass tips');tap(q.options.find(a=>a!==q.answer))}assert.equal(state.coins,c);tap('Grass tips');assert.equal(state.coins,c+5+WELCOME);
+ serve(0,t,0,'Grass tips');assert.equal(state.coins,c+5+WELCOME);assert.equal(s.served,1);
  tap('Done');assert.equal(caller(),-1);clock+=89999;assert.equal(caller(),-1);clock++;
  for(let id=1;id<6;id++){
  assert.equal(caller(),id);meetCustomer();let job=jobFor(id,t);c=state.coins;
  if(id===2){p.fun=58;serve(id,t,id,'');assert.equal(state.coins,c);p.fun=90}
  if(id===4){t.bag.twigs=0;serve(id,t,id,'');assert.equal(state.coins,c);t.bag.twigs=1}
  if(id===5){t.cells[6].w=0;assert.ok(!jobFor(id,t).ok);t.cells[6].w=1}
- tap(job.answer||job.action);assert.equal(state.coins,c+job.price+job.bonus);
- serve(id,t,id,job.answer);assert.equal(state.coins,c+job.price+job.bonus);
+ tap(job.answer||job.action);assert.equal(state.coins,c+job.price+job.bonus+WELCOME);
+ serve(id,t,id,job.answer);assert.equal(state.coins,c+job.price+job.bonus+WELCOME);
  assert.equal(t.cells[5].o,'twigs');assert.equal(p,t.pet);tap('Done');clock+=90000
  }
  assert.equal(state.rep,6);assert.equal(capacity(),5);assert.equal(t.bag.twigs,0);assert.equal(caller(),-1);

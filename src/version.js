@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.67.1';
+const VERSION='0.68.0';
 const CHANGES=[
+ ['0.68.0','Ways to earn',[
+  'Short of coins? A new page shows every way to earn them, and what is ready now.',
+  'Tap one and it takes you there. Find it when a new bay costs more than you have.',
+  'Every visitor leaves 8 extra coins the first time you help them.',
+  'A tank with all four favourite things now earns 40 coins instead of 25.']],
  ['0.67.1','Room to stretch',[
   'Critters and plants in the tanks on your shop floor are now the right size.',
   'Fish tanks on the shop floor are filled with water, with their plants in place.',
