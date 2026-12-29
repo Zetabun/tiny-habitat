@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.68.1';
+const VERSION='0.69.0';
 const CHANGES=[
+ ['0.69.0','Toys for critters',[
+  'Six toys for critters on land: a ball, leaf pile, pinwheel, swing, wheel and fountain.',
+  'Every species has a favourite toy for you to discover, and its own way to play.',
+  'A critter with a toy stays happy for longer. Tap Watch to see it play.',
+  'Toys open once a critter has all its favourite things, or a perfect home.']],
  ['0.68.1','Your first visitor',[
   'A new page tells you when your first visitor calls, and takes you to meet them.',
   'Coins now turn up in Watch mode too. Tap one to pick it up and keep watching.',

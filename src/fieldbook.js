@@ -51,6 +51,7 @@ function capture(t,g){
  if(bonus){(e.paid??=[]).push(mark);state.coins+=5}
  progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
  if(duo!=null&&!(e.duoPaid??=[]).includes(duo)){e.duoPaid.push(duo);state.coins+=10;g.result='Together!  +10 coins'}
+ else if(pose.toy!=null&&!isFish(p.kind)){e.toyPic=true;if(!bonus)g.result='Playtime!'}
  else if(pose.toy!=null&&!e.toyPic){e.toyPic=true;state.coins+=10;g.result='Playtime!  +10 coins'}
  else if(wholeShoal(t)&&!e.shoalPic){e.shoalPic=true;state.coins+=10;g.result='The whole shoal!  +10 coins'}
  fx('shutter');save();if(!practice)syncPhotos()
@@ -227,7 +228,7 @@ function residentSheet(t,p){
  ['Sleep spot',tileName(t,p.nest)],
  ['Food spot',tileName(t,favourite(p))],
  ['Last fed',p.lastMeal?elapsedText(n-p.lastMeal)+(n-p.lastMeal>=60000?' ago':''):'No record'],
- t.water?['Favourite toy',state.log?.[p.kind]?.toy?stock[favToys[p.kind]][0]:'Not found yet']:['Meals / plays',(p.feeds+(p.grazed||0))+' / '+p.play],
+ t.water||introOpen('toys')?['Favourite toy',state.log?.[p.kind]?.toy?stock[favToys[p.kind]][0]:'Not found yet']:['Meals / plays',(p.feeds+(p.grazed||0))+' / '+p.play],
  ['Routine',habitOf(p)],
  ['Loves to play',profileOf(p.kind).game]];
  list.forEach(([key,v],j)=>{

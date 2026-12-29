@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 69 · Toys for critters on land
+
+Asked for: toys for critters on land, then photo challenges, then open days, in phases, without breaking saves. This is the first of the three.
+
+- **Six toys** (`landToys` in `src/land-toys.js`): ball, leaf pile, pinwheel, swing, running wheel and fountain, for 14 to 30 coins. They are ordinary items in `furnishings`, and share `toys`, `favToys`, `toyTime` and `toyJoy` with the water toys. `landFavs` gives every land species its favourite.
+- **Playing:** `landPlay` takes an eight second turn in the free part of the 28 second round in `roleMotion`, for every way of moving. `landMove` says where the critter is, `landToyArt` draws the toy, and again in front of the critter. `toyTurns` keeps two critters off one toy.
+- **Toys never pay coins**, and no home needs one. The one-off photo bonus is for fish only. A toy only makes fun last longer, as in water.
+- **Opening:** `toysReady` is a first home reward, or four species. Until then the shop shows a locked tile under Extras that says how. A water tank never sells them.
+- **Introductions** (`src/introductions.js`): `intros` lists parts of the game that each have a page of their own, shown once, for new and old saves alike. `state.intro` holds when. They come at least `PACE` (two hours) apart. A part stays open once introduced. Use this for the next new feature.
+- `plural` now knows woodlice, perch, carp, char and dace.
+- An older suite that plays past a first reward sets `introDue=()=>''`, as `checkHomes` is set in some.
+
 ## Phase 68.1 · Your first visitor
 
 Asked for: help for new players who never open the shop counter, coins in Watch mode, and a check of Field book text that random play had flagged.

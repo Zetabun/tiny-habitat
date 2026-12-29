@@ -344,8 +344,8 @@ function tend(t,p,end){
 function roleMotion(t,m){
  let p=t.pet,n=now();
  if(greeting?.p===p&&T-greeting.at<6)return greetingMotion(t,m);
- if(m.sleep||m.joy!=null||m.inspect||m.following||m.responding||game||tool||p.food<35||p.drink<25)return m;
- let f=(T+p.seed%23)%28;
+ if(m.sleep||m.joy!=null||m.inspect||m.following||m.responding||game&&game.mode!=='photo'||tool||p.food<35||p.drink<25)return m;
+ let f=(T+p.seed%23)%28;if(!t.water&&f>=19.5&&f<19.5+TOYTURN)return landPlay(t,m,f-19.5)||m;if(game)return m;
  if(f>=10&&f<19)return localVisit(t,m,f-10);
  if(f>=7)return m;
  let slot=daySlot(p,n),a=attached(p),i=slot===1?plannedSite(t,n):slot===2?(a?.i??p.nest):slot===0?favourite(p):-1;

@@ -4,7 +4,7 @@ const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')
 const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
 vm.runInNewContext(src+'\n('+run+')()',{console,assert,window:{},innerWidth:320,innerHeight:568,requestAnimationFrame:nil,setTimeout:nil,clearTimeout:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil}});
 function run(){
- let clock=new Date(2026,6,25,13).getTime(),where='',bugs=new Map,inside=false,seen=[],n=0;Date.now=()=>clock;
+introDue=()=>''; let clock=new Date(2026,6,25,13).getTime(),where='',bugs=new Map,inside=false,seen=[],n=0;Date.now=()=>clock;
  const om=modalBox,of=frame,ot=txt,od=draw,bug=m=>{let k=m.replace(/\d+/g,'#');if(!bugs.has(k))bugs.set(k,[m,where,0]);bugs.get(k)[2]++};
  modalBox=(...a)=>{let r=om(...a);inside=true;seen=[];return r};
  frame=(x,y,w,h,...r)=>{if(inside&&w>20&&h>14)for(let [q,l,v,k] of seen)if(min(x+w,l+k)-max(x,l)>3&&min(y+h,v+8)-max(y,v)>0)bug(panel+' hidden: '+q);return of(x,y,w,h,...r)};

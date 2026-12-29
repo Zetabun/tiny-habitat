@@ -14,7 +14,7 @@ for(const [file,size] of [['apple-touch-icon.png',180],...manifest.icons.map(a=>
  const [,r,g,b]=require('node:zlib').inflateSync(Buffer.concat(parts));assert(r<120&&g<160&&b<140,file+' starts with leaves '+[r,g,b])}
 assert.equal(manifest.start_url,'./');console.log('Home screen icons and manifest passed')}
 function run(){
- const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
+introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
  modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};

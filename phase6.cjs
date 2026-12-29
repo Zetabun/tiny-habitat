@@ -6,7 +6,7 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime(),night=noon+11*HR;
+introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime(),night=noon+11*HR;
  const sizes=[[320,568],[375,667],[390,844],[393,852],[430,932],[844,390],[852,393],[1363,936]];
  let clock=noon,used=[];Date.now=()=>clock;
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,grown:false,aged:0,...o},now());p.held=now();(wildStock().carrier??=[]).push(p);return p}

@@ -22,6 +22,7 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
  checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&(state.menus?.news.length||guestDue())&&until<now()&&calm()&&!zoom){if(guestDue())openFirstGuest();else state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&calm()&&!zoom){let k=introDue();if(k){openIntro(k);fx('win')}}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();

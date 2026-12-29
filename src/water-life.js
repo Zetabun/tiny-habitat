@@ -7,10 +7,10 @@ art('hoop','...kkkkkk... ..krrrrrrk.. .krokkkkrok. .krk....krk. krok....krok krk
 art('claypipe','.kkkkkkkkkkkkkkkkkk. kfoooooooooooooofkfk koeeeeeeeeeeeeeeknnk koeeeeeeeeeeeeeeknnk kedddddddddddddeknnk kedddddddddddddeknnk kddddddddddddddeknnk kdccccccccccccddknnk kccccccccccccccckfck .kkkkkkkkkkkkkkkkkk.');
 art('paddle','....kkkkkk.... ..kkegggfekk.. .kekk.kk.kkek. .kk.k.kk.k.kk. kek..kkkk..kek kgkkkkeekkkkgk kgk..keek..kgk kgkkkkeekkkkgk kek..kkkk..kek .kk.k.kk.k.kk. .kekk.kk.kkek. ..kkefggfekk.. ....kkkkkk.... ....kdeek..... ...kkddeekk... ...kkkkkkkk...');
 art('pondSnail','..kkkk... .kfedfk.. kfeccefk. kedcfdekk kfeddefkm .kkkkkmlk .kmmmmmmk ..kkkkkk.');
-const toyFans=k=>fishKinds.filter(q=>favToys[q]===k&&state.log?.[q]?.toy===k),
-toyAbout=k=>{let list=toyFans(k).map(q=>q==='Arctic char'?q:q.toLowerCase()+(/perch|carp/i.test(q)?'':'s'));return stock[k][3]+' '+(list.length?'Loved by '+(list.length>1?list.slice(0,-1).join(', ')+' and ':'')+list.at(-1)+'.':'Somebody will love it. Who?')},
+const toyFans=k=>kinds.filter(q=>favToys[q]===k&&state.log?.[q]?.toy===k),
+toyAbout=k=>{let list=toyFans(k).map(q=>plural(q,2));return stock[k][3]+' '+(list.length?'Loved by '+(list.length>1?list.slice(0,-1).join(', ')+' and ':'')+list.at(-1)+'.':'Somebody will love it. Who?')},
 hasToy=(t,k)=>t.cells.some(a=>a.o===k),
-toyJoy=(t,p)=>!t.water?1:hasToy(t,favToys[p.kind])?.6:t.cells.some(a=>toys[a.o])?.8:1;
+toyJoy=(t,p)=>hasToy(t,favToys[p.kind])?.6:t.cells.some(a=>toys[a.o])?.8:1;
 // Every fourth stop is at a toy, and every other one at the toy it loves. -1 is no toy this time.
 function toyTile(t,p,n){
  if(n%4!==2&&n%8!==4)return -1;
@@ -32,6 +32,7 @@ function toyMove(k,v,low){
 let wheelTurn=0,wheelAt=0;
 // The part in front of a fish is drawn again after it, so that it goes through a hoop and into a pipe.
 function toyArt(k,x,y,i,front,busy){
+ if(landToys[k])return landToyArt(k,x,y,i,front,busy);
  if(front&&!['hoop','claypipe'].includes(k))return;
  if(!front)alpha(.4,()=>oval(x,y+6,k==='claypipe'?14:9,2,'#2a3442'));
  if(k==='airstone'){
@@ -56,7 +57,7 @@ function hoopArt(x,y){
 }
 // An hour with the toy it loves is enough to tell.
 function toyTime(t,end,wake){
- if(!t.water||!wake)return;
+ if(!wake)return;
  for(let p of residents(t)){
   let k=favToys[p.kind];if(!p.name||!k||state.log?.[p.kind]?.toy===k||!t.cells.some(a=>a.o===k&&end-a.at>=HR))continue;
   entry(p).toy=k;thought(p,floor(end),'I love '+toys[k]+'! Again, again!','heart');historyEvent(t,floor(end),'heart',p.name+' found its favourite toy: '+toys[k]+'.');pairNews(end,p.name+' loves '+toys[k]+'!')

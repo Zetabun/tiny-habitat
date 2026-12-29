@@ -71,7 +71,7 @@ function rescueCheck(){
 }
 const rescueOpen=p=>{let q=rescueFor(idOf(p));return q&&!noticeDone(q)?q:null};
 let lastRelease=null;
-const plural=(k,n)=>n===1?k.toLowerCase():k==='Field mouse'?'field mice':k.toLowerCase().replace(/y$/,'ie')+'s';
+const plural=(k,n)=>n===1?k.toLowerCase():k==='Field mouse'?'field mice':k==='Woodlouse'?'woodlice':k==='Arctic char'?k:/(perch|carp|dace)$/i.test(k)?k.toLowerCase():k.toLowerCase().replace(/y$/,'ie')+'s';
 // A notice counts every kind of its species. Each kind still has its own graph.
 const groupOf=(q,n)=>plural(q.kind==='Sand lizard'&&sortsFound(q.kind)>1?'Lizard':q.kind,n),anyKind=q=>breeds[q.kind]&&sortsFound(q.kind)>1?' of any kind':'';
 function joinReserve(t,p,n){

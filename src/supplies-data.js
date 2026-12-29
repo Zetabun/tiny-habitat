@@ -107,7 +107,13 @@ const furnishings={
  airstone:['Air stone',22,{},'A water toy. Fish ride up its stream of bubbles.'],
  hoop:['Hoop',18,{},'A water toy. Fish swim through it, round and back.'],
  claypipe:['Clay pipe',20,{},'A water toy. Fish slip in one end and out of the other.'],
- paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.']
+ paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.'],
+ ball:['Ball',16,{},'A toy to push about and jump over.'],
+ leafpile:['Leaf pile',14,{},'A toy to dive into. Leaves go everywhere.'],
+ pinwheel:['Pinwheel',18,{},'A toy to race round. It spins faster and faster.'],
+ swing:['Swing',24,{},'A toy to ride, up and back.'],
+ runwheel:['Running wheel',28,{},'A toy to run in, for as long as you like.'],
+ fountain:['Fountain',30,{},'A toy to splash and shower in.']
 };
 const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.

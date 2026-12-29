@@ -6,7 +6,7 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,Image:class{},requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
- const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
+introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
  modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
@@ -81,10 +81,10 @@ function run(){
  clock=new Date(2026,11,27,2).getTime();for(let i=0;i<200;i++){T+=.05;shoalAt(t)}let l=shoalAt(t);assert(l.every(q=>q.sleep));assert(max(...l.map(q=>q.x))-min(...l.map(q=>q.x))>60,'they sleep spread along the bed')}
  console.log('Shoals passed');
  // ---- Toys.
- for(let k in toys){let a=sprites[k];assert(a&&a.every(r=>r.length===a[0].length),k);assert(waterOnly.includes(k)&&aquatic.includes(k)&&stock[k]);assert(aisleNames.some(s=>aisles[s].includes(k)))}
- assert(fishKinds.every(k=>toys[favToys[k]]),'every fish has a favourite');assert.equal(new Set(Object.values(favToys)).size,4);
+ for(let k in toys)if(!landToys[k]){let a=sprites[k];assert(a&&a.every(r=>r.length===a[0].length),k);assert(waterOnly.includes(k)&&aquatic.includes(k)&&stock[k]);assert(aisleNames.some(s=>aisles[s].includes(k)))}
+ assert(fishKinds.every(k=>toys[favToys[k]]),'every fish has a favourite');assert.equal(new Set(fishKinds.map(k=>favToys[k])).size,4);
  {let t=deep();assert(!wetPlace(t,'hoop',44)&&wetPlace(t,'hoop',12));t.water=0;assert(canPlace(t,'hoop',44))}
- for(let kind of fishKinds)for(let k in toys){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
+ for(let kind of fishKinds)for(let k in toys)if(!landToys[k]){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
  for(let i=0;i<9000;i++){T+=.1;let m=motion(t);assert(m.x>=A.l+8&&m.x<=A.l+A.w-8&&m.y>=poolRoof(t)+5&&m.y<=A.top+A.h,kind+' '+k);if(m.toy!=null){there++;assert.equal(m.toy,44);xs.push(m.x);ys.push(m.y);if(low)assert(m.y>=A.top+BED*16,'a bed fish stays low')}}
  assert(there>250,kind+' plays with '+k+': '+there);assert(max(...xs)-min(...xs)>(k==='airstone'?6:20),kind+' moves at the '+k);if(k===favToys[kind])assert(there>500,kind+' loves its '+k+': '+there)}
  {let t=resident('Perch');t.cells[44]={o:'paddle',at:clock};for(let i=0;i<9000&&motion(t).toy==null;i++)T+=.1;assert.equal(doing(t,t.pet),'Playing with the wheel');look()}
