@@ -19,6 +19,7 @@ function draw(){
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
  checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
@@ -41,7 +42,7 @@ function loop(time){
  if(hiddenAt)foreground();
  if(elsewhere){if(time-last>40){last=time;T=time/1000;draw()}return}
  if(time-last>40){if(watching){let stamp=now();learn(tank(),tank()?.pet,min(500,max(0,stamp-watchStamp)),stamp);watchStamp=stamp}
- T=time/1000;last=time;ambience();if(down?.job&&tank())holdJob(tank(),down);
+ digTime(min(.5,(time-last)/1000));T=time/1000;last=time;ambience();if(down?.job&&tank())holdJob(tank(),down);
  let p=tank()?.pet;
  if(now()-lastSave>=1000){if(lastSave&&now()-lastSave>=60000)resumeWorld();else tick();lastSave=now();if(!absence&&!p&&tank()?.pet&&scene==='home'&&!game&&!watching){tool='';show(tank().pet.name?'back':'pet');chime(940);keepStorage()}
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){

@@ -101,7 +101,7 @@ function board(t){
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
- underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t)}
+ underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel){spotMarker(t);digArt(t)}}
  });
  if(!watching&&!game&&!tool)pairMeter(t,c);lensButton(t);
  if(build)inside(()=>{

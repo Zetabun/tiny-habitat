@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 67 · A perfect home
+
+Asked for: coins for a tank that reaches 100% fit, once per tank, as a goal; a reward for maxed personal likes; both for older saves too, with a page that says so; and coins that turn up in a tank for a short time, to reward active play. Also asked for: make sure that old saves keep working.
+
+- **The rewards** (`homePrizes`): 25 coins when all four personal likes are met and 75 at 100% habitat fit, 100 a tank in all. `checkHomes` runs with the clock (`tick`), never while drawing. It pays at once and puts a line in `state.homes.news`, which `homePrizeView` shows and `homePrizeMet` clears.
+- **Once per tank:** `t.won` keeps when each was earned. It stays with the tank, so a lower fit or a new resident never pays again. An empty tank, a critter with no name or first meal, and practice never earn one.
+- **Older saves:** they have no `state.homes`. The first check pays every home that qualifies at that moment and marks it `old`, and one page lists them with the total. Fit was never recorded, so a home that has slipped is paid when it gets back there.
+- **Everyone can get there.** Every species was furnished with every mix of likes under the game's own rules, and all 27 reach 100%. The axolotl needs a large tank. Check this again when a species or a like changes.
+- **As a goal:** both fit pages show the reward, `homeTip` is an everyday tip, and from 80% (`NEARLY`) `homeGoal` takes turns with `nextGoal` as the goal hint. It is never put inside `nextGoal`, where it hid the goals for new areas and shelves.
+- **Coins in the tank** (`digTime`, called by the main loop): one every one to two minutes of looking, for 20 seconds, worth 3 to 5, five a day (`DIGS`). Its clock stops while a page is open or a tool is held. A missed coin costs nothing and does not count. They start after `settledIn`, on a tile with nothing to clean. `state.dug` holds the day and the count, and the first one has a hint.
+- **Balance:** over 21 days the coins in tanks add 7 to 20 coins a day and the homes 1 to 2, and the bays open on the same days as before.
+- **Old saves:** `tools/keep-save.cjs` plays three games with a finished release and keeps them in `saves/`, the three newest releases only. `oldsaves.cjs` opens each, compares what is kept, opens the pages and every tank, and opens it again a day later. Run `keep-save` for every release.
+
 ## Phase 66 · A trowel from a friend
 
 Asked for: keep Catch bait shut a little longer, and introduce it on its own after the first guest at the shop. Also asked for: say that a wait goes on while the game is closed.

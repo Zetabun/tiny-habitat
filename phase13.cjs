@@ -6,6 +6,7 @@ let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren
 const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
 vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
+ checkHomes=()=>{};// A home that is just right opens a page of its own, which phase670.cjs covers.
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
  const open=modalBox,paint=draw,print=txt,dice=Math.random;

@@ -3,7 +3,7 @@
 const gardenStages=['New','Taking root','Established','Flourishing'],gardenHours=[0,6,24,72];
 function gardenStage(t){let h=t.garden?.hours||0;return h>=72?3:h>=24?2:h>=6?1:0}
 // A save is refused for any other icon, so historyEvent writes a leaf instead of one that is not here.
-const historyIcons=['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','filterBox','cooler','sun','moonlamp','shrimp','pondSnail'];
+const historyIcons=['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','filterBox','cooler','sun','moonlamp','shrimp','pondSnail','ribbon'];
 function historyEvent(t,at,icon,text,key='',gap=0){
  let book=t.garden??={hours:0,events:[]},list=book.events;
  if(key&&gap&&list.some(a=>a.key===key&&at-a.at<gap))return;

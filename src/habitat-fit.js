@@ -363,8 +363,7 @@ function fitView(t,personal){
  if(personal)txt(r.done?'Just right':r.item==='pack'?'Too warm':r.icon==='temp'?'Too cool':'Still missing',X-59,v+24,r.done?'j':'c','left');
  hit(r.title,X-84,v,168,h,()=>r.item==='likes'?show('likes'):openAdvice(i,personal))
  });
- if(personal)txt('I choose these for myself.',X,y+251,'j');
- else txt('80% + species needs for confidence',X,y+250,'j');
+ txt(personal?'I choose these for myself.':'80% + species needs for confidence',X,y+243,'c');prizeLine(t,personal?'likes':'home',y+255);
  btn(personal?'Habitat fit':'Tank status',X-84,y+267,82,27,()=>show(personal?'fit':'stats'),'gold');
  btn(personal?'Profile':'History',X+2,y+267,82,27,personal?()=>show('pet'):openTimeline,'green','book')
 }

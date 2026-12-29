@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.66.0';
+const VERSION='0.67.0';
 const CHANGES=[
+ ['0.67.0','A perfect home',[
+  'A tank with all four of its critter\'s favourites now earns 25 coins.',
+  'Reach 100% habitat fit for a Perfect home and 75 coins, once for each tank.',
+  'Homes that already qualify are paid straight away, on a page that lists them.',
+  'Look out for coins in your tanks! Tap up to five a day before they sink back in.']],
  ['0.66.0','A trowel from a friend',[
   'Live bait now opens once you have helped your first guest, who leaves you a trowel.',
   'A new page shows how to catch, raise and serve bugs. Find it again in the Guide.',

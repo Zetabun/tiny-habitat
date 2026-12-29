@@ -29,6 +29,7 @@ function run(){
  for(let v of [[-1],[64],[0,1.5],Array(9).fill(5),'9']){let corrupt=copy(data);corrupt.tanks[0].pet.meals=v;assert.ok(!valid(corrupt))}
  let bad=copy(data);bad.tanks[0].cells[2].caps=-3;assert.ok(!valid(bad));
  p.food=15;assert.equal(memoryStop(t,p,3),11);assert.equal(doing(t,p),'Seeking food');p.food=81;
+ homePrizeMet();// This home earned a reward as it opened (phase670.cjs).
  tap('Summer');tap('Habits');assert.equal(profileTab,1);tap('Locate Food spot');assert.equal(marker.index,11);assert.equal(panel,'');
  tap('Summer');assert.equal(profileTab,0);tap('Habits');tap('Locate Sleep spot');assert.equal(marker.index,nest);
  pack(t,nest);assert.notEqual(p.nest,nest);
