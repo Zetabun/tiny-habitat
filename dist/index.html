@@ -321,7 +321,7 @@ kDCkkCDCBDCDCkDCDCDDk.
 ........khkhkhkkhhk...
 .........kkkkkk.kk....`.split('\n');
  // Closed eyes sit where the first kind's do, apart from the zebra spider, which has bigger ones.
- for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:lids[baseOf(k)];
+ for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:k==='Wasp spider'?[[5,10,'AAAAA'],[6,10,'AAAAAA'],[7,11,'kkAkk']]:lids[baseOf(k)];
  Object.assign(lids,{'Ninespine stickleback':[[5,17,'lj'],[6,17,'kk']],'Greek stickleback':[[5,17,'fe'],[6,17,'kk']],'Brook stickleback':[[5,17,'ly'],[6,17,'kk']],'Swamp minnow':[[4,16,'ef'],[5,16,'kk']],'Fathead minnow':[[4,16,'AA'],[5,16,'kk']],'Blackside dace':[[4,16,'gd'],[5,16,'kk']],'Alpine bullhead':[[3,15,'jl'],[4,15,'kk']],'Mottled sculpin':[[3,15,'df'],[4,15,'kk']],'Lez bullhead':[[4,15,'DC'],[5,15,'kk']]});
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
@@ -1411,8 +1411,13 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.51.0';
+const VERSION='0.52.0';
 const CHANGES=[
+ ['0.52.0','Tidy up',[
+  'Visitors now leave tips for the first eight hours you are away, not the last. Once a day is enough to earn some.',
+  'Critters in the carrier nap with their eyes closed.',
+  'Clearer rows in the bait jar and family tree, and a wasp spider whose eyes really close.'
+ ]],
  ['0.51.0','Hideaways',[
   'Six large hiding places for water tanks: a log, a root den, an old jar, a temple, a grotto and a sunken rowboat. Fish swim right inside.',
   'Seven new backdrops, from a weed forest to a drowned village. Buy one once and use it in every water tank. Find them in Shop, Extras.',
@@ -2657,7 +2662,7 @@ function ageWorld(t,c,end,h,wake){
 }
 function advance(t,n){
  if(n<=t.last)return;
- let at=max(t.last,n-32*DAY);
+ let at=max(t.last,n-32*DAY),began=at;
  while(at<n){
  let end=min(n,at+HR/4),c=stats(t),changed=false,p=t.pet;
  let incubating=t.egg&&homeFits(t.egg.kind,c,t.egg);
@@ -2684,7 +2689,7 @@ function advance(t,n){
  ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);taleTime(t,c,at,end);
  if(p){
  drain(p,wake);
- growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,n);
+ growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,began);
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}
@@ -4879,7 +4884,7 @@ function seasonWhyView(){
  let s=seasonOf(),next=(s+1)%4,open=seasonOpen(),y=modalBox(293,seasonNames[s]+' on the map'),x=X-85;
  seasonPicture(s,x+2,y+2,166,52);
  [['smS'+s,'The map follows the calendar in Britain. '+seasonNames[next]+' starts on '+dateWords(seasonEnds())+'.'],['leaf',seasonLand[s]],
- ['paw',open?'Some critters come more often in '+seasonNames[s].toLowerCase()+'. A green arrow marks who is easier to catch now.':'Find 5 species and the season will change who comes to your traps too.'],
+ ['paw',open?'Some critters come more often in '+seasonNames[s].toLowerCase()+'. A green arrow marks them.':'Find 5 species and the season will change who comes to your traps too.'],
  ['temp','The season does not change how warm your tanks are.']].forEach(([icon,line],i)=>{let v=y+62+i*38;frame(x,v,170,36,'w','d','g');spr(icon,x+16,v+17);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)});
  if(open){btn('Seasons',x,y+219,84,29,()=>openSeason(),'green','leaf');btn('Wildlife map',X+1,y+219,84,29,()=>show('wild'),'gold')}else btn('Wildlife map',x,y+219,170,29,()=>show('wild'),'green','map')
 }
@@ -8661,7 +8666,7 @@ function treeTip(){let w=state.tree;return w&&!w.seen&&w.list.length>2?[['Your c
 function openFamilies(){if(state.tree){state.tree.seen=true;let c=claimLine();show('families');if(c)notify('Longest line!  +'+c+' coins');save()}else show('families');treePage=0}
 function openTree(id){let r=recordOf(id);if(!r)return openFamilies();treeID=id;youngPage=0;if(state.tree)state.tree.seen=true;show('tree')}
 const cut=(s,w)=>{s=String(s);if(tw(s)<=w)return s;while(s&&tw(s+'.')>w)s=s.slice(0,-1);return s.trimEnd()+'.'};
-const recordName=r=>r.name||(r.faint?'Unknown':livingRecord(r.id)?'No name yet':kindOf(r));
+const recordName=r=>r.name||(r.faint?'Unknown':livingRecord(r.id)?'Not named':kindOf(r));
 const shadow=()=>Object.fromEntries(keys(P).map(k=>[k,'C']));
 function recordArt(r,x,y,s=1,flip=false){if(r.faint)spr(idOf(r),x,y,s,flip,shadow());else petSprite(r,x,y,s,flip,{},false)}
 // Parents with the mother first, and null for anybody the tree no longer remembers.
@@ -8979,12 +8984,13 @@ function caller(n=now()){
 }
 // Each paid visit samples actual welfare at the half-hour boundary of the tank simulation.
 // Independent per-bay cursors prevent duplicate tips on a second tick.
-function visitTip(t,p,end,limit){
+// While you are away, the first eight hours can earn tips. That is when the care you gave still shows.
+function visitTip(t,p,end,began){
  if(!p.name||practice)return;
  let due=t.tipDue??=end+HR/2;
  if(end<due)return;
  t.tipDue=due+(1+floor((end-due)/(HR/2)))*HR/2;
- if(end<=limit-8*HR)return;
+ if(end>began+8*HR)return;
  let s=shopData();s.visits++;
  if(min(p.food,p.drink,p.fun)<25||p.health<70||comfort(t)<65)return;
  let charm=statOf(p,3)-5,pay=1+(p.coat>=3?1:0)+(p.moonlit||t.mate?.moonlit?1:0)+(reputation()>=3?1:0);
@@ -11180,7 +11186,7 @@ function openTimeline(){historyPage=0;show('timeline')}
 function fitHeader(t,y,fit){
  let p=t.pet;
  frame(X-84,y,168,48,'w','d','g');
- petSprite(p,X-60,y+23,2);
+ petSprite(p,X-62,y+24,2);
  let name=p.name||p.kind;
  txt(tw(name)>64?name.slice(0,9)+'...':name,X-37,y+7,'n','left');
  txt(fit.score+'%',X+76,y+5,'j','right',2);
@@ -12396,7 +12402,7 @@ function carrierView(){
  let p=list[i],x=X-85+i%2*86,v=y+15+floor(i/2)*64;
  frame(x,v,84,62,p?p.moonlit?'#dfe6ff':'w':'p',p?.moonlit?'z':'d',p?'g':'h');
  if(!p){spr('paw',x+42,v+30);continue}
- petSprite(p,x+31,v+20,2,false,{},false);spr(p.gender==='Male'?'male':'female',x+70,v+13);txt(stage(p),x+80,v+22,'c','right');
+ let half=sprites[idOf(p)][0].length;petSprite(p,x+max(half+2,min(31,43-half)),v+20,2,false,{},true);spr(p.gender==='Male'?'male':'female',x+70,v+13);txt(stage(p),x+80,v+22,'c','right');
  let name=p.name||kindOf(p);txt(within(name,name.split(' ').at(-1).replace(/^./,a=>a.toUpperCase()),80),x+42,v+38,'b');starRow(p,x+42,v+52);
  if(p.fresh||p.flown){frame(x+2,v+2,28,13,'r','k','o');txt('New',x+16,v+5,'w')}
  hit((p.fresh?'Baby ':'')+name+' '+(i+1),x,v,84,62,()=>p.fresh?meetBaby(p):openCritter(p))
@@ -13256,8 +13262,10 @@ function jarView(){
  for(let i=0;i<5;i++)rect(X-56+k*56-i,v-5+i,2*i+1,1,ok?'#e1f3bd':'w');
  txt(q.name,X-77,v+8,'b','left');txt(n?n+' in the jar':'Empty jar',X+77,v+8,n?'j':'c','right');
  txt('Who eats them?',X-77,v+21,'c','left');
- let gap=min(24,floor(154/q.eats.length)),far=X-floor(gap*(q.eats.length-1)/2);
- q.eats.forEach((e,i)=>spr(e,far+i*gap,v+44,1,false,met(e)?{}:Object.fromEntries(keys(P).map(c=>[c,'C']))));
+ // The ones you have met come first. A long list ends with how many more there are.
+ let eaters=[...q.eats].sort((a,b)=>met(b)-met(a)),more=eaters.length>7?eaters.length-6:0,row=eaters.slice(0,more?6:7),gap=min(24,floor(154/(row.length+!!more))),far=X-floor(gap*(row.length+!!more-1)/2);
+ if(more)txt('+'+more,far+row.length*gap,v+41,'c');
+ row.forEach((e,i)=>spr(e,far+i*gap,v+44,1,false,met(e)?{}:Object.fromEntries(keys(P).map(c=>[c,'C']))));
  let label=!p?.name?'Nobody here to feed':!ok?"Not on "+p.name+"'s menu":dozing(t)?'Asleep until '+wakeHour(p):p.food>95?'Already full':!n?'None left':'Feed '+p.name;
  btn(label,X-79,v+62,158,26,()=>{if(can&&offerBait(t,k)){scene='home';notify(q.adult+' served!')}},can?'green':'off',can?q.icon:'');
  hits.at(-1).label=(can?'Feed':label)+' '+q.name;

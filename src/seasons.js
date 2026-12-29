@@ -40,7 +40,7 @@ function seasonWhyView(){
  let s=seasonOf(),next=(s+1)%4,open=seasonOpen(),y=modalBox(293,seasonNames[s]+' on the map'),x=X-85;
  seasonPicture(s,x+2,y+2,166,52);
  [['smS'+s,'The map follows the calendar in Britain. '+seasonNames[next]+' starts on '+dateWords(seasonEnds())+'.'],['leaf',seasonLand[s]],
- ['paw',open?'Some critters come more often in '+seasonNames[s].toLowerCase()+'. A green arrow marks who is easier to catch now.':'Find 5 species and the season will change who comes to your traps too.'],
+ ['paw',open?'Some critters come more often in '+seasonNames[s].toLowerCase()+'. A green arrow marks them.':'Find 5 species and the season will change who comes to your traps too.'],
  ['temp','The season does not change how warm your tanks are.']].forEach(([icon,line],i)=>{let v=y+62+i*38;frame(x,v,170,36,'w','d','g');spr(icon,x+16,v+17);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)});
  if(open){btn('Seasons',x,y+219,84,29,()=>openSeason(),'green','leaf');btn('Wildlife map',X+1,y+219,84,29,()=>show('wild'),'gold')}else btn('Wildlife map',x,y+219,170,29,()=>show('wild'),'green','map')
 }

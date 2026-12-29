@@ -261,7 +261,7 @@ kDCkkCDCBDCDCkDCDCDDk.
 ........khkhkhkkhhk...
 .........kkkkkk.kk....`.split('\n');
  // Closed eyes sit where the first kind's do, apart from the zebra spider, which has bigger ones.
- for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:lids[baseOf(k)];
+ for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:k==='Wasp spider'?[[5,10,'AAAAA'],[6,10,'AAAAAA'],[7,11,'kkAkk']]:lids[baseOf(k)];
  Object.assign(lids,{'Ninespine stickleback':[[5,17,'lj'],[6,17,'kk']],'Greek stickleback':[[5,17,'fe'],[6,17,'kk']],'Brook stickleback':[[5,17,'ly'],[6,17,'kk']],'Swamp minnow':[[4,16,'ef'],[5,16,'kk']],'Fathead minnow':[[4,16,'AA'],[5,16,'kk']],'Blackside dace':[[4,16,'gd'],[5,16,'kk']],'Alpine bullhead':[[3,15,'jl'],[4,15,'kk']],'Mottled sculpin':[[3,15,'df'],[4,15,'kk']],'Lez bullhead':[[4,15,'DC'],[5,15,'kk']]});
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }

@@ -144,7 +144,7 @@ function ageWorld(t,c,end,h,wake){
 }
 function advance(t,n){
  if(n<=t.last)return;
- let at=max(t.last,n-32*DAY);
+ let at=max(t.last,n-32*DAY),began=at;
  while(at<n){
  let end=min(n,at+HR/4),c=stats(t),changed=false,p=t.pet;
  let incubating=t.egg&&homeFits(t.egg.kind,c,t.egg);
@@ -171,7 +171,7 @@ function advance(t,n){
  ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);taleTime(t,c,at,end);
  if(p){
  drain(p,wake);
- growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,n);
+ growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,began);
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}

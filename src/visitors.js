@@ -50,12 +50,13 @@ function caller(n=now()){
 }
 // Each paid visit samples actual welfare at the half-hour boundary of the tank simulation.
 // Independent per-bay cursors prevent duplicate tips on a second tick.
-function visitTip(t,p,end,limit){
+// While you are away, the first eight hours can earn tips. That is when the care you gave still shows.
+function visitTip(t,p,end,began){
  if(!p.name||practice)return;
  let due=t.tipDue??=end+HR/2;
  if(end<due)return;
  t.tipDue=due+(1+floor((end-due)/(HR/2)))*HR/2;
- if(end<=limit-8*HR)return;
+ if(end>began+8*HR)return;
  let s=shopData();s.visits++;
  if(min(p.food,p.drink,p.fun)<25||p.health<70||comfort(t)<65)return;
  let charm=statOf(p,3)-5,pay=1+(p.coat>=3?1:0)+(p.moonlit||t.mate?.moonlit?1:0)+(reputation()>=3?1:0);

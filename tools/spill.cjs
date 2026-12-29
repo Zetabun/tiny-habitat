@@ -7,8 +7,9 @@ const watch=`
  draw=(...a)=>{boxes=[];return oldDraw(...a)};
  modalBox=(...a)=>{boxes=[];return oldModal(...a)};
  textBlock=(s,x,y,w,c,align,gap=11)=>{
-  let lines=oldBlock(s,x,y,w,c,align,gap),b=boxes.findLast(b=>x>=b[0]&&x<b[0]+b[2]&&y>=b[1]&&y<b[1]+b[3]);
-  if(b&&y+(lines-1)*gap+7>b[1]+b[3]-1)throw Error('Text runs out of its box on '+(panel||scene)+': '+s);
+  // The box is the one its middle is in, so text that starts above its box is found as well.
+  let lines=oldBlock(s,x,y,w,c,align,gap),mid=y+((lines-1)*gap+7)/2,b=boxes.findLast(b=>x>=b[0]&&x<b[0]+b[2]&&mid>=b[1]&&mid<b[1]+b[3]);
+  if(b&&(y+(lines-1)*gap+7>b[1]+b[3]-1||y<b[1]+1&&y>b[1]-gap*lines))throw Error('Text runs out of its box on '+(panel||scene)+': '+s);
   return lines
  }}
 `;

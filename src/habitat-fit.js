@@ -340,7 +340,7 @@ function openTimeline(){historyPage=0;show('timeline')}
 function fitHeader(t,y,fit){
  let p=t.pet;
  frame(X-84,y,168,48,'w','d','g');
- petSprite(p,X-60,y+23,2);
+ petSprite(p,X-62,y+24,2);
  let name=p.name||p.kind;
  txt(tw(name)>64?name.slice(0,9)+'...':name,X-37,y+7,'n','left');
  txt(fit.score+'%',X+76,y+5,'j','right',2);

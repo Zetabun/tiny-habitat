@@ -404,8 +404,10 @@ function jarView(){
  for(let i=0;i<5;i++)rect(X-56+k*56-i,v-5+i,2*i+1,1,ok?'#e1f3bd':'w');
  txt(q.name,X-77,v+8,'b','left');txt(n?n+' in the jar':'Empty jar',X+77,v+8,n?'j':'c','right');
  txt('Who eats them?',X-77,v+21,'c','left');
- let gap=min(24,floor(154/q.eats.length)),far=X-floor(gap*(q.eats.length-1)/2);
- q.eats.forEach((e,i)=>spr(e,far+i*gap,v+44,1,false,met(e)?{}:Object.fromEntries(keys(P).map(c=>[c,'C']))));
+ // The ones you have met come first. A long list ends with how many more there are.
+ let eaters=[...q.eats].sort((a,b)=>met(b)-met(a)),more=eaters.length>7?eaters.length-6:0,row=eaters.slice(0,more?6:7),gap=min(24,floor(154/(row.length+!!more))),far=X-floor(gap*(row.length+!!more-1)/2);
+ if(more)txt('+'+more,far+row.length*gap,v+41,'c');
+ row.forEach((e,i)=>spr(e,far+i*gap,v+44,1,false,met(e)?{}:Object.fromEntries(keys(P).map(c=>[c,'C']))));
  let label=!p?.name?'Nobody here to feed':!ok?"Not on "+p.name+"'s menu":dozing(t)?'Asleep until '+wakeHour(p):p.food>95?'Already full':!n?'None left':'Feed '+p.name;
  btn(label,X-79,v+62,158,26,()=>{if(can&&offerBait(t,k)){scene='home';notify(q.adult+' served!')}},can?'green':'off',can?q.icon:'');
  hits.at(-1).label=(can?'Feed':label)+' '+q.name;

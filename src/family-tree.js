@@ -81,7 +81,7 @@ function treeTip(){let w=state.tree;return w&&!w.seen&&w.list.length>2?[['Your c
 function openFamilies(){if(state.tree){state.tree.seen=true;let c=claimLine();show('families');if(c)notify('Longest line!  +'+c+' coins');save()}else show('families');treePage=0}
 function openTree(id){let r=recordOf(id);if(!r)return openFamilies();treeID=id;youngPage=0;if(state.tree)state.tree.seen=true;show('tree')}
 const cut=(s,w)=>{s=String(s);if(tw(s)<=w)return s;while(s&&tw(s+'.')>w)s=s.slice(0,-1);return s.trimEnd()+'.'};
-const recordName=r=>r.name||(r.faint?'Unknown':livingRecord(r.id)?'No name yet':kindOf(r));
+const recordName=r=>r.name||(r.faint?'Unknown':livingRecord(r.id)?'Not named':kindOf(r));
 const shadow=()=>Object.fromEntries(keys(P).map(k=>[k,'C']));
 function recordArt(r,x,y,s=1,flip=false){if(r.faint)spr(idOf(r),x,y,s,flip,shadow());else petSprite(r,x,y,s,flip,{},false)}
 // Parents with the mother first, and null for anybody the tree no longer remembers.

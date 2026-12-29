@@ -27,7 +27,7 @@ function run(){
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 
- const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)}};
+ const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45,47,51);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)}};
  const river=(kind,o)=>{let t=resident(kind,o);state.coins=900;home[kind](t);state.barrel=5;t.pet.name='Fern';t.last=clock;return t};
  // ---- Buying, draining and what may change.
  {let t=fresh();build(t,'soil',26);build(t,'log',30);let own=[left(t,'soil'),left(t,'log')];state.coins=WATERTANK-1;assert(!fillTank(t));assert.equal(t.water,undefined);assert(toast.includes('Need 1 more'));
@@ -41,6 +41,8 @@ function run(){
  for(let k of materials){t.bag[k]=9;assert.equal(!canPlace(t,k,48)||!canPlace(t,k,5),aquatic.includes(k),k)}
  for(let x=X-79;x<X+80;x+=7)for(let y=Y-70;y<Y+59;y+=5){tool='pondweed';let i=tileAt(x,y);if(i>=0)assert(bedTile(i));tool='duckweed';i=tileAt(x,y);if(i>=0)assert(surfaceTile(i))}tool='';console.log('Placing passed')}
  // ---- Homes: only the right fish in the right water.
+ // Each one has its own tastes, picked by the last four bits of its seed. A good home must suit them all.
+ for(let k of fish)for(let seed=1;seed<=16;seed++){let t=river(k,{seed});assert(bayFit(t).native&&bayFit(t).thriving,k+' '+seed+' '+bayFit(t).score)}
  for(let k of fish){let t=river(k);assert(bayFit(t).native,k);assert(bayFit(t).thriving,k);assert(!eggFits(t,'Snail')&&!eggFits(t,'Frog'));t.water=0;assert(!homeFits(k,stats(t),t.pet));t.water=1;t.soiling=55;assert(!homeFits(k,stats(t),t.pet));assert(changeWater(t));assert.equal(t.soiling,15);assert(homeFits(k,stats(t),t.pet));ok();
  let land=resident('Snail');assert(!eggFits(land,k));assert(!canPair(land,makePet({...rollCritter(k),grown:true},clock)));layout()}
  // ---- Clean water: slow to cloud, never harmful, and a filter keeps up by itself.

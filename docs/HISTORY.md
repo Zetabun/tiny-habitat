@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 52 · Tidy up
+
+A check of the whole game after five updates about fish: a self-playing tester, every screen photographed on three screen shapes, and six simulated weeks.
+
+- **Tips while you are away** count for the first eight hours instead of the last eight (`visitTip(t,p,end,began)`). The last eight are when the dish is empty, so a once-a-day player earned nothing from tanks in six weeks (0 coins a day, now about 50). Three visits a day went from 150 to 190.
+- **Pace with fish** (middle of 6 runs, 42 days): once a day meets 12 to 13 species in two weeks and 25 in six, three visits a day 22 and all 27, many visits all 27 by day 21. Nobody runs out of coins, and nobody has more than about 1,700 after six weeks. Bays open on the same days as without fish. Nothing else needed changing.
+- `tools/balance.cjs` keeps fish now: water tanks, filters, coolers and the water side of the map. Simulated players only make a water tank when a fish is waiting for a home and a small tank is empty.
+- **Carrier.** Critters nap there with their eyes closed, as the panel always said. A wide one no longer touches its label.
+- **Text.** `tools/spill.cjs` finds text that starts above its box as well. That showed one line about summer, the portrait on Habitat fit, and `Not named` in the family tree.
+- **Who eats them?** in the bait jar shows the critters you have met first, six at most, then how many more there are.
+- **Tastes in tests.** `phase460` failed about once in 8 runs, and stopped 0.51.0 from going live by itself: a char that likes rock and slab scored 75 in the smallest home. A test about habitat fit must give the critter a fixed `seed`, or try seeds 1 to 16, because `preferences` reads the last four bits.
+- `phase520.cjs` covers all of this.
+
 ## Phase 51 · Hideaways
 
 - **Six large hiding places** in `hideouts.js`, for water tanks only. Each covers two or three tiles of one row, and `footprint` knows them. The other tiles point back with `ref`, as a pond's do, so anything that asks for a free tile must check `ref` as well as `o`.
