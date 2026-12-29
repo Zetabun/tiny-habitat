@@ -57,7 +57,7 @@ function run(){
  visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
  ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,6);for(let l of ['Reserve','My shop','Collection']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
  // ---- Red marks: only what needs doing, counted on More until the drawer opens.
- {let t=ready(),only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());state.interior=undefined;interiorData();only();enter('home');
+ {let t=ready(),only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());shopData().regulars[0]=1;state.interior=undefined;interiorData();only();enter('home');
  t.pet.food=20;only('Care');t.pet.food=90;t.pet.health=30;only('Care');t.pet.health=100;wildStock().set={spot:0,trap:0,bait:0,due:clock,ready:true,kind:'Snail'};only('Map');state.wild.set=null;
  state.reserve.news=['frog'];only('Reserve');words=[];draw();assert(words.includes('1'));state.reserve.news=[];ledger().counts[goals[0][0]]=99;only('Goals');state.dayBook.paid.push(goals[0][0]);only();
  t.help={mist:{on:true,level:0,n:0,work:0,at:0}};only('Helpers');t.help.mist.on=false;only();let p=caughtOne('Snail');p.fresh=true;only('Carrier');state.reserve.news=['frog'];words=[];draw();assert(words.includes('2'));

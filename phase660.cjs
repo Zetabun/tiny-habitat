@@ -15,7 +15,7 @@ function run(){
  // A player whose first home is done, with everything opened that opens before the first guest.
  function player(kind='Snail',{pace=true}={}){
   clock=noon;state=blank(clock);state.muted=true;state.guide=true;state.coins=900;state.keeper={name:'Robin',man:true};if(pace)state.menus=newMenus();scene='home';game=null;absence=null;watching=false;T=5;quiet();startTank();
-  let t=tank(),p=makePet({...rollCritter(kind),grown:true},clock);p.name='Pip';p.feeds=3;t.pet=p;t.ever=true;t.step=8;routine(t,p);initLife(p);entry(p);discover(kind);let w=wildStock();w.traps[0]=true;w.bait[0]=5;w.trips=2;state.awards.push('Settled in');quiet();draw();if(pace){state.menus.news=[];state.menus.fresh=[]}quiet();return t}
+  let t=tank(),p=makePet({...rollCritter(kind),grown:true},clock);p.name='Pip';p.feeds=3;t.pet=p;t.ever=true;t.step=8;routine(t,p);initLife(p);entry(p);discover(kind);let w=wildStock();w.traps[0]=true;w.bait[0]=5;w.trips=2;state.awards.push('Settled in');quiet();draw();if(pace){state.menus.news=[];state.menus.fresh=[];state.menus.guest={n:GUESTASKS,at:clock}}quiet();return t}
  const help=()=>{shopData().regulars[2]++;quiet();draw()};
 
  // ---- Shut everywhere until the first guest has been helped, and each place says so.
@@ -52,7 +52,7 @@ function run(){
  for(let k of kinds){let t=player(k);help();if(panel!=='baitnews')continue;let eats=baitKinds.some(b=>b.eats.includes(k));assert.equal(sees('would love one!'),eats,k);assert.equal(sees('does not eat bugs'),!eats,k);assert(baitTip(t).length===+eats)}
 
  // ---- Other ways in: three species without a guest, and players who already own a tool.
- {player();let more=kinds.filter(k=>k!=='Snail');discover(more[0]);assert(menuShut('Bait'));discover(more[1]);quiet();draw();assert(!menuShut('Bait'));assert.equal(panel,'baitnews');assert(sees('I found my old trowel'));dismiss()}
+ {player();let more=kinds.filter(k=>k!=='Snail');discover(more[0]);assert(menuShut('Bait'));discover(more[1]);delete state.menus.guest;quiet();draw();assert(!menuShut('Bait'));assert.equal(panel,'firstguest','A waiting visitor comes first');tap('Later');quiet();draw();assert.equal(panel,'baitnews');assert(sees('I found my old trowel'));dismiss()}
  {player();insectary().gear[2]=true;quiet();draw();assert(!menuShut('Bait'));assert.equal(panel,'baitnews');assert(!sees('trowel')&&sees('Live bugs make a full meal'));assert.deepEqual([...insectary().gear],[false,false,true],'No second tool');tap('Catch my first bug');assert.equal(baitIndex,2);dismiss()}
  // Saves without paced menus have everything open and never see the page by surprise.
  {player('Snail',{pace:false});assert.equal(menuShut('Bait'),'');help();assert.notEqual(panel,'baitnews');show('wild');assert(sees('Catch bait'));tab=2;show('book');tap('Bait');assert.equal(panel,'baitnews');every(layout);assert(has('Catch bait')&&has('Done'));tap('Go back');assert.equal(panel,'book');dismiss()}

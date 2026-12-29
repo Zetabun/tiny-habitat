@@ -109,6 +109,22 @@ function jobFor(id,t){
  return {goal,ok,price,action,answer:'',options:[],bonus:0}
 }
 let browsingBay=0,visitResult=null,wrongTry={turn:-1,list:[]};
+// ---- The first visitor. A page says somebody has called, what it pays and where the counter is. If nobody has been helped,
+// it comes back up to three times, a good while apart. state.menus.guest holds how often it was shown and when.
+const GUESTASKS=3,GUESTWAIT=8*HR;
+function guestDue(n=now()){
+ let m=state.menus;if(!m||practice||helped()||scene==='room'||menuShut('Counter')||caller(n)<0)return false;
+ let g=m.guest;return !g||g.n<GUESTASKS&&(n-g.at>=GUESTWAIT||n<g.at)
+}
+function openFirstGuest(){let m=state.menus,g=m.guest;m.guest={n:(g?.n||0)+1,at:floor(now())};m.news=m.news.filter(k=>k!=='Counter');show('firstguest');save()}
+function firstGuestView(){
+ let id=caller();if(id<0)return dismiss();
+ let y=modalBox(304,(state.menus?.guest?.n||1)>1?'Still waiting for you!':'Your first visitor!'),t=state.tanks[bestBay(id)],[name,role]=locals[id],pay=jobFor(id,t).price+extraPay(id),asks='They ask about '+t.pet.name+', or for a small favour.';if(wrap(asks,130).some(a=>tw(a)>130)||wrap(asks,130).length>2)asks='They ask about your critters, or for a small favour.';
+ frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
+ txt(name,X+17,y+7,'j');txt(role,X+17,y+20,'b');textBlock('Is at your counter now.',X+17,y+35,116,'c');
+ helpRows(y+64,[['coin','It pays well','Help '+name+' for about '+pay+' coins. New faces tip extra.'],['heart','Up to six a day',asks],['till','Find them again','Tap More, then Counter, to see who has called.']]);
+ btn('Meet '+name,X-85,y+196,170,31,()=>{menuSeen('Counter');visitCounter();meetCustomer()},'green','heart');btn('Later',X-85,y+231,170,25,()=>{lull=now()+60000;dismiss()},'gold')
+}
 function meetCustomer(){
  let id=caller();browsingBay=id>=0?bestBay(id):0;visitResult=null;show('visitor')
 }

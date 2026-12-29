@@ -62,7 +62,7 @@ function run(){
  show('goals');tap('Counter');assert.equal(panel,'goals');everywhere();changeView('bays');panel='';quiet();assert(!has('Counter')&&!has('Open my shop'));tap('Visitors');assert.equal(toast,'Play with your critter first');everywhere();for(let [l,why] of [['Bait tank 1','Help a visitor first'],['My shop','Help a visitor first']]){quiet();tap(l);assert.equal(toast,why);assert.equal(panel,'')}changeView('home')}
  // ---- Visitors after a game, the shop after a visit, the floor after three.
  {let t=tank();panel=tool='';quiet();T=10;t.chores=[];t.pet.food=t.pet.drink=t.pet.fun=90;assert(guide(t,stats(t)).startsWith('Time to play!'),guide(t,stats(t)));guideStep(t,stats(t))[1]();assert.equal(panel,'explore');dismiss();
- startGame('sport');winGame(game);leaveGame();assert.deepEqual([...rest()],['Counter'],'The drawer was opened above');assert(look().includes('A new place to visit!'));everywhere();tap('Open Counter');assert.equal(scene,'room');assert(!isFresh('Counter'));
+ startGame('sport');winGame(game);leaveGame();quiet();draw();assert.equal(panel,'firstguest','The first visitor has a page of their own');assert(look().includes('Your first visitor!'));everywhere();tap('Meet Poppy');assert.equal(scene,'room');assert.equal(panel,'visitor');dismiss();assert(!isFresh('Counter'));
  quiet();tap('Shop floor');assert.equal(scene,'room');assert.equal(toast,'Help 3 visitors first');tap('Decor');assert.equal(panel,'');everywhere();
  changeView('home');dismiss();quiet();T=10;t.pet.food=t.pet.drink=t.pet.fun=90;t.chores=[];
  if(caller()>=0){let g=guideStep(t,stats(t));assert(g[0].startsWith('Someone is waiting'),g[0]);g[1]();assert.equal(scene,'room');changeView('home')}

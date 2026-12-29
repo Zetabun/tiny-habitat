@@ -1533,8 +1533,12 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.68.0';
+const VERSION='0.68.1';
 const CHANGES=[
+ ['0.68.1','Your first visitor',[
+  'A new page tells you when your first visitor calls, and takes you to meet them.',
+  'Coins now turn up in Watch mode too. Tap one to pick it up and keep watching.',
+  'A mark on More and Counter shows when your first visitor is waiting.']],
  ['0.68.0','Ways to earn',[
   'Short of coins? A new page shows every way to earn them, and what is ready now.',
   'Tap one and it takes you there. Find it when a new bay costs more than you have.',
@@ -1805,7 +1809,7 @@ function validExtras(s,num){
  if(s.backupAt!=null&&!num(s.backupAt)||s.backupAsked!=null&&!num(s.backupAsked))return false;
  if(s.decor&&(!list(s.decor.owned,str)||!list(s.decor.placed,str)))return false;
  if(s.read!=null&&!str(s.read))return false;
- if(s.menus!=null&&(!obj(s.menus)||!['open','fresh','news'].every(k=>list(s.menus[k],a=>str(a)&&Object.hasOwn(menuInfo,a)))||s.menus.at!=null&&!Number.isFinite(s.menus.at)))return false;
+ if(s.menus!=null&&(!obj(s.menus)||!['open','fresh','news'].every(k=>list(s.menus[k],a=>str(a)&&Object.hasOwn(menuInfo,a)))||s.menus.at!=null&&!Number.isFinite(s.menus.at)||s.menus.guest!=null&&!(num(s.menus.guest.n)&&num(s.menus.guest.at))))return false;
  if(s.dayBook&&(!record(s.dayBook)||!num(s.dayBook.digs)||!num(s.dayBook.plays)))return false;
  if(s.weekBook&&!record(s.weekBook))return false;
  if(!validWeeks(s.weeks,num))return false;
@@ -3771,8 +3775,8 @@ function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
- oneWay=['homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
+ noTank=['firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','style','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ oneWay=['firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
 const twins=(a,b)=>a===b||[a,b].every(k=>k==='shop'||k==='crate')||[a,b].every(k=>k==='fit'||k==='likes')||[a,b].every(k=>['weather','season','night'].includes(k))||!!hubOf(a)&&hubOf(a)===hubOf(b);
@@ -3999,6 +4003,7 @@ function navCalls(){
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
  if(crowGift()||potCalls()||yardLeft()&&bedCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(!helped()&&caller()>=0)out.add('Counter');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
@@ -4793,7 +4798,7 @@ function board(t){
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
- underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel){spotMarker(t);digArt(t)}}
+ underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t)}if(!game&&!tool&&!panel)digArt(t);
  });
  if(!watching&&!game&&!tool)pairMeter(t,c);lensButton(t);
  if(build)inside(()=>{
@@ -7118,7 +7123,7 @@ function watchScene(t){
  let x=(i*92+7*sin(T*.45+i)+W)%W,v=(i%2?Y+85+max(0,room-24)*(i/14):6+i/15*max(1,Y-110))+sin(T+i)*6;
  alpha(.52+.34*sin(T*2+i),()=>{oval(x,v,1,1,night?'y':'h');dot(x,v,'w')})
  }
- timeStrip(t,true);observation(t);hits=[];hit('Exit watch mode',0,0,W,H,()=>watchMode(false),'watch');syncUI()
+ timeStrip(t,true);observation(t);let coin=hits.find(h=>h.label==='Pick up the coin');hits=[];hit('Exit watch mode',0,0,W,H,()=>watchMode(false),'watch');if(coin)hits.push(coin);toastArt();syncUI()
 }
 // The cabinet is drawn as a continuous wooden fixture. Each shelf has a pair of lights.
 const bayCosts=[0,150,400,700,1100,1600];
@@ -10431,6 +10436,22 @@ function jobFor(id,t){
  return {goal,ok,price,action,answer:'',options:[],bonus:0}
 }
 let browsingBay=0,visitResult=null,wrongTry={turn:-1,list:[]};
+// ---- The first visitor. A page says somebody has called, what it pays and where the counter is. If nobody has been helped,
+// it comes back up to three times, a good while apart. state.menus.guest holds how often it was shown and when.
+const GUESTASKS=3,GUESTWAIT=8*HR;
+function guestDue(n=now()){
+ let m=state.menus;if(!m||practice||helped()||scene==='room'||menuShut('Counter')||caller(n)<0)return false;
+ let g=m.guest;return !g||g.n<GUESTASKS&&(n-g.at>=GUESTWAIT||n<g.at)
+}
+function openFirstGuest(){let m=state.menus,g=m.guest;m.guest={n:(g?.n||0)+1,at:floor(now())};m.news=m.news.filter(k=>k!=='Counter');show('firstguest');save()}
+function firstGuestView(){
+ let id=caller();if(id<0)return dismiss();
+ let y=modalBox(304,(state.menus?.guest?.n||1)>1?'Still waiting for you!':'Your first visitor!'),t=state.tanks[bestBay(id)],[name,role]=locals[id],pay=jobFor(id,t).price+extraPay(id),asks='They ask about '+t.pet.name+', or for a small favour.';if(wrap(asks,130).some(a=>tw(a)>130)||wrap(asks,130).length>2)asks='They ask about your critters, or for a small favour.';
+ frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
+ txt(name,X+17,y+7,'j');txt(role,X+17,y+20,'b');textBlock('Is at your counter now.',X+17,y+35,116,'c');
+ helpRows(y+64,[['coin','It pays well','Help '+name+' for about '+pay+' coins. New faces tip extra.'],['heart','Up to six a day',asks],['till','Find them again','Tap More, then Counter, to see who has called.']]);
+ btn('Meet '+name,X-85,y+196,170,31,()=>{menuSeen('Counter');visitCounter();meetCustomer()},'green','heart');btn('Later',X-85,y+231,170,25,()=>{lull=now()+60000;dismiss()},'gold')
+}
 function meetCustomer(){
  let id=caller();browsingBay=id>=0?bestBay(id):0;visitResult=null;show('visitor')
 }
@@ -13680,7 +13701,7 @@ function homeGoal(){
 const DIGS=5,DIGSTAY=20,digGap=()=>60+Math.random()*60;
 let coinSpot=null,coinWait=digGap();
 const dugToday=()=>state.dug?.day===dateKey(now())?state.dug.n:0;
-function digReady(t){return !!t?.pet?.name&&!!t.pet.feeds&&scene==='home'&&!panel&&!game&&!tool&&!practice&&!watching&&!absence&&!zoom&&!storageBad&&settledIn()&&dugToday()<DIGS}
+function digReady(t){return !!t?.pet?.name&&!!t.pet.feeds&&scene==='home'&&!panel&&!game&&!tool&&!practice&&!absence&&!zoom&&!storageBad&&settledIn()&&dugToday()<DIGS}
 // A bare tile near the critter, or any tile with nothing to clean when the tank is full.
 function digSpot(t){
  let m=motion(t),near=i=>{let [x,y]=tilePoint(i);return Math.hypot(x-m.x,y-m.y)},ok=t.cells.map((a,i)=>i).filter(i=>(!t.water||bedTile(i))&&!t.chores.some(j=>j.i===i)&&t.cells[i].o!=='pond'&&near(i)>16);
@@ -15305,7 +15326,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -15762,6 +15783,7 @@ function syncUI(){
  let id=W+' '+H+hits.map(h=>h.label).join('|');if(id===lastUI){if(ui.children)hits.forEach((h,i)=>{let b=ui.children[i];if(b.dataset.xy!==h.x+','+h.y){b.style.left=h.x/W*100+'%';b.style.top=h.y/H*100+'%';b.dataset.xy=h.x+','+h.y}});return}lastUI=id;ui.replaceChildren();
  hits.forEach((h,i)=>{let b=document.createElement('button');b.textContent=h.label;b.style.cssText='left:'+h.x/W*100+'%;top:'+h.y/H*100+'%;width:'+h.w/W*100+'%;height:'+h.h/H*100+'%';b.onclick=()=>{if(!elsewhere)unlockAudio();hits[i]?.fn();save();draw()};ui.append(b)})
 }
+function toastArt(){if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}}
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
@@ -15773,13 +15795,13 @@ function draw(){
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
- checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&(state.menus?.news.length||guestDue())&&until<now()&&calm()&&!zoom){if(guestDue())openFirstGuest();else state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
  // Dust belongs to the scene. A page that opens on top hides it.
  particles=particles.filter(p=>T-p.start<.5);if(!panel)for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
- if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
+ toastArt();
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
  if(trouble&&!panel&&!game&&!down&&!absence){

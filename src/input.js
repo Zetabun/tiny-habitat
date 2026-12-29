@@ -9,6 +9,7 @@ function syncUI(){
  let id=W+' '+H+hits.map(h=>h.label).join('|');if(id===lastUI){if(ui.children)hits.forEach((h,i)=>{let b=ui.children[i];if(b.dataset.xy!==h.x+','+h.y){b.style.left=h.x/W*100+'%';b.style.top=h.y/H*100+'%';b.dataset.xy=h.x+','+h.y}});return}lastUI=id;ui.replaceChildren();
  hits.forEach((h,i)=>{let b=document.createElement('button');b.textContent=h.label;b.style.cssText='left:'+h.x/W*100+'%;top:'+h.y/H*100+'%;width:'+h.w/W*100+'%;height:'+h.h/H*100+'%';b.onclick=()=>{if(!elsewhere)unlockAudio();hits[i]?.fn();save();draw()};ui.append(b)})
 }
+function toastArt(){if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}}
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
@@ -20,13 +21,13 @@ function draw(){
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
- checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&(state.menus?.news.length||guestDue())&&until<now()&&calm()&&!zoom){if(guestDue())openFirstGuest();else state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
  // Dust belongs to the scene. A page that opens on top hides it.
  particles=particles.filter(p=>T-p.start<.5);if(!panel)for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
- if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
+ toastArt();
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
  if(trouble&&!panel&&!game&&!down&&!absence){

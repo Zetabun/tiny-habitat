@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.68.0 · Phase 68 · 29 December 2026
+Game version 0.68.1 · Phase 68 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -55,7 +55,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
 | Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `coatBeads` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 |
-| Counter, visitors and their stories | counter shopfront visitors stories | `room` `roomWall` `customerArt` `visitorView` `serve` | Phase 63.2, Phase 29, Phase 13.1 | phase632 phase131 phase290 phase48 |
+| Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `serve` `guestDue` | Phase 68.1, Phase 63.2, Phase 29 | phase681 phase632 phase131 phase290 phase48 |
 | Shop floor, furniture | shop-floor shop-data | `interior` `shopPieces` `furnishArt` `sideTank` | Phase 12 | phase12 phase13 phase671 |
 | Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
 | Front page, About, Credits | menus | `aboutView` `creditsView` | Phase 52.1, Phase 48, docs/SOURCES.md | phase521 phase480 phase22 |
@@ -115,7 +115,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run the suites in the table, then everything before a release.
 - Suites use a stand-in canvas, so they cannot judge how things look or sound.
-- `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Run it before a release, and add a check there for anything that depends on the browser itself. Webkit is Safari's engine, but not an iPhone.
+- `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Run it before a release, and add a check there for anything only a browser can do. Webkit is Safari's engine, but not an iPhone.
 - The runner also stops on text that leaves its box, or under 7 units below a page's last button (`tools/spill.cjs`).
 - **No test may depend on today's date.** Set `Date.now` in every run. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.

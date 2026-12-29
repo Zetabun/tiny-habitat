@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 68.1 · Your first visitor
+
+Asked for: help for new players who never open the shop counter, coins in Watch mode, and a check of Field book text that random play had flagged.
+
+- **The first visitor** (`guestDue`, `firstGuestView` in `src/visitors.js`): once the Counter has opened and somebody is there, a page shows who it is, what the visit pays and where the counter is. It takes the place of the Counter row in `menuNewsView`, as the bait page does. It needs `calm` and never opens at the counter.
+- If nobody has been helped it returns, up to `GUESTASKS` (3) times and at least `GUESTWAIT` (8 hours) apart. `state.menus.guest` holds the count and the time. Helping anyone ends it for good. Shops from before the menus opened in steps never see it.
+- Until then Counter also gets a red mark, on More and on its tile. It stops after the first visit, or it would be there all day.
+- **Watch mode:** `digReady` no longer rules it out, with the same five coins a day. `watchScene` keeps the coin above its full-screen way out, so a tap on it does not leave. Messages are drawn there too (`toastArt`).
+- **The Field book was fine.** The flagged text was only under the small More menu, which opens over the page on purpose. Every species, leaf and three screen sizes were checked with it shut, and nothing overlaps.
+
 ## Phase 68 · Ways to earn
 
 Asked for: a check of how coins feel early on, after a new player struggled to afford the second tank and felt stuck.

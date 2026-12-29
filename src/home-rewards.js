@@ -69,7 +69,7 @@ function homeGoal(){
 const DIGS=5,DIGSTAY=20,digGap=()=>60+Math.random()*60;
 let coinSpot=null,coinWait=digGap();
 const dugToday=()=>state.dug?.day===dateKey(now())?state.dug.n:0;
-function digReady(t){return !!t?.pet?.name&&!!t.pet.feeds&&scene==='home'&&!panel&&!game&&!tool&&!practice&&!watching&&!absence&&!zoom&&!storageBad&&settledIn()&&dugToday()<DIGS}
+function digReady(t){return !!t?.pet?.name&&!!t.pet.feeds&&scene==='home'&&!panel&&!game&&!tool&&!practice&&!absence&&!zoom&&!storageBad&&settledIn()&&dugToday()<DIGS}
 // A bare tile near the critter, or any tile with nothing to clean when the tank is full.
 function digSpot(t){
  let m=motion(t),near=i=>{let [x,y]=tilePoint(i);return Math.hypot(x-m.x,y-m.y)},ok=t.cells.map((a,i)=>i).filter(i=>(!t.water||bedTile(i))&&!t.chores.some(j=>j.i===i)&&t.cells[i].o!=='pond'&&near(i)>16);

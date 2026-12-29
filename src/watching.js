@@ -140,7 +140,7 @@ function watchScene(t){
  let x=(i*92+7*sin(T*.45+i)+W)%W,v=(i%2?Y+85+max(0,room-24)*(i/14):6+i/15*max(1,Y-110))+sin(T+i)*6;
  alpha(.52+.34*sin(T*2+i),()=>{oval(x,v,1,1,night?'y':'h');dot(x,v,'w')})
  }
- timeStrip(t,true);observation(t);hits=[];hit('Exit watch mode',0,0,W,H,()=>watchMode(false),'watch');syncUI()
+ timeStrip(t,true);observation(t);let coin=hits.find(h=>h.label==='Pick up the coin');hits=[];hit('Exit watch mode',0,0,W,H,()=>watchMode(false),'watch');if(coin)hits.push(coin);toastArt();syncUI()
 }
 // The cabinet is drawn as a continuous wooden fixture. Each shelf has a pair of lights.
 const bayCosts=[0,150,400,700,1100,1600];

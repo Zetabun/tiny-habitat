@@ -44,7 +44,7 @@ function run(){
  if(sleepAt(t.pet,clock))continue;
  assert.equal(shut('More'),'Play with your critter first');only(t,'Time to play!');guideStep(t,stats(t))[1]();assert.equal(panel,'explore');every(layout);
  let marks=0,mark=callMark;callMark=(...a)=>{marks++;return mark(...a)};draw();let before=marks;callMark=mark;assert(before>0,'Play is marked');until=0;tap('Goals');assert.equal(panel,'explore');assert.equal(toast,'Play with your critter first');
- tap('Play');winGame(game);leaveGame();dismiss();assert.deepEqual(pop(),['More','Counter']);every(layout);dismiss();check2();
+ tap('Play');winGame(game);leaveGame();dismiss();assert.deepEqual(pop(),[]);assert.equal(panel,'firstguest','The first visitor comes first');every(layout);dismiss();lull=0;assert.deepEqual(pop(),['More']);every(layout);dismiss();check2();
  // ---- The visitor is really at the counter.
  clock+=1000;t.pet.food=t.pet.drink=t.pet.fun=95;t.chores=[];if(caller()<0)shopData().next=0;assert(caller()>=0);only(t,'Someone is waiting at your shop counter.');guideStep(t,stats(t))[1]();assert.equal(scene,'room');let name=locals[caller()][0];
  every(()=>{assert(sees('Tap to help'));assert(sees(name));layout();let b=hits.find(h=>h.label==='Talk to '+name),top=hits.findLast(h=>b.x+b.w-20>=h.x&&b.x+b.w-20<h.x+h.w&&b.y+30>=h.y&&b.y+30<h.y+h.h);assert.equal(top,b,'Nothing covers the visitor')});

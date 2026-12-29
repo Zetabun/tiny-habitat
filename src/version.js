@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.68.0';
+const VERSION='0.68.1';
 const CHANGES=[
+ ['0.68.1','Your first visitor',[
+  'A new page tells you when your first visitor calls, and takes you to meet them.',
+  'Coins now turn up in Watch mode too. Tap one to pick it up and keep watching.',
+  'A mark on More and Counter shows when your first visitor is waiting.']],
  ['0.68.0','Ways to earn',[
   'Short of coins? A new page shows every way to earn them, and what is ready now.',
   'Tap one and it takes you there. Find it when a new bay costs more than you have.',

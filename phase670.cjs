@@ -47,13 +47,13 @@ function run(){
  // ---- Coins in the tank. They come while the player looks, wait twenty seconds, and cost nothing when missed.
  {let t=player(),wait=s=>{for(let i=0;i<s*10;i++){digTime(.1);T+=.1}};coinWait=5;wait(4);assert(!coinSpot);wait(2);assert(coinSpot);let c=state.coins;look();assert(hits.some(h=>h.label==='Pick up the coin'));
  assert(guideStep(t,stats(t))[0].includes('a coin'),'The first one is explained');every(layout);
- // Reading a page, holding a tool or watching stops its clock.
+ // Reading a page, or holding a tool stops its clock.
  let left=coinSpot.left;show('fit');wait(30);assert.equal(coinSpot.left,left);look();assert(!hits.some(h=>h.label==='Pick up the coin'));dismiss();tool='soil';wait(30);assert.equal(coinSpot.left,left);tool='';wait(21);assert(!coinSpot,'It sinks back in');assert.equal(state.coins,c);assert(!state.dug);assert(coinWait>58&&coinWait<=120);
  let got=0;for(let n=1;n<=5;n++){coinWait=0;wait(.2);assert(coinSpot,'Coin '+n);let a=coinSpot;assert(a.n>=3&&a.n<=5);assert(!t.chores.some(j=>j.i===a.i));quiet();tap('Pick up the coin');got+=a.n;assert.equal(state.dug.n,n);assert(!coinSpot)}
  assert.equal(state.coins,c+got);coinWait=0;wait(60);assert(!coinSpot,'Five a day');takeCoin();assert.equal(state.coins,c+got);assert(valid(copy(state)));clock+=DAY;coinWait=0;wait(.2);assert(coinSpot,'More tomorrow');assert(!coinHint(t),'Explained once');
  // Another tank, a hint while cleaning, and the places it never shows.
  state.tanks.push(perfect('Fern'));state.current=1;wait(.1);assert(!coinSpot,'It stays behind');coinWait=0;wait(.2);t=tank();t.chores=[{name:'Scoop',i:coinSpot.i}];wait(.1);assert(!t.chores.some(j=>j.i===coinSpot.i),'It moves out from under a mess');
- for(let [on,off] of [[()=>scene='bays',()=>scene='home'],[()=>practice={},()=>practice=null],[()=>watching=true,()=>watching=false],[()=>game={mode:'x'},()=>game=null],[()=>t.pet.feeds=0,()=>t.pet.feeds=4],[()=>storageBad=true,()=>storageBad=false]]){on();assert(!digReady(tank()));off();assert(digReady(tank()))}
+ for(let [on,off] of [[()=>scene='bays',()=>scene='home'],[()=>practice={},()=>practice=null],[()=>game={mode:'x'},()=>game=null],[()=>t.pet.feeds=0,()=>t.pet.feeds=4],[()=>storageBad=true,()=>storageBad=false]]){on();assert(!digReady(tank()));off();assert(digReady(tank()))}
  // A brand new player finds none until the first home is done and a second trip is made.
  state.slots=1;state.known=['Snail'];state.wild=null;state.tanks.length=1;state.current=0;assert(!digReady(tank()))}
  // In water it lies on the bed, and a full tank still has room for one.
