@@ -159,7 +159,8 @@ function garden(){
  if(yardFly){let f=(T-yardFly.at)/.7;if(f>=1)yardFly=null;else spr(yardFly.k,yardFly.x+(X-70-yardFly.x)*f,yardFly.y+(H-56-yardFly.y)*f-sin(f*Math.PI)*26)}
  let v=H-65;frame(X-93,v,186,21,'c','b','e');
  btn('Basket',X-91,v+1,56,18,()=>show('gathered'),'gold','basketTrap');txt(left?left+(left===1?' job':' jobs')+' left':'Rest now',X-3,v+7,'w');btn('Guests '+yardSeen()+'/6',X+31,v+1,60,18,()=>show('guests'),'gold');
- nav()
+ {let u=W-78;frame(u,8,22,22,'e','c','f',3);txt('?',u+11,12,'w','center',2);hit('Garden help',u,8,22,22,()=>show('yardhelp'))}
+ noteStrip();nav()
 }
 function meetGuest(k){let g=yard(),first=!g.seen[k];if(first){g.seen[k]=floor(now());chime(990);save()}guestCard=k;show('guest')}
 function guestView(){

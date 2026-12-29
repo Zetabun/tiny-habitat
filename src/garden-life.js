@@ -53,7 +53,7 @@ function rustle(){
  for(let q=0;q<7;q++){let u=x-13+q*4+(q%2?wag:-wag),h=7+q*5%4;line(u,v+7,u+(q<3?-1:q>3?1:0),v+7-h,q%2?'l':'j');dot(u,v+6-h,'m')}
  if(t<1.4)for(let q=0;q<4;q++){let r=t/1.4,u=x+[-12,-4,5,12][q]*(1+r*.4);dot(round(u),round(v-6-sin(r*Math.PI)*9),q%2?'m':'l')}
  let q=1+round(abs(sin(T*4))),z=v-17;rect(x-q,z,2*q+1,1,'g');rect(x,z-q,1,2*q+1,'g');dot(x,z,'w');
- hit('See who is hiding',x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>show('yardfind'))
+ hit('See who is hiding',x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>seeYard('find'))
 }
 function yardFindView(){
  let p=yardFind();if(!p)return dismiss();
@@ -94,7 +94,7 @@ function potArt(i,x,y,z=1){
 }
 function potScene(){
  if(!potsOpen())return;let b=yardArea().top-8;
- for(let i=0;i<POTS;i++){let x=X+(i?29:-29),q=state.yard.pots?.[i];potArt(i,x,b+1);if(!panel&&(potReady(i)||!state.yard.pots&&!i)){let z=b-31-round(abs(sin(T*3))*2);rect(x-2,z,5,1,'g');rect(x,z-2,1,5,'g');dot(x,z,'w')}hit(!q?'Empty pot '+(i+1):potReady(i)?furnishings[q.k][0]+' is ready':furnishings[q.k][0]+' growing',i?X+18:X-44,b-30,26,40,()=>{potID=i;show('potting')})}
+ for(let i=0;i<POTS;i++){let x=X+(i?29:-29),q=state.yard.pots?.[i];potArt(i,x,b+1);if(!panel&&(potReady(i)||!state.yard.pots&&!i)){let z=b-(q?31:17)-round(abs(sin(T*3))*2);rect(x-2,z,5,1,'g');rect(x,z-2,1,5,'g');dot(x,z,'w')}hit(!q?'Empty pot '+(i+1):potReady(i)?furnishings[q.k][0]+' is ready':furnishings[q.k][0]+' growing',i?X+18:X-44,b-30,26,40,()=>{potID=i;seeYard('pots')})}
 }
 function pottingView(){
  if(!state.yard)return dismiss();let q=state.yard.pots?.[potID],x=X-85;
@@ -112,10 +112,35 @@ function pottingView(){
  frame(x,y+129,170,45,'w','d','h');textBlock(potPlants[potPick],X,y+135,160,'b');txt('To use in your tanks, never to sell',X,y+180,'c');
  btn('Pot it up',x,y+193,170,29,()=>{if(potUp(potID,potPick))dismiss()},'green','leaf');btn('Done',x,y+226,170,26,dismiss,'gold')
 }
+// ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
+// Someone who has already met a critter or used a pot is told nothing.
+const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot']};
+const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':''};
+function seeYard(k){(state.yard.told??={})[k]=true;save();show(k==='find'?'yardfind':'potting')}
+function noteStrip(){
+ let k=panel?'':yardNote();if(!k)return;
+ // Along the bottom, unless whoever is hiding is down there.
+ let [s,icon]=yardNotes[k],a=yardArea(),x=X-91,y=k==='find'&&state.yard.find.plot>8?a.top+3:H-101+round(abs(sin(T*3)));
+ frame(x,y,182,33,'w','d','h',3);spr(icon,x+16,y+17);textBlock(s,x+31,y+6,134,'b','left');spr('goto',x+172+round(sin(T*4)),y+17);
+ hit(s,x,y,182,33,()=>{potID=0;seeYard(k)})
+}
+function yardHelpView(){
+ let y=modalBox(330,'Garden help'),pots=potsOpen(),crows=crowsCome(),x=X-85;
+ [['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day, and cleared plots stay clear.'],
+ ['basketTrap','Basket','What you gather is free to use in your tanks. It is never sold.'],
+ ['Snail','Critters','See the grass rustle? Tap it. Let the wild corner grow and more visitors come.'],
+ ['plantPot','Pots',pots?'Grow wild plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots by the door.',!pots],
+ ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows]].forEach(([icon,name,s,shut],i)=>{
+  let v=y+i*51;frame(x,v,170,48,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+24);else spr(icon,x+18,v+24);
+  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+15,130,'b','left',10)
+ });
+ btn('Done',x,y+259,170,29,dismiss)
+}
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];
 function validGardenLife(s){
  const g=s.yard,nat=(x,most=1e6)=>Number.isSafeInteger(x)&&x>=0&&x<=most;if(g==null)return true;
  return (g.look==null||typeof g.look==='string')&&(g.found==null||nat(g.found))&&(g.grown==null||nat(g.grown))&&
+ (g.told==null||typeof g.told==='object'&&Object.entries(g.told).every(([k,v])=>Object.hasOwn(yardNotes,k)&&v===true))&&
  (g.find==null||nat(g.find.plot,11)&&Object.hasOwn(yardDwellers,g.find.at)&&!!g.find.critter&&Object.hasOwn(dwellerFacts,g.find.critter.kind)&&validGenes(g.find.critter,true))&&
  (g.pots==null||Array.isArray(g.pots)&&g.pots.length===POTS&&g.pots.every(q=>q===null||q&&Object.hasOwn(potPlants,q.k)&&nat(q.at,1e14)))
 }

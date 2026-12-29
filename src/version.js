@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.60.0';
+const VERSION='0.60.1';
 const CHANGES=[
+ ['0.60.1','Garden help',[
+  'The first time a critter hides in the Back Garden, a message tells you what to do.',
+  'Another points out the pots by the door when they open.',
+  'Tap ? in the garden for help with jobs, critters, pots and crows.'
+ ]],
  ['0.60.0','Garden life',[
   'Woodlice, snails, crickets and ladybirds may hide in the Back Garden. Tap one to say hello.',
   'Take it in or leave it be. Letting the wild corner grow brings more of them.',

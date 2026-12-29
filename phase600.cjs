@@ -1,4 +1,4 @@
-// Run with node phase600.cjs. Garden life: who hides there, taking one in or leaving it, garden bait, the two pots and what grows in them
+// Run with node phase600.cjs. Garden life: who hides there, taking one in or leaving it, garden bait, the two pots and what grows in them, and the messages and help that explain it all
 const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
 const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
 const graphics={fillRect(){},save(){},restore(){},drawImage(){},beginPath(){},clip(){},rect(){}};
@@ -61,5 +61,17 @@ function run(){
  // Saves, old and broken.
  {outside();hide('Snail');potUp(0,'foxglove');potUp(1,'wildBerry');let good=copy(state);assert(valid(good));for(let f of [s=>s.yard.find.plot=12,s=>s.yard.find.at='dig',s=>s.yard.find.critter.kind='Frog',s=>s.yard.find.critter.stats=[99],s=>s.yard.find.critter=null,s=>s.yard.pots=[null],s=>s.yard.pots[0].k='temple',s=>s.yard.pots[0].at=1.5,s=>s.yard.found=-1,s=>s.yard.look=4]){let s=copy(good);f(s);assert(!valid(s),String(f))}
  let s=copy(good);for(let k of ['find','pots','look','found','grown'])delete s.yard[k];for(let t of s.tanks)for(let k in potPlants)delete t.bag[k];assert(valid(s),'A save from before garden life');console.log('Saves passed')}
+ // Messages: one at a time, critters first, each answered once. The strip never covers what it points to.
+ {let find=yardNotes.find[0],pots=yardNotes.pots[0],strip=()=>hits.find(h=>h.label===find||h.label===pots),apart=(a,b)=>a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y;
+ for(let plot of all(12)){outside(3);hide('Snail',plot);every(()=>{layout();let n=hits.filter(h=>h.label===find||h.label===pots);assert.equal(n.length,1);assert.equal(n[0].label,find);let [x,y]=plotPoint(plot);assert(apart(n[0],{x:x-14,y:y-8,w:28,h:18}),'Covers plot '+plot+' '+innerWidth);assert(hits.some(h=>h.label==='Back to the shop'&&apart(h,n[0])))})}
+ tap(find);assert.equal(panel,'yardfind');draw();assert(!strip());tap('Leave it be');assert(has(pots));assert(!has(find));every(()=>{layout();for(let h of hits.filter(h=>h.label.startsWith('Empty pot')))assert(apart(h,strip()))});tap(pots);assert.equal(panel,'potting');dismiss();draw();assert(!strip());ok();
+ hide();draw();assert(!strip(),'Told once');
+ // Tapping the thing itself answers it as well.
+ outside(3);hide();tap('See who is hiding');dismiss();draw();assert(has(pots));tap('Empty pot 2');assert.equal(potID,1);dismiss();draw();assert(!strip());ok();
+ // Nothing to say before anything is there, or to someone who already knows.
+ outside(0);draw();assert(!strip());outside(3);state.yard.found=2;state.yard.pots=[null,null];hide();draw();assert(!strip());
+ let s=copy(state);for(let bad of [4,{crow:true},{find:1}]){s.yard.told=bad;assert(!valid(s),JSON.stringify(bad))}delete s.yard.told;assert(valid(s));console.log('Messages passed')}
+ // Help: always there in the garden, and it says what opens the pots and the crows.
+ {outside(0);tap('Garden help');assert.equal(panel,'yardhelp');every(layout);assert(sees('Clear 3 plots'));assert(sees('Clear 6 plots'));tap('Done');assert.equal(scene,'yard');outside(9);state.coins=9999999;every(()=>{draw();let q=hits.find(h=>h.label==='Garden help');assert(q.x>=26+tw(state.coins),'Clear of the coins');assert(!hits.some(h=>h!==q&&h.x<q.x+q.w&&q.x<h.x+h.w&&h.y<q.y+q.h&&q.y<h.y+h.h))});show('yardhelp');every(layout);assert(sees('Put out food'));assert(!sees('Clear 6'));scene='home';dismiss();assert(!has('Garden help'));ok();console.log('Help passed')}
  console.log('Phase 60 passed');
 }

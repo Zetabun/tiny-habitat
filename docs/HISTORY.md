@@ -2,6 +2,14 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 60.1 · Garden help
+
+Garden critters and pots had nothing to introduce them, least of all for players who had already seen the welcome page.
+
+- **Messages** (`noteStrip`, `yardNotes`): one when the first critter hides, one when the pots open. `yardNote` picks at most one, critters first. Tapping the message, the critter or a pot answers it for good, saved in `state.yard.told`. Players who had already met a garden critter or used a pot are told nothing.
+- The strip sits along the bottom, or at the top when the critter is in the bottom row, so it never covers what it points to.
+- **Help** (`yardHelpView`): the ? button in the garden opens it at any time. Pots and crows show what opens them until they do.
+
 ## Phase 60 · Garden life
 
 Common critters found by looking, and plants that only the garden grows. Everything is in `src/garden-life.js` and saved inside `state.yard`.
