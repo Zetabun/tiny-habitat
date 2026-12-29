@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 63.1 · New player check
+
+A new shop was played by hand from the title to bay 2, with a week's timeline beside it. The order in which places open was good and stays as it was. What was confusing:
+
+- **Start:** the title button says Start playing. It said Choose shopkeeper, which does not sound like a beginning.
+- **Finishing the first home:** the placing card says when enough is laid. Once everything needed is there (`homeReady`), the shop opens the Move in page, which has no Set free or Carrier until the first critter is home. The hint says the home is *ready*, not *just right*, because the fit is near 50% at that point.
+- **Settling in** (`cosyHint`): critters move in without a drink of their own. For the first few species, one hint in three asks for a dish, then water, then a better fit. It never shows over a tool.
+- **A second critter** (`roomHint`): one in the carrier with nowhere to live asks for bay 2.
+- **`BAY2`** is the bay and its tank, 170 coins. Goals named 150, and a player who saved exactly that was left with an open bay and no tank. No price changed.
+- **Visitors:** the first `VISITS` questions say where the answer is (`where`). The window shows `waitLabel` when nobody is there (`nextGuest`). A shut drawer has a padlock.
+- **One message at a time** (`lull`, `calm`): the backup and new place messages wait a minute after another message that opened by itself. A clock that was put back never makes them wait longer.
+
 ## Phase 63 · Plants in your story
 
 Asked for: a bigger part for wild planting, book pages, cards, Moonlit plants, and seed to give away instead of selling. New code is in `src/plant-life.js`.

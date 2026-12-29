@@ -30,7 +30,7 @@ function run(){
  // ---- A new player catches first, and the first trap never takes ten seconds.
  for(let spot=0;spot<3;spot++)for(let r of [0,.5,.9999999]){
  fresh(false);state.keeper={name:'Mabel',man:false};assert(!has('Buy tank'));assert(sees("Let's catch your first")||sees('catch your first'));assert(!has('Hint'));
- tap('Find a critter');assert.equal(panel,'wild');tap(sites[spot][0]);tap('Set your first trap');assert.equal(panel,'forest');assert(sees('First catch guaranteed'));
+ tap('Find a critter');assert.equal(panel,'wild');tap(sites[spot][0]);tap('Look in the leaf litter');assert.equal(panel,'forest');assert(sees('First catch guaranteed'));
  Math.random=()=>r;tap('Set trap');Math.random=dice;let z=state.wild.set;assert(z.quick&&z.kind&&starters.includes(z.kind),z.kind+' is an easy first species');assert(z.due-z.start<9000&&z.due-z.start>=4000);ok();
  assert(sees('Trap set!')&&!sees('Finished by'));clock+=3000;checkTrap(clock);assert(!trapReady());
  let saved=copy(state);clock=noon+9500;checkTrap(clock);assert(trapReady(),'Within ten seconds');
@@ -54,7 +54,7 @@ function run(){
  k==='leaves'||k==='grass'||k==='flower'||k==='moss'?[...cells.filter(i=>c[i].g==='soil'),...cells]:[...(kind==='Axolotl'?[14]:[]),12,2,5,50,60,...cells.filter(i=>!c[i].g)];
  let at=spots.find(i=>!canPlace(t,k,i));assert(at>=0,kind+' has nowhere for '+k+' '+s);assert(place(t,k,at,clock),kind+' '+k+' '+at)
  }
- assert(eggFits(t,kind),kind+' home after hints '+JSON.stringify(stats(t)));let [s,go]=homeStep(t,stats(t),p,()=>()=>{});assert(s.includes('just right'));go();assert.equal(panel,'critter');tap('Move in');assert.equal(t.pet,p);assert.equal(panel,'pet');ok();
+ assert(eggFits(t,kind),kind+' home after hints '+JSON.stringify(stats(t)));let [s,go]=homeStep(t,stats(t),p,()=>()=>{});assert(s.includes('is ready for'));go();assert.equal(panel,'critter');tap('Move in');assert.equal(t.pet,p);assert.equal(panel,'pet');ok();
  console.log(kind,'home by hints',steps,'steps',250-state.coins,'coins')
  }
  // Nobody moves into an empty home uninvited.

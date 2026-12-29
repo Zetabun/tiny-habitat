@@ -1,0 +1,71 @@
+// Run with node phase631.cjs. The new player check: a clear start, a finished home, clues, the wait between visitors and hints for a second bay, using the script shipped in index.html.
+const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const graphics={fillRect(){},save(){},restore(){},drawImage(){},beginPath(){},clip(){},rect(){}};
+let data;const elem={getContext:()=>graphics,style:{},append(){},replaceChildren(){},getBoundingClientRect(){return {width:390,height:844,left:0,top:0}},setPointerCapture(){}};
+const sandbox={assert,console,window:{},innerWidth:390,innerHeight:844,requestAnimationFrame(){},document:{querySelector:()=>elem,createElement:()=>elem},localStorage:{getItem:()=>data,setItem:(k,v)=>{data=v}}};
+vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
+function run(){
+ const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
+ let clock=noon,words=[],inside=false;Date.now=()=>clock;
+ const open=modalBox,paint=draw,print=txt,dice=Math.random;
+ modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
+ txt=(s,x,...rest)=>{words.push(String(s));let w=tw(String(s))*(rest[3]||1),l=rest[2]==='left'?x:rest[2]==='right'?x-w:x-w/2;if(inside)assert(l>=X-92&&l+w<=X+92,panel+' text too wide: '+s);return print(s,x,...rest)};
+ function fresh(tankToo=true){clock=noon;state=blank(noon);state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}
+ function look(){words=[];draw();return words.join(' ')}
+ const sees=s=>look().includes(s),has=l=>{draw();return hits.some(h=>h.label===l)};
+ function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
+ function layout(){draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[innerWidth,innerHeight,scene,panel,b.label].join(' '))}
+ function build(t,k,...at){for(let i of at){if(!left(t,k))assert(buy(t,k),k);assert(place(t,k,i,clock),k+' @ '+i)}}
+ function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
+ const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const ok=()=>assert(valid(copy(state)),'state is valid');
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
+ const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
+ const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
+ const check=()=>{cardsAt=-9;checkCards()},owned=()=>copy(Object.keys(state.cards?.got||{})).sort(),find=(x,y)=>hits.findLast(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h); const asleepFrog=(o={})=>{let t=resident('Frog');clock=night;t.last=clock;Object.assign(t.pet,{name:'Pip',feeds:3,food:40,drink:40,fun:60},o);t.step=8;state.guide=false;quiet();return t};
+ const nine=t=>{let d=new Date(clock);if(d.getHours()>=9)d.setDate(d.getDate()+1);d.setHours(9,0,0,0);return +d},run=(t,to)=>{for(let at=t.last+HR;at<to;at+=HR){clock=at;advance(t,at)}clock=to;advance(t,to)};
+ const rows=t=>Object.fromEntries(mealRows(t).map(a=>[a.id,a])),dry=t=>t.cells.forEach(a=>{a.w=0}),awake=(kind,o={})=>{let t=resident(kind);clock=profileOf(kind).nocturnal?night:noon;t.last=clock;Object.assign(t.pet,{name:'Pip',feeds:3,food:40,drink:40,fun:60},o);t.step=8;state.guide=false;state.drunk=true;state.barrel=0;t.bag.water=0;t.cells.forEach(a=>{for(let k in a)delete a[k]});quiet();return t};
+ const grow=(t,o,i=20,pct=100)=>{t.cells[i]={g:'soil',o,at:clock-DAY,growth:100,vigour:100,yieldPct:pct,w:1,dry:clock+DAY}};
+ const partner=t=>{let m=caughtOne(t.pet.kind,{name:'Moss',gender:t.pet.gender==='Male'?'Female':'Male'});state.wild.carrier=[];delete m.held;m.feeds=2;m.born=clock-6*DAY;m.food=m.drink=30;routine(t,m);initLife(m);t.mate=m;return m};
+ // A brand new shop with its first critter waiting in the carrier.
+ function starter(kind){fresh(false);state=blank(noon);state.muted=true;state.menus={open:['Shop','Care'],fresh:[],news:[],at:clock};delete state.noBarrel;startTank();let t=tank();t.last=clock;t.step=0;caughtOne(kind);state.coins=100;panel='';return t}
+ function furnish(t){for(let g=0;g<30&&nextSupply(t);g++){let k=nextSupply(t);if(!left(t,k))assert(buy(t,k),k);let i=t.cells.findIndex((c,i)=>canPlace(t,k,i)==='');assert(i>=0&&place(t,k,i,clock),k)}tool=''}
+ const beat=n=>{T=n*10+1},hint=(t=tank())=>guide(t,stats(t));
+ // ---- The title starts the game in plain words.
+ fresh(false);state=blank(noon);state.muted=true;panel='welcome';draw();assert(has('Start playing')||has('Next'));assert(!has('Choose shopkeeper'));
+ // ---- For all three starters a finished home leads to Move in, from the hint and from the shop, with one choice on the page.
+ for(let kind of ['Woodlouse','Snail','Cricket']){
+  let t=starter(kind);assert(!homeReady(t),kind);openShop('soil');assert.equal(panel,'shop');panel='';furnish(t);assert(homeReady(t),kind);
+  assert(hint(t).includes('is ready for your '+kind.toLowerCase()));openShop('soil');assert.equal(panel,'critter',kind);every(()=>{layout();assert(!has('Set free')&&!has('Carrier')&&has('Move in'))});tap('Move in');assert(t.pet&&!homeReady(t));ok();
+  // Another critter later still has every choice.
+  t.pet.name='Fern';t.pet.feeds=1;t.ever=true;panel='';let p=caughtOne('Ladybird');openCritter(p);if(!firstShop())assert(has('Set free')&&has('Carrier'));every(layout)
+ }
+ // ---- The placing card says when enough has been laid.
+ {let t=starter('Woodlouse');assert(buy(t,'soil'));tool='soil';scene='home';assert(sees('Drag across the tank'));let i=0;while(nextSupply(t)==='soil'){place(t,'soil',i++,clock)}if(left(t,'soil')){assert(sees('Enough! Lay more or tap Done.'));assert(!sees('Drag across the tank'))}tool=''}
+ // ---- After the first visitor: a drink of its own first, then a cosier home. Both take turns with the other hints.
+ {let t=resident('Snail');t.pet.name='Fern';state.menus={open:Object.keys(menuInfo),fresh:[],news:[],at:clock};state.guide=true;state.known=['Snail'];shopData().regulars=[1,0,0,0,0,0];shopData().next=clock+9*6e4;t.cells.forEach((a,i)=>{for(let k in a)delete a[k];if(i<6)Object.assign(a,{g:'soil',w:1,dry:clock+DAY})});build(t,'leaves',1);quiet();
+  let ask=n=>{beat(n);return cosyHint(t)};
+  assert(ask(3)[0].includes('nowhere to drink'));assert.equal(ask(1),null);assert.equal(ask(2),null);ask(3)[1]();assert.equal(panel,'shop');assert.equal(selected,'dish');panel='';
+  build(t,'dish',40);t.bag.water=2;assert(ask(3)[0].includes('Now fill it up'));ask(3)[1]();assert.equal(tool,'water');assert.equal(cosyHint(t),null,'Never over a tool');place(t,'water',40,clock);tool='';
+  let s=bayFit(t).score;assert(s<80);assert(ask(3)[0].includes(s+'% right for Fern'));ask(3)[1]();assert.equal(panel,'fit');every(layout);panel='';
+  state.known=kinds.slice(0,5);assert.equal(ask(3),null,'Only for a new shop');state.known=['Snail'];t.water=1;assert.equal(ask(3),null);delete t.water}
+ // ---- A second critter with nowhere to live asks for bay 2, and the price always includes a tank.
+ {let t=resident('Snail');t.pet.name='Fern';state.menus={open:Object.keys(menuInfo),fresh:[],news:[],at:clock};let p=caughtOne('Ladybird');state.slots=1;quiet();assert.equal(BAY2,bayCosts[1]+20);
+  if(bayReady(1)&&noHome(p)&&!meantFor(p)){state.coins=BAY2-1;assert(roomHint()[0].includes('Your ladybird needs a home. Bay 2 and a tank cost 170 coins.'));state.coins=BAY2;assert(roomHint()[0].includes('You can afford a home'));roomHint()[1]();assert.equal(scene,'bays');quiet()}
+  else assert.fail('The second critter needs a bay');
+  state.coins=150;assert(!/ready/.test(nextGoal().s),'150 coins would leave no money for the tank');assert.equal(nextGoal().of,170);state.slots=2;assert.equal(roomHint(),null)}
+ // ---- The first few questions say where to look. Later ones leave it to a wrong guess.
+ {let t=resident('Snail');t.pet.name='Fern';t.pet.name='Pip';quiet();let seen=0;
+  for(let turn=0;turn<30;turn++){Object.assign(shopData(),{turn,served:0,next:0,regulars:[0,0,0,0,0,0]});visitResult=null;show('visitor');if(caller()<0||!sees('Not sure?'))continue;seen++;every(layout);let j=jobFor(caller(),t);assert(j.where||j.clue);assert(!has('My shop'));shopData().regulars=[3,0,0,0,0,0];assert(!sees('Not sure?'));if(panel==='visitor')assert(has('My shop'))}
+  assert(seen>4,'clues seen '+seen)}
+ // ---- The counter says when somebody is coming, and a shut drawer wears a padlock.
+ {let t=resident('Snail');t.pet.name='Fern';quiet();scene='room';shopData().next=clock+9*6e4;assert(sees('Next visit in 9:00'));every(layout);shopData().served=6;assert(sees('Back tomorrow'));shopData().served=0;shopData().next=0;draw();assert(!sees('Next visit'));
+  let locks=0,print1=spr;spr=(k,...a)=>{if(k==='lock')locks++;return print1(k,...a)};state.menus={open:Object.keys(menuInfo).filter(k=>k!=='Decor'),fresh:[],news:[],at:clock};draw();let shut=locks;locks=0;state.menus.open.push('Decor');draw();assert.equal(shut-locks,1,'One padlock on the Decor drawer');spr=print1}
+ // ---- Messages that open by themselves keep a minute apart, whatever the clock does.
+ {let t=resident('Snail');t.pet.name='Fern';state.log.Snail.first=clock-2*DAY;state.backupAt=state.backupAsked=0;lull=0;assert(backupDue());panel='away';dismiss();assert(!backupDue()&&!calm());clock+=59000;assert(!calm());clock+=1000;assert(calm()&&backupDue());
+  lull=clock+60000;clock-=2*DAY;assert(calm(),'A clock put back never holds a message for days');clock+=2*DAY;
+  state.menus={open:['Shop'],fresh:[],news:['Shop'],at:clock};panel='';scene='home';lull=clock+60000;draw();assert.notEqual(panel,'menunews');clock+=60000;draw();assert.equal(panel,'menunews');dismiss();assert(!calm()&&!backupDue(),'The backup waits its turn');ok()}
+ console.log('Phase 63.1 new player check: passed')
+}

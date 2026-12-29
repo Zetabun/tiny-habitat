@@ -1514,8 +1514,14 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.63.0';
+const VERSION='0.63.1';
 const CHANGES=[
+ ['0.63.1','An easier first week',[
+  'The game says when your first home has enough, and leads you straight to Move in.',
+  'New tips help first critters settle: a drink, a cosier home and a bay for the next.',
+  'First visitors show you where to find answers. The window says when the next one is due.',
+  'Bay 2 now shows its full price with a tank: 170 coins. Messages no longer pile up.'
+ ]],
  ['0.63.0','Plants in your story',[
   'The Field book has a Plants tab, with a page for each rare plant. Every plant has a graph too, and your wild patches lift its line.',
   'There are nine new cards: one for each rare plant that flowers, and one for all eight, which comes with pressed flowers for your shop.',
@@ -2077,7 +2083,7 @@ function keepStorage(){try{navigator.storage.persisted().then(ok=>ok||navigator.
 function backupDue(n=now()){
  if(practice||storageBad||saveFailed||!state.known.length)return false;
  let first=min(...Object.values(state.log||{}).map(e=>e.first));
- return n-first>=DAY&&n-max(state.backupAt||0,state.backupAsked||0)>=7*DAY
+ return calm(n)&&n-first>=DAY&&n-max(state.backupAt||0,state.backupAsked||0)>=7*DAY
 }
 function backupView(){
  let y=modalBox(230,'Keep your habitat safe');
@@ -3714,8 +3720,10 @@ function goBack(){
 }
 function backBtn(x,y){btn('',x,y,21,20,goBack,'gold');hits.at(-1).label='Go back';for(let j=0;j<4;j++)rect(x+6+j,y+9-j,2,1+2*j,'k');rect(x+9,y+8,6,3,'k')}
 function dismiss(){
+ if(panel==='menunews'&&backupDue())lull=now()+60000;
  if(panel==='catch'&&homeless())return firstHome();
  if(panel==='away'){
+ lull=now()+60000;
  let prior=absence?.prior,t=tank(),p=t?.pet;absence=null;
  show(p&&!p.name?'pet':prior||'');
  if(!panel&&scene==='home'&&!tool&&p?.mind?.welcome&&now()-p.mind.welcome<120000&&!sleepAt(p,now())){
@@ -3829,6 +3837,9 @@ function keeperView(){
 // A new player's first tank is a gift, and the catch leads straight to it.
 const homeless=()=>!!state.menus&&!practice&&!state.tanks.length&&carried().length>0;
 // The bottom bar, the More drawer, and the welcome and first home.
+// Messages that open by themselves keep a minute apart, so a new day never starts with a pile of them.
+let lull=0;
+const calm=(n=now())=>n>=lull||lull-n>60000;
 function waitFor(){let m=state.menus,k=m?.fresh.find(paced),gap=now()-(m?.at||0);return k&&gap>=0&&gap<PACE?k:''}
 function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let first=paced(k)&&menuInfo[k][2]()&&waitFor();if(first)return 'Take a look at '+first+' first';let why=menuInfo[k][3];return typeof why==='function'?why():why}
 function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
@@ -3870,7 +3881,7 @@ function startTrip(){
 function welcome(){
  let z=state.wild?.set,p=carriedOne(),none=!state.tanks.length;
  logo(X,round((Y-38)/2));displayTank();
- let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Choose shopkeeper',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
+ let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Start playing',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
  homeless()?['Your '+p.kind.toLowerCase()+' needs a home, and I have a spare tank. Let\'s fill it with things it loves.','Set up its home',firstHome,'leaf',0]:
  none&&!p&&!state.known.length?['Hello, I\'m '+keeperName()+'! Let\'s catch your first critter. Take my old basket and some berries.','Find a critter',startTrip,'basketTrap',0]:
  [p&&none?'Your '+p.kind.toLowerCase()+' needs a home. Buy a tank and we will fill it with things it loves.':state.current?'Room for another home! Buy an empty tank for this bay.':'Every critter needs a home. Start with an empty tank.','Buy tank',startTank,'',20];
@@ -4010,7 +4021,7 @@ function nextGoal(){
  if(practice||!state.tanks.length)return null;
  let found=state.known.length,bays=()=>changeView('bays'),book=()=>{tab=0;show('book')};
  if(state.slots===1){
- if(bayReady(1))return state.coins>=bayCosts[1]?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:bayCosts[1],of:bayCosts[1],icon:'coin',go:bays}:{s:'Save '+bayCosts[1]+' coins to open bay 2.',n:state.coins,of:bayCosts[1],icon:'coin',go:menuShut('Goals')?bays:()=>show('goals')};
+ if(bayReady(1))return state.coins>=BAY2?{s:'Bay 2 is ready! Open it on the Bays shelf.',n:BAY2,of:BAY2,icon:'coin',go:bays}:{s:'Save '+BAY2+' coins for bay 2 and a tank.',n:state.coins,of:BAY2,icon:'coin',go:menuShut('Goals')?bays:()=>show('goals')};
  return null
  }
  if(smallTanks().length<state.slots)return {s:'Set up a habitat in bay '+(smallTanks().length+1)+'.',n:smallTanks().length,of:state.slots,icon:'bays',go:bays};
@@ -4077,7 +4088,19 @@ function firstHour(t){
  if(!state.menus||!state.guide||practice||t.step<8)return null;
  if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take up to three hours. Tap here to set another now, and play while you wait.',nextTrap];
  if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
- return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
+ return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:(floor(T/10)%4===0&&roomHint())||cosyHint(t)
+}
+// The first tanks start with the bare basics. A drink of its own comes first, then whatever else would make the home cosier.
+function cosyHint(t){
+ let p=t.pet,beat=floor(T/10);if(!p?.name||t.water||state.known.length>4||tool||beat%3)return null;
+ if(!t.cells.some(a=>a.o==='dish'||a.o==='pond'))return [p.name+' has nowhere to drink. Tap here for a water dish.',()=>{if(left(t,'dish'))tool='dish';else openShop('dish')}];
+ if(left(t,'water')&&!t.cells.some((a,i)=>waterSource(t,i)))return ['Now fill it up. Tap here, then tap the '+(t.cells.some(a=>a.o==='dish')?'dish':'pond')+'.',()=>{tool='water'}];
+ let score=bayFit(t).score;return score<80?['This home is '+score+'% right for '+p.name+'. Tap here to make it cosier.',()=>show('fit')]:null
+}
+// Somebody is in the carrier and the only bay is taken.
+function roomHint(){
+ let p=state.slots===1&&bayReady(1)&&state.menus&&carried().find(p=>!meantFor(p)&&noHome(p));if(!p)return null;
+ let who='your '+p.kind.toLowerCase();return state.coins>=BAY2?['You can afford a home for '+who+'! Tap here to open bay 2.',()=>changeView('bays')]:[who[0].toUpperCase()+who.slice(1)+' needs a home. Bay 2 and a tank cost '+BAY2+' coins.',()=>menuShut('Goals')?changeView('bays'):show('goals')]
 }
 // Someone caught as a partner comes first. Then, until a shop has had its first pair, a lone adult asks for company on every other beat.
 function seekHint(){
@@ -4558,7 +4581,7 @@ function controls(t,c){
  hit('Drag '+tool,X-87,y+4,34,h-8,()=>{if(!careTool&&materials.includes(tool))return openSupplies(tool);show('care')},careTool?'':'held');
  let label=careTool?tool==='brush'?'Clean':tool==='play'?'Play':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
  txt(label,X-49,y+6,'b','left');
- let help=careTool?tool==='brush'?(activeJob(t)?chores[task.name][0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?'Drag across the tank to lay it.':'Green marks show free spots.';
+ let help=careTool?tool==='brush'?(activeJob(t)?chores[task.name][0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?firstBuild(t)&&nextSupply(t)!==tool?'Enough! Lay more or tap Done.':'Drag across the tank to lay it.':'Green marks show free spots.';
  if(hover>=0&&!careTool)help=down?.laid?'Keep going, or let go.':canPlace(t,tool,hover)||'Release to place.';
  if(!packMode&&!careTool&&!left(t,tool))help='Empty. Buy more in Shop.';
  txt(help,X-49,y+18,'k','left');
@@ -7374,7 +7397,8 @@ function openBay(slot){
  if(state.tanks.length&&!state.tanks[shelfTank(slot)]){bayID=slot;return show('newtank')}
  openTank(shelfTank(slot))
 }
-const TANK=20;
+// Bay 2 is no use without a tank, so goals and hints name the price of both.
+const TANK=20,BAY2=bayCosts[1]+TANK;
 function newTankView(){
  let short=TANK-state.coins,y=modalBox(short>0?277:246,'Bay '+(bayID+1)),l=X-62,p=carriedOne();
  // The bare shelf, with the outline of the tank that would stand there.
@@ -8292,13 +8316,13 @@ function cubby(x,y,w,h){
  let p=m(2)+12;rect(p-6,b-t+3,13,t-3,'k');rect(p-5,b-t+4,10,t-5,'t');rect(p-5,b-t+4,3,t-5,'u');rect(p+6,b-t+4,5,2,'B');rect(p+10,b-t+2,2,4,'B');rect(p-4,b-t+1,7,2,'B')
 }
 // A drawer left a little open, with some of what is inside.
-function drawer(x,y,w,label,goods,fn){
+function drawer(x,y,w,label,goods,fn,shut){
  let brass=fitted('gold');
  rect(x-1,y-1,w+2,39,'k');rect(x,y,w,9,'#2b1a26');goods(x+w/2,y+8);
  rect(x-1,y+7,w+2,31,'k');rect(x,y+8,w,28,'d');rect(x,y+8,w,2,'f');rect(x,y+8,1,28,'e');rect(x+w-1,y+9,1,27,'c');rect(x,y+34,w,2,'c');
  let r=rng(x+500);for(let i=0;i<9;i++)rect(x+3+r(w-20),y+12+r(21),5+r(9),1,r(2)?'c':'e');
  for(let u of [x+3,x+w-6])for(let v of [y+12,y+30]){rect(u,v,3,3,brass?'g':'e');dot(u+1,v+1,'k')}
- frame(x+10,y+13,w-20,18,'h',brass?'e':'c','w');txt(label,x+w/2,y+18,'b');hit(label,x,y-1,w,39,fn)
+ frame(x+10,y+13,w-20,18,shut?'D':'h',brass?'e':'c','w');txt(label,x+w/2+(shut?6:0),y+18,'b');if(shut)spr('lock',x+w/2-tw(label)/2-4,y+21);hit(label,x,y-1,w,39,fn)
 }
 function seedSack(x,y,w,h,cloth,shade,seed){
  let q=w/2;for(let j=0;j<h;j++){let f=j/h,p=round(q*(.8+.2*sin(Math.PI*min(1,f*1.15))));rect(x-p-1,y-h+j,2*p+3,1,'k');rect(x-p,y-h+j,2*p+1,1,cloth);rect(x+p-3,y-h+j,4,1,shade);if(j%3===1)for(let i=-p+2;i<p-3;i+=4)dot(x+i+j%2,y-h+j,shade)}
@@ -8311,6 +8335,8 @@ function windowGuest(id,y,h){
  frame(u,v,w,28,'w','d','h');rect(u-3,v+13,4,5,'k');rect(u-2,v+14,4,3,'w');txt(name,u+w/2,v+5,'j');txt('Tap to help',u+w/2,v+16,'b');
  callMark(u+w-3,v-4);hit('Talk to '+name,X-58,y,116,h,meetCustomer)
 }
+// Nobody is waiting, so a card in the window says when somebody will be.
+function nextGuest(y,h){let s=waitLabel(),w=tw(s)+16,v=y+min(24,h-52);frame(X-w/2,v,w,19,'w','d','h');txt(s,X,v+6,'j')}
 function room(){
  let h=H-46,windowH=clamp(H-269,82,136),top=42,desk=top+windowH+53;
  // On tall screens the shop's own sign hangs in the extra space.
@@ -8320,7 +8346,7 @@ function room(){
  paper(X-92,top-6,184,desk-top);
  let a=swatches[pick(0)];rect(X-93,top-7,186,6,'k');rect(X-92,top-7,184,4,a[1]);rect(X-92,top-7,184,1,a[2]);
  if(sign){let name=shopData().name,w=min(150,max(84,tw(name)+42));for(let d of [-1,1])for(let j=0;j<4;j++)rect(X+d*(w/2-9)-1,top-2+j*2,2,1,'D');frame(X-w/2,top+4,w,17,a[0],a[3],a[2]);txt(name,X,top+9,'h');if(tw(name)<112){spr('leaf',X-w/2+11,top+12);spr('leaf',X+w/2-11,top+12,1,true)}hit('My shop',X-w/2,top,w,24,door('My shop',openShopfront))}
- roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);let guest=menuShut('Counter')?-1:caller();if(guest>=0)windowGuest(guest,winY,winH);
+ roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);let guest=menuShut('Counter')?-1:caller();if(guest>=0)windowGuest(guest,winY,winH);else if(!menuShut('Counter')&&!panel)nextGuest(winY,winH);
  let rows=floor((windowH+8)/33);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+27+j*33+(sign?3:0),j*2+(d>0?1:0));
  // Panelling behind the counter.
  let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');rect(X-92,rail+1,184,desk-rail,a[0]);for(let i=0;i<184;i+=12){rect(X-92+i,rail+4,1,desk-rail,a[3]);rect(X-91+i,rail+4,1,desk-rail,a[1])}rect(X-92,rail+1,184,3,a[1]);rect(X-92,rail+1,184,1,a[2]);
@@ -8337,7 +8363,7 @@ function room(){
  label('Goals',X-55,desk+4,52,()=>show('goals'));label('Book',X+53,desk+4,52,()=>{tab=0;show('book')});
  {let name=keeperName(),w=max(38,tw(name)+10);w+=w%2;frame(X-w/2,desk-3,w,15,a[0],a[3],a[2]);txt(name,X,desk+1,'h')}
  drawer(X-88,face,84,'Supplies',(x,y)=>{for(let [k,d] of [['twigs',-27],['moss',-9],['flower',9],['rock',27]])spr(k,x+d,y-4)},()=>{if(!tank())return notify('Buy a tank first');scene='home';openSupplies()});
- drawer(X+4,face,84,'Decor',(x,y)=>{for(let i=0;i<5;i++){let u=x-32+i*8;for(let j=0;j<5;j++)rect(u-3+j*.6,y-6+j,7-j*1.2,1,['r','g','t','w','o'][i])}spr('gem',x+15,y-4);spr('heart',x+30,y-4)},door('Decor',()=>show('decor')));
+ drawer(X+4,face,84,'Decor',(x,y)=>{for(let i=0;i<5;i++){let u=x-32+i*8;for(let j=0;j<5;j++)rect(u-3+j*.6,y-6+j,7-j*1.2,1,['r','g','t','w','o'][i])}spr('gem',x+15,y-4);spr('heart',x+30,y-4)},door('Decor',()=>show('decor')),menuShut('Decor'));
  if(ground-face>=60)cubby(X-88,face+41,176,ground-face-45);
  tiles(X-93,ground,186,h-ground-2);alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
  if(state.noBarrel){alpha(.35,()=>rainBarrel(X-60,floorY+3,0));callMark(X-44,floorY-34)}else rainBarrel(X-60,floorY+3);
@@ -8959,7 +8985,9 @@ function moreTile(x,y,w,h,q,fn,mark){
 }
 function pickItem(k,own=panel==='crate'){selected=k;tab=aisleOf(k);storePage=max(0,floor((own?ownedItems():aisleItems(tab)).indexOf(k)/7))}
 // Nothing can be built before there is water for it.
-function openShop(k){pickItem(k,false);show(state.noBarrel?'barrel':'shop')}
+// While the first home is built, a finished home leads to Move in, because there is nothing left to buy.
+const homeReady=t=>firstBuild(t)&&!state.noBarrel&&eggFits(t,moving(t).kind);
+function openShop(k){if(homeReady(tank()))return openCritter(moving(tank()),1);pickItem(k,false);show(state.noBarrel?'barrel':'shop')}
 function openSupplies(k){let t=tank(),own=ownedItems(t);pickItem(k&&left(t,k)?k:own.includes(selected)?selected:own[0]||'soil',true);show('crate')}
 function store(){
  let t=tank(),shop=panel==='shop',full=openedUp()&&!menuShut('Map'),y=modalBox(full?335:305,'');
@@ -10213,18 +10241,18 @@ function visitTip(t,p,end,began){
 // Poppy and Noah ask about the resident. A regular works through a different question each visit.
 const FIRST_TRY=3,quizBeds=['log','leaves','moss','grass','rock','twigs','reeds','flower'];
 function quizFor(id,t){
- let p=t.pet,s=shopData(),n=s.regulars[id],mix=Math.imul(p.seed*7+s.turn*131+id*17+3,0x5bd1e995),r=rng(Math.imul(mix^mix>>>15,0x2c1b3c6d)^mix>>>9),goal,answer,wrong=[],clue='';
+ let p=t.pet,s=shopData(),n=s.regulars[id],mix=Math.imul(p.seed*7+s.turn*131+id*17+3,0x5bd1e995),r=rng(Math.imul(mix^mix>>>15,0x2c1b3c6d)^mix>>>9),goal,answer,wrong=[],clue='',where='';
  let shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  let other=(a,b)=>[...new Set([...shuffle(a),...shuffle(b)])].filter(q=>q!==answer);
  let topic=id===0?['food','bed'][n%2]:['wake','status','trait'][n%3],best=max(...statNames.map((_,i)=>statOf(p,i))),lower=statNames.filter((_,i)=>statOf(p,i)<best);
  // A critter whose traits are nearly all equal has no clear best one.
  if(topic==='trait'&&lower.length<2)topic='status';
  if(topic==='food'){
- goal='Which food does '+p.name+' like best?';answer=favouriteFood(p);clue='Try the Habits tab for a clue';
+ goal='Which food does '+p.name+' like best?';answer=favouriteFood(p);clue='Try the Habits tab for a clue';where='Tap Visit bay, then '+p.name+', then Habits.';
  // Something else it eats comes first, so only the real favourite will do.
  let own=[...new Set(Object.values(diets[p.kind]))];wrong=[...other(own,[]).slice(0,1),...other(kinds.filter(k=>k!==p.kind).map(k=>species[k][3]),[]).filter(a=>!own.includes(a))]
  }else if(topic==='bed'){
- let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);clue='Try the Habits tab for a clue';
+ let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);clue='Try the Habits tab for a clue';where='Tap Visit bay, then '+p.name+', then Habits.';
  wrong=[...own,...shuffle(quizBeds.filter(a=>!own.includes(a)))].map(shortItem).filter(a=>a!==answer)
  }else if(topic==='wake'){
  let night=profileOf(p.kind).nocturnal;goal='When does '+oneKind(p.kind)+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];clue='Tap the clock for a clue'
@@ -10235,7 +10263,7 @@ function quizFor(id,t){
  }else{
  answer=shuffle(statNames.filter((_,i)=>statOf(p,i)===best))[0];goal='Which of these is the strongest trait '+p.name+' has?';wrong=shuffle(lower);clue='Try the Traits tab for a clue'
  }
- return {goal,answer,options:shuffle([answer,...wrong.slice(0,2)]),clue}
+ return {goal,answer,options:shuffle([answer,...wrong.slice(0,2)]),clue,where}
 }
 function jobFor(id,t){
  let p=t.pet,c=stats(t),s=shopData(),goal='',ok=true,price=5,action='Show habitat';
@@ -10298,7 +10326,8 @@ function quizButtons(y,id,t,turn,task,repeat){
  task.options.forEach((a,i)=>{let out=wrongTry.turn===turn&&wrongTry.list.includes(a);btn(a,X-84,y+169+i*25,168,23,()=>out?notify(task.clue):serve(id,t,turn,a),out?'off':'green')});
  btn('Visit bay',X-84,y+246,82,24,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+246,82,24,()=>passVisit(turn),'gold');
- btn('My shop',X-84,y+273,168,23,openShopfront,'dark')
+ // The first few questions say where to look before anybody guesses.
+ if(helped()<VISITS){frame(X-84,y+272,168,25,'#dff1fb','s','w',1);txt('Not sure?',X,y+274,'a');txt(within(task.where||task.clue+'.',task.clue+'.',162),X,y+285,'b')}else btn('My shop',X-84,y+273,168,23,openShopfront,'dark')
 }
 function visitorView(){
  let y=modalBox(337,'At the counter'),s=shopData(),id=visitResult?.id??caller();
@@ -12836,7 +12865,7 @@ function impactView(t){
 // Walks through the habitat of the critter waiting in the carrier, one step at a time.
 function homeStep(t,c,p,get){
  let k=p.kind,own=p.name||'your '+k.toLowerCase(),who=own[0].toUpperCase()+own.slice(1),floorTiles=t.cells.filter(a=>loamy(a)&&!a.w&&a.ref==null).length,plot=t.cells.some(a=>loamy(a)&&!a.o&&a.ref==null);
- if(eggFits(t,k))return ['This home is just right for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
+ if(eggFits(t,k))return ['This home is ready for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
  if(isFish(k)!==!!t.water)return [t.water?who+' needs a dry tank. Tap here to drain this one.':who+' lives under water. Tap here to turn this into a water tank.',openWaterTank];
  if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop(t.water?'gravel':'soil')];
  let ground=['Sand lizard','Gecko','Hermit crab','Scorpion','Ember drake'].includes(k)?'sand':'soil';
@@ -13981,7 +14010,7 @@ function mapView(){
  hit('Critters at '+name,X-85,v,170,66,()=>show('odds'));
  if(pool!==land){let fish=fishPool(s),got=fish.filter(i=>met(kinds[i])).length;frame(X+40,v+1,44,17,'#dff0f2','s','w');spr('fishTrap',X+51,v+9);txt(got+'/'+fish.length,X+80,v+6,'n','right');hit('Fish at '+name,X+38,v-6,48,24,()=>{trapID=FISHTRAP;w.traps[3]?openForest():openFishNews()})}
  }
- btn(z?z.ready?'Check your trap':'Watch your trap':first?'Set your first trap':'Set a trap here',X-85,y+219,170,31,openForest,'green','basketTrap');
+ btn(z?z.ready?'Check your trap':'Watch your trap':first?'Look in the leaf litter':'Set a trap here',X-85,y+219,170,31,openForest,'green','basketTrap');
  // The first trip has one thing to do.
  if(calm)textBlock('Each number is how many species you need to find.',X,y+259,160,'j');
  else{
@@ -14348,7 +14377,7 @@ function openCritter(p,to){
 }
 function critterView(){
  let p=carried()[carryID];if(!p)return show(carried().length?'carrier':'wild');
- let y=modalBox(332,p.name||kindOf(p)),cx=X+29;
+ let first=firstShop(),y=modalBox(first?303:332,p.name||kindOf(p)),cx=X+29;
  frame(X-86,y,172,68,'w','d','g');portrait(p,X-56,y);
  txt(within((p.moonlit?'Moonlit ':'')+kindOf(p),kindOf(p)),cx,y+8,p.moonlit?'z':'j');spr(p.gender==='Male'?'male':'female',cx-26,y+24);txt(p.gender,cx+4,y+21,'b');if(p.moonlit)moonLink(cx,y+4);
  txt(stage(p)+' / '+ageText(p).replace(' old',''),cx,y+33,'c');lookLink(p,coats[p.coat]+' / '+p.trait,cx,y+45);starRow(p,cx,y+59);
@@ -14357,6 +14386,8 @@ function critterView(){
  traitBars(p,y+103,13);txt(lifeLine(p),X,y+170,isElder(p)?'r':'j');familyLink(p,y+182);redChip(idOf(p),y+195);
  btn('Find it a home',X-85,y+214,170,30,()=>critterTab=1,'green','leaf')
  }else homeTab(p,y+101);
+ // The very first critter has one place to go. The other choices come once it is home.
+ if(first)return;
  btn('Carrier',X-85,y+250,84,26,()=>show('carrier'),'gold','carrier');
  btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
 }
@@ -14364,7 +14395,7 @@ function critterView(){
 const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));
 function roomSoon(){
  if(state.slots>1)return 'Every bay is full for now';
- if(bayGoal(1))return state.coins>=bayCosts[1]?'Bay 2 is ready to open!':'Bay 2 costs '+bayCosts[1]+' coins';
+ if(bayGoal(1))return state.coins>=BAY2?'Bay 2 is ready to open!':'Bay 2 and a tank cost '+BAY2+' coins';
  return 'Finish your first habitat first'
 }
 function homeTab(p,y){
@@ -15295,7 +15326,7 @@ function draw(){
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
- checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&!zoom){show('menunews');fx('win')}
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
@@ -15321,7 +15352,7 @@ function loop(time){
  let p=tank()?.pet;
  if(now()-lastSave>=1000){if(lastSave&&now()-lastSave>=60000)resumeWorld();else tick();lastSave=now();if(!absence&&!p&&tank()?.pet&&scene==='home'&&!game&&!watching){tool='';show(tank().pet.name?'back':'pet');chime(940);keepStorage()}
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){
- if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();show('backup')}
+ if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();lull=now()+60000;show('backup')}
  }if(!down&&floor(time/1000)%10===0){save();spareReady?keepSpare():findSpare()}}
  draw()}
 }

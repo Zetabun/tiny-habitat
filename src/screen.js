@@ -24,8 +24,10 @@ function goBack(){
 }
 function backBtn(x,y){btn('',x,y,21,20,goBack,'gold');hits.at(-1).label='Go back';for(let j=0;j<4;j++)rect(x+6+j,y+9-j,2,1+2*j,'k');rect(x+9,y+8,6,3,'k')}
 function dismiss(){
+ if(panel==='menunews'&&backupDue())lull=now()+60000;
  if(panel==='catch'&&homeless())return firstHome();
  if(panel==='away'){
+ lull=now()+60000;
  let prior=absence?.prior,t=tank(),p=t?.pet;absence=null;
  show(p&&!p.name?'pet':prior||'');
  if(!panel&&scene==='home'&&!tool&&p?.mind?.welcome&&now()-p.mind.welcome<120000&&!sleepAt(p,now())){

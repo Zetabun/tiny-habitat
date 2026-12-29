@@ -14,7 +14,7 @@ function openCritter(p,to){
 }
 function critterView(){
  let p=carried()[carryID];if(!p)return show(carried().length?'carrier':'wild');
- let y=modalBox(332,p.name||kindOf(p)),cx=X+29;
+ let first=firstShop(),y=modalBox(first?303:332,p.name||kindOf(p)),cx=X+29;
  frame(X-86,y,172,68,'w','d','g');portrait(p,X-56,y);
  txt(within((p.moonlit?'Moonlit ':'')+kindOf(p),kindOf(p)),cx,y+8,p.moonlit?'z':'j');spr(p.gender==='Male'?'male':'female',cx-26,y+24);txt(p.gender,cx+4,y+21,'b');if(p.moonlit)moonLink(cx,y+4);
  txt(stage(p)+' / '+ageText(p).replace(' old',''),cx,y+33,'c');lookLink(p,coats[p.coat]+' / '+p.trait,cx,y+45);starRow(p,cx,y+59);
@@ -23,6 +23,8 @@ function critterView(){
  traitBars(p,y+103,13);txt(lifeLine(p),X,y+170,isElder(p)?'r':'j');familyLink(p,y+182);redChip(idOf(p),y+195);
  btn('Find it a home',X-85,y+214,170,30,()=>critterTab=1,'green','leaf')
  }else homeTab(p,y+101);
+ // The very first critter has one place to go. The other choices come once it is home.
+ if(first)return;
  btn('Carrier',X-85,y+250,84,26,()=>show('carrier'),'gold','carrier');
  btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
 }
@@ -30,7 +32,7 @@ function critterView(){
 const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));
 function roomSoon(){
  if(state.slots>1)return 'Every bay is full for now';
- if(bayGoal(1))return state.coins>=bayCosts[1]?'Bay 2 is ready to open!':'Bay 2 costs '+bayCosts[1]+' coins';
+ if(bayGoal(1))return state.coins>=BAY2?'Bay 2 is ready to open!':'Bay 2 and a tank cost '+BAY2+' coins';
  return 'Finish your first habitat first'
 }
 function homeTab(p,y){

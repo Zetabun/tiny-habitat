@@ -86,7 +86,7 @@ function run(){
  for(let k of kinds)for(let s of [' needs',' is ready!'])assert(tw(k+s)<=tw('Hermit crab is ready!')+14,k);size(390,844)}
  console.log('Short screens passed');
  // ---- The front page explains the game, and About goes further.
- {state=blank(noon);state.keeper=null;panel='';scene='home';T=5;assert(unstaffed());every(layout);let s=look();assert(/real ones/.test(s)&&/how to help/.test(s));assert(has('Choose shopkeeper')&&has('About'));
+ {state=blank(noon);state.keeper=null;panel='';scene='home';T=5;assert(unstaffed());every(layout);let s=look();assert(/real ones/.test(s)&&/how to help/.test(s));assert(has('Start playing')&&has('About'));
  let a=wrap('Raise little creatures and meet the real ones: where they live, how they are doing and how to help.',127);assert(a.length<=4);
  tap('About');assert.equal(panel,'about');for(T=5;T<36;T+=5)every(()=>{layout();assert(sees('Red List')&&sees('made up'))});for(let k of aboutFaces)assert(redList[k]&&nature[k]&&!mythic(k),k);for(let [,l] of aboutLines)assert(wrap(l,128).length<=3,l);T=5;tap('Back');assert.equal(panel,'');
  fresh();show('settings');draw();tap('About');assert(has('Done'));tap('Go back');assert.equal(panel,'settings')}

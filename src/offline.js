@@ -23,7 +23,7 @@ function keepStorage(){try{navigator.storage.persisted().then(ok=>ok||navigator.
 function backupDue(n=now()){
  if(practice||storageBad||saveFailed||!state.known.length)return false;
  let first=min(...Object.values(state.log||{}).map(e=>e.first));
- return n-first>=DAY&&n-max(state.backupAt||0,state.backupAsked||0)>=7*DAY
+ return calm(n)&&n-first>=DAY&&n-max(state.backupAt||0,state.backupAsked||0)>=7*DAY
 }
 function backupView(){
  let y=modalBox(230,'Keep your habitat safe');

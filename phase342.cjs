@@ -59,7 +59,7 @@ function run(){
  // The quick second trap is still there for whoever buys the bay first.
  assert(soonTrip());assert(setTrap(0,0,0,clock,()=>.5));assert(state.wild.set.short);ok()}
  // Menus still open one at a time: a home that could buy bay 2 has not opened More by itself.
- {let t=second('Woodlouse');state.coins=500;assert(bayReady(1));draw();for(let k of ['Book','More','Goals','Guide','Routine','Counter'])assert(menuShut(k),k);let g=nextGoal();assert(g.s.includes('Bay 2 is ready'));state.coins=20;g=nextGoal();assert(g.s.includes('Save 150')&&g.n===20);g.go();assert.equal(scene,'bays','Goals is still closed');checkMenus();assert(menuShut('Goals'));
+ {let t=second('Woodlouse');state.coins=500;assert(bayReady(1));draw();for(let k of ['Book','More','Goals','Guide','Routine','Counter'])assert(menuShut(k),k);let g=nextGoal();assert(g.s.includes('Bay 2 is ready'));state.coins=20;g=nextGoal();assert(g.s.includes('Save 170')&&g.n===20);g.go();assert.equal(scene,'bays','Goals is still closed');checkMenus();assert(menuShut('Goals'));
  state.wild.trips=2;assert(!madeFriends());state.awards.push('Settled in');assert(madeFriends())}
  // Anyone who earned it the old way keeps it, whatever their tank says.
  {let t=starter();state.awards=['Settled in'];state.known=[];t.step=3;assert(!homeDone()&&bayReady(1))}

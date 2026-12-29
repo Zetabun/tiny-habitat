@@ -352,7 +352,8 @@ function openBay(slot){
  if(state.tanks.length&&!state.tanks[shelfTank(slot)]){bayID=slot;return show('newtank')}
  openTank(shelfTank(slot))
 }
-const TANK=20;
+// Bay 2 is no use without a tank, so goals and hints name the price of both.
+const TANK=20,BAY2=bayCosts[1]+TANK;
 function newTankView(){
  let short=TANK-state.coins,y=modalBox(short>0?277:246,'Bay '+(bayID+1)),l=X-62,p=carriedOne();
  // The bare shelf, with the outline of the tank that would stand there.

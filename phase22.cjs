@@ -29,12 +29,12 @@ function run(){
  let drawnArt=[];const spr0=spr,drawing0=drawing;spr=(id,...a)=>{drawnArt.push(id);return spr0(id,...a)};drawing=(id,...a)=>{drawnArt.push(id);return drawing0(id,...a)};
  const art=()=>{drawnArt=[];draw();return drawnArt},begin=()=>{clock=noon;reset(blank(noon));state.muted=true;T=5;quiet();draw()};
  // ---- A new game asks who runs the shop before anything else, and never twice.
- {begin();assert(unstaffed());every(layout);assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Choose shopkeeper','About','Bring my game']);assert(!sees('Mabel')&&!art().includes('keeper'));
- tap('Choose shopkeeper');assert.equal(panel,'keeper');assert(sees('Who runs the shop?'));every(layout);dismiss();assert(!state.keeper&&has('Choose shopkeeper'),'Closing it asks again');tap('Choose shopkeeper');
+ {begin();assert(unstaffed());every(layout);assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Start playing','About','Bring my game']);assert(!sees('Mabel')&&!art().includes('keeper'));
+ tap('Start playing');assert.equal(panel,'keeper');assert(sees('Who runs the shop?'));every(layout);dismiss();assert(!state.keeper&&has('Start playing'),'Closing it asks again');tap('Start playing');
  tap('Male shopkeeper');assert(sees('Alfie'));assert(!state.keeper,'Nothing is kept until it is confirmed');tap('Female shopkeeper');assert(sees('Mabel'));tap('Male shopkeeper');
  tap('Change name');every(layout);tap('Cancel');assert.equal(hiring.name,'Alfie');for(let bad of ['','123','   ']){named(bad);assert.equal(hiring.name,'Alfie',bad)}until=0;named('WWWWWWWWWW');assert(tw(hiring.name)<=52&&hiring.name.startsWith('WW'));
  named('  R0wan!<b>');assert.equal(hiring.name,'Rwanb');named('Rowan');assert.equal(hiring.name,'Rowan');tap('Female shopkeeper');assert.equal(hiring.name,'Rowan','A chosen name is kept');tap('Male shopkeeper');
- tap('Open the shop');assert.deepEqual(copy(state.keeper),{man:true,name:'Rowan'});assert.equal(panel,'');until=0;ok();assert(sees("I'm Rowan!"));assert(has('Find a critter')&&!has('Choose shopkeeper'));assert(art().includes('keeperMan')&&!drawnArt.includes('keeper'));every(layout);
+ tap('Open the shop');assert.deepEqual(copy(state.keeper),{man:true,name:'Rowan'});assert.equal(panel,'');until=0;ok();assert(sees("I'm Rowan!"));assert(has('Find a critter')&&!has('Start playing'));assert(art().includes('keeperMan')&&!drawnArt.includes('keeper'));every(layout);
  state=restoreWorld(copy(state));assert.equal(keeperName(),'Rowan')}
  console.log('New game choice passed');
  // ---- The chosen keeper and name are used everywhere, in every scene and at every size.

@@ -39,7 +39,7 @@ function run(){
  assert(state.coins>=stock[k][1],kind+' can afford '+k);tap('Buy & place');assert.equal(tool,k);assert.equal(panel,'')}
  let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(i!=null,kind+' '+k);assert(place(t,k,i,clock),k);tool=''}
  assert(eggFits(t,c.kind),kind+' has a home');assert(lit()>0,'The needs bar is marked');openBasics();assert(lit()>0,'Move in is marked');everywhere();openCritter(c,1);draw();assert(has('Move in'));assert(lit()>0);everywhere();
- openShop('soil');draw();assert(has('See what is next'));everywhere();tap('See what is next');openCritter(c,1);tap('Move in');assert(t.pet);assert(!firstShop());panel='';assert.equal(lit(),0);
+ openShop('soil');draw();assert.equal(panel,'critter','A finished home leads to Move in');everywhere();assert(!has('Set free')&&!has('Carrier'));tap('Move in');assert(t.pet);assert(!firstShop());panel='';assert.equal(lit(),0);
  openShop('flower');draw();assert(has('Buy & place'),'Everything is for sale afterwards');panel=''}
  console.log('First homes passed: '+pool.join(', '))}
  // Something bought but not placed leads back to the tank, and turning hints off lifts the limit.

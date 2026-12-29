@@ -28,7 +28,9 @@ function moreTile(x,y,w,h,q,fn,mark){
 }
 function pickItem(k,own=panel==='crate'){selected=k;tab=aisleOf(k);storePage=max(0,floor((own?ownedItems():aisleItems(tab)).indexOf(k)/7))}
 // Nothing can be built before there is water for it.
-function openShop(k){pickItem(k,false);show(state.noBarrel?'barrel':'shop')}
+// While the first home is built, a finished home leads to Move in, because there is nothing left to buy.
+const homeReady=t=>firstBuild(t)&&!state.noBarrel&&eggFits(t,moving(t).kind);
+function openShop(k){if(homeReady(tank()))return openCritter(moving(tank()),1);pickItem(k,false);show(state.noBarrel?'barrel':'shop')}
 function openSupplies(k){let t=tank(),own=ownedItems(t);pickItem(k&&left(t,k)?k:own.includes(selected)?selected:own[0]||'soil',true);show('crate')}
 function store(){
  let t=tank(),shop=panel==='shop',full=openedUp()&&!menuShut('Map'),y=modalBox(full?335:305,'');

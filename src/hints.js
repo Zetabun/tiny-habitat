@@ -16,7 +16,19 @@ function firstHour(t){
  if(!state.menus||!state.guide||practice||t.step<8)return null;
  if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Traps can take up to three hours. Tap here to set another now, and play while you wait.',nextTrap];
  if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
- return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:null
+ return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:(floor(T/10)%4===0&&roomHint())||cosyHint(t)
+}
+// The first tanks start with the bare basics. A drink of its own comes first, then whatever else would make the home cosier.
+function cosyHint(t){
+ let p=t.pet,beat=floor(T/10);if(!p?.name||t.water||state.known.length>4||tool||beat%3)return null;
+ if(!t.cells.some(a=>a.o==='dish'||a.o==='pond'))return [p.name+' has nowhere to drink. Tap here for a water dish.',()=>{if(left(t,'dish'))tool='dish';else openShop('dish')}];
+ if(left(t,'water')&&!t.cells.some((a,i)=>waterSource(t,i)))return ['Now fill it up. Tap here, then tap the '+(t.cells.some(a=>a.o==='dish')?'dish':'pond')+'.',()=>{tool='water'}];
+ let score=bayFit(t).score;return score<80?['This home is '+score+'% right for '+p.name+'. Tap here to make it cosier.',()=>show('fit')]:null
+}
+// Somebody is in the carrier and the only bay is taken.
+function roomHint(){
+ let p=state.slots===1&&bayReady(1)&&state.menus&&carried().find(p=>!meantFor(p)&&noHome(p));if(!p)return null;
+ let who='your '+p.kind.toLowerCase();return state.coins>=BAY2?['You can afford a home for '+who+'! Tap here to open bay 2.',()=>changeView('bays')]:[who[0].toUpperCase()+who.slice(1)+' needs a home. Bay 2 and a tank cost '+BAY2+' coins.',()=>menuShut('Goals')?changeView('bays'):show('goals')]
 }
 // Someone caught as a partner comes first. Then, until a shop has had its first pair, a lone adult asks for company on every other beat.
 function seekHint(){

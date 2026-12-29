@@ -68,18 +68,18 @@ function visitTip(t,p,end,began){
 // Poppy and Noah ask about the resident. A regular works through a different question each visit.
 const FIRST_TRY=3,quizBeds=['log','leaves','moss','grass','rock','twigs','reeds','flower'];
 function quizFor(id,t){
- let p=t.pet,s=shopData(),n=s.regulars[id],mix=Math.imul(p.seed*7+s.turn*131+id*17+3,0x5bd1e995),r=rng(Math.imul(mix^mix>>>15,0x2c1b3c6d)^mix>>>9),goal,answer,wrong=[],clue='';
+ let p=t.pet,s=shopData(),n=s.regulars[id],mix=Math.imul(p.seed*7+s.turn*131+id*17+3,0x5bd1e995),r=rng(Math.imul(mix^mix>>>15,0x2c1b3c6d)^mix>>>9),goal,answer,wrong=[],clue='',where='';
  let shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  let other=(a,b)=>[...new Set([...shuffle(a),...shuffle(b)])].filter(q=>q!==answer);
  let topic=id===0?['food','bed'][n%2]:['wake','status','trait'][n%3],best=max(...statNames.map((_,i)=>statOf(p,i))),lower=statNames.filter((_,i)=>statOf(p,i)<best);
  // A critter whose traits are nearly all equal has no clear best one.
  if(topic==='trait'&&lower.length<2)topic='status';
  if(topic==='food'){
- goal='Which food does '+p.name+' like best?';answer=favouriteFood(p);clue='Try the Habits tab for a clue';
+ goal='Which food does '+p.name+' like best?';answer=favouriteFood(p);clue='Try the Habits tab for a clue';where='Tap Visit bay, then '+p.name+', then Habits.';
  // Something else it eats comes first, so only the real favourite will do.
  let own=[...new Set(Object.values(diets[p.kind]))];wrong=[...other(own,[]).slice(0,1),...other(kinds.filter(k=>k!==p.kind).map(k=>species[k][3]),[]).filter(a=>!own.includes(a))]
  }else if(topic==='bed'){
- let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);clue='Try the Habits tab for a clue';
+ let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);clue='Try the Habits tab for a clue';where='Tap Visit bay, then '+p.name+', then Habits.';
  wrong=[...own,...shuffle(quizBeds.filter(a=>!own.includes(a)))].map(shortItem).filter(a=>a!==answer)
  }else if(topic==='wake'){
  let night=profileOf(p.kind).nocturnal;goal='When does '+oneKind(p.kind)+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];clue='Tap the clock for a clue'
@@ -90,7 +90,7 @@ function quizFor(id,t){
  }else{
  answer=shuffle(statNames.filter((_,i)=>statOf(p,i)===best))[0];goal='Which of these is the strongest trait '+p.name+' has?';wrong=shuffle(lower);clue='Try the Traits tab for a clue'
  }
- return {goal,answer,options:shuffle([answer,...wrong.slice(0,2)]),clue}
+ return {goal,answer,options:shuffle([answer,...wrong.slice(0,2)]),clue,where}
 }
 function jobFor(id,t){
  let p=t.pet,c=stats(t),s=shopData(),goal='',ok=true,price=5,action='Show habitat';
@@ -153,7 +153,8 @@ function quizButtons(y,id,t,turn,task,repeat){
  task.options.forEach((a,i)=>{let out=wrongTry.turn===turn&&wrongTry.list.includes(a);btn(a,X-84,y+169+i*25,168,23,()=>out?notify(task.clue):serve(id,t,turn,a),out?'off':'green')});
  btn('Visit bay',X-84,y+246,82,24,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+246,82,24,()=>passVisit(turn),'gold');
- btn('My shop',X-84,y+273,168,23,openShopfront,'dark')
+ // The first few questions say where to look before anybody guesses.
+ if(helped()<VISITS){frame(X-84,y+272,168,25,'#dff1fb','s','w',1);txt('Not sure?',X,y+274,'a');txt(within(task.where||task.clue+'.',task.clue+'.',162),X,y+285,'b')}else btn('My shop',X-84,y+273,168,23,openShopfront,'dark')
 }
 function visitorView(){
  let y=modalBox(337,'At the counter'),s=shopData(),id=visitResult?.id??caller();

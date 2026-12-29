@@ -486,7 +486,7 @@ function mapView(){
  hit('Critters at '+name,X-85,v,170,66,()=>show('odds'));
  if(pool!==land){let fish=fishPool(s),got=fish.filter(i=>met(kinds[i])).length;frame(X+40,v+1,44,17,'#dff0f2','s','w');spr('fishTrap',X+51,v+9);txt(got+'/'+fish.length,X+80,v+6,'n','right');hit('Fish at '+name,X+38,v-6,48,24,()=>{trapID=FISHTRAP;w.traps[3]?openForest():openFishNews()})}
  }
- btn(z?z.ready?'Check your trap':'Watch your trap':first?'Set your first trap':'Set a trap here',X-85,y+219,170,31,openForest,'green','basketTrap');
+ btn(z?z.ready?'Check your trap':'Watch your trap':first?'Look in the leaf litter':'Set a trap here',X-85,y+219,170,31,openForest,'green','basketTrap');
  // The first trip has one thing to do.
  if(calm)textBlock('Each number is how many species you need to find.',X,y+259,160,'j');
  else{

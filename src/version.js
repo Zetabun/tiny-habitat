@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.63.0';
+const VERSION='0.63.1';
 const CHANGES=[
+ ['0.63.1','An easier first week',[
+  'The game says when your first home has enough, and leads you straight to Move in.',
+  'New tips help first critters settle: a drink, a cosier home and a bay for the next.',
+  'First visitors show you where to find answers. The window says when the next one is due.',
+  'Bay 2 now shows its full price with a tank: 170 coins. Messages no longer pile up.'
+ ]],
  ['0.63.0','Plants in your story',[
   'The Field book has a Plants tab, with a page for each rare plant. Every plant has a graph too, and your wild patches lift its line.',
   'There are nine new cards: one for each rare plant that flowers, and one for all eight, which comes with pressed flowers for your shop.',

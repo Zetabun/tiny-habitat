@@ -45,7 +45,7 @@ function run(){
  for(let i of spots.slice(1)){tap('Locked '+sites[i][0]);assert.equal(spotID,0);let a=areas[areaOf(i)];assert(sees('Locked'));if(a.need)assert(sees(a.name)&&sees('0/'+a.need)&&sees('Find '+a.need),a.name);else assert(sees(sites[i][0])&&sees('after your'),sites[i][0]);everywhere()}
  tap('Nature reserve');assert.equal(panel,'wild');assert(sees('Nature reserve')&&sees('Raise a'));everywhere();
  tap('Leaf litter');assert(has('Critters at Leaf litter'));spotID=4;draw();assert.equal(spotID,0,'A closed spot cannot stay chosen');
- tap('Locked Brook');tap('Set your first trap');for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Shop'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
+ tap('Locked Brook');tap('Look in the leaf litter');for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Shop'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
  tap('Set trap');assert.equal(state.wild.set.spot,0);assert(starters.includes(state.wild.set.kind));show('wild');assert(has('Locked Brook'));everywhere();ok();
  // The first catch opens the rest of the forest.
  clock+=10000;checkTrap(clock);openForest();draw();tap('Open the trap');revealAt=T-9;draw();show('wild');for(let i of spots)assert.equal(has(sites[i][0]),i<3,sites[i][0]);tap('Brook');assert.equal(spotID,2);tap('Locked Moss bog');assert(sees('1/4'));tap('Clearing');assert(has('Critters at Clearing'));
