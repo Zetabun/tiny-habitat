@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.55.0 · Phase 55 · 29 December 2026
+Game version 0.56.0 · Phase 56 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -32,6 +32,8 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Tips while away, and how fast the game goes | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52 | phase520 |
+| Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
+| Water toys, pond snails and river shrimps | water-life water-tank helpers | `toys` `favToys` `toyTile` `toyMove` `toyTime` `waterCrew` `grazeCrew` | Phase 56 | phase560 |
 | Large hiding places and backdrops in water tanks | hideouts water-tank building | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` `footprint` | Phase 51 | phase510 |
 | River and Lake, the water side of the map | supplies-data map trapping | `areaOpen` `wetSpot` `fishPool` `sideSign` `riverside` `lakeside` | Phase 49 | phase490 |
 | Areas: Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `seaAt` `deepWood` `taleTime` | Phase 7, Phase 11, Phase 16, Phase 18, Phase 24 | phase7 phase11 phase16 phase18 phase24 |

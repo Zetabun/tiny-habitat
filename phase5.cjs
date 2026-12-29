@@ -97,7 +97,7 @@ function run(){
  assert.equal(state.wild.eggs.Woodlouse,1);assert(!tank().egg);assert.equal(state.coins,500);
  console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
- t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)?21:16),k);
+ t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:16),k);
  let at=18;if(waterOnly.includes(k)){t.water=1;at=k==='duckweed'?3:43}add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
  let a=stats(t),before=stats(newTank(n));
  for(let [stat,count] of Object.entries(furnishings[k][2]))assert.equal(a[stat],before[stat]+count);

@@ -16,7 +16,7 @@ const climateInfo={
 };
 const climateStep=(k,lv)=>(lv*climateInfo[k][4]*2>0?'+':'')+lv*climateInfo[k][4]*2+'°';
 function validClimate(s){return (s.temps==null||s.temps===1||s.temps===2)&&s.tanks.every(t=>['heat','cool'].every(k=>t[k]==null||!!t[k]&&typeof t[k]==='object'&&[0,1,2,3].includes(t[k].lv))&&!(t.heat?.lv&&t.cool?.lv)&&
- [t.pet,t.mate,t.gone?.pet,t.gone?.mate,t.egg].every(p=>p?.used==null||Number.isInteger(p.used)&&abs(p.used)<999))}
+ [...residents(t),...residents(t.gone),t.egg].every(p=>p?.used==null||Number.isInteger(p.used)&&abs(p.used)<999))}
 // Runs a change that makes a tank warmer or cooler, then settles its water.
 function shiftWarm(t,change){
  let at=now();advance(t,at);let before=stats(t);

@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.55.0';
+const VERSION='0.56.0';
 const CHANGES=[
+ ['0.56.0','Shoals and water toys',[
+  'Up to six minnows can now share a tank. They swim as a shoal, scatter when startled, and fun lasts longer together.',
+  'Four water toys: an air stone, a hoop, a clay pipe and a water wheel. Each kind of fish has a favourite for you to discover.',
+  'Water tanks have helpers of their own. Pond snails graze algae and river shrimps tidy up.',
+  'Photos of a fish at play, or of a whole shoal, earn a small bonus the first time.'
+ ]],
  ['0.55.0','A spare copy of your game',[
   'The game now keeps a spare copy of itself, made every ten minutes while you play.',
   'If your save is damaged or goes missing, you can open the spare with one tap.',

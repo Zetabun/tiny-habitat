@@ -98,11 +98,15 @@ const furnishings={
  oldJar:['Old jar',24,{cover:3},'Two tiles wide. It broke long ago, and fish moved in. Adds 3 cover.'],
  temple:['Temple',40,{cover:4},'Two tiles wide and very grand. Fish shelter indoors. Adds 4 cover.'],
  grotto:['Grotto',44,{cover:6},'Three tiles wide. A cave of river stones with 6 cover.'],
- rowboatWreck:['Rowboat',48,{cover:5},'Three tiles wide. It sank long ago, and fish love the hole. 5 cover.']
+ rowboatWreck:['Rowboat',48,{cover:5},'Three tiles wide. It sank long ago, and fish love the hole. 5 cover.'],
+ airstone:['Air stone',22,{},'A water toy. Fish ride up its stream of bubbles.'],
+ hoop:['Hoop',18,{},'A water toy. Fish swim through it, round and back.'],
+ claypipe:['Clay pipe',20,{},'A water toy. Fish slip in one end and out of the other.'],
+ paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.']
 };
 const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
-const waterOnly=['pondweed','crowfoot','riverstones','duckweed',...bigHomes],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
+const waterOnly=['pondweed','crowfoot','riverstones','duckweed',...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.

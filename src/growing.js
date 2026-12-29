@@ -2,16 +2,18 @@
 // A bay remembers its own story, including residents who moved out.
 const gardenStages=['New','Taking root','Established','Flourishing'],gardenHours=[0,6,24,72];
 function gardenStage(t){let h=t.garden?.hours||0;return h>=72?3:h>=24?2:h>=6?1:0}
+// A save is refused for any other icon, so historyEvent writes a leaf instead of one that is not here.
+const historyIcons=['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','filterBox','cooler','sun','moonlamp','shrimp','pondSnail'];
 function historyEvent(t,at,icon,text,key='',gap=0){
  let book=t.garden??={hours:0,events:[]},list=book.events;
  if(key&&gap&&list.some(a=>a.key===key&&at-a.at<gap))return;
- list.unshift({at:floor(at),icon,text:text.slice(0,92),key});list.length=min(list.length,48)
+ list.unshift({at:floor(at),icon:historyIcons.includes(icon)?icon:'leaf',text:text.slice(0,92),key});list.length=min(list.length,48)
 }
 function validGardenBook(s){
  return s.tanks.every(t=>{
  let a=t.garden;if(a==null)return true;
  return Number.isFinite(a.hours)&&a.hours>=0&&a.hours<=72&&Array.isArray(a.events)&&a.events.length<=48&&
- a.events.every(e=>e&&Number.isSafeInteger(e.at)&&e.at>=0&&typeof e.text==='string'&&e.text.length<=92&&typeof e.key==='string'&&e.key.length<=32&&['leaf','heart','brush','gem','grass','food','drop','rock','flower','lamp','book','shellEgg','heater','filterBox','cooler','sun','moonlamp'].includes(e.icon))&&
+ a.events.every(e=>e&&Number.isSafeInteger(e.at)&&e.at>=0&&typeof e.text==='string'&&e.text.length<=92&&typeof e.key==='string'&&e.key.length<=32&&historyIcons.includes(e.icon))&&
  (a.confident==null||typeof a.confident==='string'&&a.confident.length<40)
  })
 }

@@ -29,7 +29,7 @@ function bayGoal(i){
 }
 // The resident closest to Best friend, and how many of its ten days are done.
 function closestFriend(){
- return state.tanks.flatMap(t=>[t.pet,t.mate]).filter(p=>p?.name).map(p=>{let days=max(0,(now()-p.born)/DAY);return {p,n:floor(min(10,days,(p.bond||0)>=65?10:p.daysPlayed||0))}}).sort((a,b)=>b.n-a.n)[0]
+ return state.tanks.flatMap(residents).filter(p=>p.name).map(p=>{let days=max(0,(now()-p.born)/DAY);return {p,n:floor(min(10,days,(p.bond||0)>=65?10:p.daysPlayed||0))}}).sort((a,b)=>b.n-a.n)[0]
 }
 function bayReady(i){return i===state.slots&&bayGoal(i)}
 function jar(x,y,col,h=19){
@@ -124,6 +124,7 @@ function tankWindow(t,image,left,top,w,inside,from,size=grain===3?2/3:1){
  if(m.sleep)txt('z',dx+5,max(top,dy-13),'w');
  else if(p.fun>65&&p.food>55&&sin(T)>.35)spr('heart',dx+(dx>x?-9:9),max(top+4,dy-8))
  }
+ for(let m of shoalAt(t,false)){let q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+6,left+w-6),dy=clamp(round(top+(m.y-q.top+q.z-sy)*inside/sh),top+6,top+inside-5);fine(grain,()=>petSprite(m.p,dx,dy,size,m.flip,{},m.sleep))}
  if(t.young){
  let m=youngAt(t,false),q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+4,left+w-4),dy=clamp(round(top+(m.y-q.top+q.z-m.lift-sy)*inside/sh)+1,top+5,top+inside-4);
  if(!floats(t.young))oval(dx,dy+2,2,1,'#12232e80');fine(grain,()=>petSprite(t.young,dx,dy,max(1/grain,round(size*.6*grain)/grain),m.flip,{},m.sleep))

@@ -58,7 +58,7 @@ function followed(){
 }
 // The best resident for a notice, wherever it lives.
 function candidate(q){
- let all=state.tanks.flatMap((t,i)=>[t.pet,t.mate].filter(p=>p?.name&&(q.own?idOf(p):p.kind)===q.kind).map(p=>({t,i,p,met:q.own?1:releaseRows(q,t,p).filter(rowMet).length})));
+ let all=state.tanks.flatMap((t,i)=>residents(t).filter(p=>p?.name&&(q.own?idOf(p):p.kind)===q.kind).map(p=>({t,i,p,met:q.own?1:releaseRows(q,t,p).filter(rowMet).length})));
  return all.sort((a,b)=>canLeave(b.p)-canLeave(a.p)||b.met-a.met)[0]
 }
 function openReserve(){rescueCheck();if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
@@ -363,7 +363,7 @@ function historyView(){
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+159,21,55,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+186-j,1,1+2*j,'b')}
  txt(real==='NE'?'Not assessed, so it starts halfway.':'Real life now:  '+redLevels[real][0],X,y+219,'b');txt('After that it is a story, not real counts.',X,y+231,'c');
- let work=workNames[q.id],cost=workCosts[done],here=state.tanks.findIndex(t=>[t.pet,t.mate].some(p=>p&&idOf(p)===q.kind));
+ let work=workNames[q.id],cost=workCosts[done],here=state.tanks.findIndex(t=>residents(t).some(p=>idOf(p)===q.kind));
  if(level<3)btn('Release '+left+' more '+(q.free?'to start work':'to thrive'),X-85,y+243,170,29,()=>{if(!q.free||q.own)return openNotice(q);if(here<0)return show('wild');changeView('home',here)},'green','leaf');
  else if(done<workCosts.length)btn(work+'  '+(done+1)+'/'+workCosts.length,X-85,y+243,170,29,()=>{if(state.coins<cost)return notify('Need '+(cost-state.coins)+' more coins');ask(work+' for '+cost+' coins? The '+plural(callKind(q.kind),2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<cost?'off':'green','',cost);
  else btn('Home complete!',X-85,y+243,170,29,openReserve,'green','heart');

@@ -29,7 +29,7 @@ function validExtras(s,num){
  kinds.includes(kind)&&obj(e)&&num(e.first)&&list(e.traits,str)&&list(e.stages,str)&&list(e.seen,num)&&
  list(e.awards,str)&&list(e.relics,r=>r&&str(r.name)&&str(r.gift))&&(!e.paid||list(e.paid,num))&&[e.duo,e.duoPaid].every(q=>q==null||list(q,i=>Number.isInteger(i)&&i>=0&&i<5)&&q.length<=5)&&(e.close==null||[0,1,2].includes(e.close))&&
  list(e.pics,p=>p&&num(p.when)&&str(p.name)&&Number.isInteger(p.act)&&(p.duo==null||Number.isInteger(p.duo)&&p.duo>=0&&p.duo<5)&&(p.id==null||photoId(p.id))&&(p.data==null?photoId(p.id):goodPhoto(p.data))&&(p.sort==null||kin(kind,p.sort)))&&(breeds[kind]?[kind,...breeds[kind]]:[kind]).every(id=>e.pics.filter(p=>(p.sort||kind)===id).length<=4)&&
- (e.sign==null||num(e.sign))&&(e.kin==null||obj(e.kin)&&Object.entries(e.kin).every(([id,q])=>kin(kind,id)&&obj(q)&&num(q.first)&&Number.isInteger(q.coat)&&q.coat>=0&&q.coat<6&&(q.bond==null||num(q.bond))&&(q.sign==null||num(q.sign))&&[q.name,q.trait].every(a=>a==null||str(a)))))))return false;
+ (e.sign==null||num(e.sign))&&(e.toy==null||Object.hasOwn(toys,e.toy))&&[e.toyPic,e.shoalPic].every(q=>q==null||q===true)&&(e.kin==null||obj(e.kin)&&Object.entries(e.kin).every(([id,q])=>kin(kind,id)&&obj(q)&&num(q.first)&&Number.isInteger(q.coat)&&q.coat>=0&&q.coat<6&&(q.bond==null||num(q.bond))&&(q.sign==null||num(q.sign))&&[q.name,q.trait].every(a=>a==null||str(a)))))))return false;
  if(s.sound!=null&&(!obj(s.sound)||['music','nature','fx'].some(k=>!Number.isInteger(s.sound[k])||s.sound[k]<0||s.sound[k]>3)))return false;
  if(s.backupAt!=null&&!num(s.backupAt)||s.backupAsked!=null&&!num(s.backupAsked))return false;
  if(s.decor&&(!list(s.decor.owned,str)||!list(s.decor.placed,str)))return false;
@@ -123,7 +123,7 @@ function restoreWorld(s){
  for(let p of s.wild?.carrier||[])giveStats(p,p.held);
  // Homes from before temperature ranges stay right for everyone already living in them.
  if(!s.temps){
- for(let t of s.tanks){let c=stats(t);for(let p of [t.pet,t.mate,t.gone?.pet,t.gone?.mate,t.egg])if(p&&tempOff(p.kind,c))p.used=c.deg}
+ for(let t of s.tanks){let c=stats(t);for(let p of [...residents(t),...residents(t.gone),t.egg])if(p&&tempOff(p.kind,c))p.used=c.deg}
  s.temps=1
  }
  // Areas opened sooner until 0.33.0. Anything open then stays open. 5 is the Deep wood.
@@ -153,7 +153,7 @@ function restoreWorld(s){
  for(let t of s.tanks){
  // Dew was a separate bottle until 0.28.0.
  if(t.dew)t.bag.water+=t.dew;delete t.dew;
- for(let p of [t.pet,t.mate,t.gone?.pet,t.gone?.mate])giveStats(p,t.last);
+ for(let p of [...residents(t),...residents(t.gone)])giveStats(p,t.last);
  for(let p of [t.young,t.gone?.young])if(p)initLife(p);
  // Nurseries only ever hold an egg now, and an arrival already on its way keeps its promise.
  if(t.nursery&&!t.egg)t.nursery=false;
@@ -163,6 +163,7 @@ function restoreWorld(s){
  // Pairs from before friendship was counted start Close if they have already tried for an egg.
  if(t.mate&&!t.pet.pals&&!t.mate.pals)setPals(t.pet,t.mate,t.restAt!=null?PALS[1]:0);
  if(t.mate){routine(t,t.mate);initLife(t.mate);t.mate.healthy??=t.mate.good||0}
+ for(let a of t.shoal||[]){routine(t,a);initLife(a);a.healthy??=a.good||0}
  if(t.pet){entry(t.pet,s);t.tipDue??=t.last+HR/2}
  t.bag.lily??=0;newSupplies(t.bag);
  if(t.pet){routine(t,t.pet);initLife(t.pet)}

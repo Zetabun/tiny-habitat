@@ -4,7 +4,7 @@ const eggOdds=(a,b)=>.1+.06*average(a,b,1)+.04*palLevel(a,b);
 // Menus open one at a time in a new game. Each has an icon, what it is for, when it opens and what to do until then.
 const homeDone=()=>state.slots>1||state.known.length>1||state.tanks.some(t=>t.step>=8);
 const helped=()=>state.street?.regulars?.reduce((a,b)=>a+b,0)||0,VISITS=3;
-const adultHere=()=>state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&grown(p,now())));
+const adultHere=()=>state.tanks.some(t=>residents(t).some(p=>grown(p,now())));
 const firstCare=()=>state.tanks.some(t=>t.step===7)?'Tap Bays first':'Care for your first critter first';
 // After the first home there are two short steps: a second trap, then a game. They keep a new player from meeting everything at once.
 const settledIn=()=>homeDone()&&((state.wild?.trips||0)>1||state.known.length>1||state.slots>1);

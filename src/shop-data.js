@@ -81,5 +81,6 @@ const layout12='[{"k":"window","x":3,"y":-1},{"k":"moss","x":4,"y":4},{"k":"benc
 const helperInfo=[
  ['mist','Auto-mister','mister',250,5,'Keeps damp soil damp. One pour lasts about a day.','Discover 3 species',s=>s.known.length,3],
  ['crew','Clean-up crew','crew',250,0,'Tiny bugs clear droppings and mould, one an hour.','Discover 5 species',s=>s.known.length,5],
- ['feed','Timed feeder','feeder',300,12,'Serves a simple meal when anyone here gets hungry.','Raise a critter to adult',s=>+s.awards.includes('Growing up'),1]
+ ['feed','Timed feeder','feeder',300,12,'Serves a simple meal when anyone here gets hungry.','Raise a critter to adult',s=>+s.awards.includes('Growing up'),1],
+ ['snail','Pond snails','pondSnail',150,0,'They graze algae off the glass, and slow its growth.','Fill a tank with water',s=>+s.tanks.some(t=>t.water),1]
 ];

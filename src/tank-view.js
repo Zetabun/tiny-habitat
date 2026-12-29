@@ -86,7 +86,10 @@ function board(t){
  if(t.pet){
  lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),m1=motion(t),m2=other&&motion(other),first=other&&(!!m1.hid?.length!==!!m2.hid?.length?!!m2.hid?.length:m2.y<m1.y),u=first&&animal(other);
  let kid=t.young&&(!game||game.mode==='photo')&&youngAt(t),low=kid&&kid.y<kid.top-3;if(low)youngArt(t,kid);
+ let group=!game||game.mode==='photo'?shoalAt(t).sort((a,b)=>a.y-b.y):[],met=[];for(let q of group)if(q.y<m1.y)met.push([q,shoalArt(q)]);
  let [x,y]=animal(t);if(other&&!u)u=animal(other);if(kid&&!low)youngArt(t,kid);
+ for(let q of group)if(q.y>=m1.y)met.push([q,shoalArt(q)]);
+ if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
  if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>interact(t),tool?'':'pet');
  if(kid&&!build)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
@@ -251,6 +254,7 @@ function animal(t){
  if(k==='Sand lizard'&&!sleep&&T%6<.5)line(x+(flip?-1:1)*9*s,z-2,x+(flip?-1:1)*12*s,z-2+sin(T*18),'r');
  if(k==='Frog'&&lift>4){for(let d of [-1,1])rect(x+d*5*s,y+3-lift*.31,2,2,'x')}
  if(den)ctx.restore();
+ if(m.toy!=null&&t.cells[m.toy]?.o){let [u,v]=tilePoint(m.toy);toyArt(t.cells[m.toy].o,u,v,m.toy,true)}
  for(let i of m.hid||[])if(hideouts[t.cells[i]?.o])hideArt(t.cells[i].o,i,true);
  art(()=>duoArt(t,m,x,z,s));if(m.visit)visitArt(t,m,x,z,big);roleArt(t,m,x,z);happyDisplay(m,x,z,k);if(m.dining)spr(m.dining.drink?'drop':'food',x,z-16);
  if(!watching&&m.inspect){txt('?',x+8,z-21,'w')}
@@ -264,7 +268,7 @@ function animal(t){
  return [x,z]
 }
 // After dark, moonlight falls into any tank with a Moonlit resident and stars drift through it.
-const moonAtHome=t=>!!(t?.pet?.moonlit||t?.mate?.moonlit||t?.young?.moonlit);
+const moonAtHome=t=>!!(t?.pet?.moonlit||t?.mate?.moonlit||t?.shoal?.some(p=>p.moonlit)||t?.young?.moonlit);
 // Climbing moonflowers: pale buds by day, open and glowing after dark.
 // ---- The Seasons page, the finds on the map and what a full set earns.
 // state.season holds got (finds picked up), at (when the last one was), seen (the season whose page was opened) and told (the season that was announced).

@@ -12,14 +12,14 @@ function validCards(s){
 function validHolder(a,s){return a.c==null||Object.hasOwn(cardSlots,a.k)&&Array.isArray(a.c)&&a.c.length===cardSlots[a.k]&&a.c.every(id=>id===null||typeof id==='string'&&!!s.cards?.got&&Object.hasOwn(s.cards.got,id))}
 // ---------- The card folder, the cards themselves and the pieces that show them.
 let cardID='',cardPage=0,cardAt=-9,cardNew=false,bannerAt=-99,cardsAt=-9,picking=null,holding=null,holdSlot=0;
-function cardBook(){return state.cards??={got:{},news:[],hatched:[...state.tanks.flatMap(t=>[t.pet,t.mate,t.young]),...carried()].filter(p=>p?.hatched).length}}
+function cardBook(){return state.cards??={got:{},news:[],hatched:[...state.tanks.flatMap(t=>[...residents(t),t.young]),...carried()].filter(p=>p?.hatched).length}}
 const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.hasOwn(state.cards?.got||{},id);
 function hatchCount(){if(!practice)cardBook().hatched++}
 function cardInfo(id){
  let [k,e]=id.split(':');
  if(k==='star'){let a=[...starCards,...setCards].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
  if(baseOf(k)!==k){let b=baseOf(k),known=met(k);return {kind:k,e:5,title:known?k:'Mystery card',how:met(b)?'Trap more '+plural(b==='Sand lizard'?'Lizard':b,2)+' to find this kind.':'Find the first '+(b==='Sand lizard'?'lizard':b.toLowerCase())+' before its other kinds can turn up.',n:+known,of:1,known}}
- e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[t.pet,t.mate,t.young]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
+ e=+e;let log=state.log?.[k],mine=[...state.tanks.flatMap(t=>[...residents(t),t.young]),...carried()].filter(p=>p?.kind===k),best=f=>Math.max(0,...mine.map(f)),won=a=>!!log?.awards.includes(a),known=met(k);
  let [how,n,of]=[()=>['Find this species in the wild.',+known,1],()=>['Give one 5 good days of care, so it earns its Growing up ribbon.',won('Growing up')?5:min(4,floor(best(p=>p.healthy||0)/24)),5],()=>['Become Best friends with one by visiting on 10 days.',won('Best friend')?10:min(9,best(p=>p.daysPlayed||0)),10],()=>['Catch or hatch a Moonlit one.',+!!(log?.moonlit||state.moon?.got.includes(k)),1]][e]();
  return {kind:k,e,title:known?k:'Mystery card',how:known||!e?how:'Find this species first. The Field book has clues.',n,of,known}
 }

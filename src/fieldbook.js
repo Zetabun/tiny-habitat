@@ -13,7 +13,7 @@ const picsOf=(id,e=state.log?.[baseOf(id)])=>(e?.pics||[]).filter(q=>(q.sort||ba
 function fillKin(s){
  for(let k of keys(breeds)){
  let e=s.log?.[k];if(!e||e.kin)continue;e.kin={};
- let past=(s.friends||[]).filter(f=>f.kind===k&&f.name).sort((a,b)=>a.at-b.at),here=[...s.tanks.flatMap(t=>[t.pet,t.mate,t.young,t.gone?.pet,t.gone?.mate,t.gone?.young]),...(s.wild?.carrier||[])].filter(p=>p?.kind===k);
+ let past=(s.friends||[]).filter(f=>f.kind===k&&f.name).sort((a,b)=>a.at-b.at),here=[...s.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...(s.wild?.carrier||[])].filter(p=>p?.kind===k);
  for(let f of past)kinNote(e,{...f,born:max(0,floor(f.at-(f.days||0)*DAY)),bond:0});
  for(let p of here)kinNote(e,p);
  let others=breeds[k].filter(id=>s.sorts?.[id]);for(let id of others)e.kin[id]??={first:s.sorts[id].at,coat:0};
@@ -37,7 +37,7 @@ function entry(p,s=state){
  if(p.name)e.name=p.name;nameRecord(p,s);
  e.first=min(e.first,p.born);e.bond=max(e.bond||0,p.bond);
  for(let id of p.awards)if(!e.awards.includes(id))e.awards.push(id);
- for(let st of ['Baby','Young','Juvenile','Adult'].slice(p.grown?3:0,ageFactor(p,max(p.born,s.tanks.find(t=>t.pet===p||t.mate===p||t.young===p)?.last||now()))+1))if(!e.stages.includes(st))e.stages.push(st);
+ for(let st of ['Baby','Young','Juvenile','Adult'].slice(p.grown?3:0,ageFactor(p,max(p.born,s.tanks.find(t=>t.young===p||residents(t).includes(p))?.last||now()))+1))if(!e.stages.includes(st))e.stages.push(st);
  return e
 }
 function capture(t,g){
@@ -50,7 +50,10 @@ function capture(t,g){
  let bonus=first&&!(e.paid||[]).includes(mark);
  if(bonus){(e.paid??=[]).push(mark);state.coins+=5}
  progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
- if(duo!=null&&!(e.duoPaid??=[]).includes(duo)){e.duoPaid.push(duo);state.coins+=10;g.result='Together!  +10 coins'}fx('shutter');save();if(!practice)syncPhotos()
+ if(duo!=null&&!(e.duoPaid??=[]).includes(duo)){e.duoPaid.push(duo);state.coins+=10;g.result='Together!  +10 coins'}
+ else if(pose.toy!=null&&!e.toyPic){e.toyPic=true;state.coins+=10;g.result='Playtime!  +10 coins'}
+ else if(wholeShoal(t)&&!e.shoalPic){e.shoalPic=true;state.coins+=10;g.result='The whole shoal!  +10 coins'}
+ fx('shutter');save();if(!practice)syncPhotos()
 }
 function printPic(pic,x,y){
  if(!pic.data){spr('camera',x+70,y+42,2);textBlock(lostPhotos.has(pic.id)?'This photo is no longer on this device.':photoOff?'Photo storage is unavailable just now.':'Finding your photo...',x+70,y+65,120);return}
@@ -183,7 +186,7 @@ function residentSheet(t,p){
  frame(X-86,y,172,68,'w','d','g');
  let x=X-56;portrait(p,x,y);
  frame(x-22,y+51,44,14,'a','n','t');txt(p.gender,x,y+54,'w');
- let label=tw(age)>(t.mate?34:52)?age.replace(' old',''):age;txt(label,t.mate?cx-14:cx,y+8,'j','center',tw(label)<=52?2:1);
+ let label=tw(age)>(t.mate||t.water&&shoaler(p)?34:52)?age.replace(' old',''):age;txt(label,t.mate||t.water&&shoaler(p)?cx-14:cx,y+8,'j','center',tw(label)<=52?2:1);
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just moved in'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');
  txt(sub,cx,y+28,'c');if(p.moonlit){txt(within('Moonlit '+kindOf(p),kindOf(p)),cx,y+41,'z');moonLink(cx,y+37)}else lookLink(p,within(coats[p.coat]+' '+kindOf(p),kindOf(p)),cx,y+41);p.moonlit?lookLink(p,stage(p)+' / '+p.trait,cx,y+53):txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
@@ -202,7 +205,7 @@ function residentSheet(t,p){
  let current=doing(t,p);txt(mood+'  /  '+current,X,y+75,'b');
  canvas.setAttribute?.('aria-label',[p.name,age,p.kind,p.gender,stage(p),p.trait,mood,current].join(', '));
  ;['Needs','Traits','Habits','Log','Mind'].forEach((s,j)=>{let id=[0,4,1,2,3][j];btn(s,X-86+[0,33,69,107,138][j],y+89,[32,35,37,30,34][j],23,()=>{if(id===2){logTab=0;logPage=0;show('log')}else profileTab=id},profileTab===id?'green':'gold')});
- if(t.mate)btn('Swap',X+54,y+2,31,17,()=>swapPair(t),'gold');
+ let herd=!!t.water&&shoaler(p);if(herd)btn('Shoal',X+52,y+2,33,17,openShoal,'gold');else if(t.mate)btn('Swap',X+54,y+2,31,17,()=>swapPair(t),'gold');
  if(!profileTab){
  let levels=[['Food',p.food],['Water',t.water?100-(t.soiling||0):p.drink],['Fun',p.fun],['Energy',p.energy],['Comfort',comfort(t)],['Health',p.health]];
  levels.forEach(([k,val],j)=>{
@@ -223,7 +226,7 @@ function residentSheet(t,p){
  ['Sleep spot',tileName(t,p.nest)],
  ['Food spot',tileName(t,favourite(p))],
  ['Last fed',p.lastMeal?elapsedText(n-p.lastMeal)+(n-p.lastMeal>=60000?' ago':''):'No record'],
- ['Meals / plays',(p.feeds+(p.grazed||0))+' / '+p.play],
+ t.water?['Favourite toy',state.log?.[p.kind]?.toy?stock[favToys[p.kind]][0]:'Not found yet']:['Meals / plays',(p.feeds+(p.grazed||0))+' / '+p.play],
  ['Routine',habitOf(p)],
  ['Loves to play',profileOf(p.kind).game]];
  list.forEach(([key,v],j)=>{
@@ -247,7 +250,7 @@ function petView(){
 }
 const petNames=['Pip','Biscuit','Clover','Pebble','Mochi','Sprout','Nutmeg','Bramble','Dot','Fig','Olive','Waffles','Bean','Marble','Peanut','Tansy','Juno','Widget','Moss','Pickle'];
 function freshName(p){
- let used=[...state.tanks.flatMap(t=>[t.pet,t.mate,t.young,t.gone?.pet,t.gone?.mate,t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name),own=species[p.kind][2],i=(p.seed||0)%petNames.length;
+ let used=[...state.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name),own=species[p.kind][2],i=(p.seed||0)%petNames.length;
  return used.includes(own)?[...petNames.slice(i),...petNames.slice(0,i)].find(s=>!used.includes(s))||own:own
 }
 function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:petNames,done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}

@@ -32,7 +32,7 @@ const yarns=[
  ['Opening night',r=>'There was a queue down the street! '+(r[2]?'Everyone smiled back at the bold one.':'Everyone leaned in to find the shy one.')+' My old tutor stayed for an hour. I painted this for your shop.',['Is that who I think it is?',"It's beautiful"],['The first critter you ever found. I had to.','So is your shop. I only copied it down.']]
  ]},
  {title:'The quiet desk',gift:'classart',
- favour:['Raise a critter to adult',"Sam's newest note asks, what happens when they grow up? Could you raise a critter to adult?",1,()=>+(state.awards.includes('Growing up')||state.tanks.some(t=>[t.pet,t.mate].some(p=>p?.name&&p.grown)))],
+ favour:['Raise a critter to adult',"Sam's newest note asks, what happens when they grow up? Could you raise a critter to adult?",1,()=>+(state.awards.includes('Growing up')||state.tanks.some(t=>residents(t).some(p=>p.name&&p.grown)))],
  now:['We talked about snails all morning.','Another note today. Two pages long!','Sam has joined the school choir.','Sam is already planning the next trip.'],
  parts:[
  ['The quiet desk',"There's a child in my class called Sam who hasn't said one word since September. But Sam draws, all day long. Yesterday it was a snail.",['Talk about snails','Give Sam some time'],["No questions, just snails. I'll try it tomorrow.",'You are right. Nobody likes to be rushed. Least of all a snail.']],
@@ -50,7 +50,7 @@ const yarns=[
  ['A new sign',r=>"There's a new sign over the door. It says Ada and Wren. I'll carry on"+(r[0]?' from my chair':'')+', and Wren helps every Saturday. We made this for you together.',["It's perfect",'Which bits are by Wren?'],["It's wonky. That's how you know it's ours.",'The wonky bits. They are the best ones.']]
  ]},
  {title:'The pond that went away',gift:'theoboat',
- favour:['Home a pond critter','I want to see how they live. Could you give a frog, newt, toad or axolotl a home?',1,()=>+state.tanks.some(t=>[t.pet,t.mate].some(p=>p&&['Frog','Newt','Toad','Axolotl',...fishKinds].includes(p.kind)))],
+ favour:['Home a pond critter','I want to see how they live. Could you give a frog, newt, toad or axolotl a home?',1,()=>+state.tanks.some(t=>residents(t).some(p=>['Frog','Newt','Toad','Axolotl',...fishKinds].includes(p.kind)))],
  now:['My spade and I are ready.','The puddle is still there!','No frogs yet. I can wait.','Four frogs now. I can hardly sleep!'],
  parts:[
  ['The dry pond',"When I was small, the village pond was full of frogs. I could hear them from my bed. It dried up years ago, and now it's so quiet. I want it back.",['Start digging','Ask the village'],["I've got a spade and two good arms. Saturday, then.","I'll knock on doors. Somebody must remember the frogs."]],

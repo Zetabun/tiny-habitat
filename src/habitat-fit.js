@@ -278,7 +278,7 @@ function bayAlert(t){
  if(p.health<40)return ['heart','Health'];
  if(!napping(p)&&min(p.drink,p.food)<25)return p.drink<=p.food?['drop','Thirsty']:['food','Hungry'];
  if(sulking(p))return ['sulk','Sulking'];
- if([t.pet,t.mate].some(a=>a?.farewell))return ['leaf','Goodbye'];
+ if(residents(t).some(a=>a.farewell))return ['leaf','Goodbye'];
  if(p.fun<25)return ['heart','Bored'];
  if(t.young?.fresh)return ['heart','Baby'];
  if(t.brood)return ['shellEgg','Egg']

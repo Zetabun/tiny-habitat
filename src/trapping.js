@@ -113,7 +113,7 @@ function trapReady(){return !!state.wild?.set?.ready}
 const SEEK=85,seekOpen=()=>!practice&&!firstTrip()&&!soonTrip()&&state.known.length>1;
 function suitors(t){
  let list=[];carried().forEach(a=>{if(canPair(t,a))list.push([a,'carrier'])});
- state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
+ state.tanks.forEach((b,i)=>{if(b!==t)for(let a of residents(b))if(canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
  return list
 }
 const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell&&!isLoner(p.kind)};

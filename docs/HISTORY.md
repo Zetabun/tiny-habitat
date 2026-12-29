@@ -2,6 +2,24 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 56 · Shoals, water toys, snails and shrimps
+
+**Shoals** (`src/shoal.js`). A water tank with minnows holds up to six: `t.pet`, `t.mate` and up to four in `t.shoal`. Any kind of minnow can join any other, but only the same kind can pair.
+
+- Code that means "everyone who lives here" uses `residents(t)`, never `[t.pet,t.mate]`. `mates(t)` is everyone but the one in front.
+- Eggs, nests and the bond between two stay with `t.pet` and `t.mate`. When one of them leaves, `fillIn` brings the next one forward and finds it a partner. `leadShoal` waits while there is an egg or a baby.
+- One meal feeds all of them. Fun falls at 0.6 of the usual rate with three or more (`joyOf`). Care ribbons pay 40% for a member of `t.shoal`, so that six fish do not pay six times over. A bay of four or more earns one more coin from each visitor.
+- Each extra fish adds to `cloudRate`. A full shoal with a filter just stays clear.
+- `shoalAt` moves the followers after the leader on screen. Nothing about their places is saved.
+
+**Toys** (`src/water-life.js`): `toys` and `favToys`. A fish visits a toy on two of every eight stops, and its favourite on one more. `toyTime` finds the favourite after an hour together and keeps it in the species log as `toy`. Which toy a fish likes best is made up for the game, and the game does not present it as a fact.
+
+**Helpers in water**: the clean-up crew are river shrimps there, and pond snails take the place of the auto-mister. `helpersFor(t)` picks the three for a tank.
+
+**Tank history icons.** `historyEvent` and the save check now share one list, `historyIcons`. An icon that is not on it is written as a leaf. The new helpers' icons were not on it at first, and every save after their first job would have been refused.
+
+Sources: minnows in larger shoals find food faster (Pitcher, Magurran and Winfield 1982, doi 10.1007/BF00300175) and are less timid (Magurran, Oulton and Pitcher 1985). Freshwater shrimps, *Gammarus pulex*, shred dead leaves and eat algae (doaj.org/article/b286f01ffa004b7190837c38b64448e7, infoscience.epfl.ch/record/276359). Pond snails clear algae from plants and tank walls (doi 10.1007/978-94-011-2032-6_13).
+
 ## Phase 55 · A spare save, and tests in real browsers
 
 **The spare** (`src/spare.js`) is a second copy of the game in a database of its own, `tinyHabitat.spare`, away from the main save and the photos.
