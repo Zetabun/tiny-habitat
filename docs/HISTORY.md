@@ -2,6 +2,13 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 62.1 · A clearer first home
+
+- **Only what is needed** (`firstBuild`): until the first critter moves in, the shop sells just the items it marks (`wanted`). Others can be read about but not bought. With nothing left to buy, the button goes back to the tank. Hints switched off lifts the limit.
+- `wanted` always includes the next step in `homeStep`, so no first critter can get stuck. `phase621` builds a home for each of them through the shop's own buttons, on the coins a new player has.
+- **Move in** has a red ring (`ringMark`) wherever it appears, and so does the needs bar once the home is ready, until the first critter is in.
+- **White specks:** dust from a placed item was drawn over any page opened in the next half second. It now shows only when no page is open.
+
 ## Phase 62 · Rare plants
 
 **Asked for as plant preservation.** Clear all nine plots and the garden gets eight beds, one for each real wild plant in `rarePlants`. The ninth plot stays with the crows. Everything is in `src/rare-plants.js` and saved in `state.yard.beds`.

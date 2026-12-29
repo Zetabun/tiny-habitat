@@ -1511,8 +1511,13 @@ const menuPanels={newbeds:'Garden',rareplot:'Garden',rareplants:'Garden',rarepla
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.62.0';
+const VERSION='0.62.1';
 const CHANGES=[
+ ['0.62.1','A clearer first home',[
+  'While you build your first home, the shop sells only what your critter needs. Everything else unlocks when it moves in.',
+  'When the home is ready, Move in is marked so that you cannot miss it.',
+  'Fixed white specks that could appear on top of pages and buttons.'
+ ]],
  ['0.62.0','Rare plants',[
   'Clear all nine garden plots and a seed bank sends you rare seeds. There are eight real wild plants to grow, all in trouble in Britain.',
   'Each needs its own care. Read the clue and choose what to do. A wrong guess does no harm.',
@@ -4185,6 +4190,10 @@ const moving=t=>t&&!t.pet&&!t.egg&&!t.plan&&!t.gone&&!t.nursery?carriedOne():nul
 const needMet=([,n,goal,low])=>low?n<=goal:n>=goal,oneKind=k=>(/^[AEIOU]/.test(k)?'an ':'a ')+k.toLowerCase();
 // The next supply Mabel would ask for, and everything still missing from the crate.
 function nextSupply(t){let p=moving(t);return p&&homeStep(t,stats(t),p,k=>({k}))[1]?.k||''}
+// Building the very first home. The shop sells only what this critter needs, so that nobody can spend their coins on the wrong things and get stuck.
+const firstShop=()=>!!state.guide&&(!!state.menus||!!practice)&&!state.tanks.some(a=>a.ever),firstBuild=t=>firstShop()&&!!moving(t);
+// A red ring and a mark on the one thing to tap next.
+function ringMark(x,y,w,h,mark=true){if(sin(T*5)>-.2)for(let [a,b,c,d] of [[0,0,w,2],[0,h-2,w,2],[0,0,2,h],[w-2,0,2,h]])rect(x+a,y+b,c,d,'r');if(mark)callMark(x+w-6,y-3)}
 let basicsKind='';
 function tankStatus(t,c){
  let guest=!game&&!watching&&moving(t);if(guest)return needsBar(t,c,guest);
@@ -8949,8 +8958,8 @@ function store(){
  [['Shop','shop'],['My supplies','crate']].forEach(([s,k],i)=>{let a=away?[X-62,X-14][i]:[X-85,X-23][i],w=away?[47,77][i]:[61,86][i];btn(s,a,y-28,w,21,()=>k==='shop'?openShop(selected):openSupplies(),panel===k?'green':'gold',away?'':k);hits.at(-1).label=k==='shop'?'Buy supplies':'My supplies'});
  shop?keeperArt(X-69,y+40):spr('crate',X-69,y+17,2);spr('coin',X+48,y+7);txt(state.coins,X+57,y+4,'b','left');
  txt(shop?keeperName():'My supplies',X-48,y+4,'c','left');
- let guest=moving(t),wants=guest?wanted(t,guest):[];
- textBlock(shop?(wants.length?'The marks show what your '+guest.kind.toLowerCase()+' needs next.':t.ever?'Pack items to sell for half price.':'Full refunds until a critter moves in.'):'Things you own for '+bayName().toLowerCase()+', ready to place in its tank.',X-48,y+16,130,'b','left');
+ let guest=moving(t),wants=guest?wanted(t,guest):[],first=shop&&firstBuild(t),shut=k=>first&&!wants.includes(k);
+ textBlock(first?wants.length?'Buy the marked items for your '+guest.kind.toLowerCase()+'. The rest can wait.':'You have all you need for now. Place it in the tank.':shop?(wants.length?'The marks show what your '+guest.kind.toLowerCase()+' needs next.':t.ever?'Pack items to sell for half price.':'Full refunds until a critter moves in.'):'Things you own for '+bayName().toLowerCase()+', ready to place in its tank.',X-48,y+16,130,'b','left');
  let list=shop?aisleItems(tab):ownedItems(t),page=shelfPage(list,8,storePage),there=i=>aisles[aisleNames[i]].filter(k=>wants.includes(k));
  if(shop)aisleNames.forEach((s,i)=>{btn(s,X-85+[0,43,86,129][i],y+42,41,22,()=>pickItem(there(i)[0]||aisleItems(i)[0],false),tab===i?'green':'gold');if(tab!==i&&there(i).length)callMark(X-85+[0,43,86,129][i]+36,y+37)});
  else{frame(X-85,y+42,170,20,'#dff1fb','s','w',1);spr('drop',X-75,y+52);txt('Free rainwater  '+state.barrel+'/'+capacity(),X+2,y+48,'b')}
@@ -8960,15 +8969,17 @@ function store(){
  if(!list.length)textBlock('Nothing here yet. Anything you buy or pack up waits here until you place it.',X,y+90,150,'c');
  page.items.forEach((k,i)=>{
  let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
- frame(x,v,41,43,active?'y':'w',active?'j':'d',active?'m':'g');
- spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
+ frame(x,v,41,43,active?'y':shut(k)?'p':'w',active?'j':'d',active?'m':'g');
+ if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
  if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
- if(wants.includes(k)){if(sin(T*5)>-.2)for(let [a,b,w,h] of [[0,0,41,2],[0,41,41,2],[0,0,2,43],[39,0,2,43]])rect(x+a,v+b,w,h,'r');callMark(x+35,v-3)}
+ if(wants.includes(k))ringMark(x,v,41,43);
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
  });
  let [name,cost,n]=stock[selected];frame(X-85,y+159,170,51,'w','d','g');
  txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);
- if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);
+ if(first&&!wants.length)btn(nextSupply(t)?'Back to the tank':'See what is next',X-85,y+214,170,24,()=>{let k=nextSupply(t);dismiss();if(k&&left(t,k))tool=k},'green','tankIcon');
+ else if(shut(selected))btn('Not needed yet',X-85,y+214,170,24,()=>{pickItem(wants[0],false);notify('Pick a marked item for now')},'off','lock');
+ else if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);
  else if(!t.bag[selected]&&yardHas(selected))btn('Place',X-85,y+214,170,24,()=>{tool=selected;dismiss()});
  else{
  btn('Place',X-85,y+214,83,24,()=>{tool=selected;dismiss()});
@@ -11978,7 +11989,7 @@ function rarePlotView(){
  frame(x,y+126,170,58,'w','d','h');txt('Your wild patches',X,y+131,'j');
  for(let j=0;j<PATCHES;j++){let u=X-42+j*42,on=j<q.sent;oval(u,y+171,17,5,on?'j':'p');if(on)spr(k,u,y+161);else txt('?',u,y+159,'C')}
  txt(safe?'Growing in three places in your story':ripe?'Its seed is ripe':'Seed is ripe in '+waitWords(RIPEN-(now()-q.at)),X,y+191,safe?'j':'c');
- if(ripe)btn('Send seed to a new patch',x,y+206,170,30,()=>{if(sendRare(k)){particles.length=0;dust(X,y+160);notify(bedPlants()[k].sent<PATCHES?'A new wild patch!':'It is thriving in your story!')}},'green','seedPacket');
+ if(ripe)btn('Send seed to a new patch',x,y+206,170,30,()=>{if(sendRare(k)){notify(bedPlants()[k].sent<PATCHES?'A new wild patch!':'It is thriving in your story!')}},'green','seedPacket');
  else btn('About this plant',x,y+206,170,30,()=>show('rareplant'),'green','book');
  btn('All plants',x,y+242,84,27,()=>show('rareplants'),'gold');btn('Done',X+1,y+242,84,27,dismiss,'gold');return
  }
@@ -12715,6 +12726,7 @@ function needsBar(t,c,p){
  spr(icon,u,top+8);txt(short,u,y+h-21,ok?'j':'c');
  if(ok)spr('tick',u,y+h-7);else txt(low?label==='Warmth'?'Too hot':'Too high':n+' / '+goal,u,y+h-11,i===next?'r':'n')
  });
+ if(fits&&firstShop()&&!panel)ringMark(x-1,y-1,w+2,h+4);
  hit(p.kind+' needs. '+list.map(a=>a[0]+' '+(needMet(a)?'done':a[3]?'too high':a[1]+' of '+a[2])).join(', ')+'. Help',x,y,w,h,open)
 }
 function openBasics(k=''){basicsKind=k;show('basics')}
@@ -12733,7 +12745,7 @@ function basicsView(){
  v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');
  textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b');v+=53;
  if(!here)return btn('Done',X-85,v,170,28,dismiss);
- let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');
+ let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');if(fits&&firstShop())ringMark(X-86,v-1,172,32);
  btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')
 }
 
@@ -14204,7 +14216,7 @@ function homeTab(p,y){
  else if(pair)btn(fits?'Move in with '+(t.pet.name||'its match'):'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
  else if(join)btn(fits?'Join the shoal':'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
  else if(free&&isFish(p.kind)!==!!t.water)btn(t.water?'Drain this tank':'Make it a water tank',X-85,v,170,30,()=>{state.current=homeBay;openWaterTank()},'green','drop');
- else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop');
+ else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop'),fits&&firstShop()&&ringMark(X-86,v-1,172,32);
  else if(noHome(p))btn(roomSoon(),X-85,v,170,30,()=>changeView('bays'),'gold');
  else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.shoal?.length>=SHOAL&&shoaler(p)?'This shoal is full':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')
 }
@@ -15121,7 +15133,8 @@ function draw(){
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
- particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
+ // Dust belongs to the scene. A page that opens on top hides it.
+ particles=particles.filter(p=>T-p.start<.5);if(!panel)for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;

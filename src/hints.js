@@ -138,6 +138,10 @@ const moving=t=>t&&!t.pet&&!t.egg&&!t.plan&&!t.gone&&!t.nursery?carriedOne():nul
 const needMet=([,n,goal,low])=>low?n<=goal:n>=goal,oneKind=k=>(/^[AEIOU]/.test(k)?'an ':'a ')+k.toLowerCase();
 // The next supply Mabel would ask for, and everything still missing from the crate.
 function nextSupply(t){let p=moving(t);return p&&homeStep(t,stats(t),p,k=>({k}))[1]?.k||''}
+// Building the very first home. The shop sells only what this critter needs, so that nobody can spend their coins on the wrong things and get stuck.
+const firstShop=()=>!!state.guide&&(!!state.menus||!!practice)&&!state.tanks.some(a=>a.ever),firstBuild=t=>firstShop()&&!!moving(t);
+// A red ring and a mark on the one thing to tap next.
+function ringMark(x,y,w,h,mark=true){if(sin(T*5)>-.2)for(let [a,b,c,d] of [[0,0,w,2],[0,h-2,w,2],[0,0,2,h],[w-2,0,2,h]])rect(x+a,y+b,c,d,'r');if(mark)callMark(x+w-6,y-3)}
 let basicsKind='';
 function tankStatus(t,c){
  let guest=!game&&!watching&&moving(t);if(guest)return needsBar(t,c,guest);

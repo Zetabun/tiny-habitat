@@ -23,7 +23,8 @@ function draw(){
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
- particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
+ // Dust belongs to the scene. A page that opens on top hides it.
+ particles=particles.filter(p=>T-p.start<.5);if(!panel)for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;

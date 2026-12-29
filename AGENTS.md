@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.62.0 · Phase 62 · 29 December 2026
+Game version 0.62.1 · Phase 62.1 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -60,7 +60,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Front page, About, Credits | menus | `aboutView` `creditsView` | Phase 52.1, Phase 48, docs/SOURCES.md | phase521 phase480 phase22 |
 | Games with a critter, and what they pay | play | `winGame` `playRest` `PLAYWAIT` | Phase 48 | phase480 |
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
-| First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
+| First day, tutorial, keeper | hints menus keeper store | `firstHour` `firstShop` `firstBuild` `ringMark` `nextGoal` `keeperView` | Phase 62.1, Phase 24 patch 3, Phase 24 patch 4 | phase621 phase19 phase22 phase243 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, Phase 13.2, docs/GAME.md | phase550 phase542 phase351 phase132 phase61 phase45 |
 | Balance and pacing | - | `tools/balance.cjs` | Phase 42, Phase 14, Phase 24 patch 2, Phase 33 | phase420 phase14 phase242 |

@@ -112,7 +112,7 @@ function rarePlotView(){
  frame(x,y+126,170,58,'w','d','h');txt('Your wild patches',X,y+131,'j');
  for(let j=0;j<PATCHES;j++){let u=X-42+j*42,on=j<q.sent;oval(u,y+171,17,5,on?'j':'p');if(on)spr(k,u,y+161);else txt('?',u,y+159,'C')}
  txt(safe?'Growing in three places in your story':ripe?'Its seed is ripe':'Seed is ripe in '+waitWords(RIPEN-(now()-q.at)),X,y+191,safe?'j':'c');
- if(ripe)btn('Send seed to a new patch',x,y+206,170,30,()=>{if(sendRare(k)){particles.length=0;dust(X,y+160);notify(bedPlants()[k].sent<PATCHES?'A new wild patch!':'It is thriving in your story!')}},'green','seedPacket');
+ if(ripe)btn('Send seed to a new patch',x,y+206,170,30,()=>{if(sendRare(k)){notify(bedPlants()[k].sent<PATCHES?'A new wild patch!':'It is thriving in your story!')}},'green','seedPacket');
  else btn('About this plant',x,y+206,170,30,()=>show('rareplant'),'green','book');
  btn('All plants',x,y+242,84,27,()=>show('rareplants'),'gold');btn('Done',X+1,y+242,84,27,dismiss,'gold');return
  }

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.62.0';
+const VERSION='0.62.1';
 const CHANGES=[
+ ['0.62.1','A clearer first home',[
+  'While you build your first home, the shop sells only what your critter needs. Everything else unlocks when it moves in.',
+  'When the home is ready, Move in is marked so that you cannot miss it.',
+  'Fixed white specks that could appear on top of pages and buttons.'
+ ]],
  ['0.62.0','Rare plants',[
   'Clear all nine garden plots and a seed bank sends you rare seeds. There are eight real wild plants to grow, all in trouble in Britain.',
   'Each needs its own care. Read the clue and choose what to do. A wrong guess does no harm.',
