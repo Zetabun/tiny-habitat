@@ -165,7 +165,7 @@ function visitorView(){
  txt('Thank you!',X,y+84,'j','center',2);
  txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');if(visitResult.first)txt('Right first time!  '+FIRST_TRY+' coin bonus',X,y+127,'r');
  textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143,146);
- let news=yarnReady(id);txt(news?name+' has something to tell you!':waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
+ let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
  if(!state.tanks[browsingBay]?.pet?.name)browsingBay=bestBay(id);
  let t=state.tanks[browsingBay],task=jobFor(id,t);

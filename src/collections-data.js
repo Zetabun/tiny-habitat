@@ -46,7 +46,7 @@ const FINDDAYS=3,FINDPAY=10,SEASONBOOST=1.5,seasonFinds=[
 const seasonLikes={Frog:0,Toad:0,Newt:0,Ladybird:0,Butterfly:1,Cricket:1,'Sand lizard':1,Firefly:1,Gecko:1,Scorpion:1,Spider:2,Snail:2,Hedgehog:2,Woodlouse:2,'Field mouse':3,Earthworm:3,Axolotl:3,'Hermit crab':3,Stickleback:0,Minnow:1,Bullhead:3,Perch:0,'Crucian carp':1,'Arctic char':3,Eel:2};
 // Saves are checked while the script is still loading, so everything validCards needs stays above that point.
 const editions=[
- ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9']
+ ['Field card','Common','j','m','#dff0c8'],['Keeper card','Uncommon','z','q','#d3eff7'],['Friend card','Rare','d','g','#ffedb8'],['Moonlit card','Moonlit','#2b2f66','#aebcff','#dfe3ff'],['Special card','Special','#6b3a78','I','#f3dff5'],['Kind card','Uncommon','#a8552f','o','#ffe3c9'],['Plant card','Uncommon','#a8446f','F','#ffeaf1']
 ];
 const starCards=[
  ['home','First home','ribbon','Keep a critter comfortable for its first 24 hours.',s=>+s.awards.includes('Settled in'),1],
@@ -68,7 +68,10 @@ const starCards=[
 ];
 // Species with several kinds have a card for each of the others, and one for finding all four. New cards go at the end, so numbers never change.
 const setCards=keys(breeds).map(k=>{let a=k==='Sand lizard'?'lizard':k.toLowerCase();return ['all '+a,'Every '+a,k,'Find all four kinds of '+a+'.',s=>breeds[k].filter(q=>s.sorts?.[q]).length+(s.known.includes(k)?1:0),4]});
-const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0]),...keys(breeds).flatMap((k,i)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[i][0]])];
+// The eight rare plants of the garden, in the order that rare-plants.js grows them. Their cards come last.
+const plantIds=['marshMarigold','scabious','basilThyme','globeflower','birdsEye','pasqueflower','springGentian','ladysSlipper'],
+plantSet=['rareplants','Rare garden','seedPacket','Bring all eight rare plants into flower. Pressed flowers for your shop come with it.',s=>plantsMet(s),8];
+const cardIds=[...kinds.flatMap(k=>[0,1,2,3].map(e=>k+':'+e)),...starCards.map(a=>'star:'+a[0]),...keys(breeds).flatMap((k,i)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[i][0]]),...plantIds.map(k=>'plant:'+k),'star:rareplants'];
 const cardSlots={cardframe:1,goldframe:1,cardstand:1,cardcase:3,cardboard:4};
 // ---- Old stories. Two species never come to a trap. A home that matches a story, kept that way for long enough,
 // leaves a trail in the Deep wood. Each tank keeps its own count, which waits while the home does not match.

@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 63 · Plants in your story
+
+Asked for: a bigger part for wild planting, book pages, cards, Moonlit plants, and seed to give away instead of selling. New code is in `src/plant-life.js`.
+
+- **No coins, no items, no luck**, as in Phase 62. Rare plants are never sold: some are protected from sale by law, and it would go against what the game teaches.
+- **Graphs** (`plantStory`): each plant starts at its real British status and follows its real trend down. The lady's-slipper stays level, because planting holds it up. A wild patch ends the fall and adds .25 at once and .75 more over a few weeks. Three patches lift a plant about three steps. `popGraph` takes a story of its own for this. Nothing is paid for reaching a better status, unlike critters.
+- **Moonlit blooms** (`moonBloom`): a new flower every three days, and one in 20 is Moonlit. It stays that way. The moment of the first flower (`f`) decides, so no dice are rolled while drawing and a reload changes nothing. Only for show.
+- **Field book:** a Plants tab once the beds open. A plant page has Real life and Your plant.
+- **Cards:** `plant:` cards come last in `cardIds`, so older numbers stay the same. `plantIds` in collections-data must match `rareIds`. All eight earn a set card and the pressed flowers (`plantPieces`), which are owned while `plantsMet` is eight and never saved.
+- **Seed for the town** (`townCall`): after being helped, a visitor may describe a place, and one of three common flowers suits it. One gift a day, two places each, and the second waits for news of the first. A gift counts as one visit towards that visitor's story. Opens with the pots. Saved in `state.yard.town`.
+- A new save field for a plant is optional. Plants from 0.62 get `f` and patch dates worked out from what they have.
+
+The six common flowers are all Least Concern in the 2025 British list (JNCC data, June 2026). Sources: common poppy: gardenorganic.org.uk, wildlifetrusts.org. Oxeye daisy: wildlifewatch.org.uk, woodlandtrust.org.uk. Cowslip: woodlandtrust.org.uk. Red campion: first-nature.com, wlgf.org. Meadowsweet: wildlifetrusts.org. Bird's-foot trefoil: butterfly-conservation.org, sussexwildlifetrust.org.uk. Seed advice: Plantlife's Grow Your Own Wildflower Meadow guide (British seed) and bsbi.org (sown seed blurs where wild plants really grow).
+
 ## Phase 62.1 · A clearer first home
 
 - **Only what is needed** (`firstBuild`): until the first critter moves in, the shop sells just the items it marks (`wanted`). Others can be read about but not bought. With nothing left to buy, the button goes back to the tank. Hints switched off lifts the limit.

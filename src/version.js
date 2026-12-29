@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.62.1';
+const VERSION='0.63.0';
 const CHANGES=[
+ ['0.63.0','Plants in your story',[
+  'The Field book has a Plants tab, with a page for each rare plant. Every plant has a graph too, and your wild patches lift its line.',
+  'There are nine new cards: one for each rare plant that flowers, and one for all eight, which comes with pressed flowers for your shop.',
+  'Now and then a rare plant blooms Moonlit. It turns silver and glows in the garden at night.',
+  'Visitors may ask for common wildflower seed. It is free to give, and they will tell you how it grows.'
+ ]],
  ['0.62.1','A clearer first home',[
   'While you build your first home, the shop sells only what your critter needs. Everything else unlocks when it moves in.',
   'When the home is ready, Move in is marked so that you cannot miss it.',

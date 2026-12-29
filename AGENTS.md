@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.62.1 · Phase 62.1 · 29 December 2026
+Game version 0.63.0 · Phase 63 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -32,7 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Tips while away, and how fast the game goes | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52 | phase520 |
-| Rare plants in the garden: beds, seeds, care, wild patches | rare-plants back-garden | `growBeds` `sowRare` `tendRare` `sendRare` `bedScene` `rarePlotView` | Phase 62 | phase620 phase600 |
+| Rare plants, their graphs and Moonlit blooms, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots by the door, garden bait, plants no shop sells | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `liftPot` `rustle` `yardFindView` `pottingView` `noteStrip` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, daily food, finds, treasures, tank gifts that are never sold | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` `validCrows` | Phase 59 | phase590 |
 | The Back Garden: plots, daily jobs, wild guests, and the basket that must never become coins | back-garden building store | `yard` `workPlot` `takeGathered` `squareBasket` `yardGuests` `garden` `paintYard` | Phase 58 | phase580 |

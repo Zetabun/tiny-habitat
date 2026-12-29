@@ -308,8 +308,9 @@ function noticeView(){
 let historyID='frog',historyAt=null,historyAll=true;
 function openHistory(q){historyID=q.id;historyAt=null;historyAll=true;show('history')}
 function historySpan(all=true,q=null){let to=now(),from=min((q?storyFrom(q):state.reserve.at)-4*DAY,to-10*DAY);return [all?from:max(from,to-30*DAY),to]}
-function popGraph(q,x,y,w,h,[from,to],big=false){
- let list=storyEvents(q),start=storyFrom(q),at=i=>from+(to-from)*i/(w-1),up=v=>y+h-2-round(v/6*(h-3)),px=t=>x+round((t-from)/(to-from)*(w-1)),line=t=>storyAt(q,t,list,start),lone=t=>storyAlone(q,t,start);
+// Give it a story ({list,line,lone}) to draw something other than a critter, such as a rare plant.
+function popGraph(q,x,y,w,h,[from,to],big=false,own=null){
+ let list=own?own.list:storyEvents(q),start=own?0:storyFrom(q),at=i=>from+(to-from)*i/(w-1),up=v=>y+h-2-round(v/6*(h-3)),px=t=>x+round((t-from)/(to-from)*(w-1)),line=own?.line||(t=>storyAt(q,t,list,start)),lone=own?.lone||(t=>storyAlone(q,t,start));
  for(let i=0;i<6;i++){let a=round(h*(5-i)/6),b=round(h*(6-i)/6);rect(x,y+a,w,b-a,storyTints[i]);if(i<5)rect(x,y+a,w,1,'#fff9dc')}
  if(big){
  // Short names sit in whichever end of their band the lines leave clear.

@@ -46,7 +46,7 @@ function run(){
  {outside();bedBook();let had=rich(),luck=moonChance(),find=findChance();
  for(let i=0;i<8;i++){let k=sowRare(bedPlots[i]);assert.equal(k,rareIds[i]);settle(k);assert.equal(sendRare(k),false,'Seed takes time to ripen');openRarePlot(bedPlots[i]);assert(plants()[k].met);assert.equal(panel,'rareplot');every(layout);dismiss();
  for(let n=1;n<=PATCHES;n++){days(3);openRarePlot(bedPlots[i]);tap('Send seed to a new patch');assert.equal(plants()[k].sent,n);every(layout)}days(9);assert.equal(sendRare(k),false);dismiss();ok()}
- assert.equal(rich(),had,'No coins and no items');assert.equal(moonChance(),luck);assert.equal(rareSafe(),8);assert(!packetIn());assert.equal(bedCalls(),0);assert.equal(rareTip().length,0);assert(rareIds.every(k=>!gathered.includes(k)&&!stock[k]));console.log('Flowers passed')}
+ assert.equal(rich(),had,'No coins and no items');assert.equal(moonChance(),luck);assert.equal(rareSafe(),8);assert(!packetIn());for(let k of rareIds)if(moonBloom(k))plants()[k].glow=true;assert.equal(bedCalls(),0);assert.equal(rareTip().length,0);assert(rareIds.every(k=>!gathered.includes(k)&&!stock[k]));console.log('Flowers passed')}
  // A keen player needs about five weeks, and can never have more than one packet waiting.
  {outside();bedBook();let start=clock,n=0;while(rareSafe()<8&&n++<200){growBeds();if(packetIn())sowRare(bedPlots.find(i=>!bedAt(i)));for(let k of keys(plants())){if(seedRipe(k))sendRare(k);if(bedNeeds(k)&&yardLeft())tendRare(k,rarePlants[k][7][plants()[k].s][0])}days(1)}let d=(clock-start)/DAY;assert(d>=28&&d<=45,'Took '+d);console.log('Pace passed, '+d+' days')}
  // Every page at every stage, on every size of screen.

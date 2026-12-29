@@ -82,7 +82,7 @@ function run(){
  {let t=year(1);until=0;show('wild');announceSeason();assert(!state.season?.told);dismiss();until=0;announceSeason();assert(toast.includes('Summer is here!'));toast='';until=0;announceSeason();assert.equal(toast,'');clock=at(9,2);t.last=clock;announceSeason();assert(toast.includes('Autumn is here!'));ok();
  openWeather();tap('Seasons');assert.equal(state.season.seen,seasonKey());for(let n of seasonNames){tap(n);every(layout);assert(sees(n+' ends on ')||sees('Starts on '))}show('finds');tap('Seasons');assert.equal(panel,'season');tap('Go and look');assert.equal(panel,'wild');dismiss()}
  // Cards, odds and the hints.
- {year(0,20);cardPage=cardPages()-1;show('cards');every(layout);assert(sees('Spring')&&sees('Seasons'));tap('Seasons');assert.equal(panel,'season');dismiss();for(let i=0;i<sites.length;i++){spotID=i;show('odds');every(layout)}assert(assertOdds());dismiss();spotID=0}
+ {year(0,20);cardPage=starPage()+1;show('cards');every(layout);assert(sees('Spring')&&sees('Seasons'));tap('Seasons');assert.equal(panel,'season');dismiss();for(let i=0;i<sites.length;i++){spotID=i;show('odds');every(layout)}assert(assertOdds());dismiss();spotID=0}
  function assertOdds(){let hit=false;for(let i=0;i<sites.length;i++){spotID=i;show('odds');hit||=sees('Loves spring')}return hit}
  {let t=home('Snail',6);clock=noon;state.menus=null;delete state.menus;state.guide=true;wildStock().trips=9;let seen=new Set();for(let i=0;i<3000;i++){T=i*10+.5;seen.add(guide(t,stats(t)))}let s=[...seen].join('|');for(let q of ['Something is lying on the Wildlife map','Tap the clock','Mind tab','Moonlit','Helpers can'])assert(s.includes(q),q)}
  // ---- The map names the season and explains it, before and after the Seasons page opens.
