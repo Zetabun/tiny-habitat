@@ -17,9 +17,9 @@ function tick(n=Date.now()){
 const DRINK=HR/2,TOPUP=.75;
 const dryDish={x:'C',q:'C',s:'B',w:'D'};
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel]));if(t.history.length>80)t.history.shift()}
-function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.bag.water+=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
+function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(!squareBasket(t.cells,cells)){t.history.push(item);return notify('That garden item is in use elsewhere')}if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.bag.water+=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
 function buy(t,k){if(k==='lily'&&!state.awards.includes('First week'))return false;let [name,cost,n]=stock[k];if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}remember(t);state.coins-=cost;t.bag[k]+=n;t.paid+=cost;return true}
-function left(t,k){return (t.bag[k]||0)+(k==='water'?state.barrel:0)}
+function left(t,k){return (t.bag[k]||0)+(k==='water'?state.barrel:0)+yardHas(k)}
 function canPlace(t,k,i){
  if(!t.cells[i])return 'Choose a tile';
  let a=t.cells[i],b=cell(t,i);
@@ -52,7 +52,7 @@ function pack(t,i){
  if(k==='pond'||hideouts[k])for(let j of footprint(k,t.cells.indexOf(a)).slice(1))delete t.cells[j].ref;
  if(['pond','dish','soil','coir'].includes(k)){t.bag.water+=k==='dish'&&waterLevel(t,a)<.5?0:a.w||0;delete a.w;delete a.dry}
  delete a.soaked;delete a.vigour;delete a.yieldPct;delete a.mossAge;delete a.caps;delete a.bud;delete a.wild;delete a.trail;delete a.litter;
- if(a.o){for(let prop of ['age','grey','o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.turf;delete a.lush;delete a.weed;delete a.scuff}t.bag[k]++;if(t.pet)den(t,t.pet);
+ if(a.o){for(let prop of ['age','grey','o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.turf;delete a.lush;delete a.weed;delete a.scuff}if(a.picked&&a.o!==k&&gathered.includes(k)){delete a.picked;returnGathered(k)}else t.bag[k]++;if(t.pet)den(t,t.pet);
  t.chores=t.chores.filter(j=>j.i!==t.cells.indexOf(a)||j.name==='Scoop')
 }
 function place(t,k,i,now=Date.now()){
@@ -61,7 +61,7 @@ function place(t,k,i,now=Date.now()){
  if(k==='feedplant'){t.fertiliser--;a.vigour=100;a.fed=now+DAY;if(a.o==='grass')a.growth=max(12,a.growth||0);notify('Plant fed! +1 greenery')}
  else if(k==='pack')pack(t,i);
  else{
- if(t.bag[k])t.bag[k]--;else state.barrel--;
+ let free=takeGathered(k);if(free);else if(t.bag[k])t.bag[k]--;else state.barrel--;
  if(layable(k)){a.g=k;a.placed=now}
  else if(k==='water'){
  if(leafy(b)){b.vigour=min(100,(b.vigour??90)+12)}
@@ -74,7 +74,7 @@ function place(t,k,i,now=Date.now()){
  if(['dish','pond'].includes(k)){for(let j of footprint(k,i)){let q=t.cells[j];t.bag.water+=q.w||0;delete q.w;if(j!==i)q.ref=i}}
  if(hideouts[k])for(let j of footprint(k,i).slice(1))t.cells[j].ref=i;
  for(let j of footprint(k,i))if(t.cells[j]){delete t.cells[j].turf;delete t.cells[j].lush}
- a.o=k;a.at=now;initialiseBed(a);recognise(t,i,now);a.weed=0;delete a.wild;delete a.caps;delete a.litter;if(k==='flower'||k==='lily')a.bud=0;inspectNew(t,i);if(k==='grass')a.growth=0
+ a.o=k;a.at=now;if(free)a.picked=true;initialiseBed(a);recognise(t,i,now);a.weed=0;delete a.wild;delete a.caps;delete a.litter;if(k==='flower'||k==='lily')a.bud=0;inspectNew(t,i);if(k==='grass')a.growth=0
  }
  }
  t.chores=t.chores.filter(j=>jobFits(t,j));
@@ -196,7 +196,7 @@ function groundPanel(t){
  textBlock(t.water?aboutItem(t,a.g):a.g==='sand'?'Sand adds warmth and drains quickly.':!loamy(a)?stock[a.g][3]:a.o==='pond'||a.o==='dish'?'The container covers this soil. Move the container to water the soil.':a.w?'Watered soil helps roots grow. Move the object to pack the ground.':'Use Water soil or Water plant in the item menu. Move the object to pack the soil.',X,y+39,155);
  btn('Back to item',X-80,y+120,160,26,()=>show('object'))
 }
-const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud','age','grey'];
+const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud','age','grey','picked'];
 function footprint(k,i){let c=tileCol[i],v=tileRow[i];return k==='pond'?[i,tileId(c+1,v),tileId(c,v+1),tileId(c+1,v+1)]:hideouts[k]?Array.from({length:hideouts[k].w},(_,n)=>tileId(c+n,v)):[i]}
 function moveError(t,i,j){
  if(!t.cells[i]||!t.cells[j]||i===j)return 'Pick a different tile';

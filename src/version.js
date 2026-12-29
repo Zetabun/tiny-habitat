@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.57.0';
+const VERSION='0.58.0';
 const CHANGES=[
+ ['0.58.0','The Back Garden',[
+  'A door behind the shop opens on to an overgrown garden. Find it under More.',
+  'Do up to four jobs a day: cut grass, rake leaves, gather twigs and look under logs.',
+  'Grass, twigs, leaves and moss go in your garden basket, free to use in land tanks but not to sell.',
+  'Cleared plots stay clear. Leave the wild corner to grow and six wild guests may visit.'
+ ]],
  ['0.57.0','Living terrariums',[
   'Tanks now live and grow. Grass, moss and ferns creep over bare soil, and pondweed spreads in water.',
   'Wood gathers moss, then mushrooms, then seedlings. Rocks grow lichen or a green coat.',

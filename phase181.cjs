@@ -55,7 +55,7 @@ function run(){
  wildStock().bait[0]=max(1,wildStock().bait[0]);assert(setTrap(0,0,0,clock,()=>.9999));assert(state.wild.set.short&&!met(state.wild.set.kind),'The second trap is quick and brings someone new');assert.deepEqual([...rest()],['Book']);tap('Got it');reasons2({More:'Play with your critter first'});
  changeView('home');panel='';quiet();for(let [l,p] of [['Book','book']]){bar().find(h=>h.label===l).fn();draw();assert.equal(panel,p);assert(!isFresh(l));dismiss()}
  assert(has('Watch')&&has('Explore'));
- assert.deepEqual([...shut()],['Bait','Cards','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Goals','Graphs','Guide','Helpers','Kinds','Moonlit','More','My shop','Reserve','Routine','Status','Visitors'])}
+ assert.deepEqual([...shut()],['Bait','Cards','Carrier','Counter','Decor','Eggs','Finds','Floor','Friends','Garden','Goals','Graphs','Guide','Helpers','Kinds','Moonlit','More','My shop','Reserve','Routine','Status','Visitors'])}
  // ---- Every closed tile keeps its place and says how to open it.
  {for(let [k] of tiles()){let why=hubs[k]?hubShut(k):menuShut(k);if(!why)continue;assert(tw(why)+14<=W,why);openMenu();quiet();tap(k);assert.equal(toast,why);assert.equal(panel,'menu')}everywhere();dismiss();
  show('explore');quiet();for(let l of ['Counter','Carrier']){tap(l);assert.equal(panel,'explore');assert.equal(toast,menuShut(l))}everywhere();
@@ -67,7 +67,7 @@ function run(){
  changeView('home');dismiss();quiet();T=10;t.pet.food=t.pet.drink=t.pet.fun=90;t.chores=[];
  if(caller()>=0){let g=guideStep(t,stats(t));assert(g[0].startsWith('Someone is waiting'),g[0]);g[1]();assert.equal(scene,'room');changeView('home')}
  shopData().regulars[0]++;assert.deepEqual([...rest()],['Visitors']);everywhere();assert.equal(menuShut('My shop'),'Take a look at Visitors first');assert(tw(menuShut('My shop'))+14<=W);tap('Open Visitors');assert.equal(panel,'regulars');dismiss();assert.deepEqual([...rest()],['My shop'],'The next opens once the last is visited');tap('Got it');
- state.menus.at=clock-PACE+1000;assert.deepEqual([...rest()],[]);state.menus.at=clock-PACE;assert.deepEqual([...rest()],['Decor'],'Or after two hours');ok();state.menus.at=clock+DAY;assert.equal(waitFor(),'','A clock put back never holds a place shut');dismiss();draw();if(panel==='menunews')dismiss();menuSeen('Decor');menuSeen('My shop');assert(menuShut('Floor'));
+ state.menus.at=clock-PACE+1000;assert.deepEqual([...rest()],[]);state.menus.at=clock-PACE;assert.deepEqual([...rest()],['Garden'],'Or after two hours');tap('Got it');menuSeen('Garden');state.menus.at=clock-PACE;assert.deepEqual([...rest()],['Decor']);ok();state.menus.at=clock+DAY;assert.equal(waitFor(),'','A clock put back never holds a place shut');dismiss();draw();if(panel==='menunews')dismiss();menuSeen('Decor');menuSeen('My shop');assert(menuShut('Floor'));
  T=10;shopData().next=0;assert(guide(t,stats(t)).startsWith('Help 2 more visitors'));shopData().regulars[1]++;assert(guide(t,stats(t)).startsWith('Help 1 more visitor '));
  shopData().regulars[2]++;assert.deepEqual([...rest()],['Floor']);tap('Open Floor');assert.equal(scene,'floor');dismiss();changeView('home')}
  // ---- Critters open the rest, and never more than three on a card.

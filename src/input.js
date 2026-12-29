@@ -15,7 +15,7 @@ function draw(){
  setGrain(scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:1);
  if(elsewhere){scenery();elsewhereView();return syncUI()}
  if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
- hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else bays();
+ hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom)show('celebrate');

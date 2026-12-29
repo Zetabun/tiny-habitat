@@ -64,7 +64,8 @@ function aboutView(){
 let creditPage=0;
 const credits=[
  ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year, if we know it. Things change, so look up the latest before you rely on one.','Great Britain: Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
- ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.','Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.']],
+ ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
+ ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and its numbers are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
 function creditsView(){
@@ -99,9 +100,9 @@ function navCalls(){
 function menuGroups(){
  let none=!state.tanks.length&&'Buy a tank first',hub=(h,id,line)=>[h,id,()=>openHub(h),hubShut(h),line];
  return [
- ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],hub('Reserve','leaf')]],
+ ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['Shop and collection',[hub('My shop','shop','Goals, style'),hub('Collection','cardIcon','Cards, finds')]]
+ ['More to explore',[hub('My shop','shop',' '),hub('Collection','cardIcon',' '),hub('Reserve','leaf',' ')]]
  ]
 }
 // Every row of menuInfo that a tile in the drawer leads to.
@@ -152,16 +153,16 @@ function menuNewsView(){
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')
 }
 function menuView(){
- let h=154,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor'}[scene];
+ let h=154,f=clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor',yard:'Garden'}[scene];
  hits=[];alpha(.45*f,()=>rect(0,0,W,H,'k'));hit('Close menu',0,0,W,top-2,dismiss);
  frame(X-92,y,184,h+8,'h','c','g',4);
  menuGroups().forEach(([title,list],g)=>{
  let v=y+6+g*49;txt(title,X-84,v,'c','left');rect(X-80+tw(title),v+3,164-tw(title),1,'p');
  list.forEach(([s,id,fn,old,line],i)=>{
- let w=line?85:42,x=X-86+i*(w+1),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+(line?16:21),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
+ let w=line?56:42,x=X-86+i*(w+1),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+(line?28:21),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
  frame(x,v+10,w,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
- let icon=v+(line?27:22);spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
- if(line){txt(s,x+30,v+18,shut?'B':'b','left');txt(line,x+30,v+30,shut?'B':'c','left')}else txt(s,x+21,v+33,shut?'B':'b');
+ let icon=v+22;spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
+ txt(s,mid,v+33,shut?'B':'b');
  if(!shut&&(fresh||s==='Floor'&&call))oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
  else if(!shut&&call)callMark(x+w-7,v+7);
  hit(s,x,top+16+g*49,w,35,()=>{if(shut)return notify(shut);if(!hubs[s])menuSeen(s);fn()})

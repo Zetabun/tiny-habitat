@@ -55,7 +55,7 @@ function run(){
  assert(isFresh('Visitors'));openMenu();tap('My shop');assert.equal(panel,'goals');let b=tabOf('Visitors');assert(marks(draw).some(([x,y,m])=>m==='New'&&abs(x-(b.x+b.w-10))<2&&y<b.y));tap('Visitors tab');assert.equal(panel,'regulars');assert(!isFresh('Visitors'));assert(!marks(draw).some(a=>a[0]>b.x&&a[1]<b.y&&a[2]==='New'));dismiss();ok();
  goMenu('Visitors');assert.equal(panel,'regulars');dismiss();goMenu('Goals');assert.equal(panel,'goals');dismiss()}
  // ---- A red mark leads all the way to the right tab.
- {second('Frog');delete state.menus;state.reserve=newReserve(clock);cardsAt=-9;checkCards();state.cards.news=['Frog:0'];assert(navCalls().has('Cards'));openMenu();T+=1;let tile=(draw(),hits.find(h=>h.label==='Collection'));assert(marks(draw).some(([x,y])=>x>tile.x+60&&x<tile.x+tile.w&&y<tile.y+4));tap('Collection');assert.equal(panel,'cards');tap('Finds tab');let b=tabOf('Cards');assert(marks(draw).some(([x,y])=>x>b.x&&x<b.x+b.w&&y<b.y));dismiss();
+ {second('Frog');delete state.menus;state.reserve=newReserve(clock);cardsAt=-9;checkCards();state.cards.news=['Frog:0'];assert(navCalls().has('Cards'));openMenu();T+=1;let tile=(draw(),hits.find(h=>h.label==='Collection'));assert(marks(draw).some(([x,y])=>x>tile.x+36&&x<tile.x+tile.w&&y<tile.y+4));tap('Collection');assert.equal(panel,'cards');tap('Finds tab');let b=tabOf('Cards');assert(marks(draw).some(([x,y])=>x>b.x&&x<b.x+b.w&&y<b.y));dismiss();
  // Choosing a card for a frame is one job, so it has no tabs.
  picking={};show('cards');assert.equal(tabs().length,0);assert(sees('Pick a card'));picking=null;dismiss()}
  // ---- The guide is in the book, and the daily routine is in Care.

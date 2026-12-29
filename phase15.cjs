@@ -35,20 +35,20 @@ function run(){
  function home(kind,o={}){let t=tank();Object.assign(t,newTank(clock),{help:t.help});delete t.gone;state.coins+=900;let c=state.coins;for(let [k,at] of Object.entries(homes[kind]))build(t,k,...at);state.coins=c;
  let p=caughtOne(kind,o);assert(settle(t,p),kind+' fits its own home');p.name='Fern';p.feeds=1;p.born=clock-6*DAY;t.step=8;spoil(t);state.ribbons=[];panel='';return t}
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};
- const scenes={home:()=>{changeView('home')},bays:()=>changeView('bays'),room:()=>visitCounter(),floor:()=>openFloor()},enter=k=>{scenes[k]();dismiss();zoom=null;draw();assert.equal(scene,k)};
+ const scenes={home:()=>{changeView('home')},bays:()=>changeView('bays'),room:()=>visitCounter(),floor:()=>openFloor(),yard:()=>openYard()},enter=k=>{scenes[k]();dismiss();zoom=null;draw();assert.equal(scene,k)};
  const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},names=()=>bar().map(h=>h.label);
  // A shop with a resident, a release and an incubator, so nothing in the drawer is closed.
- function ready(){fresh();let t=home('Woodlouse');state.known=kinds.slice(0,8);state.slots=2;state.reserve=newReserve(clock);state.incubator=newIncubator(clock);state.menu=true;state.barrel=3;wildStock();dismiss();return t}
- const all=()=>menuGroups().flatMap(g=>g[1]),opens={Tank:'home',Counter:'room',Floor:'floor',Reserve:'reserve',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars','My shop':'front',Collection:'cards'};
+ function ready(){fresh();let t=home('Woodlouse');state.known=kinds.slice(0,8);state.slots=2;state.reserve=newReserve(clock);state.incubator=newIncubator(clock);state.menu=true;state.barrel=3;wildStock();yard();dismiss();return t}
+ const all=()=>menuGroups().flatMap(g=>g[1]),opens={Tank:'home',Counter:'room',Floor:'floor',Garden:'yard',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars','My shop':'front',Collection:'cards',Reserve:'reserve'};
  // ---- The bar has the same buttons in the same places in every scene.
  {ready();let where;for(let k in scenes){enter(k);assert.deepEqual([...names()],['Shop','Care','Map','Book',k==='bays'?'Tank':'Bays','More'],k);let at=copy(bar().map(h=>[h.x,h.y,h.w,h.h]));where??=at;assert.deepEqual(at,where,k);
  for(let [l,p,s] of [['Shop','shop','home'],['Care','care','home'],['Map','wild',k],['Book','book',k]]){enter(k);bar().find(h=>h.label===l).fn();assert.equal(panel,p,k+' '+l);assert.equal(scene,s,k+' '+l);layout()}
  enter(k);bar().find(h=>['Bays','Tank'].includes(h.label)).fn();assert.equal(scene,k==='bays'?'home':'bays');zoom=null}}
  // ---- Everything in the drawer opens from every scene, and closing it changes nothing.
- {assert.equal(all().length,10);assert.deepEqual([...all().map(a=>a[0])],Object.keys(opens));
+ {assert.equal(all().length,11);assert.deepEqual([...all().map(a=>a[0])],Object.keys(opens));
  for(let k in scenes)for(let [l] of all()){ready();enter(k);tap('More');assert.equal(panel,'menu');for(let [n,,,,line] of all()){assert(tw(n)<=(line?52:38),n);if(line)assert(tw(line)<=52,line)};tap(l);let to=opens[l];if(scenes[to]){assert.equal(scene,to,k+' '+l);dismiss()}else{assert.equal(panel,to,k+' '+l);assert.equal(scene,k,k+' '+l);layout();dismiss();assert.equal(scene,k)}zoom=null;ok()}
  for(let k in scenes){ready();enter(k);tap('More');tap('Close menu');assert.equal(panel,'');assert.equal(scene,k);tap('More');let b=bar();assert.equal(b.length,6);b.at(-1).fn();assert.equal(panel,'');tap('More');bar()[2].fn();assert.equal(panel,'wild');tap('×');assert.equal(scene,k)}}
- console.log('One bar and all ten drawer buttons passed in four scenes');
+ console.log('One bar and all eleven drawer buttons passed in five scenes');
  // ---- Closed tiles say why. Nothing breaks before the first tank or in practice.
  {fresh(false);state.wild=null;visitCounter();for(let [l,why] of [['Shop','Buy a tank first'],['Care','Buy a tank first']]){toast='';bar().find(h=>h.label===l).fn();assert.equal(toast,why);assert.equal(scene,'room')}
  for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first']]){openMenu();toast='';tap(l);assert.equal(toast,why);assert.equal(panel,'menu')}
@@ -71,7 +71,7 @@ function run(){
  let q=caughtOne('Woodlouse',{gender:t.pet.gender==='Male'?'Female':'Male'});enter('room');tap('More');tap('Carrier');layout()}
  // ---- Every size: the bar and drawer fit, never overlap each other and every button can be tapped.
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();for(let k in scenes){ready();enter(k);layout();tap('More');T+=1;layout();
- let a=hits.filter(b=>b.label!=='Close menu'||b.y>0);assert.equal(a.length,16);for(let c of a){assert.equal(find(c.x+c.w/2,c.y+c.h/2),c,c.label);for(let d of a)assert(c===d||c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y||d.y+d.h<=c.y,[w,h,c.label,d.label].join(' '))}
+ let a=hits.filter(b=>b.label!=='Close menu'||b.y>0);assert.equal(a.length,17);for(let c of a){assert.equal(find(c.x+c.w/2,c.y+c.h/2),c,c.label);for(let d of a)assert(c===d||c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y||d.y+d.h<=c.y,[w,h,c.label,d.label].join(' '))}
  openShop('soil');layout();let tabs=hits.filter(b=>['Buy supplies','My supplies','×'].includes(b.label));for(let c of tabs)assert.equal(find(c.x+c.w/2,c.y+c.h/2),c);dismiss()}}
  console.log('Shared shop screen, tools from anywhere and seven sizes passed')
 }

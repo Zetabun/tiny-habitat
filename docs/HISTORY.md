@@ -2,6 +2,26 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 58 · The Back Garden
+
+**A place behind the shop** (`src/back-garden.js`, scene `yard`, saved in `state.yard`). Twelve plots of three jobs each, top job first (`yardPlan`). `YARDJOBS` is four a day. Nine plots stay clear once cleared, and are kept empty for a later feature. The three in `wildPlots` grow back one job every two days (`REGROW`). Ignoring the garden costs nothing.
+
+**Garden things are for using, never for selling.** This was asked for, and it is what keeps the garden safe for the balance:
+
+- They live in `state.yard.basket`, shared by every tank and apart from `t.bag`, which is what the Sell button reads. `left` adds both together, so building and hints count them.
+- `place` uses a garden one first and marks the tile `a.picked`. `pack` puts a marked one back in the basket. Moving keeps the mark.
+- `squareBasket` settles the basket when tiles are swapped wholesale: Undo and Refund build. Undo says no if the item is in another tank by now.
+- `phase580.cjs` plays 2,400 random steps of placing, packing, moving, undoing, selling and buying, and checks that no garden item is made or lost and no coin is gained.
+- The basket holds six of each kind (`BASKET`). A full basket never stops a job.
+
+**Balance**, from `tools/balance.cjs 14 12` and the same with `GARDEN=off`: a player saves 5 to 6 coins a day on supplies out of 30 to 48. New species, bays and coins held come at the same time as before. The nine plots are clear after 6 to 8 days.
+
+**Wild guests** (`yardGuests`) pay nothing. Each comes for its own reason, most of them because the wild corner was left alone. They show one at a time for sixteen seconds in every twenty-two.
+
+**Opening:** under More, after the first visitor has been helped. Reserve moved to the last row of the More menu, so Garden could join Places.
+
+Sources: robins follow gardeners and digging animals (scottishwildlifetrust.org.uk, discoverwildlife.com). Song thrushes and anvils (rspb.org.uk, woodlandtrust.org.uk). Goldfinches and teasel (bto.org goldfinch factsheet). Field voles, runways and barn owls (woodlandtrust.org.uk, barnowltrust.org.uk, ptes.org). Bumblebee nests: 36 for each hectare of garden, the highest of the habitats counted in 2004 (repository.rothamsted.ac.uk/id/eprint/15550). Long grass and butterflies: six years and about 600 gardens (butterfly-conservation.org, Studies in the long grass).
+
 ## Phase 57 · Living terrariums
 
 **What grows by itself** (`src/terrarium.js`) is never an item. It is not in `stats()`, so it cannot change how well a habitat fits. It cannot be packed, moved into supplies or sold, and it earns no coins. `liveOn` takes one step for each hour that passes, so time away and time played give the same result.

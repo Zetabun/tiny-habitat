@@ -27,7 +27,7 @@ if(!who){
  const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0],out=[];
  for(let i=0;i<+runs;i++){
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
- const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
+ const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
  vm.runInNewContext(src+'\n('+play.toString()+')()',box)
  }
  console.log(JSON.stringify(out))
@@ -74,6 +74,8 @@ function play(){
  tick(clock);careAward=real;let tip=(state.street?.tips||0)-tips;flow['bay tips']=(flow['bay tips']||0)+tip;flow.ribbons=(flow.ribbons||0)+awards;flow['daily visit']=(flow['daily visit']||0)+state.coins-before-tip-awards;
  for(let t of state.tanks)if(t.gone&&!t.was){count['went exploring']++;t.was=true}else if(!t.gone)t.was=false;
  state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby in the carrier')}});
+ // The Back Garden: whatever is scarcest in the basket first. Run with GARDEN=off to compare.
+ if(opt.garden&&typeof yard==='function'&&menuInfo.Garden[2]()){growYard(clock);yard();while(yardLeft()){let i=state.yard.plots.map((p,i)=>i).filter(i=>yardJob(i)&&(!wildPlots.includes(i)||state.yard.plots.every((p,j)=>wildPlots.includes(j)||p.n>2))).sort((a,b)=>yardHas(yardWork[yardJob(a)][1])-yardHas(yardWork[yardJob(b)][1]))[0];if(i==null)break;workPlot(i);count['garden jobs']=(count['garden jobs']||0)+1}for(let k in yardGuests)if(yardGuests[k][1]())state.yard.seen[k]??=clock;count['garden guests met']=yardSeen();if(state.yard.plots.every((p,i)=>wildPlots.includes(i)||p.n>2))mark('garden cleared')}
  // Look after everyone at home.
  for(let [n,t] of state.tanks.entries()){
  state.current=n;

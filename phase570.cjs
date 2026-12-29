@@ -41,7 +41,7 @@ function run(){
  // It cannot be packed, sold or turned into coins, and building over it is always allowed.
  {let t=garden();days(t,16);let i=t.cells.findIndex(covered),coins=state.coins,own=JSON.stringify(state.stock||state.items||{});assert(i>=0);spotID=i;examine(t,i);assert(sees('grew by'),words.join('|'));layout();tap('Clear this patch');
  assert(!t.cells[i].turf);assert.equal(state.coins,coins);assert.equal(JSON.stringify(state.stock||state.items||{}),own);
- i=t.cells.findIndex(a=>covered(a)&&!a.w);build(t,'rock',i);assert(!t.cells[i].turf&&t.cells[i].o==='rock');
+ t.chores=[];i=t.cells.findIndex(a=>covered(a)&&!a.w);build(t,'rock',i);assert(!t.cells[i].turf&&t.cells[i].o==='rock');
  i=t.cells.findIndex(a=>covered(a));pack(t,i);assert(!t.cells[i].turf);assert(!t.cells[i].g);ok();console.log('Not an item passed')}
  // Keep it short stops the spread and wears it back, and nothing planted is touched.
  {let t=garden();days(t,12);let planted=t.cells.filter(a=>a.o).length;show('living');layout();tap('Keep it short');assert(t.life.trim);ok();days(t,20);assert.equal(t.cells.filter(a=>a.turf).length,0);assert.equal(t.cells.filter(a=>a.o).length,planted);tap('Let it spread');days(t,12);assert(t.cells.some(a=>a.turf));console.log('Trimming passed')}
