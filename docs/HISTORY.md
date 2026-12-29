@@ -2,9 +2,22 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 54 · Four more Nature Weeks
+
+Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps. Each has a small game, which is the second step of its week.
+
+- **`src/week-trips.js`** has the four games. `trip` is the one being played, and it is never saved. `tripInfo` has the words, `tripView` draws the frame around each scene. Winning happens in a tap (`tripWon`), never while drawing.
+- **One trip a day counts**, two in all, so the step takes two visits. After that a game is just for fun and pays nothing.
+- **Nobody can lose.** Toads wait at the kerb, rubbish floats round again, pieces turn for ever and gaps can be closed. The bucket only crosses when no car is passing.
+- **Always solvable.** `eelRamp` lays the way first and then turns every piece. `gardens` joins all sixteen gardens at random, puts brick walls only where that way does not go, and allows one gap more than it needs.
+- **When.** The order is still by week number. River Clean-up and Eel Run have `need`, and are passed over until water tanks are open, because their boost is for fish. The week that is on when a game updates carries on as it was.
+- **Pace** (`tools/balance.cjs`, 42 days, 2 runs, compared with 0.53.0): the same. Nature Weeks pay about 8 coins a day, goals 21. Once a day finishes five weeks in six, more visits nearly every week. The first theme arrives on day 1 to 5, and all eight stamps take at least eight weeks.
+- **Sources.** 280 groups and 156,227 toads in 2025, over two million since 1974: Froglife, Toads on Roads. Smooth newt, slow worm and otter: The Wildlife Trusts. Grass snake and barn owl: STEM Learning species texts. 699 bags and 71% plastic in 2023: Thames21 (its pages disagree about how many people and kilometres, so those are left out). Water vole burrows: PTES. Kingfisher, its own weight in fish: RSPB. Eels, 5,000 km and 1,300 volunteers: ZSL and the Thames Eel Action Plan. Heron nests counted since 1928: BTO Heronries Census. Salmon and smell: Cefas. Dipper: The Wildlife Trusts and RSPB. Hedgehogs, 2 km a night and a 13 cm gap: The Wildlife Trusts, Hedgehog Street. Robin: BTO and the Natural History Museum. Wren: BBC Wildlife.
+- `phase540.cjs` covers all of this.
+
 ## Phase 53 · Nature Weeks
 
-A weekly theme on the Noticeboard, in place of the two weekly goals that never changed. The first four themes are Butterfly Days, Night Watch, Bug Hotel and Pond Dip. Four more, each with a small game, come next: Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps.
+A weekly theme on the Noticeboard, in place of the two weekly goals that never changed. The first four themes are Butterfly Days, Night Watch, Bug Hotel and Pond Dip.
 
 - **Where it lives.** `src/weeks-data.js` has the themes, steps, visitors, pieces and their pixel art. `src/nature-weeks.js` has the rules and pages. To add a theme, add it to `weekThemes`, `weekPieces`, `stampInks` and `weekArt`. The list is a rotation, so add at the end.
 - **When.** `checkWeek` runs in `tick`. Weeks open the day after the fifth species, or at once for a game that already has more, so the news never lands on top of the other things that open around then. A week ends on Monday at midnight, local time. A first week with less than four days left runs through the next one. The theme comes from the date, so it needs no connection.

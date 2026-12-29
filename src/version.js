@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.53.0';
+const VERSION='0.54.0';
 const CHANGES=[
+ ['0.54.0','Four more Nature Weeks',[
+  'Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps join the themes, each with a small game of its own.',
+  'Carry toads over a road, clear a river, build a ramp for eels and open gaps in garden fences. Nobody can lose, and you can play again for fun.',
+  'Twelve more wild visitors to spot, four real stories, four stamps and four pieces for your shop floor.'
+ ]],
  ['0.53.0','Nature Weeks',[
   'A new theme each Monday, based on real work for wildlife. They open after your fifth species.',
   'Each has three small steps and a real story. It takes the place of the two weekly goals, for the same coins.',

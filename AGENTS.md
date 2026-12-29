@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.53.0 · Phase 53 · 29 December 2026
+Game version 0.54.0 · Phase 54 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -40,7 +40,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | The habit each of the first twenty species has of its own | signatures habits behaviour | `signatures` `habitArt` `signTurn` `signPage` `signAnywhere` | Phase 45 | phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
-| Nature Weeks, stamps, Noticeboard | weeks-data nature-weeks play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `goalsView` | Phase 53 | phase530 |
+| Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `tripView` `goalsView` | Phase 54, Phase 53 | phase540 phase530 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
 | The four kinds of spider, lizard, butterfly, frog, stickleback, minnow and bullhead | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |

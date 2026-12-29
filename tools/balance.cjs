@@ -149,8 +149,9 @@ function play(){
  // Nature Weeks: tap the wild visitors, and from Thursday buy what a step still needs if there is money for it.
  function week(){
  let w=weekOn(),q=weekTheme(),t=state.tanks.find(t=>t.pet&&!t.water);mark('first Nature Week');for(let v of visitorsOut()){spotVisitor(v);dismiss()}
+ if(tripInfo[w.theme]&&w.trip!==dateKey(clock)&&(w.counts.trip||0)<2){openTrip();tripWon();dismiss()}
  if(w.end-clock<4*DAY&&t)q.steps.forEach(([id,,goal],i)=>{let k={flowers:'flower',shelter:'twigs',green:'grass',pours:'water'}[id];for(let g=0;k&&g<goal&&stepCount(i)<goal&&state.coins>60;g++){let j=t.cells.findIndex((_,j)=>canPlace(t,k,j)===''||!t.bag[k]&&k!=='water'&&canPlace({...t,bag:{...t.bag,[k]:1}},k,j)==='');if(j<0)break;track('supplies',()=>{if(!left(t,k))buy(t,k);place(t,k,j,clock);if(k==='twigs'){place(t,'pack',j,clock)}})}});
- [0,1,2].forEach(i=>track('Nature Weeks',()=>claimStep(i)));count['weeks finished']=Object.values(w.stamps).reduce((n,q)=>n+q.n,0);if(count['weeks finished'])mark('first stamp');delete w.news;if(keys(w.stamps).length===4)mark('all four stamps');dismiss()
+ [0,1,2].forEach(i=>track('Nature Weeks',()=>claimStep(i)));count['weeks finished']=Object.values(w.stamps).reduce((n,q)=>n+q.n,0);if(count['weeks finished'])mark('first stamp');delete w.news;if(keys(w.stamps).length===8)mark('all eight stamps');dismiss()
  }
  function unlock(){
  let bay=()=>{if(state.slots<6&&bayReady(state.slots)){let c=bayCosts[state.slots];mark('bay '+(state.slots+1)+' can be bought');if(state.coins>=c+60){state.coins-=c;flow.bays=(flow.bays||0)-c;state.slots++;mark('bay '+state.slots+' bought')}}};

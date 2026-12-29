@@ -20,8 +20,8 @@ function startWeek(n){
  let w=state.weeks,first=!w.theme,d=mondayOf(n),i=weekNumber(n)%themeKeys.length;d.setDate(d.getDate()+7);
  // A first week that would be too short to finish carries on through the next one.
  if(first&&d-n<4*DAY)d.setDate(d.getDate()+7);
- if(themeKeys[i]===w.theme)i=(i+1)%themeKeys.length;
- w.theme=themeKeys[i];w.end=+d;w.counts={};w.paid=[];w.day='';w.seen=0
+ for(let g=0;g<8&&(themeKeys[i]===w.theme||weekThemes[themeKeys[i]].need?.()===false);g++)i=(i+1)%themeKeys.length;
+ w.theme=themeKeys[i];w.end=+d;w.counts={};w.paid=[];w.day='';w.seen=0;delete w.trip
 }
 // Whatever was finished is paid, even if nobody came back to claim it.
 function settleWeek(n){
@@ -30,7 +30,7 @@ function settleWeek(n){
 }
 function validWeeks(w,num){
  if(w==null)return true;const obj=x=>x&&typeof x==='object'&&!Array.isArray(x),str=x=>typeof x==='string',own=k=>str(k)&&Object.hasOwn(weekThemes,k),real=k=>str(k)&&!!groupFor(k);
- return !!obj(w)&&(w.wait==null||str(w.wait))&&(w.told==null||num(w.told))&&(w.looked==null||num(w.looked))&&(w.intro==null||w.intro===true)&&
+ return !!obj(w)&&(w.wait==null||str(w.wait))&&(w.trip==null||str(w.trip))&&(w.told==null||num(w.told))&&(w.looked==null||num(w.looked))&&(w.intro==null||w.intro===true)&&
  (w.theme==null||own(w.theme)&&num(w.end)&&!!obj(w.counts)&&Object.values(w.counts).every(num)&&Array.isArray(w.paid)&&w.paid.length<=3&&w.paid.every((i,j)=>[0,1,2].includes(i)&&w.paid.indexOf(i)===j)&&str(w.day)&&num(w.seen))&&
  !!obj(w.stamps)&&Object.entries(w.stamps).every(([k,q])=>own(k)&&obj(q)&&Number.isInteger(q.n)&&q.n>0&&num(q.at))&&
  Array.isArray(w.wild)&&w.wild.every(str)&&Array.isArray(w.help)&&w.help.length<=99&&w.help.every(q=>Array.isArray(q)&&real(q[0])&&num(q[1]))&&
@@ -105,6 +105,7 @@ const weekCall=()=>!!weekOn()&&(weekReady()||weekOn().looked!==weekOn().end);
 // Takes the player to where a step is done.
 function goStep(id){
  if(id==='spot'||id==='traps'){mapSide=0;return openMap()}
+ if(id==='trip')return openTrip();
  if(!tank())return notify('Buy a tank first');
  dismiss();if(scene!=='home')changeView('home');
  if(id==='photos'||id==='finds')return tank().pet?show('explore'):notify('Choose a tank with a critter first');
@@ -140,7 +141,7 @@ function sightedView(){
 }
 function gardenBack(q,x,y,w,h){frame(x-2,y-2,w+4,h+5,'n','a','j');ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();gardenView(x,y,w,h,q.pic[0],q.pic[2]||'Day',seasonOf());ctx.restore()}
 // ---- Stamps. A stamp looks like a real one, with a notched edge.
-const stampInks={butterflies:['#cfeaf5','s'],night:['#46548a','z'],bugs:['#ffe3a8','e'],pond:['#a8dfe0','t']};
+const stampInks={toads:['#46548a','n'],river:['#a8dfe0','z'],eels:['#cfeaf5','A'],hedgehogs:['#dff0b0','j'],butterflies:['#cfeaf5','s'],night:['#46548a','z'],bugs:['#ffe3a8','e'],pond:['#a8dfe0','t']};
 function stampArt(k,x,y,have=true){
  let [paper,edge]=have?stampInks[k]:['D','C'];rect(x-17,y-20,35,41,'k');rect(x-16,y-19,33,39,have?'w':'C');
  for(let i=0;i<8;i++)for(let v of [y-20,y+20])rect(x-15+i*4,v,2,1,have?'w':'C');for(let i=0;i<10;i++)for(let u of [x-17,x+17])rect(u,y-18+i*4,1,2,have?'w':'C');
@@ -149,9 +150,9 @@ function stampArt(k,x,y,have=true){
 let stampPick='butterflies',stampAt=0;
 function openStamps(k=themeKeys.find(k=>state.weeks?.stamps[k])||themeKeys[0]){stampPick=k;show('stamps')}
 function stampsView(){
- let y=modalBox(296,'Nature Week stamps'),x=X-85,w=state.weeks||{stamps:{},wild:[]},k=stampPick,q=weekThemes[k],got=w.stamps[k],piece=weekPieces[q.piece];
- themeKeys.forEach((a,i)=>{let u=x+i*43,on=a===k,s=w.stamps[a];frame(u,y,41,54,on?'y':'w',on?'j':'d',on?'m':'g');stampArt(a,u+20,y+26,!!s);if(s?.n>1){frame(u+22,y+38,18,13,'w','k','w',1);txt('×'+s.n,u+31,y+41,'b')}hit(weekThemes[a].name+' stamp',u,y,41,54,()=>{stampPick=a;chime(520)})});
- txt(q.name,X,y+61,'j');txt(got?'Earned '+(got.n>1?got.n+' times, last on ':'on ')+dateWords(got.at):k===w.theme?'On now. Finish its three steps.':'This theme will come round.',X,y+73,'c');
+ let y=modalBox(341,'Nature Week stamps'),x=X-85,w=state.weeks||{stamps:{},wild:[]},k=stampPick,q=weekThemes[k],got=w.stamps[k],piece=weekPieces[q.piece];
+ themeKeys.forEach((a,i)=>{let u=x+i%4*43,v=y-2+floor(i/4)*49,on=a===k,s=w.stamps[a];frame(u,v,41,48,on?'y':'w',on?'j':'d',on?'m':'g');stampArt(a,u+20,v+23,!!s);if(s?.n>1){frame(u+22,v+33,18,13,'w','k','w',1);txt('×'+s.n,u+31,v+36,'b')}hit(weekThemes[a].name+' stamp',u,v,41,48,()=>{stampPick=a;chime(520)})});
+ y+=43;txt(q.name,X,y+61,'j');txt(got?'Earned '+(got.n>1?got.n+' times, last on ':'on ')+dateWords(got.at):k===w.theme?'On now. Finish its three steps.':'This theme will come round.',X,y+73,'c');
  frame(x,y+86,170,56,got?'#e8f4c8':'w',got?'j':'d','g');ctx.save();ctx.beginPath();ctx.rect(x+3,y+89,52,50);ctx.clip();let show1=()=>weekArt(q.piece,x+29,y+138,1);got?show1():alpha(.35,show1);ctx.restore();
  txt(piece[0],x+60,y+93,'j','left');if(got){textBlock(piece[6],x+60,y+105,62,'b','left',9);btn(onShow(q.piece)?'See it':'Place',x+124,y+101,42,25,()=>placeMoon(q.piece),'green')}else textBlock('Comes with the stamp, for your shop floor.',x+60,y+105,104,'b','left',9);
  frame(x,y+146,170,64,'w','d','g');txt('Wild visitors',X,y+151,'c');
@@ -177,7 +178,7 @@ function weekTips(){
  if(!weekOn()||menuShut('Goals'))return [];let q=weekTheme();
  return weekReady()?[['A Nature Week step is done! Tap here to collect it.',openWeek]]:visitorsOut().length&&!menuShut('Map')?[['A wild visitor is on the Wildlife map. Tap here to go and look.',()=>goStep('spot')]]:stepsDone()<3?[['It is '+q.name+'! Tap here for three small things to do this week.',openWeek]]:[]
 }
-// ---- The four pieces for the shop floor.
+// ---- The pieces for the shop floor.
 function weekArt(k,x,y,dir=1){
  let night=clockPhase()==='Night',f=round(sin(T*1.3)*1);
  if(k==='flutterhouse'){
@@ -190,7 +191,7 @@ function weekArt(k,x,y,dir=1){
  let on=night?.34:.12;alpha(on+.05*sin(T*2),()=>oval(x,y-26,18,18,'g'));
  oval(x,y-20,10,11,'k');oval(x,y-20,9,10,'c');oval(x,y-18,6,7,'d');for(let i=0;i<6;i++)rect(x-4+i%3*4-(i>2?0:0),y-19+floor(i/3)*4,2,2,'f');
  oval(x,y-31,10,8,'k');oval(x,y-31,9,7,'d');for(let d of [-1,1]){rect(x+d*8-1,y-40,3,4,'k');rect(x+d*8,y-38,1,3,'e');oval(x+d*4,y-31,4,4,'k');oval(x+d*4,y-31,3,3,night?'h':'g');rect(x+d*4,y-32,2,3,'k')}
- rect(x-1,y-29,3,3,'k');rect(x,y-29,1,2,'f');rect(x-1,y-44,3,5,'k');rect(x,y-44,1,5,'B')
+ rect(x-1,y-29,3,3,'k');rect(x,y-29,1,2,'f');
  }else if(k==='bughotel'){
  oval(x,y-1,18,2,'#24152f55');rect(x-17,y-34,35,34,'k');rect(x-16,y-33,33,32,'c');for(let i=0;i<9;i++)rect(x-20+i*2,y-33-i,41-4*i,2,'k');for(let i=1;i<8;i++)rect(x-18+i*2,y-32-i,37-4*i,1,i%2?'r':'o');
  for(let [a,b] of [[-15,-31],[1,-31],[-15,-16],[1,-16]])rect(x+a,y+b,15,14,'b');
@@ -203,5 +204,19 @@ function weekArt(k,x,y,dir=1){
  oval(x,y-15,18,5,'k');oval(x,y-15,16,4,'z');oval(x,y-15,15,3,'s');rect(x-9+f,y-16,6,1,'x');rect(x+3-f,y-14,7,1,'q');
  oval(x+6,y-15,5,2,'j');oval(x+6,y-15,4,1,'l');bloom(x+6,y-18,'i');for(let i=0;i<4;i++){let u=x-13+i*3,h=15+i*37%9;line(u,y-14,u+round(sin(T+i)),y-14-h,i%2?'j':'l');if(i%2)rect(u-1+round(sin(T+i)),y-15-h,2,5,'c')}
  let u=x+round(sin(T*.8)*11),v=y-31+round(sin(T*1.9)*4);rect(u-4,v,8,1,'s');rect(u+4,v-1,2,2,'z');for(let d of [-1,1])alpha(.8,()=>rect(u-1,v+d*(2+floor(T*13)%2),4,1,'w'))
+ }else if(k==='toadsign'){
+ oval(x,y-1,8,2,'#24152f55');rect(x-2,y-20,4,20,'k');rect(x-1,y-20,2,19,'B');rect(x-1,y-20,1,19,'C');
+ for(let j=0;j<25;j++){let w=floor(j*.56)+1;rect(x-w-1,y-46+j,2*w+3,1,'k')}for(let j=2;j<24;j++){let w=floor(j*.56);rect(x-w,y-46+j,2*w+1,1,'r')}for(let j=7;j<21;j++){let w=floor(j*.56)-3;rect(x-w,y-46+j,2*w+1,1,'w')}rect(x-14,y-21,29,1,'k');
+ rect(x-4,y-30,8,5,'k');rect(x-3,y-32,2,2,'k');rect(x+2,y-32,2,2,'k');rect(x-6,y-27,3,3,'k');rect(x+3,y-27,3,3,'k');dot(x-2,y-31,'y');dot(x+2,y-31,'y')
+ }else if(k==='riverkit'){
+ oval(x,y-1,18,2,'#24152f55');line(x-12*dir,y-2,x-5*dir,y-37,'k',3);line(x-12*dir,y-2,x-5*dir,y-37,'e');oval(x-3*dir,y-39,8,6,'k');oval(x-3*dir,y-39,6,4,'u');for(let i=0;i<5;i++)rect(x-3*dir-5+i*2,y-41,1,5,'v');for(let j=0;j<8;j++)rect(x-3*dir-5+floor(j/2),y-36+j,11-2*floor(j/2),1,j%2?'v':'u');
+ oval(x+7*dir,y-10,11,10,'k');oval(x+7*dir,y-10,10,9,'t');oval(x+5*dir,y-12,5,5,'v');rect(x+7*dir-3,y-23,7,5,'k');rect(x+7*dir-2,y-22,5,4,'v');spr('tBottle',x+7*dir+6,y-20);
+ for(let d of [0,8]){let u=x-14*dir+(dir>0?d:-d)-3;rect(u-1,y-15,8,15,'k');rect(u,y-14,6,10,'r');rect(u,y-14,2,10,'o');rect(u-2,y-5,11,5,'k');rect(u-1,y-4,9,3,'r')}
+ }else if(k==='eelbasket'){
+ oval(x,y-1,18,2,'#24152f55');for(let i=0;i<31;i++){let w=8+round(4*sin(i/31*3.1))-(i>25?i-25:0);let u=x+(i-15)*dir;rect(u,y-11-w,1,2*w+1,'k');rect(u,y-10-w,1,2*w-1,i%5===0?'c':'f');for(let j=-w+1;j<w;j+=3)rect(u,y-11+j+(i%4>1?1:0),1,1,'d')}
+ oval(x-15*dir,y-11,4,8,'k');oval(x-15*dir,y-11,3,7,'b');let p=round((sin(T*.8)+1)*2.5);for(let j=0;j<7+p;j++)rect(x-(14+j)*dir,y-11+round(sin(j*.6+T*2)),2,4,j>4+p?'A':'B');rect(x-(20+p)*dir,y-11+round(sin(T*2+3.6)),1,1,'w');rect(x-12,y-2,4,2,'k');rect(x+9,y-2,4,2,'k')
+ }else if(k==='hoghouse'){
+ oval(x,y-1,18,2,'#24152f55');rect(x-16,y-22,33,22,'k');rect(x-15,y-21,31,20,'d');for(let j=0;j<4;j++)rect(x-15,y-17+j*5,31,1,'c');for(let i=0;i<8;i++)rect(x-19+i,y-23-i,39-2*i,1,'k');for(let i=1;i<7;i++)rect(x-18+i,y-23-i,37-2*i,1,i%2?'j':'l');for(let i=0;i<6;i++)rect(x-12+i*5,y-27-i%2,3,1,'m');
+ let u=x-5*dir;rect(u-7,y-14,15,14,'k');rect(u-6,y-13,13,12,'n');let peep=round((sin(T*.6)+1)*2);ctx.save();ctx.beginPath();ctx.rect(u-6,y-13,13,12);ctx.clip();spr('Hedgehog',u-8*dir+peep*dir,y-6,1,dir<0);ctx.restore();for(let i=0;i<7;i++)rect(x-15+i*5,y-2-i%2,4,2,i%3?'f':'e');spr('leaf',x+11*dir,y-4)
  }
 }
