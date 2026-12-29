@@ -25,6 +25,7 @@ function draw(){
  cardBanner();overlay();zoomFrame();
  particles=particles.filter(p=>T-p.start<.5);for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','b','e');txt(toast,X,41,'w')}
+ if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
  if(trouble&&!panel&&!game&&!down&&!absence){
  if(!savingShown){savingShown=true;show('saving')}
@@ -44,7 +45,7 @@ function loop(time){
  if(now()-lastSave>=1000){if(lastSave&&now()-lastSave>=60000)resumeWorld();else tick();lastSave=now();if(!absence&&!p&&tank()?.pet&&scene==='home'&&!game&&!watching){tool='';show(tank().pet.name?'back':'pet');chime(940);keepStorage()}
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){
  if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();show('backup')}
- }if(!down&&floor(time/1000)%10===0)save()}
+ }if(!down&&floor(time/1000)%10===0){save();spareReady?keepSpare():findSpare()}}
  draw()}
 }
 function point(e){let r=canvas.getBoundingClientRect();return [floor((e.clientX-r.left)*W/r.width),floor((e.clientY-r.top)*H/r.height)]}
@@ -91,7 +92,7 @@ window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)fore
 // This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.
 // A tab opened in the background waits until it is looked at.
 if(WEB&&!document.hidden)claim();
-loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();if(hadSave)keepStorage();
+loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();findSpare();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
  window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}});

@@ -25,8 +25,27 @@ jobs:
       - name: Run every suite
         run: node tools/test.cjs --part ${{ matrix.part }}/4
 
+  browser:
+    runs-on: ubuntu-latest
+    # The built game in real browsers. Webkit is the engine inside Safari.
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Play the game in it
+        run: node tools/browser.cjs ${{ matrix.engine }}
+
   deploy:
-    needs: test
+    needs: [test, browser]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

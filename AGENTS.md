@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.54.2 · Phase 54.2 · 29 December 2026
+Game version 0.55.0 · Phase 55 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -55,7 +55,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
 | Music, sounds, volumes | sound settings | `compose` `theme` `playMusic` `fx` `ambience` `soundView` | Phase 41, Phase 39 | phase390 phase410 phase48 |
-| Saves, backups, offline play | saves offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `offlineView` | Phase 54.2, Phase 35.1, Phase 13.2, docs/GAME.md | phase542 phase351 phase132 phase61 phase45 |
+| Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, Phase 13.2, docs/GAME.md | phase550 phase542 phase351 phase132 phase61 phase45 |
 | Balance and pacing | - | `tools/balance.cjs` | Phase 42, Phase 14, Phase 24 patch 2, Phase 33 | phase420 phase14 phase242 |
 
 ## Rules that always hold
@@ -89,7 +89,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Players must get one self-contained page that works offline and loads nothing.
 - Old saves must keep working. New save fields are optional, checked in `valid` or `validExtras`, and filled in by `restoreWorld`. Never rename a saved key. Add to the end of a list whose positions are saved, such as `species`, `stock`, `cardIds` and `areas`.
 - All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
-- Saves are checked while the script is still loading. Anything that check uses must be in a file that comes earlier in `ORDER`, or above it in the same file.
+- `loadSave` runs once, at the end of `input.js`, after every file has loaded. Never check a save before that.
 - `advance` moves time on, for play and for time away. Never pay a reward from a drawing function.
 - A new panel goes in `wildViews`, and in `noTank` if it works without a tank. A new menu needs a `menuInfo` rule.
 
@@ -102,12 +102,13 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 5. Add or extend a suite. Its first line says what it covers. Put it in the table.
 6. Look at the changed screens in a real browser, on a small and a tall phone.
 7. Run `node tools/test.cjs --twice`. Everything must pass both times. Do not edit the game while it runs.
-8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and publishes only if all pass. Check that the live `version.json` has the new number.
+8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and the browser checks, and publishes only if all pass. Check that the live `version.json` has the new number.
 
 ## Tests
 
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run the suites in the table, then everything before a release.
 - Each suite runs the real script with a stand-in canvas, so it cannot judge how things look or sound.
+- `node tools/browser.cjs chromium webkit` plays the built game in real browsers: closing, updating, going offline, photos, backups and damaged saves. Run it before a release, and add a check there for anything that depends on the browser itself. Webkit is Safari's engine, but not an iPhone.
 - The runner also stops on any text that runs out of the bottom of its box, on every screen a suite opens (`tools/spill.cjs`).
 - **No test may depend on today's date.** Set `Date.now` in every run. To check: `faketime '2027-02-20 03:00:00' node phase47.cjs`.
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.

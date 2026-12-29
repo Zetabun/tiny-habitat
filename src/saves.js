@@ -76,10 +76,20 @@ let practice=null;
 // saving and reads the save again before it carries on, so an old tab never writes over newer progress.
 // WEB is false in tests and when the page is opened as a file, where there are no other copies to find.
 const WEB=typeof location==='object'&&/^http/.test(location.protocol)&&typeof window.addEventListener==='function';
-const TAB='tinyHabitat.tab',tabID=Math.random().toString(36).slice(2);
-let elsewhere=false;
-function claim(){if(WEB)try{localStorage.setItem(TAB,tabID)}catch{}}
-function mine(){if(!WEB)return true;try{let id=localStorage.getItem(TAB);return !id||id===tabID}catch{return true}}
+// Every claim has a new mark, so an older one is never written again. Safari can restart its storage while the game is
+// open, which brings back an earlier state. Finding the mark this copy replaced means that, not another tab, and the game
+// carries on from what it has in memory.
+const TAB='tinyHabitat.tab';
+let tabID='',tabWas='',elsewhere=false;
+function claim(){if(WEB)try{tabWas=localStorage.getItem(TAB);tabID=Math.random().toString(36).slice(2);localStorage.setItem(TAB,tabID)}catch{}}
+function mine(){
+ if(!WEB)return true;
+ try{
+ let id=localStorage.getItem(TAB);if(!id||id===tabID)return true;
+ if(!tabID||elsewhere||id!==tabWas)return false;
+ localStorage.setItem(TAB,tabID);return true
+ }catch{return true}
+}
 function takeOver(){
  claim();elsewhere=false;
  try{
@@ -95,14 +105,12 @@ function save(){
  try{if(!document.hidden)state.seenAt=now();localStorage.setItem(KEY,packed(state));saveFailed=0;savingShown=false}catch{saveFailed||=now()}
 }
 function savingView(){
+ if(storageBad&&spareGame)return refusedView();
  let y=modalBox(236,storageBad?'Save not readable':'Game not saving');
  spr('book',X-66,y+24,2);
  txt(storageBad?'Progress is not kept':'Storage problem',X+14,y+20,'r');
  textBlock(storageBad?'Your saved game could not be read. It has been left untouched and new progress is not being saved. Download it, then import a backup or start a new game in Settings.':'New progress is not being saved. Storage for this site may be full or switched off. Download a backup now, and avoid closing the game until saving works again.',X,y+50,156,'b');
- btn(storageBad?'Download old save':'Download backup',X-82,y+130,164,27,()=>{
- if(!storageBad)return exportSave();
- try{download(localStorage.getItem(KEY)||'','Tiny-Habitat-old-save.json')}catch{notify('The old save is locked')}
- },'green');
+ btn(storageBad?'Download old save':'Download backup',X-82,y+130,164,27,()=>storageBad?saveRefused():exportSave(),'green');
  btn(storageBad?'Settings':'Try again',X-82,y+162,80,26,()=>{
  if(storageBad)return show('settings');
  save();if(!saveFailed){dismiss();notify('Saving again')}else notify('Still not saving')

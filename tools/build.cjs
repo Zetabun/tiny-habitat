@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),root=path.join(__dirname,'
 // Files join in this order. Functions work from anywhere, but a value used while the page is loading must come first.
 const ORDER=`
 draw sprites scenery supplies-data hideouts critters-data real-life-data collections-data shop-data weeks-data traits menus-open version
-saves photos offline temperature moonlamp reserve pairs helpers time building incubator screen keeper menus hints shelves
+saves photos spare offline temperature moonlamp reserve pairs helpers time building incubator screen keeper menus hints shelves
 camera pond care tank-view water-tank seasons tank-floor behaviour signatures habits fish-habits pairs-together watching bays play nature-weeks week-trips weather counter fieldbook
 sound store water settings meals growing looks family-tree moonlit visitors stories shopfront shop-floor cards mind habitat-fit
 trapping map old-stories carrier conservation panels bait input

@@ -13,9 +13,10 @@ function openPhotos(){
  q.onsuccess=()=>{let db=q.result;db.onversionchange=()=>{db.close();photoLink=null};db.onclose=()=>photoLink=null;ok(db)}
  })
 }
-// Resolves only once the whole transaction is complete.
+// Resolves only once the whole transaction is complete, and gives up if the browser never answers.
 function photoWork(mode,fn){
  return openPhotos().then(db=>new Promise((ok,no)=>{
+ setTimeout(()=>no(Error('No reply')),8000);
  let tx=db.transaction('photos',mode,{durability:'strict'}),out=[];
  tx.oncomplete=()=>ok(out);tx.onabort=tx.onerror=()=>no(tx.error);fn(tx.objectStore('photos'),out)
  }))
@@ -37,9 +38,9 @@ async function movePhotos(){
  if(!photosTidied&&hadSave&&!storageBad&&!saveFailed){photosTidied=true;await tidyPhotos()}
  return true
 }
-// Remove photos that no save mentions. A day's grace protects one being taken in another tab.
+// Remove photos that no save mentions, counting the spare and any save put aside. A day's grace protects one being taken in another tab.
 async function tidyPhotos(){
- let used=new Set(photoList().map(p=>p.id)),raw=localStorage.getItem(KEY)||'';
+ let used=new Set(photoList().map(p=>p.id)),raw=[localStorage.getItem(KEY),...(await readSpares()).map(v=>v?.text)].join();
  await photoWork('readwrite',store=>{store.openCursor().onsuccess=e=>{
  let c=e.target.result;if(!c)return;
  if(!used.has(c.key)&&!raw.includes('"'+c.key+'"')&&now()-c.value.at>DAY)c.delete();

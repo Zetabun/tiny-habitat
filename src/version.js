@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.54.2';
+const VERSION='0.55.0';
 const CHANGES=[
+ ['0.55.0','A spare copy of your game',[
+  'The game now keeps a spare copy of itself, made every ten minutes while you play.',
+  'If your save is damaged or goes missing, you can open the spare with one tap.',
+  'A save that cannot be opened is put aside, in case a later version can open it.',
+  'Fixed: the game could pause as if open in another tab when it was not, and lose recent progress.'
+ ]],
  ['0.54.2','Saved games open again',[
   'Fixed: the game could say Save not readable when it opened, although nothing was wrong with the save.',
   'If you saw that message and did not start again, your old game comes back by itself.',

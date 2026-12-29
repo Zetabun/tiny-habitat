@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 55 · A spare save, and tests in real browsers
+
+**The spare** (`src/spare.js`) is a second copy of the game in a database of its own, `tinyHabitat.spare`, away from the main save and the photos.
+
+- `keepSpare` runs every ten minutes of play. It copies the text that is really in storage, and only if `readable` says it would open again. A damaged save can therefore never replace a good spare.
+- `findSpare` looks once as the game opens. Nothing is written over the spare before it has finished.
+- **Offered** when the main save is refused (`refusedView`) or missing (`spareView`). Opening it is always the player's choice.
+- **Put aside:** a refused save is kept under `refused` when the player opens the spare, imports or starts again. It is tried at each start, and `olderView` offers it if this version can read it. The spare cannot help when a fault in the checks refuses every save, as in 0.54.1. This can, once the fault is fixed.
+- A new game deletes the spare, so an old game never comes back uninvited.
+- `tidyPhotos` also keeps the photos that these two copies mention.
+- **Storage can slip back.** Safari can restart its storage while the game is open. The last writes vanish, and requests go unanswered. The old tab mark that comes back used to look like another tab: the game paused, and Play here loaded the older save. Now every `claim` writes a new mark, `mine` knows the one it replaced and writes its own again, and the next save restores the rest from memory. `spareWork` and `photoWork` give up after eight seconds and start a new connection.
+- It protects against damage, not against losing the device or clearing the browser. Only a backup file does that.
+
+**Real browsers** (`tools/browser.cjs`): ten checks with real taps, a real server that can go down, and a browser that is really closed. Each has been seen to fail with the fault it looks for planted. GitHub runs them in Chromium and WebKit, and publishing waits for both.
+
 ## Faster tests (no change to the game)
 
 - `tools/test.cjs --part 2/4` runs one of four equal shares. `pages.yml` runs the four shares on four machines at once. Publishing waits for all of them.
