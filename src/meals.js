@@ -22,11 +22,11 @@ const diets={
  Earthworm:{leaves:'Old leaves',moss:'Crumbly soil',grass:'Old roots',log:'Soft bark',windfall:'Soft fruit'},
  'Moss sprite':{moss:'Moss tea',log:'Toasted fungi',shroom:'Toasted fungi',berry:'Berries',flower:'Petal cake'},
  'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'},
- Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas'},
- Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies'},
+ Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas',hornwort:'Water fleas',milfoil:'Water fleas',starwort:'Water fleas'},
+ Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies',hornwort:'Water fleas',milfoil:'Mayfly larvae',starwort:'Water fleas',waterlily:'Little flies',bistort:'Little flies'},
  Bullhead:{riverstones:'Freshwater shrimps',cobbles:'Caddis larvae',rock:'Caddis larvae',driftwood:'Freshwater shrimps'},
- Perch:{driftwood:'Little shrimps',pondweed:'Mayfly larvae',cobbles:'Caddis larvae',crowfoot:'Mayfly larvae'},
- 'Crucian carp':{duckweed:'Soft weed',pondweed:'Water fleas',crowfoot:'Soft weed',driftwood:'Tiny worms'},
+ Perch:{driftwood:'Little shrimps',pondweed:'Mayfly larvae',cobbles:'Caddis larvae',crowfoot:'Mayfly larvae',hornwort:'Little shrimps',milfoil:'Mayfly larvae',waterlily:'Mayfly larvae'},
+ 'Crucian carp':{duckweed:'Soft weed',pondweed:'Water fleas',crowfoot:'Soft weed',driftwood:'Tiny worms',hornwort:'Water fleas',milfoil:'Water fleas',starwort:'Soft weed',waterlily:'Soft weed',bistort:'Soft weed'},
  'Arctic char':{cobbles:'Mayfly larvae',rock:'Little shrimps',crowfoot:'Mayfly larvae',driftwood:'Little shrimps'},
  Eel:{riverstones:'River snails',driftwood:'Little shrimps',shell:'River snails',cobbles:'Caddis larvae'}
 };
@@ -69,7 +69,7 @@ const influences={
  Minnow:'Crowfoot shelters more mayfly larvae.',
  Bullhead:'Shrimps gather faster under the den stones.',
  Perch:'Shrimps gather faster around the sunken wood.',
- 'Crucian carp':'Duckweed spreads faster over the water.',
+ 'Crucian carp':'Soft weed grows faster on the water.',
  'Arctic char':'Mayfly larvae gather faster between the cobbles.',
  Eel:'River snails gather faster under the den stones.'
 };

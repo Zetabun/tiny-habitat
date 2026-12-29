@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.63.2';
+const VERSION='0.64.0';
 const CHANGES=[
+ ['0.64.0','Water plants',[
+  'Five new plants for water tanks: hornwort, milfoil, water-lily, starwort and bistort.',
+  'Each does a job. Lilies shade out algae, hornwort hides fish, starwort makes a carpet.',
+  'Most fish now count any plant on the bed. Some newcomers have new favourites.',
+  'Tap a plant and choose Facts for its real story. The shop flower is now a Primrose.'
+ ]],
  ['0.63.2','A calmer shop counter',[
   'The counter has light walls, a bigger window and fewer things on its shelves.',
   'Its buttons line up in two tidy columns. Shop is on the bar below, as before.',

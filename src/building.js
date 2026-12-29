@@ -182,8 +182,10 @@ function itemPanel(t){
  else if(!free)label='Get water';else label=k==='dish'&&n?'Top up  ×1':label+'  ×'+min(cap-n,free);
  btn(label,X-84,y+156,168,26,()=>{if(!full)quickWater(t,i)},full?'off':'green','drop')
  }else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
- btn('Move',X-84,y+188,82,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
- btn('Pack up',X+2,y+188,82,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold','crate');
+ let facts=!!plantFacts[k],wide=facts?54:82;
+ btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
+ btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
+ if(facts)btn('Facts',X+30,y+188,54,26,()=>show('plantfact'),'gold');
  if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
@@ -204,7 +206,7 @@ function moveError(t,i,j){
  if(!k)return 'Nothing to move';
  if(!a.o)return b.g||b.o||b.ref!=null?'Choose an empty tile':'';
  if(k==='grass'&&!loamy(b))return 'Grass needs soil';
- if(t.water){if(k==='duckweed'?!surfaceTile(j):!bedTile(j))return k==='duckweed'?'Duckweed floats on top':'Put it on the river bed'}
+ if(t.water){if(afloat.includes(k)?!surfaceTile(j):!bedTile(j))return afloat.includes(k)?stock[k][0]+' floats on top':'Put it on the river bed'}
  if(footprint(k,j).some(u=>!t.cells[u]))return hideouts[k]?'Needs '+hideouts[k].w+' tiles side by side':'Find a clear 2 by 2 space';
  for(let u of footprint(k,j)){
  if(t.displays?.some(d=>d.i===u))return 'Move the displayed find first';

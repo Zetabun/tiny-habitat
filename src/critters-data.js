@@ -21,10 +21,10 @@ const species={
  'Moss sprite':['A mossy, spotless home may draw an old friend.','Six moss and a log.','Tuft','Moss tea',c=>c.moss>=6&&c.log,10],
  'Ember drake':['Stones that stay hot may wake an old fire.','Two rocks or slabs and 36°C.','Cinder','Hot embers',c=>c.rock+c.slab>=2&&c.warm>=10,10],
  Stickleback:['Weedy water with a sandy bed hides a tiny builder.','A water tank, two pondweed and three sand.','Prickle','Water fleas',c=>c.water&&c.pondweed>=2&&c.sand>=3&&c.clean>=50,5],
- Minnow:['Clear water and clean gravel bring quick little fish.','A water tank, four gravel, two water plants.','Flicker','Mayfly larvae',c=>c.water&&c.gravel>=4&&c.pondweed+c.crowfoot>=2&&c.clean>=50,5],
+ Minnow:['Clear water and clean gravel bring quick little fish.','A water tank, four gravel, two water plants.','Flicker','Mayfly larvae',c=>c.water&&c.gravel>=4&&weeds(c)>=2&&c.clean>=50,5],
  Bullhead:['Look under the stones of a cool river bed.','A water tank, two den stones and four gravel.','Cobble','Freshwater shrimps',c=>c.water&&c.riverstones>=2&&c.gravel>=4&&c.clean>=50,6],
- Perch:['Sunken wood in a slow river hides a striped hunter.','A water tank, one driftwood, two pondweed and three gravel.','Bramble','Little shrimps',c=>c.water&&c.driftwood>=1&&c.pondweed>=2&&c.gravel>=3&&c.clean>=50,6],
- 'Crucian carp':['A golden fish rests where the weeds are thickest.','A water tank, three pondweed, one duckweed and four sand.','Bronze','Soft weed',c=>c.water&&c.pondweed>=3&&c.duckweed>=1&&c.sand>=4&&c.clean>=50,6],
+ Perch:['Sunken wood in a slow river hides a striped hunter.','A water tank, one driftwood, two water plants and three gravel.','Bramble','Little shrimps',c=>c.water&&c.driftwood>=1&&weeds(c)>=2&&c.gravel>=3&&c.clean>=50,6],
+ 'Crucian carp':['A golden fish rests where the weeds are thickest.','A water tank, three water plants, a floating plant and four sand.','Bronze','Soft weed',c=>c.water&&weeds(c)>=3&&floatPlants(c)>=1&&c.sand>=4&&c.clean>=50,6],
  'Arctic char':['A fish from the Ice Age needs very cold, clear water.','A water tank, six gravel, two cobbles and at most 14°C.','Frost','Mayfly larvae',c=>c.water&&c.gravel>=6&&c.cobbles>=2&&c.warm<=-1&&c.clean>=50,8],
  Eel:['A shy night swimmer hides under stones by a dark bank.','A water tank, two den stones, four sand and at most 3 light.','Ripple','River snails',c=>c.water&&c.riverstones>=2&&c.sand>=4&&c.light<=3&&c.clean>=50,8]
 };

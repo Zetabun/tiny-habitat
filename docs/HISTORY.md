@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 64 · Water plants
+
+Asked for: more plants for water tanks, each with a job, and a real name for the shop's Flower. Art and facts are in `src/water-plants.js`, prices and lists in `supplies-data.js`.
+
+- **Lists:** `weedBed` is every plant rooted in the bed and `afloat` every one that floats. `weeds(c)` and `floatPlants(c)` count them. Use these, not plant names.
+- **Homes only got easier.** Perch, minnows and crucian carp count any bed plant, and any floating plant is shade for a carp. A stickleback still needs two pondweed.
+- **Jobs:** hornwort 1 cover, milfoil the most greenery, starwort its own carpet (`turf` `star`, takes hold most often), water-lily and bistort 1 less light. Algae already grew at half speed below 2 light, so one lily in a tank with no lamp does that. Light under water never goes below 0.
+- **Favourites:** `fonds` is copied onto a new fish as `fond`. Fish from before have none and keep what they liked.
+- **No frogbit.** It was on the list, but it is Vulnerable in Britain, and nothing that is disappearing is ever for sale. Bistort took its place.
+- **`flower` keeps its key**, because saves hold it. Only its shown name is Primrose. Needs still say Flowers, because a star lily counts too.
+
+Sources: all eight are Least Concern and frogbit is Vulnerable in the GB Red List data of June 2026 (list of 2025). Hornwort without roots: Oxford University Herbaria, Flora of Burren; pollen in the water: Flora of New Zealand, Fern's temperate plants. Milfoil: Wildlife Trusts, RHS, Michigan Technological University. Water-lily: Wildlife Trusts, RHS. Shade and algae: RHS, University of Florida. Starwort and newts: Canal & River Trust and two pond nurseries. Bistort: NatureSpot, First Nature, Flora of Northern Ireland. Crowfoot: RHS, Washington State. Duckweed: Wildlife Trusts, Flora of Burren. Primrose: Woodland Trust, Butterfly Conservation. All were read as search extracts, because the pages could not be opened.
+
 ## Phase 63.2 · A calmer counter
 
 The counter looked busy: every surface was dark brown or striped, eight shelves held about twenty things, and Shop and Book were each on screen twice.

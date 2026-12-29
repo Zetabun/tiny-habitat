@@ -135,14 +135,14 @@ const needInfo={
  Soil:['soil','Soil','Lay soil on the floor','soil'],Sand:['sand','Sand','Lay sand on the floor','sand'],
  'Leaf litter':['leaves','Leaves','Add leaf litter','leaves'],Cover:['log','Cover','Add twigs, logs or leaves','twigs'],
  Moisture:['drop','Moisture','Water the soil and leaves','water','Keep it dry'],'Wet tiles':['drop','Water','Water some soil','water'],
- 'Grass tufts':['grass','Grass','Plant grass on bare soil','grass'],Flower:['flower','Flower','Plant a flower','flower'],Flowers:['flower','Flowers','Plant flowers','flower'],
+ 'Grass tufts':['grass','Grass','Plant grass on bare soil','grass'],Flower:['flower','Flower','Plant a primrose','flower'],Flowers:['flower','Flowers','Plant primroses','flower'],
  Greenery:['leaf','Plants','Plant grass, moss or flowers','grass'],'Full pond':['pond','Pond','Fill a pond with six pours','pond'],
  Warmth:['temp','Warmth','Add rocks, a lamp or a heater','rock','Keep it cool'],Light:['sun','Light','Add a lamp or a lantern','lantern','Keep it dim'],
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
  'Water tank':['waterTank','Water tank','Fill this empty tank with water',''],'Dry tank':['waterTank','Dry tank','Drain this one, or use another',''],Pondweed:['pondweed','Pondweed','Plant pondweed on the bed','pondweed'],
- Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],Duckweed:['duckweed','Duckweed','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
- 'Water plants':['crowfoot','Plants','Plant crowfoot or pondweed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
+ Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],'Floating plant':['duckweed','Floating','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
+ 'Water plants':['crowfoot','Plants','Plant any weed on the bed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
  Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
 };
 // The carried critter an empty tank is being built for.

@@ -661,6 +661,11 @@ const furnishings={
  crowfoot:['Crowfoot',12,{green:2},'A river plant with white flowers. Adds 2 greenery.'],
  riverstones:['Den stones',13,{cover:3},'River stones with a hollow below. Adds 3 cover.'],
  duckweed:['Duckweed',8,{green:1},'Tiny leaves that float on the surface. Adds 1 greenery.'],
+ hornwort:['Hornwort',12,{green:2,cover:1},'A bushy plant with no roots. Adds 2 greenery and 1 cover.'],
+ milfoil:['Milfoil',13,{green:3},'Tall, feathery stems that sway in the water. Adds 3 greenery.'],
+ waterlily:['Water-lily',16,{green:2,light:-1},'Its wide leaves shade the water, so algae grows slowly. Adds 2 greenery.'],
+ starwort:['Starwort',9,{green:2},'Little green stars that spread into a carpet. Adds 2 greenery.'],
+ bistort:['Bistort',11,{green:1,light:-1},'Pink flowers on floating leaves. Adds 1 greenery, and shade to slow algae.'],
  bigLog:['Sunken log',26,{cover:4},'Two tiles wide. Fish swim right inside. Adds 4 cover.'],
  bigRoots:['Root den',32,{cover:4,green:1},'Two tiles wide, with a hollow under the roots. 4 cover and 1 greenery.'],
  oldJar:['Old jar',24,{cover:3},'Two tiles wide. It broke long ago, and fish moved in. Adds 3 cover.'],
@@ -672,9 +677,13 @@ const furnishings={
  claypipe:['Clay pipe',20,{},'A water toy. Fish slip in one end and out of the other.'],
  paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
-const waterOnly=['pondweed','crowfoot','riverstones','duckweed',...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
+// Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
+const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
+// What some fish that came after 0.64.0 like best. It is stored on each fish as fond, so older fish keep their favourites.
+fonds={Stickleback:['milfoil','starwort'],Minnow:['starwort','bistort'],Perch:['milfoil','waterlily'],'Crucian carp':['waterlily','hornwort']};
+const waterOnly=['pondweed','crowfoot','riverstones',...afloat,...weedBed.slice(2),...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
@@ -692,6 +701,11 @@ art('pondweed','....kk....kk.. ...kmlk..kmlk. ..kkjlkkkkljk. .kmlkjkmlkjkk. .kkj
 art('crowfoot','...kk...kk.... ..kwwk.kwwkkk. .kwgwkkwgwkwwk ..kwwkkkwkwgwk ..kkjkkjkkkwk. .kmkjkjjkkjkk. kmlkkjkjkjjkk. .kjlkjjjkjkmlk ..kkjjkjjkkljk .kmlkjjjkmlkk. .kkjljjjljkk.. ..kBkjjjkCk... ..kkkkkkkkk...');
 art('riverstones','......kkkk..... ....kkDDCCkk... ...kDDCCCBBBk.. ..kDCCCBBBAAk.. .kkkkkkkkkkkkk. kDDCkbbbbbkDCCk kDCBkbbbbbkCCBk kCBBkbbbbbkCBAk kCBAkkbbbkkBBAk .kAAkmkkkmkAAk. ..kkkkkkkkkkk..');
 art('duckweed','............... ...kkk...kkkk.. .kkmmlkkkmylkk. kmyllkmmkkllkmk kllkkmyllkkkmlk .kkjkkllkkjkkk. ..kC.kkk.kC.k.. ..k...k...k.... ..k...C...C.... ......k........');
+art('hornwort','....k.....k... ...kmk.k.kmk.. ..kjlkkmkjljk. .kjkakjljkakk. ..kljajkaljk.. .kjkalkljakjk. ..kjajkjajlk.. .kljakjkakjjk. ..kkajljajkk.. .kjljakjajljk. ..kjkajkajkk.. ...kkbajabk... ....kkkkkk....');
+art('milfoil','......k....... ..k..kvk...k.. .kvk.klk..kvk. .klkkvlvk.klk. kvlvkkckkkvlvk .kckvlclvkkck. kvclvkckkvlclv .kck.klclkkck. kvlclkkckkvclk .kkckvlclvkck. ..kckkckkkck.. ...kcakackck.. ....kkkkkkk...');
+art('waterlily','.......kk...... ......kggk..... .....kghggk.... .....kgggfk.... ..kkkkkgfkkkk.. .kllljkjkllljk. kljjjjakljjjjak .kaaaakkkaaaak. ..kkkk.j.kkkk.. ....j..j..j.... .....j.j.j..... ....kkjjjkk.... .....kkkkk.....');
+art('starwort','......k....... .....kmk..k... .kk.kmymkkmk.. kmmkkkmkkmymk. mymk.kjk.kmkkk kmkkkkjkkkjkmk .jkkmkjkmkkmym .jkmymjmymkkmk .kjkmkjkmkkjk. ..kjkjjjkkjk.. ...kjjajjjk... ....kaaaak.... .....kkkk.....');
+art('bistort','....kk....kk... ...kFEk..kFEk.. ...kGFk..kGFk.. ...kFGk..kFGk.. ...kGFk..kGFk.. ....kjk...jk... ..kkkjkkkkjkkk. .kllljjklllljjk kljjjjakjjjjjak .kaaaakkkaaaak. ..kkkk.c.kkkk.. ....c..c..c.... .....c..c......');
 art('fishTrap','....kkkkkkkkk.. ..kkfekfekfekk. .kfekddkddkddfk kgkekdekdekdkek kfbkdkdkdkdkdkk kfbbkekdkekdkek kfbkdkdkdkdkdkk kgkekdekdekdkek .kfekddkddkddfk ..kkfekfekfekk. ....kkkkkkkkk..');
 art('filterBox','..kkkkkk... .kwDDDDCk.. .kDkkkkCkkk .kDqqqqCkxk .kDkkkkCkkk .kDqqqqCk.. .kDkkkkCk.. .kDhghgCk.. .kCgfgfBk.. .kCCBBBBk.. ..kkkkkk...');
 art('waterTank','kkkkkkkkkkkkkkk kDDDDDDDDDDDDCk kwxxqqqqqqqqxwk kwqqsssjsssqqwk kwqkoksjjksssqk kwqoogkjljsslsk kwqkoksjjslklsk kwqssslljjsllsk kwssjsjljssjlsk kfhfgfhgffhfgfk kCCCCCCCCCCCCBk kkkkkkkkkkkkkkk');
@@ -797,7 +811,7 @@ const stock={
  grass:['Grass tuft',8,1,'Plant on soil for 2 greenery.'],
  rock:['Rock',10,1,'Adds 2°C and 1 cover.'],
  moss:['Moss',12,1,'Adds 1 greenery and 1 moisture.'],
- flower:['Flower',18,1,'Adds 1 greenery and attracts pollinators.'],
+ flower:['Primrose',18,1,'A woodland flower. Adds 1 greenery and attracts pollinators.'],
  log:['Log',20,1,'A shady home with 3 cover.'],
  lamp:['Heat lamp',40,1,'Adds 6°C and 2 light. Warms rocks.'],
  lily:['Star lily',16,1,'Glows at night. Adds 2 greenery and counts as a flower.']
@@ -944,10 +958,10 @@ const species={
  'Moss sprite':['A mossy, spotless home may draw an old friend.','Six moss and a log.','Tuft','Moss tea',c=>c.moss>=6&&c.log,10],
  'Ember drake':['Stones that stay hot may wake an old fire.','Two rocks or slabs and 36°C.','Cinder','Hot embers',c=>c.rock+c.slab>=2&&c.warm>=10,10],
  Stickleback:['Weedy water with a sandy bed hides a tiny builder.','A water tank, two pondweed and three sand.','Prickle','Water fleas',c=>c.water&&c.pondweed>=2&&c.sand>=3&&c.clean>=50,5],
- Minnow:['Clear water and clean gravel bring quick little fish.','A water tank, four gravel, two water plants.','Flicker','Mayfly larvae',c=>c.water&&c.gravel>=4&&c.pondweed+c.crowfoot>=2&&c.clean>=50,5],
+ Minnow:['Clear water and clean gravel bring quick little fish.','A water tank, four gravel, two water plants.','Flicker','Mayfly larvae',c=>c.water&&c.gravel>=4&&weeds(c)>=2&&c.clean>=50,5],
  Bullhead:['Look under the stones of a cool river bed.','A water tank, two den stones and four gravel.','Cobble','Freshwater shrimps',c=>c.water&&c.riverstones>=2&&c.gravel>=4&&c.clean>=50,6],
- Perch:['Sunken wood in a slow river hides a striped hunter.','A water tank, one driftwood, two pondweed and three gravel.','Bramble','Little shrimps',c=>c.water&&c.driftwood>=1&&c.pondweed>=2&&c.gravel>=3&&c.clean>=50,6],
- 'Crucian carp':['A golden fish rests where the weeds are thickest.','A water tank, three pondweed, one duckweed and four sand.','Bronze','Soft weed',c=>c.water&&c.pondweed>=3&&c.duckweed>=1&&c.sand>=4&&c.clean>=50,6],
+ Perch:['Sunken wood in a slow river hides a striped hunter.','A water tank, one driftwood, two water plants and three gravel.','Bramble','Little shrimps',c=>c.water&&c.driftwood>=1&&weeds(c)>=2&&c.gravel>=3&&c.clean>=50,6],
+ 'Crucian carp':['A golden fish rests where the weeds are thickest.','A water tank, three water plants, a floating plant and four sand.','Bronze','Soft weed',c=>c.water&&weeds(c)>=3&&floatPlants(c)>=1&&c.sand>=4&&c.clean>=50,6],
  'Arctic char':['A fish from the Ice Age needs very cold, clear water.','A water tank, six gravel, two cobbles and at most 14°C.','Frost','Mayfly larvae',c=>c.water&&c.gravel>=6&&c.cobbles>=2&&c.warm<=-1&&c.clean>=50,8],
  Eel:['A shy night swimmer hides under stones by a dark bank.','A water tank, two den stones, four sand and at most 3 light.','Ripple','River snails',c=>c.water&&c.riverstones>=2&&c.sand>=4&&c.light<=3&&c.clean>=50,8]
 };
@@ -1344,7 +1358,7 @@ const weekPieces={
  eelbasket:['Eel basket',0,1,2,1,5,'Somebody is peeping out.',true],hoghouse:['Hedgehog house',0,1,2,1,5,'Dry leaves and a small door.',true]
 },weekOfPiece=k=>themeKeys.find(t=>weekThemes[t].piece===k);
 // What counts as a flower and as a hiding place.
-const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','crowfoot'],weekShelter=['twigs','leaves','log','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
+const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','crowfoot','waterlily','bistort'],weekShelter=['twigs','leaves','log','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
 // The wild visitors. None of them can be caught.
 art('wPeacock','......k...k...... .kkk...k.k...kkk. krrrkk..k..kkrrrk krhrrrkkckkrrrhrk khshrrrkckrrrhshk krhrrrrkckrrrrhrk .kbrrrrkckrrrrbk. ..kkrrkkckkrrkk.. .krrrrkkckkrrrrk. .krhsrk.k.krshrk. .kbrrk.....krrbk. ..kkk.......kkk..')
 art('wBrimstone','......k...k...... .kkk...k.k...kkk. kyyykk..k..kkyyyk kyyyyykkCkkyyyyyk kyfyyyykCkyyyyfyk kyyyyyykCkyyyyyyk .kmyyyykCkyyyymk. ..kkyykkCkkyykk.. .kyyyykkCkkyyyyk. .kyyfyk.k.kyfyyk. .kmyyk.....kyymk. ..kkk.......kkk..')
@@ -1402,6 +1416,7 @@ function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,
  coat:c.coat??rollColour(),stats:[...(c.stats||[5,5,5,5,5])],aged:c.aged||0,gen:c.gen||0,look:c.look?[...c.look]:rollLook(c.kind)};
  for(let k of ['gender','trait','seed'])if(c[k]!=null)p[k]=c[k];
+ let fond=!c.breed&&c.seed!=null&&fonds[c.kind]?.[(c.seed>>4)&3];if(fond)p.fond=fond;
  if(c.breed)p.breed=c.breed;if(c.moonlit)p.moonlit=true;if(c.grown)p.grown=true;if(c.lift!=null)p.lift=c.lift;if(c.parents)p.parents=[...c.parents];
  p.life=lifeSpan(p.kind,p.stats[0]);initLife(p);return personality(p)
 }
@@ -1514,8 +1529,14 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.63.2';
+const VERSION='0.64.0';
 const CHANGES=[
+ ['0.64.0','Water plants',[
+  'Five new plants for water tanks: hornwort, milfoil, water-lily, starwort and bistort.',
+  'Each does a job. Lilies shade out algae, hornwort hides fish, starwort makes a carpet.',
+  'Most fish now count any plant on the bed. Some newcomers have new favourites.',
+  'Tap a plant and choose Facts for its real story. The shop flower is now a Primrose.'
+ ]],
  ['0.63.2','A calmer shop counter',[
   'The counter has light walls, a bigger window and fewer things on its shelves.',
   'Its buttons line up in two tidy columns. Shop is on the bar below, as before.',
@@ -2252,7 +2273,7 @@ function stats(t){
  }
  c.soil+=c.coir;c.moist+=floor(c.damp/2)+c.pool*3+c.moss+c.humus;c.cover+=floor(c.bark/3)+c.leaves*2+c.log*3+c.twigs+c.rock;c.green+=c.grass*2+c.flower+c.lily+c.moss;c.warm+=c.lamp*3+c.rock+(c.sand>=4?1:0)-(c.gravel>=4?1:0);c.light+=2*c.lamp;c.big=large(t)?1:0;c.lake=touching(t).length?1:0;c.warm-=c.lake;c.warm+=2*(t.heat?.lv||0)-(t.cool?.lv||0);
  // Water takes its warmth from the room and the machines, never from a rock or a lamp in it.
- c.water=t.water?1:0;if(c.water)Object.assign(c,{wet:1,moist:0,pool:0,lake:0,damp:0,mud:0,clean:100-round(t.soiling||0),warm:(t.sun?2+SUNPOINTS:2)-1+2*(t.heat?.lv||0)-(t.cool?.lv||0)});
+ c.water=t.water?1:0;if(c.water)Object.assign(c,{wet:1,moist:0,pool:0,lake:0,damp:0,mud:0,light:max(0,c.light),clean:100-round(t.soiling||0),warm:(t.sun?2+SUNPOINTS:2)-1+2*(t.heat?.lv||0)-(t.cool?.lv||0)});
  c.deg=degrees(c.warm);if(t.life)c.ease=easing(t);return c
 }
 // How warm a tank is, small enough for the shelf: blue when too cold for its critter, red when too warm.
@@ -3365,8 +3386,10 @@ function itemPanel(t){
  else if(!free)label='Get water';else label=k==='dish'&&n?'Top up  ×1':label+'  ×'+min(cap-n,free);
  btn(label,X-84,y+156,168,26,()=>{if(!full)quickWater(t,i)},full?'off':'green','drop')
  }else btn('View conditions',X-84,y+156,168,26,()=>show('stats'),'green','leaf');
- btn('Move',X-84,y+188,82,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
- btn('Pack up',X+2,y+188,82,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold','crate');
+ let facts=!!plantFacts[k],wide=facts?54:82;
+ btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
+ btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
+ if(facts)btn('Facts',X+30,y+188,54,26,()=>show('plantfact'),'gold');
  if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
@@ -3387,7 +3410,7 @@ function moveError(t,i,j){
  if(!k)return 'Nothing to move';
  if(!a.o)return b.g||b.o||b.ref!=null?'Choose an empty tile':'';
  if(k==='grass'&&!loamy(b))return 'Grass needs soil';
- if(t.water){if(k==='duckweed'?!surfaceTile(j):!bedTile(j))return k==='duckweed'?'Duckweed floats on top':'Put it on the river bed'}
+ if(t.water){if(afloat.includes(k)?!surfaceTile(j):!bedTile(j))return afloat.includes(k)?stock[k][0]+' floats on top':'Put it on the river bed'}
  if(footprint(k,j).some(u=>!t.cells[u]))return hideouts[k]?'Needs '+hideouts[k].w+' tiles side by side':'Find a clear 2 by 2 space';
  for(let u of footprint(k,j)){
  if(t.displays?.some(d=>d.i===u))return 'Move the displayed find first';
@@ -3912,7 +3935,7 @@ const credits=[
  ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year it was published. Things change, so look up the latest before you rely on one.','British lists have a page of their own. It is next.']],
  ['British lists',['We checked these against the GB Red List data of June 2026, used under the Open Government Licence v3.','Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026.','The lists are the work of Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
  ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
- ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, Buglife, Plantlife, RHS, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC data, BSBI, Garden Organic, Plantlife and the Wildlife Trusts.','For the crows: Audubon, the National Wildlife Federation and the University of Washington.']],
+ ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, Buglife, Plantlife, RHS, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC, BSBI, Garden Organic, Oxford University and RHS.','For the crows: Audubon, the National Wildlife Federation and the University of Washington.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and your wild patches are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
 function creditsView(){
@@ -4212,14 +4235,14 @@ const needInfo={
  Soil:['soil','Soil','Lay soil on the floor','soil'],Sand:['sand','Sand','Lay sand on the floor','sand'],
  'Leaf litter':['leaves','Leaves','Add leaf litter','leaves'],Cover:['log','Cover','Add twigs, logs or leaves','twigs'],
  Moisture:['drop','Moisture','Water the soil and leaves','water','Keep it dry'],'Wet tiles':['drop','Water','Water some soil','water'],
- 'Grass tufts':['grass','Grass','Plant grass on bare soil','grass'],Flower:['flower','Flower','Plant a flower','flower'],Flowers:['flower','Flowers','Plant flowers','flower'],
+ 'Grass tufts':['grass','Grass','Plant grass on bare soil','grass'],Flower:['flower','Flower','Plant a primrose','flower'],Flowers:['flower','Flowers','Plant primroses','flower'],
  Greenery:['leaf','Plants','Plant grass, moss or flowers','grass'],'Full pond':['pond','Pond','Fill a pond with six pours','pond'],
  Warmth:['temp','Warmth','Add rocks, a lamp or a heater','rock','Keep it cool'],Light:['sun','Light','Add a lamp or a lantern','lantern','Keep it dim'],
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
  'Water tank':['waterTank','Water tank','Fill this empty tank with water',''],'Dry tank':['waterTank','Dry tank','Drain this one, or use another',''],Pondweed:['pondweed','Pondweed','Plant pondweed on the bed','pondweed'],
- Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],Duckweed:['duckweed','Duckweed','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
- 'Water plants':['crowfoot','Plants','Plant crowfoot or pondweed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
+ Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],'Floating plant':['duckweed','Floating','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
+ 'Water plants':['crowfoot','Plants','Plant any weed on the bed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
  Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
 };
 // The carried critter an empty tank is being built for.
@@ -4896,7 +4919,7 @@ let seasonTab=0,findPick=-1,justFound=-1;
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
 const fishOpen=(s=state)=>s.known.length>=6||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
-function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
+function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
 function fillTank(t){
@@ -4938,7 +4961,7 @@ function wetPlace(t,k,i){
  let a=t.cells[i];
  if(k==='water')return 'Change the water in Care';
  if(!aquatic.includes(k))return 'Not for a water tank';
- if(k==='duckweed')return !surfaceTile(i)?'Duckweed floats on top':a.o?'There is already an item here':'';
+ if(afloat.includes(k))return !surfaceTile(i)?stock[k][0]+' floats on top':a.o?'There is already an item here':'';
  if(!bedTile(i))return 'Put it on the river bed';
  if(layable(k))return a.g?'Pack this ground first':'';
  let all=footprint(k,i);if(all.some(j=>!t.cells[j]))return 'Needs '+hideouts[k].w+' tiles side by side';
@@ -4948,7 +4971,7 @@ function wetPlace(t,k,i){
 // The tile under a tap. Things go on the bed or the surface, whichever they belong to, and a tall plant can be tapped anywhere.
 function wetTile(t,x,y){
  let c=floor((x-X+80)/20),r=floor((y-Y+68)/16);if(c<0||c>7||r>7||r<-1)return -1;r=max(0,r);
- let k=tool==='move'?relocating?.k:tool;if(k==='duckweed')return c;if(aquatic.includes(k))return max(r,BED)*8+(hideouts[k]?min(c,8-hideouts[k].w):c);
+ let k=tool==='move'?relocating?.k:tool;if(afloat.includes(k))return c;if(aquatic.includes(k))return max(r,BED)*8+(hideouts[k]?min(c,8-hideouts[k].w):c);
  if(r<2&&t.cells[c].o)return c;if(r>=3&&r<BED&&leafy(t.cells[BED*8+c]))return BED*8+c;
  let big=t.cells[r*8+c].o?-1:hideUnder(c,r)(t);if(big>=0)return big;
  return r*8+c
@@ -5026,12 +5049,12 @@ function paintWater(t,c,build,mini){
  for(let i=0;i<9;i++)alpha(.35,()=>dot(l+(i*37+T*(1.5+i%3))%w,y+16+(i*29)%(deep-52)+round(sin(T*.6+i)*3),'w'));
  filterArt(t,l,y,h);
  // Back to front, so whatever is nearest covers the rest.
- if(!build)for(let [i,a] of tilesOf(t))if(a.turf==='weed')shootArt(t,i,a,l,y);
+ if(!build)for(let [i,a] of tilesOf(t))if(a.turf==='weed'||a.turf==='star')shootArt(t,i,a,l,y);
  for(let [i,a] of tilesOf(t))if(a.o&&!surfaceTile(i)){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
@@ -5039,6 +5062,7 @@ function paintWater(t,c,build,mini){
  for(let [i,a] of t.cells.entries())if(a.o==='duckweed')floaters(t,i,a,l,y);else if(a.turf==='float'&&!build)shootArt(t,i,a,l,y);
  if(t.brood&&!build)wetNest(t);
  ripples(l,y,w);
+ for(let [i,a] of t.cells.entries())if(a.o==='bistort')bistortArt(i,now()-a.at,l+10+tileCol[i]*20,y);else if(a.o==='waterlily'&&now()-a.at>HR)lilyPads(i,now()-a.at,tilePoint(i)[0],l,y,w);
  if(!build&&(t.displays||[]).length)findArt(t);
  wetTint(t,l,y,w,deep+2);
  if(changedAt>T-1.6&&t===tank()){let f=(T-changedAt)/1.6;alpha(.5*(1-f),()=>rect(l,y,w,deep,'#d8fbff'));for(let j=0;j<12;j++)bubble(l+8+j*13,y+f*(40+j%4*13),1+j%2)}
@@ -5219,6 +5243,82 @@ function riverScene(x,y,w,h,dark){
  if(dark)alpha(.42,()=>rect(x,y,w,h,'#141c4a'))
 }
 const dirtIn=t=>t.chores.filter(j=>['Scoop','Algae'].includes(j.name)).length;
+// The five water plants of 0.64.0, and the Facts page of a plant.
+// Prices and jobs are in supplies-data.js: weedBed grows on the bed, afloat floats, fonds is what newer fish like best.
+// Name, months in flower, a true thing. All were Least Concern in the GB Red List of 2025 (JNCC data, June 2026). Sources: docs/HISTORY.md, Phase 64.
+// Frogbit is Vulnerable in Britain, so the shop does not sell it. Nothing that is disappearing is ever for sale.
+const plantFacts={
+ hornwort:['Ceratophyllum demersum','It has no roots at all. Even its flowers stay under water, and the water carries their pollen.'],
+ milfoil:['Myriophyllum spicatum','Its leaves grow in rings of four, like feathers. In summer, small red flowers stand up out of the water.'],
+ waterlily:['Nuphar lutea','Its flowers smell like old wine, so some people call it brandy bottle. It flowers from June to September.'],
+ starwort:['Callitriche stagnalis','Newts lay their eggs among its soft leaves, and fold a leaf around each one to hide it.'],
+ bistort:['Persicaria amphibia','It can live two ways: floating on a pond, or standing up on dry land beside it.'],
+ crowfoot:['Ranunculus aquatilis','A buttercup that lives in water. Its leaves are fine threads below, and small and flat on top.'],
+ duckweed:['Lemna minor','Each tiny leaf is a whole plant with one root. It splits in two, and can soon cover a pond.'],
+ flower:['Primula vulgaris','One of the first flowers of spring. Brimstone butterflies drink from it when they wake from winter.']
+};
+function plantFactView(){
+ let t=tank(),k=t?.cells[focusTile]?.o,p=plantFacts[k];if(!p)return dismiss();
+ let y=modalBox(272,stock[k][0]),x=X-85,[label,colour]=redLevels.LC;
+ frame(x,y,170,50,'w','d','g');spr(k,X,y+25,3);txt(p[0],X,y+56,'c');
+ let s=label+' in Britain, 2025',w=tw(s)+22,u=X-round(w/2);frame(u,y+68,w,16,'w','d','h');rect(u+5,y+72,7,6,'b');rect(u+6,y+73,5,4,colour);txt(s,u+15,y+72,'b','left');
+ frame(x,y+90,170,56,'w','d','h');txt('In real life',X,y+94,'c');textBlock(p[1],X,y+106,162);
+ frame(x,y+150,170,46,'#dff0c0','j','w');txt('In your tank',X,y+154,'j');textBlock(stock[k][3],X,y+166,162);
+ btn('Back',x,y+204,170,27,()=>show('object'),'gold')
+}
+// ---- Drawing.
+// A bright green star, seen from a little above, on a short stem.
+function starTuft(x,y,h,j){
+ let u=x+(sin(T*1.1+j*1.7)>.3?1:0),v=y-h;for(let n=0;n<h;n++)dot(x,y-n,n%3?'j':'l');
+ rect(u-3,v,7,1,'j');rect(u-1,v+1,3,1,'j');rect(u-2,v-1,5,1,j%3?'l':'m');rect(u-1,v-2,3,1,'m');dot(u-3,v-1,'l');dot(u+3,v-1,'l');rect(u,v-1,1,1,'y')
+}
+// Hornwort is a soft plume without roots, milfoil a tall feather, starwort a low cushion. A water-lily sends its stalks up to the surface.
+function bedWeedArt(k,i,old,x,y,surface){
+ let tall=old>DAY?1:old>HR?.8:.6,sway=(u,o)=>sin(T*1.1+i*.9+o*1.3+u*.08)*(1+u*.06);
+ if(k==='starwort'){for(let j=0;j<8;j++){let back=j<4,o=back?j*5+1:(j-4)*5;starTuft(x-8+o+(i+j)%2,y+(back?2:5),round((back?4+(j*3+i)%3:2+(j*3+i)%2)*tall),j)}return}
+ if(k==='waterlily'){
+  // Thin, wavy leaves stay under water. The stalks reach the pads.
+  for(let j=0;j<5;j++){let b=x-8+j*4,h=round((7+(j*5+i)%5)*tall);for(let u=0;u<h;u++){let q=round(sway(u,j));rect(b+q-(u%4<2?1:0),y+5-u,u>h-3?2:3,1,u%3?'j':'l')}}
+  if(old>HR)padSpots(i).forEach(([o],j)=>{let n=y+3-surface;for(let u=0;u<n;u++){let f=u/n;dot(x+(j-1)*2+o*f*f+sin(T*.8+i+f*3)*4*f*(1-f),y+3-u,u%6<4?'j':'a')}});
+  return
+ }
+ if(k==='hornwort'){
+  // Whorls of fine leaves curl upwards, close together at the tip.
+  for(let j=0;j<4;j++){
+   let o=[1,2,0,3][j],back=j<2,h=round((back?26+(i*5+o*7)%7:15+(i*7+o*9)%8)*tall),b=x-7+o*5+(i+o)%2,lean=(o-1.5)*.1,at=u=>b+round(sway(u,o)+lean*u);
+   for(let u=0;u<h;u++)dot(at(u),y+3-u,back?'n':'a');
+   for(let u=1+j%3;u<h;u+=h-u<8?2:3){
+    let v=at(u),q=y+3-u,r=h-u<4?2:h-u<9?3:4;
+    for(let e of [-1,1])for(let z=1;z<=r;z++)dot(v+e*z,q-(z*z>>2)+(z===4?1:0),back?z<r?'a':'j':z===1?'a':z<r?'j':(u+o)%2?'l':'m')
+   }
+   rect(at(h)-1,y+3-h,3,2,back?'j':'l');dot(at(h),y+2-h,back?'l':'m')
+  }
+  return
+ }
+ for(let j=0;j<5;j++){
+  let o=[4,0,3,1,2][j],back=j<2,h=round((34+(i*5+o*11)%13)*tall),b=x-8+o*4+(i+o)%2,at=u=>b+round(sway(u,o));
+  for(let u=0;u<h;u++)dot(at(u),y+5-u,back?'b':'c');
+  for(let u=4;u<h;u+=3){let v=at(u),q=y+5-u,r=min(5,1+(h-u>>2));for(let e of [-1,1])for(let z=1;z<=r;z++)dot(v+e*z,q-(z>>1),back?z%2?'a':'j':z>r-2?'v':'l')}
+  rect(at(h)-1,y+5-h,3,1,back?'j':'m');dot(at(h),y+4-h,back?'l':'y')
+ }
+}
+// Where the pads of a lily float, as steps from the middle of its tile. The first one after the flower is the widest.
+const padSpots=i=>[[-13+i%4,8],[3-i%3,9],[16-i%5,7]];
+function lilyPads(i,old,x,l,y,w){
+ let lift=u=>round(sin((u-l)/9+T*1.3));
+ padSpots(i).forEach(([o,r],j)=>{
+  if(j===2&&old<DAY)return;let u=clamp(x+o,l+r+1,l+w-r-2),v=y+lift(u);
+  rect(u-r+1,v+1,2*r-1,1,'n');rect(u-r,v,2*r+1,1,'a');rect(u-r+1,v-1,2*r-1,1,'j');rect(u-r+3,v-2,2*r-6,1,'l');rect(u-r+2,v-1,r-2,1,'l');dot(u+2,v-1,'a');dot(u+3,v-2,'a')
+ });
+ if(old<DAY)return;let u=clamp(x+padSpots(i)[1][0]-6,l+4,l+w-5),v=y+lift(u)-2;
+ rect(u,v-1,1,3,'j');rect(u-2,v-4,5,3,'k');rect(u-1,v-6,3,5,'k');rect(u-2,v-4,5,2,'g');rect(u-1,v-5,3,4,'g');rect(u-1,v-5,1,3,'h');rect(u+2,v-4,1,2,'f');rect(u-1,v-2,3,1,'f')
+}
+function bistortArt(i,old,x,y){
+ let v=y+round(sin(x/9+T*1.3)*.8),more=old>HR;
+ for(let j=0;j<3;j++){let u=x-5+j*5;for(let n=0;n<7+(j*3+i)%5;n++)dot(u+round(sin(T+n*.4+j)*.8),v+2+n,n%4?'c':'j')}
+ for(let [o,r] of more?[[-7,5],[6,5],[0,4]]:[[0,4]]){rect(x+o-r,v,2*r+1,1,'a');rect(x+o-r+1,v-1,2*r-1,1,'j');rect(x+o-r+2,v-2,2*r-4,1,'l');dot(x+o,v-1,'y')}
+ if(old>DAY)for(let [o,h] of [[-3,6],[5,5]]){let u=x+o;rect(u,v-3,1,2,'j');for(let n=0;n<h-2;n++)rect(u-1,v-3-n,3,1,['G','F'][(n+o)&1]);dot(u-1,v-4,'E');dot(u,v-h,'F');dot(u,v-1-h,'E')}
+}
 // Season finds, prizes and pages.
 function seasonOpen(){return !practice&&state.known.length>4}
 function seasonBook(){return state.season??={got:[],at:0,seen:'',told:''}}
@@ -6041,17 +6141,17 @@ const signatures={
  'Pool frog':{name:'Suns by the water',at:['pond'],hint:'Give it a pond with water in it.',fact:'It loves to bask beside the water, even on the hottest days.'},
  'Tree frog':{name:'Climbs the glass',hint:'It needs nothing special. Watch the glass near the back.',fact:'Sticky pads on its toes help it climb high up into trees.'},
  'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'},
- Stickleback:{name:'Glues a nest',only:'Male',at:['pondweed','crowfoot'],hint:'Only males do this. Give him pondweed or crowfoot to build with.',fact:'He sticks bits of plant together with a glue his own body makes.'},
+ Stickleback:{name:'Glues a nest',only:'Male',at:weedBed,hint:'Only males do this. Give him a water plant to build with.',fact:'He sticks bits of plant together with a glue his own body makes.'},
  Minnow:{name:'Goes to take a look',hint:'It needs nothing special. Watch it when it is awake.',fact:'When a pike comes near, a few swim up, look, and turn back.'},
  Bullhead:{name:'Guards the doorway',only:'Male',at:['riverstones'],hint:'Only males do this. Give him den stones.',fact:'Eggs hang under his stone, and he stays with them until they hatch.'},
- Perch:{name:'Drapes an egg ribbon',only:'Female',at:['driftwood','pondweed','crowfoot'],hint:'Only females do this. Give her driftwood or a water plant.',fact:'Her eggs come out in one long, lacy ribbon.'},
+ Perch:{name:'Drapes an egg ribbon',only:'Female',at:['driftwood',...weedBed],hint:'Only females do this. Give her driftwood or a water plant.',fact:'Her eggs come out in one long, lacy ribbon.'},
  'Crucian carp':{name:'Saves its breath',hint:'It needs nothing special. Watch for it to go very still.',fact:'Under winter ice it can live for months with no oxygen at all.'},
  'Arctic char':{name:'Digs in the gravel',only:'Female',at:['gravel'],hint:'Only females do this. Leave some gravel clear for her.',fact:'She scoops a hollow, lays her eggs, then fans gravel over them.'},
  Eel:{name:'Follows a scent',hint:'It needs nothing special. Watch its nose at night.',fact:'It has one of the best noses of any fish.'},
- 'Ninespine stickleback':{name:'Fans the eggs',only:'Male',at:['crowfoot','pondweed'],hint:'Only males do this. Give him crowfoot or pondweed.',fact:'He beats his fins to send fresh water over the eggs.'},
- 'Greek stickleback':{name:'Melts into the weed',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to hide in.',fact:'It stays among the plants and is hardly ever seen in the open.'},
+ 'Ninespine stickleback':{name:'Fans the eggs',only:'Male',at:weedBed,hint:'Only males do this. Give him a water plant.',fact:'He beats his fins to send fresh water over the eggs.'},
+ 'Greek stickleback':{name:'Melts into the weed',at:weedBed,hint:'Give it a water plant to hide in.',fact:'It stays among the plants and is hardly ever seen in the open.'},
  'Brook stickleback':{name:'Dives into the bed',at:['sand'],hint:'Leave some sand clear for it.',fact:'It can wriggle into soft mud and stay there for half an hour.'},
- 'Swamp minnow':{name:'Weaves through stems',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to swim through.',fact:'It lives in small ponds that are thick with plants.'},
+ 'Swamp minnow':{name:'Weaves through stems',at:weedBed,hint:'Give it a water plant to swim through.',fact:'It lives in small ponds that are thick with plants.'},
  'Fathead minnow':{name:'Scrubs the ceiling',only:'Male',at:['riverstones','driftwood','slab'],hint:'Only males do this. Give him den stones, a slab or driftwood.',fact:'He cleans the roof of his nest with a soft pad on his head.'},
  'Blackside dace':{name:'Grazes on a stone',at:['cobbles','rock','slab','riverstones'],hint:'Give it cobbles, a rock or a flat slab.',fact:'It eats mostly algae, the green film that grows on stones.'},
  'Alpine bullhead':{name:'Hunts along the bed',hint:'It needs nothing special. Watch it at night.',fact:'It hunts at night, but by day in the dark Arctic winter.'},
@@ -7579,7 +7679,7 @@ function explore(){
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
 }
 // What can be lifted or parted to look for something.
-const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed']:['rock','log','leaves','twigs'];
+const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed','hornwort']:['rock','log','leaves','twigs'];
 function startGame(mode){
  let t=tank(),p=t.pet;
  if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');
@@ -8949,8 +9049,8 @@ function revealSound(p,open,isNew=caughtNew||caughtKind){
 const aisles={
  Basics:['soil','sand','water','pond','dish','twigs','leaves','rock','coir','gravel','bark'],
  Homes:['log','nest','tent','pot','arch','hut','cave','acorn','stump','caphouse','applebox','oldwall','burrow','shell','driftwood','castle','bucket','cork','cobbles','riverstones','claypipe',...bigHomes],
- Plants:['grass','moss','flower','frond','clover','reeds','berry','shroom','cactus','lily','windfall','heather','thrift','kelp','coral','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot'],
- Extras:['lamp','lantern','bridge','prism','branch','seeds','slab','seaglass','duckweed','airstone','hoop','paddle']
+ Plants:['grass','moss','flower','frond','clover','reeds','berry','shroom','cactus','lily','windfall','heather','thrift','kelp','coral','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'],
+ Extras:['lamp','lantern','bridge','prism','branch','seeds','slab','seaglass','airstone','hoop','paddle']
 },aisleNames=keys(aisles),aisleOf=k=>max(0,aisleNames.findIndex(a=>aisles[a].includes(k)));
 // Supplies that arrive with a later area, as positions in areas.
 const arrivals=Object.fromEntries([...['coir','gravel','bark','nettle','sage','thyme','parsley','cotton','ivy','cork','cobbles'].map(k=>[k,1]),...['seeds','windfall','applebox','oldwall','branch','burrow','heather','slab'].map(k=>[k,2]),...['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket'].map(k=>[k,4])]);
@@ -8997,7 +9097,7 @@ function store(){
  page.items.forEach((k,i)=>{
  let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
  frame(x,v,41,43,active?'y':shut(k)?'p':'w',active?'j':'d',active?'m':'g');
- if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
+ if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
  if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
  if(wants.includes(k))ringMark(x,v,41,43);
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
@@ -9188,11 +9288,11 @@ const diets={
  Earthworm:{leaves:'Old leaves',moss:'Crumbly soil',grass:'Old roots',log:'Soft bark',windfall:'Soft fruit'},
  'Moss sprite':{moss:'Moss tea',log:'Toasted fungi',shroom:'Toasted fungi',berry:'Berries',flower:'Petal cake'},
  'Ember drake':{rock:'Hot embers',slab:'Hot embers',twigs:'Charcoal',log:'Charcoal',prism:'Crystal crumbs'},
- Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas'},
- Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies'},
+ Stickleback:{pondweed:'Water fleas',crowfoot:'Water fleas',duckweed:'Water fleas',hornwort:'Water fleas',milfoil:'Water fleas',starwort:'Water fleas'},
+ Minnow:{crowfoot:'Mayfly larvae',pondweed:'Water fleas',duckweed:'Little flies',hornwort:'Water fleas',milfoil:'Mayfly larvae',starwort:'Water fleas',waterlily:'Little flies',bistort:'Little flies'},
  Bullhead:{riverstones:'Freshwater shrimps',cobbles:'Caddis larvae',rock:'Caddis larvae',driftwood:'Freshwater shrimps'},
- Perch:{driftwood:'Little shrimps',pondweed:'Mayfly larvae',cobbles:'Caddis larvae',crowfoot:'Mayfly larvae'},
- 'Crucian carp':{duckweed:'Soft weed',pondweed:'Water fleas',crowfoot:'Soft weed',driftwood:'Tiny worms'},
+ Perch:{driftwood:'Little shrimps',pondweed:'Mayfly larvae',cobbles:'Caddis larvae',crowfoot:'Mayfly larvae',hornwort:'Little shrimps',milfoil:'Mayfly larvae',waterlily:'Mayfly larvae'},
+ 'Crucian carp':{duckweed:'Soft weed',pondweed:'Water fleas',crowfoot:'Soft weed',driftwood:'Tiny worms',hornwort:'Water fleas',milfoil:'Water fleas',starwort:'Soft weed',waterlily:'Soft weed',bistort:'Soft weed'},
  'Arctic char':{cobbles:'Mayfly larvae',rock:'Little shrimps',crowfoot:'Mayfly larvae',driftwood:'Little shrimps'},
  Eel:{riverstones:'River snails',driftwood:'Little shrimps',shell:'River snails',cobbles:'Caddis larvae'}
 };
@@ -9235,7 +9335,7 @@ const influences={
  Minnow:'Crowfoot shelters more mayfly larvae.',
  Bullhead:'Shrimps gather faster under the den stones.',
  Perch:'Shrimps gather faster around the sunken wood.',
- 'Crucian carp':'Duckweed spreads faster over the water.',
+ 'Crucian carp':'Soft weed grows faster on the water.',
  'Arctic char':'Mayfly larvae gather faster between the cobbles.',
  Eel:'River snails gather faster under the den stones.'
 };
@@ -9371,8 +9471,8 @@ function growGarden(t,fit,growing,at,end,h){
 // Living terrariums: what a tank grows by itself, how wood and stone age, the tiny life in it, and its picture album.
 // Nothing here is an item. It is never packed, sold or counted in stats(), so it cannot spoil a habitat or earn coins.
 // a.turf is the ground cover on an empty tile and a.lush its hours of growth. a.age counts damp hours of wood and stone, a.grey dry ones.
-const turfNames={grass:'Young grass',moss:'Moss',clover:'Clover',fern:'Little ferns',crust:'Living crust',weed:'Pondweed shoots',float:'Floating leaves'},turfKinds=keys(turfNames),
-turfFrom={grass:'grass',moss:'moss',clover:'clover',frond:'fern',pondweed:'weed',crowfoot:'weed',duckweed:'float'},
+const turfNames={grass:'Young grass',moss:'Moss',clover:'Clover',fern:'Little ferns',crust:'Living crust',weed:'Water weed shoots',float:'Floating leaves',star:'Starwort carpet'},turfKinds=keys(turfNames),
+turfFrom={grass:'grass',moss:'moss',clover:'clover',frond:'fern',pondweed:'weed',crowfoot:'weed',hornwort:'weed',milfoil:'weed',starwort:'star',duckweed:'float'},
 woody=['log','twigs','branch','stump','driftwood','applebox','cork','burrow','bigLog','bigRoots','rowboatWreck'],stony=['rock','slab','oldwall','cobbles','cave','arch','pot','riverstones','temple','grotto','oldJar'],
 FULLTURF=72,OLDWOOD=240,DRYWOOD=120,ageSteps=[24,72,168],SETTLED=25,EASE=.35,albumDays=[0,1,3,7,14,30,60,120,240];
 const ages=k=>woody.includes(k)||stony.includes(k),ageStep=a=>ageSteps.filter(h=>(a.age||0)>=h).length,covered=a=>!!a.turf&&a.lush>=36;
@@ -9382,7 +9482,7 @@ const easing=t=>EASE*(t.life?.bal||0)/100;
 // Self-sown cover never takes more than a third of a land tank, so critters keep room to walk and be seen.
 const roomToGrow=t=>t.cells.filter(a=>a.turf).length<t.cells.length*(t.water?.4:.34);
 // Seeds only take now and then: each empty tile has a turn every fourth day.
-const seedDay=(i,end)=>(i*5+floor(end/DAY)*3)%4===0,staysBare=(k,i)=>(i*37+11)%10<({crust:3,weed:5,float:3}[k]??3);
+const seedDay=(i,end)=>(i*5+floor(end/DAY)*3)%4===0,staysBare=(k,i)=>(i*37+11)%10<({crust:3,weed:5,float:3,star:1}[k]??3);
 function seedNear(t,i){
  let bed=bedTile(i);
  return neighbors(i,t).flatMap(j=>{let b=t.cells[j],k=turfFrom[b.o]||(b.lush>=36?b.turf:'');return k&&(!t.water||(k==='float'?surfaceTile(i)&&surfaceTile(j):bed))?[k]:[]})
@@ -9484,7 +9584,7 @@ function coverArt(t,l,top){
  still(t,'cover',t.cells.map(a=>coverStage(a)?a.turf[0]+a.turf[1]+coverStage(a):'').join(),l-4,top-14,w+8,h+20,()=>{for(let [i,a] of tilesOf(t))turfArt(t,i,a)})
 }
 function turfArt(t,i,a){
- let n=coverStage(a),k=a.turf;if(!n||['weed','float'].includes(k))return;
+ let n=coverStage(a),k=a.turf;if(!n||['weed','float','star'].includes(k))return;
  let [x,y]=tilePoint(i),r=rng(i*613+97),spots=[];
  // Patches reach out to a neighbour with the same cover, so that they join into one carpet.
  for(let j=0;j<[0,2,5,8,11][n];j++)spots.push([x-8+r(17),y-5+r(12)]);
@@ -9560,6 +9660,8 @@ function shootArt(t,i,a,l,y){
  let n=coverStage(a);if(!n)return;
  if(a.turf==='float'){let x=l+10+tileCol[i]*20;for(let j=0;j<n+1;j++){let u=x-8+(j*7+i*5)%17,v=y+1+round(sin((u-l)/9+T*1.3)+.7*sin((u-l)/4-T*1.9));rect(u,v-1,3,2,j%2?'l':'m');dot(u+1,v-2,'y');if(j%2)dot(u+1,v+2,'#8fae7a')}return}
  let [x,v]=tilePoint(i);
+ // Starwort stays low and closes up into a bright carpet.
+ if(a.turf==='star'){for(let j=0;j<1+n*2;j++)starTuft(x-7+(j*6+i*3)%16,v+(j%2?1:5),1+(j+i)%2,j);return}
  for(let j=0;j<n+1;j++){
  let b=x-7+(j*5+i*3)%15,z=2+n*3+(j*7+i)%4;
  for(let q=0;q<z;q++){let u=b+round(sin(T*1.2+i+j+q*.12)*q*.09);dot(u,v+4-q,j%2?'a':'j');if(q%3===2)for(let e of [-1,1])dot(u+e,v+4-q,q>z-4?'m':'l')}
@@ -12574,7 +12676,7 @@ const work={
  Minnow:['Fly catching','Any plant in the water','Keeps the water clearer and helps two nearby plants.','drop'],
  Bullhead:['Stone keeping','Den stones on gravel','Eats scraps between the stones and keeps the water clearer.','riverstones'],
  Perch:['Patrolling','Driftwood on the bed','Chases pests off the wood and helps a nearby plant.','driftwood'],
- 'Crucian carp':['Weed grazing','Duckweed on the water','Nibbles back the weed, so the water stays clearer.','duckweed'],
+ 'Crucian carp':['Weed grazing','A floating plant','Nibbles back the weed, so the water stays clearer.','duckweed'],
  'Arctic char':['Sweeping stones','Cobbles on the bed','Sweeps the cobbles clean with its tail.','cobbles'],
  Eel:['Night cleaning','Den stones beside sand','Eats scraps on the bed by night and keeps the water clearer.','riverstones']
 };
@@ -12602,10 +12704,10 @@ function projectTile(t,i,n,c){
  case 'Ember drake':return ['rock','slab'].includes(a.o)&&c.deg>=36;
  case 'Scorpion':return a.o==='rock'&&c.deg>=24;
  case 'Stickleback':return a.o==='pondweed';
- case 'Minnow':return ['pondweed','crowfoot','duckweed'].includes(a.o);
+ case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
  case 'Bullhead':case 'Eel':{let g=t.pet.kind==='Eel'?'sand':'gravel';return a.o==='riverstones'&&(a.g===g||neighbors(i,t).some(j=>t.cells[j].g===g))}
  case 'Perch':return a.o==='driftwood';
- case 'Crucian carp':return a.o==='duckweed';
+ case 'Crucian carp':return afloat.includes(a.o);
  case 'Arctic char':return a.o==='cobbles'
  }
 }
@@ -12716,7 +12818,7 @@ function tend(t,p,end){
  case 'Bullhead':case 'Perch':case 'Arctic char':case 'Eel':
  t.soiling=max(0,(t.soiling||0)-1);a.boostUntil=end+HR;if(plant)enrich(plant);text={Bullhead:'I ate the scraps under my stones.',Perch:'I chased the pests off my driftwood.','Arctic char':'I swept my stones clean with my tail.',Eel:'I ate the scraps along the river bed.'}[p.kind];break;
  case 'Crucian carp':
- t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);text='I nibbled the duckweed into shape.';break;
+ t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);text='I nibbled the floating leaves into shape.';break;
  case 'Hermit crab':case 'Scorpion':{
  let patch=[a,...others].find(b=>b.g==='sand'),crab=p.kind==='Hermit crab';t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(patch)patch.trail=min(12,(patch.trail||0)+2);if(plant)enrich(plant);
  text=crab?patch?'I sifted the sand and left tiny tracks.':'I tidied up around my shell.':patch?'I left tracks on my night patrol.':'I caught the pests under my rock.';break
@@ -12872,13 +12974,13 @@ function homeStep(t,c,p,get){
  }
  return {
  Pondweed:()=>add('pondweed',who+' wants weed to hide in. Plant '+more+' more pondweed on the bed.'),'Water plants':()=>add('crowfoot',who+' likes plants that sway. Plant '+more+' more.'),Gravel:()=>add('gravel',who+' likes a stony bed. Lay '+more+' more gravel.'),
- Driftwood:()=>add('driftwood',who+' likes to wait beside sunken wood. Add some driftwood.'),Duckweed:()=>add('duckweed',who+' likes some shade. Float duckweed on the water.'),Cobbles:()=>add('cobbles',who+' swims among cobbles. Add '+(more>1?'two.':'one more.')),
+ Driftwood:()=>add('driftwood',who+' likes to wait beside sunken wood. Add some driftwood.'),'Floating plant':()=>add('duckweed',who+' likes some shade. Float duckweed on the water.'),Cobbles:()=>add('cobbles',who+' swims among cobbles. Add '+(more>1?'two.':'one more.')),
  'Den stones':()=>add('riverstones',who+' hides under stones. Add '+more+' more den stone'+(more===1?'':'s')+'.'),'Clean water':()=>['The water is too cloudy for '+own+'. Tap here to change some.',openWaterTank],
  Soil:()=>add('soil',who+' needs a patch of soil.'),Sand:()=>add('sand',t.water?who+' likes a sandy bed. Lay '+more+' more sand.':who+' needs dry sand to lie on.'),
  'Leaf litter':()=>add('leaves',who+' hides under leaf litter. Add '+(goal>1?more+' more pile'+(more===1?'':'s'):'some on the soil')+'.'),
  Cover:()=>add(more===1?'twigs':'log',who+' wants '+more+' more cover. '+(more===1?'Twigs will do.':'Try a log.')),
  'Grass tufts':()=>add(plot?'grass':'soil',plot?who+' lives in tall grass. Plant '+more+' more tuft'+(more===1?'':'s')+'.':'Grass needs bare soil. Lay some more first.'),
- Flower:()=>add('flower',who+' looks for flowers. Plant one.'),Flowers:()=>add('flower',who+' sips from flowers. Plant '+more+' more.'),
+ Flower:()=>add('flower',who+' looks for flowers. Plant a primrose.'),Flowers:()=>add('flower',who+' sips from flowers. Plant '+more+' more primrose'+(more>1?'s':'')+'.'),
  'Wet tiles':()=>add('water',who+' needs a drink nearby. Water some soil.'),
  Greenery:()=>add(plot?'grass':'soil',who+' wants '+more+' more greenery. '+(plot?'Try grass on soil.':'Lay more soil for grass.')),
  'Large tank':()=>[who+' needs a large tank. '+(rackFree()>0?'Tap here to enlarge this one.':'Tap to see the rack.'),()=>show(rackFree()>0?'enlarge':'bigrack')],
@@ -12966,7 +13068,7 @@ const tastes={
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
  let [cold,warm]=rangeOf(p.kind,p).map((d,i)=>i?floor((d-16)/2):Math.ceil((d-16)/2)),lo=heat[(s>>3)&1],hi=min(lo+2,warm);lo=max(cold,min(lo,hi-2));
- return {food:food[s&1],bed:bed[(s>>1)&1],decor:p.breed&&kindLikes[idOf(p)]||decor[(s>>2)&1],lo,hi}
+ return {food:food[s&1],bed:bed[(s>>1)&1],decor:p.breed&&kindLikes[idOf(p)]||p.fond||decor[(s>>2)&1],lo,hi}
 }
 function favouriteFood(p){return diets[p.kind][preferences(p).food]}
 function foodTile(t,p){
@@ -12988,7 +13090,7 @@ function bayFit(t,c=stats(t),n=now()){
  function moisture(count){requirement(c.moist>=count,'Add moss or water pairs of soil tiles. Need '+count+' moisture, have '+c.moist+'.','moss')}
  let off=tempOff(k,c,p),told=false;
  function warmth(){if(off&&!told){told=true;let a=heatTip(t,c,off,k,p);requirement(false,a.tip,a.item)}}
- function flowers(){requirement(c.flower,'Plant a flower for nectar and shelter.','flower')}
+ function flowers(){requirement(c.flower,'Plant a primrose for nectar and shelter.','flower')}
  function litter(){requirement(c.soil,'Lay a patch of soil.','soil');requirement(c.leaves,'Put down leaf litter.','leaves')}
  function grass(){requirement(c.grass>=2,'Plant two grass tufts on soil. You have '+c.grass+'.',c.soil>c.grass?'grass':'soil')}
  function cloudy(){requirement(c.clean>=CLOUDY,'The water is cloudy. Change some of it in Care.','water tank')}
@@ -13055,18 +13157,18 @@ function bayFit(t,c=stats(t),n=now()){
  requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.moist<=3,'Too damp for my fire. Pack wet items or let soil dry.','pack');break;
  case 'Stickleback':
  cloudy();requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.sand>=3,'Lay sand on three tiles of the bed. You have '+c.sand+'.','sand');warmth();
- requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to weave between.','crowfoot');break;
+ requirement(weeds(c)>=3,'Plant a third water plant to weave between.','crowfoot');break;
  case 'Minnow':
- cloudy();requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.pondweed+c.crowfoot>=2,'Plant two water plants. You have '+(c.pondweed+c.crowfoot)+'.','crowfoot');warmth();
+ cloudy();requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');requirement(weeds(c)>=2,'Plant two water plants. You have '+weeds(c)+'.','crowfoot');warmth();
  requirement(c.gravel>=6,'Lay gravel on six tiles for a clean, stony bed.','gravel');break;
  case 'Bullhead':
  cloudy();requirement(c.riverstones>=2,'Add two den stones to hide under. You have '+c.riverstones+'.','riverstones');requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
  requirement(c.gravel>=6,'Lay gravel on six tiles so I can settle into it.','gravel');break;
  case 'Perch':
- cloudy();requirement(c.driftwood,'Sink a piece of driftwood to wait beside.','driftwood');requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.gravel>=3,'Lay gravel on three tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
- requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to hide my stripes.','crowfoot');break;
+ cloudy();requirement(c.driftwood,'Sink a piece of driftwood to wait beside.','driftwood');requirement(weeds(c)>=2,'Plant two water plants to hide in. You have '+weeds(c)+'.','pondweed');requirement(c.gravel>=3,'Lay gravel on three tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
+ requirement(weeds(c)>=3,'Plant a third water plant to hide my stripes.','crowfoot');break;
  case 'Crucian carp':
- cloudy();requirement(c.pondweed>=3,'Plant three pondweed. You have '+c.pondweed+'.','pondweed');requirement(c.duckweed,'Float some duckweed on top for shade.','duckweed');requirement(c.sand>=4,'Lay sand on four tiles of the bed. You have '+c.sand+'.','sand');warmth();
+ cloudy();requirement(weeds(c)>=3,'Plant three water plants. You have '+weeds(c)+'.','pondweed');requirement(floatPlants(c),'Float a plant on top for shade.','duckweed');requirement(c.sand>=4,'Lay sand on four tiles of the bed. You have '+c.sand+'.','sand');warmth();
  requirement(c.sand>=6,'Lay sand on six tiles so I can sift for food.','sand');break;
  case 'Arctic char':
  cloudy();requirement(c.gravel>=6,'Lay gravel on six tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.cobbles>=2,'Add two cobbles. You have '+c.cobbles+'.','cobbles');warmth();
@@ -13311,10 +13413,10 @@ function needRows(k,c){
  'Moss sprite':[['Moss',c.moss,6],['Log',c.log,1]],
  'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.deg,36]],
  Stickleback:[['Pondweed',c.pondweed,2],['Sand',c.sand,3],['Clean water',c.clean,CLOUDY]],
- Minnow:[['Gravel',c.gravel,4],['Water plants',c.pondweed+c.crowfoot,2],['Clean water',c.clean,CLOUDY]],
+ Minnow:[['Gravel',c.gravel,4],['Water plants',weeds(c),2],['Clean water',c.clean,CLOUDY]],
  Bullhead:[['Den stones',c.riverstones,2],['Gravel',c.gravel,4],['Clean water',c.clean,CLOUDY]],
- Perch:[['Driftwood',c.driftwood,1],['Pondweed',c.pondweed,2],['Gravel',c.gravel,3],['Clean water',c.clean,CLOUDY]],
- 'Crucian carp':[['Pondweed',c.pondweed,3],['Duckweed',c.duckweed,1],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
+ Perch:[['Driftwood',c.driftwood,1],['Water plants',weeds(c),2],['Gravel',c.gravel,3],['Clean water',c.clean,CLOUDY]],
+ 'Crucian carp':[['Water plants',weeds(c),3],['Floating plant',floatPlants(c),1],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
  'Arctic char':[['Gravel',c.gravel,6],['Cobbles',c.cobbles,2],['Warmth',c.deg,14,true],['Clean water',c.clean,CLOUDY]],
  Eel:[['Den stones',c.riverstones,2],['Sand',c.sand,4],['Light',c.light,3,true],['Clean water',c.clean,CLOUDY]]
  })[k]
@@ -14875,7 +14977,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,roomstyle:roomStyleView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

@@ -20,13 +20,13 @@ function homeStep(t,c,p,get){
  }
  return {
  Pondweed:()=>add('pondweed',who+' wants weed to hide in. Plant '+more+' more pondweed on the bed.'),'Water plants':()=>add('crowfoot',who+' likes plants that sway. Plant '+more+' more.'),Gravel:()=>add('gravel',who+' likes a stony bed. Lay '+more+' more gravel.'),
- Driftwood:()=>add('driftwood',who+' likes to wait beside sunken wood. Add some driftwood.'),Duckweed:()=>add('duckweed',who+' likes some shade. Float duckweed on the water.'),Cobbles:()=>add('cobbles',who+' swims among cobbles. Add '+(more>1?'two.':'one more.')),
+ Driftwood:()=>add('driftwood',who+' likes to wait beside sunken wood. Add some driftwood.'),'Floating plant':()=>add('duckweed',who+' likes some shade. Float duckweed on the water.'),Cobbles:()=>add('cobbles',who+' swims among cobbles. Add '+(more>1?'two.':'one more.')),
  'Den stones':()=>add('riverstones',who+' hides under stones. Add '+more+' more den stone'+(more===1?'':'s')+'.'),'Clean water':()=>['The water is too cloudy for '+own+'. Tap here to change some.',openWaterTank],
  Soil:()=>add('soil',who+' needs a patch of soil.'),Sand:()=>add('sand',t.water?who+' likes a sandy bed. Lay '+more+' more sand.':who+' needs dry sand to lie on.'),
  'Leaf litter':()=>add('leaves',who+' hides under leaf litter. Add '+(goal>1?more+' more pile'+(more===1?'':'s'):'some on the soil')+'.'),
  Cover:()=>add(more===1?'twigs':'log',who+' wants '+more+' more cover. '+(more===1?'Twigs will do.':'Try a log.')),
  'Grass tufts':()=>add(plot?'grass':'soil',plot?who+' lives in tall grass. Plant '+more+' more tuft'+(more===1?'':'s')+'.':'Grass needs bare soil. Lay some more first.'),
- Flower:()=>add('flower',who+' looks for flowers. Plant one.'),Flowers:()=>add('flower',who+' sips from flowers. Plant '+more+' more.'),
+ Flower:()=>add('flower',who+' looks for flowers. Plant a primrose.'),Flowers:()=>add('flower',who+' sips from flowers. Plant '+more+' more primrose'+(more>1?'s':'')+'.'),
  'Wet tiles':()=>add('water',who+' needs a drink nearby. Water some soil.'),
  Greenery:()=>add(plot?'grass':'soil',who+' wants '+more+' more greenery. '+(plot?'Try grass on soil.':'Lay more soil for grass.')),
  'Large tank':()=>[who+' needs a large tank. '+(rackFree()>0?'Tap here to enlarge this one.':'Tap to see the rack.'),()=>show(rackFree()>0?'enlarge':'bigrack')],
@@ -114,7 +114,7 @@ const tastes={
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
  let [cold,warm]=rangeOf(p.kind,p).map((d,i)=>i?floor((d-16)/2):Math.ceil((d-16)/2)),lo=heat[(s>>3)&1],hi=min(lo+2,warm);lo=max(cold,min(lo,hi-2));
- return {food:food[s&1],bed:bed[(s>>1)&1],decor:p.breed&&kindLikes[idOf(p)]||decor[(s>>2)&1],lo,hi}
+ return {food:food[s&1],bed:bed[(s>>1)&1],decor:p.breed&&kindLikes[idOf(p)]||p.fond||decor[(s>>2)&1],lo,hi}
 }
 function favouriteFood(p){return diets[p.kind][preferences(p).food]}
 function foodTile(t,p){
@@ -136,7 +136,7 @@ function bayFit(t,c=stats(t),n=now()){
  function moisture(count){requirement(c.moist>=count,'Add moss or water pairs of soil tiles. Need '+count+' moisture, have '+c.moist+'.','moss')}
  let off=tempOff(k,c,p),told=false;
  function warmth(){if(off&&!told){told=true;let a=heatTip(t,c,off,k,p);requirement(false,a.tip,a.item)}}
- function flowers(){requirement(c.flower,'Plant a flower for nectar and shelter.','flower')}
+ function flowers(){requirement(c.flower,'Plant a primrose for nectar and shelter.','flower')}
  function litter(){requirement(c.soil,'Lay a patch of soil.','soil');requirement(c.leaves,'Put down leaf litter.','leaves')}
  function grass(){requirement(c.grass>=2,'Plant two grass tufts on soil. You have '+c.grass+'.',c.soil>c.grass?'grass':'soil')}
  function cloudy(){requirement(c.clean>=CLOUDY,'The water is cloudy. Change some of it in Care.','water tank')}
@@ -203,18 +203,18 @@ function bayFit(t,c=stats(t),n=now()){
  requirement(c.sand>=4,'Lay sand on four tiles. You have '+c.sand+'.','sand');requirement(c.moist<=3,'Too damp for my fire. Pack wet items or let soil dry.','pack');break;
  case 'Stickleback':
  cloudy();requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.sand>=3,'Lay sand on three tiles of the bed. You have '+c.sand+'.','sand');warmth();
- requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to weave between.','crowfoot');break;
+ requirement(weeds(c)>=3,'Plant a third water plant to weave between.','crowfoot');break;
  case 'Minnow':
- cloudy();requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.pondweed+c.crowfoot>=2,'Plant two water plants. You have '+(c.pondweed+c.crowfoot)+'.','crowfoot');warmth();
+ cloudy();requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');requirement(weeds(c)>=2,'Plant two water plants. You have '+weeds(c)+'.','crowfoot');warmth();
  requirement(c.gravel>=6,'Lay gravel on six tiles for a clean, stony bed.','gravel');break;
  case 'Bullhead':
  cloudy();requirement(c.riverstones>=2,'Add two den stones to hide under. You have '+c.riverstones+'.','riverstones');requirement(c.gravel>=4,'Lay gravel on four tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
  requirement(c.gravel>=6,'Lay gravel on six tiles so I can settle into it.','gravel');break;
  case 'Perch':
- cloudy();requirement(c.driftwood,'Sink a piece of driftwood to wait beside.','driftwood');requirement(c.pondweed>=2,'Plant two pondweed to hide in. You have '+c.pondweed+'.','pondweed');requirement(c.gravel>=3,'Lay gravel on three tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
- requirement(c.pondweed+c.crowfoot>=3,'Plant a third water plant to hide my stripes.','crowfoot');break;
+ cloudy();requirement(c.driftwood,'Sink a piece of driftwood to wait beside.','driftwood');requirement(weeds(c)>=2,'Plant two water plants to hide in. You have '+weeds(c)+'.','pondweed');requirement(c.gravel>=3,'Lay gravel on three tiles of the bed. You have '+c.gravel+'.','gravel');warmth();
+ requirement(weeds(c)>=3,'Plant a third water plant to hide my stripes.','crowfoot');break;
  case 'Crucian carp':
- cloudy();requirement(c.pondweed>=3,'Plant three pondweed. You have '+c.pondweed+'.','pondweed');requirement(c.duckweed,'Float some duckweed on top for shade.','duckweed');requirement(c.sand>=4,'Lay sand on four tiles of the bed. You have '+c.sand+'.','sand');warmth();
+ cloudy();requirement(weeds(c)>=3,'Plant three water plants. You have '+weeds(c)+'.','pondweed');requirement(floatPlants(c),'Float a plant on top for shade.','duckweed');requirement(c.sand>=4,'Lay sand on four tiles of the bed. You have '+c.sand+'.','sand');warmth();
  requirement(c.sand>=6,'Lay sand on six tiles so I can sift for food.','sand');break;
  case 'Arctic char':
  cloudy();requirement(c.gravel>=6,'Lay gravel on six tiles of the bed. You have '+c.gravel+'.','gravel');requirement(c.cobbles>=2,'Add two cobbles. You have '+c.cobbles+'.','cobbles');warmth();
@@ -459,10 +459,10 @@ function needRows(k,c){
  'Moss sprite':[['Moss',c.moss,6],['Log',c.log,1]],
  'Ember drake':[['Hot stones',c.rock+c.slab,2],['Warmth',c.deg,36]],
  Stickleback:[['Pondweed',c.pondweed,2],['Sand',c.sand,3],['Clean water',c.clean,CLOUDY]],
- Minnow:[['Gravel',c.gravel,4],['Water plants',c.pondweed+c.crowfoot,2],['Clean water',c.clean,CLOUDY]],
+ Minnow:[['Gravel',c.gravel,4],['Water plants',weeds(c),2],['Clean water',c.clean,CLOUDY]],
  Bullhead:[['Den stones',c.riverstones,2],['Gravel',c.gravel,4],['Clean water',c.clean,CLOUDY]],
- Perch:[['Driftwood',c.driftwood,1],['Pondweed',c.pondweed,2],['Gravel',c.gravel,3],['Clean water',c.clean,CLOUDY]],
- 'Crucian carp':[['Pondweed',c.pondweed,3],['Duckweed',c.duckweed,1],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
+ Perch:[['Driftwood',c.driftwood,1],['Water plants',weeds(c),2],['Gravel',c.gravel,3],['Clean water',c.clean,CLOUDY]],
+ 'Crucian carp':[['Water plants',weeds(c),3],['Floating plant',floatPlants(c),1],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
  'Arctic char':[['Gravel',c.gravel,6],['Cobbles',c.cobbles,2],['Warmth',c.deg,14,true],['Clean water',c.clean,CLOUDY]],
  Eel:[['Den stones',c.riverstones,2],['Sand',c.sand,4],['Light',c.light,3,true],['Clean water',c.clean,CLOUDY]]
  })[k]

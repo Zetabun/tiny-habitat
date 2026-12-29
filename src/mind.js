@@ -190,7 +190,7 @@ const work={
  Minnow:['Fly catching','Any plant in the water','Keeps the water clearer and helps two nearby plants.','drop'],
  Bullhead:['Stone keeping','Den stones on gravel','Eats scraps between the stones and keeps the water clearer.','riverstones'],
  Perch:['Patrolling','Driftwood on the bed','Chases pests off the wood and helps a nearby plant.','driftwood'],
- 'Crucian carp':['Weed grazing','Duckweed on the water','Nibbles back the weed, so the water stays clearer.','duckweed'],
+ 'Crucian carp':['Weed grazing','A floating plant','Nibbles back the weed, so the water stays clearer.','duckweed'],
  'Arctic char':['Sweeping stones','Cobbles on the bed','Sweeps the cobbles clean with its tail.','cobbles'],
  Eel:['Night cleaning','Den stones beside sand','Eats scraps on the bed by night and keeps the water clearer.','riverstones']
 };
@@ -218,10 +218,10 @@ function projectTile(t,i,n,c){
  case 'Ember drake':return ['rock','slab'].includes(a.o)&&c.deg>=36;
  case 'Scorpion':return a.o==='rock'&&c.deg>=24;
  case 'Stickleback':return a.o==='pondweed';
- case 'Minnow':return ['pondweed','crowfoot','duckweed'].includes(a.o);
+ case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
  case 'Bullhead':case 'Eel':{let g=t.pet.kind==='Eel'?'sand':'gravel';return a.o==='riverstones'&&(a.g===g||neighbors(i,t).some(j=>t.cells[j].g===g))}
  case 'Perch':return a.o==='driftwood';
- case 'Crucian carp':return a.o==='duckweed';
+ case 'Crucian carp':return afloat.includes(a.o);
  case 'Arctic char':return a.o==='cobbles'
  }
 }
@@ -332,7 +332,7 @@ function tend(t,p,end){
  case 'Bullhead':case 'Perch':case 'Arctic char':case 'Eel':
  t.soiling=max(0,(t.soiling||0)-1);a.boostUntil=end+HR;if(plant)enrich(plant);text={Bullhead:'I ate the scraps under my stones.',Perch:'I chased the pests off my driftwood.','Arctic char':'I swept my stones clean with my tail.',Eel:'I ate the scraps along the river bed.'}[p.kind];break;
  case 'Crucian carp':
- t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);text='I nibbled the duckweed into shape.';break;
+ t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);text='I nibbled the floating leaves into shape.';break;
  case 'Hermit crab':case 'Scorpion':{
  let patch=[a,...others].find(b=>b.g==='sand'),crab=p.kind==='Hermit crab';t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(patch)patch.trail=min(12,(patch.trail||0)+2);if(plant)enrich(plant);
  text=crab?patch?'I sifted the sand and left tiny tracks.':'I tidied up around my shell.':patch?'I left tracks on my night patrol.':'I caught the pests under my rock.';break

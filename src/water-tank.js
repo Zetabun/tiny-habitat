@@ -4,7 +4,7 @@
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
 const fishOpen=(s=state)=>s.known.length>=6||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
-function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
+function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
 function fillTank(t){
@@ -46,7 +46,7 @@ function wetPlace(t,k,i){
  let a=t.cells[i];
  if(k==='water')return 'Change the water in Care';
  if(!aquatic.includes(k))return 'Not for a water tank';
- if(k==='duckweed')return !surfaceTile(i)?'Duckweed floats on top':a.o?'There is already an item here':'';
+ if(afloat.includes(k))return !surfaceTile(i)?stock[k][0]+' floats on top':a.o?'There is already an item here':'';
  if(!bedTile(i))return 'Put it on the river bed';
  if(layable(k))return a.g?'Pack this ground first':'';
  let all=footprint(k,i);if(all.some(j=>!t.cells[j]))return 'Needs '+hideouts[k].w+' tiles side by side';
@@ -56,7 +56,7 @@ function wetPlace(t,k,i){
 // The tile under a tap. Things go on the bed or the surface, whichever they belong to, and a tall plant can be tapped anywhere.
 function wetTile(t,x,y){
  let c=floor((x-X+80)/20),r=floor((y-Y+68)/16);if(c<0||c>7||r>7||r<-1)return -1;r=max(0,r);
- let k=tool==='move'?relocating?.k:tool;if(k==='duckweed')return c;if(aquatic.includes(k))return max(r,BED)*8+(hideouts[k]?min(c,8-hideouts[k].w):c);
+ let k=tool==='move'?relocating?.k:tool;if(afloat.includes(k))return c;if(aquatic.includes(k))return max(r,BED)*8+(hideouts[k]?min(c,8-hideouts[k].w):c);
  if(r<2&&t.cells[c].o)return c;if(r>=3&&r<BED&&leafy(t.cells[BED*8+c]))return BED*8+c;
  let big=t.cells[r*8+c].o?-1:hideUnder(c,r)(t);if(big>=0)return big;
  return r*8+c
@@ -134,12 +134,12 @@ function paintWater(t,c,build,mini){
  for(let i=0;i<9;i++)alpha(.35,()=>dot(l+(i*37+T*(1.5+i%3))%w,y+16+(i*29)%(deep-52)+round(sin(T*.6+i)*3),'w'));
  filterArt(t,l,y,h);
  // Back to front, so whatever is nearest covers the rest.
- if(!build)for(let [i,a] of tilesOf(t))if(a.turf==='weed')shootArt(t,i,a,l,y);
+ if(!build)for(let [i,a] of tilesOf(t))if(a.turf==='weed'||a.turf==='star')shootArt(t,i,a,l,y);
  for(let [i,a] of tilesOf(t))if(a.o&&!surfaceTile(i)){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
@@ -147,6 +147,7 @@ function paintWater(t,c,build,mini){
  for(let [i,a] of t.cells.entries())if(a.o==='duckweed')floaters(t,i,a,l,y);else if(a.turf==='float'&&!build)shootArt(t,i,a,l,y);
  if(t.brood&&!build)wetNest(t);
  ripples(l,y,w);
+ for(let [i,a] of t.cells.entries())if(a.o==='bistort')bistortArt(i,now()-a.at,l+10+tileCol[i]*20,y);else if(a.o==='waterlily'&&now()-a.at>HR)lilyPads(i,now()-a.at,tilePoint(i)[0],l,y,w);
  if(!build&&(t.displays||[]).length)findArt(t);
  wetTint(t,l,y,w,deep+2);
  if(changedAt>T-1.6&&t===tank()){let f=(T-changedAt)/1.6;alpha(.5*(1-f),()=>rect(l,y,w,deep,'#d8fbff'));for(let j=0;j<12;j++)bubble(l+8+j*13,y+f*(40+j%4*13),1+j%2)}

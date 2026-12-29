@@ -24,6 +24,7 @@ function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,
  coat:c.coat??rollColour(),stats:[...(c.stats||[5,5,5,5,5])],aged:c.aged||0,gen:c.gen||0,look:c.look?[...c.look]:rollLook(c.kind)};
  for(let k of ['gender','trait','seed'])if(c[k]!=null)p[k]=c[k];
+ let fond=!c.breed&&c.seed!=null&&fonds[c.kind]?.[(c.seed>>4)&3];if(fond)p.fond=fond;
  if(c.breed)p.breed=c.breed;if(c.moonlit)p.moonlit=true;if(c.grown)p.grown=true;if(c.lift!=null)p.lift=c.lift;if(c.parents)p.parents=[...c.parents];
  p.life=lifeSpan(p.kind,p.stats[0]);initLife(p);return personality(p)
 }

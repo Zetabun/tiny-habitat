@@ -1,8 +1,8 @@
 // Living terrariums: what a tank grows by itself, how wood and stone age, the tiny life in it, and its picture album.
 // Nothing here is an item. It is never packed, sold or counted in stats(), so it cannot spoil a habitat or earn coins.
 // a.turf is the ground cover on an empty tile and a.lush its hours of growth. a.age counts damp hours of wood and stone, a.grey dry ones.
-const turfNames={grass:'Young grass',moss:'Moss',clover:'Clover',fern:'Little ferns',crust:'Living crust',weed:'Pondweed shoots',float:'Floating leaves'},turfKinds=keys(turfNames),
-turfFrom={grass:'grass',moss:'moss',clover:'clover',frond:'fern',pondweed:'weed',crowfoot:'weed',duckweed:'float'},
+const turfNames={grass:'Young grass',moss:'Moss',clover:'Clover',fern:'Little ferns',crust:'Living crust',weed:'Water weed shoots',float:'Floating leaves',star:'Starwort carpet'},turfKinds=keys(turfNames),
+turfFrom={grass:'grass',moss:'moss',clover:'clover',frond:'fern',pondweed:'weed',crowfoot:'weed',hornwort:'weed',milfoil:'weed',starwort:'star',duckweed:'float'},
 woody=['log','twigs','branch','stump','driftwood','applebox','cork','burrow','bigLog','bigRoots','rowboatWreck'],stony=['rock','slab','oldwall','cobbles','cave','arch','pot','riverstones','temple','grotto','oldJar'],
 FULLTURF=72,OLDWOOD=240,DRYWOOD=120,ageSteps=[24,72,168],SETTLED=25,EASE=.35,albumDays=[0,1,3,7,14,30,60,120,240];
 const ages=k=>woody.includes(k)||stony.includes(k),ageStep=a=>ageSteps.filter(h=>(a.age||0)>=h).length,covered=a=>!!a.turf&&a.lush>=36;
@@ -12,7 +12,7 @@ const easing=t=>EASE*(t.life?.bal||0)/100;
 // Self-sown cover never takes more than a third of a land tank, so critters keep room to walk and be seen.
 const roomToGrow=t=>t.cells.filter(a=>a.turf).length<t.cells.length*(t.water?.4:.34);
 // Seeds only take now and then: each empty tile has a turn every fourth day.
-const seedDay=(i,end)=>(i*5+floor(end/DAY)*3)%4===0,staysBare=(k,i)=>(i*37+11)%10<({crust:3,weed:5,float:3}[k]??3);
+const seedDay=(i,end)=>(i*5+floor(end/DAY)*3)%4===0,staysBare=(k,i)=>(i*37+11)%10<({crust:3,weed:5,float:3,star:1}[k]??3);
 function seedNear(t,i){
  let bed=bedTile(i);
  return neighbors(i,t).flatMap(j=>{let b=t.cells[j],k=turfFrom[b.o]||(b.lush>=36?b.turf:'');return k&&(!t.water||(k==='float'?surfaceTile(i)&&surfaceTile(j):bed))?[k]:[]})
@@ -114,7 +114,7 @@ function coverArt(t,l,top){
  still(t,'cover',t.cells.map(a=>coverStage(a)?a.turf[0]+a.turf[1]+coverStage(a):'').join(),l-4,top-14,w+8,h+20,()=>{for(let [i,a] of tilesOf(t))turfArt(t,i,a)})
 }
 function turfArt(t,i,a){
- let n=coverStage(a),k=a.turf;if(!n||['weed','float'].includes(k))return;
+ let n=coverStage(a),k=a.turf;if(!n||['weed','float','star'].includes(k))return;
  let [x,y]=tilePoint(i),r=rng(i*613+97),spots=[];
  // Patches reach out to a neighbour with the same cover, so that they join into one carpet.
  for(let j=0;j<[0,2,5,8,11][n];j++)spots.push([x-8+r(17),y-5+r(12)]);
@@ -190,6 +190,8 @@ function shootArt(t,i,a,l,y){
  let n=coverStage(a);if(!n)return;
  if(a.turf==='float'){let x=l+10+tileCol[i]*20;for(let j=0;j<n+1;j++){let u=x-8+(j*7+i*5)%17,v=y+1+round(sin((u-l)/9+T*1.3)+.7*sin((u-l)/4-T*1.9));rect(u,v-1,3,2,j%2?'l':'m');dot(u+1,v-2,'y');if(j%2)dot(u+1,v+2,'#8fae7a')}return}
  let [x,v]=tilePoint(i);
+ // Starwort stays low and closes up into a bright carpet.
+ if(a.turf==='star'){for(let j=0;j<1+n*2;j++)starTuft(x-7+(j*6+i*3)%16,v+(j%2?1:5),1+(j+i)%2,j);return}
  for(let j=0;j<n+1;j++){
  let b=x-7+(j*5+i*3)%15,z=2+n*3+(j*7+i)%4;
  for(let q=0;q<z;q++){let u=b+round(sin(T*1.2+i+j+q*.12)*q*.09);dot(u,v+4-q,j%2?'a':'j');if(q%3===2)for(let e of [-1,1])dot(u+e,v+4-q,q>z-4?'m':'l')}

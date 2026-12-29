@@ -133,7 +133,7 @@ function explore(){
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
 }
 // What can be lifted or parted to look for something.
-const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed']:['rock','log','leaves','twigs'];
+const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed','hornwort']:['rock','log','leaves','twigs'];
 function startGame(mode){
  let t=tank(),p=t.pet;
  if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');

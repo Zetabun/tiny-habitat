@@ -93,6 +93,11 @@ const furnishings={
  crowfoot:['Crowfoot',12,{green:2},'A river plant with white flowers. Adds 2 greenery.'],
  riverstones:['Den stones',13,{cover:3},'River stones with a hollow below. Adds 3 cover.'],
  duckweed:['Duckweed',8,{green:1},'Tiny leaves that float on the surface. Adds 1 greenery.'],
+ hornwort:['Hornwort',12,{green:2,cover:1},'A bushy plant with no roots. Adds 2 greenery and 1 cover.'],
+ milfoil:['Milfoil',13,{green:3},'Tall, feathery stems that sway in the water. Adds 3 greenery.'],
+ waterlily:['Water-lily',16,{green:2,light:-1},'Its wide leaves shade the water, so algae grows slowly. Adds 2 greenery.'],
+ starwort:['Starwort',9,{green:2},'Little green stars that spread into a carpet. Adds 2 greenery.'],
+ bistort:['Bistort',11,{green:1,light:-1},'Pink flowers on floating leaves. Adds 1 greenery, and shade to slow algae.'],
  bigLog:['Sunken log',26,{cover:4},'Two tiles wide. Fish swim right inside. Adds 4 cover.'],
  bigRoots:['Root den',32,{cover:4,green:1},'Two tiles wide, with a hollow under the roots. 4 cover and 1 greenery.'],
  oldJar:['Old jar',24,{cover:3},'Two tiles wide. It broke long ago, and fish moved in. Adds 3 cover.'],
@@ -104,9 +109,13 @@ const furnishings={
  claypipe:['Clay pipe',20,{},'A water toy. Fish slip in one end and out of the other.'],
  paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
-const waterOnly=['pondweed','crowfoot','riverstones','duckweed',...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
+// Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
+const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
+// What some fish that came after 0.64.0 like best. It is stored on each fish as fond, so older fish keep their favourites.
+fonds={Stickleback:['milfoil','starwort'],Minnow:['starwort','bistort'],Perch:['milfoil','waterlily'],'Crucian carp':['waterlily','hornwort']};
+const waterOnly=['pondweed','crowfoot','riverstones',...afloat,...weedBed.slice(2),...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
@@ -124,6 +133,11 @@ art('pondweed','....kk....kk.. ...kmlk..kmlk. ..kkjlkkkkljk. .kmlkjkmlkjkk. .kkj
 art('crowfoot','...kk...kk.... ..kwwk.kwwkkk. .kwgwkkwgwkwwk ..kwwkkkwkwgwk ..kkjkkjkkkwk. .kmkjkjjkkjkk. kmlkkjkjkjjkk. .kjlkjjjkjkmlk ..kkjjkjjkkljk .kmlkjjjkmlkk. .kkjljjjljkk.. ..kBkjjjkCk... ..kkkkkkkkk...');
 art('riverstones','......kkkk..... ....kkDDCCkk... ...kDDCCCBBBk.. ..kDCCCBBBAAk.. .kkkkkkkkkkkkk. kDDCkbbbbbkDCCk kDCBkbbbbbkCCBk kCBBkbbbbbkCBAk kCBAkkbbbkkBBAk .kAAkmkkkmkAAk. ..kkkkkkkkkkk..');
 art('duckweed','............... ...kkk...kkkk.. .kkmmlkkkmylkk. kmyllkmmkkllkmk kllkkmyllkkkmlk .kkjkkllkkjkkk. ..kC.kkk.kC.k.. ..k...k...k.... ..k...C...C.... ......k........');
+art('hornwort','....k.....k... ...kmk.k.kmk.. ..kjlkkmkjljk. .kjkakjljkakk. ..kljajkaljk.. .kjkalkljakjk. ..kjajkjajlk.. .kljakjkakjjk. ..kkajljajkk.. .kjljakjajljk. ..kjkajkajkk.. ...kkbajabk... ....kkkkkk....');
+art('milfoil','......k....... ..k..kvk...k.. .kvk.klk..kvk. .klkkvlvk.klk. kvlvkkckkkvlvk .kckvlclvkkck. kvclvkckkvlclv .kck.klclkkck. kvlclkkckkvclk .kkckvlclvkck. ..kckkckkkck.. ...kcakackck.. ....kkkkkkk...');
+art('waterlily','.......kk...... ......kggk..... .....kghggk.... .....kgggfk.... ..kkkkkgfkkkk.. .kllljkjkllljk. kljjjjakljjjjak .kaaaakkkaaaak. ..kkkk.j.kkkk.. ....j..j..j.... .....j.j.j..... ....kkjjjkk.... .....kkkkk.....');
+art('starwort','......k....... .....kmk..k... .kk.kmymkkmk.. kmmkkkmkkmymk. mymk.kjk.kmkkk kmkkkkjkkkjkmk .jkkmkjkmkkmym .jkmymjmymkkmk .kjkmkjkmkkjk. ..kjkjjjkkjk.. ...kjjajjjk... ....kaaaak.... .....kkkk.....');
+art('bistort','....kk....kk... ...kFEk..kFEk.. ...kGFk..kGFk.. ...kFGk..kFGk.. ...kGFk..kGFk.. ....kjk...jk... ..kkkjkkkkjkkk. .kllljjklllljjk kljjjjakjjjjjak .kaaaakkkaaaak. ..kkkk.c.kkkk.. ....c..c..c.... .....c..c......');
 art('fishTrap','....kkkkkkkkk.. ..kkfekfekfekk. .kfekddkddkddfk kgkekdekdekdkek kfbkdkdkdkdkdkk kfbbkekdkekdkek kfbkdkdkdkdkdkk kgkekdekdekdkek .kfekddkddkddfk ..kkfekfekfekk. ....kkkkkkkkk..');
 art('filterBox','..kkkkkk... .kwDDDDCk.. .kDkkkkCkkk .kDqqqqCkxk .kDkkkkCkkk .kDqqqqCk.. .kDkkkkCk.. .kDhghgCk.. .kCgfgfBk.. .kCCBBBBk.. ..kkkkkk...');
 art('waterTank','kkkkkkkkkkkkkkk kDDDDDDDDDDDDCk kwxxqqqqqqqqxwk kwqqsssjsssqqwk kwqkoksjjksssqk kwqoogkjljsslsk kwqkoksjjslklsk kwqssslljjsllsk kwssjsjljssjlsk kfhfgfhgffhfgfk kCCCCCCCCCCCCBk kkkkkkkkkkkkkkk');
@@ -229,7 +243,7 @@ const stock={
  grass:['Grass tuft',8,1,'Plant on soil for 2 greenery.'],
  rock:['Rock',10,1,'Adds 2°C and 1 cover.'],
  moss:['Moss',12,1,'Adds 1 greenery and 1 moisture.'],
- flower:['Flower',18,1,'Adds 1 greenery and attracts pollinators.'],
+ flower:['Primrose',18,1,'A woodland flower. Adds 1 greenery and attracts pollinators.'],
  log:['Log',20,1,'A shady home with 3 cover.'],
  lamp:['Heat lamp',40,1,'Adds 6°C and 2 light. Warms rocks.'],
  lily:['Star lily',16,1,'Glows at night. Adds 2 greenery and counts as a flower.']

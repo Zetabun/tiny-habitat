@@ -60,7 +60,7 @@ const weekPieces={
  eelbasket:['Eel basket',0,1,2,1,5,'Somebody is peeping out.',true],hoghouse:['Hedgehog house',0,1,2,1,5,'Dry leaves and a small door.',true]
 },weekOfPiece=k=>themeKeys.find(t=>weekThemes[t].piece===k);
 // What counts as a flower and as a hiding place.
-const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','crowfoot'],weekShelter=['twigs','leaves','log','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
+const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','crowfoot','waterlily','bistort'],weekShelter=['twigs','leaves','log','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
 // The wild visitors. None of them can be caught.
 art('wPeacock','......k...k...... .kkk...k.k...kkk. krrrkk..k..kkrrrk krhrrrkkckkrrrhrk khshrrrkckrrrhshk krhrrrrkckrrrrhrk .kbrrrrkckrrrrbk. ..kkrrkkckkrrkk.. .krrrrkkckkrrrrk. .krhsrk.k.krshrk. .kbrrk.....krrbk. ..kkk.......kkk..')
 art('wBrimstone','......k...k...... .kkk...k.k...kkk. kyyykk..k..kkyyyk kyyyyykkCkkyyyyyk kyfyyyykCkyyyyfyk kyyyyyykCkyyyyyyk .kmyyyykCkyyyymk. ..kkyykkCkkyykk.. .kyyyykkCkkyyyyk. .kyyfyk.k.kyfyyk. .kmyyk.....kyymk. ..kkk.......kkk..')
