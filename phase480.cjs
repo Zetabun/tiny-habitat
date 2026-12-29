@@ -47,7 +47,8 @@ function run(){
  for(let level of [0,1,2])for(let hour of [12,23]){t.pet.pals=[[t.mate.seed,PALS[level]]];t.mate.pals=[[t.pet.seed,PALS[level]]];clock=new Date(2026,11,26,hour).getTime();for(let p of [t.pet,t.mate])Object.assign(p,{food:90,drink:100,fun:90,health:100});
  for(T=60;T<600;T+=.25){let a=motion(t),b=motion(partnerView(t)),c=youngAt(t);for(let [m,who] of [[a,'one'],[b,'two'],[c,'young']]){assert(m.x>=A.l&&m.x<=A.l+A.w&&m.y>roof+4&&m.y<=A.top+A.h-5,[k,who,hour,T,m.x,m.y].join(' '));if(low&&who!=='young')assert(m.y>=A.top+BED*16-5,k+' left the bed '+m.y)}let q=duoNow(t);if(q)spots.add(q.id);if(Math.hypot(a.x-b.x,a.y-b.y)>12)apart++}}
  assert(spots.size>=4,k+' moments '+[...spots]);assert(apart>9000,k+' overlap too often '+apart);T=5;clock=noon}
- {let t=couple('Stickleback');home.Stickleback(t);t.brood={ms:0,at:clock,child:childOf(t.pet,t.mate)};let near=v=>{let n=0;for(T=5;T<200;T+=.5){let m=motion(v),[x,y]=nestSpot();if(Math.hypot(m.x-x,m.y-y)<30)n++}return n};let dad=near(t),mum=near(partnerView(t));assert(dad>60&&dad>mum*2,'The father guards '+dad+' '+mum);T=5}
+ {let dads=0,mums=0;for(let q=0;q<8;q++){let t=couple('Stickleback');home.Stickleback(t);t.brood={ms:0,at:clock,child:childOf(t.pet,t.mate)};let near=v=>{let n=0;for(T=5;T<200;T+=.5){let m=motion(v),[x,y]=nestSpot();if(Math.hypot(m.x-x,m.y-y)<30)n++}return n};let dad=near(t),mum=near(partnerView(t));dads+=dad;mums+=mum;T=5}
+  assert(dads>8*60&&dads>mums*2,'Eight fathers guard their nests '+dads+' '+mums)}
  console.log('Swimming together passed');
  // ---- Eggs: courtship, the nest, a jar of water, and a baby at home.
  for(let k of fish){let t=couple(k);home[k](t);t.mate.fun=t.pet.fun=100;let s=pairStatus(t,stats(t));assert(s.on,k+' '+s.word);

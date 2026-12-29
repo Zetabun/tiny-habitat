@@ -33,7 +33,7 @@ function run(){
  assert(/^[A-Z][a-z]+ [a-z]+$/.test(sci),k+' has a scientific name');assert(size&&eats&&count&&trendInfo[trend],k);assert(trend==='none'||trend==='mix'?!where:where,k+' says where its trend was measured')}
  fresh();state.known=kinds.slice();
  every(()=>{for(let k of kinds)for(factTab=0;factTab<(mythic(k)?2:3);){let f=factTab;openRed(k,'status');factTab=f;layout();assert.equal(factTab,f);factTab++}});
- openRed('Hedgehog','status');assert(sees('Vulnerable'));tap('Where it lives');assert(sees('Western and northern Europe')&&sees('Native home'));tap('Facts page');assert(sees('Erinaceus europaeus')&&sees('Falling across Europe'));tap('Red List status page');assert(sees('You can help'));
+ openRed('Hedgehog','status');assert(sees('Vulnerable'));tap('Where it lives');assert(sees('Western and northern Europe')&&sees('Native home'));tap('Facts page');assert(sees('Erinaceus europaeus')&&sees('Falling in the British'));tap('Red List status page');assert(sees('You can help'));
  openRed('Snail');tap('Facts page');assert(sees('Not known'));openRed('Moss sprite');assert(!has('Facts page')&&!has('Your story')&&has('Reserve'));tap('Where it lives');assert(sees('Not a real animal'));
  state.known=['Snail'];panel='';openRed('Hedgehog');assert.notEqual(panel,'redcard','Unknown species stay secret');
  console.log('Fact pages passed')}

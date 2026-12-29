@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.52.0 · Phase 52 · 29 December 2026
+Game version 0.52.1 · Phase 52.1 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -49,7 +49,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
 | Shop floor, furniture, decor | shop-floor shop-data | `interior` `shopPieces` `furnishArt` `piecePoint` | Phase 12 | phase12 phase13 |
 | Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
-| Front page, About page | menus | `aboutView` `aboutLines` | Phase 48, Phase 22 | phase480 phase22 |
+| Front page, About, Credits | menus | `aboutView` `creditsView` | Phase 52.1, Phase 48, docs/SOURCES.md | phase521 phase480 phase22 |
 | Games with a critter, and what they pay | play | `winGame` `playRest` `PLAYWAIT` | Phase 48 | phase480 |
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
@@ -64,9 +64,10 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Text in a panel stays within 92 pixels of the middle, and inside its box. Every button stays on the screen at 320 by 568 and larger.
 - Write in plain, friendly British English for all ages. Never write Mabel: use `keeperName()`. Never write a bay number yourself: use `bayName(i)`.
 - A species is a secret until it is found. Check `met(kind)` before showing its name.
-- Facts about real animals need a real source, listed in Phase 10, Phase 37, Phase 38 or Phase 41. Never guess one.
+- Facts about real animals need a real source that a paid game may use, listed in `docs/HISTORY.md`. Read `docs/SOURCES.md` first. Never guess one.
 
 **What the user has decided**
+- Tiny Habitat will be a commercial game. Follow `docs/SOURCES.md` for facts, maps, art, sound and names.
 - Critters are caught, never given. Nothing dies. Elders return to the wild and are remembered.
 - Most critters sleep from 9 pm to 9 am, and night critters the other way round. Sleeping critters cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
@@ -115,4 +116,5 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - `docs/GAME.md`: how the game plays today, the save format, what the older suites cover and later work.
 - `docs/HISTORY.md`: what changed in each release and why.
 - `docs/NEW-CRITTER.md`: everything a new critter needs.
+- `docs/SOURCES.md`: what a commercial game may use, and what is still to settle.
 - `Tiny Habitat Game Design Document.pdf`: the original long plan.

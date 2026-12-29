@@ -57,8 +57,23 @@ function aboutView(){
  rangeMap(k,'world',X-84,y+2);let s=redList[k][1],v=y+h+7;
  frame(X-81,y+h-23,30,22,'w','d','g');spr(k,X-66,y+h-12,1,false,tints[k]||{});txt(s,X,v+2,'j');txt(redLevels[redList[k][0]][0]+'  /  '+redList[k][2],X,v+13,'c');
  aboutLines.forEach(([icon,line],i)=>{let u=v+26+i*41;frame(x,u,170,39,'w','d','g');spr(icon,x+17,u+19);textBlock(line,x+36,u+20-wrap(line,128).length*5,128,'b','left',10)});
- textBlock('The facts come from the Red List and published studies. Old story creatures and your own reserve are made up.',X,v+153,166,'c','center',10);
- btn(unstaffed()?'Back':'Done',x,y+269,170,28,dismiss,'green')
+ textBlock('Statuses are Red List categories. Facts come from published work. Story creatures and reserves are made up.',X,v+153,166,'c','center',10);
+ btn(unstaffed()?'Back':'Done',x,y+269,109,28,dismiss,'green');btn('Credits',x+111,y+269,59,28,()=>{creditPage=0;show('credits')},'gold')
+}
+// Who the real information comes from. The game is meant to be sold, so docs/SOURCES.md says what may be used and how.
+let creditPage=0;
+const credits=[
+ ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year, if we know it. Things change, so look up the latest before you rely on one.','Great Britain: Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
+ ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
+ ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and its numbers are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
+];
+function creditsView(){
+ let [title,lines]=credits[creditPage],y=modalBox(310,'Credits'),n=credits.length;
+ frame(X-85,y,170,20,'n','a','t');txt(title,X,y+6,'y');
+ frame(X-85,y+24,170,190,'w','d','g');let u=y+33;
+ for(let a of lines){oval(X-77,u+3,2,2,'m');u+=11*textBlock(a,X-70,u,150,'b','left')+6}
+ txt((creditPage+1)+' of '+n,X,y+219,'c');
+ btn('Previous',X-85,y+232,84,27,()=>{if(creditPage)creditPage--},creditPage?'gold':'off');btn('Next',X+1,y+232,84,27,()=>{if(creditPage<n-1)creditPage++},creditPage<n-1?'gold':'off')
 }
 // ---------- One bar, the same in every scene. The arrow at the end opens a drawer with everything else.
 // A tool or a game only makes sense at the tank, so draw() goes there if either starts somewhere else.

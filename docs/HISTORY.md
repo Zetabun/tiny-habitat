@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 52.1 · Sources for a commercial game
+
+The user decided that Tiny Habitat will be sold. `docs/SOURCES.md` has the rules that follow from that.
+
+- **Credits** (`creditsView`, opened from About) has three pages: status words, facts, and maps. It says that nobody named there endorses the game. Add a source to `credits` when a new kind of source is used.
+- **FishBase is out.** Its licence does not allow commercial use. All sixteen fish sizes were found again elsewhere and reworded. Any FishBase number in an older section below is history, not a source. The status words come from the Red List itself, and only the category is used.
+- **Trends** no longer repeat the Red List's worldwide ones. Each now names the place it was measured in, or says it is not known. A new trend changes how that species' graph begins (`storyDrift`).
+- **Sizes.** Stickleback 4 to 7 cm and perch to 25 cm: The Wildlife Trusts. Minnow 4 to 10 cm: The Wildlife Trusts. Bullhead: IUCN UK Peatland Programme wildlife explorer, 8 to 12 cm. Crucian carp about 20 cm: Canal & River Trust. Arctic char 25 to 80 cm: Government of Yukon. Eel, males to 45 cm: Laffaille and others (hal-00793405), Melià and others (hdl 11311/831926). Ninespine stickleback 9 cm: USGS and Alaska Natural Heritage Program. Greek stickleback to 5 cm: Wikipedia, Pungitius hellenicus. Brook stickleback 2 to 3 inches: Iowa DNR. Swamp minnow, mostly under 10 cm: PMC5179093. Fathead minnow and mottled sculpin: Missouri Department of Conservation. Blackside dace 5 to 8 cm: Virginia DWR and a Kentucky and Tennessee study. Alpine bullhead 8.5 to 10 cm: Naturalis, Fishes of the North-eastern Atlantic and Mediterranean. Lez bullhead 3.5 to 6 cm: INPN sheet 440558.
+- **Trends.** Common frog: no clear signal, JNCC Article 17 report 2019 (S1213). Sand lizard: the reports for England and Wales point up, but habitat is still poor, so it says mixed. Great crested newt: Natural England, September 2026 (two in three ponds lost, down more than 40% since about 1900) and Oxford. Wood mouse: Mammal Society, stable. Hedgehog: State of Britain's Hedgehogs 2022, rural numbers down 30 to 75% since 2000. Gecko: Renet and others 2024, Herpetological Journal 34. Crucian carp: Norfolk study in Phase 49. Eel: ICES. Tree frog: RAVON, 5.5 times as many in 2021 as in 1997. Moor frog: RAVON atlas, steady from 1997 to 2007.
+- **A test that failed by chance.** `phase480` watched one stickleback father, and about one in eleven wanders far enough to fail. It adds up eight now. Judge behaviour over several critters, never one.
+- `phase521.cjs` covers all of this.
+
 ## Phase 52 · Tidy up
 
 A check of the whole game after five updates about fish: a self-playing tester, every screen photographed on three screen shapes, and six simulated weeks.

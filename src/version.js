@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.52.0';
+const VERSION='0.52.1';
 const CHANGES=[
+ ['0.52.1','Checking our facts',[
+  'New Credits page, inside About, says who the real facts come from.',
+  'Sixteen fish sizes and nine population trends were checked again and now come from other sources. Trends say which place they were measured in.',
+  'Good news: tree frogs in the Netherlands are rising, so their graph starts by climbing.'
+ ]],
  ['0.52.0','Tidy up',[
   'Visitors now leave tips for the first eight hours you are away, not the last. Once a day is enough to earn some.',
   'Critters in the carrier nap with their eyes closed.',
