@@ -52,7 +52,7 @@ function run(){
  t.water=0;assert(!forSale('riverstones')&&materials.every(k=>forSale(k)!==waterOnly.includes(k)));
  openSupplies();assert(sees('Nothing here yet')===!ownedItems(t).length);layout();state.barrel=0;t.dew=0;for(let k of materials)t.bag[k]=0;openSupplies();assert(sees('Nothing here yet'));layout();
  t.bag.log=2;t.bag.kelp=1;openSupplies();assert(has('Log')&&has('Kelp')&&!has('Twigs')&&sees('×2'));tap('Kelp');tap('Place');assert.equal(tool,'kelp');tap('Drag kelp');assert.equal(panel,'crate');assert.equal(selected,'kelp');assert(has('Kelp'));tool='';
- for(let k of materials)t.bag[k]=1;openSupplies('coral');assert(has('Coral')&&has('More items'));let n=new Set;for(let i=0;i<9;i++){for(let k of materials)if(has(stock[k][0]))n.add(k);layout();tap('More items')}assert.equal(n.size,materials.length);
+ for(let k of materials)t.bag[k]=1;openSupplies('coral');assert(has('Coral')&&has('More items'));let n=new Set;for(let i=0;i<12;i++){for(let k of materials)if(has(stock[k][0]))n.add(k);layout();tap('More items')}assert.equal(n.size,materials.length);
  let q=shelfPage([1,2,3,4,5,6,7,8],8,5);assert.equal(q.pages,1);q=shelfPage([1,2,3,4,5,6,7,8,9],8,3);assert.equal(q.pages,2);assert.deepEqual(copy(q.items),[8,9]);
  // What a waiting critter needs is one tap away, whichever page holds it.
  fresh();state.known=kinds.slice();for(let kind of kinds){let u=fresh();state.known=kinds.slice();caughtOne(kind);let p=moving(u);if(!p)continue;for(let k of wanted(u,p)){openShop('soil');tap(aisleNames[aisleOf(k)]);let tries=0;while(!has(stock[k][0])&&tries++<5)tap('More items');assert(has(stock[k][0]),kind+' '+k)}}dismiss();

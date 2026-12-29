@@ -4,7 +4,7 @@
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
 const fishOpen=(s=state)=>s.known.length>=6||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
-function validWater(s){return s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&(!t.water||![t.pet,t.mate,t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
+function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&(!t.water||![t.pet,t.mate,t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
 function fillTank(t){
@@ -49,17 +49,20 @@ function wetPlace(t,k,i){
  if(k==='duckweed')return !surfaceTile(i)?'Duckweed floats on top':a.o?'There is already an item here':'';
  if(!bedTile(i))return 'Put it on the river bed';
  if(layable(k))return a.g?'Pack this ground first':'';
- return a.o?'There is already an item here':''
+ let all=footprint(k,i);if(all.some(j=>!t.cells[j]))return 'Needs '+hideouts[k].w+' tiles side by side';
+ if(all.some(j=>j!==i&&t.displays?.some(d=>d.i===j)))return 'Move the displayed find first';
+ return all.some(j=>t.cells[j].o||t.cells[j].ref!=null)?all.length>1?'Clear '+all.length+' tiles side by side':'There is already an item here':''
 }
 // The tile under a tap. Things go on the bed or the surface, whichever they belong to, and a tall plant can be tapped anywhere.
 function wetTile(t,x,y){
  let c=floor((x-X+80)/20),r=floor((y-Y+68)/16);if(c<0||c>7||r>7||r<-1)return -1;r=max(0,r);
- if(tool==='duckweed')return c;if(aquatic.includes(tool))return max(r,BED)*8+c;
+ let k=tool==='move'?relocating?.k:tool;if(k==='duckweed')return c;if(aquatic.includes(k))return max(r,BED)*8+(hideouts[k]?min(c,8-hideouts[k].w):c);
  if(r<2&&t.cells[c].o)return c;if(r>=3&&r<BED&&leafy(t.cells[BED*8+c]))return BED*8+c;
+ let big=t.cells[r*8+c].o?-1:hideUnder(c,r)(t);if(big>=0)return big;
  return r*8+c
 }
 // ---- Drawing.
-const waterInk=['#8fdde4','#63c5d8','#46aecb','#3797ba','#2c80a6','#256b90'];
+const waterInk=scenes.river.ink;
 function pebbleBed(t){
  let {l,top,w,h}=area(t),r=rng(5512),y=top+BED*16-7;
  rect(l,y+3,w,h-BED*16+4,'#8a7d6c');
@@ -113,16 +116,15 @@ const w0=160;
 function wetTint(t,l,y,w,h){let d=(t.soiling||0)/100;if(d>.08)alpha(min(.5,d*.55),()=>rect(l,y,w,h,'#7d8f3e'))}
 function paintWater(t,c,build,mini){
  let {l,top,w,h,z}=area(t),head=top-z,y=head+max(8,round(z*.4)),deep=top+h-y,night=clockPhase()==='Night';
- still(t,'pool',JSON.stringify([build,y,t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
+ still(t,'pool',JSON.stringify([build,y,t.scene||0,t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
   rect(l,head,w,z+h+2,'#d9f3ea');
-  waterInk.forEach((k,i)=>{let v=y+round(deep*i/6),n=Math.ceil(deep/6)+1;rect(l,v,w,n,k);if(i)for(let u=0;u<w;u+=3)rect(l+u+i%2,v-1-(u*7+i)%3,2,1,k)});
-  // Far off weed and stones, pale with distance.
-  let r=rng(771);
-  for(let i=0;i<11;i++){let u=l+4+i*15+r(8),b=22+r(34),v=top+BED*16-2;alpha(.3,()=>{for(let n=0;n<b;n++)rect(u+round(sin(n*.16+i)*2),v-n,3-(n>b*.6),1,'#1f6f7c')})}
-  alpha(.42,()=>{for(let i=0;i<9;i++)oval(l+7+i*19+r(6),top+BED*16-1,9+r(6),4+r(5),'#2b6f86')});
+  sceneOf(t).ink.forEach((k,i)=>{let v=y+round(deep*i/6),n=Math.ceil(deep/6)+1;rect(l,v,w,n,k);if(i)for(let u=0;u<w;u+=3)rect(l+u+i%2,v-1-(u*7+i)%3,2,1,k)});
+  // What is far off, from the backdrop.
+  ctx.save();ctx.beginPath();ctx.rect(l,y,w,deep);ctx.clip();sceneOf(t).far(l,y,w,top+BED*16);ctx.restore();
   pebbleBed(t);
   if(build)for(let i=0;i<64;i++)if(bedTile(i)||surfaceTile(i)){let [u,v]=tilePoint(i);if(surfaceTile(i))v=y+4;alpha(.3,()=>{rect(u-10,v-8,20,1,'n');rect(u-10,v-8,1,16,'n')})}
  });
+ sceneOf(t).near?.(l,y,w,top+BED*16-5);
  // Light from above falls in slow shafts and dances on the bed.
  if(!night){
   for(let i=0;i<5;i++){let u=l+12+i*33+sin(T*.21+i*1.7)*10;alpha(.07+.035*sin(T*.7+i*2),()=>{for(let n=0;n<deep-30;n+=2)rect(round(u-n*.34),y+3+n,10+n*.1,2,'#f4ffe0')})}
@@ -133,6 +135,7 @@ function paintWater(t,c,build,mini){
  filterArt(t,l,y,h);
  // Back to front, so whatever is nearest covers the rest.
  for(let [i,a] of tilesOf(t))if(a.o&&!surfaceTile(i)){
+  if(hideouts[a.o]){hideArt(a.o,i);continue}
   let [x,v]=tilePoint(i);alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
   if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'))}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
@@ -181,11 +184,11 @@ function swimSpot(t,p,n,sleep){
  let a=swimRoute(t,p,n,sleep);return own?[a[0],a[1],'sign']:a
 }
 function swimRoute(t,p,n,sleep){
- let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
+ let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;if(hideouts[o])return hideSpot(i,o,p);return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
  if(t.brood&&n%2===0&&fanning(t.host||t)===p){let [x,y]=nestSpot();return [x+15,low?y+4:y-7,'nest']}
- let homes=t.cells.flatMap((a,i)=>a.o&&(low?dens.includes(a.o)||['rock','slab','driftwood'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
+ let homes=t.cells.flatMap((a,i)=>a.o&&(hideouts[a.o]||low?dens.includes(a.o)||['rock','slab','driftwood'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
  if(isTile(spot)&&(bedTile(spot)||surfaceTile(spot))&&n%7===3&&(!low||bedTile(spot)))return at(spot);
  if(homes.length&&(low?n%3:n%3===1))return at(homes[(n+p.seed)%homes.length]);
  let u=sin(n*2.4+p.seed),v=cos(n*3.8+p.seed);
@@ -195,12 +198,16 @@ function swimRoute(t,p,n,sleep){
 function swim(t,close){
  let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
- if(!low&&!sleep&&!go){x+=sin((u-e)*9)*2.5}
+ if(!low&&!sleep&&!go&&to!=='den'){x+=sin((u-e)*9)*2.5}
+ // Everybody it is inside of, or on the way into or out of. They are drawn again in front of it.
+ let hid=[...new Set([q<1?from:null,sleep?null:into])].filter(i=>i!=null),inside=(q===1?into:q===0?from:null)??null;
+ // Inside, it comes forward until its face is in the opening, and looks about.
+ if(inside!=null){let f=sleep?1:q===1?min(1,(u-e)*5,(1-u)*5):0,long=sprites[idOf(p)][0].length*petScale(p)/2;x+=(flip?1:-1)*max(0,long-8)*f;if(!sleep)x+=sin(u*5)*3*f}
  let action=-1,sign=null,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
- if(!sleep&&!go&&s%2===0){let near=to&&to!=='open';action=['Stickleback','Arctic char','Eel'].includes(p.kind)?(near?0:1):near?1:0}
+ if(!sleep&&!go&&s%2===0&&to!=='den'&&inside==null){let near=to&&to!=='open';action=['Stickleback','Arctic char','Eel'].includes(p.kind)?(near?0:1):near?1:0}
  if(to==='sign'&&!sleep&&!responding&&q===1&&!busy){action=2;sign=(u-e)/(1-e)}else if(to==='sign')action=-1;
  if(responding){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
@@ -212,8 +219,10 @@ function swim(t,close){
   let [m,n]=tilePoint(meal.i),k=min(1,meal.dt/650,(5200-meal.dt)/850);if(surfaceTile(meal.i))n=roof+3;else if(!low)n-=9;[m,n]=keep(m-8,n);
   return {x:round(x+(m-x)*k),y:round(y+(n-y)*k),lift:0,sleep:false,flip:false,action:-1,dining:meal,wet:true}
  }
- let out=roleMotion(t,attention(t,{x,y:y+sway,lift:0,sleep,flip,action,sign,u,responding,go}));
+ let out=roleMotion(t,attention(t,{x,y:y+(inside!=null?sway*.3:sway),hid,inside,lift:0,sleep,flip,action,sign,u,responding,go}));
  if(out.visit&&!low)out.y-=round(11*out.visit.r);
+ // Anything that calls it somewhere else brings it out.
+ if(responding||out.visit||out.greeting||out.inspect||out.following||out.role!=null||abs(out.x-x)>2||abs(out.y-y)>4){out.hid=[];out.inside=null}
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.
@@ -277,8 +286,8 @@ function waterCareView(){
  textBlock(t.filter?mess>2?'It is working hard. Clean the yellow markers to help it.':'Clears the water all day, even while you are away.':'Clears the water all day, even while you are away.',x+37,y+171,128,'b','left',10);
  if(!t.filter){btn('Buy',x+37,y+192,127,23,()=>buyFilter(t),state.coins>=FILTER?'green':'off','',FILTER);hits.at(-1).label='Buy filter'}
  let empty=!t.pet&&!t.egg&&!t.gone&&!t.plan;
- btn('Tank status',x,y+225,84,26,()=>show('stats'),'gold');
- if(empty)btn('Drain it',X+1,y+225,84,26,()=>ask('Drain this tank? Its items go back to your supplies. You can fill it again for free.',()=>{if(fillTank(t))dismiss()}),'gold');else btn(mess?'Clean up':'All tidy',X+1,y+225,84,26,()=>{if(!t.chores.length)return notify('All tidy!');task=t.chores[0];tool='brush';dismiss()},mess?'gold':'off','brush');
+ btn('Status',x,y+225,48,26,()=>show('stats'),'gold');hits.at(-1).label='Tank status';btn('Backdrop',x+50,y+225,62,26,openScenes,'gold');hits.at(-1).label='Backdrops';
+ if(empty)btn('Drain it',x+114,y+225,56,26,()=>ask('Drain this tank? Its items go back to your supplies. You can fill it again for free.',()=>{if(fillTank(t))dismiss()}),'gold');else btn(mess?'Clean':'Tidy',x+114,y+225,56,26,()=>{if(!t.chores.length)return notify('All tidy!');task=t.chores[0];tool='brush';dismiss()},mess?'gold':'off');hits.at(-1).label=mess?'Clean up':'All tidy';
  btn('Done',x,y+256,170,27,dismiss,t.water?'green':'gold')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.

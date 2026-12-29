@@ -49,7 +49,7 @@ function canPlace(t,k,i){
 function pack(t,i){
  let a=cell(t,i),k=a.o||a.g;
  if(a.o){transferMemory(t,t.cells.indexOf(a),null,now());delete a.boostUntil}
- if(k==='pond')for(let j of footprint(k,t.cells.indexOf(a)).slice(1))delete t.cells[j].ref;
+ if(k==='pond'||hideouts[k])for(let j of footprint(k,t.cells.indexOf(a)).slice(1))delete t.cells[j].ref;
  if(['pond','dish','soil','coir'].includes(k)){t.bag.water+=k==='dish'&&waterLevel(t,a)<.5?0:a.w||0;delete a.w;delete a.dry}
  delete a.soaked;delete a.vigour;delete a.yieldPct;delete a.mossAge;delete a.caps;delete a.bud;delete a.wild;delete a.trail;delete a.litter;
  if(a.o){for(let prop of ['o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.weed;delete a.scuff}t.bag[k]++;if(t.pet)den(t,t.pet);
@@ -72,6 +72,7 @@ function place(t,k,i,now=Date.now()){
  if(b.o==='dish'||b.o==='pond'&&b.w===6){let j=t.chores.findIndex(j=>j.name==='Refill'&&j.i===t.cells.indexOf(b));if(j>=0)clean(t,j)}
  }else{
  if(['dish','pond'].includes(k)){for(let j of footprint(k,i)){let q=t.cells[j];t.bag.water+=q.w||0;delete q.w;if(j!==i)q.ref=i}}
+ if(hideouts[k])for(let j of footprint(k,i).slice(1))t.cells[j].ref=i;
  a.o=k;a.at=now;initialiseBed(a);recognise(t,i,now);a.weed=0;delete a.wild;delete a.caps;delete a.litter;if(k==='flower'||k==='lily')a.bud=0;inspectNew(t,i);if(k==='grass')a.growth=0
  }
  }
@@ -109,6 +110,7 @@ function targetObjects(t){
  t.cells.forEach((a,i)=>{
  if(!a.o)return;
  let [x,y]=tilePoint(i);
+ if(hideouts[a.o]){let [u,v]=hideFoot(i,a.o),w=hideouts[a.o].w*20-4,n=sprites[a.o+' big'].length;hit(tileName(t,i),u-w/2,v-n,w,n,()=>examine(t,i),'glass');return}
  let h=['flower','lily','lamp'].includes(a.o)?18:['log','grass','rock'].includes(a.o)?12:8;
  hit(tileName(t,i),x-9,y-h,18,h+7,()=>examine(t,i),'glass')
  });
@@ -192,14 +194,15 @@ function groundPanel(t){
  btn('Back to item',X-80,y+120,160,26,()=>show('object'))
 }
 const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud'];
-function footprint(k,i){let c=tileCol[i],v=tileRow[i];return k==='pond'?[i,tileId(c+1,v),tileId(c,v+1),tileId(c+1,v+1)]:[i]}
+function footprint(k,i){let c=tileCol[i],v=tileRow[i];return k==='pond'?[i,tileId(c+1,v),tileId(c,v+1),tileId(c+1,v+1)]:hideouts[k]?Array.from({length:hideouts[k].w},(_,n)=>tileId(c+n,v)):[i]}
 function moveError(t,i,j){
  if(!t.cells[i]||!t.cells[j]||i===j)return 'Pick a different tile';
  let a=t.cells[i],b=t.cells[j],k=a.o||a.g;
  if(!k)return 'Nothing to move';
  if(!a.o)return b.g||b.o||b.ref!=null?'Choose an empty tile':'';
  if(k==='grass'&&!loamy(b))return 'Grass needs soil';
- if(footprint(k,j).some(u=>!t.cells[u]))return 'Find a clear 2 by 2 space';
+ if(t.water){if(k==='duckweed'?!surfaceTile(j):!bedTile(j))return k==='duckweed'?'Duckweed floats on top':'Put it on the river bed'}
+ if(footprint(k,j).some(u=>!t.cells[u]))return hideouts[k]?'Needs '+hideouts[k].w+' tiles side by side':'Find a clear 2 by 2 space';
  for(let u of footprint(k,j)){
  if(t.displays?.some(d=>d.i===u))return 'Move the displayed find first';
  let c=t.cells[u];if((c.o||c.ref!=null)&&(c.ref??u)!==i)return 'This space is occupied';
@@ -213,11 +216,12 @@ function moveItem(t,i,j){
  let fields=ground?['g','placed','sprout','trail','wild','caps','litter','weed','scuff','w','dry']:objectFields.slice();
  if(isWater)fields.push('w','dry');
  if(k==='leaves')fields.push('scuff');
- if(k==='pond')for(let u of footprint(k,i).slice(1))delete t.cells[u].ref;
+ if(k==='pond'||hideouts[k])for(let u of footprint(k,i).slice(1))delete t.cells[u].ref;
  let moved={};for(let key of fields){if(a[key]!=null)moved[key]=a[key];delete a[key]}
  for(let u of footprint(k,j)){
  let v=t.cells[u];
- if(isWater){t.bag.water+=v.w||0;delete v.w;delete v.dry;if(u!==j)v.ref=j}
+ if(isWater){t.bag.water+=v.w||0;delete v.w;delete v.dry}
+ if((isWater||hideouts[k])&&u!==j)v.ref=j;
  if(!ground){delete v.sprout;delete v.wild;delete v.litter;delete v.caps}
  }
  Object.assign(b,moved);if(!ground)transferMemory(t,i,j,now());

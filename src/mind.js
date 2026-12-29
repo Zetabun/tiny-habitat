@@ -59,7 +59,8 @@ function placeMemory(t,p,i,n,reason){
  }
 }
 function transferMemory(t,i,j,n){
- let p=t.pet;if(!p?.mind)return;
+ // A critter that is away exploring still remembers this tank.
+ let p=t.pet||t.gone?.pet;if(!p?.mind)return;
  let m=p.mind,a=m.places.find(a=>a.i===i);if(!a)return;
  let fav=a===attached(p);
  if(j==null){

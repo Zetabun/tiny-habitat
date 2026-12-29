@@ -84,7 +84,7 @@ function board(t){
  }
  if(!tool&&!watching&&!game)targetObjects(t);
  if(t.pet){
- lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),first=other&&motion(other).y<motion(t).y,u=first&&animal(other);
+ lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),m1=motion(t),m2=other&&motion(other),first=other&&(!!m1.hid?.length!==!!m2.hid?.length?!!m2.hid?.length:m2.y<m1.y),u=first&&animal(other);
  let kid=t.young&&(!game||game.mode==='photo')&&youngAt(t),low=kid&&kid.y<kid.top-3;if(low)youngArt(t,kid);
  let [x,y]=animal(t);if(other&&!u)u=animal(other);if(kid&&!low)youngArt(t,kid);
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
@@ -242,6 +242,7 @@ function animal(t){
  if(m.sign==null&&!floats(p))oval(x,y+5*s,6*s,2*s,'#12232e64');
  if(['Ladybird','Firefly'].includes(k)&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
  if(stageID===3&&!isFish(k))alpha(.17,()=>oval(x,z,17,14,'y'));
+ let den=m.inside!=null&&hideouts[t.cells[m.inside]?.o];if(den){let [u,v]=hideFoot(m.inside,t.cells[m.inside].o);ctx.save();ctx.beginPath();ctx.rect(u-den.w*10+den.edge,v-40,(den.w*10-den.edge)*2,39);ctx.clip()}
  art(()=>{if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3&&!p.breed&&!['Field mouse','Toad','Spider','Gecko','Hermit crab','Scorpion','Axolotl','Earthworm','Moss sprite','Ember drake',...fishKinds].includes(k)?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep)});
  if((stageID===3||stageID===2)&&!isFish(k))rect(x-2,z+3,4,1,stageID===3?'g':'h');
  if(!active&&!sleep&&(p.bond>=65||p.awards.includes('Best friend'))&&T%12<2.2){for(let j=0;j<2;j++)spr('heart',x+sin(T*3+j)*10,z-12-j*7-round(T%12*3))}
@@ -249,6 +250,8 @@ function animal(t){
  if(k==='Woodlouse'&&!sleep&&m.action<0)for(let j=-2;j<=2;j++)rect(x+j*3,z+4*s+sin(T*14+j)*.8,1,s,'k');
  if(k==='Sand lizard'&&!sleep&&T%6<.5)line(x+(flip?-1:1)*9*s,z-2,x+(flip?-1:1)*12*s,z-2+sin(T*18),'r');
  if(k==='Frog'&&lift>4){for(let d of [-1,1])rect(x+d*5*s,y+3-lift*.31,2,2,'x')}
+ if(den)ctx.restore();
+ for(let i of m.hid||[])if(hideouts[t.cells[i]?.o])hideArt(t.cells[i].o,i,true);
  art(()=>duoArt(t,m,x,z,s));if(m.visit)visitArt(t,m,x,z,big);roleArt(t,m,x,z);happyDisplay(m,x,z,k);if(m.dining)spr(m.dining.drink?'drop':'food',x,z-16);
  if(!watching&&m.inspect){txt('?',x+8,z-21,'w')}
  if(watching)return [x,z];

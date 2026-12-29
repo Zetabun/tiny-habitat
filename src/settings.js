@@ -40,7 +40,7 @@ function changesView(){
  btn('Newer',X-85,y+252,84,27,()=>{if(changePage)changePage--},changePage?'gold':'off');btn('Older',X+1,y+252,84,27,()=>{if(changePage<n-1)changePage++},changePage<n-1?'gold':'off')
 }
 function reset(s){cameFrom=null;arranging=null;roomID=0;folk=[];absence=null;leaveGame();prints.clear();zoom=null;reaction=null;state=restoreWorld(s);task=null;storageBad=false;hadSave=true;scene='home';tool='';actionUntil=0;dismiss();if(state.muted)closeSound();resumeWorld();for(let p of photoList())if(p.data)delete p.id;save();syncPhotos()}
-file.onchange=async()=>{try{if(!file.files.length)return;let data=mendTimes(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
+file.onchange=async()=>{try{if(!file.files.length)return;let data=mended(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
  let t=tank(),c=stats(t),y=modalBox(350,'Tank status');
  let who=t.pet?.name||t.pet?.kind||t.title;

@@ -271,6 +271,7 @@ function doing(t,p){
  if(m.visit)return m.visit.act;
  if(m.role!=null)return periods(p)[m.role];
  if(m.joy!=null)return 'Celebrating';
+ if(m.inside!=null)return 'Hiding in the '+hideouts[t.cells[m.inside].o].say;
  if(p.food<35)return 'Seeking food';
  if(p.drink<25)return 'Seeking water';
  if(m.action>=0)return actName(p,m.action);

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.50.0';
+const VERSION='0.51.0';
 const CHANGES=[
+ ['0.51.0','Hideaways',[
+  'Six large hiding places for water tanks: a log, a root den, an old jar, a temple, a grotto and a sunken rowboat. Fish swim right inside.',
+  'Seven new backdrops, from a weed forest to a drowned village. Buy one once and use it in every water tank. Find them in Shop, Extras.',
+  'Fixed: a game could fail to open after packing an item while its critter was away, or refunding a Sun room tank. Those games open again.'
+ ]],
  ['0.50.0','Nine more fish',[
   'Sticklebacks, minnows and bullheads now come in four kinds each. Every one is a real fish with its own look, card, facts, home map and graph.',
   'Two are endangered and one is critically endangered. Raise young and let them go to help.',

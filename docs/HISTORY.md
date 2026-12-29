@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 51 · Hideaways
+
+- **Six large hiding places** in `hideouts.js`, for water tanks only. Each covers two or three tiles of one row, and `footprint` knows them. The other tiles point back with `ref`, as a pond's do, so anything that asks for a free tile must check `ref` as well as `o`.
+- **Fish are really inside.** The big picture is drawn behind the fish and again in front of it with the letter `n` left out (`k+' front'`). `n` is only for the dark inside, so do not use it for shading. `m.hid` lists the places a fish is in, or on the way into or out of, and `m.inside` is set while it rests in one. A visit, a greeting, a role or a tap on the glass brings it out.
+- **Openings** are `dx`, `dy` from the middle of the foot, and wide enough for the largest fish.
+- **Backdrops** (`scenes`) are only for looks. `state.scenes` lists the ones that were bought, for all water tanks, and `t.scene` is the one in use. `far` is painted once and kept by `still`, so nothing in it may use the clock. `near` runs every frame, so keep it small. Both must work at any width, because the shop shows small ones.
+- **Moving things** in a water tank follows the rules for placing them. Before, a stone could be moved up into the open water.
+- **Bug, a game that would not open again.** `transferMemory` only looked at a resident at home. When one was away exploring and its favourite item was packed or moved, its memory pointed at an empty tile, `validGone` refused the save, and the next start said the save could not be read. `mended` now removes such a memory whenever a game is opened or imported, so a game already in that state opens too. Refunding a Sun room tank also lost its `sun` mark, which could put one tank too many on the ordinary shelves. `mended` puts that back as well.
+- `phase510.cjs` covers all of this.
+
 ## Phase 50 · Nine more fish
 
 - **Kinds of fish.** `breeds` has Stickleback, Minnow and Bullhead now, three extra kinds each. They follow every rule in Phase 38. New groups go at the end of `breeds`, so card numbers never change. There are 46 real species and 152 cards.
