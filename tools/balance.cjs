@@ -91,8 +91,9 @@ function play(){
  if(typeof dawnTrip==='function'&&dawnTrip())trap();
  for(let e of state.incubator?.eggs||[])if(e){e.wet=max(e.wet,MIST);if(eggStatus(e).turn)turnEgg(e)}
  // The day's small jobs, then the visitors.
- if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>goals.forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);earns(1);state.coins+=pay}}))}
+ if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);earns(1);state.coins+=pay}}))}
  track('visitors',()=>{for(let end=clock+opt.stay*60000;clock<end;clock+=91000){let id=caller(clock);if(id<0)continue;let t=state.tanks.find(t=>t.pet?.name&&jobFor(id,t).ok);if(id===4&&!t){t=state.tanks.find(t=>t.pet?.name);if(t&&state.coins>=6)buy(t,'twigs')}if(!t||!jobFor(id,t).ok){passVisit?.(state.street.turn);continue}let task=jobFor(id,t);if(task.options.length&&Math.random()<.4)serve(id,t,state.street.turn,task.options.find(o=>o!==task.answer));serve(id,t,state.street.turn,task.answer);visitResult=null;dismiss()}});
+ if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}
  if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.every(n=>n===4))mark('all six stories')}
  trap();unlock();extras();
@@ -144,6 +145,12 @@ function play(){
  let best=null,zero=!state.known.length;
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(spotShut(s,openAreas())||!dwellers(s,j).length||j===FISHTRAP&&!fishOpen())continue;let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
  if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)
+ }
+ // Nature Weeks: tap the wild visitors, and from Thursday buy what a step still needs if there is money for it.
+ function week(){
+ let w=weekOn(),q=weekTheme(),t=state.tanks.find(t=>t.pet&&!t.water);mark('first Nature Week');for(let v of visitorsOut()){spotVisitor(v);dismiss()}
+ if(w.end-clock<4*DAY&&t)q.steps.forEach(([id,,goal],i)=>{let k={flowers:'flower',shelter:'twigs',green:'grass',pours:'water'}[id];for(let g=0;k&&g<goal&&stepCount(i)<goal&&state.coins>60;g++){let j=t.cells.findIndex((_,j)=>canPlace(t,k,j)===''||!t.bag[k]&&k!=='water'&&canPlace({...t,bag:{...t.bag,[k]:1}},k,j)==='');if(j<0)break;track('supplies',()=>{if(!left(t,k))buy(t,k);place(t,k,j,clock);if(k==='twigs'){place(t,'pack',j,clock)}})}});
+ [0,1,2].forEach(i=>track('Nature Weeks',()=>claimStep(i)));count['weeks finished']=Object.values(w.stamps).reduce((n,q)=>n+q.n,0);if(count['weeks finished'])mark('first stamp');delete w.news;if(keys(w.stamps).length===4)mark('all four stamps');dismiss()
  }
  function unlock(){
  let bay=()=>{if(state.slots<6&&bayReady(state.slots)){let c=bayCosts[state.slots];mark('bay '+(state.slots+1)+' can be bought');if(state.coins>=c+60){state.coins-=c;flow.bays=(flow.bays||0)-c;state.slots++;mark('bay '+state.slots+' bought')}}};

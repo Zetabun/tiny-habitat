@@ -68,7 +68,7 @@ function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);retu
 function chances(s,j,b,n=now()){
  let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
  let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+[20,10,0][site[2].indexOf(b)];
- let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)),sum=weights.reduce((a,b)=>a+b,0);
+ let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
  return {rate,pool,weights,sum}
 }
 // A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
@@ -156,7 +156,7 @@ function bringHome(p,n,words){
 function collectTrap(){
  let w=wildStock(),z=w.set,n=now();
  if(!z?.ready||z.kind&&carrierFull())return false;
- w.set=null;spotID=z.spot;
+ w.set=null;spotID=z.spot;weekStep('traps');
  if(z.kind){
  let p=makePet(z.critter||rollCritter(z.kind),n);p.from=z.spot;if(z.pair!=null)p.meant=z.pair;bringHome(p,n,'I came in from the wild.');revealAt=T
  }else chime(420);

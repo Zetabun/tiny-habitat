@@ -440,12 +440,12 @@ function lockedCard(v){
  rect(l,v+51,w-26,8,'b');rect(l+1,v+52,w-28,6,'p');rect(l+1,v+52,round((w-28)*min(1,have/need)),6,'l');txt(have+'/'+need,X+79,v+51,'j','right')
 }
 function mapView(){
- let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,seasonNames[seasonOf()]+' wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
+ let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,seasonNames[seasonOf()]+' wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),out=visitorsOut(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
  if(wetSpot(s)&&!spotShut(s,open))mapSide=1;
  if(!mapSide&&(wetSpot(s)||spotShut(s,open)))s=spotID=0;
  let side=mapSide?wetHexes:hexes,sheet=calm?0:fishOpen();if(mapSide&&!sheet){mapSide=0;s=spotID=0;side=hexes}
  if(mapSide&&(!wetSpot(s)||spotShut(s,open))){s=[15,16,17,18,19,20].find(i=>!spotShut(i,open))??null;if(s!=null)spotID=s;else mapPeek??=15}
- txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide?'River and lake':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
+ txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':out.length&&floor(T/5)%4===1?'A wild visitor is waiting to be spotted':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide?'River and lake':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
  for(let a of side){
  let [u,v]=hexAt(a),id=a[3];if(id==null)continue;
@@ -464,6 +464,7 @@ function mapView(){
  if(!calm)almanacSign(x+140,top+107);
  if(sheet)sideSign(x+1,top+103);
  if(found&&!mapSide){let [u,v]=hexAt(hexes.find(a=>a[3]===found.spot));mapFind(found,x+u,top+v)}
+ if(!mapSide)for(let q of out){let [u,v]=hexAt(hexes.find(a=>a[3]===q.spot));mapVisitor(q,x+u,top+v)}
  let v=y+149;frame(X-85,v,170,66,'w','d','g');
  if(mapPeek!=null&&(mapPeek==='reserve'||mapPeek==='tales'&&!talesOpen()||spotShut(mapPeek,open)))lockedCard(v);
  else if(z){
@@ -615,8 +616,8 @@ function almanacTabs(x,y){
  let list=almanac(),n=list.length;if(n<2)return btn('Wildlife map',x,y,170,27,()=>show('wild'),'gold','map');
  let w=floor((172-n*2)/n);list.forEach(([s,k,go,fresh],i)=>{let u=x+i*(w+2),on=panel===k;btn(s,u,y,w,27,()=>{if(!on)go()},on?'green':'gold');if(fresh&&!on)callMark(u+w-9,y-5,'New')})
 }
-// A green arrow for a critter that is easier to catch now, because of the weather or the season. The odds page says why.
-const easyNow=k=>suits(k)||inPrime(k);
+// A green arrow for a critter that is easier to catch now, because of the weather, the season or the Nature Week. The odds page says why.
+const easyNow=k=>suits(k)||inPrime(k)||weekBoost(k)>1;
 function goodMark(x,y){box(x,y,11,11,'k',1);rect(x+1,y+1,9,9,'l');rect(x+1,y+1,9,1,'m');for(let j=0;j<3;j++)rect(x+5-j,y+3+j,1+j*2,1,'w');rect(x+4,y+6,3,2,'w')}
 function almanacSign(x,y){
  let open=weatherOpen(),kind=open?weatherAt():'sun',night=!open||!!(weatherPart()%2);
@@ -733,7 +734,7 @@ function oddsView(){
  let step=pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():night?'Night explorer':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
+ txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
  if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });

@@ -24,7 +24,7 @@ function buyFilter(t){
 function changeWater(t){
  if(!t?.water)return false;if((t.soiling||0)<5){notify('The water is clean');return false}
  if(!left(t,'water')){notify('No water left. Jugs are in the Shop.');return false}
- if(t.bag.water)t.bag.water--;else state.barrel--;
+ if(t.bag.water)t.bag.water--;else state.barrel--;weekStep('pours');
  let fits=t.pet&&homeFits(t.pet.kind,stats(t),t.pet);t.soiling=max(0,t.soiling-CHANGE);changedAt=T;
  if(t.pet){thought(t.pet,now(),'Fresh water! That feels lovely.','drop',HR);historyEvent(t,now(),'drop','Changed some of the water.','water',HR);if(!fits&&homeFits(t.pet.kind,stats(t),t.pet))t.pet.fun=min(100,t.pet.fun+5)}
  progress('care');fx('splash');chime(840);save();return true

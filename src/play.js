@@ -266,14 +266,17 @@ const goals=[
  ['finds','Finish two hunts',2,6],['photos','Take a photo',1,6],['games','Win a pet game',1,8],
  ['jobs','Tend 8 chores',8,35],['green','Reach 6 greenery',6,25]
 ];
+// Nature Weeks take the place of the two weekly goals once they open.
+const openGoals=()=>weekOn()?goals.slice(0,3):goals;
 function progress(id){
- ledger();for(let b of [state.dayBook,state.weekBook])b.counts[id]=(b.counts[id]||0)+1
+ ledger();for(let b of [state.dayBook,state.weekBook])b.counts[id]=(b.counts[id]||0)+1;weekStep(id)
 }
 function goalsView(){
  let y=hubBox(335,'Noticeboard'),day=ledger(),wk=state.weekBook;
  wk.counts.green=max(wk.counts.green||0,...state.tanks.map(t=>stats(t).green));
  txt('Shop rank '+reputation()+'/6',X,y+1,'j');txt(nextRank(),X,y+14,'c');
- goals.forEach(([id,title,goal,pay],i)=>{
+ if(weekOn()){txt('This week',X,y+157,'c');weekCard(y+168)}
+ openGoals().forEach(([id,title,goal,pay],i)=>{
  let b=i<3?day:wk,v=y+39+i*39+(i>=3?10:0),n=b.counts[id]||0,paid=b.paid.includes(id);
  if(i===0||i===3)txt(i?'This week':'Today',X,v-11,'c');
  frame(X-86,v,172,35,'w','d','h');txt(title,X-79,v+6,'b','left');txt(min(n,goal)+'/'+goal+'   +'+pay+' coins',X-79,v+19,'c','left');

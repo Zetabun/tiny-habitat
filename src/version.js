@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.52.1';
+const VERSION='0.53.0';
 const CHANGES=[
+ ['0.53.0','Nature Weeks',[
+  'A new theme each Monday, based on real work for wildlife. They open after your fifth species.',
+  'Each has three small steps and a real story. It takes the place of the two weekly goals, for the same coins.',
+  'Look for wild visitors on the map. Twelve to spot, two a day.',
+  'Finish a week for a stamp, a new piece for your shop floor and a little help for a species in your story.'
+ ]],
  ['0.52.1','Checking our facts',[
   'New Credits page, inside About, says who the real facts come from.',
   'Sixteen fish sizes and nine population trends were checked again and now come from other sources. Trends say which place they were measured in.',

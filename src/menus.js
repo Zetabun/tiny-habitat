@@ -64,7 +64,7 @@ function aboutView(){
 let creditPage=0;
 const credits=[
  ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year, if we know it. Things change, so look up the latest before you rely on one.','Great Britain: Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
- ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
+ ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.','Bat Conservation Trust, Butterfly Conservation and UCL.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and its numbers are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
 function creditsView(){
@@ -91,7 +91,7 @@ function navCalls(){
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
  if(t?.help?.mist?.on&&!t.help.mist.level||t?.help?.feed?.on&&!t.help.feed.level)out.add('Helpers');
- if(goals.some(([id,,goal],i)=>{let b=i<3?state.dayBook:state.weekBook;return b?.id===(i<3?dateKey(n):weekKey(n))&&(b.counts[id]||0)>=goal&&!b.paid.includes(id)}))out.add('Goals');
+ if(weekCall()||openGoals().some(([id,,goal],i)=>{let b=i<3?state.dayBook:state.weekBook;return b?.id===(i<3?dateKey(n):weekKey(n))&&(b.counts[id]||0)>=goal&&!b.paid.includes(id)}))out.add('Goals');
  if(!state.interior&&state.known.length)out.add('Floor');
  return out
 }

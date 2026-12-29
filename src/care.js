@@ -86,7 +86,7 @@ function pourDrink(t){
  let from=drinkFrom(t);
  if(from==='first')state.drunk=true;
  if(from==='dish')drinkSome(t,t.cells.findIndex((_,i)=>waterSource(t,i)),now(),both(t).filter(p=>p.drink<=95).length);
- if(from==='pour'){if(t.bag.water)t.bag.water--;else state.barrel--}
+ if(from==='pour'){weekStep('pours');if(t.bag.water)t.bag.water--;else state.barrel--}
  return from==='sip'?SIP:100
 }
 function giveDrink(t){

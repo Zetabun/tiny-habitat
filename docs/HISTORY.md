@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 53 · Nature Weeks
+
+A weekly theme on the Noticeboard, in place of the two weekly goals that never changed. The first four themes are Butterfly Days, Night Watch, Bug Hotel and Pond Dip. Four more, each with a small game, come next: Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps.
+
+- **Where it lives.** `src/weeks-data.js` has the themes, steps, visitors, pieces and their pixel art. `src/nature-weeks.js` has the rules and pages. To add a theme, add it to `weekThemes`, `weekPieces`, `stampInks` and `weekArt`. The list is a rotation, so add at the end.
+- **When.** `checkWeek` runs in `tick`. Weeks open the day after the fifth species, or at once for a game that already has more, so the news never lands on top of the other things that open around then. A week ends on Monday at midnight, local time. A first week with less than four days left runs through the next one. The theme comes from the date, so it needs no connection.
+- **Introduction.** `announceWeek` shows one page, once, when nothing else is on screen and no menu news is waiting. After that a new week is one short message and a red mark on Goals, which goes when the week is opened.
+- **Steps** count things players already do, through `weekStep(id)`. Each pays 20 coins, so a week pays 60, the same as the two old goals. The first step is always to spot four wild visitors on the map, two a day (`visitorsOut`). The others can be done in one visit. Finished steps are paid even if nobody claims them (`settleWeek`), and an old goal that was finished is paid when weeks open.
+- **Boost.** `weekBoost(k)` doubles the trap odds of the theme's family. The green arrow and the odds page show it.
+- **Stamp.** `giveStamp` adds one to `state.weeks.stamps`, opens a piece for the shop floor, and helps the species of that family that is worst off in the player's story (`helpedKind`). Its line rises by .1 now and .1 over the next weeks, half of a release. `weekHelps` allows five for one species. Weeks do not end the natural drift by themselves, and `populationAt` leaves them out.
+- **Pace** (`tools/balance.cjs`, 42 days, compared with 0.52.1): species, bays and coins move at the same speed. Goals and Nature Weeks together pay about 29 coins a day, where goals paid 28. Someone who plays once a day finishes five weeks in six and has all four stamps by day 38. Three visits a day finish almost every week. The first theme arrives on day 2 to 5.
+- **Sources.** Peacock and brimstone in winter: Butterfly Conservation, National Trust, Sussex Wildlife Trust. Counts since 1976, over 3,000 places, 31 of 59 species falling in the long term, small tortoiseshell down 86%: UK Butterfly Monitoring Scheme results for 2024, JNCC and Butterfly Conservation. Tawny owl duet: BTO wording by way of trail.cam, and Birdfact. Fox and a mouse squeak under snow: US National Park Service. Pipistrelle, 4 to 8 g, a 20p coin: Canal & River Trust. Its rise since 1999 and the counts since 1997: National Bat Monitoring Programme, Bat Conservation Trust and JNCC. Lights off: Yorkshire Wildlife Trust. Ladybirds in winter: Sussex Wildlife Trust, Game & Wildlife Conservation Trust. Earwig mothers: Amateur Entomologists' Society. Bee hotels, holes to 12 mm, sunny and a metre up: Woodland Trust, RSPB, Buglife, Wildlife Trusts. Young dragonflies: British Dragonfly Society. Loudest for its size, *Micronecta scholtzi*: Sueur and others 2011. Ramshorn blood: Forth Rivers Trust, The Wildlife Hub. Ghost ponds, three dug out, eight plants, 50 to 150 years: Alderton and others 2017, UCL. Mini pond: The Wildlife Trusts, RSPB, WWT.
+- Left out on purpose: the claim that a pipistrelle eats 3,000 insects a night, which the People's Trust for Endangered Species doubts.
+- `phase530.cjs` covers all of this.
+
 ## Phase 52.1 · Sources for a commercial game
 
 The user decided that Tiny Habitat will be sold. `docs/SOURCES.md` has the rules that follow from that.

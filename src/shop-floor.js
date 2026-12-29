@@ -1,6 +1,6 @@
 // The shop floor: rooms, furniture, arranging, and people walking about.
-function pieceInfo(k){return k==='bays'?bayShelf:k==='rack'?rackShelf:k==='sunshelf'?sunShelf:moonPieces[k]||giftPieces[k]||seasonPieces[k]||shopPieces[k]}
-function pieceOwned(k,s=state){return seasonPieces[k]?+(seasonGot(seasonKeys.indexOf(k),s)===4):giftPieces[k]?+(s.street?.yarn?.n[giftKeys.indexOf(k)]===4):moonPieces[k]?+(k==='telescope'?moonOpen(k,s):!!s.moon?.got.includes(k.slice(7))):s.interior?.owned[k]||0}
+function pieceInfo(k){return k==='bays'?bayShelf:k==='rack'?rackShelf:k==='sunshelf'?sunShelf:moonPieces[k]||giftPieces[k]||seasonPieces[k]||weekPieces[k]||shopPieces[k]}
+function pieceOwned(k,s=state){return weekPieces[k]?+!!s.weeks?.stamps[weekOfPiece(k)]:seasonPieces[k]?+(seasonGot(seasonKeys.indexOf(k),s)===4):giftPieces[k]?+(s.street?.yarn?.n[giftKeys.indexOf(k)]===4):moonPieces[k]?+(k==='telescope'?moonOpen(k,s):!!s.moon?.got.includes(k.slice(7))):s.interior?.owned[k]||0}
 function newInterior(){
  return {rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:firstLayout.map(a=>({...a}))}],owned:{...starterPieces},found:''}
 }
@@ -21,7 +21,7 @@ function validInterior(s){
  if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||!d.owned||typeof d.owned!=='object')return false;
  if(!Object.entries(d.owned).every(([k,n])=>Object.hasOwn(shopPieces,k)&&nat(n)&&n<=99))return false;
  let count={};
- return d.rooms.every((r,room)=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||a.k==='sunshelf'&&room===1&&!!s.sunny||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(giftPieces,a.k)||Object.hasOwn(seasonPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true)&&validHolder(a,s))&&r.items.every((a,i)=>{
+ return d.rooms.every((r,room)=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||a.k==='sunshelf'&&room===1&&!!s.sunny||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(giftPieces,a.k)||Object.hasOwn(seasonPieces,a.k)||Object.hasOwn(weekPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true)&&validHolder(a,s))&&r.items.every((a,i)=>{
  count[a.k]=(count[a.k]||0)+1;return pieceFits(r.items,a,i)
  }))&&Object.entries(count).every(([k,n])=>n<=(builtIn(k)?1:pieceOwned(k,s)))
 }
@@ -49,7 +49,7 @@ function pieceBox(a){
  if(a.y<0)return [l,y-18,18*w,37];
  if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
  if(builtIn(a.k)){let h=shelfHeight();return [l,y+1-h,18*w,h]}
- let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42,cardstand:34,cardcase:42,poppybook:32,idristub:36,theoboat:38,blossomtree:46,sunflowers:46,pumpkins:38,starfir:48}[a.k]||(moonPieces[a.k]?34:26));
+ let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42,cardstand:34,cardcase:42,poppybook:32,idristub:36,theoboat:38,blossomtree:46,sunflowers:46,pumpkins:38,starfir:48,flutterhouse:48,owllamp:46,bughotel:44,pondtub:36}[a.k]||(moonPieces[a.k]?34:26));
  return [l,y+2-h,18*w,h]
 }
 // ---- How cosy it is. Each different piece on show counts once, so variety matters more than numbers.
@@ -181,7 +181,7 @@ function furnishArt(a,x,y,mini=false){
  if(Object.hasOwn(cardSlots,k))return holderArt(a,x,y);
  if(k==='bays')return shelfArt(x,y);if(k==='rack')return bigRackArt(x,y);if(k==='sunshelf')return bigRackArt(x,y,true);
  if(k==='telescope')return telescopeArt(x,y,dir);
- if(giftPieces[k])return giftArt(k,x,y,dir);if(seasonPieces[k])return seasonArt(k,x,y,dir);
+ if(giftPieces[k])return giftArt(k,x,y,dir);if(seasonPieces[k])return seasonArt(k,x,y,dir);if(weekPieces[k])return weekArt(k,x,y,dir);
  if(moonPieces[k])return statueArt(k.slice(7),x,y,1,a.f);
  switch(k){
  case 'stool':legs(x,y,7,11);oval(x,y-11,9,4,'k');oval(x,y-12,8,3,'r');oval(x-1,y-13,6,1,'o');break;
@@ -474,6 +474,7 @@ function usePiece(a){
  let m=folk.find(f=>f.id===6),name=pieceInfo(a.k)[0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
  if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(seasonPieces[a.k]){fx('win');return openSeason(seasonKeys.indexOf(a.k))}
+ if(weekPieces[a.k]){fx('win');return openStamps(weekOfPiece(a.k))}
  if(giftPieces[a.k]){fx('win');return openRegular(giftKeys.indexOf(a.k))}
  if(a.k==='telescope')return openSky();if(moonPieces[a.k]){let q=a.k.slice(7);fx('win');for(let i=0;i<3;i++)dust(x,y-24);return notify('Your first Moonlit '+callKind(moonFace(q)).toLowerCase())}
  switch(a.k){

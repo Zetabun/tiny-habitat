@@ -149,7 +149,7 @@ function diary(p){
 }
 let bookPage=0;
 function fieldBook(){
- let t=tank(),y=modalBox(tab===0?318:296,'Field book');
+ let t=tank(),y=modalBox(tab===0?state.weeks?.theme?343:318:296,'Field book');
  ['Critters','Notes','Guide'].forEach((s,i)=>btn(s,X-85+i*57,y,55,22,()=>{tab=i},tab===i?'green':'gold'));
  if(tab===0){
  txt(state.known.length+' of '+kinds.length+' species found',X,y+30,'c');
@@ -158,7 +158,8 @@ function fieldBook(){
  frame(x,v,84,59,'w','d','g');spr(k,x+42,v+21,2,false,seen?{...tints[k],...palette(state.log?.[k]&&kinOf(k).coat)}:Object.fromEntries(keys(P).map(c=>[c,'b'])));txt(seen?k:'???',x+42,v+43,'b');if(seen)redBadge(k,x+64,v+3);if(seen&&breeds[k]){frame(x+3,v+3,21,13,'#fff1b2','e','w',1);txt(sortsFound(k)+'/4',x+13,v+6,'b')}
  hit(k+' hint',x,v,84,59,()=>{detail=k;leafPage=photoIndex=0;show('detail')})});
  btn('Finds',X-85,y+233,53,23,()=>show('finds'),'gold');btn('Colours',X-30,y+233,53,23,()=>{colourPage=0;show('colours')},'gold');btn('Page '+(bookPage+1)+'/'+pages,X+25,y+233,60,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
- btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album'
+ btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
+ if(state.weeks?.theme){let n=keys(state.weeks.stamps).length;btn('Nature Week stamps   '+n+'/'+themeKeys.length,X-85,y+283,170,22,()=>openStamps(),'green');hits.at(-1).label='Nature Week stamps'}
  }else if(tab===1){
  if(!state.notes.length)textBlock('Try water on soil. New discoveries appear here as you build.',X,y+70,145);
  state.notes.forEach((id,i)=>{let a=notes[id];if(!a)return;let v=y+28+i*45;frame(X-86,v,172,43,'w','d','g');spr(a[0],X-71,v+21);txt(a[1],X-56,v+5,'c','left');textBlock(a[2],X-56,v+16,138,'b','left',10)})

@@ -11,7 +11,7 @@ function tick(n=Date.now()){
  if(state.noBarrel)state.rain=n;let free=floor((n-state.rain)/(4*HR));if(free>0){state.barrel=min(capacity(),state.barrel+free*(state.bigBarrel?2:1));state.rain+=free*4*HR}
  rainFill(n);
  if(state.day!==dateKey(n)){state.day=dateKey(n);state.coins+=10;notify('Daily visit  +10 coins')}
- state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);if(n-storySeen>10*60000||n<storySeen)storyCheck(n);moonRewards();checkFavours();announceSeason()
+ state.tanks.forEach(t=>{advance(t,n);compost(t,n)});advanceIncubator(n);if(n-storySeen>10*60000||n<storySeen)storyCheck(n);moonRewards();checkFavours();checkWeek(n);announceSeason();announceWeek()
 }
 // ---- Water in a dish or pond. a.w counts whole pours, and a.dry is when the next one is gone. Each drink brings that nearer.
 const DRINK=HR/2,TOPUP=.75;
@@ -80,6 +80,7 @@ function place(t,k,i,now=Date.now()){
  let c=stats(t);
  if(c.warm!==before.warm)for(let q of t.cells)if(q.w&&q.dry>now)q.dry=now+(q.dry-now)*evap(c,q)/evap(before,q);
  if(c.damp)note('damp');if(c.mud)note('mud');if(c.humus)note('humus');if(c.pool)note('pool');if(c.rock&&c.lamp)note('bask');
+ if(k==='water')weekStep('pours');else if(weekFlowers.includes(k))weekStep('flowers');else if(weekShelter.includes(k))weekStep('shelter');
  if(!practice){ledger();state.weekBook.counts.green=max(state.weekBook.counts.green||0,c.green)}
  if(t.ever){
  if(k==='pack'&&old)historyEvent(t,now,'leaf','Packed '+shortItem(old).toLowerCase()+'.','pack'+old,60000);
