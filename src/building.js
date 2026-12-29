@@ -52,7 +52,7 @@ function pack(t,i){
  if(k==='pond'||hideouts[k])for(let j of footprint(k,t.cells.indexOf(a)).slice(1))delete t.cells[j].ref;
  if(['pond','dish','soil','coir'].includes(k)){t.bag.water+=k==='dish'&&waterLevel(t,a)<.5?0:a.w||0;delete a.w;delete a.dry}
  delete a.soaked;delete a.vigour;delete a.yieldPct;delete a.mossAge;delete a.caps;delete a.bud;delete a.wild;delete a.trail;delete a.litter;
- if(a.o){for(let prop of ['o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.weed;delete a.scuff}t.bag[k]++;if(t.pet)den(t,t.pet);
+ if(a.o){for(let prop of ['age','grey','o','growth','rot','bloom','scuff','fed','at','wasFull'])delete a[prop]}else{delete a.g;delete a.turf;delete a.lush;delete a.weed;delete a.scuff}t.bag[k]++;if(t.pet)den(t,t.pet);
  t.chores=t.chores.filter(j=>j.i!==t.cells.indexOf(a)||j.name==='Scoop')
 }
 function place(t,k,i,now=Date.now()){
@@ -73,6 +73,7 @@ function place(t,k,i,now=Date.now()){
  }else{
  if(['dish','pond'].includes(k)){for(let j of footprint(k,i)){let q=t.cells[j];t.bag.water+=q.w||0;delete q.w;if(j!==i)q.ref=i}}
  if(hideouts[k])for(let j of footprint(k,i).slice(1))t.cells[j].ref=i;
+ for(let j of footprint(k,i))if(t.cells[j]){delete t.cells[j].turf;delete t.cells[j].lush}
  a.o=k;a.at=now;initialiseBed(a);recognise(t,i,now);a.weed=0;delete a.wild;delete a.caps;delete a.litter;if(k==='flower'||k==='lily')a.bud=0;inspectNew(t,i);if(k==='grass')a.growth=0
  }
  }
@@ -167,7 +168,7 @@ function itemPanel(t){
  }else if(loamy(a)&&!a.o)desc=k==='coir'&&n<2?n?'Damp coir helps plants grow and stays damp for about two days.':'Works like soil and stays damp twice as long. Tap Water soil to add one pour.':n>1?'Muddy soil slows plants. Let the extra water dry out.':n?'Damp soil helps plants grow. Every two damp tiles add one moisture.':'Tap Water soil to add one pour. Damp soil helps plants grow and keeps the tank moist.';
  else desc=aboutItem(t,k);
  textBlock(desc,X,y+(drink?76:54),155);
- txt(t.soiling>=50?(t.water?'Cloudy water slows growth':'Stale air slows growth'):a.wild>=24?'A wildflower grew here':a.caps>=14?'Mushrooms growing':tileName(t,i),X,y+126,'j')
+ txt(t.soiling>=50?(t.water?'Cloudy water slows growth':'Stale air slows growth'):a.wild>=24?'A wildflower grew here':growthNote(t,i,a)||(a.caps>=14?'Mushrooms growing':tileName(t,i)),X,y+126,'j')
  }
  if(a.boostUntil>now())txt('Growth +30% until '+clockText(a.boostUntil),X,y+141,'j');
  else if(t.soiling>=50)txt('Clean up for faster growth',X,y+141,'r');
@@ -184,6 +185,7 @@ function itemPanel(t){
  btn('Move',X-84,y+188,82,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
  btn('Pack up',X+2,y+188,82,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold','crate');
  if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
+ else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
  else btn('My supplies',X-84,y+220,168,25,()=>openSupplies('water'),'gold');
  btn('Done',X-84,y+250,168,25,dismiss,'green')
@@ -194,7 +196,7 @@ function groundPanel(t){
  textBlock(t.water?aboutItem(t,a.g):a.g==='sand'?'Sand adds warmth and drains quickly.':!loamy(a)?stock[a.g][3]:a.o==='pond'||a.o==='dish'?'The container covers this soil. Move the container to water the soil.':a.w?'Watered soil helps roots grow. Move the object to pack the ground.':'Use Water soil or Water plant in the item menu. Move the object to pack the soil.',X,y+39,155);
  btn('Back to item',X-80,y+120,160,26,()=>show('object'))
 }
-const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud'];
+const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud','age','grey'];
 function footprint(k,i){let c=tileCol[i],v=tileRow[i];return k==='pond'?[i,tileId(c+1,v),tileId(c,v+1),tileId(c+1,v+1)]:hideouts[k]?Array.from({length:hideouts[k].w},(_,n)=>tileId(c+n,v)):[i]}
 function moveError(t,i,j){
  if(!t.cells[i]||!t.cells[j]||i===j)return 'Pick a different tile';
@@ -214,7 +216,7 @@ function moveError(t,i,j){
 function moveItem(t,i,j){
  let bad=moveError(t,i,j);if(bad){notify(bad);return false}
  remember(t);let a=t.cells[i],b=t.cells[j],k=a.o||a.g,isWater=k==='pond'||k==='dish',ground=!a.o;
- let fields=ground?['g','placed','sprout','trail','wild','caps','litter','weed','scuff','w','dry']:objectFields.slice();
+ let fields=ground?['g','placed','turf','lush','sprout','trail','wild','caps','litter','weed','scuff','w','dry']:objectFields.slice();
  if(isWater)fields.push('w','dry');
  if(k==='leaves')fields.push('scuff');
  if(k==='pond'||hideouts[k])for(let u of footprint(k,i).slice(1))delete t.cells[u].ref;
@@ -223,7 +225,7 @@ function moveItem(t,i,j){
  let v=t.cells[u];
  if(isWater){t.bag.water+=v.w||0;delete v.w;delete v.dry}
  if((isWater||hideouts[k])&&u!==j)v.ref=j;
- if(!ground){delete v.sprout;delete v.wild;delete v.litter;delete v.caps}
+ if(!ground){delete v.turf;delete v.lush;delete v.sprout;delete v.wild;delete v.litter;delete v.caps}
  }
  Object.assign(b,moved);if(!ground)transferMemory(t,i,j,now());
  for(let q of t.chores)if(q.i===i&&(ground?['Weed','Rake']:['Mould','Trim','Algae','Refill',...(k==='leaves'?['Rake']:[])]).includes(q.name))q.i=j;

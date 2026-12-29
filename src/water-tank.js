@@ -12,7 +12,7 @@ function fillTank(t){
  if(t.water==null)state.coins-=WATERTANK;
  // Whatever stood in the tank goes back to its supplies.
  t.cells.forEach((a,i)=>{for(let n=0;n<2;n++)if(a.ref==null&&(a.o||a.g))pack(t,i)});
- t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;
+ t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.life;delete t.album;
  t.water=t.water?0:1;tool='';fx(t.water?'splash':'tap');save();return true
 }
 function openWaterTank(){let t=tank();if(!t)return;show(t.water?'watercare':'watertank')}
@@ -30,7 +30,7 @@ function changeWater(t){
  progress('care');fx('splash');chime(840);save();return true
 }
 // How dirty the water gets in an hour. Fish, and any mess left lying about, cloud it. A filter clears it.
-function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+(t.mate?.7:0)+(t.shoal?.length||0)*.2+dirt*.8)-(t.filter?3:0)}
+function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+(t.mate?.7:0)+(t.shoal?.length||0)*.2+dirt*.8)*(1-easing(t))-(t.filter?3:0)}
 const clearWord=n=>n>=75?'Clear':n>=CLOUDY?'Fair':'Cloudy';
 function cloudHint(t){
  if(!t.water||!t.pet||(t.soiling||0)<40)return null;
@@ -38,7 +38,7 @@ function cloudHint(t){
 }
 // Algae grows on the glass, faster in bright light.
 function agePool(t,c,h){
- t.fog=(t.fog||0)+h*(c.light>=4?1.5:c.light<2?.5:1)*(t.filter?.6:1)*(t.help?.snail?.on?.6:1);
+ t.fog=(t.fog||0)+h*(c.light>=4?1.5:c.light<2?.5:1)*(t.filter?.6:1)*(t.help?.snail?.on?.6:1)*(1-easing(t));
  if(t.fog>=20&&!hasJob(t,'Algae')){let i=8+floor(t.last/HR)*7%32;addJob(t,'Algae',i);t.fog=0}
 }
 // ---- What may go where.
@@ -134,15 +134,17 @@ function paintWater(t,c,build,mini){
  for(let i=0;i<9;i++)alpha(.35,()=>dot(l+(i*37+T*(1.5+i%3))%w,y+16+(i*29)%(deep-52)+round(sin(T*.6+i)*3),'w'));
  filterArt(t,l,y,h);
  // Back to front, so whatever is nearest covers the rest.
+ if(!build)for(let [i,a] of tilesOf(t))if(a.turf==='weed')shootArt(t,i,a,l,y);
  for(let [i,a] of tilesOf(t))if(a.o&&!surfaceTile(i)){
-  if(hideouts[a.o]){hideArt(a.o,i);continue}
+  if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'))}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
- for(let [i,a] of t.cells.entries())if(a.o==='duckweed')floaters(t,i,a,l,y);
+ if(!build)soilLifeArt(t,mini);
+ for(let [i,a] of t.cells.entries())if(a.o==='duckweed')floaters(t,i,a,l,y);else if(a.turf==='float'&&!build)shootArt(t,i,a,l,y);
  if(t.brood&&!build)wetNest(t);
  ripples(l,y,w);
  if(!build&&(t.displays||[]).length)findArt(t);

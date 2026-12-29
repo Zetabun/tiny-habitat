@@ -90,11 +90,11 @@ function bedRate(t,c,a,i,end,at=end){
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
  if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones')bonus*=1.35;
- return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
+ return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(rooted&&richSoil(t,i)?1.15:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){
  let dirt=t.chores.filter(j=>['Scoop','Algae','Mould','Weed'].includes(j.name)).length,old=t.soiling||0;
- t.soiling=clamp(old+h*(t.water?cloudRate(t,dirt):dirt?min(10,dirt*2.8):-8),0,100);
+ t.soiling=clamp(old+h*(t.water?cloudRate(t,dirt):dirt?min(10,dirt*2.8)*(1-easing(t)):-8),0,100);
  if(t.pet&&old<50&&t.soiling>=50)historyEvent(t,end,'brush',t.water?'Cloudy water slowed growth.':'Stale air slowed growth.','dirt',HR);
  if(t.pet&&old<50&&t.soiling>=50)thought(t.pet,end,t.water?'The water is cloudy. Could you change some?':'The air feels stale. Please clean up.','brush');
  if(t.pet&&old>=50&&t.soiling<50)thought(t.pet,end,t.water?'I can see right across again!':'It feels fresher in here.','leaf');

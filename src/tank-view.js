@@ -255,7 +255,7 @@ function animal(t){
  if(k==='Frog'&&lift>4){for(let d of [-1,1])rect(x+d*5*s,y+3-lift*.31,2,2,'x')}
  if(den)ctx.restore();
  if(m.toy!=null&&t.cells[m.toy]?.o){let [u,v]=tilePoint(m.toy);toyArt(t.cells[m.toy].o,u,v,m.toy,true)}
- for(let i of m.hid||[])if(hideouts[t.cells[i]?.o])hideArt(t.cells[i].o,i,true);
+ for(let i of m.hid||[])if(hideouts[t.cells[i]?.o]){hideArt(t.cells[i].o,i,true);agedArt(t,i,t.cells[i])}
  art(()=>duoArt(t,m,x,z,s));if(m.visit)visitArt(t,m,x,z,big);roleArt(t,m,x,z);happyDisplay(m,x,z,k);if(m.dining)spr(m.dining.drink?'drop':'food',x,z-16);
  if(!watching&&m.inspect){txt('?',x+8,z-21,'w')}
  if(watching)return [x,z];

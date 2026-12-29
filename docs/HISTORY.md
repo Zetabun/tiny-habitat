@@ -2,6 +2,22 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 57 · Living terrariums
+
+**What grows by itself** (`src/terrarium.js`) is never an item. It is not in `stats()`, so it cannot change how well a habitat fits. It cannot be packed, moved into supplies or sold, and it earns no coins. `liveOn` takes one step for each hour that passes, so time away and time played give the same result.
+
+- **Cover:** `a.turf` is the kind and `a.lush` its hours, 0 to 72. It starts on empty damp ground beside a plant of that kind (`turfFrom`), or beside cover that is already thick. Each tile has a turn every fourth day (`seedDay`), some tiles never take it (`staysBare`), and at most a third of a land tank is covered (`roomToGrow`). The first version covered nearly everything in two days, and critters were hard to see.
+- Thick cover keeps weeds away, and a living crust needs no raking. Trodden paths stay short. Dry ground slowly loses its cover. Placing anything replaces it.
+- **Wood and stone:** `a.age` counts damp hours and `a.grey` dry ones. The steps are at 24, 72 and 168 hours: moss, bracket fungi, seedlings. Old wood feeds the plants beside it (`richSoil`, 15% faster growth). Nothing the player placed ever disappears.
+- **Tiny life:** `t.life.tiny`. Springtails need damp and old leaves, and halve the speed of mould. Water fleas need two plants. Dry tanks have the crust instead.
+- **Balance:** `t.life.bal`, 0 to 100, moves at most half a point an hour towards the sum of `lifeParts`. `easing` turns it into up to 35% slower drying, dirt and clouding.
+- **Look back:** `t.album` keeps up to nine pictures as short text, twelve letters for each tile, not as images. `printTank` turns one back into a tank and `shelfSurface` draws it.
+- `t.life.trim` is the player's Keep it short switch. A water tank and a land tank each start afresh when one is turned into the other.
+
+**Checked for balance** with `tools/balance.cjs 14 12`: income from each source over two weeks matches 0.56.0 for all four kinds of player.
+
+Sources: springtails mostly eat fungi and affect how leaves break down (doi 10.3389/fenvs.2019.00052, PMC6468636). Moss settles on fallen logs first, and seedlings root in the damp layer it leaves (Woods, Maleta and Ortmann 2021, PMC8293789). Living crusts of cyanobacteria, lichens and mosses hold dry soil together and break when trodden on (usgs.gov/publications/biological-soil-crusts-soil-stabilizers). Thick water plants and cloudy, algae-filled water rarely occur together (Phillips, Willby and Moss 2016, doi 10.1016/j.aquabot.2016.04.004). The speeds are made up for the game: real logs take years.
+
 ## Phase 56 · Shoals, water toys, snails and shrimps
 
 **Shoals** (`src/shoal.js`). A water tank with minnows holds up to six: `t.pet`, `t.mate` and up to four in `t.shoal`. Any kind of minnow can join any other, but only the same kind can pair.

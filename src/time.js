@@ -126,18 +126,19 @@ function ageWorld(t,c,end,h,wake){
  if(a.growth>=24)addJob(t,'Trim',i)
  }
  if(a.o==='log'||a.o==='leaves'){
- a.rot=c.moist>=6&&c.light<=2?(a.rot||0)+h:0;
+ a.rot=c.moist>=6&&c.light<=2?(a.rot||0)+h*(t.life?.tiny>=SETTLED?.5:1):0;
  if(a.rot>=22)addJob(t,'Mould',i)
  }
  if(a.o==='pond'){
  a.bloom=a.w&&(c.light>=4||c.warm>=5)?(a.bloom||0)+h*(reputation()>=5?.5:1):0;
  if(a.bloom>=22)addJob(t,'Algae',i)
  }
- if(loamy(a)&&!a.o&&a.ref==null){
+ if(loamy(a)&&covered(a))a.weed=0;
+ else if(loamy(a)&&!a.o&&a.ref==null){
  a.weed=(a.weed||0)+h*(a.w?1.4:1)*(neighbors(i,t).some(k=>hasJob(t,'Weed',k))?1.8:1);
  if(a.weed>=22+i%9&&weeds++<2&&t.chores.filter(j=>j.name==='Weed').length<2)addJob(t,'Weed',i)
  }
- if(a.g==='sand'||a.o==='leaves'){
+ if(a.g==='sand'&&!(a.turf==='crust'&&covered(a))||a.o==='leaves'){
  a.scuff=(a.scuff||0)+wake;
  if(a.scuff>=9&&!hasJob(t,'Rake'))addJob(t,'Rake',i)
  }
@@ -169,7 +170,7 @@ function advance(t,n){
  end=Math.ceil(end);
  let h=(end-at)/HR,sleep=p&&sleepAt(p,at),wake=p&&!sleep?h:0;
  if(!p){delete t.breakfast;delete t.plate}
- ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);taleTime(t,c,at,end);
+ ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);liveOn(t,c,at,end);taleTime(t,c,at,end);
  if(p){
  drain(p,wake,joyOf(t,p));
  growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,began);

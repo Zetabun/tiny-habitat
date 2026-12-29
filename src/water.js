@@ -8,7 +8,7 @@ function waterLasts(t,i,n=now()){
 }
 function dishLook(t,a){let f=a.w?waterLevel(t,a):1;return f>TOPUP?'dish':f>.4?'dishHalf':'dishLow'}
 function lastsFor(ms){let h=max(1,round(ms/HR));return h<2?'about an hour':h<36?'about '+h+' hours':'about '+(round(h/12)/2+'').replace('.5','½')+' days'}
-function evap(c,a){return round(HR*(a.o==='pond'?12:a.g==='coir'&&a.o!=='dish'?48:24)/max(1,1+(c.warm-2)*.22))}
+function evap(c,a){return round(HR*(a.o==='pond'?12:a.g==='coir'&&a.o!=='dish'?48:24)/max(1,1+(c.warm-2)*.22)*(1+(c.ease||0)))}
 // Each spell of rain fills the barrel once, even if nobody was there to see it.
 function rainFill(n){
  let id=weatherPart(n),was=state.wet;state.wet=id;

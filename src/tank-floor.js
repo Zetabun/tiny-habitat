@@ -53,9 +53,9 @@ function floorArt(t,l,top,build,c,mini){
  for(let j=0;j<floor(w/13);j++){let x=l+7+j*13;leaf(x,top+4,j%2?1:-1,6,'j','l');if(wet)spr('moss',x,top+1)}
  }
  });
- groundEdges(t,build);if(!build)trailArt(t);
- for(let [i,a] of tilesOf(t))if(a.o)objectArt(t,i,a,mini);
- if(!build){naturalArt(t,c);matureArt(t);gardenArt(t);findArt(t)}
+ groundEdges(t,build);if(!build)trailArt(t);coverArt(t,l,top);
+ for(let [i,a] of tilesOf(t))if(a.o){objectArt(t,i,a,mini);if(!build)agedArt(t,i,a)}
+ if(!build){soilLifeArt(t,mini);naturalArt(t,c);matureArt(t);gardenArt(t);findArt(t)}
  if(t.egg&&!build)nestArt(t);
  if(t.brood&&!build)broodArt(t);
  if(clockPhase()==='Night'){
@@ -126,7 +126,7 @@ function frontage(t,c,build){
  ctx.restore();
 }
 function underGlass(t,c,build){
- if(build||t.water)return;let {l,top:v,w,h}=area(t);
+ if(build||t.water)return;let {l,top:v,w,h}=area(t);glassMist(t,c);
  for(let j=0;j<2;j++)alpha(.21,()=>{line(l+3+j*5,v+17,l+12+j*5,v+2,'w',2);line(l+w-13+j*4,v+h-12,l+w-6+j*4,v+h-24,'w')});
  if(c.moist>=2)for(let i=0;i<min(13,2*c.moist);i++){
  let f=(T*(.032+.014*(i%3))+.271*i)%1,x=l+5+(i*47)%(w-12),y=v+3+f*f*(h-14);
@@ -265,7 +265,7 @@ function matureArt(t){
  let desert=stats(t).sand>=4;
  for(let [i,a] of t.cells.entries()){
  let [x,y]=tilePoint(i),d=i%2?1:-1;
- if(['log','twigs','rock'].includes(a.o)&&now()-a.at>=6*HR){
+ if(['log','twigs','rock'].includes(a.o)&&now()-a.at>=6*HR&&!ageStep(a)&&!(a.grey>=24)){
  for(let j=0;j<stage;j++){
  let u=x+d*(j*4-4),v=y-1-(i+j*3)%4;
  rect(u,v,3,1,desert?'f':'j');dot(u+1,v-1,desert?'g':'l')

@@ -185,7 +185,7 @@ function validGarden(s){
  if(s.log&&Object.values(s.log).some(e=>!e||e.coat!=null&&!coat(e.coat)||e.colours!=null&&(!Array.isArray(e.colours)||!e.colours.every(coat))))return false;
  let shown=new Set();
  return Array.isArray(s.tanks)&&s.tanks.every(t=>{
- if(!t||!optional(t.soiling)||t.soiling>100||!Array.isArray(t.cells)||t.cells.some(a=>!a||!['soaked','vigour','yieldPct'].every(k=>optional(a[k]))||(a.vigour??0)>100||(a.yieldPct??0)>100))return false;
+ if(!t||!optional(t.soiling)||t.soiling>100||!Array.isArray(t.cells)||t.cells.some(a=>!a||!['soaked','vigour','yieldPct'].every(k=>optional(a[k]))||(a.vigour??0)>100||(a.yieldPct??0)>100)||!validLiving(t))return false;
  if(t.totals&&(!Object.values(t.totals).every(num)||typeof t.totals!=='object'))return false;
  if(t.displays!=null&&(!Array.isArray(t.displays)||new Set(t.displays.map(d=>d?.i)).size!==t.displays.length||!t.displays.every(d=>{if(!d||!index(d.i)||!t.cells[d.i]||t.cells[d.i].o||t.cells[d.i]?.ref!=null||!s.finds?.includes(d.id)||shown.has(d.id))return false;shown.add(d.id);return true})))return false;
  let p=t.pet;return !p||(p.coat==null||coat(p.coat))&&messages(p.events,32)&&messages(p.knowledge,8)&&optional(p.readyAt)&&optional(p.studied)&&(p.studied??0)<=45000&&optional(p.grazed)

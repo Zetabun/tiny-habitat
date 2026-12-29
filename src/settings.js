@@ -62,5 +62,5 @@ function statsView(){
  let wet=!t.water&&!large(t)&&fishOpen();btn(wet?'Night lamp':t.moonlamp?'Moonlight lamp   '+(t.moonlamp.on?'On':'Off'):'Moonlight lamp',X-84,y+260,wet?83:168,24,openLamp,'gold','moonlamp');hits.at(-1).label='Moonlight lamp';
  if(wet)btn('Water tank',X+1,y+260,83,24,openWaterTank,'gold','drop');
  if(t.water)btn('Water',X-32,y+231,58,26,openWaterTank,'green');else btn('Tank size',X-32,y+231,58,26,()=>show('enlarge'),large(t)?'gold':'green');
- btn('Field book',X+28,y+231,56,26,()=>{tab=0;show('book')},'gold')
+ btn('Living',X+28,y+231,56,26,openLiving,'gold');hits.at(-1).label='Living tank'
 }
