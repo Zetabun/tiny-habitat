@@ -19,7 +19,7 @@ function draw(){
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
- checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){show('menunews');fx('win')}
+ checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.menus?.news.length&&until<now()&&calm()&&!zoom){state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  // A new player's first critter gets its home before any celebration.
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();

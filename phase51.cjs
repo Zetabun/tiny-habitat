@@ -78,7 +78,7 @@ function run(){
  for(let [width,height] of [[320,568],[375,667],[390,844],[430,932],[844,390],[1200,900]]){
  t=fresh('Frog');innerWidth=width;innerHeight=height;resize();tap('Explore');tap('Wildlife map');tap('Catch bait');layout();tap('Tools');layout();
  tap('Buy Trowel');tap('Catch Worms');tap('Catch Young worm');clock+=8500;tap('Catch Young worm');
- tap('Bait tanks');layout();tap('Bait tank 1');tap('Worms');tap('Add Soil');tap('Add Leaf litter');tap('Water bait tank');tap('Add two youngsters');layout();
+ assert(!hits.some(h=>h.label==='Bait tanks'),'Two worms lead straight to a tank');tap('Start a bait tank');assert.equal(panel,'bed');tap('Worms');tap('Add Soil');tap('Add Leaf litter');tap('Water bait tank');tap('Add two youngsters');layout();
  assert.equal(insectary().beds[0].ages.length,2);tap('Top up water');
  tap('Both tanks');tap('View shelf');layout();tap('Bait tank 2');tap('Flies');layout();tap('×');
  clock+=HR;advanceBait(clock);tap('Bait tank 1');layout();tap('Store one Worm');tap('Bait jar');layout();tap('Feed Worms');assert.equal(t.pet.food,100);

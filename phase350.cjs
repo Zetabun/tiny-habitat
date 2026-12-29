@@ -50,8 +50,8 @@ function run(){
  {let t=second('Woodlouse');draw();assert(menuShut('Goals'));openMenu();for(let h in hubs){toast='';tap(h);assert.equal(panel,'menu',h);assert.equal(toast,hubShut(h));assert(tw(toast)+14<=W)}dismiss();
  state.wild.trips=2;ledger().plays=1;state.menus.open.push('Book');draw();assert(!menuShut('Goals')&&menuShut('My shop')&&menuShut('Visitors'));if(panel==='menunews')dismiss();
  assert(!isFresh('Guide')&&!isFresh('Routine'),'Neither is in the drawer');openMenu();tap('My shop');assert.equal(panel,'goals','The first open tab');for(let n of ['Shop','Decor','Visitors']){toast='';tap(n+' tab');assert.equal(panel,'goals');assert.equal(toast,'Help a visitor first')}layout();dismiss();
- // The first visitor opens a tab. Its card says where it is, and the mark is on the tab until it is seen.
- shopData().regulars[0]=1;let news=[];for(let i=0;i<4&&!news.length;i++){panel=tool='';until=0;zoom=null;state.ribbons=[];draw();if(panel==='menunews')news=copy(state.menus.news)}assert(news.includes('Visitors'));assert(sees('in My shop'));every(layout);dismiss();
+ // The first visitor opens a tab, once the page about live bait has been read. Its card says where it is, and the mark is on the tab until it is seen.
+ shopData().regulars[0]=1;let news=[];for(let i=0;i<4&&!news.length;i++){panel=tool='';until=0;zoom=null;state.ribbons=[];draw();if(panel==='baitnews'){dismiss();menuSeen('Bait');lull=0}if(panel==='menunews')news=copy(state.menus.news)}assert(news.includes('Visitors'));assert(sees('in My shop'));every(layout);dismiss();
  assert(isFresh('Visitors'));openMenu();tap('My shop');assert.equal(panel,'goals');let b=tabOf('Visitors');assert(marks(draw).some(([x,y,m])=>m==='New'&&abs(x-(b.x+b.w-10))<2&&y<b.y));tap('Visitors tab');assert.equal(panel,'regulars');assert(!isFresh('Visitors'));assert(!marks(draw).some(a=>a[0]>b.x&&a[1]<b.y&&a[2]==='New'));dismiss();ok();
  goMenu('Visitors');assert.equal(panel,'regulars');dismiss();goMenu('Goals');assert.equal(panel,'goals');dismiss()}
  // ---- A red mark leads all the way to the right tab.

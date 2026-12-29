@@ -490,7 +490,7 @@ function mapView(){
  // The first trip has one thing to do.
  if(calm)textBlock('Each number is how many species you need to find.',X,y+259,160,'j');
  else{
- btn('Supplies',X-85,y+254,55,27,()=>show('outfit'),'gold');btn('Catch bait',X-28,y+254,57,27,()=>openHunt(spotID%3),'gold');
+ btn('Supplies',X-85,y+254,50,27,()=>show('outfit'),'gold');doorBtn('Bait',menuShut('Bait')?'Live bait':'Catch bait',X-34,y+254,64,27,()=>openHunt(spotID%3));hits.at(-1).label='Catch bait';
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+31,y+254,54,27,()=>show('carrier'));hits.at(-1).label='Carrier'
  }
  if(eggs){btn('Eggs ×'+eggs,X-85,y+284,68,22,openBasket,'dark','shellEgg');hits.at(-1).label='Egg basket   ×'+eggs;seasonLine(y+291,true)}
@@ -525,7 +525,7 @@ function outfitView(){
  for(let i=0;i<(four?4:3);i++)product(i,false);
  txt('Bait   /   One per attempt',X,y+(four?150:133),'j');
  for(let i=0;i<3;i++)product(i,true);
- btn('Tools',X-85,y+269,53,29,showBaitShop,'dark');
+ doorBtn('Bait','Tools',X-85,y+269,53,29,showBaitShop,'dark');
  btn('Map',X-30,y+269,36,29,()=>show('wild'),'gold');
  btn('To '+place.toLowerCase(),X+8,y+269,77,29,openForest,'green')
 }
@@ -537,7 +537,7 @@ function trapEyes(x,y,s){
 function forestView(){
  let w=wildStock(),z=w.set,first=firstTrip(),calm=first&&!!state.menus,s=z?.spot??spotID,area=areaOf(s),y=modalBox(350,areas[area].name);mapSide=+wetSpot(s);
  forestBanner(y,s,z);trapSign(y,z);
- if(!area&&!(state.menus&&(first||z?.quick)))btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
+ if(!area&&!menuShut('Bait')&&!(state.menus&&(first||z?.quick)))btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
  if(z){
  if(z.quick&&!z.ready){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
@@ -554,7 +554,7 @@ function forestView(){
  frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
  txt(trapClock(z),X,y+158,'w','center',2);
  trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
- textBlock('You can leave now. Explore shows a red alert when the trap is ready.',X,y+220,160);
+ textBlock('You can leave now. Your trap keeps working while the game is closed.',X,y+220,160);
  txt(z.short?'Later catches can take a while longer.':z.dawn?'The first trap each day is a quick one.':'The odds climb as you wait.',X,y+250,'j');
  btn('Back to map',X-85,y+268,83,29,()=>show('wild'),'gold');
  btn('Done',X+2,y+268,83,29,dismiss)

@@ -102,6 +102,31 @@ function openBed(j){
  bedID=j;let a=insectary(),b=a.beds[j];baitIndex=b.kind??baitIndex;
  scene='bays';setSide('');tool='';show('bed')
 }
+// ---- How live bait begins. The first guest leaves a trowel, and this page explains what it is for. The Guide has it too.
+const baitGuest=()=>{let i=state.street?.regulars?.findIndex(Boolean)??-1;return i<0?'':locals[i][0]};
+const baitEater=p=>!!p?.name&&baitKinds.some(b=>b.eats.includes(p.kind));
+function openBaitNews(){let a=insectary();if(!a.gear.some(Boolean)){a.gear[0]=true;save()}show('baitnews')}
+// The page has been read. The next new place waits a minute, so the player can catch something first.
+function baitMet(){let m=state.menus;if(!m?.news.includes('Bait'))return;m.news=m.news.filter(k=>k!=='Bait');lull=now()+60000;save()}
+function baitNewsView(){
+ let y=modalBox(350,'Live bait'),x=X-85,a=insectary(),isNew=!!state.menus?.news.includes('Bait'),who=baitGuest(),fan=state.tanks.flatMap(residents).find(baitEater),p=tank()?.pet;
+ // A player who bought another tool first is not told about a trowel.
+ let gift=isNew&&a.gear[0]&&!a.gear[1]&&!a.gear[2],own=max(0,a.gear.findIndex(Boolean));
+ frame(x,y,170,43,'j','n','m');spr(baitKinds[own].gear,x+22,y+21+round(sin(T*3)),2);
+ textBlock(!gift?'Live bugs make a full meal, and you can raise your own.':who?who+' left you a trowel to say thank you. Time to catch some bugs!':'I found my old trowel. Time to catch some bugs!',x+42,y+6,124,'w','left',11);
+ helpRows(y+47,[['food','A full meal','One live bug fills up a hungry critter that likes them.'],['bug','Catch','Bugs pop up in the forest. Tap one before it hides.'],
+ ['bays','Raise','Two of a kind start a bait tank, and more will follow.'],['jarIcon','Feed','Keep grown bugs in the jar, and serve them from Care.']]);
+ textBlock(fan?fan.name+' would love one!':p?.name?p.name+' does not eat bugs, but many critters you will meet do.':'Frogs, spiders and most fish love them.',X,y+222,164,'j');
+ btn(isNew?'Catch my first bug':'Catch bait',x,y+247,170,29,()=>{baitMet();openHunt(own)},'green','bug');
+ btn(isNew?'Later':'Done',x,y+279,170,23,()=>hasBack()?goBack():dismiss(),'gold')
+}
+// For somebody who has never kept bait, but whose critter would love some.
+function baitTip(t){
+ let a=state.insects,p=t.pet,k=baitKinds.findIndex(b=>b.eats.includes(p?.kind));
+ return k<0||menuShut('Bait')||a?.jar.some(Boolean)||a?.beds.some(b=>b.kind!==null)?[]:[[p.name+' loves live '+baitKinds[k].name.toLowerCase()+'. Tap here to catch some.',()=>openHunt(k)]]
+}
+// Nothing raised yet: the hunt counts up to the two that start a tank.
+const newToBait=a=>!a.jar.some(Boolean)&&a.beds.every(b=>b.kind===null);
 function openHunt(k){baitIndex=k;tool='';show('hunt')}
 function openJars(){jarPick=-1;show('jars')}
 function openBaitRack(){tool='';show('rack')}
@@ -246,12 +271,14 @@ function huntView(){
  }
  let wait=Math.ceil((spawnPeriod-(n+2700*k)%spawnPeriod)/1000);
  txt(!a.gear[k]?'Get the '+q.tool.toLowerCase()+' below':target?'Tap the '+q.young.toLowerCase()+' to catch it':'Next sighting in '+wait+'s',X,y+150,'j');
- txt(q.hint,X,y+165,'c');
+ let start=newToBait(a)&&a.gear[k],two=start&&a.caught[k]>1;
+ txt(two?'That is enough to start a tank!':start&&a.caught[k]?'One more, and you can start a tank.':q.hint,X,y+165,start&&a.caught[k]?'r':'c');
  frame(X-85,y+183,170,42,'w','d','g');
  spr(q.gear,X-64,y+204,2);txt(q.tool,X-43,y+191,'b','left');
  txt(a.gear[k]?'Equipped':'Missing',X-43,y+206,a.gear[k]?'j':'c','left');
  txt('Young',X+54,y+191,'b');txt('×'+a.caught[k],X+54,y+206,'j');
- if(a.gear[k])btn('Bait tanks',X-85,y+232,170,31,openBaitRack,'green','bays');
+ if(two){btn('Start a bait tank',X-85,y+232,170,31,()=>openBed(0),'green','bays');callMark(X+80,y+230)}
+ else if(a.gear[k])btn('Bait tanks',X-85,y+232,170,31,openBaitRack,start?'gold':'green','bays');
  else btn('Buy '+q.tool,X-85,y+232,170,31,()=>buyKit(k),state.coins>=q.cost?'green':'off','',q.cost);
  btn('Forest',X-85,y+270,81,27,()=>{spotID=k;openForest()},'gold','leaf');
  btn('Tools',X,y+270,85,27,showBaitShop,'gold','trowel')

@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 66 · A trowel from a friend
+
+Asked for: keep Catch bait shut a little longer, and introduce it on its own after the first guest at the shop. Also asked for: say that a wait goes on while the game is closed.
+
+- **When it opens:** `menuInfo.Bait` opens after the first guest (`helped()`), or at three species for somebody who never helps one, or at once for a player who already owns a tool. Catch bait on the map and Tools in Wildlife supplies now follow it too. Before, only the bait shelf did, and the map offered bait from the second trap on.
+- **It comes first.** `Bait` stands before the other places that open after a guest, and never waits for them (`checkMenus`, `menuShut`). They wait for it as usual, two hours at most.
+- **Its own page:** `openBaitNews` gives a trowel, worth 5 coins, to a player with no tool and opens `baitNewsView`. `input.js` shows it in place of the usual card. It stays in `state.menus.news` until it is closed, so reloading brings it back. The trowel is given when the page opens, never while drawing. Nothing new is saved.
+- **It is honest about the first critter.** No starter eats bugs, so the page says so by name, or names somebody at home who would love one. `baitTip` is the hint for that later on.
+- **The first catch:** while nothing has been raised yet (`newToBait`), the hunt counts to two and then its main button opens a tank, with the worms chosen.
+- **Again later:** the Guide tab has a Bait button.
+- **Traps while the game is closed:** the trap page, the page after the first home and the tip all say so. Traps run on saved times, so it was always true.
+
 ## Phase 65.2 · Somebody is close by
 
 Version 0.65.2. Asked for: the tutorial should not warn a new player about a wait of three hours. The first catches now say that somebody is close by, and that later ones can take a while longer. The words are in `map.js` (the first trap and the ten minute traps), `hints.js` (`firstHour`) and `menus.js` (`nextView`). The trap page still gives the chance over 3 hours, so the real time is never hidden.

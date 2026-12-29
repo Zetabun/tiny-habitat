@@ -85,7 +85,7 @@ function guideView(y){
  btn('Milestones',X-82,y+169,81,23,()=>show('journal'),'gold','ribbon');btn('Breeding',X+1,y+169,81,23,()=>openBreeding('book'),'gold','heart');
  btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','goldmoon');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
  btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice));
- [['Fish','fish','fishTrap',pondSeen()],['Plants','plants','leaf',true],['Garden','yard','snip',!!state.yard]].forEach(([s,k,icon,on],i)=>btn(s,X-82+i*55,y+253,54,23,()=>{if(!on)return notify(k==='fish'?'Fill a water tank first':'The garden opens later on');if(k==='yard')return show('yardhelp');openHelp(k)},on?'gold':'off'))
+ [['Fish','fish','fishTrap',pondSeen()],['Plants','plants','leaf',true],['Garden','yard','snip',!!state.yard],['Bait','bait','bug',!menuShut('Bait')]].forEach(([s,k,icon,on],i)=>btn(s,X-82+i*41,y+253,40,23,()=>{if(!on)return notify(k==='fish'?'Fill a water tank first':k==='bait'?menuShut('Bait'):'The garden opens later on');if(k==='bait')return show('baitnews');if(k==='yard')return show('yardhelp');openHelp(k)},on?'gold':'off'))
 }
 function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;

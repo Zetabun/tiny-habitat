@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.65.2';
+const VERSION='0.66.0';
 const CHANGES=[
+ ['0.66.0','A trowel from a friend',[
+  'Live bait now opens once you have helped your first guest, who leaves you a trowel.',
+  'A new page shows how to catch, raise and serve bugs. Find it again in the Guide.',
+  'Your first two worms now lead you straight to a bait tank.',
+  'Trap pages say that traps keep working while the game is closed.']],
  ['0.65.2','Somebody is close by',[
   'Friendlier words about your first catches, and how later ones can take longer.',
   'Long place names no longer slip under a Buy button on Wildlife supplies.']],

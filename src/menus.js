@@ -3,13 +3,13 @@
 let lull=0;
 const calm=(n=now())=>n>=lull||lull-n>60000;
 function waitFor(){let m=state.menus,k=m?.fresh.find(paced),gap=now()-(m?.at||0);return k&&gap>=0&&gap<PACE?k:''}
-function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let first=paced(k)&&menuInfo[k][2]()&&waitFor();if(first)return 'Take a look at '+first+' first';let why=menuInfo[k][3];return typeof why==='function'?why():why}
+function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let first=paced(k)&&k!=='Bait'&&menuInfo[k][2]()&&waitFor();if(first)return 'Take a look at '+first+' first';let why=menuInfo[k][3];return typeof why==='function'?why():why}
 function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
  for(let k in menuInfo)if(!m.open.includes(k)&&(menuInfo[k][2]()||done&&k===at)){
- if(k!==at&&paced(k)){if(waitFor())continue;m.at=floor(now())}
+ if(k!==at&&paced(k)){if(k!=='Bait'&&waitFor())continue;m.at=floor(now())}
  m.open.push(k);
  // Until the first home is done, Mabel's hints and her pointer explain the shop, care and bays.
  if(!done||['Tank','Guide','Routine'].includes(k)||k===at)continue;
@@ -222,7 +222,7 @@ function nextView(){
  if(p)petSprite(p,X,y+33+sin(T*2),2,false,{},false);
  for(let i=0;i<12;i++)rect(X-42+i*37%84,y+7+(i*11+T*9)%46,2,2,['g','r','q','m'][i%4]);
  let trap=state.menus&&!practice&&!settledIn();
- textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. Set another trap, and meet someone new in about ten minutes.':' is settling in. The next catch can take a while longer, so set a trap now and play while you wait.':' is settling in. Catch more critters, play games and hunt for bugs in Explore.'),X,y+69,158,'b');
+ textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. Set another trap, and meet someone new in about ten minutes.':' is home! The next catch takes longer, but traps work while the game is closed.':' is settling in. Catch more critters, play games and hunt for bugs in Explore.'),X,y+69,158,'b');
  if(g){
  frame(X-85,y+112,170,62,'w','j','m');txt('Next goal',X,y+118,'j');
  textBlock(g.s,X,y+130,154,'b');
