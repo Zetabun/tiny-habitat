@@ -90,15 +90,19 @@ function potPlant(x,y,k){
  if(k){for(let [u,v] of [[-4,-12],[4,-12],[0,-14],[-2,-10],[3,-10]]){oval(x+u,y+v,3,2,'a');oval(x+u,y+v-1,2,1,'l');dot(x+u-1,y+v-1,'m')}bloom(x-3,y-15,'i');bloom(x+4,y-14,'w')}
  else{rect(x-2,y-13,5,4,'a');rect(x-1,y-13,3,3,'j');for(let [d,n] of [[-1,8],[1,8],[-1,4],[1,4]]){for(let i=0;i<n;i++){let v=y-11-round(sin((i+1)/n*2.2)*n*.8);rect(x+d*i,v,2,2,'a');rect(x+d*i,v-1,2,1,i%2?'l':'j');if(i%3===1)dot(x+d*i,v-2,'m')}}}
 }
-// Little shelves either side of the window. The goods change from shelf to shelf.
+// The counter's own wall is plain and light, so the window, the keeper and the buttons stand out. Each has a base, a seam, a deeper tone for the band behind the counter and a line.
+const roomWalls=[['#dcc79b','#d2bb8d','#c3a577','#a98a60'],['#b9d3cd','#adc8c2','#8fb0ac','#6f9290'],['#e3bfae','#d9b3a2','#c6988a','#a6776c'],['#e6cf8d','#dcc37e','#c9a962','#a88746']];
+function roomWall(x,y,w,h){
+ let k=pick(1),a=roomWalls[k];rect(x,y,w,h,a[0]);for(let i=23;i<w;i+=23)rect(x+i,y,1,h,a[1]);
+ if(k)for(let j=10,n=0;j<h-4;j+=16,n++)for(let i=n%2?23:12;i<w-4;i+=23){rect(x+i-1,y+j,3,1,a[1]);rect(x+i,y+j-1,1,3,a[1]);if(k>1)dot(x+i,y+j,a[2])}
+}
+// Little shelves either side of the window, with only a thing or two on each.
 function wallShelf(x,y,n){
  let a=swatches[pick(0)];
- [()=>{jar(x-7,y,'l',16);jar(x+8,y,'f',14)},
- ()=>{potPlant(x-7,y);rect(x+3,y-15,4,15,'k');rect(x+4,y-14,2,13,'r');rect(x+7,y-13,4,13,'k');rect(x+8,y-12,2,11,'s');rect(x+11,y-16,4,16,'k');rect(x+12,y-15,2,14,'g')},
- ()=>{jar(x+8,y,'i',15);oval(x-6,y-4,6,4,'k');oval(x-6,y-5,5,3,'B');rect(x-9,y-6,3,1,'C');bloom(x-6,y-9,'w');rect(x-6,y-8,1,2,'j')},
- ()=>{for(let i=0;i<3;i++){let u=x-13+i*9;rect(u,y-13,8,13,'k');rect(u+1,y-12,6,11,['g','u','i'][i]);rect(u+1,y-12,6,2,'w');spr('leaf',u+4,y-6)}},
- ()=>{jar(x-7,y,'q',15);potPlant(x+7,y,1)},
- ()=>{rect(x-13,y-9,12,9,'k');rect(x-12,y-8,10,7,'d');rect(x-12,y-8,10,1,'f');rect(x-12,y-5,10,1,'c');oval(x-9,y-9,2,2,'r');oval(x-5,y-9,2,2,'m');jar(x+8,y,'y',17)}][n%6]();
+ [()=>{jar(x-6,y,'l',16);jar(x+8,y,'l',13)},
+ ()=>potPlant(x,y),
+ ()=>{for(let i=0;i<3;i++){let h=[13,15,12][i];rect(x-8+i*5,y-h,6,h,'k');rect(x-7+i*5,y-h+1,4,h-1,['j','t','l'][i]);rect(x-7+i*5,y-h+3,4,1,'h')}},
+ ()=>potPlant(x,y,1)][n%4]();
  rect(x-16,y,32,5,'k');rect(x-15,y,30,3,a[1]);rect(x-15,y,30,1,a[2]);for(let d of [-1,1]){rect(x+d*10-1,y+4,3,4,'k');rect(x+d*10,y+4,1,3,a[0])}
 }
 function coinJar(x,y){
@@ -142,31 +146,14 @@ function counterTop(y){
 }
 function counterFront(y,bottom){
  let a=swatches[pick(5)];rect(X-93,y,186,bottom-y,'k');rect(X-92,y,184,bottom-y-1,a[7]);alpha(.42,()=>rect(X-92,y,184,bottom-y-1,'#1c2440'));
- for(let i=0;i<184;i+=8){alpha(.35,()=>rect(X-92+i,y,1,bottom-y,'k'));alpha(.16,()=>rect(X-91+i,y,1,bottom-y,'w'))}
  alpha(.4,()=>rect(X-92,y,184,4,'k'));rect(X-93,bottom-6,186,6,'k');rect(X-92,bottom-5,184,4,swatches[pick(0)][0]);rect(X-92,bottom-5,184,1,swatches[pick(0)][2])
 }
-// Tall screens have room for an open shelf below the drawers.
-function cubby(x,y,w,h){
- let a=swatches[pick(0)],b=y+h-3;rect(x-1,y-1,w+2,h+2,'k');rect(x,y,w,h,'#2b1a26');rect(x,y,w,2,'#1d111b');rect(x,b,w,3,a[1]);rect(x,b,w,1,a[2]);
- for(let i=1;i<3;i++){let u=x+round(i*w/3);rect(u-2,y,5,h,'k');rect(u-1,y,3,h,a[1]);rect(u-1,y,1,h,a[2])}
- let t=min(14,h-5),m=i=>x+round((i+.5)*w/3);
- for(let i=0;i<4;i++){let u=m(0)-21+i*11,q=t-2;rect(u-1,b-q,10,q,'k');for(let j=0;j<2;j++){rect(u+j,b-q+1+j*floor(q/2),8-2*j,floor(q/2),'d');rect(u+j,b-q+1+j*floor(q/2),8-2*j,1,'f');rect(u+j,b-q+1+j*floor(q/2),2,floor(q/2),'e')}}
- let u=m(1);box(u-17,b-t+3,35,t-3,'k',2);box(u-16,b-t+4,33,t-4,'#c98f4e',2);for(let i=0;i<8;i++)for(let j=0;j<t-5;j+=3)rect(u-15+i*4+(j%2),b-t+5+j,2,1,'#8d5c33');rect(u-17,b-t+3,35,2,'g');for(let i=0;i<4;i++){oval(u-11+i*7,b-t+1,3,2,'k');oval(u-11+i*7,b-t+1,2,1,['r','m','g','i'][i])}
- for(let i=0;i<3;i++){let v=b-4*(i+1),c=['s','i','m'][i];if(v<y+2)break;rect(m(2)-19,v,20,4,'k');rect(m(2)-18,v+(i?1:0),18,3,c);rect(m(2)-18,v+(i?1:0),18,1,'w')}
- let p=m(2)+12;rect(p-6,b-t+3,13,t-3,'k');rect(p-5,b-t+4,10,t-5,'t');rect(p-5,b-t+4,3,t-5,'u');rect(p+6,b-t+4,5,2,'B');rect(p+10,b-t+2,2,4,'B');rect(p-4,b-t+1,7,2,'B')
-}
-// A drawer left a little open, with some of what is inside.
-function drawer(x,y,w,label,goods,fn,shut){
- let brass=fitted('gold');
- rect(x-1,y-1,w+2,39,'k');rect(x,y,w,9,'#2b1a26');goods(x+w/2,y+8);
- rect(x-1,y+7,w+2,31,'k');rect(x,y+8,w,28,'d');rect(x,y+8,w,2,'f');rect(x,y+8,1,28,'e');rect(x+w-1,y+9,1,27,'c');rect(x,y+34,w,2,'c');
- let r=rng(x+500);for(let i=0;i<9;i++)rect(x+3+r(w-20),y+12+r(21),5+r(9),1,r(2)?'c':'e');
- for(let u of [x+3,x+w-6])for(let v of [y+12,y+30]){rect(u,v,3,3,brass?'g':'e');dot(u+1,v+1,'k')}
- frame(x+10,y+13,w-20,18,shut?'D':'h',brass?'e':'c','w');txt(label,x+w/2+(shut?6:0),y+18,'b');if(shut)spr('lock',x+w/2-tw(label)/2-4,y+21);hit(label,x,y-1,w,39,fn)
-}
-function seedSack(x,y,w,h,cloth,shade,seed){
- let q=w/2;for(let j=0;j<h;j++){let f=j/h,p=round(q*(.8+.2*sin(Math.PI*min(1,f*1.15))));rect(x-p-1,y-h+j,2*p+3,1,'k');rect(x-p,y-h+j,2*p+1,1,cloth);rect(x+p-3,y-h+j,4,1,shade);if(j%3===1)for(let i=-p+2;i<p-3;i+=4)dot(x+i+j%2,y-h+j,shade)}
- rect(x-q,y,w,1,'k');let v=y-h;box(x-q-1,v-3,w+3,7,'k',2);box(x-q,v-2,w+1,5,cloth,2);oval(x,v-1,floor(q)-2,2,'b');for(let i=0;i<9;i++)dot(x-q+4+i*37%(w-6),v-2+i%3,seed);spr('leaf',x-1,y-floor(h/2)+1)
+// A shut drawer in the counter front, painted to match, with a label to tap. The gold trim gives it brass edges.
+function drawer(x,y,w,label,icon,fn,shut){
+ let brass=fitted('gold'),a=swatches[pick(5)];
+ rect(x-1,y-1,w+2,33,'k');rect(x,y,w,31,a[7]);alpha(.24,()=>rect(x,y,w,31,'#1c2440'));alpha(.3,()=>{rect(x,y,w,1,'w');rect(x,y+30,w,1,'k')});
+ if(brass){for(let u of [x+1,x+w-2])rect(u,y+1,1,29,'g');rect(x+1,y+1,w-2,1,'g');rect(x+1,y+29,w-2,1,'f')}
+ frame(x+6,y+6,w-12,19,shut?'D':'h',brass?'e':'c','w');txt(label,x+w/2+7,y+12,'b');spr(shut?'lock':icon,x+w/2-tw(label)/2-5,y+15);hit(label,x,y-1,w,33,fn)
 }
 // Whoever is waiting leans in at the counter window.
 function windowGuest(id,y,h){
@@ -178,18 +165,18 @@ function windowGuest(id,y,h){
 // Nobody is waiting, so a card in the window says when somebody will be.
 function nextGuest(y,h){let s=waitLabel(),w=tw(s)+16,v=y+min(24,h-52);frame(X-w/2,v,w,19,'w','d','h');txt(s,X,v+6,'j')}
 function room(){
- let h=H-46,windowH=clamp(H-269,82,136),top=42,desk=top+windowH+53;
+ let h=H-46,windowH=clamp(H-269,82,164),top=42,desk=top+windowH+53;
  // On tall screens the shop's own sign hangs in the extra space.
  let sign=windowH>=112,winY=top+(sign?30:8),winH=windowH-(sign?32:10);
  btn('Tank',X-46,8,39,22,()=>changeView('home'),'gold');hits.at(-1).label='Habitat';doorBtn('Floor','Floor',X-5,8,47,22,openFloor,'green');hits.at(-1).label='Shop floor';
  frame(X-95,top-9,190,h-top+9,'c','k','e');
- paper(X-92,top-6,184,desk-top);
+ roomWall(X-92,top-6,184,desk-top);let late=clockPhase()==='Night'?.3:0;if(late)alpha(late,()=>rect(X-92,top-6,184,windowH+16,'#2a2350'));
  let a=swatches[pick(0)];rect(X-93,top-7,186,6,'k');rect(X-92,top-7,184,4,a[1]);rect(X-92,top-7,184,1,a[2]);
  if(sign){let name=shopData().name,w=min(150,max(84,tw(name)+42));for(let d of [-1,1])for(let j=0;j<4;j++)rect(X+d*(w/2-9)-1,top-2+j*2,2,1,'D');frame(X-w/2,top+4,w,17,a[0],a[3],a[2]);txt(name,X,top+9,'h');if(tw(name)<112){spr('leaf',X-w/2+11,top+12);spr('leaf',X+w/2-11,top+12,1,true)}hit('My shop',X-w/2,top,w,24,door('My shop',openShopfront))}
  roomWindow(winY,winH);seasonal(X-58,winY+10,116,winH-16);let guest=menuShut('Counter')?-1:caller();if(guest>=0)windowGuest(guest,winY,winH);else if(!menuShut('Counter')&&!panel)nextGuest(winY,winH);
- let rows=floor((windowH+8)/33);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+27+j*33+(sign?3:0),j*2+(d>0?1:0));
+ {let rows=windowH>110?2:1,gap=round(windowH/2.4);for(let d of [-1,1])for(let j=0;j<rows;j++)wallShelf(X+78*d,top+round(windowH*(rows>1?.4:.62))+j*gap,j*2+(d>0?1:0))}
  // Panelling behind the counter.
- let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');rect(X-92,rail+1,184,desk-rail,a[0]);for(let i=0;i<184;i+=12){rect(X-92+i,rail+4,1,desk-rail,a[3]);rect(X-91+i,rail+4,1,desk-rail,a[1])}rect(X-92,rail+1,184,3,a[1]);rect(X-92,rail+1,184,1,a[2]);
+ let rail=top+windowH+9;rect(X-93,rail,186,desk-rail,'k');{let b=roomWalls[pick(1)];rect(X-92,rail+1,184,desk-rail,b[2]);rect(X-92,rail+1,184,3,b[3]);rect(X-92,rail+1,184,1,b[0]);if(late)alpha(late,()=>rect(X-92,rail+1,184,desk-rail,'#2a2350'))}
  if(cheered&&!panel){cheered=false;waveAt=T}
  keeperBust(X-1,desk-81,keeperOf().man);
  let face=desk+28,floorY=h-24,ground=floorY-24;
@@ -202,16 +189,13 @@ function room(){
  }
  label('Goals',X-55,desk+4,52,()=>show('goals'));label('Book',X+53,desk+4,52,()=>{tab=0;show('book')});
  {let name=keeperName(),w=max(38,tw(name)+10);w+=w%2;frame(X-w/2,desk-3,w,15,a[0],a[3],a[2]);txt(name,X,desk+1,'h')}
- drawer(X-88,face,84,'Supplies',(x,y)=>{for(let [k,d] of [['twigs',-27],['moss',-9],['flower',9],['rock',27]])spr(k,x+d,y-4)},()=>{if(!tank())return notify('Buy a tank first');scene='home';openSupplies()});
- drawer(X+4,face,84,'Decor',(x,y)=>{for(let i=0;i<5;i++){let u=x-32+i*8;for(let j=0;j<5;j++)rect(u-3+j*.6,y-6+j,7-j*1.2,1,['r','g','t','w','o'][i])}spr('gem',x+15,y-4);spr('heart',x+30,y-4)},door('Decor',()=>show('decor')),menuShut('Decor'));
- if(ground-face>=60)cubby(X-88,face+41,176,ground-face-45);
- tiles(X-93,ground,186,h-ground-2);alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
- if(state.noBarrel){alpha(.35,()=>rainBarrel(X-60,floorY+3,0));callMark(X-44,floorY-34)}else rainBarrel(X-60,floorY+3);
- oval(X+1,floorY+2,24,4,'#24152f77');seedSack(X+10,floorY,19,20,'#d9b98a','#b98f63','g');seedSack(X-10,floorY+3,21,24,'D','C','o');
- oval(X+59,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+59,floorY-15);
- label(state.noBarrel?'Get barrel':'Water '+state.barrel+'/'+capacity(),X-60,floorY,63,()=>show('barrel'));
- label('Compost',X+59,floorY,61,()=>tank()?show('bin'):notify('Buy a tank first'));
- label('Shop',X,floorY,44,()=>{if(!tank())return notify('Buy a tank first');scene='home';openShop(tank().water?'gravel':'soil')});
+ drawer(X-88,face,84,'Supplies','moss',()=>{if(!tank())return notify('Buy a tank first');scene='home';openSupplies()});
+ drawer(X+4,face,84,'Decor','gem',door('Decor',()=>show('decor')),menuShut('Decor'));
+ tiles(X-93,ground,186,h-ground-2);alpha(.45,()=>rect(X-93,ground,186,h-ground-2,['#8f4d3d','#7f9f8a','#b9695f','#474d6c'][pick(2)]));alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
+ if(state.noBarrel){alpha(.35,()=>rainBarrel(X-46,floorY+3,0));callMark(X-30,floorY-34)}else rainBarrel(X-46,floorY+3);
+ oval(X+46,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+46,floorY-15);
+ label(state.noBarrel?'Get barrel':'Water '+state.barrel+'/'+capacity(),X-46,floorY,84,()=>show('barrel'));
+ label('Compost',X+46,floorY,84,()=>tank()?show('bin'):notify('Buy a tank first'));
  hit('Talk to '+keeperName(),X-26,desk-78,52,74,()=>show('goals'));
  nav();
  if(!state.interior&&!menuShut('Floor'))callMark(X+31,2,'New')

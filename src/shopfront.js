@@ -195,7 +195,7 @@ function cycleFinish(g){
 }
 function styleView(){
  let y=modalBox(345,'Style your shop'),s=shopData();
- frame(X-86,y,172,66,'k','b','f');paper(X-83,y+2,166,61);canopy(X-82,y+1,164);
+ frame(X-86,y,172,66,'k','b','f');roomWall(X-83,y+2,166,61);canopy(X-82,y+1,164);
  tiles(X-83,y+52,166,11);timber(X-81,y+42,162,10,41);
  glass(X-30,y+10,60,32,true);
  rect(X-27,y+13,54,25,'t');tankScape(X-27,y+13,54,25);spr('grass',X-15,y+32);spr('flower',X+18,y+30);

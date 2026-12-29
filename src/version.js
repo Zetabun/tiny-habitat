@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.63.1';
+const VERSION='0.63.2';
 const CHANGES=[
+ ['0.63.2','A calmer shop counter',[
+  'The counter has light walls, a bigger window and fewer things on its shelves.',
+  'Its buttons line up in two tidy columns. Shop is on the bar below, as before.',
+  'All four wallpapers are redrawn to match, and the wall dims softly at night.'
+ ]],
  ['0.63.1','An easier first week',[
   'The game says when your first home has enough, and leads you straight to Move in.',
   'New tips help first critters settle: a drink, a cosier home and a bay for the next.',

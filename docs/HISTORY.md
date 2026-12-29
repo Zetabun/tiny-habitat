@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 63.2 · A calmer counter
+
+The counter looked busy: every surface was dark brown or striped, eight shelves held about twenty things, and Shop and Book were each on screen twice.
+
+- **Light, plain walls** (`roomWall`, `roomWalls`) for the counter and the Style shop preview only. Bays and bait keep the darker `paper`. The four wallpapers keep their names and saved numbers. At night a wash dims them.
+- **Fewer things:** two shelves a side at most (one on short screens), one kind of thing on each. The shelf under the drawers, the goods lying on the drawers and the seed sacks are gone, and so are the lines on the counter front.
+- **Buttons:** Supplies above Water, Decor above Compost. Shop is only on the bar. The book on the worktop stays, because it is part of the scene. Drawers take the front's colour, so an awning colour still repaints both.
+- The window may be taller (164 instead of 136), which uses the space the lower shelf had.
+
 ## Phase 63.1 · New player check
 
 A new shop was played by hand from the title to bay 2, with a week's timeline beside it. The order in which places open was good and stays as it was. What was confusing:
