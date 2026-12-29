@@ -18,7 +18,7 @@ function run(){
  function layout(){
  draw();for(let b of hits)assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label)
  }
- function add(t,k,...ids){for(let i of ids){if(!left(t,k))assert(buy(t,k));assert(place(t,k,i,clock),k+' at '+i)}}
+ function add(t,k,...ids){for(let i of ids){if(!left(t,k))giftOnly.includes(k)?returnGathered(k):assert(buy(t,k));assert(place(t,k,i,clock),k+' at '+i)}}
  function prepare(t,k){
  switch(k){
  case 'Woodlouse':add(t,'soil',0);add(t,'leaves',0);add(t,'nest',1);break;

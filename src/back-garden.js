@@ -1,7 +1,8 @@
 // The Back Garden behind the shop: overgrown plots to clear, and basics to gather for your tanks.
 // Nothing gathered here can become coins. It lives in state.yard.basket, away from t.bag, which can be sold. A placed one is
 // marked a.picked, so packing, undoing, refunding or draining puts it back in the basket. Keep it that way.
-const gathered=['grass','twigs','leaves','moss'],YARDJOBS=4,BASKET=6,REGROW=2*DAY,
+// giftOnly lists the ones that no shop has. store.js never offers them.
+const giftOnly=[],gathered=['grass','twigs','leaves','moss'],YARDJOBS=4,BASKET=6,REGROW=2*DAY,
 yardWork={
  cut:['Cut the long grass','grass','snip','Grass'],rake:['Rake up leaves','leaves','leaves','Leaf litter'],
  pick:['Gather twigs','twigs','leaves','Twigs'],lift:['Look under the log','moss','tap','Moss']
@@ -147,6 +148,7 @@ function garden(){
  let [x,y]=plotPoint(i),job=yardJob(i);if(job)hit(yardWork[job][0]+', plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>workPlot(i));else hit('Cleared plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>notify('All clear. Room for something later'));
  if(job&&left&&!panel){let v=round(y+a.ph/2-10);alpha(.92,()=>box(x-8,v-8,16,16,'k'));box(x-7,v-7,14,14,'h');spr({cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]in sprites?{cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]:'log',x,v)}
  });
+ crowScene();
  // Someone comes by if the garden suits them.
  let k=yardGuest();
  if(k){let i=k==='Song thrush'?g.plots.findIndex(p=>p.n>2):k==='Robin'?max(0,g.plots.findIndex((p,j)=>p.n&&yardPlan[j][p.n-1]==='lift')):guestSpot(k),[x,y]=plotPoint(i),fly=['Bumblebee','Ringlet'].includes(k),u=x+(fly?round(sin(T*1.3)*17):-13),v=y-6+(fly?round(cos(T*2.1)*6)-6:abs(sin(T*4))>.93?-2:0);
@@ -170,8 +172,8 @@ function guestsView(){
 }
 function gatheredView(){
  let y=modalBox(262,'Garden basket');yard();
- gathered.forEach((k,i)=>{let x=X-85+i%2*86,v=y+i*0+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23,n?1:1);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=BASKET?' full':''),x+33,v+26,n?'j':'c','left')});
- textBlock('Yours to use in any land tank. Find them in My supplies. Garden things are never sold, and packing one up puts it back here.',X,y+107,166,'b');
+ gathered.slice(0,4).forEach((k,i)=>{let x=X-85+i%2*86,v=y+i*0+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23,n?1:1);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=BASKET?' full':''),x+33,v+26,n?'j':'c','left')});
+ let extra=keys(crowGifts).filter(yardHas);if(extra.length){txt('From the crows',X-83,y+108,'j','left');extra.slice(0,6).forEach((k,i)=>{let x=X-85+i*28.7;frame(round(x),y+118,27,34,'w','d','h');spr(k,round(x)+13,y+129);txt('x'+yardHas(k),round(x)+13,y+139,'j')})}else textBlock('Yours to use in any land tank. Find them in My supplies. Garden things are never sold, and packing one up puts it back here.',X,y+107,166,'b');
  btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(yardHas);if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
  btn('Done',X-85,y+189,170,27,dismiss,'gold')
 }

@@ -76,6 +76,7 @@ function play(){
  state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby in the carrier')}});
  // The Back Garden: whatever is scarcest in the basket first. Run with GARDEN=off to compare.
  if(opt.garden&&typeof yard==='function'&&menuInfo.Garden[2]()){growYard(clock);yard();while(yardLeft()){let i=state.yard.plots.map((p,i)=>i).filter(i=>yardJob(i)&&(!wildPlots.includes(i)||state.yard.plots.every((p,j)=>wildPlots.includes(j)||p.n>2))).sort((a,b)=>yardHas(yardWork[yardJob(a)][1])-yardHas(yardWork[yardJob(b)][1]))[0];if(i==null)break;workPlot(i);count['garden jobs']=(count['garden jobs']||0)+1}for(let k in yardGuests)if(yardGuests[k][1]())state.yard.seen[k]??=clock;count['garden guests met']=yardSeen();if(state.yard.plots.every((p,i)=>wildPlots.includes(i)||p.n>2))mark('garden cleared')}
+ if(opt.garden&&typeof crowsCome==='function'&&state.yard&&crowsCome()){mark('crows come');if(crowGift())track('crows',()=>{let g=takeGift(),k='crow finds: '+g.t;count[k]=(count[k]||0)+1});feedCrows();count['crow treasures']=treasureCount();mark('crows: '+crowNames[crowLevel()]);if(treasureCount()===12)mark('all crow treasures')}
  // Look after everyone at home.
  for(let [n,t] of state.tanks.entries()){
  state.current=n;

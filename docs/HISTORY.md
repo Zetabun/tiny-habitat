@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 59 · The crows
+
+**Asked for as a gentle version of a free chest on a timer.** Once six plots of the garden are clear (`CROWPLOTS`), a crow comes. It lives in `src/crows.js` and `state.crows`.
+
+- One meal a day (`feedCrows`), free. Friendship counts days fed: 0, 3, 7, 14, 28 (`crowSteps`). It never goes down. One crow at first, standing well back, and a family of five in the end.
+- Each meal may lead to one find, from 50% for a wary crow to 95% for family. `pickGift` decides it when the food goes out, so opening the game again changes nothing. It is ready 2 to 12 hours later, or half an hour the first time, and waits for ever. No countdown is shown.
+- **Finds:** 12 treasures with no use but the collection (`trinkets`), a few coins, a twig, or a tank gift. The first find is always a treasure. All 12 bring a twig nest for a tank.
+- **Tank gifts** (`crowGifts`) are furnishings with a price of 0. They are added to `gathered`, so they use the garden basket and cannot be sold. `buy` and `forSale` refuse them. At most two of each, and one nest.
+- **Balance:** `tools/balance.cjs 28 8` gives about 3 coins a day, 1% of what a player earns. A year of daily visits (`phase590.cjs`) gives about 5 a day, and all 12 treasures after about 37 days.
+- The food is mealworms, because the RSPB asks people not to put out seed or peanuts from May to October, when a disease called trichomonosis spreads.
+
+Sources: telling faces apart, still scolding years later, and young birds joining in (nwf.org, Crows Recognizing Faces, and npr.org/transcripts/106826971, on the University of Washington mask study). Leaving things for people who feed them: many reports, little study (audubon.org, Did crows actually make these gifts). Wary of new things: 10 species in the crow family (Miller and others 2022, Current Biology). Helpers feeding chicks: carrion crows in Spain (PMC1691025, PMC4464646). Mealworms, and the pause from May to October (rspb.org.uk, bird feeding advice).
+
 ## Phase 58 · The Back Garden
 
 **A place behind the shop** (`src/back-garden.js`, scene `yard`, saved in `state.yard`). Twelve plots of three jobs each, top job first (`yardPlan`). `YARDJOBS` is four a day. Nine plots stay clear once cleared, and are kept empty for a later feature. The three in `wildPlots` grow back one job every two days (`REGROW`). Ignoring the garden costs nothing.

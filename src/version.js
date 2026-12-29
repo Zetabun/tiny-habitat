@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.58.0';
+const VERSION='0.59.0';
 const CHANGES=[
+ ['0.59.0','The crows',[
+  'Clear six plots in the Back Garden and a crow will come to look.',
+  'Put out mealworms once a day. The crows slowly learn to trust you, and bring their family.',
+  'They may leave a find on the stone: a treasure, a few coins, or a gift for your tanks.',
+  'There are 12 treasures to find. Missed days never lose their trust.'
+ ]],
  ['0.58.0','The Back Garden',[
   'A door behind the shop opens on to an overgrown garden. Find it under More.',
   'Do up to four jobs a day: cut grass, rake leaves, gather twigs and look under logs.',

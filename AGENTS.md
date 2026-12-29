@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.58.0 · Phase 58 · 29 December 2026
+Game version 0.59.0 · Phase 59 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -32,6 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Tips while away, and how fast the game goes | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52 | phase520 |
+| Crows: trust, daily food, finds, treasures, tank gifts that are never sold | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` `validCrows` | Phase 59 | phase590 |
 | The Back Garden: plots, daily jobs, wild guests, and the basket that must never become coins | back-garden building store | `yard` `workPlot` `takeGathered` `squareBasket` `yardGuests` `garden` `paintYard` | Phase 58 | phase580 |
 | Living terrariums: self-sown cover, ageing wood, tiny life, less care, look-back pictures | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `easing` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
