@@ -1,4 +1,4 @@
-# Draws the three map grids from Natural Earth's public domain outlines. Usage: python3 maps.py c.json
+# Draws the four map grids from Natural Earth's public domain outlines. Usage: python3 maps.py c.json
 # c.json is made from the npm packages world-atlas@2 and topojson-client@3:
 #   topojson.feature(w, w.objects.countries).features.map(a => ({id: a.id, name: a.properties.name, g: a.geometry}))
 # It writes maps.json. Copy each grid, the alphabet and the code list into index.html.
@@ -48,7 +48,7 @@ def pack(rows):
         while i+n<len(flat) and flat[i+n]==flat[i] and n<len(abc)-1:n+=1
         s+=abc[flat[i]]+abc[n];i+=n
     return s
-M={'world':(-170,82,360/168,140/66,168,66),'europe':(-25,70.5,94/168,36.5/98,168,98),'mexico':(-119,33.5,34/168,20/98,168,98)}
+M={'world':(-170,82,360/168,140/66,168,66),'europe':(-25,70.5,94/168,36.5/98,168,98),'mexico':(-119,33.5,34/168,20/98,168,98),'america':(-168,72,116/168,47/98,168,98)}
 out={}
 for k,(l,t,dx,dy,w,h) in M.items():
     g=grid(l,t,dx,dy,w,h);s=pack(g);out[k]=dict(l=l,t=t,dx=round(dx,5),dy=round(dy,5),w=w,h=h,s=s);print(k,len(s),file=sys.stderr)

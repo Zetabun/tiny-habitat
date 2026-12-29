@@ -139,7 +139,7 @@ function nativeCard(k,y){
  textBlock(home,X,y+(n>1?0:5),166,'j');
  rangeMap(k,'world',X-84,y+26,close);rangeMap(k,close,X-84,y+99);
  let s=mythic(k)?'Not a real animal':'Native home',w=tw(s)+12,x=X-round(w/2);
- if(k==='Axolotl')rect(x+1,y+205,3,3,'r');else{rect(x,y+202,7,7,'k');rect(x+1,y+203,5,5,'#3f9147')}
+ if(nature[k][8][0][0]==='@')rect(x+1,y+205,3,3,'r');else{rect(x,y+202,7,7,'k');rect(x+1,y+203,5,5,'#3f9147')}
  txt(s,x+11,y+202,'b','left');if(note)txt(note,X,y+215,'c')
 }
 function factCard(k,y){
@@ -173,8 +173,8 @@ function openSorts(k=''){let a=baseOf(k);if(breeds[a])sortKind=a;else if(!met(so
 function sortsView(){
  let y=hubBox(344,'Kinds')-3,k=sortKind,known=met(k),n=sortsFound(k),low=k==='Sand lizard'?'lizard':k.toLowerCase(),x=X-85,dark=c=>Object.fromEntries(keys(P).map(a=>[a,c]));
  keys(breeds).forEach((b,i)=>{
- let u=x+i*43,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,41,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+20,y+12,1,false,met(b)?{}:dark('c'));
- hit(name+' kinds',u,y,41,25,()=>{sortKind=b;chime(520)})
+ let wide=170/keys(breeds).length,u=round(x+i*wide),w=round(x+(i+1)*wide)-u-1,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,w,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+w/2,y+12,1,false,met(b)?tints[b]||{}:dark('c'));
+ hit(name+' kinds',u,y,w,25,()=>{sortKind=b;chime(520)})
  });
  sortIds(k).forEach((id,i)=>{
  let u=x+i%2*86,v=y+27+floor(i/2)*82,got=met(id),moon=got&&sortMoon(id),at=state.reserve?.homes[id]||0;
@@ -203,7 +203,7 @@ function statusView(){
  btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;

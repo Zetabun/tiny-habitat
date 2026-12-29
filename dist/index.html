@@ -193,7 +193,8 @@ const lids={
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
-const breeds={Spider:['Garden spider','Wasp spider','Zebra spider'],'Sand lizard':['Common lizard','Wall lizard','Green lizard'],Butterfly:['Small tortoiseshell','Large blue','Swallowtail'],Frog:['Pool frog','Tree frog','Moor frog']},
+const breeds={Spider:['Garden spider','Wasp spider','Zebra spider'],'Sand lizard':['Common lizard','Wall lizard','Green lizard'],Butterfly:['Small tortoiseshell','Large blue','Swallowtail'],Frog:['Pool frog','Tree frog','Moor frog'],
+ Stickleback:['Ninespine stickleback','Greek stickleback','Brook stickleback'],Minnow:['Swamp minnow','Fathead minnow','Blackside dace'],Bullhead:['Alpine bullhead','Mottled sculpin','Lez bullhead']},
 breedNames=Object.values(breeds).flat(),baseOf=k=>Object.keys(breeds).find(b=>breeds[b].includes(k))||k,breedOf=k=>(breeds[baseOf(k)]?.indexOf(k)??-1)+1,
 idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
 {
@@ -226,15 +227,112 @@ idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
  sprites['Pool frog']=stamp(sprites.Frog,[[1,9,'g'],[2,9,'g'],[3,9,'g'],[4,9,'g'],[5,9,'g'],[6,9,'g'],[5,5,'jj'],[5,13,'jj'],[2,7,'j'],[2,11,'j'],[9,2,'j'],[10,16,'j'],[12,3,'jj'],[12,14,'jj']]);
  sprites['Tree frog']=stamp(swap(sprites.Frog,{i:'m'}),[[6,1,'ccc'],[6,15,'cc'],[7,2,'cc'],[7,15,'c'],[9,4,'c'],[9,14,'c'],[13,1,'kyykyyk'],[13,11,'kyykyyk']]);
  sprites['Moor frog']=stamp(swap(sprites.Frog,{i:'d'}),[[5,1,'dd'],[5,16,'dd'],[1,8,'yyy'],[2,9,'y'],[3,9,'y']]);
+ sprites['Ninespine stickleback']=`......................
+......k.k.k.k.k.k.....
+.k....kDkDkDkDkDkk....
+kCk...kAAAAAAAAAAAkk..
+kDCkkAAjAjAjAjAjAjjjk.
+.kDCCjjljljljljlkwwjjk
+.kCCllmlmlmlmlllkwkmmk
+kDCkkCmDmDmDmDDDDmnnk.
+kDk..kkDDDDDDDDDDnnk..
+.k.....kkkDkkkkkkk....
+.........kkk..........`.split('\n');
+ sprites['Greek stickleback']=`......................
+.......k..k..k........
+.k.....kDkkDkkDk......
+kCk..kkkddddddddkkk...
+kDCkkddeddeddeddeeekk.
+.kDCCeefeefeefeekwweek
+.kCCffgffgffgfffkwkggk
+kDCkkCgDDgDDgDDggggk..
+kDk..kkDDDDDDDDDDDk...
+.k.....kkkDDkkkkkk....
+.........kkk..........`.split('\n');
+ sprites['Brook stickleback']=`......................
+.......k.k.k.k.k......
+.k.....kDkDkDkDkk.....
+kCk...kkjjjjjjjjjkk...
+kDCkkkjjyjjyjjyjjjjkk.
+.kDCCjjyllyllyllkwwjjk
+.kCCjlylmylmylmlkwkllk
+kDCkkkmmlmmmlmmmmmmyk.
+kDk..kkyymyyymyyyyyk..
+.k.....kkyykkkkkkk....
+.........kkk..........`.split('\n');
+ sprites['Swamp minnow']=`........kkk..........
+.......keDk..........
+kk....kkkkkkkkkk.....
+kDkkkkedeeeedeedekk..
+.kDCCeefeeeefeeewwkk.
+.kDCefggfgfggffgwkek.
+kDkkkgghgghggghgfgfk.
+kk...kkghhhhhhhhgkk..
+.......kkDkkkkkkk....
+........kk...........`.split('\n');
+ sprites['Fathead minnow']=`.......kkkk..........
+......kDAADk.........
+kk...kkkkkkkkkkkk....
+kDkkkAABAABABkkkkkk..
+.kDCBCBCBCDDBkkkwwkk.
+.kDCBCBCBCDDCkkkwkwkk
+kDkkBCDCDCDDCkkkkkwk.
+kk..kkCDDDDDDCkkkkk..
+.....kkDDkkkkkkk.....
+......kkk............`.split('\n');
+ sprites['Blackside dace']=`........kkk..........
+.......kggk..........
+kk...kkkkkkkkkkk.....
+kgkkkedeededeedekkk..
+.kgffgdfgdgdfgdgwwek.
+.kgkkkkkkkkkkkkkwkkk.
+kgkfkhhhhhhhhhhkhhk..
+kk..kkroroorrorookk..
+.....kkgykkkkkkkk....
+.......kk............`.split('\n');
+ sprites['Alpine bullhead']=`.....k.k..............
+....kjkjkkkkk.........
+.k..klljljljlk.kkk....
+kjkkkkkkkkkkkkkwwkk...
+kjljjAjllAjlAjAwkljk..
+klljllAjAllAlljljlljk.
+kjlkkmljAlmklkllAllmk.
+.k...kkkmmkDkDkmmhhhk.
+........kDkDkDkkhhhk..
+.........kkkkkk.kkk...`.split('\n');
+ sprites['Mottled sculpin']=`.....k.k.k............
+....kokfkokk..........
+.k..kdfdcdfdck.kkk....
+kfkkkkkkkkkkkkkwwkk...
+kcfddcdfccdfdcfwkfck..
+kfcdfbbdfdbbcdfcdfcdk.
+kcfkkbbcdfbbkddcfdcfk.
+.k...kkkfdkgkgkfchhhk.
+........kgkfkgkkhhhk..
+.........kkkkkk.kkk...`.split('\n');
+ sprites['Lez bullhead']=`......................
+.......k.k............
+......kDkDkkk.........
+.k...kCDCDCDCk.kkk....
+kDkkkkkkkkkkkkkwwkk...
+kCDCDBCDDCBDCDCwkDCk..
+kDCkkCDCBDCDCkDCDCDDk.
+.k...kkkDDkhkhkDhhhk..
+........khkhkhkkhhk...
+.........kkkkkk.kk....`.split('\n');
  // Closed eyes sit where the first kind's do, apart from the zebra spider, which has bigger ones.
  for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:lids[baseOf(k)];
+ Object.assign(lids,{'Ninespine stickleback':[[5,17,'lj'],[6,17,'kk']],'Greek stickleback':[[5,17,'fe'],[6,17,'kk']],'Brook stickleback':[[5,17,'ly'],[6,17,'kk']],'Swamp minnow':[[4,16,'ef'],[5,16,'kk']],'Fathead minnow':[[4,16,'AA'],[5,16,'kk']],'Blackside dace':[[4,16,'gd'],[5,16,'kk']],'Alpine bullhead':[[3,15,'jl'],[4,15,'kk']],'Mottled sculpin':[[3,15,'df'],[4,15,'kk']],'Lez bullhead':[[4,15,'DC'],[5,15,'kk']]});
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
 const tints={'Arctic char':{j:'#23554a',l:'#399982'},Eel:{j:'#23554a',l:'#399982',y:'#fff1b2'},Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
  'Common lizard':{g:'#c9a06a',f:'#a3744a',e:'#825639',d:'#5d3b2c'},'Wall lizard':{g:'#d2c7a6',f:'#a59a7f',e:'#7d745f',d:'#514a42'},'Green lizard':{g:'#c6ee4e',f:'#84cf3c',e:'#4fa53a',d:'#2f7a3a'},
  'Small tortoiseshell':{e:'#c4452a',f:'#ff8a3a',g:'#ffd96b'},'Large blue':{e:'#3a6fc0',f:'#5fa8ea',g:'#a9dcff'},Swallowtail:{f:'#f2cf55',g:'#fff0a0'},
- 'Pool frog':{y:'#d6d77e',m:'#a3a146',l:'#7c7d35',j:'#4c5227',g:'#f0ea96'},'Tree frog':{y:'#eaff8f',m:'#a9e83a',l:'#66bb35',j:'#3a8a3c'},'Moor frog':{y:'#c4f0ff',m:'#6fc0ee',l:'#4390cf',j:'#2a5f9e',d:'#4a5a86'},'Moor frog brown':{y:'#e6c79a',m:'#b98a5c',l:'#91653f',j:'#66442f',d:'#4e3128'}};
+ 'Pool frog':{y:'#d6d77e',m:'#a3a146',l:'#7c7d35',j:'#4c5227',g:'#f0ea96'},'Tree frog':{y:'#eaff8f',m:'#a9e83a',l:'#66bb35',j:'#3a8a3c'},'Moor frog':{y:'#c4f0ff',m:'#6fc0ee',l:'#4390cf',j:'#2a5f9e',d:'#4a5a86'},'Moor frog brown':{y:'#e6c79a',m:'#b98a5c',l:'#91653f',j:'#66442f',d:'#4e3128'},
+ 'Ninespine stickleback':{A:'#3c4450',j:'#3f5a3a',l:'#6f8a3f',m:'#a8b45a'},'Greek stickleback':{d:'#7a5a34',e:'#a8844a',f:'#cfae68',g:'#ecd79a'},'Brook stickleback':{j:'#4a5f33',l:'#7d9440',m:'#b4bf5a',y:'#e8e6a0'},
+ 'Swamp minnow':{d:'#6b5a2c',e:'#a98f3f',f:'#d2b654',g:'#ecd884'},'Fathead minnow':{A:'#3b3644',B:'#6f675f',C:'#a89c86',D:'#d8caa6'},'Blackside dace':{d:'#5c6b34',e:'#8f9a48',f:'#c7b95a',g:'#f0dc6a',r:'#e0402f',o:'#ff6a45'},
+ 'Alpine bullhead':{A:'#23302f',j:'#2c4c44',l:'#4f7f6b',m:'#8dbb98'},'Mottled sculpin':{b:'#4a3428',c:'#6a4a30',d:'#9a7440',f:'#cfa763',g:'#e6cc8c'},'Lez bullhead':{B:'#7f6a4c',C:'#b09a74',D:'#e2cfa0'}};
 for(let [k,edits] of Object.entries(lids)){
  let rows=sprites[k].slice();
  for(let [y,x,text] of edits)rows[y]=rows[y].slice(0,x)+text+rows[y].slice(x+text.length);
@@ -570,7 +668,8 @@ const waterOnly=['pondweed','crowfoot','riverstones','duckweed'],aquatic=['grave
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
-const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton'};
+const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton',
+ 'Ninespine stickleback':'duckweed','Greek stickleback':'crowfoot','Brook stickleback':'driftwood','Swamp minnow':'duckweed','Fathead minnow':'riverstones','Blackside dace':'slab','Alpine bullhead':'cobbles','Mottled sculpin':'slab','Lez bullhead':'rock'};
 function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
 function propArt(k,x,y,i){
  if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));
@@ -730,7 +829,7 @@ const species={
  Eel:['A shy night swimmer hides under stones by a dark bank.','A water tank, two den stones, four sand and at most 3 light.','Ripple','River snails',c=>c.water&&c.riverstones>=2&&c.sand>=4&&c.light<=3&&c.clean>=50,8]
 };
 // These live under water, in a water tank. Every other critter needs a dry one.
-const fishKinds=['Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Eel'],isFish=k=>fishKinds.includes(k);
+const fishKinds=['Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Eel'],isFish=k=>fishKinds.includes(baseOf(k));
 // Bullheads and eels live on the bed. The others swim above it.
 const bedFish=['Bullhead','Eel'],floats=p=>isFish(p.kind)&&!bedFish.includes(p.kind);
 // Eels cross an ocean to have their young, and nobody has ever seen it happen, so no eel here ever pairs.
@@ -782,7 +881,7 @@ const redList={
 };
 // ---- Facts and native maps. Real information only: AGENTS.md lists every source. Say "Not known" rather than guess.
 // The grids come from Natural Earth's public domain outlines (tools/maps.py). Each pair is a country and how many squares it fills.
-const mapABC='#%&()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕ',mapCodes='-- ** AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CR CY CZ DE DK DZ EC EE EG ES FI FR GB GE GR GT HN HR HU ID IE IL IN IQ IR IS IT JP KG KP KR KZ LB LT LU LV LY MA MD ME MG MK MN MX MY NI NL NO NP NZ PA PE PH PK PL PT RO RS RU SE SI SK SY TH TJ TM TN TR UA US UZ VE VN ZA'.split(' '),maps={world:{l:-170,t:82,dx:2.14286,dy:2.12121,w:168,h:66,s:'#I33%>#Bu&#&u)#2u(#n3%#&3(#%30%@#2j,#Fu*#f3*#%3%#%32#(%?#4j%#;u&#2u-#b3+#%3%#&3/#/%7#Iu(#0u2#1u&#Q3/#%3)#%3-#-%5#Iu&#*u&#%u@#)u*#=Á.#*3&#)3-#&3(#%3/#+%4#8j+#0u%#)uR#*u%#/Á13A#&3+#*%1#9j&v&C(u*#&u%#%ug#)Á23A#(3,#(%.#*R*#1j&v(C(us#&Á13>#%3(#%3%#%3)#+%+#-R(#0j(v(C*um#,Á13;#,3(#&3%#,%)#;j(v(#%C*uk#/Á,#(Á%3:#-3)#&3%#-%%#=j(v(#&C%@%ud#&u(#5Á(#-Á%39#+3-#?E&#*=&v(#%]&@%u[#,u(#5Á&#1Á%3=#%3/#>E(#)=&v&#&Z&2(uX#-u(#D3>#%30#;M&E(#&i%;(q)2)u3X-u96&u-#+u&#G3I#=E(D%/%;):%q)À%2%À&u-X&u&X/u-e&u-6)u,#+u%#I3D#&3&#>D*;&:(q&À-u(X86%e16,u,#PÁ731#&3&#=D*4%+(K(s&a%À)u*X56)e16-u&#%u%#QÁ93*Á&3(#BD)S(J%.%t%s)#&u%#%u*#%X(Â%X/6+e.6.u&#&T%#QÁ93%Á*#BB)D&#(S&#%.%(%t%0(#*F&u&#%X(Â)X,6-e*60u%#(T&#PÁ?#Cr%B)#(S%#&S&(%G&~.)%-&#%|)Â(X%U(6=V&#)T&#RÁ;#Er%B(#,S%#&G(~-Q&#&|+Â%{(6:#(V%#*T&#RÁ;#FB&#%>)}&#,~)y(P%Q-|%&)p&6:#&W&#(T&#TÁ9#G_&>*}&#0y&P(Q,&*p%O&69#&W%#%T)#Wf%Á5#G_(>+^(#&^&#)%(P(Q,&)p&O&69#)T%#Zf+Á0#G_&>,^,A*%(P(Q+&&p)O(68#bf,Á%#,Á%#E_&>.^,A*%+#%Q+p(O+k&6%%%6%O%%%60#cf,#,Á%#D_&%&>-^,A*%,#&%%Q&p)O-%&O&%%6/#df%#%f*#L_%%*>,^+A*#%%/#)O/%*6-#%%%#ff)#)f%#(%&#A%->)%+^&%5#*O.#%%+Ä%6(#jf*#&f&#+%&#?%.>%%4#%%-#,O+#)%&z%%&Ä%#%6%#mf*H%#H%@#%%+#-O*#*%&z(%%#+o&#kH&I&#E%A#%%)#0O(#-z(%&#*o%#nI%h&#D%D#2O(#-%%z%%(Ä%#)o(#m8%#)7&Ã)%%#:%E#1O&#-%%#%%&Ä%#+o&#n8%m&7(Ã*#;%D#1O%%%#-z%#/o&#q7)Ã)%&#:%B#4%%#-g%#/o%#q7*Ã(%(D%#9%%#+%9#;L%#%g&#)%%g&#t7*Ã%1(%%1(#B%6#=L(g%#(g&L&#s?%7)1.#B%5#?L(#&L,#p?(n%7&11#>%5#AL(#%L)#%L&#(L)#in%?%n(15#;%3#CL&#+L&#)L)%&#(%%#bn)17#;%2#DL&#3L%%*#dn(17#;%2#GL*#%L%%%#*L%%)#fn(1&%%13#;%2#X%&#)%%#_n)%(11#=%2#P,(#&,%#jn(%)1/#>%2#(c&#I,*#&,&#jn&%*1.#>%2#&c(#H,,#%,(#.%%#_5%%*1.#>%0#)c&#H,1#j5%%*1.#>%0#)c&#E,5#i5&*(%&1,#@%,Å%%&#(c(#D,7#h5%**%&1(#C%+Å&%%#*c%#E,8#g5%*,1(#C%(Å+#K,8#g5%*+1(#EÅ*%%Å%#M,7#g*+%&1&#FÅ*#N,7#g5%**%(#GÅ)#O,)#*,-#g5%*,#Ã,,#/l%#Z5%*,#Å,)#1l%#Y5%**#Õ#&l%#Y5%*(#Ë,&#/l&#Y5&*(#Õ#%l&#Z5&*&#Õ#%l&#[5%*(#Õ#_5%*&#Õ#a5(*%#Õ#b5%*&#Õ#Õ#o'},europe:{l:-25,t:70.5,dx:0.55952,dy:0.37245,w:168,h:98,s:'#|j5#Wu&#3u(%*#qj&#%j1C&j)#Yu(#0u)%&#rj4C+j(u)#Vu,#*u)#sj,C&j,C+u1#;u(#8u.#)u&#oj(#&j*v%C(j*C+u4#9u&#+u&#,u(#&u1#rj+v&j&v)C0u6#/u)#.u*#&u=#%u%#lj%#(j*v.C0u8#-u)#+uH#oj(v2C0u9#*u(#*uK#oj(v2C0u9#*u(#)uL#mj*v2C/u;#*u(#&uM#lj*v3C/u,#&u1#+uR#(R(#-R)#Xj)v4C0u-#*u*#(uW#&R*#%R0#Vj)v6C/u.#/uY#%R&#%R5#Tj*v2#+C-u.#.uZ#)R5#Tj)v2#,C-u.#(u&#)uZ#)R5#Rj*v3#*C/u.#(u)#&uZ#*R2#Sj,v2#)C1u/#&ua#)R1#Tj+v3#)C2u0#&u_#-R*#Uj,v3#)C3um#cj,v2#)C6ul#aj/v0#*C7uk#^j1v/#*C7ul#F%%#:j2v.#,C5um#[j3v.#,C4un#]j3v-#,C3uo#[j3v.#,C2up#PE%#0j2v/#+C1uq#PE%#0j2v0#&%%#(C,#*up#]j1v2#,C%#.up#]j1v1#/@*#%@%uq#ME%#4j-#%j&v1#.@,ur#]j,#)v0#.@.ur#GE%#%E)#5j*#*v/#.@&#%@,ur#FE%#&E(#8j&#+v/#2@+ur#HE,#?v-#(v&#*]%#(])@&ur#GE-#:=&#&v-#(v%#*](#&]+ur#HE,#7=)#)v-#-]0ur#GE,#8=*#(v-#,]2uq#HE+#8=*#(v+#.]%Z,]*uq#GE-#7=)#&=&v(#1Z.]&2+um#HE%#%E+#7=,#%v&#1Z/2-ul#DM&E&#%E,#7=)#%=&#)=%#.u(Z,2.ujX&#CM&E)#(E*#6;(#&=%#.q(#&u*Z+2.ufX+#AM)E)#%%%#%E+#5;*#%;(#)q2Z)20ubX.#AM,#*E+#4;/q624uZX3#AM,#*E+#1;2q625uYX3#BM+#(E-#.i(;2q625uZX2#BM+#(E0#*i);2q623uZX4#AM,#(E0#*i);3q424uZX4#@M+#)E1#)i*;3q523À)uUX5#AM(#+E0#)i);5q52%À*2+À,uUX4#LE.#(/%i%/&i&;5q4À8uBX,u2X3#KE.#&D%/+;4:&q5À9u?X.u(X)u*X3#JE(#-D(/+;1:+q3À9u>XJ#IE%#0D*/);/:/q0À?u6X%u&XJ#SD-/&[%;0:0q-ÀBu4XM#OD&#&D0;0:0x%q+ÀEu1XN#PD5;/:.x-ÀEu1XN#KD(#%D7;/:&+)x/ÀEu1XN#JD=;.+,x+K)À-a&À:u1XN#KD:;/+,K%x&K-s&À(s&a)À8u2XM#MD8;&4%;*+.K.s/a(À5u7XK#ND64*+1K/s/a(À5u8XJ#OD44,+&S&+,K.s1a(À2#&u8X(#&X%#%XC#OD44+S,+&w(K.s1a(À&#%À,#)u9X%#+XC#PD44&S%4%S-w)J&K+s3a%À(#(À(u%À%#+u8#,XC#PD4S1w(J,t(s2a%À&#+u(#*u8#-XC#QD3S/#&J/t(s2À&s%#*uA#,X0Â&X7#PD4S/#&J).+t)s4#,u(#(u7#,X.Â+X6#PD4S/#)J&.+t*s1#-u&#+u5#,X/Â-X4#PD4S(#%S+#)J(.*t+s0#7u4#+X/Â.X3#PD5S%#)S*#)J&.+t*0%s*0)s%#8u4#+X.Â/X2#DB+#%B&#(D4#+S+#*J%.)t+00#9F%u2#+X.Â5X,#BB3D.#)D%#,S,#)J&.&b&t+0.#;F)u.#,X-Â6X+#BB5D+#0D%#&S+#+.&b(t)0/#=F*u,#-X,Â7X*#CB8D&B%#.D&#(S+#,b%(&t)0.#?F,u*#-X+Â(|(Â1X*#Cr%B:#.D&#)S+#,((d(0/#.~(#1F-u)#,X%|%#%|%X(Â&|*Â0X*#Cr)B6#/D&#*S+#+(&d*0+~(#,~,#/F--&u&-%#+|%#&|&X&Â%|+Â1X)#Cr)B4#9S+#*(&d)G,~*#)~/#,~)F(-&F%-*#.|0Â0X)#Cr(B3#2S(#-S+#(((d%G+#%G&~&#(~@)(-,#+|%#&|3Â/X%Â%#Cr)B2#2S(#.S+#&((G+#)~%#(~A)(--#*|6Â1#Cr(B2#4S&#/S(#%S&#&(&G(#%G&#(~F))-+#+|6Â1#Br)B2#)B&#.S&#0S%#+(%G*#*~G)(-+#,|6Â/{%#Br)B1#+B%#.S&#0S&#+G*#*G%~FQ%-%)&-%Q&-&#,|7Â,{(#Br)B2#4S%#1S&#+G+#)G%~FQ&-%)%Q(-%#.|7Â,{&#Br)B2#BS%#,G,#)~FQ,-%#.|9Â*{&#Cr(B1#BS&#,G%#%G*#(G%~FQ-#.|:Â*{%#Cr(B1#=S+#.G+#*~EQ-#.|&Q*|5Â({%#Cr&B1#>S*#0G)#+~EQ/#,|%Q-|3Â&{&#Cr&B0#8}&#+S(#0G(#,~AP*Q/#+Q/|/&*{%&%#GB-#.>)#%>*})#,S%#1G&#-~7y&~&y)P*Q0#(Q2|-&-#GB(#/>3})#G~&#(~)#(~%y.P+QC|+&-#HB%#/>4})#DG%#-~%#*~%y-P-QB|*&.#H_%#->6})#Sy/P-QA|(&0#H_&#+>7}*#;G)#19(#(y.P.QA&&|%&0#G_->8})#?G%#19(#)y.P.QA&3#G_->7}*#SY%y-P-QA&4#F_.>6}*#SY&y,P.QA&4'},mexico:{l:-119,t:33.5,dx:0.20238,dy:0.20408,w:168,h:98,s:'#&Á%#)ÁÕÁ[#-ÁÕÁZ#-ÁÕÁZ#-ÁÕÁZ#.Á)f-ÁÕÁM#.f3ÁÕÁK#/f5ÁÕÁH#0f7ÁÕÁE#0f;Á9f.ÁÓ#1f.#&f1Á7f/ÁÒ#1f.#+f1Á3f0ÁÑ#2f-#-fKÁÏ#2f-#-fLÁÎ#3f,#-fNÁÌ#4f,#-fNÁË#4f,#-fNÁp#%Á*#(Á&#%Á(#*Á+#5f+#.fNÁo#&Á%#9Á(#5f,#-fNÁs#9Á&#5f-#-fNÁ.f+ÁL#(Á*#%Á1#9Á&#7f,#&f%#)fOÁ,f-ÁE#%Á&#3Á.#Qf+#%f%#*fPÁ*f.ÁD#7Á+#%Á)#=f%#6f+#%f%#(fSÁ&f0ÁB#BÁ&#Pf+#)fcÁ@#rf+#+faÁ=#uf+#+f_Á8#sf%#*f+#,f_Á7#sf%#*f,#,f_Á5#yf-#.f]Á3#xf1#.f^Á0#zf1#.f]Á0#{f1#-f^Á/#}f0#.f[Á/#Àf.#/fZÁ/#Ãf-#/fYÁ.#Äf,#0fXÁ.#Æf+#/f[Á,#Æf*#.faÁ)#Çf)#.fe#Çf*#.fd#Çf+#0f_#Èf+#1f^#Çf.#0f[#Èf-#2fZ#Êf+#2fZ#Ìf)#4fX#Íf)#%f%#2fV#Ðf*#3fT#Ñf*#3fS#Óf)#3fR#Óf)#3fR#Ôf(#4fQ#Ôf&#6fP#Õ#8fO#Õ#9fN#Õ#:fM#Õ#:fM#Õ#:fM#Õ#;fM#Õ#:fN#Qf*#&f%#vfM#Nf1#ufM#If6#tfN#Hf7#tfO#Gf6#ufP#Ff5#%f%#sfR#Ef5#%f%#sfR#Ef4#wfR#Df4#xfR#Bf4#zfQ#Bf5#yfR#@f5#}fP#>f6#ÀfN#;f8#ÁfQ#2f(#(f4#%f&#ÂfR#.f*#&f5#%f&#ÃfQ#)f@%(#Èfn%(#Íff%*#ÏfZH.%*#ÐfYH.%*#ÒfWH.%*#ÔfTH/%*#Õ#&fRH.%*#Õ#*fQH,%*#Õ#-fOH+%)#Õ#0f6#%f:H+%(#Õ#3f2#,f0H1%&#Õ#8f+#0f.H6#&I)#)I,#Õ#7f,H8I5#Õ#9f*H6I7#Õ#:f(H6I8#Õ#;f(H4I9#Õ#=f%H4I:#Õ#>H4I:#Õ#?H2%%I9h%#Õ#@H0%)I6h&#Õ#BH-%+I4h(#Õ#HH%%1I,h+#Õ#J%/I*h.'}};
+const mapABC='#%&()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕ',mapCodes='-- ** AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CR CY CZ DE DK DZ EC EE EG ES FI FR GB GE GR GT HN HR HU ID IE IL IN IQ IR IS IT JP KG KP KR KZ LB LT LU LV LY MA MD ME MG MK MN MX MY NI NL NO NP NZ PA PE PH PK PL PT RO RS RU SE SI SK SY TH TJ TM TN TR UA US UZ VE VN ZA'.split(' '),maps={world:{l:-170,t:82,dx:2.14286,dy:2.12121,w:168,h:66,s:'#I33%>#Bu&#&u)#2u(#n3%#&3(#%30%@#2j,#Fu*#f3*#%3%#%32#(%?#4j%#;u&#2u-#b3+#%3%#&3/#/%7#Iu(#0u2#1u&#Q3/#%3)#%3-#-%5#Iu&#*u&#%u@#)u*#=Á.#*3&#)3-#&3(#%3/#+%4#8j+#0u%#)uR#*u%#/Á13A#&3+#*%1#9j&v&C(u*#&u%#%ug#)Á23A#(3,#(%.#*R*#1j&v(C(us#&Á13>#%3(#%3%#%3)#+%+#-R(#0j(v(C*um#,Á13;#,3(#&3%#,%)#;j(v(#%C*uk#/Á,#(Á%3:#-3)#&3%#-%%#=j(v(#&C%@%ud#&u(#5Á(#-Á%39#+3-#?E&#*=&v(#%]&@%u[#,u(#5Á&#1Á%3=#%3/#>E(#)=&v&#&Z&2(uX#-u(#D3>#%30#;M&E(#&i%;(q)2)u3X-u96&u-#+u&#G3I#=E(D%/%;):%q)À%2%À&u-X&u&X/u-e&u-6)u,#+u%#I3D#&3&#>D*;&:(q&À-u(X86%e16,u,#PÁ731#&3&#=D*4%+(K(s&a%À)u*X56)e16-u&#%u%#QÁ93*Á&3(#BD)S(J%.%t%s)#&u%#%u*#%X(Â%X/6+e.6.u&#&T%#QÁ93%Á*#BB)D&#(S&#%.%(%t%0(#*F&u&#%X(Â)X,6-e*60u%#(T&#PÁ?#Cr%B)#(S%#&S&(%G&~.)%-&#%|)Â(X%U(6=V&#)T&#RÁ;#Er%B(#,S%#&G(~-Q&#&|+Â%{(6:#(V%#*T&#RÁ;#FB&#%>)}&#,~)y(P%Q-|%&)p&6:#&W&#(T&#TÁ9#G_&>*}&#0y&P(Q,&*p%O&69#&W%#%T)#Wf%Á5#G_(>+^(#&^&#)%(P(Q,&)p&O&69#)T%#Zf+Á0#G_&>,^,A*%(P(Q+&&p)O(68#bf,Á%#,Á%#E_&>.^,A*%+#%Q+p(O+k&6%%%6%O%%%60#cf,#,Á%#D_&%&>-^,A*%,#&%%Q&p)O-%&O&%%6/#df%#%f*#L_%%*>,^+A*#%%/#)O/%*6-#%%%#ff)#)f%#(%&#A%->)%+^&%5#*O.#%%+Ä%6(#jf*#&f&#+%&#?%.>%%4#%%-#,O+#)%&z%%&Ä%#%6%#mf*H%#H%@#%%+#-O*#*%&z(%%#+o&#kH&I&#E%A#%%)#0O(#-z(%&#*o%#nI%h&#D%D#2O(#-%%z%%(Ä%#)o(#m8%#)7&Ã)%%#:%E#1O&#-%%#%%&Ä%#+o&#n8%m&7(Ã*#;%D#1O%%%#-z%#/o&#q7)Ã)%&#:%B#4%%#-g%#/o%#q7*Ã(%(D%#9%%#+%9#;L%#%g&#)%%g&#t7*Ã%1(%%1(#B%6#=L(g%#(g&L&#s?%7)1.#B%5#?L(#&L,#p?(n%7&11#>%5#AL(#%L)#%L&#(L)#in%?%n(15#;%3#CL&#+L&#)L)%&#(%%#bn)17#;%2#DL&#3L%%*#dn(17#;%2#GL*#%L%%%#*L%%)#fn(1&%%13#;%2#X%&#)%%#_n)%(11#=%2#P,(#&,%#jn(%)1/#>%2#(c&#I,*#&,&#jn&%*1.#>%2#&c(#H,,#%,(#.%%#_5%%*1.#>%0#)c&#H,1#j5%%*1.#>%0#)c&#E,5#i5&*(%&1,#@%,Å%%&#(c(#D,7#h5%**%&1(#C%+Å&%%#*c%#E,8#g5%*,1(#C%(Å+#K,8#g5%*+1(#EÅ*%%Å%#M,7#g*+%&1&#FÅ*#N,7#g5%**%(#GÅ)#O,)#*,-#g5%*,#Ã,,#/l%#Z5%*,#Å,)#1l%#Y5%**#Õ#&l%#Y5%*(#Ë,&#/l&#Y5&*(#Õ#%l&#Z5&*&#Õ#%l&#[5%*(#Õ#_5%*&#Õ#a5(*%#Õ#b5%*&#Õ#Õ#o'},europe:{l:-25,t:70.5,dx:0.55952,dy:0.37245,w:168,h:98,s:'#|j5#Wu&#3u(%*#qj&#%j1C&j)#Yu(#0u)%&#rj4C+j(u)#Vu,#*u)#sj,C&j,C+u1#;u(#8u.#)u&#oj(#&j*v%C(j*C+u4#9u&#+u&#,u(#&u1#rj+v&j&v)C0u6#/u)#.u*#&u=#%u%#lj%#(j*v.C0u8#-u)#+uH#oj(v2C0u9#*u(#*uK#oj(v2C0u9#*u(#)uL#mj*v2C/u;#*u(#&uM#lj*v3C/u,#&u1#+uR#(R(#-R)#Xj)v4C0u-#*u*#(uW#&R*#%R0#Vj)v6C/u.#/uY#%R&#%R5#Tj*v2#+C-u.#.uZ#)R5#Tj)v2#,C-u.#(u&#)uZ#)R5#Rj*v3#*C/u.#(u)#&uZ#*R2#Sj,v2#)C1u/#&ua#)R1#Tj+v3#)C2u0#&u_#-R*#Uj,v3#)C3um#cj,v2#)C6ul#aj/v0#*C7uk#^j1v/#*C7ul#F%%#:j2v.#,C5um#[j3v.#,C4un#]j3v-#,C3uo#[j3v.#,C2up#PE%#0j2v/#+C1uq#PE%#0j2v0#&%%#(C,#*up#]j1v2#,C%#.up#]j1v1#/@*#%@%uq#ME%#4j-#%j&v1#.@,ur#]j,#)v0#.@.ur#GE%#%E)#5j*#*v/#.@&#%@,ur#FE%#&E(#8j&#+v/#2@+ur#HE,#?v-#(v&#*]%#(])@&ur#GE-#:=&#&v-#(v%#*](#&]+ur#HE,#7=)#)v-#-]0ur#GE,#8=*#(v-#,]2uq#HE+#8=*#(v+#.]%Z,]*uq#GE-#7=)#&=&v(#1Z.]&2+um#HE%#%E+#7=,#%v&#1Z/2-ul#DM&E&#%E,#7=)#%=&#)=%#.u(Z,2.ujX&#CM&E)#(E*#6;(#&=%#.q(#&u*Z+2.ufX+#AM)E)#%%%#%E+#5;*#%;(#)q2Z)20ubX.#AM,#*E+#4;/q624uZX3#AM,#*E+#1;2q625uYX3#BM+#(E-#.i(;2q625uZX2#BM+#(E0#*i);2q623uZX4#AM,#(E0#*i);3q424uZX4#@M+#)E1#)i*;3q523À)uUX5#AM(#+E0#)i);5q52%À*2+À,uUX4#LE.#(/%i%/&i&;5q4À8uBX,u2X3#KE.#&D%/+;4:&q5À9u?X.u(X)u*X3#JE(#-D(/+;1:+q3À9u>XJ#IE%#0D*/);/:/q0À?u6X%u&XJ#SD-/&[%;0:0q-ÀBu4XM#OD&#&D0;0:0x%q+ÀEu1XN#PD5;/:.x-ÀEu1XN#KD(#%D7;/:&+)x/ÀEu1XN#JD=;.+,x+K)À-a&À:u1XN#KD:;/+,K%x&K-s&À(s&a)À8u2XM#MD8;&4%;*+.K.s/a(À5u7XK#ND64*+1K/s/a(À5u8XJ#OD44,+&S&+,K.s1a(À2#&u8X(#&X%#%XC#OD44+S,+&w(K.s1a(À&#%À,#)u9X%#+XC#PD44&S%4%S-w)J&K+s3a%À(#(À(u%À%#+u8#,XC#PD4S1w(J,t(s2a%À&#+u(#*u8#-XC#QD3S/#&J/t(s2À&s%#*uA#,X0Â&X7#PD4S/#&J).+t)s4#,u(#(u7#,X.Â+X6#PD4S/#)J&.+t*s1#-u&#+u5#,X/Â-X4#PD4S(#%S+#)J(.*t+s0#7u4#+X/Â.X3#PD5S%#)S*#)J&.+t*0%s*0)s%#8u4#+X.Â/X2#DB+#%B&#(D4#+S+#*J%.)t+00#9F%u2#+X.Â5X,#BB3D.#)D%#,S,#)J&.&b&t+0.#;F)u.#,X-Â6X+#BB5D+#0D%#&S+#+.&b(t)0/#=F*u,#-X,Â7X*#CB8D&B%#.D&#(S+#,b%(&t)0.#?F,u*#-X+Â(|(Â1X*#Cr%B:#.D&#)S+#,((d(0/#.~(#1F-u)#,X%|%#%|%X(Â&|*Â0X*#Cr)B6#/D&#*S+#+(&d*0+~(#,~,#/F--&u&-%#+|%#&|&X&Â%|+Â1X)#Cr)B4#9S+#*(&d)G,~*#)~/#,~)F(-&F%-*#.|0Â0X)#Cr(B3#2S(#-S+#(((d%G+#%G&~&#(~@)(-,#+|%#&|3Â/X%Â%#Cr)B2#2S(#.S+#&((G+#)~%#(~A)(--#*|6Â1#Cr(B2#4S&#/S(#%S&#&(&G(#%G&#(~F))-+#+|6Â1#Br)B2#)B&#.S&#0S%#+(%G*#*~G)(-+#,|6Â/{%#Br)B1#+B%#.S&#0S&#+G*#*G%~FQ%-%)&-%Q&-&#,|7Â,{(#Br)B2#4S%#1S&#+G+#)G%~FQ&-%)%Q(-%#.|7Â,{&#Br)B2#BS%#,G,#)~FQ,-%#.|9Â*{&#Cr(B1#BS&#,G%#%G*#(G%~FQ-#.|:Â*{%#Cr(B1#=S+#.G+#*~EQ-#.|&Q*|5Â({%#Cr&B1#>S*#0G)#+~EQ/#,|%Q-|3Â&{&#Cr&B0#8}&#+S(#0G(#,~AP*Q/#+Q/|/&*{%&%#GB-#.>)#%>*})#,S%#1G&#-~7y&~&y)P*Q0#(Q2|-&-#GB(#/>3})#G~&#(~)#(~%y.P+QC|+&-#HB%#/>4})#DG%#-~%#*~%y-P-QB|*&.#H_%#->6})#Sy/P-QA|(&0#H_&#+>7}*#;G)#19(#(y.P.QA&&|%&0#G_->8})#?G%#19(#)y.P.QA&3#G_->7}*#SY%y-P-QA&4#F_.>6}*#SY&y,P.QA&4'},mexico:{l:-119,t:33.5,dx:0.20238,dy:0.20408,w:168,h:98,s:'#&Á%#)ÁÕÁ[#-ÁÕÁZ#-ÁÕÁZ#-ÁÕÁZ#.Á)f-ÁÕÁM#.f3ÁÕÁK#/f5ÁÕÁH#0f7ÁÕÁE#0f;Á9f.ÁÓ#1f.#&f1Á7f/ÁÒ#1f.#+f1Á3f0ÁÑ#2f-#-fKÁÏ#2f-#-fLÁÎ#3f,#-fNÁÌ#4f,#-fNÁË#4f,#-fNÁp#%Á*#(Á&#%Á(#*Á+#5f+#.fNÁo#&Á%#9Á(#5f,#-fNÁs#9Á&#5f-#-fNÁ.f+ÁL#(Á*#%Á1#9Á&#7f,#&f%#)fOÁ,f-ÁE#%Á&#3Á.#Qf+#%f%#*fPÁ*f.ÁD#7Á+#%Á)#=f%#6f+#%f%#(fSÁ&f0ÁB#BÁ&#Pf+#)fcÁ@#rf+#+faÁ=#uf+#+f_Á8#sf%#*f+#,f_Á7#sf%#*f,#,f_Á5#yf-#.f]Á3#xf1#.f^Á0#zf1#.f]Á0#{f1#-f^Á/#}f0#.f[Á/#Àf.#/fZÁ/#Ãf-#/fYÁ.#Äf,#0fXÁ.#Æf+#/f[Á,#Æf*#.faÁ)#Çf)#.fe#Çf*#.fd#Çf+#0f_#Èf+#1f^#Çf.#0f[#Èf-#2fZ#Êf+#2fZ#Ìf)#4fX#Íf)#%f%#2fV#Ðf*#3fT#Ñf*#3fS#Óf)#3fR#Óf)#3fR#Ôf(#4fQ#Ôf&#6fP#Õ#8fO#Õ#9fN#Õ#:fM#Õ#:fM#Õ#:fM#Õ#;fM#Õ#:fN#Qf*#&f%#vfM#Nf1#ufM#If6#tfN#Hf7#tfO#Gf6#ufP#Ff5#%f%#sfR#Ef5#%f%#sfR#Ef4#wfR#Df4#xfR#Bf4#zfQ#Bf5#yfR#@f5#}fP#>f6#ÀfN#;f8#ÁfQ#2f(#(f4#%f&#ÂfR#.f*#&f5#%f&#ÃfQ#)f@%(#Èfn%(#Íff%*#ÏfZH.%*#ÐfYH.%*#ÒfWH.%*#ÔfTH/%*#Õ#&fRH.%*#Õ#*fQH,%*#Õ#-fOH+%)#Õ#0f6#%f:H+%(#Õ#3f2#,f0H1%&#Õ#8f+#0f.H6#&I)#)I,#Õ#7f,H8I5#Õ#9f*H6I7#Õ#:f(H6I8#Õ#;f(H4I9#Õ#=f%H4I:#Õ#>H4I:#Õ#?H2%%I9h%#Õ#@H0%)I6h&#Õ#BH-%+I4h(#Õ#HH%%1I,h+#Õ#J%/I*h.'},america:{l:-168,t:72,dx:0.69048,dy:0.47959,w:168,h:98,s:'#g3+#&3:#,3)#&3(#*3=#A%*#5Á%#U3(#*39#-3%#(3*#*3@#?%%#%%%#1Á0#W3:#/3+#*3C#;%&#0Á8#C3%#63(#%35#,3-#*3B#9%)#,ÁE#33-#&3%#&3&#,3=#)3%#&3+#/3*#%3(#&34#7%)#,ÁF3)#)3=#*3:#)3*#&3+#+3*#*3%#%35#7%&#)ÁJ3L#&3.#%3%#%3*#(3+#%3+#%3(#)3+#+32#?ÁK3M#-3+#.3(#(3.#(3+#.3%#%30#8%&#)ÁI3L#+3%#(3,#+3)#%30#%3-#+3+#%31#5%&#+ÁG3i#%30#&3-#*3(#)32#3%(#,ÁF3~#235#1%&#)Á&#(ÁD3|#237#1%&#%ÁL3x#%3&#33/#&3*#2%&ÁM3s#%3+#43/#(3(#4%%#&ÁK3v#%3*#,36#(3%#5%%#(Á*#&ÁC3v#%3,#*38#CÁC3t#(3-#130#CÁC3q#*3%#%3(#(3&#130#=ÁH3q#73%#.3*#&3(#;ÁI3o#13&#63%#%3)#>ÁJ3n#23%#)3&#%3-#+3)#=ÁJ3m#83%#&3.#/3%#:ÁJ3l#>3.#FÁ8#%Á*#&Á-3l#=32#@Á&#&Á7#%Á+#(Á+3k#?31#+3%#9Á%#(Á%#&Á2#%Á)#1Á)3g#?31#+3&#@Á0#(Á&#6Á&3&Á&3b#>32#*3(#@Á&#%Á.#;Á+3c#;33#(3*#EÁ*#&Á%#;Á*3c#:3=#DÁ)#&Á%#>Á*3b#=3;#BÁ(#&Á(#>Á(#%Á%3c#;3;#AÁ(#)Á%#@Á*3f#73=#>Á(#HÁ*3g#13%#(3;#=Á)#KÁ*3f#03%#(3>#9Á(#MÁ*3i#03?#6Á(#PÁ*3m#*3C#4Á%#V3n#)3F#c3%#&3n#*3E#.Á%#W3%#&3n#*3G#a3&#(3n#(3H#a3%#(3m#)3H#g3l#(3H#g3m#%3I#g3Î#&3&#f3&#%3Ê#(3&#h3Ã#(3%#%3(#)3&#i3À#)3(#+3)#j3(#%3x#&3&#(3&#*3,#h3(ÁO3K#&3*#-3-#iÁU3N#-3-#iÁ]3G#,3/#hÁ_3D#33%#%3&#hÁa3;Á(3+#)3%#.3&#iÁa3:Á(3-#&3%#tÁb38Á)3-#%3&#tÁc37Á*3.#tÁe30Á0#&3*#vÁe3/Á0#&3)#xÁe3.Á/#)3(#yÁe3*Á2#ÂÁe3*Á1#ÃÁd3*Á2#ÃÁd3&Á5#ÃÁw#ÂÁt#ÅÁr#ÇÁq#ÉÁp#ÉÁo#ÊÁo#ËÁn#ÌÁl#ÍÁk#ÏÁj#ÏÁk#ÎÁk#ÏÁi#ÐÁi#ÒÁe#Õ#%Áb#Õ#(Á_#Õ#)Á^#Õ#+f)ÁW#Õ#,f+ÁT#Õ#-f(#%f)Á)f)ÁJ#Õ#.f&#&f1ÁI#Õ#.f&#(f0ÁI#Õ#.f(#&f1Á;#*Á,#Õ#/f(#%f1Á&f(Á/#&Á*#-Á)#Õ#0f&#%f7Á-#6Á(#Õ#1f&#%f6Á,#7Á)#Õ#0f&#&f5Á*#9Á)#Õ#/f(#(f5Á)#9Á)#Õ#0f(#(f4Á(#;Á(#Õ#1f(#&f5Á&#;Á)#%%%#Õ#/f&#(f5Á&#;Á&#Õ#3f%#(f7#;Á&#Õ#3f&#(f5#>Á%#O'}};
 const EU_WEST='GB IE FR BE NL LU DE CH AT',EU_MID='PL CZ SK HU SI',EU_SOUTH='HR BA RS ME XK AL MK GR BG RO MD',BALTIC='EE LV LT',FAR_EAST='CN MN KP KR JP';
 // scientific name, size, food, trend, where that trend was measured, what is known about numbers, native home, a note, and the map:
 // [countries, south, north, west, east] with the limits left out where a whole country counts, ['~',...] for coasts and ['@',lat,lon] for a single spot.
@@ -828,7 +927,16 @@ Object.assign(redList,{
  Swallowtail:['VU','Swallowtail','Great Britain, 2022','In Britain it lives only in the Norfolk Broads. Across Europe it is least concern.','Keep to the boardwalks in wet fens, where its food plant grows.'],
  'Pool frog':['CR','Pool frog','Great Britain, 2021','It died out in England in the 1990s. Frogs from Sweden brought it back from 2005.','Never move frogs or spawn. It can spread disease.'],
  'Tree frog':['LC','European tree frog','Red List','A tiny frog that climbs with sticky toes. It is not a wild British species.','Leave bushes beside a pond, so frogs have somewhere to shelter.'],
- 'Moor frog':['LC','Moor frog','Red List, 2009','Males turn bright blue for a few days in spring. It is not a wild British species.','Choose compost without peat. Peat is dug from wet bogs.']
+ 'Moor frog':['LC','Moor frog','Red List, 2009','Males turn bright blue for a few days in spring. It is not a wild British species.','Choose compost without peat. Peat is dug from wet bogs.'],
+ 'Ninespine stickleback':['LC','Ninespine stickleback','Red List, 2022','A small fish of the cold north. The male builds a nest of plants and looks after the eggs.','Leave some weed when you tidy a pond. Fish hide in it.'],
+ 'Greek stickleback':['EN','Greek stickleback','Red List, 2023','It lives in one valley in Greece, in streams and ponds fed by cool springs.','Turn off the tap as you brush your teeth. Rivers need water.'],
+ 'Brook stickleback':['LC','Brook stickleback','Red List, 2011','It lives in Canada and the northern USA, in cool, weedy streams and ponds.','Never let fish go in a new place. It can harm the wildlife.'],
+ 'Swamp minnow':['LC','Swamp minnow','Red List, 2024','In Poland, people have released 21,000 young ones to start new homes. Five have worked.',"Never fill in a small pond. It may be somebody's only home."],
+ 'Fathead minnow':['LC','Fathead minnow','Red List, 2018','The male guards the eggs alone for three to five weeks.','Never tip a pet fish or spare bait into a pond or river.'],
+ 'Blackside dace':['EN','Blackside dace','Red List, 2011','It lives only in small, shady streams near the upper Cumberland River in the USA.','Help to plant a tree by a stream. Shade keeps the water cool.'],
+ 'Alpine bullhead':['LC','Alpine bullhead','Red List, 2023','It lives in cold mountain streams, and in the far north of Europe and Siberia.','Keep soap out of streams, even when you are camping.'],
+ 'Mottled sculpin':['LC','Mottled sculpin','Red List, 2011','It can hunt in the dark, because it feels tiny movements in the water.','Keep mud out of streams. It fills the gaps between stones.'],
+ 'Lez bullhead':['CR','Lez bullhead','Red List, 2023','It lives in the first few kilometres of one small French river, and nowhere else.','Cross a stream by the bridge. Feet can crush hidden eggs.']
 });
 Object.assign(nature,{
  'Garden spider':['Araneus diadematus','Females 10 to 18 mm long','Flying insects','down','in Switzerland','A search in 2019 found fewer than 1 for every 100 that lived in the same area last century.','Europe and Asia, as far as Japan','People also took it to North America.',[[EU_WEST+' DK IS ES PT IT UA BY TR GE AM AZ KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['NO SE FI',0,66],['RU',42,62],['KZ',44],['CN',38,55]]],
@@ -842,7 +950,16 @@ Object.assign(nature,{
  Swallowtail:['Papilio machaon','Wings about 9 cm across','Nectar. Caterpillars eat milk-parsley','down','in Britain','British numbers fell by 32% from 2010 to 2019, so it is listed as vulnerable here.','Europe, Asia and parts of North America','',[['FR BE NL LU DE CH AT DK ES PT IT UA BY TR GE AM AZ NO SE FI KZ MN KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['GB',52.4,53,1,2],['MA DZ TN',33],['RU',42,69],['CN',30],['US',58,72,-170,-140],['CA',50,69,-141,-80]]],
  'Pool frog':['Pelophylax lessonae','Up to about 9 cm long','Insects, spiders and worms','up','in England','More than 1,000 tadpoles have been released at Thompson Common in Norfolk. Worldwide it is least concern.','Central Europe, from France to western Russia','',[['FR',46.5],['BE NL LU DE CH AT PL CZ SK HU SI UA BY RO MD '+BALTIC],['IT',44.5],['GB',52.3,52.9,.3,1.3],['SE',60,61,16.5,19],['RU',50,57,20,50]]],
  'Tree frog':['Hyla arborea','3 to 5 cm long','Small insects and spiders','down','worldwide','It died out in Latvia, but a careful release there worked. Nobody has a full count.','Most of mainland Europe','',[['BE NL LU DE CH AT DK LT LV PL CZ SK HU SI HR BA RS ME XK AL MK GR BG RO MD UA BY'],['FR',45.5],['ES PT',40.5],['SE',0,56.3]]],
- 'Moor frog':['Rana arvalis','Usually 5.5 to 6 cm long','Insects and other small animals','same','worldwide','Nobody has counted them all, but experts think its numbers are holding steady.','North-east France to Lake Baikal, and beyond','',[['FR',48,51.5,2,9],['BE NL DE AT DK PL CZ SK HU SI HR RO UA BY '+BALTIC],['NO SE FI',0,67],['RU',50,67,20,118],['KZ',49]]]
+ 'Moor frog':['Rana arvalis','Usually 5.5 to 6 cm long','Insects and other small animals','same','worldwide','Nobody has counted them all, but experts think its numbers are holding steady.','North-east France to Lake Baikal, and beyond','',[['FR',48,51.5,2,9],['BE NL DE AT DK PL CZ SK HU SI HR RO UA BY '+BALTIC],['NO SE FI',0,67],['RU',50,67,20,118],['KZ',49]]],
+ 'Ninespine stickleback':['Pungitius pungitius','Usually about 6.5 cm long','Insects and other tiny animals','none','','Nobody has counted them all, but it lives right around the north of the world.','Northern Europe, Asia and North America','',[['DK '+BALTIC],['NO SE FI'],['DE PL',52.5],['RU',56],['CA',44],['US',57,72,-170,-140],['US',42,49,-95,-72]]],
+ 'Greek stickleback':['Pungitius hellenicus','Up to about 5 cm long','Tiny water animals','none','','Nobody has a full count. Some of its springs were capped, so scientists keep a safety group.','The Sperchios valley in Greece','',[['@',38.87,22.4]]],
+ 'Brook stickleback':['Culaea inconstans','Usually about 5 cm long','Insect larvae, water fleas and snails','none','','Nobody has counted them all. Experts in the USA and Canada call it secure.','Canada and the northern USA','',[['CA',42,66,-124,-61],['US',40.5,52,-106,-67]],'america'],
+ 'Swamp minnow':['Rhynchocypris percnurus','Usually about 9 cm long','Tiny animals and water plants','down','in Poland','Poland had 73 homes for it in 2022. Ten years before, it had about 100.','Poland and Germany east to Japan','',[['PL LT BY'],['DE',51.5,54,12.5,15.5],['UA',49.5],['RU',50,69],['CN',42,54,115,135],['JP',41.5],['KP KR']]],
+ 'Fathead minnow':['Pimephales promelas','Usually about 7 cm long','Algae, insects and tiny animals','none','','Nobody has counted them all. It is common in ponds and slow streams.','North America, east of the Rocky Mountains','',[['CA',46,62,-120,-90],['CA',42,51,-91,-70],['US',31,52,-112,-78],['MX',26,32,-108,-102]],'america'],
+ 'Blackside dace':['Chrosomus cumberlandensis','Usually about 5.5 cm long','Algae and insects','none','','Nobody has a full count. Mud from coal mines hurt its streams. US law has protected it since 1987.','Kentucky and Tennessee in the USA','',[['@',36.75,-83.8]],'america'],
+ 'Alpine bullhead':['Cottus poecilopus','Usually 5 to 8 cm long','Insects and tiny shrimps','none','','Nobody has counted them all. It needs cold, clean water.','Carpathian mountains, the far north and Siberia','',[['SK'],['PL',0,50.3,18],['CZ',49,50.5,17],['UA',47.5,49.8,22,26],['RO',46.5,48.5,22,26.5],['SE',61],['FI',63],['RU',55,72,65,128]]],
+ 'Mottled sculpin':['Cottus bairdii','Usually about 8 cm long','Insect larvae and small fish','none','','Nobody has counted them all. It is common in many cool, clear streams.','The northern USA and Canada','',[['US',36,52,-96,-73],['CA',42,57,-97,-62]],'america'],
+ 'Lez bullhead':['Cottus petiti','Up to about 6 cm long','Tiny river animals','none','','Nobody has a full count. The whole species lives in 3 to 6 km of one river.','The River Lez, near Montpellier in France','',[['@',43.7,3.86]]]
 });
 const trendInfo={up:['Rising','j'],down:['Falling','r'],same:['Steady','z'],mix:['Mixed news','c'],none:['Not known','c']};
 // The warden's notices: id, title, critter, releases needed, coins, gift, the habitat it must leave from.
@@ -1175,8 +1292,14 @@ const menuPanels={shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',me
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.49.0';
+const VERSION='0.50.0';
 const CHANGES=[
+ ['0.50.0','Nine more fish',[
+  'Sticklebacks, minnows and bullheads now come in four kinds each. Every one is a real fish with its own look, card, facts, home map and graph.',
+  'Two are endangered and one is critically endangered. Raise young and let them go to help.',
+  'Every fish now has a habit all its own to spot, sixteen in all.',
+  'New close-up map of North America, where four of them live.'
+ ]],
  ['0.49.0','River and lake',[
   'Turn the wildlife map over with the boat sign. The River opens at 8 species and the Lake at 11, with six new places for a fish trap.',
   'Four new fish live there: the perch, crucian carp, Arctic char and eel. Each has real facts, a home map and a graph.',
@@ -1891,7 +2014,7 @@ function joinReserve(t,p,n){
 // ---------- Populations over time. Nothing is stored but dates, so a graph can never disagree with the notices.
 // The numbers belong to the game's reserve. They are not real counts and never change a species' real Red List status.
 const popBands=[0,10,25,50],POP_TOP=230,workCosts=[250,500,1000,2000,3000],
-workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil',Stickleback:'Plant pondweed',Minnow:'Clean the gravel',Bullhead:'Put back stones',Perch:'Sink old branches','Crucian carp':'Restore farm ponds','Arctic char':'Cool the lakes',Eel:'Build eel ladders','Garden spider':'Grow tall plants','Wasp spider':'Leave long grass','Zebra spider':'Build a sunny wall','Common lizard':'Pile up logs','Wall lizard':'Stack warm rocks','Green lizard':'Plant sunny scrub','Small tortoiseshell':'Grow nettles','Large blue':'Plant wild thyme',Swallowtail:'Restore the fens','Pool frog':'Dig sunny pools','Tree frog':'Plant pond bushes','Moor frog':'Rewet the bog'};
+workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil',Stickleback:'Plant pondweed',Minnow:'Clean the gravel',Bullhead:'Put back stones',Perch:'Sink old branches','Crucian carp':'Restore farm ponds','Arctic char':'Cool the lakes',Eel:'Build eel ladders','Garden spider':'Grow tall plants','Wasp spider':'Leave long grass','Zebra spider':'Build a sunny wall','Common lizard':'Pile up logs','Wall lizard':'Stack warm rocks','Green lizard':'Plant sunny scrub','Small tortoiseshell':'Grow nettles','Large blue':'Plant wild thyme',Swallowtail:'Restore the fens','Pool frog':'Dig sunny pools','Tree frog':'Plant pond bushes','Moor frog':'Rewet the bog','Ninespine stickleback':'Grow weedy edges','Greek stickleback':'Guard the springs','Brook stickleback':'Keep marshes wet','Swamp minnow':'Dig mossy ponds','Fathead minnow':'Mend pond banks','Blackside dace':'Plant shady trees','Alpine bullhead':'Cool the streams','Mottled sculpin':'Clear the silt','Lez bullhead':'Protect the river'};
 const workDates=q=>state.reserve?.[q.free?'care':'work']?.[q.id]||[],worksOf=q=>workDates(q).length;
 const storyFrom=q=>min(state.reserve.at,storyEvents(q)[0]?.at??Infinity);
 const storyBand=v=>clamp(floor(v+1e-9),0,5),storyBest=q=>state.reserve?.best?.[q.kind]??storyBand(storyStart[redList[q.kind][0]]);
@@ -4425,7 +4548,17 @@ function wetNest(t){
 }
 // ---- Swimming. A fish goes from place to place, pauses there, and never leaves the water. A bullhead has no swim bladder, so it stays on the bed.
 function poolRoof(t){let {top,z}=area(t);return top-z+max(8,round(z*.4))}
+// Every so often it stops for the habit that is all its own, beside whatever that needs.
 function swimSpot(t,p,n,sleep){
+ let own=!sleep&&signTurn(n,p)&&canSign(p)&&signatureOf(p);
+ if(own?.at){
+  let i=signTile(t,p,n);if(i<0)return swimRoute(t,p,n,sleep);
+  let [x,y]=tilePoint(i),o=t.cells[i].o,A=area(t),dx=['sand','gravel'].includes(o||t.cells[i].g)&&!o?0:x>X?-8:8;
+  return [clamp(x+dx,A.l+16,A.l+A.w-16),surfaceTile(i)?poolRoof(t)+15:bedFish.includes(p.kind)?y+3:y-(leafy(t.cells[i])?12:o?9:7),'sign']
+ }
+ let a=swimRoute(t,p,n,sleep);return own?[a[0],a[1],'sign']:a
+}
+function swimRoute(t,p,n,sleep){
  let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
@@ -4440,12 +4573,13 @@ function swimSpot(t,p,n,sleep){
 function swim(t,close){
  let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
  if(!low&&!sleep&&!go){x+=sin((u-e)*9)*2.5}
- let action=-1,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
+ let action=-1,sign=null,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
  if(!sleep&&!go&&s%2===0){let near=to&&to!=='open';action=['Stickleback','Arctic char','Eel'].includes(p.kind)?(near?0:1):near?1:0}
+ if(to==='sign'&&!sleep&&!responding&&q===1&&!busy){action=2;sign=(u-e)/(1-e)}else if(to==='sign')action=-1;
  if(responding){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
   x=x*(1-r)+(reaction.x+(u1-reaction.x)*m)*r;y=y*(1-r)+(reaction.y+(v1-reaction.y)*m)*r;flip=u1<reaction.x;action=-1
@@ -4456,12 +4590,12 @@ function swim(t,close){
   let [m,n]=tilePoint(meal.i),k=min(1,meal.dt/650,(5200-meal.dt)/850);if(surfaceTile(meal.i))n=roof+3;else if(!low)n-=9;[m,n]=keep(m-8,n);
   return {x:round(x+(m-x)*k),y:round(y+(n-y)*k),lift:0,sleep:false,flip:false,action:-1,dining:meal,wet:true}
  }
- let out=roleMotion(t,attention(t,{x,y:y+sway,lift:0,sleep,flip,action,u,responding,go}));
+ let out=roleMotion(t,attention(t,{x,y:y+sway,lift:0,sleep,flip,action,sign,u,responding,go}));
  if(out.visit&&!low)out.y-=round(11*out.visit.r);
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.
-for(let k of fishKinds)for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
+for(let k of fishKinds.flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
 function fishArt(p,x,y,s,flip,sleep,quick){
  let beat=!sleep&&floor(T*(quick?9:3.2)+(p.seed||0)%5)%2;
  petSprite(beat?{...p,pose:' beat'}:p,x,y,s,flip,{},sleep)
@@ -5338,8 +5472,8 @@ function spotMarker(t){
  }}
  spr(marker.key==='Food spot'?'food':'leaf',x,y-16+sin(T*5)*2)
 }
-// Every species, and each extra kind of spider, lizard, butterfly and frog, has one habit of its own, true to life. Seeing it fills in its page.
-// The first twenty are drawn in habits.js and the extra kinds at the end of this file. only: the gender that does it.
+// Every species, and each of its extra kinds, has one habit of its own, true to life. Seeing it fills in its page.
+// The first twenty are drawn in habits.js, every fish in fish-habits.js and the other extra kinds at the end of this file. only: the gender that does it.
 // at: things in the tank where it happens, best first. Without a list it can happen anywhere. up: how far above the ground each one is.
 // Every fact needs a source, listed in Phase 41 and Phase 45 of docs/HISTORY.md.
 const signatures={
@@ -5374,7 +5508,23 @@ const signatures={
  Swallowtail:{name:'Flutters as it feeds',at:['flower','parsley','thrift','clover','thyme'],hint:'Give it a flower or milk-parsley.',fact:'It keeps beating its wings while it drinks from a flower.'},
  'Pool frog':{name:'Suns by the water',at:['pond'],hint:'Give it a pond with water in it.',fact:'It loves to bask beside the water, even on the hottest days.'},
  'Tree frog':{name:'Climbs the glass',hint:'It needs nothing special. Watch the glass near the back.',fact:'Sticky pads on its toes help it climb high up into trees.'},
- 'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'}
+ 'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'},
+ Stickleback:{name:'Glues a nest',only:'Male',at:['pondweed','crowfoot'],hint:'Only males do this. Give him pondweed or crowfoot to build with.',fact:'He sticks bits of plant together with a glue his own body makes.'},
+ Minnow:{name:'Goes to take a look',hint:'It needs nothing special. Watch it when it is awake.',fact:'When a pike comes near, a few swim up, look, and turn back.'},
+ Bullhead:{name:'Guards the doorway',only:'Male',at:['riverstones'],hint:'Only males do this. Give him den stones.',fact:'Eggs hang under his stone, and he stays with them until they hatch.'},
+ Perch:{name:'Drapes an egg ribbon',only:'Female',at:['driftwood','pondweed','crowfoot'],hint:'Only females do this. Give her driftwood or a water plant.',fact:'Her eggs come out in one long, lacy ribbon.'},
+ 'Crucian carp':{name:'Saves its breath',hint:'It needs nothing special. Watch for it to go very still.',fact:'Under winter ice it can live for months with no oxygen at all.'},
+ 'Arctic char':{name:'Digs in the gravel',only:'Female',at:['gravel'],hint:'Only females do this. Leave some gravel clear for her.',fact:'She scoops a hollow, lays her eggs, then fans gravel over them.'},
+ Eel:{name:'Follows a scent',hint:'It needs nothing special. Watch its nose at night.',fact:'It has one of the best noses of any fish.'},
+ 'Ninespine stickleback':{name:'Fans the eggs',only:'Male',at:['crowfoot','pondweed'],hint:'Only males do this. Give him crowfoot or pondweed.',fact:'He beats his fins to send fresh water over the eggs.'},
+ 'Greek stickleback':{name:'Melts into the weed',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to hide in.',fact:'It stays among the plants and is hardly ever seen in the open.'},
+ 'Brook stickleback':{name:'Dives into the bed',at:['sand'],hint:'Leave some sand clear for it.',fact:'It can wriggle into soft mud and stay there for half an hour.'},
+ 'Swamp minnow':{name:'Weaves through stems',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to swim through.',fact:'It lives in small ponds that are thick with plants.'},
+ 'Fathead minnow':{name:'Scrubs the ceiling',only:'Male',at:['riverstones','driftwood','slab'],hint:'Only males do this. Give him den stones, a slab or driftwood.',fact:'He cleans the roof of his nest with a soft pad on his head.'},
+ 'Blackside dace':{name:'Grazes on a stone',at:['cobbles','rock','slab','riverstones'],hint:'Give it cobbles, a rock or a flat slab.',fact:'It eats mostly algae, the green film that grows on stones.'},
+ 'Alpine bullhead':{name:'Hunts along the bed',hint:'It needs nothing special. Watch it at night.',fact:'It hunts at night, but by day in the dark Arctic winter.'},
+ 'Mottled sculpin':{name:'Turns upside down',only:'Female',at:['riverstones','slab','driftwood'],hint:'Only females do this. Give her den stones or a slab.',fact:'She flips over to stick her eggs to the roof of the nest.'},
+ 'Lez bullhead':{name:'Stands its ground',hint:'It needs nothing special. Watch it when it is awake.',fact:'It guards a small patch of river and chases others away.'}
 };
 const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
 // A habit's own name, or one of the two that every kind shares.
@@ -5389,7 +5539,7 @@ const signAnywhere=p=>!!signatureOf(p)&&!signatureOf(p).at&&idOf(p)!=='Tree frog
 // The seventh of the eight was measured as the one that delays those the least.
 const signTurn=(n,p)=>p.breed?((n%4)+4)%4===2:((n%8)+8)%8===7;
 function signTile(t,p,n=2){
- for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(o==='sand'?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
+ for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(grounds.includes(o)?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
  return -1
 }
 // Where it stands for its habit, or null when this stop is an ordinary one.
@@ -5612,6 +5762,113 @@ const habitArt={
 };
 // The tile under a point in the tank.
 function nearTile(t,x,y){let best=-1,far=1e9;t.cells.forEach((a,i)=>{let [u,w]=tilePoint(i),q=(u-x)**2+(w-y)**2;if(q<far){far=q;best=i}});return best}
+// How each fish shows the habit that is all its own. The rules and words are in signatures.js, and where it stops is in swimSpot.
+// x and z are the middle of the fish, s its size, d is 1 when it faces right, and v runs from 0 to 1 while the habit lasts.
+const silt='#c4b596',siltDark='#8d7a5f',
+swish=(p,x,z,s,d,quick)=>fishArt(p,x,z,s,d<0,false,quick),
+// Belly up, still facing the same way.
+bellyUp=(p,x,z,s,d)=>{ctx.save();ctx.translate?.(x,z);ctx.scale?.(1,-1);petSprite(p,0,0,s,d<0);ctx.restore()},
+// Three stems of water weed that sway. They are drawn behind a fish, in front of it, or both.
+weedArt=(x,z,s,h,list)=>{for(let [dx,n] of list)for(let i=0;i<h*s;i+=2){let u=x+dx*s+round(sin(i*.13+T*1.4+n)*2);rect(u,z+9*s-i,Math.ceil(1.4*s),2,n%2?'j':'l');if(i%8===4)rect(u+(i%16===4?s:-4*s),z+9*s-i,4*s,Math.ceil(1.4*s),n%2?'l':'m')}},
+// A flat stone overhead, for a nest with a roof.
+roofArt=(x,z,s)=>{for(let e of [-1,1]){oval(x+e*15*s,z+3*s,5*s,7*s,'k');oval(x+e*15*s,z+3*s,4*s,6*s,'A');oval(x+e*15*s-s,z+s,2*s,2*s,'B')}oval(x,z-11*s,19*s,5*s,'k');oval(x,z-11*s,18*s,4*s,'B');oval(x-3*s,z-13*s,11*s,s,'C');rect(x-13*s,z-8*s,26*s,s,'A')},
+specks=(x,z,s,d,n,c)=>{for(let j=0;j<n;j++){let f=(T*1.1+j/n)%1;alpha(.8*(1-f),()=>rect(x+d*(f*13+j%3*2)*s,z-(sin(f*3)*(4+j%3*2))*s,s,s,c))}};
+Object.assign(habitArt,{
+ Stickleback(p,x,z,s,d,v){
+  // The nest grows a leaf at a time, and he dabs each one with glue.
+  let u=x+d*17*s,n=3+floor(v*9),dab=max(0,sin(T*4.5));
+  oval(u,z+6*s,8*s,2*s,siltDark);for(let i=0;i<n;i++){let a=i*2.4;rect(u+round(cos(a)*(6-i%3))*s-2*s,z+(3+round(sin(a)*3))*s,4*s,s,i%3?'l':'j')}
+  if(n>6)oval(u-d*2*s,z+4*s,2*s,2*s,'n');swish(p,x+round(dab*3)*d*s,z+(dab>.5?s:0),s,d,true);
+  if(dab>.4)line(x+d*9*s,z+3*s,u-d*3*s,z+4*s,'w',max(1,s*.5))
+ },
+ Minnow(p,x,z,s,d,v){
+  // Something large and dark waits further off. It goes up, looks, and darts back.
+  d=x>X?-1:1;let far=ease(v,.05,.4)-ease(v,.62,.72),u=x+d*26*s;
+  alpha(.32*min(1,v*6,(1-v)*6),()=>spr('Perch',u+round(sin(T*.8)*2),z-3*s,s,d>0,Object.fromEntries(keys(P).map(k=>[k,'#123f52']))));
+  let home=v>.62;swish(p,x+d*round(far*9)*s,z+round(sin(T*9)*(far===1?.6:0))*s,s,home?-d:d,true);
+  if(v>.42&&v<.62)txt('!',x+d*9*s,z-14*s,'w')
+ },
+ Bullhead(p,x,z,s,d,v){
+  // His stone, with the eggs hanging under it. He comes forward to see off anybody who looks in.
+  let out=max(0,sin((v-.15)*Math.PI*2.4))*(v<.9),u=x-d*2*s;
+  oval(u,z-3*s,17*s,11*s,'k');oval(u,z-3*s,16*s,10*s,'A');oval(u-3*s,z-8*s,9*s,4*s,'B');oval(u,z+s,13*s,8*s,'n');rect(u-15*s,z+7*s,31*s,3*s,siltDark);
+  for(let i=0;i<9;i++)rect(u+(i-4)*2*s,z-(6-abs(i-4)*.6)*s,s,(1+i%2)*s,i%3?'g':'f');
+  petSprite(p,x+d*round(out*5)*s,z+2*s,s,d<0);if(out>.5)for(let e of [0,1])bubble(x+d*(15+e*4)*s,z-(1+e*3+T*5%4)*s,1+e)
+ },
+ Perch(p,x,z,s,d,v){
+  // One lacy ribbon, longer and longer, that waves as it goes.
+  let n=floor(ease(v,.08,.8)*26);for(let i=0;i<n;i++){let u=x-d*(9+i*.9)*s,w=z+(sin(i*.55+T*2)*2.4+i*.28)*s;rect(u,w,2*s,2*s,i%2?'w':'#dff3ea');if(i%3===1)rect(u,w+s*.5,s,s,'#9fc9c4')}
+  swish(p,x+d*round(v*4)*s,z,s,d,v>.08&&v<.8)
+ },
+ 'Crucian carp'(p,x,z,s,d,v){
+  // Perfectly still in the cold, with frost drifting by and hardly a bubble.
+  let cold=min(1,v*5,(1-v)*5);alpha(.2*cold,()=>oval(x,z,20*s,14*s,'x'));petSprite(p,x,z,s,d<0,{},v>.18&&v<.86);
+  for(let j=0;j<7;j++){let f=(T*.12+j/7)%1;alpha(.8*cold*sin(f*Math.PI),()=>puff(x+(j*37%34-17)*s,z+(f*26-15)*s,1,'w'))}
+  if(v>.88)bubble(x+d*13*s,z-(v-.88)*90*s,2)
+ },
+ 'Arctic char'(p,x,z,s,d,v){
+  // A hollow, then orange eggs, then gravel swept back over them.
+  let deep=ease(v,.05,.4),lay=v>.45,cover=ease(v,.68,.92),dig=v<.42||v>.66,g=z+9*s;
+  oval(x,g,round((4+deep*10)*s),round((1+deep*2)*s),siltDark);if(lay)for(let i=0;i<8;i++)if(i/8<ease(v,.45,.62)+.01)rect(x+(i-4)*2.2*s,g+(i%2-.5)*s,s,s,'o');
+  if(cover>0)for(let i=0;i<cover*22;i++)rect(x+(i*7%25-12)*s,g+(i%3-1)*s,2*s,s,i%2?silt:'#a99b84');
+  swish(p,x+(dig?round(sin(T*15)):0)*s,z+(dig?round(abs(sin(T*7))):1)*s,s,d,dig);if(dig)specks(x-d*6*s,g,s,-d,6,silt)
+ },
+ Eel(p,x,z,s,d,v){
+  // A thread of scent winds its way to the nose.
+  d=x>X?-1:1;for(let j=0;j<16;j++){let f=(j/16+T*.22)%1,u=x+d*(12+(1-f)*34)*s;alpha(.75*sin(f*Math.PI),()=>rect(u,z+(sin(f*9+T)*4-5)*s,2*s,s,j%3?'E':'F'))}
+  swish(p,x+d*round(sin(T*1.8)*1.5+ease(v,.5,.9)*4)*s,z,s,d,false);if(sin(T*5)>.2)rect(x+d*12*s,z-7*s,s,2*s,'w')
+ },
+ 'Ninespine stickleback'(p,x,z,s,d,v){
+  let u=x+d*18*s;weedArt(u,z,s,16,[[0,1]]);oval(u,z,5*s,4*s,'j');oval(u-d*s,z,3*s,3*s,'l');for(let i=0;i<5;i++)rect(u+(i%3-1)*2*s,z+(i%2*2-1)*s,s,s,'g');
+  swish(p,x,z+round(sin(T*8)*.7)*s,s,d,true);
+  for(let j=0;j<5;j++){let f=(T*1.4+j/5)%1;alpha(.7*(1-f),()=>rect(x+d*(9+f*8)*s,z+(j-2)*2*s,3*s,max(1,s*.5),'w'))}
+ },
+ 'Greek stickleback'(p,x,z,s,d,v){
+  // It backs in among the leaves until only its eye shows.
+  let hid=min(1,v*3.5,(1-v)*5);weedArt(x-d*4*s,z,s,24,[[-9,1],[1,2],[9,3]]);
+  swish(p,x+d*round((1-hid)*9)*s,z,s,d,false);weedArt(x-d*4*s,z,s,20+round(hid*4),[[-6,4],[-1,5],[4,6]])
+ },
+ 'Brook stickleback'(p,x,z,s,d,v){
+  // Head first into the soft bed, a rest, and up again. Only its eye and a few spines stay in sight.
+  let down=ease(v,.12,.3)-ease(v,.82,.95),floorY=z+8*s;oval(x,floorY+s,round((8+down*7)*s),round((1+down)*s),siltDark);
+  ctx.save();ctx.beginPath();ctx.rect(x-30*s,z-30*s,60*s,38*s);ctx.clip();petSprite(p,x,z+round(down*9)*s,s,d<0);ctx.restore();
+  if(down>0)for(let i=0;i<9;i++)rect(x+(i*5-21)*s*down,floorY-(i%3===1?2:1)*s,4*s,2*s,i%2?silt:'#d9cba8');
+  if(down>.05&&down<.98)specks(x,floorY,s,d,7,silt);if(down===1&&T%2<1)bubble(x+d*8*s,floorY-(4+T%2*9)*s,1)
+ },
+ 'Swamp minnow'(p,x,z,s,d,v){
+  // In front of one stem and behind the next.
+  let a=v*Math.PI*3,u=x+round(sin(a)*11)*s,way=cos(a)<0?-1:1;weedArt(x,z,s,22,[[-9,1],[5,2]]);swish(p,u,z+round(sin(a*2)*2)*s,s,way,true);weedArt(x,z,s,18,[[-2,3],[12,4]])
+ },
+ 'Fathead minnow'(p,x,z,s,d,v){
+  // Back and forth along the roof, and the dirt comes down.
+  roofArt(x,z-s,s);let go=round(sin(v*Math.PI*6)*6);swish(p,x+go*s,z-(1+max(0,sin(T*11)))*s,s,cos(v*Math.PI*6)<0?-1:1,true);
+  for(let j=0;j<6;j++){let f=(T*.8+j/6)%1;alpha(.8*(1-f),()=>rect(x+(go+j*3-8)*s,z+(f*15-7)*s,s,s,j%2?'l':siltDark))}
+  if(v>.55)for(let j=0;j<2;j++)if(sin(T*4+j*2)>0)puff(x+(j?9:-9)*s,z-10*s,max(1,s*.5),'w')
+ },
+ 'Blackside dace'(p,x,z,s,d,v){
+  // Bite by bite, the green comes off a stone.
+  let u=x+d*15*s,peck=max(0,sin(T*6)),left=round((1-v)*9);oval(u,z+6*s,8*s,5*s,'k');oval(u,z+6*s,7*s,4*s,'B');oval(u-2*s,z+4*s,3*s,s,'C');
+  for(let i=0;i<9;i++)if(i<left){rect(u+d*(4-i)*1.5*s,z+(2+abs(4-i)*.5)*s,2*s,s,i%2?'l':'m')}
+  swish(p,x+d*round(peck*2)*s,z+round(peck)*s,s,d,true);if(peck>.5)rect(x+d*11*s,z+(4+T*6%3)*s,s,s,'m')
+ },
+ 'Alpine bullhead'(p,x,z,s,d,v){
+  // Three small hops along the bed, a pause, and a snap.
+  d=x>X?-1:1;let step=min(3,floor(v/.17)),u=step*4,lunge=ease(v,.6,.66)*9,gone=v>.65,bite=x+d*31*s;
+  if(!gone)spr('shrimp',bite+round(sin(T*3)*1.4)*s,z+2*s,s,d<0);else for(let j=0;j<4;j++){let f=(v-.65)/.35;alpha(1-f,()=>bubble(bite+(j-2)*3*s,z-(f*18+j*2)*s,1+j%2))}
+  petSprite(p,x+d*round(u+lunge)*s,z+(v<.51&&v%.17<.05?-s:0),s,d<0);if(v<.51&&v%.17<.06)for(let e of [-1,1])alpha(.6,()=>oval(x+d*(u+e*6)*s,z+6*s,3*s,s,silt))
+ },
+ 'Mottled sculpin'(p,x,z,s,d,v){
+  let over=v>.16&&v<.88,n=floor(ease(v,.24,.8)*8);roofArt(x,z-2*s,s);for(let i=0;i<n;i++)rect(x+(i*2-8)*s,z-(8-i%2)*s,s,2*s,i%2?'f':'g');
+  if(over)bellyUp(p,x+round(n*1.2-5)*s,z-s,s,d);else petSprite(p,x,z+2*s,s,d<0);if(abs(v-.16)<.04||abs(v-.88)<.04)specks(x,z+6*s,s,d,6,'w')
+ },
+ 'Lez bullhead'(p,x,z,s,d,v){
+  // Another one comes too close, and is sent off.
+  d=x>X?-1:1;let near=ease(v,.05,.42),run=ease(v,.5,.68),rush=run-ease(v,.74,.92),u=x+d*(46-near*18+run*26)*s;
+  alpha(.75*min(1,(1-run)*2,v*8),()=>spr('Alpine bullhead',u,z+s,s,run?d<0:d>0,Object.fromEntries([...'AjlmhbDC'].map(k=>[k,'#5d6a63']))));
+  for(let i=0;i<10;i++)rect(x+round(cos(i*.63)*17)*s,z+(7+round(sin(i*.63)*3))*s,2*s,s,i%2?'B':'C');
+  petSprite(p,x+d*round(rush*10)*s,z+(near===1&&!run?round(sin(T*20)*.6):0)*s,s,d<0);if(rush>.1&&run<1)specks(x-d*4*s,z+6*s,s,-d,6,silt)
+ }
+});
 // Moments a pair share, and families living together.
 // ---- Things a pair does together. Every moment is worked out from T, so both critters, the shelf and photos always agree.
 // Moments: 0 play, 1 a shared meal, 2 asleep together, 3 the species' own way of showing affection, 4 side by side.
@@ -7560,7 +7817,7 @@ let storePage=0;
 const wetWords={sand:'A soft bed for many fish. Covers six tiles.',gravel:'A clean, stony bed. Covers six tiles.',water:'Each pour freshens a cloudy tank. Use it in Care.',rock:'Adds 1 cover. Algae and grubs gather on it.',slab:'A flat stone for the river bed. Adds a place to rest.',driftwood:'Wood smoothed by the water. Perch love it.',cobbles:'Round stones from a cold lake. Arctic char love them.',duckweed:'Tiny floating leaves that give shade.'};
 const aboutItem=(t,k)=>t?.water&&wetWords[k]||stock[k][3];
 // A water tank only sells what can go in it, and a dry one keeps river things off the shelf.
-const forSale=(k,t=tank())=>left(t,k)>0||(t?.water?aquatic.includes(k)&&(!arrivals[k]||openAreas()>1):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k)));
+const forSale=(k,t=tank())=>left(t,k)>0||(t?.water?aquatic.includes(k)&&(!arrivals[k]||openAreas()>1||likedHere(k)):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k)));
 // Whatever one of your critters likes best is always on the shelf.
 const likedHere=k=>[...carried(),...state.tanks.flatMap(t=>[t.pet,t.mate])].some(p=>p?.breed&&kindLikes[idOf(p)]===k);
 const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
@@ -8012,7 +8269,9 @@ const hide={
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
 Object.assign(hide['Garden spider'],{keys:'rof'});Object.assign(hide['Wasp spider'],{keys:'fD'});
 Object.assign(hide['Zebra spider'],{keys:'AD',body:[[1,1,9,9]],mask:[10,6,18,6],star:[14,1],feet:[[1,10,19,12]]});
-for(let k of breeds.Butterfly)hide[k].keys='gfe';hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
+for(let k of breeds.Butterfly)hide[k].keys='gfe';
+for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleback':'defg','Brook stickleback':'jlmy','Swamp minnow':'defg','Fathead minnow':'ABCD','Blackside dace':'degf','Alpine bullhead':'Ajlm','Mottled sculpin':'dfcb','Lez bullhead':'BCD'}))hide[k].keys=a;
+hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
 Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]}});
 // Chances in the wild, out of 100, and how a critter's look reads.
@@ -8394,6 +8653,8 @@ function moonLink(x,y){rect(x-40,y+13,80,1,'s');hit('About Moonlit',x-55,y,110,1
 function openMoon(from=panel){if(from!=='moonalbum'||albumFrom!=='moonlit')moonFrom=from==='moonlit'?'':from;show('moonlit')}
 // The album shows every species, its statue, and the rewards for finding more.
 let albumFrom='',albumPick='',skyPick=0,giftAt=0;
+// The longest form of the name that fits beside the picture.
+const moonName=id=>['Moonlit '+callKind(id),callKind(id),'Moonlit '+baseOf(id)].find(s=>tw(s)<=82)||baseOf(id);
 function openAlbum(from=panel,pick=''){
  if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
  if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=isFish(albumPick);show('moonalbum')
@@ -8432,7 +8693,7 @@ function albumView(){
  }else{
  let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);
  if(has)statueArt(pick,x+22,v+45);else{oval(x+22,v+24,17,17,'p');spr(pick,x+22,v+24,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])))}
- txt(has?within('Moonlit '+callKind(moonFace(pick)),callKind(moonFace(pick)),79):known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
+ txt(has?moonName(moonFace(pick)):known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
  if(has)btn(moonAt(k)>=0?'See it':'Place',x+126,v+13,41,24,()=>placeMoon(k),'green')
  }
  // The road to all of them.
@@ -9818,8 +10079,8 @@ function checkCards(){
 }
 function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}
 // The folder has the species first, then a page of kinds, then achievements and seasons.
-const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),starPage=()=>kindPages()+1,cardPages=()=>starPage()+Math.ceil(starCards.length/STARS),
- pageOf=id=>{let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()},
+const CARDROWS=4,STARS=12,kindPages=()=>Math.ceil(kinds.length/CARDROWS),sortPages=()=>Math.ceil(keys(breeds).length/CARDROWS),starPage=()=>kindPages()+sortPages(),cardPages=()=>starPage()+Math.ceil(starCards.length/STARS),
+ pageOf=id=>{let i=starCards.findIndex(a=>'star:'+a[0]===id),k=kinds.indexOf(id.split(':')[0]);return i>=0?starPage()+floor(i/STARS):k>=0?floor(k/CARDROWS):kindPages()+floor(max(0,keys(breeds).findIndex((b,j)=>b===baseOf(id.split(':')[0])||id==='star:'+setCards[j][0]))/CARDROWS)},
  cardArt=q=>q.e===3?moonFace(q.kind):q.kind,pips=e=>e===5?2:min(4,e+1);
 function openCard(id){cardID=id;cardNew=!!state.cards?.news.includes(id);cardAt=T;if(cardNew){state.cards.news=state.cards.news.filter(a=>a!==id);fx('win');save()}show('card')}
 function cardBanner(){
@@ -9892,9 +10153,9 @@ function bigCard(id,x,y){
  rect(x+5,y+191,w-10,12,edge);txt(name,x+10,y+193,'w','left');txt(cardNo(id),x+w-10,y+193,'w','right')
 }
 function folderView(){
- let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),sorts=cardPage===first,last=cardPage>first,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
- txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds':'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
- if(sorts)keys(breeds).forEach((k,r)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[r][0]].forEach((id,e)=>slot(id,X-83+e*43,y+13+r*53,'')));
+ let pages=cardPages();cardPage=clamp(cardPage,0,pages-1);let first=kindPages(),last=cardPage>=starPage(),sorts=cardPage>=first&&!last,y=picking?modalBox(300,'Pick a card'):hubBox(323,'Card folder'),news=state.cards?.news||[];
+ txt(cardsHeld()+' of '+cardIds.length+' cards',X-83,y+1,'j','left');txt(last?cardPage>starPage()?'Seasons':'Achievements':sorts?'Kinds '+(cardPage-first+1)+'/'+sortPages():'Species '+(cardPage+1)+'/'+first,X+83,y+1,'c','right');
+ if(sorts)keys(breeds).slice((cardPage-first)*CARDROWS,(cardPage-first+1)*CARDROWS).forEach((k,r)=>[...breeds[k].map(q=>q+':0'),'star:'+setCards[(cardPage-first)*CARDROWS+r][0]].forEach((id,e)=>slot(id,X-83+e*43,y+13+r*53,'')));
  else if(last)starCards.slice((cardPage-starPage())*STARS,(cardPage-starPage()+1)*STARS).forEach((a,i)=>slot('star:'+a[0],X-83+i%4*43,y+16+floor(i/4)*69,a[1]));
  else kinds.slice(cardPage*CARDROWS,cardPage*CARDROWS+CARDROWS).forEach((k,r)=>editions.slice(0,4).forEach((_,e)=>slot(k+':'+e,X-83+e*43,y+13+r*53,'')));
   function slot(id,x,v,name){
@@ -12172,7 +12433,7 @@ function nativeCard(k,y){
  textBlock(home,X,y+(n>1?0:5),166,'j');
  rangeMap(k,'world',X-84,y+26,close);rangeMap(k,close,X-84,y+99);
  let s=mythic(k)?'Not a real animal':'Native home',w=tw(s)+12,x=X-round(w/2);
- if(k==='Axolotl')rect(x+1,y+205,3,3,'r');else{rect(x,y+202,7,7,'k');rect(x+1,y+203,5,5,'#3f9147')}
+ if(nature[k][8][0][0]==='@')rect(x+1,y+205,3,3,'r');else{rect(x,y+202,7,7,'k');rect(x+1,y+203,5,5,'#3f9147')}
  txt(s,x+11,y+202,'b','left');if(note)txt(note,X,y+215,'c')
 }
 function factCard(k,y){
@@ -12206,8 +12467,8 @@ function openSorts(k=''){let a=baseOf(k);if(breeds[a])sortKind=a;else if(!met(so
 function sortsView(){
  let y=hubBox(344,'Kinds')-3,k=sortKind,known=met(k),n=sortsFound(k),low=k==='Sand lizard'?'lizard':k.toLowerCase(),x=X-85,dark=c=>Object.fromEntries(keys(P).map(a=>[a,c]));
  keys(breeds).forEach((b,i)=>{
- let u=x+i*43,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,41,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+20,y+12,1,false,met(b)?{}:dark('c'));
- hit(name+' kinds',u,y,41,25,()=>{sortKind=b;chime(520)})
+ let wide=170/keys(breeds).length,u=round(x+i*wide),w=round(x+(i+1)*wide)-u-1,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,w,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+w/2,y+12,1,false,met(b)?tints[b]||{}:dark('c'));
+ hit(name+' kinds',u,y,w,25,()=>{sortKind=b;chime(520)})
  });
  sortIds(k).forEach((id,i)=>{
  let u=x+i%2*86,v=y+27+floor(i/2)*82,got=met(id),moon=got&&sortMoon(id),at=state.reserve?.homes[id]||0;
@@ -12236,7 +12497,7 @@ function statusView(){
  btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;

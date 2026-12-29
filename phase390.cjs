@@ -80,16 +80,16 @@ function run(){
  fresh();let p=meet('Frog',{name:'Ivy',coat:3});state.wild.carrier=[];state.log.Frog.bond=70;delete state.log.Frog.kin;state=restoreWorld(copy(state));assert.equal(kinOf('Frog').name,'Ivy');assert.equal(kinOf('Frog').coat,3);assert.equal(kinOf('Frog').bond,70);
  let once=JSON.stringify(state.log);state=restoreWorld(copy(state));assert.equal(JSON.stringify(state.log),once,'Only once');ok();console.log('Book passed')}
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
- {assert.equal(cardIds.length,140);assert.equal(cardIds.indexOf('star:winter'),123);assert.equal(cardPages(),10);fresh();state.muted=true;cardBook();
+ {assert.equal(cardIds.length,152);assert.equal(cardIds.indexOf('star:winter'),123);assert.equal(cardPages(),11);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
  meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}
  function check1(id){delete state.menus;T+=9;checkCards();assert(hasCard(id+':0'),id);assert.equal(hasCard('star:all frog'),id==='Moor frog')}
- for(let id of cardIds.slice(124)){state.cards.got[id]=1;openCard(id);every(layout);let q=cardInfo(id);assert(sees(q.title)&&sees(cardNo(id)));assert.equal(pageOf(id),kindPages())}cardPage=kindPages();show('cards');every(layout);assert(sees('Kinds'));assert.equal(hits.filter(h=>/card|Every/.test(h.label)).length>=16,true);ok();
+ for(let id of cardIds.slice(124)){state.cards.got[id]=1;openCard(id);every(layout);let q=cardInfo(id);assert(sees(q.title)&&sees(cardNo(id)));assert.equal(pageOf(id),kindPages()+(id.startsWith('star:')?cardIds.indexOf(id)>139:isFish(id.split(':')[0])))}cardPage=kindPages();show('cards');every(layout);assert(sees('Kinds'));assert.equal(hits.filter(h=>/card|Every/.test(h.label)).length>=16,true);ok();
  state.cards.news=[];tap('Achievements');assert.equal(cardPage,starPage());assert(sees('First home'));tap('Next page');assert(sees('Seasons'));dismiss();console.log('Cards passed')}
  // ---- A Moonlit kind stands for its species everywhere, and still counts once.
  {fresh();state.muted=true;meet('Spider');let p=meet('Wasp spider',{moonlit:true});p.moonlit=true;entry(p);moonRewards();assert.equal(moonFace('Spider'),'Wasp spider');assert.equal(moonCount(),1);assert.equal(moonFace('Frog'),'Frog');assert.equal(moonFace('Newt'),'Newt');
- show('moongift');every(layout);assert(sees('Moonlit Wasp spider'));dismiss();state.moon.news=[];for(let id of Object.values(breeds).flat())assert(tw(within('Moonlit '+id,id,79))<=82,id);openAlbum('','Spider');every(layout);assert(sees('Wasp spider'));cardBook().got['Spider:3']=1;openCard('Spider:3');every(layout);assert(sees('Wasp spider'));
+ show('moongift');every(layout);assert(sees('Moonlit Wasp spider'));dismiss();state.moon.news=[];for(let id of Object.values(breeds).flat()){assert(tw(moonName(id))<=82&&(moonName(id).includes(id)||id==='Ninespine stickleback'),id)};openAlbum('','Spider');every(layout);assert(sees('Wasp spider'));cardBook().got['Spider:3']=1;openCard('Spider:3');every(layout);assert(sees('Wasp spider'));
  let q=meet('Spider',{moonlit:true});q.moonlit=true;entry(q);moonRewards();assert.equal(moonCount(),1);assert.equal(moonFace('Spider'),'Wasp spider','The first one keeps its place');ok();let bad=copy(state);bad.moon.face={Spider:'Newt'};assert(!valid(bad));bad.moon.face=[];ok();
  // Found before 0.39.0, with nothing written down.
  delete state.moon.face;state.sorts.Spider&&delete state.sorts.Spider.moon;assert.equal(moonFace('Spider'),'Wasp spider');dismiss()}

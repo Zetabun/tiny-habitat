@@ -100,7 +100,8 @@ const waterOnly=['pondweed','crowfoot','riverstones','duckweed'],aquatic=['grave
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
-const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton'};
+const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton',
+ 'Ninespine stickleback':'duckweed','Greek stickleback':'crowfoot','Brook stickleback':'driftwood','Swamp minnow':'duckweed','Fathead minnow':'riverstones','Blackside dace':'slab','Alpine bullhead':'cobbles','Mottled sculpin':'slab','Lez bullhead':'rock'};
 function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
 function propArt(k,x,y,i){
  if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));

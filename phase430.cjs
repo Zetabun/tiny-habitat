@@ -53,9 +53,9 @@ function run(){
  {let real=rect,all=[],w=stocked();setTrap(0,0,0,clock,()=>.5);rect=(x,y,a,b,c)=>all.push([x,y,a,b,c]);let last=0;for(let m=0;m<=180;m+=5){clock=w.set.start+m*60000;for(let [len,h] of [[122,16],[146,18]]){all=[];trapBar(w.set,10,20,len,h);assert(all.every(([x,y,a,b])=>x>=10&&x+a<=10+len&&y>=20&&y+b<=20+h&&a>0&&b>0),m+' '+JSON.stringify(all));let steps=all.filter(a=>a[4]==='k');assert.equal(steps.length,6);assert(steps.every((a,i)=>!i||a[3]>steps[i-1][3]));
  if(len===122){let full=all.filter(a=>['m','y','o'].includes(a[4])).reduce((n,a)=>n+a[2],0);assert(full>=last);last=full}}}rect=real;console.log('Clock passed')}
  // ---- Nobody waiting for a partner is given a stranger by rule. A partner trip still brings the same kind.
- {for(let b in breeds){let share=n=>{let c=0;for(let i=0;i<3000;i++)c+=!rollBreed(b);return c/3000};
- fresh(false);state.known=kinds.slice(0,13);state.sorts=undefined;assert.equal(share(),0,b+' with nobody waiting');
- let t=resident(b,{gender:'Male'});state.sorts=undefined;state.known=kinds.slice(0,13);near(share(),45/105,.04,b+' waiting at home');
+ {const met13=b=>[...kinds.filter(k=>k!==b).slice(0,12),b];for(let b in breeds){let share=n=>{let c=0;for(let i=0;i<3000;i++)c+=!rollBreed(b);return c/3000};
+ fresh(false);state.known=met13(b);state.sorts=undefined;assert.equal(share(),0,b+' with nobody waiting');
+ let t=resident(b,{gender:'Male'});state.sorts=undefined;state.known=met13(b);near(share(),45/105,.04,b+' waiting at home');
  t.mate=makePet({...rollCritter(b),breed:0,grown:true},clock);assert.equal(share(),0,b+' with a partner');delete t.mate;
  t.pet=null;caughtOne(b);state.sorts=undefined;near(share(),45/105,.04,b+' waiting in the carrier')}
  let t=resident('Frog',{gender:'Male',grown:true,aged:8});state.known=['Frog','Snail'];state.wild.trips=5;state.wild.traps=[true,true,true];

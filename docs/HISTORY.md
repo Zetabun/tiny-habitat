@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 50 · Nine more fish
+
+- **Kinds of fish.** `breeds` has Stickleback, Minnow and Bullhead now, three extra kinds each. They follow every rule in Phase 38. New groups go at the end of `breeds`, so card numbers never change. There are 46 real species and 152 cards.
+- **`isFish` takes a kind's name** as well as a species. Tail beats are made for every kind.
+- **Kinds page.** The tabs share one row however many groups there are. In the card folder the kinds have as many pages as they need (`sortPages`).
+- **Sixteen habits**, one for each fish and each kind, in `fish-habits.js`. `swimSpot` picks the place and `swimRoute` is the ordinary route. `gravel` and any other ground can be named in `at`. A fish stops for its habit a little sooner than usual, because its rests are short.
+- **A map of North America** (`maps.america`, from `tools/maps.py`). A range that is only one spot (`@`) has a red mark in the key.
+- **Colours.** `tints` now show on the map, the Kinds page, About and the photo page as well. Before, a minnow was orange there. Every coat must change at least a third of a critter's body, so draw a new one with the letters in `coatKeys` and give it a `tints` row for its natural colours. The first drawings of the eel and the Arctic char looked the same in every coat.
+- `phase500.cjs` covers all of this.
+- **Status sources**, all through FishBase, which quotes the Red List: ninespine stickleback Least Concern, 9 June 2022 (3273). Greek stickleback Endangered, 14 September 2023 (10540). Brook stickleback Least Concern, 15 November 2011 (3271). Swamp minnow Least Concern, 2024 (Wikipedia, T17066A135091350, FishBase 25959 still shows 2008). Fathead minnow Least Concern, 2 July 2018 (4785). Blackside dace Endangered, 3 November 2011 (2926). Alpine bullhead Least Concern, 2 August 2023 (8419). Mottled sculpin Least Concern, 8 November 2011 (4065). Lez bullhead Critically Endangered, 4 October 2023 (49384).
+- **Fact sources.** Sizes: the same FishBase pages. Greek stickleback: springs, capping and the safety stock in Cambridge S0030605323000091, hiding among plants in Wikipedia. Brook stickleback: burrowing for half an hour in animaldiversity.org and biokids.umich.edu, food at hatch.cehd.umn.edu, ranked secure by NatureServe and Canada. Swamp minnow: 73 sites in 2022 against about 100, and five of 13 releases, in Fisheries & Aquatic Life 864 and aopf-2025-0009. Fathead minnow: mdc.mo.gov, animaldiversity.org. Blackside dace: animaldiversity.org, dwr.virginia.gov. Alpine bullhead: nocturnal, but active by day in the Arctic winter, in Wikipedia. Mottled sculpin: hunting blind in link.springer.com BF00002763, eggs on the roof in mdc.mo.gov. Lez bullhead: Lefèbvre and others 2019 (borea.mnhn.fr), and the INPN sheet 440558 for guarding its shelter.
+- **Habit sources.** Minnow: Magurran 1986, Behavioral Ecology and Sociobiology 19. Eel: Teichmann 1957, in Sorensen. Crucian carp: phys.org 2006-08, sciencenews.org 37040. Arctic char: DFO 40668198, gov.nl.ca. Bullhead: fishbase 2439. Perch: see Phase 49. Stickleback: see Phase 48.
+
 ## Phase 49 · River and lake
 
 - **Two areas on the water side.** `areas` has the River (8 species) and the Lake (11) after the five on land. `LANDS` is 5 and `wetSpot(s)` says which side a spot is on. Use `areaOpen(i)` to ask about one area. `openAreas()` still counts only those on land, which open in order. The water areas also need `fishOpen()`, and stay open once visited (`wild.river`, `wild.lake`).

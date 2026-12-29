@@ -61,7 +61,7 @@ function run(){
  let hour=nextWork(p,clock);clock=hour+HR;t.last=hour-1;advance(t,clock);assert(t.totals?.tended>=1,k+' works');
  for(let i=0;i<200;i++){T+=1.3;let m=motion(t);assert(m.x>=X-86&&m.x<=X+86&&m.y>=Y-80&&m.y<=Y+66,[k,m.x-X,m.y-Y].join())}
  assert(cardIds.includes(k+':0')&&cardIds.includes(k+':3'));for(let e=0;e<4;e++){cardBook().got[k+':'+e]=clock;openCard(k+':'+e);every(layout)}
- detail=k;for(leafPage=0;leafPage<4;leafPage++){show('detail');every(layout);assert(sees(realName(k)))}leafPage=0;for(factTab=0;factTab<3;factTab++){let f=factTab;openRed(k,'status');factTab=f;every(layout)}factTab=0;dismiss();ok()}
+ detail=k;for(leafPage=0;leafPage<4;leafPage++){show('detail');every(layout);assert(sees(callKind(k)))}leafPage=0;for(factTab=0;factTab<3;factTab++){let f=factTab;openRed(k,'status');factTab=f;every(layout)}factTab=0;dismiss();ok()}
  // ---- Moonlit fish: their own colours, their place in the album, and a statue.
  {fresh();for(let k of fish){caughtOne(k,{moonlit:true});state.wild.carrier=[];state.log[k].moonlit=true}moonRewards();assert.equal(moonCount(),fish.length);assert(fish.every(k=>state.moon.news.includes(k)));openAlbum();every(layout);for(let k of fish)assert(has('Moonlit '+k));for(let k of fish){assert.equal(furOf({kind:k,coat:3,moonlit:true}),moonFur);openAlbum('',k);every(layout)}dismiss();ok()}
  // ---- Every screen for a fish, clear and cloudy, day and night.

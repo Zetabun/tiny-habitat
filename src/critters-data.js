@@ -29,7 +29,7 @@ const species={
  Eel:['A shy night swimmer hides under stones by a dark bank.','A water tank, two den stones, four sand and at most 3 light.','Ripple','River snails',c=>c.water&&c.riverstones>=2&&c.sand>=4&&c.light<=3&&c.clean>=50,8]
 };
 // These live under water, in a water tank. Every other critter needs a dry one.
-const fishKinds=['Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Eel'],isFish=k=>fishKinds.includes(k);
+const fishKinds=['Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Eel'],isFish=k=>fishKinds.includes(baseOf(k));
 // Bullheads and eels live on the bed. The others swim above it.
 const bedFish=['Bullhead','Eel'],floats=p=>isFish(p.kind)&&!bedFish.includes(p.kind);
 // Eels cross an ocean to have their young, and nobody has ever seen it happen, so no eel here ever pairs.

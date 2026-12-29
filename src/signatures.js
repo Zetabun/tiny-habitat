@@ -1,5 +1,5 @@
-// Every species, and each extra kind of spider, lizard, butterfly and frog, has one habit of its own, true to life. Seeing it fills in its page.
-// The first twenty are drawn in habits.js and the extra kinds at the end of this file. only: the gender that does it.
+// Every species, and each of its extra kinds, has one habit of its own, true to life. Seeing it fills in its page.
+// The first twenty are drawn in habits.js, every fish in fish-habits.js and the other extra kinds at the end of this file. only: the gender that does it.
 // at: things in the tank where it happens, best first. Without a list it can happen anywhere. up: how far above the ground each one is.
 // Every fact needs a source, listed in Phase 41 and Phase 45 of docs/HISTORY.md.
 const signatures={
@@ -34,7 +34,23 @@ const signatures={
  Swallowtail:{name:'Flutters as it feeds',at:['flower','parsley','thrift','clover','thyme'],hint:'Give it a flower or milk-parsley.',fact:'It keeps beating its wings while it drinks from a flower.'},
  'Pool frog':{name:'Suns by the water',at:['pond'],hint:'Give it a pond with water in it.',fact:'It loves to bask beside the water, even on the hottest days.'},
  'Tree frog':{name:'Climbs the glass',hint:'It needs nothing special. Watch the glass near the back.',fact:'Sticky pads on its toes help it climb high up into trees.'},
- 'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'}
+ 'Moor frog':{name:'Turns blue',at:['pond','cotton','moss','reeds'],hint:'Only grown males do this, and only in spring. Give him a pond or moss.',fact:'Males turn blue for just a few days, when it is time to pair up.'},
+ Stickleback:{name:'Glues a nest',only:'Male',at:['pondweed','crowfoot'],hint:'Only males do this. Give him pondweed or crowfoot to build with.',fact:'He sticks bits of plant together with a glue his own body makes.'},
+ Minnow:{name:'Goes to take a look',hint:'It needs nothing special. Watch it when it is awake.',fact:'When a pike comes near, a few swim up, look, and turn back.'},
+ Bullhead:{name:'Guards the doorway',only:'Male',at:['riverstones'],hint:'Only males do this. Give him den stones.',fact:'Eggs hang under his stone, and he stays with them until they hatch.'},
+ Perch:{name:'Drapes an egg ribbon',only:'Female',at:['driftwood','pondweed','crowfoot'],hint:'Only females do this. Give her driftwood or a water plant.',fact:'Her eggs come out in one long, lacy ribbon.'},
+ 'Crucian carp':{name:'Saves its breath',hint:'It needs nothing special. Watch for it to go very still.',fact:'Under winter ice it can live for months with no oxygen at all.'},
+ 'Arctic char':{name:'Digs in the gravel',only:'Female',at:['gravel'],hint:'Only females do this. Leave some gravel clear for her.',fact:'She scoops a hollow, lays her eggs, then fans gravel over them.'},
+ Eel:{name:'Follows a scent',hint:'It needs nothing special. Watch its nose at night.',fact:'It has one of the best noses of any fish.'},
+ 'Ninespine stickleback':{name:'Fans the eggs',only:'Male',at:['crowfoot','pondweed'],hint:'Only males do this. Give him crowfoot or pondweed.',fact:'He beats his fins to send fresh water over the eggs.'},
+ 'Greek stickleback':{name:'Melts into the weed',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to hide in.',fact:'It stays among the plants and is hardly ever seen in the open.'},
+ 'Brook stickleback':{name:'Dives into the bed',at:['sand'],hint:'Leave some sand clear for it.',fact:'It can wriggle into soft mud and stay there for half an hour.'},
+ 'Swamp minnow':{name:'Weaves through stems',at:['pondweed','crowfoot'],hint:'Give it pondweed or crowfoot to swim through.',fact:'It lives in small ponds that are thick with plants.'},
+ 'Fathead minnow':{name:'Scrubs the ceiling',only:'Male',at:['riverstones','driftwood','slab'],hint:'Only males do this. Give him den stones, a slab or driftwood.',fact:'He cleans the roof of his nest with a soft pad on his head.'},
+ 'Blackside dace':{name:'Grazes on a stone',at:['cobbles','rock','slab','riverstones'],hint:'Give it cobbles, a rock or a flat slab.',fact:'It eats mostly algae, the green film that grows on stones.'},
+ 'Alpine bullhead':{name:'Hunts along the bed',hint:'It needs nothing special. Watch it at night.',fact:'It hunts at night, but by day in the dark Arctic winter.'},
+ 'Mottled sculpin':{name:'Turns upside down',only:'Female',at:['riverstones','slab','driftwood'],hint:'Only females do this. Give her den stones or a slab.',fact:'She flips over to stick her eggs to the roof of the nest.'},
+ 'Lez bullhead':{name:'Stands its ground',hint:'It needs nothing special. Watch it when it is awake.',fact:'It guards a small patch of river and chases others away.'}
 };
 const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
 // A habit's own name, or one of the two that every kind shares.
@@ -49,7 +65,7 @@ const signAnywhere=p=>!!signatureOf(p)&&!signatureOf(p).at&&idOf(p)!=='Tree frog
 // The seventh of the eight was measured as the one that delays those the least.
 const signTurn=(n,p)=>p.breed?((n%4)+4)%4===2:((n%8)+8)%8===7;
 function signTile(t,p,n=2){
- for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(o==='sand'?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
+ for(let o of signatureOf(p)?.at||[]){let spots=t.cells.flatMap((a,i)=>(grounds.includes(o)?a.g===o&&!a.o:a.o===o)&&(!['pond','dish'].includes(o)||a.w>0)?[i]:[]);if(spots.length)return spots[(floor(n/4)+p.seed)%spots.length]}
  return -1
 }
 // Where it stands for its habit, or null when this stop is an ordinary one.

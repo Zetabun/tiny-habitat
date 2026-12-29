@@ -38,7 +38,7 @@ function run(){
  }
  // Every moment of ten minutes when the habit is on.
  function moments(t,secs=600,step=.1){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
- const ids=breedNames;
+ const ids=breedNames.filter(k=>!isFish(k));
  // ---- One theme for every mood: the hook comes back in each piece, note for note, and only what is around it changes.
  {assert.deepEqual(copy(keys(moods)),['day','evening','night','rain','shop']);
  for(let n of [4,3]){assert.equal(theme[n].bars.length,8);for(let set of [theme[n],...bridges[n]]){assert.equal(set.chords.length,set.bars.length);assert(set.chords.every(c=>harmony[c]));for(let b of set.bars)for(let j=0;j<b.length;j+=2)assert(b[j]>=0&&b[j]<n&&(!j||b[j]>b[j-2])&&[0,2,4,5,7,9,11,12,14,16].includes(b[j+1]),b.join())}
@@ -52,7 +52,7 @@ function run(){
  fresh();scene='home';let was=clock,got={};for(let h=0;h<24*20;h++){clock=new Date(2026,6,14,h).getTime();if(!raining())(got[clockPhase()]??=new Set).add(moodNow());else assert.equal(moodNow(),'rain')}
  for(let [part,mood] of [['Day','day'],['Dusk','evening'],['Night','night']])assert.deepEqual([...got[part]],[mood],part);clock=was;console.log('Theme passed')}
  // ---- Twelve habits, one for each extra kind. Each happens now and then, in the right place, and can be watched from start to end.
- {assert.deepEqual(ids.slice().sort(),breedNames.slice().sort());let names=new Set;
+ {let names=new Set;
  for(let id of ids){let g=signatures[id];names.add(g.name);assert(g.hint.length<75&&g.fact.length<75,id);for(let o of g.at||[]){assert(stock[o]||furnishings[o],id+' '+o);assert(o==='pond'||breedOf(id)&&baseOf(id)==='Spider'||id==='Moor frog'||signUp[o]>0,id+' on '+o)}
  for(let o of g.at||[undefined]){let t=home(id,{o}),list=moments(t,240,.15),share=list.length/1600;
  assert(share>.02&&share<.2,id+' '+o+' '+share);let A=area(t),s=list.map(a=>a[1].sign);assert(s.every(a=>a>=0&&a<=1));assert(Math.min(...s)<.2&&Math.max(...s)>.8,id+' from start to end');

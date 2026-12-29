@@ -49,7 +49,9 @@ const hide={
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
 Object.assign(hide['Garden spider'],{keys:'rof'});Object.assign(hide['Wasp spider'],{keys:'fD'});
 Object.assign(hide['Zebra spider'],{keys:'AD',body:[[1,1,9,9]],mask:[10,6,18,6],star:[14,1],feet:[[1,10,19,12]]});
-for(let k of breeds.Butterfly)hide[k].keys='gfe';hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
+for(let k of breeds.Butterfly)hide[k].keys='gfe';
+for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleback':'defg','Brook stickleback':'jlmy','Swamp minnow':'defg','Fathead minnow':'ABCD','Blackside dace':'degf','Alpine bullhead':'Ajlm','Mottled sculpin':'dfcb','Lez bullhead':'BCD'}))hide[k].keys=a;
+hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
 Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]}});
 // Chances in the wild, out of 100, and how a critter's look reads.

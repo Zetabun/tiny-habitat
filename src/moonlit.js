@@ -36,6 +36,8 @@ function moonLink(x,y){rect(x-40,y+13,80,1,'s');hit('About Moonlit',x-55,y,110,1
 function openMoon(from=panel){if(from!=='moonalbum'||albumFrom!=='moonlit')moonFrom=from==='moonlit'?'':from;show('moonlit')}
 // The album shows every species, its statue, and the rewards for finding more.
 let albumFrom='',albumPick='',skyPick=0,giftAt=0;
+// The longest form of the name that fits beside the picture.
+const moonName=id=>['Moonlit '+callKind(id),callKind(id),'Moonlit '+baseOf(id)].find(s=>tw(s)<=82)||baseOf(id);
 function openAlbum(from=panel,pick=''){
  if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
  if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=isFish(albumPick);show('moonalbum')
@@ -74,7 +76,7 @@ function albumView(){
  }else{
  let has=m.got.includes(pick),known=state.known.includes(pick),k=statueOf(pick);
  if(has)statueArt(pick,x+22,v+45);else{oval(x+22,v+24,17,17,'p');spr(pick,x+22,v+24,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])))}
- txt(has?within('Moonlit '+callKind(moonFace(pick)),callKind(moonFace(pick)),79):known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
+ txt(has?moonName(moonFace(pick)):known?pick:'Not met yet',x+44,v+9,'j','left');txt(has?moonAt(k)>=0?'On the shop floor':'Statue in storage':'Earns a statue',x+44,v+22,'b','left');txt(has?'You found it!':'and '+MOONGIFT+' coins',x+44,v+33,'c','left');
  if(has)btn(moonAt(k)>=0?'See it':'Place',x+126,v+13,41,24,()=>placeMoon(k),'green')
  }
  // The road to all of them.

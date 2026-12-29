@@ -29,7 +29,7 @@ function run(){
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const check=()=>{cardsAt=-9;checkCards()},owned=()=>copy(Object.keys(state.cards?.got||{})).sort(),find=(x,y)=>hits.findLast(h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h);
  // ---- Every card has words and art that fit, at each size, and four for every species, plus the achievements, the kinds and the full sets.
- {assert.equal(cardIds.length,kinds.length*4+starCards.length+16);assert.equal(new Set(cardIds).size,cardIds.length);for(let a of starCards)assert(sprites[a[2]],a[0]);
+ {assert.equal(cardIds.length,kinds.length*4+starCards.length+keys(breeds).length*4);assert.equal(new Set(cardIds).size,cardIds.length);for(let a of starCards)assert(sprites[a[2]],a[0]);
  resident('Frog');state.known=kinds.slice();cardBook();for(let id of cardIds)state.cards.got[id]=1;ok();assert(state.known.every(met));
  for(let id of cardIds){openCard(id);let s=look(),q=cardInfo(id);assert(s.includes(q.title)&&s.includes(cardNo(id)),id);if(q.kind){let k=baseOf(q.kind);assert(s.includes(redList[q.kind][1])&&s.includes(species[k][3]));let w=wrap([species[k][1],speciesFacts[k][0],redList[q.kind][3],speciesFacts[k][1]][q.e===5?2:q.e],128);assert(w.length<=4,id+' is too long')}}
  every(()=>{for(let id of ['Frog:0','Hedgehog:3','star:town','Hermit crab:2']){openCard(id);layout()}for(let i=0;i<cardPages();i++){cardPage=i;show('cards');layout()}})}

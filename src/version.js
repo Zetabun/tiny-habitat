@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.49.0';
+const VERSION='0.50.0';
 const CHANGES=[
+ ['0.50.0','Nine more fish',[
+  'Sticklebacks, minnows and bullheads now come in four kinds each. Every one is a real fish with its own look, card, facts, home map and graph.',
+  'Two are endangered and one is critically endangered. Raise young and let them go to help.',
+  'Every fish now has a habit all its own to spot, sixteen in all.',
+  'New close-up map of North America, where four of them live.'
+ ]],
  ['0.49.0','River and lake',[
   'Turn the wildlife map over with the boat sign. The River opens at 8 species and the Lake at 11, with six new places for a fish trap.',
   'Four new fish live there: the perch, crucian carp, Arctic char and eel. Each has real facts, a home map and a graph.',

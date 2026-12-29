@@ -170,7 +170,17 @@ function wetNest(t){
 }
 // ---- Swimming. A fish goes from place to place, pauses there, and never leaves the water. A bullhead has no swim bladder, so it stays on the bed.
 function poolRoof(t){let {top,z}=area(t);return top-z+max(8,round(z*.4))}
+// Every so often it stops for the habit that is all its own, beside whatever that needs.
 function swimSpot(t,p,n,sleep){
+ let own=!sleep&&signTurn(n,p)&&canSign(p)&&signatureOf(p);
+ if(own?.at){
+  let i=signTile(t,p,n);if(i<0)return swimRoute(t,p,n,sleep);
+  let [x,y]=tilePoint(i),o=t.cells[i].o,A=area(t),dx=['sand','gravel'].includes(o||t.cells[i].g)&&!o?0:x>X?-8:8;
+  return [clamp(x+dx,A.l+16,A.l+A.w-16),surfaceTile(i)?poolRoof(t)+15:bedFish.includes(p.kind)?y+3:y-(leafy(t.cells[i])?12:o?9:7),'sign']
+ }
+ let a=swimRoute(t,p,n,sleep);return own?[a[0],a[1],'sign']:a
+}
+function swimRoute(t,p,n,sleep){
  let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
@@ -185,12 +195,13 @@ function swimSpot(t,p,n,sleep){
 function swim(t,close){
  let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let [x,y]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
  if(!low&&!sleep&&!go){x+=sin((u-e)*9)*2.5}
- let action=-1,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
+ let action=-1,sign=null,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
  if(!sleep&&!go&&s%2===0){let near=to&&to!=='open';action=['Stickleback','Arctic char','Eel'].includes(p.kind)?(near?0:1):near?1:0}
+ if(to==='sign'&&!sleep&&!responding&&q===1&&!busy){action=2;sign=(u-e)/(1-e)}else if(to==='sign')action=-1;
  if(responding){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
   x=x*(1-r)+(reaction.x+(u1-reaction.x)*m)*r;y=y*(1-r)+(reaction.y+(v1-reaction.y)*m)*r;flip=u1<reaction.x;action=-1
@@ -201,12 +212,12 @@ function swim(t,close){
   let [m,n]=tilePoint(meal.i),k=min(1,meal.dt/650,(5200-meal.dt)/850);if(surfaceTile(meal.i))n=roof+3;else if(!low)n-=9;[m,n]=keep(m-8,n);
   return {x:round(x+(m-x)*k),y:round(y+(n-y)*k),lift:0,sleep:false,flip:false,action:-1,dining:meal,wet:true}
  }
- let out=roleMotion(t,attention(t,{x,y:y+sway,lift:0,sleep,flip,action,u,responding,go}));
+ let out=roleMotion(t,attention(t,{x,y:y+sway,lift:0,sleep,flip,action,sign,u,responding,go}));
  if(out.visit&&!low)out.y-=round(11*out.visit.r);
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.
-for(let k of fishKinds)for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
+for(let k of fishKinds.flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
 function fishArt(p,x,y,s,flip,sleep,quick){
  let beat=!sleep&&floor(T*(quick?9:3.2)+(p.seed||0)%5)%2;
  petSprite(beat?{...p,pose:' beat'}:p,x,y,s,flip,{},sleep)
