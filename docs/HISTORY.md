@@ -2,10 +2,23 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 48 · Fish families
+
+- **Pairs.** `canPair` now takes fish. The same rules hold: one male and one female of the same kind. A lone fish can look for a partner like anybody else, but only with the fish trap (`seekPlan` gives trap -1 without one).
+- **Together under water.** `duoSwim` places both fish, and `beside` and `swimSpot` keep them apart. The father (`eggDads`: stickleback, bullhead) stays near the nest (`nestSpot`) while an egg is there. `wetNestArt` draws a weed mound, a stone hollow or clean gravel.
+- **Fish eggs in the incubator** sit in a jar of water. Damp is fresh water and turning is fanning. The rules and times are the same as for any egg, only the words differ (`eggWoe`, `nestFacts`). `eggInk` gives the colour of the eggs, which are drawn bead by bead.
+- **Two fish cloud the water faster** (`cloudRate`). A filter still keeps up.
+- **Front page.** One sentence says what the game is. `aboutView` says more, over a map of a real animal that changes every five seconds, and says what is made up. It also opens from Settings.
+- **Coins for games.** Playing over and over paid five times in a row, within a minute or two. `playRest` now allows one paid game for each critter every three hours, and five a day in all. A game without pay still cheers the critter and counts for the goals. Explore and the end of a game say when coins come back.
+- **Short screens** (Safari with its toolbar) left out the icons above Moisture, Cover, Plants, Heat and Light. `tankPanel().slim` now puts the clock and the title in one bar (`slimBar`), so the icons always fit.
+- **Status leaf.** `redLinks` leads from a species page to the world map, the facts and the player's graph, for land animals and fish.
+- `phase480.cjs` covers all of this.
+- **Fact sources.** Minnow spawning: Wildlife Trusts, Essex Wildlife Trust, fishbase 4661. Stickleback nest, spiggin and fanning: PMC4317326, nigms.nih.gov. Bullhead father under his stone: fishbase 2439, Natural England publication 111020.
+
 ## Phase 47 · Clearer pages
 
 - **Colour beads.** `coatBeads(k,x,y)` draws the six coats of a species, filled for those in `state.log[k].colours` (`coloursOf`). They sit on every critter card, under the title. Tapping them opens the Colour album at that species (`openColours`). Extra kinds share the colours of their species, as the album does.
-- **Species page.** One row of buttons: Profile, Photos, History, Status and More, which leaves the page 241 px high. More opens `leafMenu` with Its basics, Pairs, Colours and Field book, plus Kinds for those with four. Fish have no Pairs yet. `leafMore` holds the id it is open for, and `show` closes it.
+- **Species page.** One row of buttons: Profile, Photos, History, Status and More, which leaves the page 241 px high. More opens `leafMenu` with Its basics, Pairs, Colours and Field book, plus Kinds for those with four. `leafMore` holds the id it is open for, and `show` closes it.
 - **Profile leaf.** `profileLeaf` replaces a stack of centred lines that players could not follow ("Observed", "Yes  Zigzag dance", "Growth 2/4"). It has three headed parts: what it needs, habits to spot with a tick box each, and the ages seen. Friendship shows as hearts.
 - **`homeText`** builds the home line from `eggNeeds`, so it always says the same as Its basics. `species[k][1]` is still used on cards and Tank status.
 - **Quick supplies.** The row under a tank lists only what can go in that tank.
@@ -17,7 +30,7 @@ Newest first. Newer notes win over older ones, and the code wins over both. Star
 - **Water tanks.** `t.water` is 1 in a water tank, 0 in one that was drained again, and missing in all others. Only an empty tank of the ordinary size can change (`waterBlock`). It costs 90 coins once. Its contents go back to the supplies.
 - **Where things go.** The bed is the lowest three rows of tiles and the surface is the top row (`bedTile`, `surfaceTile`). `aquatic` lists what may go in water, `waterOnly` what goes nowhere else, and `wetPlace` decides. The shop shows only what suits the tank in view (`forSale`).
 - **Clean water** takes the place of damp ground. It is `100 - soiling`, so mess and fish cloud it (`cloudRate`). One day without care stays above 50%. Below that, fish are uncomfortable and stop growing, and they never fall ill. One pour clears 40 points (`changeWater`). A filter costs 80 coins and keeps up by itself.
-- **Fish.** `fishKinds` holds stickleback, minnow and bullhead. `homeFits` keeps them out of dry tanks and everybody else out of water. They are never thirsty. They live one to a tank for now, so `canPair` says no. Nests, eggs, shoals, true habits and family trees are for the next phase, and `signatures` has no fish yet.
+- **Fish.** `fishKinds` holds stickleback, minnow and bullhead. `homeFits` keeps them out of dry tanks and everybody else out of water. They are never thirsty. They lived one to a tank until Phase 48. `signatures` has no fish yet.
 - **Catching.** The fourth trap (`FISHTRAP`) has a pool of its own (`fishPools`): all three at the Brook, two at the Quiet pool. `dwellers(spot, trap)` gives who can come. Other traps never bring fish, so older odds stay the same. It opens once six species are known (`fishOpen`).
 - **Kept up with 23 species:** 124 cards (four for each fish, before the achievements, so the numbers of later cards moved by 12), six columns in the Moonlit album, five pages of statuses. The egg basket leaves out fish.
 - **Hints.** News about fish is one of the ordinary tips (`fishTip`). A first version took every second beat, which hid half of the other tips for as long as it was unread. Do not give a tip a fixed beat unless it is urgent.

@@ -25,7 +25,7 @@ const species={
  Bullhead:['Look under the stones of a cool river bed.','A water tank, two den stones and four gravel.','Cobble','Freshwater shrimps',c=>c.water&&c.riverstones>=2&&c.gravel>=4&&c.clean>=50,6]
 };
 // These live under water, in a water tank. Every other critter needs a dry one.
-const fishKinds=['Stickleback','Minnow','Bullhead'],isFish=k=>fishKinds.includes(k);
+const fishKinds=['Stickleback','Minnow','Bullhead'],isFish=k=>fishKinds.includes(k),floats=p=>isFish(p.kind)&&p.kind!=='Bullhead';
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.

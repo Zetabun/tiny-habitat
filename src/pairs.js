@@ -18,7 +18,7 @@ function pickUp(t,p,n=now()){
  delete t.mate;delete t.court;uproot(p);p.held=n;tidyPlaces(t,t.pet);
  (wildStock().carrier??=[]).push(p);if(reaction?.p===p)reaction=null;save();return true
 }
-function canPair(t,p){return !!t?.pet&&!isFish(p.kind)&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
+function canPair(t,p){return !!t?.pet&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
 function settle(t,p,n=now()){
  let bag=carried(),i=bag.indexOf(p);
  if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p))return false;
@@ -126,33 +126,33 @@ function moveIn(t,p){
  changeView('home',i);fx('win');if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
 }
 function pairScene(p,m,y,happy){
- let x=X-85;frame(x,y,170,66,'t','n','v');box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m');
+ let x=X-85;frame(x,y,170,66,'t','n','v');if(isFish(p.kind)){ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit&&m?.moonlit);ctx.restore()}else{box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m')}
  petSprite(p,X-38,y+32+sin(T*2),2);if(m){petSprite(m,X+38,y+32+cos(T*2),2,true);spr('heart',X,y+24+round(sin(T*3)*2),happy?2:1,false,happy?{}:paleHeart)}
  else{spr(idOf(p),X+38,y+32,2,true,Object.fromEntries(keys(P).map(q=>[q,'t'])));txt('?',X+38,y+24,'w','center',2)}
  for(let [a,d] of [[p,-1],[m,1]])if(a){let s=a.name||within(kindOf(a),a.kind,76);box(X+d*40-floor(tw(s)/2)-3,y+52,tw(s)+6,11,'n');txt(s,X+d*40,y+54,'w')}
 }
 // The search for a partner: what goes in the trap, where it goes, and who will come.
 function seekCard(t,q,z,out,v){
- let p=t.pet,x=X-85,other=p.gender==='Male'?'female':'male';
+ let p=t.pet,x=X-85,other=p.gender==='Male'?'female':'male',wet=isFish(p.kind);
  frame(x,v,170,114,'w','d','g');
- if(out){spr(trapTypes[z.trap][1],x+22,v+24,2);textBlock(z.ready?'Your trap at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The trap is out at the '+sites[z.spot][0].toLowerCase()+' with bedding from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
+ if(out){spr(trapTypes[z.trap][1],x+22,v+24,2);textBlock(z.ready?'Your trap at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The trap is out at the '+sites[z.spot][0].toLowerCase()+' with '+(wet?'water':'bedding')+' from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
  if(!z.ready){txt('Out for  '+trapClock(z),X,v+58,'j');trapBar(z,x+12,v+72,146,18);txt(trapMood(z),X,v+97,'c')}return}
- frame(x+5,v+6,36,34,'l','j','m');spr('nest',x+23,v+27);spr('heart',x+23,v+14+round(sin(T*3)));
- textBlock('Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
- [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
+ frame(x+5,v+6,36,34,'l','j','m');spr(wet?'jarOfWater':'nest',x+23,v+(wet?26:27));spr('heart',x+23,v+14+round(sin(T*3)));
+ textBlock(wet?'Put a jar of water from '+petName(p)+' in the fish trap, and only a grown '+other+' will come.':'Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
+ [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?wet?'You need a fish trap first':'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
 function pairView(){
  let t=tank(),p=t?.pet;if(!p)return dismiss();
- let m=t.mate,solo=!m&&isFish(p.kind),y=modalBox(solo?196:344,m?'A happy pair':solo?'Happy alone':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
+ let m=t.mate,y=modalBox(344,m?'A happy pair':'Find a partner'),c=stats(t),n=now(),other=p.gender==='Male'?'Female':'Male',low=kindOf(p).toLowerCase();
  let x=X-85,s=pairStatus(t,c,n);
- if(solo){frame(x,y,170,66,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit);petSprite(p,X,y+32+sin(T*2),2);ctx.restore();textBlock('River fish live one to a tank for now. '+petName(p)+' is happy exploring by itself.',X,y+82,160,'b');btn('Done',x,y+124,170,30,dismiss);return}
+ pairScene(p,m,y,m&&(s.on||s.egg));
  if(!m){
  textBlock(s?s.line+'. '+s.tip:'A '+other.toLowerCase()+' '+low+' could share this tank. Happy adult pairs may lay an egg, and young take after both parents.',X,y+74,164,'b');
  let list=suitors(t),z=state.wild?.set,out=z&&z.pair===p.seed,plan=!list.length&&seekPlan(t),d=max(1,Math.ceil((120-(p.healthy||0))/24));
  if(!list.length&&(plan||out))seekCard(t,plan,z,out,y+110);
  else if(!list.length&&!s&&!mythic(p.kind)&&!grown(p,n))textBlock(petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'. Then you can look for a partner.',X,y+126,160,'j');
  else if(!list.length&&!s&&isElder(p,n))textBlock(petName(p)+' is an elder now, and happy with its own company.',X,y+126,160,'j');
- else if(!list.length){let at=sites.flatMap((s,i)=>i<openAreas()*3&&s[3].includes(kinds.indexOf(p.kind))?[s[0]]:[]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
+ else if(!list.length){let at=spotsFor(kinds.indexOf(p.kind)).filter(s=>!spotShut(s,openAreas())).map(s=>sites[s][0]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
  list.slice(0,3).forEach(([a,from,b],i)=>{
  let v=y+118+i*36;frame(x,v,170,34,'w','d','g');petSprite(a,X-67,v+16,1,false,{},false);txt(a.name||within(kindOf(a),a.kind,88),X-51,v+6,'b','left');starRow(a,X-34,v+23);txt('In '+from,X-8,v+20,'c','left');
  btn('Pair',X+45,v+5,37,24,()=>{
@@ -195,11 +195,11 @@ function pairedView(){
 let breedingBack='book';
 function openBreeding(from){breedingBack=from;show('breeding')}
 function breedingView(){
- let y=modalBox(344,'Raising a family'),x=X-85;
+ let y=modalBox(344,'Raising a family'),x=X-85,wet=isFish((breedingBack==='incubator'?state.incubator?.eggs[cupID]?.child:tank()?.pet)?.kind);
  [['paw','Pair up','A male and a female of the same kind can share a tank. Tap an adult to begin.'],
  ['heart','Courtship','It takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun. Hunger, illness or mess pauses it.'],
  ['shellEgg','The egg','High Fertility makes one more likely. If there is none, they try again. Your first is certain.'],
- ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+' of the right warmth and mist. Three turns lift its weakest trait.'],
+ ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+(wet?' of warmth and fresh water. Three fans':' of the right warmth and mist. Three turns')+' lift its weakest trait.'],
  ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
  let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });

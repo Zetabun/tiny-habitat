@@ -8,7 +8,7 @@ function settings(){
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn(fresh?'Get version '+fresh:'Play offline',X-76,y+165,152,24,()=>show(fresh?'update':'offline'),'green',fresh?'book':'phone');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,152,24,openChanges,'gold','book');if(unread())callMark(X+66,y+229,'New');btn('Resume',X-76,y+264,152,25,dismiss)
+ txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,90,24,openChanges,'gold','book');btn('About',X+16,y+235,60,24,()=>show('about'),'gold','leaf');if(unread())callMark(X+4,y+229,'New');btn('Resume',X-76,y+264,152,25,dismiss)
 }
 // Opens under the speaker. A second tap in the same place mutes everything.
 function soundView(){

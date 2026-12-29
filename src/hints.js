@@ -107,8 +107,16 @@ function readings(c){
 }
 const meterWidths=[40,32,34,31,33];
 function tankPanel(){
- let bottom=Y-78-depth(),icons=bottom>=98,h=icons?51:37;
- return {x:X-87,y:bottom-h,w:174,h,icons}
+ let bottom=Y-78-depth(),slim=bottom<98,h=slim?39:51;
+ return {x:X-87,y:bottom-h,w:174,h,slim,top:bottom-37}
+}
+// A short screen has no room for a clock and a title, so they share one bar and the icons keep their place.
+function slimBar(title,ink,score,link,fn){
+ let y=tankPanel().y-17,x=X-87,n=now();
+ frame(x,y,174,18,'n','a','t');clockFace(x+12,y+9,n);txt(clockText(n),x+22,y+5,'w','left');rect(x+51,y+4,1,9,'t');
+ txt(title,x+57,y+5,ink,'left');if(score)txt(score,x+63+tw(title),y+5,'y','left');
+ if(link){txt(link,x+167,y+5,'h','right');rect(x+167-tw(link),y+13,tw(link),1,'f')}
+ hit('Daily routine',x,y-1,52,18,openClock);hit('About this tank',x+52,y-1,122,18,fn)
 }
 // Every need in eggNeeds has an icon, a short name, how to meet it, the supply that helps and, for a limit, how to stay under it.
 const needInfo={
@@ -132,22 +140,24 @@ function nextSupply(t){let p=moving(t);return p&&homeStep(t,stats(t),p,k=>({k}))
 let basicsKind='';
 function tankStatus(t,c){
  let guest=!game&&!watching&&moving(t);if(guest)return needsBar(t,c,guest);
- let {x,y,w,h,icons}=tankPanel(),rows=readings(c),bay=bayName(),far=large(tank())?6:0;
+ let {x,y,w,h,slim,top}=tankPanel(),rows=readings(c),bay=bayName(),far=large(tank())?6:0;
  let preview=hover>=0&&tool&&!['food','drink','play','brush'].includes(tool)&&!canPlace(t,tool,hover);
  let targets={sand:['temp'],water:['drop'],rock:['log','temp'],log:['log'],twigs:['log'],leaves:['log'],flower:['leaf'],lily:['leaf'],feedplant:['leaf'],grass:['leaf'],moss:['leaf','drop'],lamp:['temp','sun']};
  if(preview&&furnishings[tool])targets[tool]=keys(furnishings[tool][2]).map(k=>({cover:'log',moist:'drop',green:'leaf',warm:'temp',light:'sun'})[k]);
  frame(x,y,w,h+2,'n','k','t',2);
+ let score=t.pet?bayFit(t,c).score+'%':'',l=x+2;
+ if(!slim){
  txt(bay,x+6,y+4,'y','left');rect(x+35+far,y+4,1,7,'t');
  txt('Tank status',x+41+far,y+4,'w','left');
- if(t.pet)txt(bayFit(t,c).score+'%',x+117+far,y+4,'y','right');
+ if(score)txt(score,x+117+far,y+4,'y','right');
  if(!game){txt('Details',x+w-7,y+4,'h','right');rect(x+w-7-tw('Details'),y+12,tw('Details'),1,'f')}
- let top=y+14,l=x+2;
- rect(x+2,top,170,h-14,'w');
+ }else if(!game)slimBar(bay,'w',score,'Details',()=>show('stats'));
+ rect(x+2,top,170,37,'w');
  rows.forEach(({icon,short,word,n},i)=>{
  let width=meterWidths[i],u=l+floor(width/2),on=preview&&targets[tool]?.includes(icon);
- if(on)rect(l,top,width,h-14,'y');
- if(i)rect(l,top+2,1,h-18,'p');
- if(icons)spr(icon,u,top+8);
+ if(on)rect(l,top,width,37,'y');
+ if(i)rect(l,top+2,1,33,'p');
+ spr(icon,u,top+8);
  txt(short,u,y+h-21,'c');txt(icon==='temp'?n+'°C':word,u,y+h-11,'n');l+=width
  });
  if(!game)hit(bay+' tank status. '+rows.map(r=>r.name+' '+r.word+(r.icon==='temp'?' '+r.n+'°C':'')).join(', ')+'. Details',x,y,w,h,()=>show('stats'))

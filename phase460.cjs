@@ -42,7 +42,7 @@ function run(){
  for(let x=X-79;x<X+80;x+=7)for(let y=Y-70;y<Y+59;y+=5){tool='pondweed';let i=tileAt(x,y);if(i>=0)assert(bedTile(i));tool='duckweed';i=tileAt(x,y);if(i>=0)assert(surfaceTile(i))}tool='';console.log('Placing passed')}
  // ---- Homes: only the right fish in the right water.
  for(let k of fish){let t=river(k);assert(bayFit(t).native,k);assert(bayFit(t).thriving,k);assert(!eggFits(t,'Snail')&&!eggFits(t,'Frog'));t.water=0;assert(!homeFits(k,stats(t),t.pet));t.water=1;t.soiling=55;assert(!homeFits(k,stats(t),t.pet));assert(changeWater(t));assert.equal(t.soiling,15);assert(homeFits(k,stats(t),t.pet));ok();
- let land=resident('Snail');assert(!eggFits(land,k));assert(!canPair(t,makePet({...rollCritter(k),grown:true},clock)));layout()}
+ let land=resident('Snail');assert(!eggFits(land,k));assert(!canPair(land,makePet({...rollCritter(k),grown:true},clock)));layout()}
  // ---- Clean water: slow to cloud, never harmful, and a filter keeps up by itself.
  {let days=(t,n)=>{for(let i=0;i<n*24;i++){clock+=HR;t.pet.food=t.pet.drink=t.pet.fun=90;t.chores=[];advance(t,clock)}},t=river('Minnow');days(t,1);let one=t.soiling;assert(one>20&&one<50,'One day stays fair: '+one);days(t,2);assert(stats(t).clean<CLOUDY);let hp=t.pet.health;t.pet.health=80;days(t,3);assert(t.pet.health>=80,'Cloudy water never makes a fish ill: '+t.pet.health);
  t=river('Minnow');state.coins=FILTER-1;assert(!buyFilter(t));state.coins=FILTER;assert(buyFilter(t));assert.equal(state.coins,0);assert(!buyFilter(t));ok();days(t,5);assert(t.soiling<5,'The filter keeps up: '+t.soiling);

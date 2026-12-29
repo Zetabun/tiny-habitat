@@ -153,7 +153,7 @@ function cupShelf(w,y,h){
  }
  alpha(.38,()=>line(x+5,v+15,x+11,v+5,'w',2));ctx.restore();rim(x,v,52,g,true);
  frame(X-28,y+h-17,56,16,'a','n','t');txt('Incubator',X,y+h-13,'w');
- let nest=state.tanks.some(t=>t.brood),label=call?call.s.on?'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':'';
+ let nest=state.tanks.some(t=>t.brood),label=call?call.s.on?isFish(call.e.child.kind)?'Fan':'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':'';
  if(label){label=label[0].toUpperCase()+label.slice(1);let c=tw(label)+8;frame(X+26-c,y+2,c,15,call&&!call.s.on?'r':'y','d','g');txt(label,X+26-c/2,y+5,call&&!call.s.on?'w':'k')}
  hit('Incubator',X-26,y,52,h,()=>openIncubator(call?.i))
 }
@@ -161,7 +161,7 @@ function cupShelf(w,y,h){
 function slimRow(y,h){
  timber(X-94,y,188,h,88);
  let cups=state.incubator,call=cups&&eggCall(),nest=cups&&state.tanks.some(t=>t.brood),list=[0,1].map(j=>{let b=state.insects?.beds[j],own=b?.kind!=null;return {id:own?baitKinds[b.kind].icon:'bug',s:own?baitKinds[b.kind].name:'Bait '+(j+1),n:own?bedSummary(b):'Set up',hot:own&&adultCount(b),label:'Bait tank '+(j+1),go:()=>openBed(j)}});
- if(cups)list.splice(1,0,{id:'shellEgg',s:'Eggs',n:call?call.s.on?'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':cups.eggs.filter(Boolean).length+' / '+cups.n,hot:call||nest,bad:call&&!call.s.on,label:'Incubator',go:()=>openIncubator(call?.i)});
+ if(cups)list.splice(1,0,{id:'shellEgg',s:'Eggs',n:call?call.s.on?isFish(call.e.child.kind)?'Fan':'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':cups.eggs.filter(Boolean).length+' / '+cups.n,hot:call||nest,bad:call&&!call.s.on,label:'Incubator',go:()=>openIncubator(call?.i)});
  let w=floor(182/list.length);
  list.forEach((q,i)=>{let x=X-91+i*w,l=x,pad=list.length===2?8:0;frame(x,y+2,w-1,h-5,q.bad?'r':q.hot?'y':'w','d',q.bad?'o':'h');x+=pad;spr(q.id,x+11,y+floor(h/2)-1);txt(q.s,x+21,y+4,q.bad?'w':'b','left');let n=String(q.n);txt(n[0].toUpperCase()+n.slice(1),x+21,y+13,q.bad?'w':'c','left');hit(q.label,l,y,w-1,h,q.go)})
 }

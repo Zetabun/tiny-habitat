@@ -44,8 +44,8 @@ function run(){
  caughtOne('Snail',{gender:'Male'}).name='Bo';assert(!seekers().length,'One is already waiting');show('pair');assert(has('Pair with Bo 1')&&!has('Set the trap'));dismiss();state.wild.carrier=[];
  state.wild.traps=[false,false,false];assert(!setSeek(t));show('pair');assert(sees('You need a trap first'));tap('Get a trap');assert.equal(panel,'outfit');dismiss();
  beginPractice();assert(!seekers().length);endPractice()}
- for(let k of kinds){let t=lone(k==='Axolotl'?'Snail':k);if(k==='Axolotl')continue;state.known=kinds.slice();if(isFish(k)){assert(!seekPlan(t),k);show('pair');every(layout);assert(sees('one to a tank for now'));dismiss();continue}if(mythic(k)){assert(!seekPlan(t),k);show('pair');assert(sees('Follow its story'));dismiss();continue}
- let q=seekPlan(t);assert(q,k);assert(sites[q.spot][3].includes(kinds.indexOf(k)));assert.equal(q.trap,0);show('pair');every(layout);dismiss()}
+ for(let k of kinds){let t=lone(k==='Axolotl'?'Snail':k);if(k==='Axolotl')continue;state.known=kinds.slice();wildStock().traps[FISHTRAP]=isFish(k);if(mythic(k)){assert(!seekPlan(t),k);show('pair');assert(sees('Follow its story'));dismiss();continue}
+ let q=seekPlan(t);assert(q,k);assert(spotsFor(kinds.indexOf(k)).includes(q.spot));assert.equal(q.trap,isFish(k)?FISHTRAP:0);show('pair');every(layout);dismiss()}
  // An animal from a place that is not open yet has nowhere to search.
  {let t=lone('Scorpion');state.known=['Scorpion','Frog','Snail'];assert(!seekPlan(t));show('pair');assert(sees('areas you have not opened'));dismiss()}
  console.log('When to search passed');

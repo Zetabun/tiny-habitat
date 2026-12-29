@@ -40,14 +40,25 @@ function startTrip(){
 function welcome(){
  let z=state.wild?.set,p=carriedOne(),none=!state.tanks.length;
  logo(X,round((Y-38)/2));displayTank();
- let [s,label,go,icon,cost]=unstaffed()?['Welcome to Tiny Habitat! First, choose who will run your new shop.','Choose shopkeeper',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
+ let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Choose shopkeeper',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
  homeless()?['Your '+p.kind.toLowerCase()+' needs a home, and I have a spare tank. Let\'s fill it with things it loves.','Set up its home',firstHome,'leaf',0]:
  none&&!p&&!state.known.length?['Hello, I\'m '+keeperName()+'! Let\'s catch your first critter. Take my old basket and some berries.','Find a critter',startTrip,'basketTrap',0]:
  [p&&none?'Your '+p.kind.toLowerCase()+' needs a home. Buy a tank and we will fill it with things it loves.':state.current?'Room for another home! Buy an empty tank for this bay.':'Every critter needs a home. Start with an empty tank.','Buy tank',startTank,'',20];
  dialogue(s,Y+75,51,false,unstaffed()?'Frog':'');
- btn(label,X-63,Y+134,126,29,go,'green',icon,cost);
+ if(unstaffed()){btn(label,X-91,Y+134,124,29,go,'green',icon,cost);btn('About',X+35,Y+134,56,29,()=>show('about'),'gold','leaf')}else btn(label,X-63,Y+134,126,29,go,'green',icon,cost);
  {let v='Version '+VERSION,w=tw(v)+14,x=unstaffed()?X-88+w/2:X;frame(x-w/2,H-18,w,15,'d','b','e');txt(v,x,H-14,'h');if(unstaffed())btn('Bring my game',X+3,H-20,86,18,bringGame,'gold')}
  if(state.current)btn('Bays',X-89,36,40,20,()=>{scene='bays'},'gold')
+}
+// What the game is, for anyone who has just opened it. Settings has it too.
+const aboutLines=[['basketTrap','Catch little creatures, build them a home and raise their young.'],['book','Read about the real ones: where they live, how many are left and how they are doing.'],['heart','Find out which species need help, and small things you can do for them.']],
+aboutFaces=['Hedgehog','Axolotl','Frog','Field mouse','Butterfly','Newt'];
+function aboutView(){
+ let y=modalBox(342,'About Tiny Habitat'),x=X-85,k=aboutFaces[floor(T/5)%aboutFaces.length],h=maps.world.h;
+ rangeMap(k,'world',X-84,y+2);let s=redList[k][1],v=y+h+7;
+ frame(X-81,y+h-23,30,22,'w','d','g');spr(k,X-66,y+h-12);txt(s,X,v+2,'j');txt(redLevels[redList[k][0]][0]+'  /  '+redList[k][2],X,v+13,'c');
+ aboutLines.forEach(([icon,line],i)=>{let u=v+26+i*41;frame(x,u,170,39,'w','d','g');spr(icon,x+17,u+19);textBlock(line,x+36,u+20-wrap(line,128).length*5,128,'b','left',10)});
+ textBlock('The facts come from the Red List and published studies. Old story creatures and your own reserve are made up.',X,v+153,166,'c','center',10);
+ btn(unstaffed()?'Back':'Done',x,y+269,170,28,dismiss,'green')
 }
 // ---------- One bar, the same in every scene. The arrow at the end opens a drawer with everything else.
 // A tool or a game only makes sense at the tank, so draw() goes there if either starts somewhere else.

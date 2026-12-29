@@ -116,7 +116,7 @@ function keepsakePage(id){
  txt(pic.duo!=null?duoNames(k)[pic.duo]:(pic.act===2?signatures[id]?.name:pr.acts[pic.act])||'In the habitat',X,y+162);
  btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+192,112,26,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
  }else{spr('camera',X,y+60,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+97,144)}
- }else if(leafPage===3)redCard(id,y+24);
+ }else if(leafPage===3){redCard(id,y+8);redLinks(id,y+209)}
  else{
  spr(e.relics.length?'gem':'ribbon',X,y+28,2);txt('Keepsakes  ×'+e.relics.length,X,y+52,'c');
  textBlock(e.relics.length?e.relics.at(-1).name+' left a '+e.relics.at(-1).gift+'.':'Release a grown resident to receive a keepsake.',X,y+67,146);
@@ -128,9 +128,9 @@ function keepsakePage(id){
  btn('More',X+59,y+246,26,26,()=>leafMore=id,leafMore===id?'green':'gold');hits.at(-1).label='More pages';
  if(leafMore===id)leafMenu(id,y+243)
 }
-// The other places to go from a species page, in a small menu above More. Fish live alone for now.
+// The other places to go from a species page, in a small menu above More.
 function leafMenu(id,bottom){
- let k=baseOf(id),list=[['Its basics','leaf',()=>openBasics(k)],...(isFish(k)?[]:[['Pairs','heart',()=>openDuo(breeds[k]?id:k)]]),...(breeds[k]?[['Kinds','paw',door('Kinds',()=>openSorts(id))]]:[]),['Colours','gem',()=>openColours(k)],['Field book','book',()=>{tab=0;show('book')}]];
+ let k=baseOf(id),list=[['Its basics','leaf',()=>openBasics(k)],['Pairs','heart',()=>openDuo(breeds[k]?id:k)],...(breeds[k]?[['Kinds','paw',door('Kinds',()=>openSorts(id))]]:[]),['Colours','gem',()=>openColours(k)],['Field book','book',()=>{tab=0;show('book')}]];
  let h=list.length*27+7,x=X-13,y=bottom-h,shut=()=>leafMore='';alpha(.3,()=>rect(X-85,bottom-243,170,243,'k'));hit('Close menu',0,0,W,H,shut);
  frame(x,y,98,h,'h','c','g',4);list.forEach(([s,icon,fn],i)=>btn(s,x+4,y+4+i*27,90,26,()=>{shut();fn()},'gold',icon))
 }
@@ -214,7 +214,7 @@ function residentSheet(t,p){
  else txt(sulking(p)?'Sulking. A quick game wins it over.':p.trait==='Curious'?'Drag a finger across the glass.':p.trait==='Timid'&&(p.bond>=8||p.mind.trust>=50)?'Now trusts you at the glass.':traits[p.trait][1],X,y+231,'c')
  }else if(profileTab===3){mindTab(t,p,y)}else if(profileTab===4){
  traitBars(p,y+117,12);txt(lifeLine(p,n),X,y+179,isElder(p,n)?'r':'j');familyLink(p,y+190);redChip(idOf(p),y+201);
- if(isFish(p.kind))btn('Look after its water',X-85,y+219,170,24,openWaterTank,'green','drop');else btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
+ btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
  }else{
  let list=[
  ['Favourite food',favouriteFood(p)],

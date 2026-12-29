@@ -298,14 +298,14 @@ function resumeWorld(n=now()){
  if(t.help?.mist?.on&&!t.help.mist.level)rows.push(['mister','The mister needs water']);
  if(b.water>a.water)rows.push(['drop','Pours evaporated  '+(b.water-a.water)]);
  if(a.jobs)rows.push(['brush','Chores waiting  '+a.jobs]);
- if(t.soiling>=50)rows.push(['brush','Stale air slows growth']);
+ if(t.soiling>=50)rows.push(['brush',t.water?'Cloudy water slows growth':'Stale air slows growth']);
  if(!rows.length)rows.push(['leaf','No big changes in this bay']);
  return {name:bayName(j)+(a.name?'  /  '+a.name:''),rows,urgent,j}
  });
  let common=[];for(let k in tales)if(s.tales?.[k]?.out>from)common.push(['leaf','Lights in the Deep wood!']);if(trapReady())common.push(['basketTrap','Check your trap']);
  let hatched=freshBabies()-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);
  let grew=carried().filter(p=>p.flown).length-flown;if(grew>0)common.push(['carrier',grew===1?'A baby moved to the carrier':'Babies in the carrier  +'+grew]);
- let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to turn':call.s.full?'An egg is ready to hatch':'An egg is '+call.s.word.toLowerCase()]);
+ let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to '+(isFish(call.e.child.kind)?'fan':'turn'):call.s.full?'An egg is ready to hatch':'An egg '+eggWoe(call.e,call.s)]);
  for(let f of (s.friends||[]).slice(0,friends?s.friends.indexOf(friends):undefined))common.push(['leaf',tw(f.name+' went home to the wild')>142?'A critter went home':f.name+' went home to the wild']);
  for(let id of (s.reserve?.news||[]).slice(news))common.push(['heart',pins.find(q=>q.id===id).title+' complete!']);
  if(beforeBait)s.insects.beds.forEach((b,i)=>{

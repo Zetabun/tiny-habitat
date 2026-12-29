@@ -29,7 +29,7 @@ function run(){
  let drawnArt=[];const spr0=spr,drawing0=drawing;spr=(id,...a)=>{drawnArt.push(id);return spr0(id,...a)};drawing=(id,...a)=>{drawnArt.push(id);return drawing0(id,...a)};
  const art=()=>{drawnArt=[];draw();return drawnArt},begin=()=>{clock=noon;reset(blank(noon));state.muted=true;T=5;quiet();draw()};
  // ---- A new game asks who runs the shop before anything else, and never twice.
- {begin();assert(unstaffed());every(layout);assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Choose shopkeeper','Bring my game']);assert(!sees('Mabel')&&!art().includes('keeper'));
+ {begin();assert(unstaffed());every(layout);assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Choose shopkeeper','About','Bring my game']);assert(!sees('Mabel')&&!art().includes('keeper'));
  tap('Choose shopkeeper');assert.equal(panel,'keeper');assert(sees('Who runs the shop?'));every(layout);dismiss();assert(!state.keeper&&has('Choose shopkeeper'),'Closing it asks again');tap('Choose shopkeeper');
  tap('Male shopkeeper');assert(sees('Alfie'));assert(!state.keeper,'Nothing is kept until it is confirmed');tap('Female shopkeeper');assert(sees('Mabel'));tap('Male shopkeeper');
  tap('Change name');every(layout);tap('Cancel');assert.equal(hiring.name,'Alfie');for(let bad of ['','123','   ']){named(bad);assert.equal(hiring.name,'Alfie',bad)}until=0;named('WWWWWWWWWW');assert(tw(hiring.name)<=52&&hiring.name.startsWith('WW'));

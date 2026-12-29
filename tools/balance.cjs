@@ -79,7 +79,7 @@ function play(){
  track('supplies',()=>top(t,p.kind));
  real=careAward;careAward=(q,id,c)=>track('ribbons',()=>real(q,id,c));
  let c=state.coins,r=flow.ribbons||0;if(typeof giveMeal==='function'){let id=hungry(t)&&bestMeal(t),low=min(t.pet.food,t.mate?.food??100);if(id&&!(dozing(t)&&t.breakfast)){if(giveMeal(t,id))count[id==='scraps'?'meals of scraps':'meals from the tank']++}else if(low<25&&!t.breakfast)count['nothing to give']++;if(!dozing(t)&&thirsty(t)){let f=drinkFrom(t);if(giveDrink(t))count[f==='sip'?'sips':f==='pour'?'drinks from the barrel':'drinks from the tank']++}}else{care(t,'food');care(t,'drink');if(typeof leaveBreakfast==='function')leaveBreakfast(t)}let day=ledger();
- for(let g=0;g<(n?1:opt.games);g++){care(t,'play');clock+=61000;if(day.plays++<5)state.coins+=2+floor(Math.random()*3);progress('games')}
+ for(let g=0;g<(n?1:opt.games);g++){game={mode:'sport',t,seed:floor(Math.random()*1000)};winGame(game);game=null;clock+=61000}
  careAward=real;flow['gifts and games']=(flow['gifts and games']||0)+state.coins-c-(flow.ribbons||0)+r;
  if(t.brood){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
  }

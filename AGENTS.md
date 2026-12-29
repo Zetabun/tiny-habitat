@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.47.0 · Phase 47 · 28 December 2026
+Game version 0.48.0 · Phase 48 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -26,7 +26,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
-| Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 46 | phase460 |
+| Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 48, Phase 46 | phase480 phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor tank-view | `lampLit` `buyLamp` `lampView` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
@@ -36,7 +36,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | The habit each of the first twenty species has of its own | signatures habits behaviour | `signatures` `habitArt` `signTurn` `signPage` `signAnywhere` | Phase 45 | phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
-| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 |
+| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
 | The four kinds of spider, lizard, butterfly and frog | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 38, Phase 39 | phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `storyAt` `rangeMap` `historyView` | Phase 37, Phase 10, Phase 14 | phase370 phase10 phase14 |
@@ -45,6 +45,8 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `yarnView` `serve` | Phase 29, Phase 13.1, Phase 11 | phase131 phase290 phase48 |
 | Shop floor, furniture, decor | shop-floor shop-data | `interior` `shopPieces` `furnishArt` `piecePoint` | Phase 12 | phase12 phase13 |
 | Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
+| Front page, About page | menus | `aboutView` `aboutLines` | Phase 48, Phase 22 | phase480 phase22 |
+| Games with a critter, and what they pay | play | `winGame` `playRest` `PLAYWAIT` | Phase 48 | phase480 |
 | Menus, bottom bar, tabs, Back | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` | Phase 35, Phase 15, Phase 18 patch 1 | phase15 phase181 phase350 |
 | First day, tutorial, keeper | hints menus keeper | `firstHour` `seekHint` `nextGoal` `keeperView` | Phase 24 patch 3, Phase 24 patch 4, Phase 22 | phase19 phase22 phase243 phase244 |
 | Music, sounds, volumes | sound settings | `compose` `theme` `playMusic` `fx` `ambience` `soundView` | Phase 41, Phase 39 | phase390 phase410 phase48 |

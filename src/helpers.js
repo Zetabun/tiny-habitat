@@ -4,7 +4,7 @@ function validHelpers(s){
  if(w!=null&&(!w||typeof w!=='object'||![1,2,3].includes(w.n)||!nat(w.last)||!Array.isArray(w.eggs)||w.eggs.length!==3||!w.eggs.every((e,i)=>e===null||
  i<w.n&&!!e&&typeof e==='object'&&validGenes(e.child,true)&&nat(e.ms)&&e.ms<=INCUBATE&&nat(e.wet)&&e.wet<=MIST&&[1,2,3,4,5].includes(e.dial)&&nat(e.turns)&&e.turns<=3&&nat(e.turnMs)&&e.turnMs<=e.ms)))return false;
  if(s.drunk!=null&&typeof s.drunk!=='boolean')return false;
- return s.tanks.every(t=>(t.breakfast==null||nat(t.breakfast))&&(t.plate==null||Array.isArray(t.plate)&&t.plate.length===2&&t.plate.every(x=>nat(x)&&x<=100))&&[t.pet,t.mate].every(p=>!p||[p.scrapAt,p.treatAt].every(x=>x==null||nat(x)))&&(t.help==null||typeof t.help==='object'&&helperInfo.every(([k,,,,cap])=>{
+ return s.tanks.every(t=>(t.breakfast==null||nat(t.breakfast))&&(t.plate==null||Array.isArray(t.plate)&&t.plate.length===2&&t.plate.every(x=>nat(x)&&x<=100))&&[t.pet,t.mate].every(p=>!p||[p.scrapAt,p.treatAt,p.playPaid].every(x=>x==null||nat(x)))&&(t.help==null||typeof t.help==='object'&&helperInfo.every(([k,,,,cap])=>{
  let a=t.help[k];return a==null||typeof a==='object'&&typeof a.on==='boolean'&&nat(a.level)&&a.level<=cap&&nat(a.n)&&Number.isFinite(a.work)&&a.work>=0&&a.work<=1&&nat(a.at)
  })))
 }

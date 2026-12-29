@@ -117,7 +117,7 @@ const activities=[
 function explore(){
  let t=tank(),p=t.pet,y=modalBox(286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
- txt(p?.name?profileOf(p.kind).game:'Find someone to live here.',X,y+15,'c');
+ txt(p?.name?profileOf(p.kind).game+'  /  '+(playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
  let w=i<2?84:56,x=i<2?X-85+i*86:X-85+(i-2)*57,v=i<2?y+32:y+86,locked=i>1&&!p?.name,nap=type==='feed'&&dozing(t);
  frame(x,v,w,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+w/2,v+17,2);txt(nap?'Asleep':name,x+w/2,v+36,'b');
@@ -147,6 +147,9 @@ function rollRound(){
  g.points=Array.from({length:4},(_,i)=>[X+(i%2?32:-32)+r(22)-11,Y+(i>=2?30:-30)+r(16)-8]);g.pick=r(4)
 }
 function leaveGame(){game=null;tool='';hover=-1;down=null}
+// A game with a critter pays once every three hours, and five times a day in all. Playing for fun has no limit.
+const PLAYWAIT=3*HR,PLAYS=5;
+function playRest(p,day=ledger()){let ms=untilNext(p.playPaid,PLAYWAIT);return day.plays>=PLAYS?'Coins again tomorrow':ms?'Coins again in '+timeToGrow(ms/HR):''}
 function winGame(g){
  if(game!==g||g.done)return;g.done=true;let t=g.t,p=t.pet,kind=g.mode,day=ledger(),msg='';
  if(kind==='bugs'){let prev=t.snacks||0;t.snacks=min(9,prev+2);msg=t.snacks>prev?'Snacks  +'+(t.snacks-prev):'Snack box full'}
@@ -157,7 +160,7 @@ function winGame(g){
  }else if(kind==='feed'){
  let meal=!p.feeds||p.food<=65;mealAt(t,p,tileAt(X,Y+12));t.snacks--;p.food=min(100,p.food+35);p.fun=min(100,p.fun+10);kindCare(p,now());bondGain(p,3);msg='Snack shared';thought(p,now(),'A snack from your hand!','food');if(meal)recordMeal(t,p)
  }else{
- care(t,'play');let n=day.plays++<5?2+g.seed%3:0;state.coins+=n;msg=n?'Great play!  +'+n+' coins':'Playtime complete';progress('games')
+ care(t,'play');let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n}msg=n?'Great play!  +'+n+' coins':'Great play! That was just for fun.';progress('games')
  }
  if(['bugs','search'].includes(kind))progress('finds');
  g.result=msg;until=0;fx('win');save()
@@ -228,7 +231,7 @@ function activityLayer(t){
  }
  frame(X-91,y,182,57,'w','d','g');txt(name,X-81,y+6,'c','left');
  if(!g.done&&mode!=='photo')txt(g.score+'/'+target,X+79,y+6,'j','right');
- if(g.done){txt(g.result,X,y+23,'j');txt('Saved to your habitat',X,y+37,'c')}
+ if(g.done){txt(g.result,X,y+23,'j');txt(!['bugs','search','feed','photo'].includes(g.mode)&&p&&playRest(p)||'Saved to your habitat',X,y+37,'c')}
  else textBlock(help,X,y+20,162,'b','center',10);
  btn('Done',X-90,H-38,53,29,leaveGame,'gold');
  btn(g.done?'Again':mode==='photo'?'Shutter':'Activities',X-33,H-38,123,29,()=>{

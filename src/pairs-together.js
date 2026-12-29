@@ -56,6 +56,7 @@ function duoNow(t){
 }
 // Where each of the two stands. The lead is on the left, side -1, and its partner on the right.
 function duoPlace(t,q,side){
+ if(t.water)return duoSwim(t,q,side);
  let A=area(t),k=t.pet.kind,wide=p=>sprites[k][0].length*petScale(p)/2,g=round((wide(t.pet)+wide(t.mate))/2)+1,a=q.a,seed=q.lead.seed,pool=swimmer(t.pet)&&poolOf(t);
  let edge=round(max(wide(t.pet),wide(t.mate)))+3,style=q.id===0?duoWay(k)[0]:q.id===3?duoWay(k)[1]:q.id===4?'walk':q.id===1?'meal':'bed';
  let n=q.i||0,cx=X,cy=Y,far=-1,x=0,y=0,lift=0,flip=side>0,step=0;
@@ -102,6 +103,31 @@ function duoPlace(t,q,side){
  }
  return {x:clamp(x,A.l+edge,A.l+A.w-edge),y:clamp(y,A.top+14,A.top+A.h-9),lift,flip,style}
 }
+// The same moments under water. Swimmers use the open water, and a bullhead stays on the bed.
+function duoSwim(t,q,side){
+ let A=area(t),k=t.pet.kind,low=!floats(t.pet),wide=p=>sprites[k][0].length*petScale(p)/2,g=round((wide(t.pet)+wide(t.mate))/2)+1,a=q.a,n=q.i||0,seed=q.lead.seed,edge=round(max(wide(t.pet),wide(t.mate)))+3;
+ let roof=poolRoof(t)+12,bed=A.top+BED*16+(low?8:0),base=A.top+A.h-(low?10:16),style=q.id===0?duoWay(k)[0]:q.id===3?duoWay(k)[1]:q.id===4?'walk':q.id===1?'meal':'bed';
+ let cx=A.l+A.w/2+sin(n*2.1+seed)*(A.w/2-60),cy=low?(bed+base)/2+cos(n*3.7+seed)*8:roof+22+(bed-roof-26)*(.5+.5*cos(n*3.7+seed)),x=0,y=0,flip=side>0;
+ let at=i=>{let [u,v]=tilePoint(i);cx=u;cy=surfaceTile(i)?roof+6:low?v+5:v-14};
+ if(style==='hide'){let i=t.cells.findIndex((c,j)=>bedTile(j)&&(dens.includes(c.o)||leafy(c)));if(i<0)style='chase';else at(i)}
+ if(q.id===1)at(q.i);
+ if(q.id===2)at(isTile(q.lead.nest)&&bedTile(q.lead.nest)?q.lead.nest:51);
+ let room=['chase','hide'].includes(style)?g+18:style==='walk'?g+14:g+4;
+ cx=clamp(cx,A.l+edge+min(room,A.w/2-edge),A.l+A.w-edge-min(room,A.w/2-edge));
+ if(style==='chase'){let w=a*2+(side<0?1.7:0);x=cos(w)*(g+18);y=sin(w)*(low?9:19);flip=sin(w)>0}
+ else if(style==='turn'){let w=a*1.15+(side<0?Math.PI:0);x=cos(w)*g;y=sin(w)*(low?7:12)+(low?0:sin(a*7+side)*2);flip=x>0}
+ else if(style==='hide'){
+  let found=a>5.5,u=clamp((a-4.4)/1.1,0,1);
+  if(side<0){x=found?min(1,(a-5.5)*4)*g*.6:0;y=found?-abs(sin((a-5.5)*6))*(low?2:7):0;flip=true}
+  else{x=sin(a*1.25)*(g+16)*(1-u)-g*1.2*u;y=(low?8:-8)*(1-u);flip=!u&&cos(a*1.25)<0}
+ }
+ else if(style==='walk'){let w=a*.62+n;x=sin(w)*14+side*g*.96;y=sin(w*2)*(low?3:7)+side*2;flip=cos(w)<0}
+ else if(style==='touch'){x=side*(g-1+max(0,sin(a*2.2))*-2);y=side}
+ else if(style==='swap'){x=side*3+sin(a*.9)*22;y=side*7+sin(a*3+side)*1.5;flip=cos(a*.9)<0}
+ else if(style==='bed'){x=side*g*.72;y=side*3}
+ else{x=side*(g+4);y=style==='meal'?3+sin(T*5+side)*1.5:side}
+ return {x:clamp(cx+x,A.l+edge,A.l+A.w-edge),y:clamp(cy+y,low?bed-4:roof,low?A.top+A.h-9:A.top+A.h-12),lift:0,flip,style}
+}
 // Blends a critter from wherever it was into the moment, and out again.
 function joined(t,m){
  let h=t.host||t;if(!h.mate||!t.pet)return m;
@@ -123,7 +149,7 @@ function duoArt(t,m,x,z,s){
  if(q.f<.6)return;
  let puff=(id,u,v,p)=>alpha(1-p,()=>spr(id,u,v-p*13)),k=t.pet.kind;
  if(q.style==='hide'){
-  if(lead&&a<5.5){for(let j of [-1,1])spr('leaves',x+j*5*s,z+(3+j)*s,s);if(sin(a*2)>.55){rect(x+3,z-4*s,2,2,'w');rect(x+4,z-4*s,1,1,'k')}}
+  if(lead&&a<5.5){if(h.water){for(let j of [-1,1])spr('pondweed',x+j*7*s,z+(1+j)*s,s,j>0)}else for(let j of [-1,1])spr('leaves',x+j*5*s,z+(3+j)*s,s);if(sin(a*2)>.55){rect(x+3,z-4*s,2,2,'w');rect(x+4,z-4*s,1,1,'k')}}
   if(!lead&&a<4.4&&floor(a*1.2)%2===0)txt('?',x+d*9*s,z-14*s,'w');
   if(a>=5.5&&a<7){txt('!',x,z-15*s,'g');for(let j=0;j<4;j++){let u=(a-5.5)/1.5;alpha(1-u,()=>rect(x+(j-1.5)*(5+u*9),z-3*s-u*12+j%2*3,2,2,j%2?'e':'d'))}}
  }
@@ -137,7 +163,7 @@ function duoArt(t,m,x,z,s){
  else if(q.style==='fan'){let c=mine?1:0;if(c)for(let j=0;j<3;j++){let u=(a*1.6+j/3)%1;alpha(1-u,()=>rect(x+d*(6+u*9)*s,z+(j-1)*3*s,3,1,j%2?'q':'x'))}}
  else if(q.style==='bask'){if(lead)alpha(.16+.05*sin(a*2),()=>oval(x+12*s*.8,z+3,21*s,8*s,'g'))}
  else if(q.style==='drum'){if(mine)for(let j=0;j<3;j++){let u=(a*2+j/3)%1;alpha(1-u,()=>rect(x+(j-1)*7*s,z+7*s+u*3,3,1,'w'))}}
- else if(q.style==='swap'){if(lead){let u=(1-cos(a*1.6))/2,id=k==='Ember drake'?'flame':'flower',w=(sprites[k][0].length*s/2+5)*2;spr(id,x+w/2-6+u*12,z-7*s-sin(u*Math.PI)*7)}}
+ else if(q.style==='swap'&&!h.water){if(lead){let u=(1-cos(a*1.6))/2,id=k==='Ember drake'?'flame':'flower',w=(sprites[k][0].length*s/2+5)*2;spr(id,x+w/2-6+u*12,z-7*s-sin(u*Math.PI)*7)}}
  if(q.id===1&&lead)spr('food',x+(sprites[k][0].length/2+3)*s,z+5*s);
  if([3,4].includes(q.id)&&lead){let u=(a/2.4)%1,g=sprites[k][0].length*s/2+2;puff('heart',x+(q.style==='turn'?0:m.flip&&q.style==='walk'?g*.2:g)+sin(a*3)*2,z-11*s,u)}
  if(q.id===2&&lead&&T%7<2){let u=T%7/2;puff('heart',x+8*s,z-9*s,u)}

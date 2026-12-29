@@ -74,6 +74,12 @@ function redChip(k,y){
  let s='Real life:  '+redOf(k)[0],w=tw(s)+26,x=X-round(w/2);frame(x,y,w,16,'w','d','h');rect(x+5,y+4,7,6,'b');rect(x+6,y+5,5,4,redOf(k)[1]);txt(s,x+17,y+4,'b','left');
  hit('Red List status',x,y-2,w,18,()=>openRed(k))
 }
+// The map, the facts and the player's own graph, one tap from a species page.
+const openStory=k=>{if(!state.reserve)return notify('Release a grown critter to start its story');openHistory(groupFor(k))};
+function redLinks(k,y){
+ let go=n=>()=>{openRed(k,'detail');factTab=n},list=[['Map','World map',go(1)],...(mythic(k)?[]:[['Facts','Facts and numbers',go(2)],['Graph','Population graph',()=>openStory(k)]])],w=floor((160-3*(list.length-1))/list.length);
+ list.forEach(([s,label,fn],i)=>{btn(s,X-80+i*(w+3),y,w,24,fn,'gold',['map','book','leaf'][i]);hits.at(-1).label=label})
+}
 // One species on the Red List scale. It fills 190 units under y.
 function redCard(k,y){
  let [code,name,where,fact,tip]=redList[k],[label,colour,meaning]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
@@ -155,7 +161,7 @@ function redView(){
  let four=!!breeds[baseOf(redID)];
  btn(four||redFrom&&redFrom!=='status'?'Back':'All species',X-85,y+258,four?42:84,27,()=>show(redFrom||'status'),'gold');hits.at(-1).label='Back from status';
  if(four)btn('Kinds',X-41,y+258,48,27,door('Kinds',()=>openSorts(redID)),'gold');
- if(story)btn('Your story',X+(four?9:1),y+258,four?76:84,27,()=>{if(!state.reserve)return notify('Release a grown critter to start its story');openHistory(groupFor(redID))},'green','leaf');
+ if(story)btn('Your story',X+(four?9:1),y+258,four?76:84,27,()=>openStory(redID),'green','leaf');
  else btn('Reserve',X+1,y+258,84,27,openReserve,'green','leaf')
 }
 // ---- Kinds screen. Four real species for each of four critters, found by trapping more of them.

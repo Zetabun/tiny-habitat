@@ -11,7 +11,7 @@ function youngAt(t,close=true){
  if(nap){lift=0;if(near){x=(m.x+o.x)/2;y=max(m.y,o.y)+7}else{x=m.x+(m.x>X?-1:1)*g*.8;y=m.y+5}}
  else if(duo){x=(m.x+o.x)/2;y=max(m.y,o.y)+(m.duo.id===1?10:13);if(y>A.top+A.h-9)y=min(m.y,o.y)-11;lift=m.duo.id===1||slow?0:abs(sin(T*5+1))*3}
  else{let d=m.flip?1:-1;x=px+d*g;if(x<A.l+edge||x>A.l+A.w-edge)x=px-d*g;y=py+4;if(o&&abs(x-o.x)<g*.95&&abs(y-o.y)<9)y=o.y+(o.y>A.top+A.h-30?-11:11)}
- x=clamp(x,A.l+edge,A.l+A.w-edge);y=clamp(y,A.top+13,A.top+A.h-8);
+ x=clamp(x,A.l+edge,A.l+A.w-edge);y=clamp(y,floats(b)?poolRoof(t)+9:A.top+13,A.top+A.h-8);
  let pool=swimmer(b)&&poolOf(t);if(pool){x=clamp(x,pool.x-pool.u-6,pool.x+pool.u+6);y=clamp(y,pool.y-pool.v-3,pool.y+pool.v+5);lift=min(lift,2)}
  let flip=was.flip,go=false;
  if(!cut){
@@ -24,7 +24,7 @@ function youngAt(t,close=true){
 }
 function youngArt(t,k){
  let b=t.young,{x,y}=k,z=y-k.lift;
- oval(x,y+5,6,2,'#12232e64');petSprite(b,x,z+(k.sleep?round(sin(T*2+1)*.6):0),1,k.flip,{},k.sleep);
+ if(!floats(b))oval(x,y+5,6,2,'#12232e64');if(isFish(b.kind))fishArt(b,x,z+round(sin(T*2+1)*1.2),1,k.flip,k.sleep,k.go);else petSprite(b,x,z+(k.sleep?round(sin(T*2+1)*.6):0),1,k.flip,{},k.sleep);
  if(k.sleep)txt('z',x+4,z-13+sin(T+1),'w');
  else if(b.fresh){frame(x-7,z-26,15,15,'r','k','o');txt('!',x+1,z-22,'w')}
  else if(k.fed!=null){
@@ -124,7 +124,7 @@ function home(){
  trapBadge(X+34,2)
  }
  }else{frame(X-34,8,68,22,'c','b','e');txt(bayName(),X,15,'w')}
- if(!game)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
+ if(!game&&!tankPanel().slim)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
 }
 
 art('snip','kk......kk kDk....kDk .kDk..kDk. ..kDkkDk.. ...kCCk... ....kk.... .kkk..kkk. krorkkrork kr.rkk r.rk .kkk..kkk.'.replace('kk r','kkr'))
@@ -239,7 +239,7 @@ function animal(t){
  if(t.breakfast&&sleep){let u=x+half+9>A.l+A.w-8?x-half-9:x+half+9;oval(u,y+9,8,2,'#12232e64');spr('food',u,y+4)}
  let z=round(y-lift+(active?sin(T*13)*2:sleep?sin(T*2):sin(T*3)*.6));
  if(k==='Snail'&&!sleep)for(let i=4;i<20;i++)alpha(.54-i*.018,()=>rect(x+i*(flip?1:-1),y+6+sin(i*.4)*2,2,1,'u'));
- if(m.sign==null&&(!isFish(k)||k==='Bullhead'))oval(x,y+5*s,6*s,2*s,'#12232e64');
+ if(m.sign==null&&!floats(p))oval(x,y+5*s,6*s,2*s,'#12232e64');
  if(['Ladybird','Firefly'].includes(k)&&m.action===1)for(let d of [-1,1])alpha(.66,()=>oval(x+d*7,z-4,4,round(abs(sin(T*12))*4)+1,'w'));
  if(stageID===3&&!isFish(k))alpha(.17,()=>oval(x,z,17,14,'y'));
  art(()=>{if(!specialArt(t,m,x,z,s))petSprite(p,x,z,s,flip,ill?{m:'C',l:'B',r:'d'}:stageID===3&&!p.breed&&!['Field mouse','Toad','Spider','Gecko','Hermit crab','Scorpion','Axolotl','Earthworm','Moss sprite','Ember drake',...fishKinds].includes(k)?{m:'y',l:'m',e:'g',C:'D',r:'o'}:{},sleep)});

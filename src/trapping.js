@@ -106,11 +106,11 @@ function suitors(t){
  state.tanks.forEach((b,i)=>{if(b!==t)for(let a of [b.pet,b.mate])if(a&&canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
  return list
 }
-const lonely=t=>{let p=t?.pet;return !!p?.name&&!isFish(p.kind)&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
+const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell};
 function seekPlan(t){
  if(!seekOpen()||!lonely(t))return null;
  let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;
- return {spot:q.s,trap:w.traps[q.j]?q.j:w.traps.findIndex((a,i)=>a&&i!==FISHTRAP),sure:!w.seeks}
+ return {spot:q.s,trap:w.traps[q.j]?q.j:isFish(t.pet.kind)?-1:w.traps.findIndex((a,i)=>a&&i!==FISHTRAP),sure:!w.seeks}
 }
 const seekers=()=>state.tanks.filter(t=>seekPlan(t)&&!suitors(t).length);
 function setSeek(t,n=now()){

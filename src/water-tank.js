@@ -30,7 +30,7 @@ function changeWater(t){
  progress('care');fx('splash');chime(840);save();return true
 }
 // How dirty the water gets in an hour. Fish, and any mess left lying about, cloud it. A filter clears it.
-function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+dirt*.8)-(t.filter?3:0)}
+function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+(t.mate?.7:0)+dirt*.8)-(t.filter?3:0)}
 const clearWord=n=>n>=75?'Clear':n>=CLOUDY?'Fair':'Cloudy';
 function cloudHint(t){
  if(!t.water||!t.pet||(t.soiling||0)<40)return null;
@@ -139,6 +139,7 @@ function paintWater(t,c,build,mini){
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
  for(let [i,a] of t.cells.entries())if(a.o==='duckweed')floaters(t,i,a,l,y);
+ if(t.brood&&!build)wetNest(t);
  ripples(l,y,w);
  if(!build&&(t.displays||[]).length)findArt(t);
  wetTint(t,l,y,w,deep+2);
@@ -146,12 +147,32 @@ function paintWater(t,c,build,mini){
  if(night){if(lampLit(t))lampGlow(t,l,top,w,h);else alpha(.3,()=>rect(l,head,w,z+h+2,'#141c4a'));if(moonAtHome(t)&&!build)moonlight(l,top)}
 }
 let changedAt=-9;
+// ---- Families. The fathers of these kinds look after the eggs, in the wild as well.
+const eggDads=['Stickleback','Bullhead'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.pet,t.mate].find(p=>p?.gender==='Male'&&eggDads.includes(p.kind));
+// Sticklebacks glue weed into a nest, minnows lay among clean gravel and bullheads use the hollow under a stone.
+function wetNestArt(k,x,y,s=1){
+ if(k==='Bullhead'){spr('riverstones',x,y-2*s,s);return}
+ oval(x,y+3*s,13*s,4*s,'#2a344266');
+ if(k==='Stickleback'){
+  // A mound of woven weed with a hollow in the middle.
+  oval(x,y,13*s,6*s,'k');oval(x,y,12*s,5*s,'a');oval(x,y-s,10*s,4*s,'j');
+  for(let j=0;j<16;j++){let u=x+(j*7%23-11)*s,v=y+(j*5%9-4)*s;if(abs(u-x)+abs(v-y)*2<20*s)rect(u,v,(2+j%3)*s,s,j%3?'l':'m')}
+  oval(x,y-s,6*s,3*s,'n');return
+ }
+ for(let j=0;j<13;j++){let u=x+(j*7%27-13)*s,v=y+(abs(j*7%27-13)>8?j%2-1:3+j%3-1)*s;rect(u-s,v,3*s,2*s,j%2?'#b9b4b6':'#8d8a93');rect(u-s,v,2*s,s,'#d6cfc4')}
+}
+function wetNest(t){
+ let [x,y]=nestSpot(),k=t.brood.child.kind,low=k==='Bullhead';wetNestArt(k,x,y);eggArt(k,x+(low?1:0),y+(low?4:-3));
+ for(let j=0;j<2;j++){let f=(T*.4+j/2)%1;alpha(1-f,()=>bubble(x+7+j*3,y-4-f*16,1))}
+ if(sin(T*1.7)>.3)spr('heart',x+10,y-16-round(sin(T*1.7)*3))
+}
 // ---- Swimming. A fish goes from place to place, pauses there, and never leaves the water. A bullhead has no swim bladder, so it stays on the bed.
 function poolRoof(t){let {top,z}=area(t);return top-z+max(8,round(z*.4))}
 function swimSpot(t,p,n,sleep){
  let A=area(t),low=p.kind==='Bullhead',roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
+ if(t.brood&&n%2===0&&fanning(t.host||t)===p){let [x,y]=nestSpot();return [x+15,low?y+4:y-7,'nest']}
  let homes=t.cells.flatMap((a,i)=>a.o&&(low?dens.includes(a.o)||['rock','slab','driftwood'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
  if(isTile(spot)&&(bedTile(spot)||surfaceTile(spot))&&n%7===3&&(!low||bedTile(spot)))return at(spot);
  if(homes.length&&(low?n%3:n%3===1))return at(homes[(n+p.seed)%homes.length]);
@@ -254,7 +275,7 @@ function fishNewsView(){
  for(let [u,o] of [[18,'pondweed'],[34,'crowfoot'],[146,'pondweed']])wetPlant(null,u,{o,at:0},x+u,y+61);spr('riverstones',x+112,y+59);
  fishKinds.forEach((k,i)=>{let p={kind:k,coat:0,seed:i*3},u=[52,95,128][i],v=[28,38,61][i];fishArt(p,x+u+round(sin(T*.5+i*2)*(i===2?2:14)),y+v+round(sin(T*1.6+i)*(i===2?0:2)),1,cos(T*.5+i*2)<0,false,false)});
  bubble(x+78,y+58-round(T*9%42),2);bubble(x+84,y+58-round((T*9+20)%42),1);ripples(x+3,y+12,164);ctx.restore();
- textBlock('Three kinds of fish live in the Brook. They need a home full of water.',X,y+81,164,'b','center',10);
+ textBlock('Three kinds of fish live in the Brook. They need a home full of water, and a pair can raise a family.',X,y+81,164,'b','center',10);
  fishSteps.forEach(([k,s],i)=>{let v=y+110+i*43;frame(x,v,170,40,'w','d','g');spr(k,x+16,v+20);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
  btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');spotID=2;trapID=FISHTRAP;openMap()},'green','');
  btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0)return notify('You need an empty tank first');changeView('home',free);openWaterTank()},'gold','drop');

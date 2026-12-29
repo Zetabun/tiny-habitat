@@ -44,18 +44,19 @@ function wanted(t,p){
 }
 // While a home is being built, the status bar lists what its new resident needs.
 function needsBar(t,c,p){
- let {x,y,w,h,icons}=tankPanel(),list=eggNeeds(p.kind,c),next=list.findIndex(a=>!needMet(a)),fits=next<0,top=y+14,wide=floor(170/list.length);
- frame(x,y,w,h+2,'n','k','t',2);txt(p.kind+(fits?' is ready to move in!':' needs'),x+6,y+4,fits?'m':'y','left');
- if(!fits){txt('Help',x+w-7,y+4,'h','right');rect(x+w-7-tw('Help'),y+12,tw('Help'),1,'f')}
- rect(x+2,top,170,h-14,'w');
+ let {x,y,w,h,slim,top}=tankPanel(),list=eggNeeds(p.kind,c),next=list.findIndex(a=>!needMet(a)),fits=next<0,wide=floor(170/list.length),open=()=>fits?openCritter(p,1):openBasics();
+ frame(x,y,w,h+2,'n','k','t',2);
+ if(slim)slimBar(p.kind+(fits?' is ready!':' needs'),fits?'m':'y','',fits?'':'Help',open);else txt(p.kind+(fits?' is ready to move in!':' needs'),x+6,y+4,fits?'m':'y','left');
+ if(!fits&&!slim){txt('Help',x+w-7,y+4,'h','right');rect(x+w-7-tw('Help'),y+12,tw('Help'),1,'f')}
+ rect(x+2,top,170,37,'w');
  list.forEach((a,i)=>{
  let [label,n,goal,low]=a,[icon,short,,item]=needInfo[label],ok=needMet(a),l=x+2+i*wide,u=l+floor(wide/2),on=i===next&&sin(T*5)>-.3||tool&&tool===item;
  let width=i===list.length-1?170-i*wide:wide;
- rect(l,top,width,h-14,ok?'#d3efa4':on?'y':'w');if(i)rect(l,top+2,1,h-18,'p');
- if(icons)spr(icon,u,top+8);txt(short,u,y+h-21,ok?'j':'c');
+ rect(l,top,width,37,ok?'#d3efa4':on?'y':'w');if(i)rect(l,top+2,1,33,'p');
+ spr(icon,u,top+8);txt(short,u,y+h-21,ok?'j':'c');
  if(ok)spr('tick',u,y+h-7);else txt(low?label==='Warmth'?'Too hot':'Too high':n+' / '+goal,u,y+h-11,i===next?'r':'n')
  });
- hit(p.kind+' needs. '+list.map(a=>a[0]+' '+(needMet(a)?'done':a[3]?'too high':a[1]+' of '+a[2])).join(', ')+'. Help',x,y,w,h,()=>fits?openCritter(p,1):openBasics())
+ hit(p.kind+' needs. '+list.map(a=>a[0]+' '+(needMet(a)?'done':a[3]?'too high':a[1]+' of '+a[2])).join(', ')+'. Help',x,y,w,h,open)
 }
 function openBasics(k=''){basicsKind=k;show('basics')}
 function basicsView(){

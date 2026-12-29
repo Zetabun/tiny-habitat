@@ -55,6 +55,11 @@ function partnerView(t){return {...t,pet:t.mate,mate:null,host:t}}
 function beside(t,close){
  let A=area(t);
  let m=motion({...t,host:null},close),a=motion({...t.host,mate:null},close);
+ if(isFish(t.pet.kind)){
+  // Two fish that pick one spot swim one above the other. On the bed they lie side by side.
+  let low=!floats(t.pet),near=clamp(1.2-abs(m.x-a.x)/30,0,1)*clamp(1.3-abs(m.y-a.y)/20,0,1);
+  if(low)m.x=round(clamp(m.x+near*26*(a.x>X?-1:1),A.l+14,A.l+A.w-14));else m.y=round(clamp(m.y+near*17*(a.y>Y-20?-1:1),poolRoof(t)+11,A.top+A.h-9));return m
+ }
  let near=clamp(1.25-abs(m.x-a.x)/24,0,1)*clamp(1.4-abs(m.y-a.y)/14,0,1),down=a.y<A.top+A.h-30?1:-1;
  m.x=round(clamp(m.x+near*24*(a.x>X?-1:1),A.l+12,A.l+A.w-12));m.y=round(clamp(m.y+near*13*down,A.top+11,A.top+A.h-9));return m
 }

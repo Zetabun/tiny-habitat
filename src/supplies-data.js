@@ -156,6 +156,8 @@ art('clover','..kk..kk... .kymkkymk.. .kmlkmlmk.. ..kjljjk... .kmljlmk... .kllkj
 art('shroom','....kkkk..... ...kiwrok.... ..koworrrk... .krrroowrrk.. .kdddddddk... ..kkhhkk.kkk. ....khk.kigfk ....kgkkefefk .kkkhgkkkggkk kljkgfkmlkgk. .kkkkkkkkkk..')
 art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk....kBmk. .kCBk....kClk. .kDBk....kCBk. .kBAk....kBAk. kCCBBk..kCCBBk kBAAAk..kBAAAk .kkkk....kkkk.')
 art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
+art('breeze','............ .....kkk.... ....kqqqk... .....kkkqk.. .kkkkkkqqk.. kqqqqqqqkkk. .kkkkkkkkqqk ..kqqqqqqqqk ...kkkkkkkk. ....kqqqk... .....kkk....');
+art('jarOfWater','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxwxxxxxxqk kqwqqxqqqqk kqqqqqqxqsk kqxqqqqqqsk kqqqlqqqqsk kqqllqqxqsk kqqqlqqqssk .ksssssssk. ..kkkkkkk..');
 art('turnEgg','....kkkk.... ..kkgffgkk.. .kgfkkkkfgk. .kfk....kfkk kfk....kfffk kgk.....kfk. kgk......k.. kfk......... .kfk...kkk.. .kgfkkkfgk.. ..kkgffkk... ....kkkk....');
 art('heater','....kkk.... ...kAAAk... ...kkkkk... ...kxxxk... ...kofok... ...kxoxk... ...kofok... ...kxoxk... ...kofok... ...kxxxk... ....kkk....')
 art('cooler','.kkkkkkkkk. kwwwwwwwwwk kwqwwqwwqwk kwwqwqwqwwk kwwwqqqwwwk kwqqqzqqqwk kwwwqqqwwwk kwwqwqwqwwk kwqwwqwwqwk kDDDDDDDDDk .kkkkkkkkk.')
