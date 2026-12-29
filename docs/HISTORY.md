@@ -2,6 +2,10 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 54.1 · Wildlife hero
+
+The star card "Red List hero" is now "Wildlife hero", because the Red List is IUCN's name and belongs only where a status is explained. The card's id is still `hero`, so saved games keep it. `phase521.cjs` checks that no card uses the name.
+
 ## Phase 54 · Four more Nature Weeks
 
 Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps. Each has a small game, which is the second step of its week.

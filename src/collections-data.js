@@ -57,7 +57,7 @@ const starCards=[
  ['roam','Room to roam','tankIcon','Give a critter a large tank.',s=>s.tanks.filter(t=>large(t)&&t.pet).length,1],
  ['little','Little ones','shellEgg','Hatch 5 eggs.',s=>s.cards?.hatched||0,5],
  ['wild','Back to the wild','leaf','Release 10 grown critters.',s=>Object.values(s.reserve?.homes||{}).reduce((a,b)=>a+b,0),10],
- ['hero','Red List hero','goalList','Finish 3 notices at the nature reserve.',()=>notices.filter(noticeDone).length,3],
+ ['hero','Wildlife hero','goalList','Finish 3 notices at the nature reserve.',()=>notices.filter(noticeDone).length,3],
  ['moons','Moon collector','moon','Find 5 different Moonlit species.',()=>moonCount(),5],
  ['cosy','Cosy corner','armchair','Reach 5 cosy hearts on the shop floor.',()=>cosyLevel(),5],
  ['town','Town favourite','shop','Reach shop rank 6.',()=>reputation(),6],

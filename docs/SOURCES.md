@@ -18,6 +18,7 @@ Tiny Habitat is meant to be sold. Everything in it must be ours, or free to use 
 
 ## Names, logos and real projects
 
+- Red List and IUCN are names for saying where a status comes from. Never use them in the name of a card, ribbon, goal or anything else in the game.
 - Never use the logo or the name of a real campaign or event as if it were ours. Big Butterfly Count and Hedgehog Highway, for example, belong to others. A story may mention that such a project exists.
 - Never say or suggest that a group supports the game. The Credits page says that none of them do.
 

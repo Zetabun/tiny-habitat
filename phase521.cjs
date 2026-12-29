@@ -41,5 +41,7 @@ function run(){
   state.known=[...kinds];state.reserve=newReserve(clock);let q=groupFor('Tree frog');assert(storyAlone(q,clock+400*DAY)>storyAlone(q,clock),'Tree frogs begin by climbing')}
 
  assert(CHANGES.some(c=>c[0]==='0.52.1'));
+ // The Red List is somebody else's name: it says where a status comes from and names nothing of ours.
+ for(let a of starCards)assert(!/red list|iucn/i.test(a[1]),a[1]);assert.equal(starCards.find(a=>a[0]==='hero')[1],'Wildlife hero');
  console.log('Phase 52.1 passed')
 }

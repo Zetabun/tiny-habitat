@@ -1,7 +1,10 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.54.0';
+const VERSION='0.54.1';
 const CHANGES=[
+ ['0.54.1','A new name for a card',[
+  'The star card Red List hero is now called Wildlife hero. If you have it already, it is still yours.'
+ ]],
  ['0.54.0','Four more Nature Weeks',[
   'Toad Patrol, River Clean-up, Eel Run and Hedgehog Gaps join the themes, each with a small game of its own.',
   'Carry toads over a road, clear a river, build a ramp for eels and open gaps in garden fences. Nobody can lose, and you can play again for fun.',
