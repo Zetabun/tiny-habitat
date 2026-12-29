@@ -64,7 +64,7 @@ function run(){
  console.log('Barrel saves passed');
  // ---- Dew is gone, and every pour already saved is kept.
  {let t=home('Snail'),a=resident('Snail');let s=copy(state);s.tanks[0].dew=5;s.tanks[0].bag.water=2;assert(valid(s));s=restoreWorld(s);assert.equal(s.tanks[0].bag.water,7);assert(!('dew' in s.tanks[0]));state=s;ok();
- show('explore');every(layout);assert(!has('Catch dew'));for(let k of ['Bug hunt','Forage','Hand feed','Play','Photo'])assert(has(k),k);assert.equal(new Set(hits.filter(h=>['Hand feed','Play','Photo'].includes(h.label)).map(h=>h.y)).size,1);
+ show('explore');every(layout);assert(!has('Catch dew'));for(let k of ['Forage','Hand feed','Play','Photo'])assert(has(k),k);assert(!has('Bug hunt'));assert.equal(new Set(hits.filter(h=>['Forage','Hand feed','Play','Photo'].includes(h.label)).map(h=>h.y)).size,2);
  show('supplyWater');every(layout);assert(!has('Catch dew'));tap('Rain barrel');assert.equal(panel,'barrel');tap('Back');assert.equal(panel,'supplyWater');
  // An undo saved by an older version gives its dew back as water.
  let q=begin()||tank();startTank();buyFirstBarrel();q=tank();state.coins=100;buy(q,'soil');q.history=[JSON.stringify([q.cells,{...q.bag,soil:0},0,3,4])];undo(q);assert.equal(q.bag.water,4);assert.equal(state.barrel,3);buy(q,'soil');place(q,'soil',9,clock);undo(q);undo(q);assert.equal(q.bag.water,4,'Only once');ok()}

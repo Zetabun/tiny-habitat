@@ -52,7 +52,7 @@ function catchYoung(k,slot,n=now()){
  let a=insectary(),target=sighting(k,n);
  if(!target||slot!==target.slot)return false;
  if(!a.gear[k]){notify('Get the '+baitKinds[k].tool.toLowerCase()+' first');return false}
- a.seen[k]=slot;a.caught[k]++;chime(983);save();return true
+ a.seen[k]=slot;a.caught[k]++;chime(983);progress('finds');save();return true
 }
 function prepareBed(j,k,part,n=now()){
  let b=insectary().beds[j];

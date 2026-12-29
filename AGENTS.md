@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.72.0 · Phase 72 · 29 December 2026
+Game version 0.73.0 · Phase 73 · 29 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -22,7 +22,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | How critters move and behave | tank-view behaviour watching | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
-| Feeding, drinking, live bait | care bait | `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` `baitNewsView` | Phase 66, Phase 34, Phase 5.1 | phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
+| Feeding, live bait | care bait play | `handMeal` `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` `baitNewsView` | Phase 73, Phase 66, Phase 34 | phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
 | Home rewards, tank coins, ways to earn | home-rewards earning visitors | `checkHomes` `homePrizes` `digTime` `earnRows` `WELCOME` | Phase 68, Phase 67 | phase680 phase670 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |

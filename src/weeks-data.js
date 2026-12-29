@@ -17,7 +17,7 @@ const weekThemes={
  home:'Turn off any outdoor lights you do not need. Bats like the dark.',piece:'owllamp'},
  bugs:{name:'Bug Hotel',lead:'Make room for the smallest neighbours.',icon:'wLadybird',pic:['cloud',2],who:'Minibeasts',boost:'Minibeasts come to traps twice as often.',
  likes:k=>['Woodlouse','Snail','Cricket','Ladybird','Firefly','Spider','Earthworm'].includes(baseOf(k)),
- steps:[['spot','Spot 4 wild minibeasts',SPOTGOAL,'wLadybird'],['shelter','Add 3 hiding places',3,'log'],['finds','Finish 2 hunts',2,'bug']],
+ steps:[['spot','Spot 4 wild minibeasts',SPOTGOAL,'wLadybird'],['shelter','Add 3 hiding places',3,'log'],['finds','Forage or catch bait',2,'bug']],
  wild:[['Seven-spot ladybird','wLadybird','In winter ladybirds often crowd together in a cool, dry corner.','Ladybird'],['Earwig','wEarwig','The mother guards her eggs and licks them clean.'],['Red mason bee','wBee','She lives alone, and lays her eggs in hollow stems and small holes.','Mason bee']],
  story:['Most bees in Britain live alone. They have no hive, so each mother looks for a small hole of her own.','A bundle of hollow stems is a fine bee hotel. Holes up to 12 mm wide suit them best.'],
  home:'Tie hollow stems in a bundle. Hang it in the sun, at least a metre up.',piece:'bughotel'},

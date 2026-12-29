@@ -113,19 +113,19 @@ art('goldmoon','...kkkkk... ..kgggkk... .kghgk..... kghgk..k... kghgk.kgk.. kghg
 art('gem','....kkk.... ...kuxxk... ..kuxxqqk.. .kuxwwqqsk. kuxwwqqsszk kxqqqqsss zk .kqqsssszk. ..ksssszk.. ...kzzzk... ....kkk....'.replace('sss z','sssz'))
 let game=null;
 const activities=[
- ['Bug hunt','bug','bugs'],['Forage','rock','search'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
+ ['Forage','rock','search'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
 ];
 function explore(){
  let t=tank(),p=t.pet,y=modalBox(286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
  txt(p?.name?profileOf(p.kind).game+'  /  '+(playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
- let w=i<2?84:56,x=i<2?X-85+i*86:X-85+(i-2)*57,v=i<2?y+32:y+86,locked=i>1&&!p?.name,nap=type==='feed'&&dozing(t);
+ let w=84,x=X-85+i%2*86,v=y+32+floor(i/2)*54,locked=i>0&&!p?.name,nap=type==='feed'&&dozing(t);
  frame(x,v,w,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+w/2,v+17,2);txt(nap?'Asleep':name,x+w/2,v+36,'b');
  hit(name,x,v,w,51,()=>{if(locked)return notify('Name a resident first');startGame(type)});
  if(type==='sport'&&!locked&&menuShut('Counter'))callMark(x+w-6,v-4)
  });
- txt('Snacks  ×'+(t.snacks||0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
+ txt('Live bait  ×'+(state.insects?.jar||[]).reduce((a,b)=>a+b,0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
  btn(out?'Map  /  Trap out '+trapClock(z):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
  if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+198);
@@ -133,15 +133,26 @@ function explore(){
  doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
 }
+// Feeding by hand takes something real: live bait for whoever eats it, and ripe food from the tank for the rest.
+// Snacks came from Bug hunt, which is gone. Any left over in an older save can still be used up.
+function handMeal(t){
+ let rows=mealRows(t),bait=rows.some(a=>a.bait);
+ return rows.find(a=>a.ok&&(a.id==='welcome'||(bait?a.bait:a.id==='tank')))||(t.snacks>0?{id:'snack',name:'Snack',icon:'food'}:null)
+}
+function handHint(t){
+ let p=t.pet,bait=mealRows(t).some(a=>a.bait);
+ return !hungry(t)?'Already full':bait?menuShut('Bait')?'Live bait opens later':'No live bait in the jar':'Its food is still growing'
+}
 // What can be lifted or parted to look for something.
 const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed','hornwort']:['rock','log','leaves','twigs'];
 function startGame(mode){
  let t=tank(),p=t.pet;
  if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');
  if(mode==='feed'&&dozing(t))return notify(napNote(t));
- if(mode==='feed'&&!t.snacks)return notify('Find snacks in Bug hunt');
+ let meal=mode==='feed'?hungry(t)&&handMeal(t):null;
+ if(mode==='feed'&&!meal){let full=!hungry(t),bait=mealRows(t).some(a=>a.bait);if(!full&&bait&&!menuShut('Bait'))openJars();else if(!full&&!bait)show('feed');return notify(handHint(t))}
  if(mode==='sport')mode=profileOf(p.kind).style;
- dismiss();tool='';actionUntil=0;game={mode,t,score:0,at:T,step:T,seed:floor(Math.random()*1000),done:false,streak:0};rollRound()
+ dismiss();tool='';actionUntil=0;game={mode,t,score:0,at:T,step:T,seed:floor(Math.random()*1000),done:false,streak:0,...(meal&&{meal})};rollRound()
 }
 function rollRound(){
  let g=game;g.step=T;g.seed+=31;let r=rng(g.seed);
@@ -153,17 +164,19 @@ const PLAYWAIT=3*HR,PLAYS=5;
 function playRest(p,day=ledger()){let ms=untilNext(p.playPaid,PLAYWAIT);return day.plays>=PLAYS?'Coins again tomorrow':ms?'Coins again in '+timeToGrow(ms/HR):''}
 function winGame(g){
  if(game!==g||g.done)return;g.done=true;let t=g.t,p=t.pet,kind=g.mode,day=ledger(),msg='';
- if(kind==='bugs'){let prev=t.snacks||0;t.snacks=min(9,prev+2);msg=t.snacks>prev?'Snacks  +'+(t.snacks-prev):'Snack box full'}
- else if(kind==='search'){
+ if(kind==='search'){
  let k=(t.water?['gravel','sand','pondweed']:['leaves','twigs','moss'])[g.seed%3];
  if(day.digs<3){day.digs++;let find=searchFind(t,now(),'forage');t.bag[k]++;t.history=[];msg=stock[k][0]+' found!';if(day.digs===3){unlockDecor('crystal');msg='Found a crystal!'}if(find)msg='Found '+find+'!'}
  else msg='All finds collected today'
  }else if(kind==='feed'){
- let meal=!p.feeds||p.food<=65;mealAt(t,p,tileAt(X,Y+12));t.snacks--;p.food=min(100,p.food+35);p.fun=min(100,p.fun+10);kindCare(p,now());bondGain(p,3);msg='Snack shared';thought(p,now(),'A snack from your hand!','food');if(meal)recordMeal(t,p)
+ let at=tileAt(X,Y+12);
+ if(g.meal.id==='snack'){mealAt(t,p,at);t.snacks--;p.food=min(100,p.food+35);kindCare(p,now());recordMeal(t,p);thought(p,now(),'A snack from your hand!','food');msg='Snack shared'}
+ else if(!giveMeal(t,g.meal.id,at)){g.done=false;leaveGame();return}else msg=g.meal.bait?g.meal.name+' eaten!':'A meal from your hand!';
+ p.fun=min(100,p.fun+10);bondGain(p,3)
  }else{
  care(t,'play');let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n}msg=n?'Great play!  +'+n+' coins':'Great play! That was just for fun.';progress('games')
  }
- if(['bugs','search'].includes(kind))progress('finds');
+ if(kind==='search')progress('finds');
  g.result=msg;until=0;fx('win');save()
 }
 function pointGame(g,x,y,n){
@@ -172,7 +185,7 @@ function pointGame(g,x,y,n){
 }
 function activityLayer(t){
  let g=game;if(!g||g.t!==t){leaveGame();return}
- if(!t.pet&&!['search','bugs'].includes(g.mode)){leaveGame();return}
+ if(!t.pet&&g.mode!=='search'){leaveGame();return}
  hits=hits.filter(h=>h.y<33&&!['Explore','Watch'].includes(h.label));
  let mode=g.mode,p=t.pet,a=T-g.step,r=rng(g.seed),target=mode==='feed'?1:mode==='search'?1:3;
  let name=activities.find(v=>v[2]===mode)?.[0]||profileOf(p.kind).game,help='',y=Y+77;
@@ -184,26 +197,21 @@ function activityLayer(t){
  for(let d of [-1,1])for(let e of [-1,1]){
  let u=X+74*d,v=Y+54*e;rect(u-(d>0?10:0),v,12,2,'w');rect(u,v-(e>0?10:0),2,12,'w')}
  }else if(mode==='feed'){
- help='Drag the snack from the gold circle to '+p.name+'.';let [x,v]=[g.px??X-50,g.py??Y+39];
+ help='Drag the '+(g.meal.bait?g.meal.name.toLowerCase():'food')+' from the gold circle to '+p.name+'.';let [x,v]=[g.px??X-50,g.py??Y+39];
  if(g.px==null){oval(x,v,17,17,'b');oval(x,v,16,16,'g');oval(x,v,14,14,'w');
  let z=v-24+sin(T*5)*2;for(let j=0;j<5;j++)rect(x-5+j,z+j,11-2*j,1,'g')}
- spr('food',x,v,2);
+ if(g.meal.bait)baitSprite(g.meal.k,true,x,v,2);else spr(g.meal.icon,x,v,2);
  hit('Drag snack',X-70,Y+20,40,40,()=>notify('Drag to your resident'),'snack')
  }else if(mode==='search'){
  help=t.water?'Look behind the stones and the weed. Three finds a day. Look out for a crystal!':'Lift a rock, twig, log or leaf pile. Three finds a day. Look out for a crystal!';
  for(let [i,b] of t.cells.entries())if(hidey(t).includes(b.o)){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
- }else if(mode==='bugs'||mode==='catch'){
- help=mode==='catch'?p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Perch'?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.':'Find three little insects for two snacks.';
- let count=mode==='bugs'?3:1;
- for(let i=0;i<count;i++){
- let dx=r(110)-55,dv=r(90)-45,ph=(a+r(10))%3/3;
- let x=X+dx+sin(a*3+i)*(mode==='catch'?14:5),v=Y+dv+sin(a*4+i)*5;
- if(mode==='catch'){x=X+sin(a*2)*48;v=Y+cos(a*3.4)*33}
- spr(mode==='catch'?{Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp'}[p.kind]||'bug':'bug',x,v,2);
- playHit('Catch '+i,x,v,()=>good(x,v),28)
- }
+ }else if(mode==='catch'){
+ help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Perch'?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
+ let x=X+sin(a*2)*48,v=Y+cos(a*3.4)*33;
+ spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp'}[p.kind]||'bug',x,v,2);
+ playHit('Catch 0',x,v,()=>good(x,v),28)
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;
  help=sequence?p.kind==='Crucian carp'?'Follow the lily pads. Tap them in the order they light up.':p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':p.kind==='Earthworm'?'Drum like rain. Tap the drops in the order they fall.':'Tap the flowers in the order they flash.':'Remember which '+(p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'mushroom':p.kind==='Bullhead'?'stone':'leaf')+' hides the '+({'Moss sprite':'sprite',Hedgehog:'beetle','Field mouse':'seeds','Hermit crab':'crab',Bullhead:'grub'}[p.kind]||'woodlouse')+'. Tap it once covered.';
@@ -233,7 +241,7 @@ function activityLayer(t){
  frame(X-91,y,182,57,'w','d','g');txt(name,X-81,y+6,'c','left');
  if(!g.done&&mode==='photo'&&introOpen('snaps')){let a=snapNow(t)[0];txt(a?snaps[a][0]+'!':'Challenges '+snapCount()+'/'+snapIds.length,X+79,y+6,a?'j':'c','right')}
  if(!g.done&&mode!=='photo')txt(g.score+'/'+target,X+79,y+6,'j','right');
- if(g.done){txt(g.result,X,y+23,'j');txt(!['bugs','search','feed','photo'].includes(g.mode)&&p&&playRest(p)||'Saved to your habitat',X,y+37,'c')}
+ if(g.done){txt(g.result,X,y+23,'j');txt(!['search','feed','photo'].includes(g.mode)&&p&&playRest(p)||'Saved to your habitat',X,y+37,'c')}
  else textBlock(help,X,y+20,162,'b','center',10);
  btn(g.snap?'See it':'Done',X-90,H-38,53,29,()=>{let k=g.snap;leaveGame();if(k)openSnaps(snapPick)},'gold');
  btn(g.done?'Again':mode==='photo'?'Shutter':'Activities',X-33,H-38,123,29,()=>{
@@ -251,7 +259,7 @@ function gameMove(d,x,y){
 function gameEnd(d,x,y){
  let g=game;if(!g)return;
  if(d.drag==='snack'){
- let m=motion(g.t);if(Math.hypot(x-m.x,y-(m.y-m.lift))<24)winGame(g);else{delete g.px;delete g.py;notify('Try the snack again')}
+ let m=motion(g.t);if(Math.hypot(x-m.x,y-(m.y-m.lift))<24)winGame(g);else{delete g.px;delete g.py;notify('Try again')}
  }else if(d.drag==='path'){
  if(g.idx===4){delete g.path;pointGame(g,x,y,3)}g.idx=0
  }
@@ -265,7 +273,7 @@ function ledger(){
  return state.dayBook
 }
 const goals=[
- ['finds','Finish two hunts',2,6],['photos','Take a photo',1,6],['games','Win a pet game',1,8],
+ ['finds','Forage or catch bait',2,6],['photos','Take a photo',1,6],['games','Win a pet game',1,8],
  ['jobs','Tend 8 chores',8,35],['green','Reach 6 greenery',6,25]
 ];
 // Nature Weeks take the place of the two weekly goals once they open.

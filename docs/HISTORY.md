@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 73 · Real food by hand
+
+Bug hunt gave two snacks a win with no limit, so nobody needed live bait. The user asked for it to go, and for hand feeding to use live bait.
+
+- **Bug hunt is gone.** Explore has Forage, Hand feed, Play and Photo.
+- **Hand feed** asks `handMeal`: the free first meal, then live bait for anybody who eats it, or ripe food from the tank for plant eaters, who would otherwise never be fed by hand. It goes through `giveMeal`, so it is a full meal and uses up what it takes. It still adds a little bond and fun.
+- **With nothing to give** it opens the bait jars, or the Feed page for plant eaters, and says why. The free scraps and the sip of water on the Care pages are still there, so nobody can be stuck.
+- **Snacks left in an older save** (`t.snacks`) are used once there is nothing better. No more are made.
+- **The daily goal and the nature week step keep the id `finds`** and now count foraging and catching young bait (`catchYoung`).
+
 ## Phase 72 · Everything in one shop
 
 Styles used to be free with each shop rank and sat on pages of their own. Now all shopping starts from the Shop button.

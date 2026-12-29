@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.72.0';
+const VERSION='0.73.0';
 const CHANGES=[
+ ['0.73.0','Real food by hand',[
+  'Hand feed now uses live bait from your jar, and makes a full meal.',
+  'Plant eaters take ripe food from their own tank instead.',
+  'Bug hunt has gone from Explore. Catch bait on the Wildlife map.',
+  'Goals that asked for hunts now count foraging and catching bait.']],
  ['0.72.0','Everything in one shop',[
   'Tank, Counter and Floor: three buttons in the shop, for everything you can buy.',
   'Each wallpaper, awning, light and view now has a price. Buy it once, use it anywhere.',

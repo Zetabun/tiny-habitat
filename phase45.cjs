@@ -51,8 +51,8 @@ function run(){
  for(let i=0;i<6;i++){startGame('photo');capture(t,game);capture(t,game);leaveGame()}
  assert.equal(state.log.Cricket.pics.length,4);assert.equal(state.coins,photoCoins+5);assert.ok(valid(JSON.parse(JSON.stringify(state))));
  console.log('Photo retention and one-time behaviour bonus passed');
- t=loadPet('Cricket');startGame('bugs');for(let i=0;i<3;i++)tap('Catch 0');
- assert.equal(t.snacks,2);leaveGame();startGame('feed');gameEnd({drag:'snack'},X,Y+12);assert.equal(t.snacks,1);assert.equal(t.pet.food,83);leaveGame();
+ t=loadPet('Cricket');insectary().jar[0]=2;draw();
+ startGame('feed');gameEnd({drag:'snack'},X,Y+12);leaveGame();
  for(let i=0;i<4;i++){startGame('search');tap('Search 13');leaveGame()}
  assert.ok(fitted('crystal'));assert.equal(ledger().digs,3);
  visitCounter();tap('Goals');let coins=state.coins;tap('Claim');assert.equal(state.coins,coins+6);tap('Paid');assert.equal(state.coins,coins+6);
