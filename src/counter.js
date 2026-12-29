@@ -92,7 +92,7 @@ function potPlant(x,y,k){
  else{rect(x-2,y-13,5,4,'a');rect(x-1,y-13,3,3,'j');for(let [d,n] of [[-1,8],[1,8],[-1,4],[1,4]]){for(let i=0;i<n;i++){let v=y-11-round(sin((i+1)/n*2.2)*n*.8);rect(x+d*i,v,2,2,'a');rect(x+d*i,v-1,2,1,i%2?'l':'j');if(i%3===1)dot(x+d*i,v-2,'m')}}}
 }
 // The counter's own wall is plain and light, so the window, the keeper and the buttons stand out. Each has a base, a seam, a deeper tone for the band behind the counter and a line.
-const roomWalls=[['#dcc79b','#d2bb8d','#c3a577','#a98a60'],['#b9d3cd','#adc8c2','#8fb0ac','#6f9290'],['#e3bfae','#d9b3a2','#c6988a','#a6776c'],['#e6cf8d','#dcc37e','#c9a962','#a88746']];
+const roomWalls=[['#dcc79b','#d2bb8d','#c3a577','#a98a60'],['#b9d3cd','#adc8c2','#8fb0ac','#6f9290'],['#e3bfae','#d9b3a2','#c6988a','#a6776c'],['#e6cf8d','#dcc37e','#c9a962','#a88746'],['#cfe0ea','#bcd3e0','#9ab8c9','#7698ad'],['#cfe0bd','#bdd2a9','#9db88a','#7c986a'],['#aeb6e0','#9aa3d3','#7780b4','#565f94']];
 function roomWall(x,y,w,h){
  let k=pick(1),a=roomWalls[k];rect(x,y,w,h,a[0]);for(let i=23;i<w;i+=23)rect(x+i,y,1,h,a[1]);
  if(k)for(let j=10,n=0;j<h-4;j+=16,n++)for(let i=n%2?23:12;i<w-4;i+=23){rect(x+i-1,y+j,3,1,a[1]);rect(x+i,y+j-1,1,3,a[1]);if(k>1)dot(x+i,y+j,a[2])}
@@ -191,8 +191,8 @@ function room(){
  label('Goals',X-55,desk+4,52,()=>show('goals'));label('Book',X+53,desk+4,52,()=>{tab=0;show('book')});
  {let name=keeperName(),w=max(38,tw(name)+10);w+=w%2;frame(X-w/2,desk-3,w,15,a[0],a[3],a[2]);txt(name,X,desk+1,'h')}
  drawer(X-88,face,84,'Supplies','moss',()=>{if(!tank())return notify('Buy a tank first');scene='home';openSupplies()});
- drawer(X+4,face,84,'Decor','gem',door('Decor',()=>show('decor')),menuShut('Decor'));
- tiles(X-93,ground,186,h-ground-2);alpha(.45,()=>rect(X-93,ground,186,h-ground-2,['#8f4d3d','#7f9f8a','#b9695f','#474d6c'][pick(2)]));alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
+ drawer(X+4,face,84,'Decor','gem',door('Decor',()=>openCounterShop()),menuShut('Decor'));
+ tiles(X-93,ground,186,h-ground-2);alpha(.45,()=>rect(X-93,ground,186,h-ground-2,['#8f4d3d','#7f9f8a','#b9695f','#474d6c','#5f8f4d','#8a5634','#2b2f66'][pick(2)]));alpha(.3,()=>rect(X-93,ground,186,4,'k'));alpha(.15,()=>rect(X-93,ground+4,186,3,'k'));
  if(state.noBarrel){alpha(.35,()=>rainBarrel(X-46,floorY+3,0));callMark(X-30,floorY-34)}else rainBarrel(X-46,floorY+3);
  oval(X+46,floorY+2,23,4,'#24152f77');drawing('bigCompost',X+46,floorY-15);
  label(state.noBarrel?'Get barrel':'Water '+state.barrel+'/'+capacity(),X-46,floorY,84,()=>show('barrel'));
@@ -200,19 +200,4 @@ function room(){
  hit('Talk to '+keeperName(),X-26,desk-78,52,74,()=>show('goals'));
  nav();
  if(!state.interior&&!menuShut('Floor'))callMark(X+31,2,'New')
-}
-function decorView(){
- let y=hubBox(333,'Decor'),s=design(),rank=reputation();
- txt('Shop rank '+rank+'/6',X-80,y+2,'j','left');spr('coin',X+37,y+6);txt(state.coins,X+48,y+2,'b','left');
- keys(decor).slice(decorPage*6,decorPage*6+6).forEach((k,i)=>{
- let [name,cost,icon,level,from]=decor[k],v=y+20+i*37,owned=s.owned.includes(k),active=fitted(k),locked=rank<level;
- frame(X-86,v,172,35,'w','d','g');spr(icon,X-72,v+16);
- txt(name,X-60,v+8,'b','left');txt(owned?active?'On display':'Stored':k==='crystal'?'Forage 3 times':typeof from==='number'?from+' Moonlit species':from==='snaps'?'Photo challenges':from?noticeTitle(notices.find(q=>q.id===from)):locked?'Rank '+level:cost+' coins',X-60,v+20,'c','left');
- btn(owned?active?'Store':'Place':from||k==='crystal'?'Find':locked?'Locked':'Buy',X+31,v+5,50,24,()=>{
- if(owned){s.placed=active?s.placed.filter(a=>a!==k):[...s.placed,k]}
- else{if(typeof from==='number')return openAlbum('decor',k);if(from==='snaps'){let why=snapsShut();return why?notify(why):openSnaps(snapIds[0])}if(from)return openNotice(notices.find(q=>q.id===from));if(k==='crystal')return notify('Explore - Forage three times');if(locked)return notify('Complete goals to rank up');if(!state.tanks.length)return notify('Start with a tank');if(cost>state.coins)return notify('Save a few more coins');state.coins-=cost;unlockDecor(k)}
- dismiss();fx('win')
- },locked?'off':active?'gold':'green')
- });
- {let n=Math.ceil(keys(decor).length/6);btn('Page '+(decorPage+1)+'/'+n,X-85,y+244,84,23,()=>decorPage=(decorPage+1)%n,'green')};btn('Done',X+1,y+244,84,23,dismiss,'gold')
 }

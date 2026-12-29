@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 72 · Everything in one shop
+
+Styles used to be free with each shop rank and sat on pages of their own. Now all shopping starts from the Shop button.
+
+- **Three parts:** `partBar` has Tank (`shop`), Counter (`decor`) and Floor (`furnish`). They keep their old panel names and are `twins`, so moving between them is never a step back. The row waits for the first home, and each part for its own menu.
+- **A look is a group and a number** (`finishes`), kept as `group*10+number` in `state.looks`. Bought once with `takeLook`, then free to use for ever. `lookPrice` goes by the rank it needs: 20, 40, 60 or 80. The first of each group is free.
+- **Wallpaper (1) and floors (2) are shared** by the counter and every room, all seven of them. Each place still wears its own. The counter shows wallpaper as a light tint (`roomWalls`), so that it stays quiet.
+- **The night sky is never sold.** It comes from the Moonlit album. A room's own look is part of the price of the room.
+- **Older saves:** `firstLooks` gives every look their rank had opened, and any already in use. It runs once, when `looks` is missing. A new game starts with an empty list from `blank`.
+- **Trying on:** `wearing` sets `tryLook` and `tryDecor`, which `pick` and `fitted` ask first. It only lasts while the picture is drawn, so looking never changes the save.
+- Supplies need a tank, so Tank and My supplies go back to the habitat first (`toTank`). Furniture bought anywhere goes to the shop floor.
+- `phase690`, `phase700` and `phase710` made critters by chance, and 1 in 50 was Moonlit and paid its usual 100 coins. They now say `moonlit:false`.
+
 ## Phase 71 · Open days
 
 The third feature asked for with toys and photo challenges: a reason to look after several homes at once.

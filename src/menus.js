@@ -132,7 +132,7 @@ function nav(){
  frame(x,y+3,29,33,active?'y':shut?'D':'h',active?'j':shut?'B':'c',active?'m':shut?'C':'w');
  if(shut)menuLock(id,x+14,y+14);else if(id)spr(id,x+14,y+14);else chevron(x+15,y+10,!open);
  txt(id?s:open?'Close':'More',x+15,y+23,shut?'B':'k');
- if(shut){}else if(isFresh(s||'More'))callMark(x+15,y-6,'New');
+ if(shut){}else if(isFresh(s||'More')||s==='Shop'&&isFresh('Decor'))callMark(x+15,y-6,'New');
  else if(s==='Bays'){let n=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0);if(n)callMark(x+22,y-1,n)}
  else if(!id){if(!open){let n=menuGroups().flatMap(g=>g[1]).flatMap(a=>tileKeys(a[0])).filter(a=>calls.has(a)&&a!=='Floor'&&!menuShut(a)).length;if(!state.menus&&!state.menu&&openedUp())callMark(x+15,y-6,'New');else if(n)callMark(x+22,y-1,n)}}
  else if(calls.has(s))callMark(x+22,y-1);
@@ -143,7 +143,7 @@ function nav(){
 const NEWS=3;
 function goMenu(k){
  menuSeen(k);dismiss();
- if(k==='Map')openMap();else if(k==='Book'){tab=0;show('book')}else if(k==='More')openMenu();
+ if(k==='Map')openMap();else if(k==='Book'){tab=0;show('book')}else if(k==='More')openMenu();else if(k==='Decor')openCounterShop();
  else (hubTab(k)?.[3]||menuGroups().flatMap(g=>g[1]).find(a=>a[0]===k)[2])()
 }
 function menuNewsView(){
@@ -153,7 +153,7 @@ function menuNewsView(){
  list.forEach((k,i)=>{
  let h=tall[i],b=floor(h/2);frame(X-85,v,170,h,'w','d','g');
  frame(X-81,v+b-16,32,32,'y','j','m',3);if(menuInfo[k][0])spr(menuInfo[k][0],X-65,v+b);else chevron(X-65,v+b-3,true);
- txt(k,X-43,v+7,'j','left');if(!barMenus.includes(k))txt('in '+(keys(hubs).find(h=>h!==k&&tileKeys(h).includes(k))||'More'),X+79,v+7,'c','right');
+ txt(k,X-43,v+7,'j','left');if(!barMenus.includes(k))txt('in '+(k==='Decor'?'Shop':keys(hubs).find(h=>h!==k&&tileKeys(h).includes(k))||'More'),X+79,v+7,'c','right');
  textBlock(menuInfo[k][1],X-43,v+19,116,'b','left');hit('Open '+k,X-85,v,170,h,()=>goMenu(k));v+=h+4
  });
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')

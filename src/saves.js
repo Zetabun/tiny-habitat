@@ -1,5 +1,5 @@
 // The saved game: a new one, checking one, keeping it, and two open copies.
-function blank(now){return {v:1,coins:100,tanks:[],slots:1,current:0,known:[],notes:[],barrel:0,rain:now,day:dateKey(now),muted:false,guide:true,awards:[],temps:1,far:0}}
+function blank(now){return {v:1,coins:100,tanks:[],slots:1,current:0,known:[],notes:[],barrel:0,rain:now,day:dateKey(now),muted:false,guide:true,awards:[],temps:1,far:0,looks:[]}}
 function newTank(now,size=64){return {scraps:0,bin:[],fertiliser:0,cells:Array.from({length:size},()=>({})),bag:Object.fromEntries(materials.map(k=>[k,0])),paid:0,ever:false,last:now,plan:null,pet:null,chores:[],history:[],step:0,refund:0}}
 let state=blank(Date.now()),storageBad=false;
 const tank=()=>state.tanks[state.current],cell=(t,i)=>t.cells[t.cells[i]?.ref??i];
@@ -37,7 +37,7 @@ function validExtras(s,num){
  if(s.menus!=null&&(!obj(s.menus)||!['open','fresh','news'].every(k=>list(s.menus[k],a=>str(a)&&Object.hasOwn(menuInfo,a)))||s.menus.at!=null&&!Number.isFinite(s.menus.at)||s.menus.guest!=null&&!(num(s.menus.guest.n)&&num(s.menus.guest.at))))return false;
  if(s.dayBook&&(!record(s.dayBook)||!num(s.dayBook.digs)||!num(s.dayBook.plays)))return false;
  if(s.weekBook&&!record(s.weekBook))return false;
- if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validSnaps(s,num)||!validFair(s,num))return false;
+ if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validSnaps(s,num)||!validFair(s,num)||!validLooks(s.looks))return false;
  if(s.ribbons&&!list(s.ribbons,r=>r&&kinds.includes(r.kind)&&str(r.who)&&['Settled in','Well fed','Growing up','First week','Best friend'].includes(r.id)))return false;
  return list(s.tanks,t=>t&&(!t.bin||list(t.bin,num))&&num(t.scraps??0)&&(t.scraps??0)<10000&&num(t.snacks??0)&&num(t.dew??0)&&num(t.pet?.bond??0)&&['low','glum','grim','home'].every(k=>num(t.pet?.[k]??0))&&num(t.pet?.seed??0)&&Number.isSafeInteger(t.pet?.seed??0)&&
  (t.pet?.nest==null||Number.isInteger(t.pet.nest)&&t.pet.nest>=0&&t.pet.nest<t.cells.length)&&
@@ -145,6 +145,7 @@ function restoreWorld(s){
  while(list.length<c)list.unshift(r.at);r.past[q.id]=list
  }
  }
+ s.looks??=firstLooks(s);
  if(s.reserve)s.reserve.work??={};
  if(s.wild)s.moon??=newMoon(s);
  fillKin(s);growTree(s);

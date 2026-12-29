@@ -23,7 +23,7 @@ introDue=()=>''; // Moonlit catches have their own buttons. phase243.cjs covers 
  const quiet=()=>{toast='';until=0;zoom=null;state.ribbons=[];if(state.moon)state.moon.news=[]};
  // Looks in once with nothing open, so a waiting card appears. A card waits for any message on screen to fade.
  const rest=()=>{for(let i=0;i<4&&(!i||!panel&&until>clock);i++){panel=tool='';quiet();draw()}return panel==='menunews'?[...state.menus.news.slice(0,NEWS)]:[]};
- const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},tiles=()=>menuGroups().flatMap(g=>g[1]),all=()=>[...tiles().flatMap(a=>tileKeys(a[0])),'Guide','Routine'];
+ const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},tiles=()=>menuGroups().flatMap(g=>g[1]),all=()=>[...tiles().flatMap(a=>tileKeys(a[0])),'Guide','Routine','Decor'];
  const shut=()=>[...barMenus,...all()].filter(k=>menuShut(k)).sort();
  // ---- A brand new game: one thing to do, and no way into the shelf or anything else.
  const names=[...barMenus,...all()];

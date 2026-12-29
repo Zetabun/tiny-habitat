@@ -53,7 +53,7 @@ function run(){
  // One critter is not enough, and unnamed ones do not count.
  {one('Snail');state.intro={};state.tanks[1].pet.name='';assert(!snapsReady());assert.equal(introDue(),'');state.tanks[1].pet.name='Dot';assert(snapsReady())}
  // ---- The string of prints: hung, stored, and pointed to from Decor.
- {one('Snail');decorPage=2;show('decor');assert(sees('Photo string')&&sees('Photo challenges'));every(()=>{decorPage=2;show('decor');layout()});for(let n of [4,9]){fill(n);unlockDecor('prints');every(()=>{scene='room';panel='';layout()});scene='home'}decorPage=2;show('decor');assert(sees('On display'))}
+ {one('Snail');openCounterShop('prints');assert(sees('Photo string')&&sees('photo challenges'));every(()=>{openCounterShop('prints');layout()});for(let n of [4,9]){fill(n);unlockDecor('prints');every(()=>{scene='room';panel='';layout()});scene='home'}openCounterShop('prints');assert(has('Store'))}
  // ---- The hint: only for something that counts now, only while roll 1 is new.
  {let t=one('Snail');t.pet.name='Marmaduke123';let s=snapTip(t);assert(s[0][0].includes('would make a good photo'));assert(wrap(s[0][0],127).length<=4,s[0][0]);s[0][1]();assert.equal(game?.mode,'photo');leaveGame();fill(4);assert.equal(snapTip(t).length,0);delete state.snaps;state.intro={};assert.equal(snapTip(t).length,0)}
  // ---- Saves without it, with it, and damaged.

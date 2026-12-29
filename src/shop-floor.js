@@ -533,7 +533,7 @@ function arrangeBar(r){
  let on=!!r.items[arranging.pick],y=H-40;
  if(builtIn(r.items[arranging.pick]?.k)){let k=r.items[arranging.pick].k,to=k==='sunshelf'?-1:nextShelfRoom(k);btn(to<0?'Move room':'To '+interiorRooms[to][0].toLowerCase(),X-92,y,90,32,sendShelf,to<0?'off':'gold')}
  else if(on){btn('Turn',X-92,y,44,32,turnPiece,pieceInfo(r.items[arranging.pick].k)[7]?'gold':'off');btn('Store',X-46,y,44,32,storePiece,'gold')}
- else{btn('Furnish',X-92,y,48,32,()=>show('furnish'),'green');btn('Style',X-42,y,40,32,()=>show('roomstyle'),'gold')}
+ else{btn('Furnish',X-92,y,48,32,()=>openFloorShop(furnishTab>5?0:furnishTab),'green');btn('Style',X-42,y,40,32,()=>openFloorShop(6),'gold')}
  btn('Undo',X,y,44,32,undoRoom,arranging.undo.length?'gold':'off');btn('Done',X+46,y,46,32,()=>{arranging=null;fx('tap')},on?'green':'dark')
 }
 function floorKey(k){
@@ -552,7 +552,7 @@ function freeSpot(r,k){
  list.sort((p,q)=>p[0]-q[0]);let at=list.find(([,x,y])=>pieceFits(r.items,{k,x,y}));return at&&{x:at[1],y:at[2]}
 }
 function placePiece(k){
- let r=roomNow();if(!r||inStore(k)<1)return false;let at=freeSpot(r,k);if(!at){notify('No room for it here');return false}
+ if(inStore(k)<1)return false;if(scene!=='floor')openFloor();let r=roomNow();if(!r||inStore(k)<1)return false;let at=freeSpot(r,k);if(!at){notify('No room for it here');return false}
  arranging??={pick:-1,at:null,undo:[]};rememberRoom();r.items.push({k,...at});arranging.pick=r.items.length-1;dismiss();chime(830);notify('Drag it into place');save();return true
 }
 function buyPiece(k){
@@ -567,33 +567,3 @@ function sellPiece(k){
  let d=interiorData();if(inStore(k)<1||d.owned[k]<=(starterPieces[k]||0))return notify(inStore(k)<1?'Store it first':'It came with the shop');
  d.owned[k]--;state.coins+=floor(shopPieces[k][1]/2);if(arranging)arranging.undo=[];chime(920);save()
 }
-let furnishPage=0;
-function furnishView(){
- let y=modalBox(315,'Furnish'),list=keys(shopPieces).filter(k=>shopPieces[k][5]===furnishTab),k=furnishPick;
- spr('coin',X-79,y+6);txt(state.coins,X-70,y+2,'b','left');hearts(X+32,y+6,cosyLevel());
- furnishTabs.forEach((s,i)=>btn(s,X-86+[0,30,57,90,116,142][i],y+16,[29,26,32,25,25,30][i],21,()=>{furnishTab=i;furnishPage=0;furnishPick=keys(shopPieces).find(q=>shopPieces[q][5]===i)},i===furnishTab?'green':'gold'));btn('',X-14,y-3,28,17,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
- let page=shelfPage(list,6,furnishPage);if(page.pages>1)moreTile(X+30,y+114,56,70,page,()=>{furnishPage=page.page+1;furnishPick=shelfPage(list,6,furnishPage).items[0]});
- page.items.forEach((q,i)=>{
- let x=X-86+i%3*58,v=y+41+floor(i/3)*73,[name,cost,rank]=shopPieces[q],shut=reputation()<rank,n=inStore(q);
- frame(x,v,56,70,q===k?'y':'w',q===k?'j':'d',q===k?'m':'g');
- if(shut)alpha(.35,()=>furnishArt({k:q,x:0,y:shopPieces[q][4]?0:-1},x+28,shopPieces[q][4]?v+45:v+26,true));else furnishArt({k:q,x:0,y:shopPieces[q][4]?0:-1},x+28,shopPieces[q][4]?v+45:v+26,true);
- txt(name,x+28,v+49,'b');if(shut)txt('Rank '+rank,x+28,v+59,'r');else if(n)txt('Stored '+n,x+28,v+59,'j');else{spr('coin',x+19,v+63);txt(cost,x+27,v+59,'c','left')}
- hit(name,x,v,56,70,()=>furnishPick=q)
- });
- let [name,cost,rank,,,,desc]=shopPieces[k],n=inStore(k),shut=reputation()<rank,sell=n>0&&interiorData().owned[k]>(starterPieces[k]||0);
- textBlock(desc,X,y+190,170,'b','center',10);
- btn(shut?'Rank '+rank+' needed':'Buy',X-86,y+218,n?84:172,25,()=>buyPiece(k),shut||state.coins<cost?'off':n?'gold':'green','',cost);
- if(n)btn('Place',X+2,y+218,84,25,()=>placePiece(k),'green');
- btn(sell?'Sell':'On show '+onShow(k),X-86,y+247,84,25,()=>sell?sellPiece(k):notify(onShow(k)?'Store it first to sell it':'Buy one to put it on show'),sell?'gold':'off','',sell?floor(cost/2):0);
- btn('Back',X+2,y+247,84,25,dismiss,'dark')
-}
-// Styling keeps the room in view, so the sheet sits at the bottom.
-function roomStyleView(){
- let r=roomNow(),y=H-120;hits=[];if(!r)return dismiss();
- frame(X-92,y,184,116,'h','c','g',4);
- [['Walls',wallpapers[r.paper],()=>r.paper=nextStyle(r.paper,paperRank)],['Floor',floorings[r.floor],()=>r.floor=nextStyle(r.floor,floorRank)],['Trim',finishes[0][1+pick(0)],()=>cycleFinish(0)]].forEach(([s,v,fn],i)=>{
- txt(s,X-84,y+13+i*26,'b','left');btn(v+'  +',X-48,y+6+i*26,132,23,()=>{fn();fx('tap');save()},'gold')
- });
- txt(reputation()<3?'More at rank '+(reputation()+1):'Trim changes every room',X-84,y+94,'c','left');btn('Done',X+38,y+85,46,24,dismiss)
-}
-function nextStyle(k,list){do k=(k+1)%7;while(k===6?!moonOpen('nightsky'):list[k]>reputation());return k}

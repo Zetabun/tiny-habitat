@@ -83,7 +83,7 @@ function run(){
  let e=x=>({pointerId:1,button:0,preventDefault(){},clientX:x,clientY:600});let swipe=(a,b)=>{draw();canvas.onpointerdown(e(a));canvas.onpointermove(e(b));canvas.onpointerup(e(b))};
  roomNow().items=[];folk=[];swipe(300,120);assert.equal(roomID,1);swipe(120,300);assert.equal(roomID,0);swipe(200,230);assert.equal(roomID,0);startArranging();swipe(300,120);assert.equal(roomID,0);arranging=null}
  // Each room keeps its own look. Locked styles are skipped.
- {let d=floorOpen({rep:0});startArranging();show('roomstyle');for(let i=0;i<7;i++){draw();hits[0].fn();hits[1].fn();assert(paperRank[roomNow().paper]<=1&&floorRank[roomNow().floor]<=1);ok()}state.rep=18;let a=new Set,b=new Set;for(let i=0;i<6;i++){draw();hits[0].fn();hits[1].fn();a.add(roomNow().paper);b.add(roomNow().floor);draw()}assert.equal(a.size,6);assert.equal(b.size,6);assert.equal(shopData().styles[1],0,'The bays keep their wallpaper')}
+ {let d=floorOpen({rep:0});startArranging();state.looks=[];state.coins=5000;for(let g of [1,2])for(let k=1;k<6;k++){let done=takeLook(g,k,roomNow());assert.equal(!!done,lookRank(g,k)<=1);ok()}state.rep=18;let a=new Set,b=new Set;for(let k=0;k<6;k++){takeLook(1,k,roomNow());takeLook(2,k,roomNow());a.add(roomNow().paper);b.add(roomNow().floor);draw()}assert.equal(a.size,6);assert.equal(b.size,6);assert.equal(shopData().styles[1],0,'The bays keep their wallpaper')}
  console.log('Rooms, swiping and styles passed');
  // ---- Mabel walks round furniture and never through it.
  {let d=floorOpen({coins:99999});for(let k of ['books','stove','fountain','pen','palm','tub','armchair'])buyPiece(k);arranging=null;let r=roomNow();folk=[];T=10;draw();let m=folk.find(f=>f.id===6);assert(m);
@@ -132,7 +132,7 @@ function run(){
  for(let [w,h] of sizes)for(let at of [noon,noon+11*HR,noon-5*HR]){
  innerWidth=w;innerHeight=h;let d=floorOpen({coins:99999});clock=at;resize();let g=floorPlan();assert(g.y-g.top>=80&&g.y-g.top<=170,'Wall height '+(g.y-g.top)+' at '+w+' by '+h);assert(g.base<=H-46);
  d.rooms.push({paper:5,floor:4,items:[]},{paper:4,floor:5,items:[]});for(let k of pieces){d.owned[k]=2;for(let r of d.rooms){let at=freeSpot(r,k);if(at){r.items.push({k,...at});break}}}
- for(roomID=0;roomID<3;roomID++){folk=[];arranging=null;layout();startArranging();layout();for(arranging.pick=0;arranging.pick<roomNow().items.length;arranging.pick++){layout();count++}arranging.pick=-1;show('roomstyle');layout();dismiss();show('cosy');layout();dismiss();arranging=null}
+ for(roomID=0;roomID<3;roomID++){folk=[];arranging=null;layout();startArranging();layout();for(arranging.pick=0;arranging.pick<roomNow().items.length;arranging.pick++){layout();count++}arranging.pick=-1;openFloorShop(6);layout();dismiss();show('cosy');layout();dismiss();arranging=null}
  roomID=0;for(furnishTab=0;furnishTab<5;furnishTab++)for(let k of pieces.filter(k=>shopPieces[k][5]===furnishTab)){furnishPick=k;show('furnish');layout()}dismiss();show('newfloor');layout();dismiss();show('front');layout();dismiss();visitCounter();layout();
  state.interior.rooms.length=1;openFloor();changeRoom(1);layout();state.rep=0;layout();state.rep=0;roomID=0;for(furnishTab=0;furnishTab<5;furnishTab++){furnishPick=pieces.find(k=>shopPieces[k][5]===furnishTab);show('furnish');layout()}dismiss()
  }

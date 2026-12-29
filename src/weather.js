@@ -9,11 +9,10 @@ const decor={
  // For the first roll of photo challenges.
  prints:['Photo string',0,'camera',0,'snaps']
 };
-let decorPage=0;
 function design(){
  state.decor??={owned:[],placed:[]};return state.decor
 }
-const fitted=k=>state.decor?.placed?.includes(k);
+const fitted=k=>tryDecor===k||state.decor?.placed?.includes(k);
 function unlockDecor(k){
  let s=design();if(!s.owned.includes(k)){s.owned.push(k);s.placed.push(k)}
 }

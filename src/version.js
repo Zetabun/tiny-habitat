@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.71.0';
+const VERSION='0.72.0';
 const CHANGES=[
+ ['0.72.0','Everything in one shop',[
+  'Tank, Counter and Floor: three buttons in the shop, for everything you can buy.',
+  'Each wallpaper, awning, light and view now has a price. Buy it once, use it anywhere.',
+  'Tap a look to try it on in a little picture of your counter before you buy.',
+  'Every look you could already use is still yours, free.']],
  ['0.71.0','Open days',[
   'Show off three tanks to visitors every few days. Look for Events, under More.',
   'Six themes, from Happy homes to Family day, with rosettes for each and coins to earn.',

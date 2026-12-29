@@ -42,7 +42,7 @@ function run(){
  state=restoreWorld(old);assert.equal(reputation(),5);assert.equal(tank().tipDue,n+HR/2);assert.equal(shopData().name,'Mosswood');
  for(let [points,r] of [[0,1],[3,2],[6,3],[9,4],[12,5],[18,6],[67,6]]){
  state.rep=points;assert.equal(reputation(),r);
- for(let g=0;g<7;g++){shopData().styles[g]=0;for(let j=0;j<4;j++){cycleFinish(g);assert.ok(finishRank(g,pick(g))<=r)}}
+ for(let g=0;g<7;g++){shopData().styles[g]=0;state.looks=[];state.coins=9999;for(let k=1;k<4;k++){takeLook(g,k);assert.equal(ownsLook(g,k),finishRank(g,k)<=r);assert.ok(finishRank(g,pick(g))<=r)}}
  }
  t=tank();p=t.pet;c=state.coins;window.prompt=()=>null;
  state.rep=0;let speed=bedRate(t,stats(t),t.cells[3],3,n);
@@ -58,11 +58,11 @@ function run(){
  for(let f of [s=>s.street.styles[1]=88,s=>s.street.pages[0].kind='bad',s=>s.tanks[0].pet.moments.push(12),s=>s.street.served=22,s=>s.rep=-2,s=>s.tanks[0].tipDue=-1]){
  let bad=copy(keep);f(bad);assert.ok(!valid(bad))
  }
- scene='bays';openShopfront();tap('Style shop');tap('See bays');tap('My shop');tap('Visitors tab');tap('Shop tab');assert.ok(p.moments.includes(10));tap('Scrapbook  +3');tap('Older');tap('Newer');tap('Done');
+ scene='bays';openShopfront();tap('Visitors tab');tap('Shop tab');assert.ok(p.moments.includes(10));tap('Scrapbook +3');tap('Older');tap('Newer');tap('Done');
  meetCustomer();
  for(let [w,h] of [[320,568],[375,667],[393,852],[430,932],[768,1024],[1363,936]]){
  innerWidth=w;innerHeight=h;resize();
- for(let setting of ['', 'front','style','ranks','regulars','visitor','scrap','settings','room']){
+ for(let setting of ['', 'front','decor','furnish','ranks','regulars','visitor','scrap','settings','room']){
  scene=setting==='room'?'room':'bays';panel=setting==='room'?'':setting;check()
  }}
  console.log('Old rank and save migration, all perks, customisation, scrapbook retention, invalid saves and six screen sizes passed');
@@ -100,7 +100,7 @@ function run(){
  let prev=audio;audio.state='closed';unlockAudio();assert.notEqual(prev,audio);
  closeSound();delete window.AudioContext;soundTest();assert.equal(soundState,'Audio unavailable');
  console.log('Web Audio unlock, interruption, mute, wake, closed context and no-audio fallback passed');
- t=fresh();p=t.pet;shopData().name='Juniper';cycleFinish(0);p.food=20;t.cells[3].yieldPct=100;save()
+ t=fresh();p=t.pet;shopData().name='Juniper';state.coins+=100;takeLook(0,1);p.food=20;t.cells[3].yieldPct=100;save()
 }
 // No internet APIs, build dependencies, or external assets. Re-open with a running saved habitat.
 const html=fs.readFileSync(__dirname+'/dist/index.html','utf8');

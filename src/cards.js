@@ -161,7 +161,7 @@ function hintView(){
 function needFrameView(){
  let y=modalBox(188,'Show off your cards');frame(X-85,y,170,72,'#7ea98a','j','m');[['cardframe',-55],['cardstand',0],['cardboard',52]].forEach(([k,d])=>furnishArt({k,x:0,y:shopPieces[k][4]?0:-1},X+d,shopPieces[k][4]?y+58:y+35,true));
  textBlock('You need an empty frame, stand or case on the shop floor. Buy them under Furnish.',X,y+80,160,'b');
- btn('Back',X-85,y+118,84,28,()=>show('card'),'gold');btn('Shop floor',X+1,y+118,84,28,()=>{if(menuShut('Floor'))return notify(menuShut('Floor'));openFloor();dismiss();arranging={pick:-1,at:null,undo:[]};furnishTab=5;furnishPage=0;furnishPick='cardframe';show('furnish')},'green')
+ btn('Back',X-85,y+118,84,28,()=>show('card'),'gold');btn('Shop floor',X+1,y+118,84,28,()=>{if(menuShut('Floor'))return notify(menuShut('Floor'));openFloor();dismiss();arranging={pick:-1,at:null,undo:[]};openFloorShop(5)},'green')
 }
 // ---- On show. A card can only be in one place, so hanging it somewhere takes it down from anywhere else.
 function holders(){return (state.interior?.rooms||[]).flatMap((r,room)=>r.items.filter(a=>Object.hasOwn(cardSlots,a.k)).map(a=>({a,room})))}

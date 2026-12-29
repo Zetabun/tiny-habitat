@@ -3,7 +3,7 @@ function reputation(){let n=state.rep||0;return n>=18?6:min(5,1+floor(n/3))}
 // The shop keeps goal credit from 4.7. Requests require an explicit action, tips never spend stock.
 const ranks=[
  ['Newcomer',0,'Open for visitors and collect tips.'],
- ['Critter Keeper',3,'Bunting and new shop finishes.'],
+ ['Critter Keeper',3,'Bunting and more looks in the shop.'],
  ['Habitat Specialist',6,'Larger barrel holds 5 pours.'],
  ['Nature Expert',9,'Orchid window and brass fittings.'],
  ['Wildlife Sanctuary',12,'Pond filters halve algae growth.'],
@@ -259,7 +259,7 @@ function validStreet(s){
  let d=s.street;
  const y=d?.yarn;
  if(y!=null&&!(typeof y==='object'&&arr(y.n,6,a=>nat(a)&&a<=4)&&arr(y.at,6,nat)&&arr(y.r,6,Array.isArray)&&y.r.every((a,i)=>a.length===y.n[i]&&a.every(b=>b===0||b===1))&&Array.isArray(y.ok)&&new Set(y.ok).size===y.ok.length&&y.ok.every(a=>nat(a)&&a<6)))return false;
- if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,x=>nat(x)&&x<4)&&arr(d.regulars,6,nat)&&typeof d.day==='string'&&
+ if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,nat)&&d.styles.every((x,g)=>x<(g===1||g===2?7:4))&&arr(d.regulars,6,nat)&&typeof d.day==='string'&&
  [d.served,d.turn,d.next,d.tips,d.visits,d.passed,d.unread??0,d.miss??0].every(nat)&&d.served<=6&&
  (d.pages==null||Array.isArray(d.pages)&&d.pages.every(a=>a&&nat(a.id)&&a.id<12&&nat(a.n)&&kinds.includes(a.kind)&&nat(a.coat)&&a.coat<6&&validLook(a.look)&&(a.seed==null||nat(a.seed))&&
  typeof a.story==='string'&&a.story.length<220&&typeof a.name==='string'&&a.name.length<=12&&(!a.art||materials.includes(a.art))))))return false;

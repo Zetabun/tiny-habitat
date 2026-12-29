@@ -15,7 +15,7 @@ const swatches=[
  ['#8a3546','#af4a56','#f29382','#52233a','#68273e','i','o','r','i'],
  ['#98572f','#c58336','#ffdb77','#5f3630','#6d4824','y','y','e','g']
 ];
-function pick(n){return state.street?.styles[n]||0}
+function pick(n){return tryLook&&tryLook[0]===n?tryLook[1]:state.street?.styles[n]||0}
 const finishRank=(g,k)=>k===0?1:k===1?1:k===2?2:g===6?4:3;
 function timber(x,y,w,h,seed){
  let a=swatches[pick(0)],r=rng(seed);
@@ -23,7 +23,7 @@ function timber(x,y,w,h,seed){
  for(let j=0;j<w/8;j++)rect(x+r(w-10)+2,y+3+r(h-5),3+r(5),1,r(2)?a[1]:a[3])
 }
 function paper(x,y,w,h,k=pick(1)){
- let a=swatches[k];
+ if(k>3)return roomPaper(k,x,y,w,h);let a=swatches[k];
  rect(x,y,w,h,a[3]);
  for(let i=0;i<w-5;i+=10){
  rect(x+i,y,8,h,a[4]);rect(x+i,y,1,h,a[0]);
@@ -35,6 +35,7 @@ function paper(x,y,w,h,k=pick(1)){
  }
 }
 function tiles(x,y,w,h,k=pick(2)){
+ if(k>3)return roomFloor(k,x,y,w,h);
  let a=[['c','d'],['#4c746c','#b7d4ac'],['#bc6761','#d88b70'],['#373c57','#586080']][k];
  rect(x,y,w,h,'b');
  for(let j=0;j<h;j+=9)for(let i=0;i<w;i+=18){
@@ -148,7 +149,7 @@ function shopSign(top){
 
 function openShopfront(){show('front')}
 function frontView(){
- let s=shopData(),y=hubBox(314,s.name),r=reputation(),id=caller();
+ let s=shopData(),y=hubBox(281,s.name),r=reputation(),id=caller();
  frame(X-85,y,170,59,'w','d','g');spr('ribbon',X-68,y+17,2);
  txt('Rank '+r+'  '+ranks[r-1][0],X+13,y+9,'j');
  txt(nextRank(),X+13,y+25,'b');
@@ -156,11 +157,9 @@ function frontView(){
  rect(X-74,y+42,148,7,'b');rect(X-73,y+43,146,5,'p');rect(X-73,y+43,146*pct,5,'l');
  txt('Today  '+s.served+'/6 helped',X-81,y+67,'c','left');txt('All tips  '+s.tips,X+81,y+67,'c','right');
  btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,'green','heart');
- btn('Style shop',X-84,y+121,82,27,()=>show('style'),'gold','shop');
- btn('Rename',X+2,y+121,82,27,renameShop,'gold');
- btn('Ranks',X-84,y+154,82,27,()=>show('ranks'),'gold','ribbon');btn('Shopkeeper',X+2,y+154,82,27,openKeeper,'gold');
- btn('Scrapbook'+(s.unread?'  +'+s.unread:''),X-84,y+187,168,27,openMemories,'green','book');
- doorBtn('Floor','Shop floor',X-84,y+221,82,26,openFloor,'dark');btn('Tank bays',X+2,y+221,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
+ btn('Rename',X-84,y+121,82,27,renameShop,'gold');btn('Ranks',X+2,y+121,82,27,()=>show('ranks'),'gold','ribbon');
+ btn('Shopkeeper',X-84,y+154,82,27,openKeeper,'gold');btn('Scrapbook'+(s.unread?' +'+s.unread:''),X+2,y+154,82,27,openMemories,'green',s.unread?'':'book');
+ doorBtn('Floor','Shop floor',X-84,y+188,82,26,openFloor,'dark');btn('Tank bays',X+2,y+188,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')
 }
 function renameShop(){
  let s=shopData();
@@ -187,26 +186,4 @@ function customerBook(){
  hit(name,x,v,84,69,()=>openRegular(id));if(yarnReady(id))callMark(x+15,v-2,'New')
  });
  txt(practice?'Repeat requests pay 2 extra coins.':'Tap a visitor to follow their story.',X,y+237,'c')
-}
-function cycleFinish(g){
- let s=shopData(),k=(s.styles[g]+1)%4;
- if(finishRank(g,k)>reputation())k=0;
- s.styles[g]=k;fx('tap');save()
-}
-function styleView(){
- let y=modalBox(345,'Style your shop'),s=shopData();
- frame(X-86,y,172,66,'k','b','f');roomWall(X-83,y+2,166,61);canopy(X-82,y+1,164);
- tiles(X-83,y+52,166,11);timber(X-81,y+42,162,10,41);
- glass(X-30,y+10,60,32,true);
- rect(X-27,y+13,54,25,'t');tankScape(X-27,y+13,54,25);spr('grass',X-15,y+32);spr('flower',X+18,y+30);
- if(tank()?.pet)petSprite(tank().pet,X,y+29);else spr('leaf',X,y+29);
- rim(X-30,y+10,60,32,true);bayLight(X-52,y+9,y+42,true);bayLight(X+52,y+9,y+42,true);
- seasonal(X-77,y+11,154,32);
- finishes.forEach(([title,...choices],i)=>{
- let v=y+70+i*26;
- txt(title,X-81,v+7,'b','left');
- btn(choices[s.styles[i]]+'  +',X-12,v,96,23,()=>cycleFinish(i),'gold')
- });
- txt(reputation()<4?'Tap to cycle. More at ranks 2 to 4.':'Tap to cycle through finishes.',X,y+257,'c');
- btn('My shop',X-84,y+271,82,24,openShopfront,'green');btn('See bays',X+2,y+271,82,24,()=>{if(scene==='bays')dismiss();else changeView('bays')},'gold')
 }

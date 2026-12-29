@@ -31,7 +31,7 @@ function run(){
  const partner=t=>{let m=caughtOne(t.pet.kind,{name:'Moss',gender:t.pet.gender==='Male'?'Female':'Male'});state.wild.carrier=[];delete m.held;m.feeds=2;m.born=clock-6*DAY;m.food=m.drink=30;routine(t,m);initLife(m);t.mate=m;return m};
  const lum=c=>{let n=parseInt(c.slice(1),16);return (n>>16)*.3+(n>>8&255)*.59+(n&255)*.11};
  // ---- Every wallpaper is light and quiet: the seam is close to the wall, the band behind the counter a little deeper.
- assert.equal(roomWalls.length,swatches.length);
+ assert.equal(roomWalls.length,wallpapers.length);
  for(let [base,seam,band,line] of roomWalls){assert(lum(base)>170,'light '+base);assert(lum(base)-lum(seam)<20,'quiet '+seam);assert(lum(base)>lum(band)&&lum(band)>lum(line))}
  // ---- One Shop button, on the bar below, and the rest in two tidy columns. Every size, hour and decoration.
  {let t=resident('Snail');t.pet.name='Fern';quiet();

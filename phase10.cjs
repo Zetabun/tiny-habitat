@@ -64,7 +64,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  t=home(q.kind);let coins=state.coins;assert.equal(countsFor(t,t.pet),null);leave(t);assert.equal(popOf(q),q.need);assert.equal(state.coins,coins+60);assert.equal(state.reserve.news.length,0);openNotice(q);assert(sees('Thank you'));layout()}
  assert.equal(notices.filter(noticeDone).length,7);assert.equal(followed(),undefined);show('reserve');assert(sees('7 of 9 thriving'));state.slots=3;state.rack={n:1};state.tanks.push(newTank(clock),newTank(clock));state.known=kinds.slice();assert(nextGoal().s.includes('to help the reserve'));state.reserve.work=Object.fromEntries(notices.map(q=>[q.id,workCosts.map(()=>clock)]));ok();assert.equal(nextGoal(),null)}
  // ---- Gifts can be stored, and unfinished ones lead to their notice.
- {show('decor');decorPage=0;tap('Page 1/3');assert(sees('Pond garden'));layout();tap('Store');assert(!fitted('pads'));show('decor');tap('Place');assert(fitted('pads'));fresh();show('decor');decorPage=1;tap('Find');assert.equal(panel,'notice');assert.equal(noticeID,'frog');layout();ok();decorPage=0}
+ {openCounterShop();assert(sees('Pads'));tap('Pond garden');layout();tap('Store');assert(!fitted('pads'));tap('Place');assert(fitted('pads'));fresh();openCounterShop('pads');assert(sees('A gift for'));tap('Find');assert.equal(panel,'notice');assert.equal(noticeID,'frog');layout();ok()}
  console.log('Statuses, first release, all six notices, rewards and gifts passed');
  // ---- Following, goals and choosing the best resident in any bay.
  {let t=home('Woodlouse');leave(t);dismiss();state.slots=3;state.tanks.push(newTank(clock),newTank(clock));assert.equal(followed().id,notices[0].id);state.known=['Woodlouse','Hedgehog','Snail','Newt','Ladybird'];assert(nextGoal().s.includes('6 species to open the Orchard'));state.known.push('Firefly');assert.equal(followed().id,'hedgehog');assert(nextGoal().s.includes('Release 2 more healthy hedgehogs'));nextGoal().go();assert.equal(panel,'notice');
@@ -87,6 +87,6 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  if(full){state.reserve=newReserve(clock);for(let k of kinds)state.reserve.homes[k]=full*40;for(let q of notices)state.reserve.pop[q.id]=full===3?q.need:full-1}
  for(let known of [['Frog'],kinds.slice()]){state.known=known;show('reserve');layout();show('status');layout();show('goals');layout();show('wild');layout();for(let q of notices){openNotice(q);layout();doneID=q.id;if(full){show('restored');layout()}}}
  for(let k of kinds){openRed(k,'pet');layout();t.pet.kind=k;t.pet.name='Wwwwwwwwwwww';show('letgo');layout();profileTab=0;show('pet');profileTab=4;layout();if(state.log[k]){detail=k;show('detail');leafPage=3;layout();leafPage=0}}
- for(let k of ['pads','goldbloom','glowcap'])unlockDecor(k);decorPage=1;show('decor');layout();dismiss();layout()}}
+ for(let k of ['pads','goldbloom','glowcap'])unlockDecor(k);openCounterShop('glowcap');layout();dismiss();layout()}}
  console.log('Older saves, damaged saves and all new panels at seven sizes passed')
 }

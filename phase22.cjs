@@ -40,7 +40,7 @@ function run(){
  // ---- The chosen keeper and name are used everywhere, in every scene and at every size.
  for(let man of [false,true])for(let name of ['Jo','Rowan','Mary-Ann']){assert.equal(cleanKeeper(name),name);let t=resident('Frog');state.keeper={name,man};quiet();state.guide=true;ok();
  let mine=man?'keeperMan':'keeper',other=man?'keeper':'keeperMan';
- scene='home';draw();let a=art();assert(!a.includes(other));openShop('soil');assert(sees(name)&&!sees('Mabel'));assert(art().includes(mine));dismiss();
+ scene='home';draw();let a=art();assert(!a.includes(other));openShop('soil');assert(!sees('Mabel'));assert(art().includes(mine));dismiss();
  visitCounter();quiet();a=art();assert(a.includes(man?'bigKeeperMan':'bigMabel')&&!a.includes(man?'bigMabel':'bigKeeperMan'));assert(sees(name));every(layout);tap('Talk to '+name);assert.equal(panel,'goals');dismiss();
  openFloor();if(panel)assert(sees(name)||panel!=='newfloor');quiet();assert(has(name));tap(name);every(()=>{quiet();layout()})}
  for(let i=0;i<shopPieces.stool.length;i++)assert(!String(shopPieces.stool[i]).includes('Mabel'));
