@@ -12,6 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Four machines share the suites. Publishing waits for all four, and stops if any suite fails.
     strategy:
       fail-fast: false
@@ -27,20 +28,18 @@ jobs:
 
   browser:
     runs-on: ubuntu-latest
-    # The built game in real browsers. Webkit is the engine inside Safari.
+    timeout-minutes: 8
+    # The built game in real browsers. Webkit is the engine inside Safari. The image already has both, because installing
+    # webkit on a plain machine once hung for over twenty minutes. Its version must match the one installed below.
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     strategy:
       fail-fast: false
       matrix:
         engine: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Install the browser
-        run: |
-          npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Get Playwright
+        run: npm install --no-save --no-package-lock playwright@1.63.0
       - name: Play the game in it
         run: node tools/browser.cjs ${{ matrix.engine }}
 
