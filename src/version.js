@@ -1,7 +1,13 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.61.0';
+const VERSION='0.62.0';
 const CHANGES=[
+ ['0.62.0','Rare plants',[
+  'Clear all nine garden plots and a seed bank sends you rare seeds. There are eight real wild plants to grow, all in trouble in Britain.',
+  'Each needs its own care. Read the clue and choose what to do. A wrong guess does no harm.',
+  'Once a plant flowers, send its seed to three new wild patches.',
+  'Tap Plants in the garden to see how each one is doing, and how you can help in real life.'
+ ]],
  ['0.61.0','Ta-da!',[
   'Every find now opens with a ta-da. New species get a bigger one, and Moonlit critters have a tune all of their own.',
   'Hatchings, new pairs, releases, crow gifts, cards and other big moments have tunes too.',

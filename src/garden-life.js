@@ -114,9 +114,9 @@ function pottingView(){
 }
 // ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
 // Someone who has already met a critter or used a pot is told nothing.
-const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot']};
-const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':''};
-function seeYard(k){(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
+const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket']};
+const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':bedsOpen()&&!g.beds?'beds':''};
+function seeYard(k){if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
  let k=panel?'':yardNote();if(!k)return;
  // Along the bottom, unless whoever is hiding is down there.
@@ -125,16 +125,17 @@ function noteStrip(){
  hit(s,x,y,182,33,()=>{potID=0;seeYard(k)})
 }
 function yardHelpView(){
- let y=modalBox(330,'Garden help'),pots=potsOpen(),crows=crowsCome(),x=X-85;
- [['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day, and cleared plots stay clear.'],
- ['basketTrap','Basket','What you gather is free to use in your tanks. It is never sold.'],
- ['Snail','Critters','See the grass rustle? Tap it. Let the wild corner grow and more visitors come.'],
- ['plantPot','Pots',pots?'Grow wild plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots by the door.',!pots],
- ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows]].forEach(([icon,name,s,shut],i)=>{
-  let v=y+i*51;frame(x,v,170,48,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+24);else spr(icon,x+18,v+24);
-  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+15,130,'b','left',10)
+ let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
+ [['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
+ ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
+ ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
+ ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
+ ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
+ ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]].forEach(([icon,name,s,shut],i)=>{
+  let v=y+i*43;frame(x,v,170,41,shut?'p':'w','d','h');if(shut)menuLock(icon,x+18,v+20);else spr(icon,x+18,v+20);
+  txt(name,x+36,v+5,shut?'c':'j','left');textBlock(s,x+36,v+16,130,'b','left',10)
  });
- btn('Done',x,y+259,170,29,dismiss)
+ btn('Done',x,y+262,170,28,dismiss)
 }
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];
 function validGardenLife(s){

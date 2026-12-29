@@ -65,7 +65,7 @@ function validYard(s){
 }
 // ---- The scene.
 let yardFly=null,yardArt=null,guestCard='';
-function openYard(){let first=!state.yard;leaveGame();cameFrom=null;yard();growYard();hideCritter();scene='yard';tool='';zoom=null;arranging=null;dismiss();if(first)show('newyard');save()}
+function openYard(){let first=!state.yard;leaveGame();cameFrom=null;yard();growYard();growBeds();hideCritter();scene='yard';tool='';zoom=null;arranging=null;dismiss();if(first)show('newyard');save()}
 function yardArea(){let wall=clamp(floor(H*.17),58,92),top=36+wall,bottom=H-66,w=186;return {l:X-93,top,w,h:bottom-top,wall,pw:62,ph:(bottom-top)/4}}
 function plotPoint(i){let a=yardArea();return [round(a.l+a.pw*(i%3+.5)),round(a.top+a.ph*(floor(i/3)+.5))]}
 // Tussocks: a dark foot, then blades fanning out of it. Each has its own height and shade, so a plot is never one flat noise.
@@ -146,19 +146,20 @@ function garden(){
  if(phase==='Night'||phase==='Dusk')for(let u of [X-62,X+62,X]){let door=u===X;alpha(.5,()=>rect(u-(door?6:18),b-(door?43:34),door?19:36,door?43:21,'g'));alpha(.16,()=>{oval(u,door?b+10:b+4,door?22:28,door?14:10,'g')})}
  let left=yardLeft();
  g.plots.forEach((p,i)=>{
- let [x,y]=plotPoint(i),job=yardJob(i);if(job)hit(yardWork[job][0]+', plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>workPlot(i));else hit('Cleared plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>notify('All clear. Room for something later'));
+ let [x,y]=plotPoint(i),job=yardJob(i);if(job)hit(yardWork[job][0]+', plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>workPlot(i));else hit('Cleared plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>notify(bedsOpen()?'All clear':'All clear. Clear all nine for something special'));
  if(job&&left&&!panel&&g.find?.plot!==i){let v=round(y+a.ph/2-10);alpha(.92,()=>box(x-8,v-8,16,16,'k'));box(x-7,v-7,14,14,'h');spr({cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]in sprites?{cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]:'log',x,v)}
  });
- potScene();crowScene();rustle();
+ potScene();bedScene();crowScene();rustle();
  // Someone comes by if the garden suits them.
  let k=yardGuest();
  if(k){let i=k==='Song thrush'?g.plots.findIndex(p=>p.n>2):k==='Robin'?max(0,g.plots.findIndex((p,j)=>p.n&&yardPlan[j][p.n-1]==='lift')):guestSpot(k),[x,y]=plotPoint(i),fly=['Bumblebee','Ringlet'].includes(k),u=x+(fly?round(sin(T*1.3)*17):-13),v=y-6+(fly?round(cos(T*2.1)*6)-6:abs(sin(T*4))>.93?-2:0);
+ if(k==='Song thrush'&&bedsOpen()){u-=9;x-=9;y-=floor(a.ph/2)-13;v=y-6}
  if(k==='Song thrush'){oval(x-3,y+3,8,4,'k');oval(x-3,y+2,7,3,'B');rect(x-7,y,5,1,'D');dot(x+3,y+4,'d');dot(x+5,y+2,'h')}
  if(!fly)oval(u,v+6,6,2,'#24152f55');spr(yardGuests[k][0],u,v,1,!fly&&floor(T/5)%2===1);if(!g.seen[k]){let q=1+round(abs(sin(T*4))),z=v-13;rect(u-q,z,2*q+1,1,'g');rect(u,z-q,1,2*q+1,'g');dot(u,z,'w')}hit('Look at the '+k.toLowerCase(),u-13,v-13,26,26,()=>meetGuest(k))}
  // What was just gathered hops towards the basket.
  if(yardFly){let f=(T-yardFly.at)/.7;if(f>=1)yardFly=null;else spr(yardFly.k,yardFly.x+(X-70-yardFly.x)*f,yardFly.y+(H-56-yardFly.y)*f-sin(f*Math.PI)*26)}
  let v=H-65;frame(X-93,v,186,21,'c','b','e');
- btn('Basket',X-91,v+1,56,18,()=>show('gathered'),'gold','basketTrap');txt(left?left+(left===1?' job':' jobs')+' left':'Rest now',X-3,v+7,'w');btn('Guests '+yardSeen()+'/6',X+31,v+1,60,18,()=>show('guests'),'gold');
+ let more=!!state.yard.beds;btn('Basket',X-91,v+1,more?42:56,18,()=>show('gathered'),'gold',more?'':'basketTrap');if(more)btn('Plants',X-48,v+1,42,18,()=>show('rareplants'),'gold');txt(left?left+(left===1?' job':' jobs')+(more?'':' left'):more?'Rest':'Rest now',more?X+12:X-3,v+7,'w');btn('Guests '+yardSeen()+'/6',X+31,v+1,60,18,()=>show('guests'),'gold');
  {let u=W-78;frame(u,8,22,22,'e','c','f',3);txt('?',u+11,12,'w','center',2);hit('Garden help',u,8,22,22,()=>show('yardhelp'))}
  noteStrip();nav()
 }

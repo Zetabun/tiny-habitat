@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 62 · Rare plants
+
+**Asked for as plant preservation.** Clear all nine plots and the garden gets eight beds, one for each real wild plant in `rarePlants`. The ninth plot stays with the crows. Everything is in `src/rare-plants.js` and saved in `state.yard.beds`.
+
+- **Seeds** come one packet at a time, two days after the last was sown, from the commonest plant to the rarest. They are sent by a seed bank. The game must never suggest digging up or picking wild plants, and the list page says what the law is.
+- **Care** (`tendRare`): each of three steps has a clue and four choices. The right one uses one of the day's garden jobs. A wrong one costs nothing and nothing ever dies. A step then takes two days for a vulnerable plant, three for an endangered one and four for the lady's-slipper.
+- **Flowers** (`sendRare`): seed ripens every three days, up to three times, and goes to a wild patch. Patches belong to the story, like the reserve.
+- **Balance:** no coins, no items, no luck, and nothing to put in a tank. The rewards are the flowers, the facts and the tune. Tending takes jobs that had little left to do. All eight take about five weeks.
+- `rareTip` shows one hint at most, and only when something can be done.
+- In the garden they flower all year. The page says when they flower in the wild.
+
+Statuses and falls in range are from the 2025 Red List of British vascular plants, in JNCC's June 2026 data. The falls are over three generations. Grass-of-Parnassus (vulnerable) was looked up too, and is free for later.
+
+Sources: JNCC GB Red List dataset (hub.jncc.gov.uk) for all eight. Marsh marigold: plantlife.org.uk, wildlifetrusts.org, floodplainmeadows.org.uk. Scabious: butterfly-conservation.org, fas.scot. Basil thyme: plantlife.org.uk, butterfly-conservation.org, suffolkbis.org.uk. Globeflower: BSBI species account. Bird's-eye primrose: BSBI Teesdale report, eprints.glos.ac.uk, yorkshiredales.org.uk, Natural England. Pasqueflower: plantlife.org.uk, Oxford Plants 400, gwct.org.uk. Spring gentian: rhs.org.uk, teesdalemercury.co.uk, gardensillustrated.com. Lady's-slipper: ywt.org.uk, plantlife.org.uk, nationalparks.uk, britishandirishbotany.org. Law: Wildlife and Countryside Act 1981, section 13.
+
 ## Phase 61 · Ta-da!
 
 ### Tunes for big moments
