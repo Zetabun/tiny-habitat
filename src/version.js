@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.87.1';
+const VERSION='0.88.0';
 const CHANGES=[
+ ['0.88.0','Through the old gate',[
+  'Garden jobs are now done by hand: cut, rake, pull and lift. You get six a day.',
+  'Clear five plots to reach the far end. Build a path, a bird bath and a pond there.',
+  'Each one you finish brings new wild guests, and you can choose how it looks.',
+  'The map now shows where fish live, with a Fish tab that says how to catch them.']],
  ['0.87.1','A good night\'s rest',[
   'Garden jobs now come back at 5 am. Gardening after midnight used up the next day\'s.',
   'The crows, hidden critters and seeds for visitors follow the same day.']],

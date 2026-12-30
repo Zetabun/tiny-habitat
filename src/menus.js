@@ -69,7 +69,7 @@ const credits=[
  ['Status words',['Words such as Endangered are Red List categories, from The IUCN Red List of Threatened Species (iucnredlist.org) or a national or European red list.','Each status shows its place and the year it was published. Things change, so look up the latest before you rely on one.','British lists have a page of their own. It is next.']],
  ['British lists',['We checked these against the GB Red List data of June 2026, used under the Open Government Licence v3.','Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026.','The lists are the work of Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
  ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
- ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, Buglife, Plantlife, RHS, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC, BSBI, Garden Organic, Oxford University and RHS.']],
+ ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, British Dragonfly Society, Buglife, GWCT, Plantlife, RHS, Scottish Wildlife Trust, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC, BSBI, Garden Organic, Oxford University and RHS.']],
  ['Crows, burrows, finds',['For the crows: Audubon, the National Wildlife Federation and the University of Washington.','For the burrows: Mammal Society, Orthoptera Recording Scheme, University of Lancashire and USDA.','For the finds: British Geological Survey, Natural History Museum, Florida Museum and Portable Antiquities Scheme.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and your wild patches are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
@@ -95,7 +95,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(crowGift()||potCalls()||yardLeft()&&bedCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(crowGift()||potCalls()||yardLeft()&&bedCalls()||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
  if(!helped()&&caller()>=0)out.add('Counter');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');

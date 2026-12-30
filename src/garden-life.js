@@ -114,9 +114,9 @@ function pottingView(){
 }
 // ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
 // Someone who has already met a critter or used a pot is told nothing.
-const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket']};
-const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':bedsOpen()&&!g.beds?'beds':''};
-function seeYard(k){if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
+const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket']};
+const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':farOpen()&&!g.far?'far':bedsOpen()&&!g.beds?'beds':''};
+function seeYard(k){if(k==='far')return openFar();if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
  let k=panel?'':yardNote();if(!k)return;
  // Along the bottom, unless whoever is hiding is down there.
@@ -126,7 +126,7 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- helpRows(y,[['snip','Jobs','Tap a plot to clear it. You get '+YARDJOBS+' new jobs at 5 am.'],
+ helpRows(y,[['snip','Jobs','Clear plots by hand. You get '+YARDJOBS+' new jobs at 5 am.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
@@ -137,7 +137,7 @@ function yardHelpView(){
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];
 function validGardenLife(s){
  const g=s.yard,nat=(x,most=1e6)=>Number.isSafeInteger(x)&&x>=0&&x<=most;if(g==null)return true;
- return (g.look==null||typeof g.look==='string')&&(g.found==null||nat(g.found))&&(g.grown==null||nat(g.grown))&&
+ return validFar(g,nat)&&(g.look==null||typeof g.look==='string')&&(g.found==null||nat(g.found))&&(g.grown==null||nat(g.grown))&&
  (g.told==null||typeof g.told==='object'&&Object.entries(g.told).every(([k,v])=>Object.hasOwn(yardNotes,k)&&v===true))&&
  (g.find==null||nat(g.find.plot,11)&&Object.hasOwn(yardDwellers,g.find.at)&&!!g.find.critter&&Object.hasOwn(dwellerFacts,g.find.critter.kind)&&validGenes(g.find.critter,true))&&
  (g.pots==null||Array.isArray(g.pots)&&g.pots.length===POTS&&g.pots.every(q=>q===null||q&&Object.hasOwn(potPlants,q.k)&&nat(q.at,1e14)))

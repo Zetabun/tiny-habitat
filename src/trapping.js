@@ -34,8 +34,9 @@ let spotID=0,trapID=0,lureID=0,eggID=0;
 // Water spots only take the fish trap, and most spots on land never do.
 function fitTrap(s){
  if(wetSpot(s))trapID=FISHTRAP;
- else if(trapID===FISHTRAP&&!(fishOpen()&&fishPool(s).length))trapID=max(0,wildStock().traps.findIndex((a,i)=>a&&i!==FISHTRAP))
+ else if(trapID===FISHTRAP&&!(fishOpen()&&fishPool(s).length))landTrap()
 }
+function landTrap(){trapID=max(0,wildStock().traps.findIndex((a,i)=>a&&i!==FISHTRAP))}
 function buyGear(i,isBait){
  let w=wildStock(),cost=(isBait?lures:trapTypes)[i][2];
  if(!isBait&&w.traps[i])return false;

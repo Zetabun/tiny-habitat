@@ -4,7 +4,7 @@
 // Rows 5 to 7 of the tiles are the river bed, row 0 is the surface, and everything between is open water.
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
-const fishOpen=(s=state)=>s.known.length>=6||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
+const FISHNEED=6,fishWait=()=>'Fish can be kept once you have found '+FISHNEED+' species',fishOpen=(s=state)=>s.known.length>=FISHNEED||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
 function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!waterFits(t,p.kind)))&&(t.salt==null||typeof t.salt==='boolean'&&t.water!=null))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
@@ -314,10 +314,16 @@ function waterCareView(){
  if(spare)btn(t.salt?'Back to fresh water':'Make it seawater',x,y+285,170,23,openSeaTank,'gold','drop')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.
-const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap and set it at the Brook. It works like any other trap.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
+const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap. Set it at any spot on the map with a fish sign.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
+// Follows the player from the first news to the first catch, one thing at a time.
+function toFish(){mapSide=0;mapFish=true;spotID=2;if(state.wild.traps[FISHTRAP])trapID=FISHTRAP;openMap()}
 function openFishNews(){wildStock().fish=true;show('fishnews')}
 function fishTip(){
- if(!state.guide||!state.menus&&!state.known.length||!settledIn()||!fishOpen()||state.wild?.fish||state.wild?.traps[3]||state.tanks.some(t=>t.water!=null))return [];
+ if(!state.guide||!state.menus&&!state.known.length||!settledIn()||!fishOpen()||!noFishYet())return [];
+ let owned=state.wild?.traps[FISHTRAP],wet=state.tanks.some(t=>t.water===1&&!t.salt);if(state.wild?.set&&state.wild.set.trap===FISHTRAP)return [];
+ if(owned)return [['Your fish trap is ready to use. Tap here to set it at the Brook.',toFish]];
+ if(wet)return [['Your water tank needs a fish. Tap here to see how to catch one.',openFishNews]];
+ if(state.wild?.fish)return [];
  return [['You can keep fish now! Tap here to see how.',openFishNews]]
 }
 function fishNewsView(){
@@ -330,7 +336,7 @@ function fishNewsView(){
  bubble(x+78,y+58-round(T*9%42),2);bubble(x+84,y+58-round((T*9+20)%42),1);ripples(x+3,y+12,164);ctx.restore();
  textBlock('Three fish live in the Brook, and four more in the River and the Lake.',X,y+81,164,'b','center',10);
  fishSteps.forEach(([k,s],i)=>{let v=y+110+i*43;frame(x,v,170,40,'w','d','g');spr(k,x+16,v+20);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
- btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');spotID=2;trapID=FISHTRAP;openMap()},'green','');
+ btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');toFish()},'green','');
  btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0){changeView('bays');return notify(state.tanks.length<state.slots?'Buy a tank for your empty bay':'Open another bay for it first')}changeView('home',free);openWaterTank()},'gold','drop');
  btn('Got it',x,y+274,170,24,dismiss,'gold')
 }

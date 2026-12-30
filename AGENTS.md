@@ -1,14 +1,14 @@
 # Tiny Habitat
 
-Game version 0.87.1 · Phase 87 · 30 December 2026
+Game version 0.88.0 · Phase 88 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
-**Read only this page first.** Then use the table to open just the code, notes and tests for your task.
+**Read only this page first.** The table leads to the code, notes and tests for your task.
 
 ## How to find things
 
-- The game is written in `src`, one file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
+- The game is written in `src`, a file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
 - `head -qn1 src/*.js` says what each file is for.
 - `node tools/build.cjs --where rainBarrel` finds a function or constant. It also takes a line number from a test error.
 - Print one function: `awk '/^(async )?function rainBarrel\(/{p=1} p{print FNR": "$0} p&&/^}/{exit}' src/water.js`
@@ -37,7 +37,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `pottingView` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` | Phase 59 | phase590 |
-| The Back Garden: plots, jobs, guests, basket (never coins) | back-garden building store | `yard` `workPlot` `squareBasket` `yardGuests` `paintYard` | Phase 58 | phase580 |
+| The Back Garden: jobs by hand, projects, guests (never coins) | back-garden yard-work far-garden | `yard` `workPlot` `workDrag` `plotWork` `buildStep` `yardGuests` `paintYard` | Phase 88, Phase 58 | phase880 phase580 |
 | Living terrariums | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals. For everyone use `residents(t)`, never `[t.pet,t.mate]` | shoal shelves pairs time water-tank | `canJoin` `leadShoal` `shoalView` `tankName` `openWho` | Phase 85, Phase 56 | phase560 phase850 |
 | Water plants, pond book, help pages, water toys, snails | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
@@ -116,9 +116,9 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups). Anything only a browser can do is checked there.
-- The runner also stops on text that leaves its box, or under 7 units below a page's last button.
+- It also stops on text that leaves its box, or under 7 units below a page's last button.
 - **No test may depend on today's date.** Set `Date.now`.
-- `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.
+- `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. `dist` must match `src`.
 
 ## More detail
 

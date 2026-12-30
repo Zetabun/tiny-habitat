@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 88 · Through the old gate
+
+Asked for: more to do in the garden, cleaning it up and improving it, without it becoming a chore or a way to earn. Also reported: nothing explained how to get fish, and the map did not show where they live.
+
+- **Jobs by hand** (`yard-work.js`). A place to work is a hit with `.work`: what to do, whether it is ready, and what finishes it. `paint` draws the garden as it will be, and that picture shows through wherever the finger has been, so every job looks right without art of its own. Rubbing is remembered between strokes, pulling and lifting are not. A tap only says how. `workPlot(i)` still does a whole job at once, for tests and the balance player.
+- **Six jobs a day**, up from four. In two weeks of balance play the total stayed the same, about 43, because the plots run out sooner. Supplies, bays and ranks did not move.
+- **The far end** (`far-garden.js`) opens at five clear plots (`FARPLOTS`) and stays open. `state.yard.far` has one entry for each project: `n` steps done, `day` of the last one, `paid` for the next, and `look`. All optional, checked by `validFar`.
+- Each project takes **one step a day**, and a step is one of the day's garden jobs. Some steps cost coins and basket things, taken once and kept if the day runs out. **Projects cost 100 coins in all and never pay any.** Finishing one gives 40 XP and a line in the album.
+- **Nothing there falls apart or gets dirty.** Anything added later must keep to that.
+- A guest with a fifth value of `far` in `yardGuests` belongs to the far end. `guestsHere` splits the two places. The pond has a guest for every season.
+- **Fish on the map.** Land spots with fish have a fish sign on their tile and two tabs, Land and Fish (`mapFish`). The Fish tab says what opens fish, then how to catch one, then sets the trap. `fishTip` leads from the news to the first catch, one thing at a time.
+- **Sources.** Pied wagtail: BTO and The Wildlife Trusts. Bathing birds: RSPB and BTO. Male frogs under water in winter: Froglife. Southern hawker: British Dragonfly Society and The Wildlife Trusts. Grey heron: The Wildlife Trusts and GWCT. Clean, shallow bird baths: RSPB. Ramps in ponds: British Hedgehog Preservation Society, RSPCA and Shropshire Wildlife Trust. All in our own words.
+
 ## Phase 87.1 · A good night's rest
 
 Reported: the garden said "Enough for today" in the morning, after gardening the night before.
