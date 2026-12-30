@@ -8,10 +8,11 @@ const workActs={
  pull:[22,'Hold the twigs and pull them free','','tug','done Weed'],lift:[24,'Hold the log and push it up','','tug','done Weed'],
  weed:[120,'Rub over the weeds to pull them out','sprig','Rake','done Weed'],level:[120,'Swipe over the soil to rake it flat','rakeTool','Rake','done Rake'],
  dig:[110,'Rub over the ground to dig','trowel','leaves','done Weed'],lay:[110,'Rub along to lay each piece','rock','tap','done Scoop'],
+ heap:[110,'Rub to rake leaves over the top','leaves','Rake','done Rake'],
  fill:[1200,'Hold your finger down to pour','can','pour','splash']
 };
 let workLeft=null,workImg=null,yardPops=[];
-const RUBR={cut:9,rake:9,weed:11,level:12,dig:10,lay:10},workNow=()=>down?.work&&!down.spent&&down.trail?down:null;
+const RUBR={cut:9,rake:9,weed:11,level:12,dig:10,lay:10,heap:10},workNow=()=>down?.work&&!down.spent&&down.trail?down:null;
 function workHit(label,x,y,w,h,work){hit(label,x,y,w,h,()=>{if(work.ready())work.done()},'work');hits[hits.length-1].work=work}
 const workKey=w=>[w.key,W,H,seasonOf()].join();
 function beginWork(w){
@@ -57,7 +58,7 @@ function showPops(){
  let u=T-a.at,{x,y}=a,fade=min(1,(1-u)*2.5);if(u<0||u>=1)continue;
  if(calmOn()){alpha(fade*.8,()=>gleam(x,y-4,4));continue}
  alpha(fade,()=>{
- let [inks,n,wide,high]={cut:[['m','l','y','j'],26,46,54],rake:[['d','e','f','j'],22,44,46],pull:[['c','d','l'],14,40,56],lift:[['b','c','l','m'],16,38,40],weed:[['m','l','c','b'],22,44,54],level:[['c','d','D'],18,50,26],dig:[['b','c','d'],24,40,60],lay:[['C','D','w'],14,42,30],fill:[['x','q','w'],20,36,46]}[a.act];
+ let [inks,n,wide,high]={cut:[['m','l','y','j'],26,46,54],rake:[['d','e','f','j'],22,44,46],pull:[['c','d','l'],14,40,56],lift:[['b','c','l','m'],16,38,40],weed:[['m','l','c','b'],22,44,54],level:[['c','d','D'],18,50,26],dig:[['b','c','d'],24,40,60],lay:[['C','D','w'],14,42,30],heap:[['e','f','d','l'],24,44,46],fill:[['x','q','w'],20,36,46]}[a.act];
  bits(a,u,n,inks,wide,high,a.act==='cut'?1:2,a.act==='cut'?4:2);
  if(a.act==='pull')spr('twigs',x+round(u*22),round(y-thrown(u,96,130)),1,floor(u*9)%2>0);
  if(u>.12)[[-12,-8,0],[13,-12,.12],[1,-19,.24]].forEach(([p,q,w])=>gleam(x+p,y+q,round(4*sin(clamp((u-.12-w)/.5,0,1)*Math.PI))))

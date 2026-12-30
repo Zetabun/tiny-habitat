@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 89 · Lights at the far end
+
+Asked for: the second half of the garden plan. A bug hotel, a hedgehog house and lights, with a little upkeep that never becomes a chore.
+
+- Three more `projects`, made the same way as the first three. `needs` names a project that must be finished first, and `farShut` checks it: the lights stand beside the path. They cost 90 coins in all and pay none.
+- `project('lights').off` is the switch. The lamps come on by themselves after sunset. **The hawk-moth only comes when they are off**, because that is how it is: lights at night harm moths. Never add a guest that needs them on.
+- **The daily tidy** (`tidyNow`). One small thing each garden day once something is built, picked from the day itself so that it never changes while someone looks. It costs no job, gives one basket thing and the usual capped XP, and has no badge or reminder. **It is never more than one, and leaving it does no harm.** `state.yard.tidy` is the day it was last done.
+- The hedgehog sleeps in its house all winter. The Guests page has two pages at the far end.
+- Balance, 24 runs of two weeks against 0.87.1: bays, ranks and species open on the same days. A player who only opens the game in the evening made a perfect home less often (5 of 24, was 10 of 24). That may be chance. Look again if players say homes are hard to finish.
+- `heap` is a new way of working, for raking leaves over something.
+- **Sources.** Red mason bee: Buglife and the Natural History Society of Northumbria. Seven-spot ladybird: Yorkshire Wildlife Trust, The Woodland Trust and GWCT. Hedgehog houses: British Hedgehog Preservation Society and RSPB. Elephant hawk-moth: The Woodland Trust and UKMoths. Garden lights: Butterfly Conservation and RHS. All in our own words.
+
 ## Phase 88 · Through the old gate
 
 Asked for: more to do in the garden, cleaning it up and improving it, without it becoming a chore or a way to earn. Also reported: nothing explained how to get fish, and the map did not show where they live.

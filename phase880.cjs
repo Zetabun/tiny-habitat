@@ -26,7 +26,7 @@ function run(){
  const ev=(x,y)=>({pointerId:1,button:0,buttons:1,pointerType:'touch',preventDefault(){},clientX:(x+.5)*390/W,clientY:(y+.5)*844/H});
  // A finger down, along a path, and up unless it is held.
  const finger=(path,hold)=>{draw();canvas.onpointerdown(ev(...path[0]));for(let i=1;i<path.length;i++)for(let q=1;q<=6;q++)canvas.onpointermove(ev(...path[i].map((v,j)=>path[i-1][j]+(v-path[i-1][j])*q/6)));if(!hold)lift(path.at(-1));draw()},lift=p=>canvas.onpointerup(ev(...p));
- const garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true}},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
+ const first=['path','bath','pond'],garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true}},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
  const jobAt=(job,g)=>{let i=yardPlan.findIndex((a,j)=>a.includes(job)&&!wildPlots.includes(j)&&j>2&&j<9);g.plots[i].n=yardPlan[i].indexOf(job);return i};
  const strokes={cut:[[-24,-4],[0,4],[24,-4],[-8,0]],rake:[[-24,-4],[0,4],[24,-4],[-8,0]],pick:[[0,0],[26,-6]],lift:[[0,6],[0,-26]]};
  const ok1=()=>assert(valid(copy(state)),'state is valid');
@@ -59,7 +59,7 @@ function run(){
  // ---- Building. One step a day for each, one garden job a step, paid for once, and never a coin back.
  const far=(o={})=>{let g=garden(3,{far:o});farOn=true;return g},move={weed:[[-15,0],[15,2],[-15,4],[15,0],[-15,2],[15,4],[-15,0]],level:[[0,24],[0,-24],[4,24],[2,-24],[0,24]],dig:[[-24,0],[24,2],[-24,4],[24,0],[-24,2],[24,3]],lay:[[-20,20],[8,-20],[-6,20],[8,-20],[-6,20],[8,-20]]};
  let paid=[];{const og=gain;gain=(...a)=>{let v=og(...a);if(v)paid.push(a[0]);return v}}
- for(let k of projectIds){
+ for(let k of first){
   let g=far(),steps=projects[k].steps,day=0,spent=0;state.coins=500;g.basket={grass:6,leaves:6,twigs:6,moss:6};paid=[];
   for(let [name,act,coins=0,things={}] of steps){
    let [x,y]=farSpot(k),n=project(k).n,label=projects[k].name+': '+name;quiet();scene='yard';farOn=true;
@@ -81,7 +81,7 @@ function run(){
  // Not enough, and no jobs left, both say so. Paid steps keep.
  {let g=far({bath:{n:2}});state.coins=10;openProject('bath');assert(sees('You need a few more coins'));state.coins=50;assert(sees('Clear plots in the garden'));g.basket={grass:1};assert(payStep('bath'));assert.equal(state.coins,20);for(let i=0;i<6;i++)useJob();openProject('bath');assert(sees("All of today's garden jobs"));assert(!buildStep('bath'));assert(project('bath').paid);clock+=DAY;assert(buildStep('bath'));ok1()}
  // The page with all three, in every state.
- for(let n of [0,1,3,5]){far({path:{n:min(n,4)},bath:{n:min(n,4)},pond:{n}});show('projects');every(layout);for(let k of projectIds){show('projects');tap(projects[k].name);assert.equal(projectID,k);every(layout)}}
+ for(let n of [0,1,3,5]){far({path:{n:min(n,4)},bath:{n:min(n,4)},pond:{n}});show('projects');every(layout);for(let k of first){show('projects');tap(projects[k].name);assert.equal(projectID,k);every(layout)}}
  // Day, dusk, night and every season draw.
  for(let [m,h] of [[0,9],[3,13],[6,19],[9,23]])for(let n of [0,2,5]){far({path:{n:min(n,4),look:1},bath:{n:min(n,4),look:1},pond:{n,look:1}});clock=new Date(2026,m,14,h).getTime();every(()=>{for(let q=0;q<4;q++){T+=22;layout()}})}
  clock=noon;
@@ -89,8 +89,8 @@ function run(){
  {let who=(o,m,h)=>{far(o);clock=new Date(2026,m,14,h).getTime();return guestsHere(true).filter(k=>yardGuests[k][1]())},all3={path:{n:4},bath:{n:4},pond:{n:5}};
  assert.deepEqual(copy(who({},6,13)),[]);assert.deepEqual(copy(who({path:{n:4}},6,13)),['Pied wagtail']);assert.deepEqual(copy(who({path:{n:3},bath:{n:3},pond:{n:4}},6,13)),[]);
  assert.deepEqual(copy(who(all3,6,13)),['Pied wagtail','Blackbird','Common frog','Southern hawker']);assert.deepEqual(copy(who(all3,0,13)),['Pied wagtail','Blackbird','Grey heron']);assert.deepEqual(copy(who(all3,0,23)),['Blackbird']);assert.deepEqual(copy(who(all3,3,13)),['Pied wagtail','Blackbird','Common frog']);
- for(let k of guestsHere(true)){let m=k==='Grey heron'?9:6;far(all3);clock=new Date(2026,m,14,13).getTime();for(let q of guestsHere(true))if(q!==k)state.yard.seen[q]=clock;T=22*7+1;paid=[];every(layout);tap('Look at the '+k.toLowerCase());assert.equal(panel,'guest');assert(sees(k));every(layout);meetGuest(k);assert.deepEqual(paid.filter(a=>a==='guest'),['guest']);tap('Garden guests');assert(has(k));every(layout);tap('By the shop');assert(!has(k));every(layout);ok1()}}
- clock=noon;T=5;assert.equal(guestsHere(false).length,6);assert.equal(guestsHere(true).length,5);
+ for(let k of guestsHere(true).slice(0,5)){let m=k==='Grey heron'?9:6;far(all3);clock=new Date(2026,m,14,13).getTime();for(let q of guestsHere(true))if(q!==k)state.yard.seen[q]=clock;T=22*7+1;paid=[];every(layout);tap('Look at the '+k.toLowerCase());assert.equal(panel,'guest');assert(sees(k));every(layout);meetGuest(k);assert.deepEqual(paid.filter(a=>a==='guest'),['guest']);tap('Garden guests');assert(has(k));every(layout);tap('By the shop');assert(!has(k));every(layout);ok1()}}
+ clock=noon;T=5;assert.equal(guestsHere(false).length,6);assert.equal(guestsHere(true).length,9);
  for(let k of keys(yardGuests))assert(sprites[yardGuests[k][0]],k);
  // Before the gate opens, the page is as it was.
  {garden();show('guests');assert(!has('By the shop'));every(layout)}

@@ -176,13 +176,14 @@ function guestView(){
  let [icon,,,fact]=yardGuests[guestCard]||yardGuests[guestCard='Robin'],y=modalBox(214,guestCard);frame(X-85,y,170,62,'#cfe6a8','j','w');for(let q=0;q<24;q++)line(X-80+q*7,y+59,X-79+q*7+q%3,y+47-q*5%7,q%2?'j':'l');spr(icon,X,y+30,3);
  txt('A garden guest',X,y+70,'j');textBlock(fact,X,y+85,164,'b');btn('Garden guests',X-85,y+145,84,27,()=>{guestSide=!!yardGuests[guestCard][4];show('guests')},'gold');btn('Done',X+1,y+145,84,27,dismiss)
 }
-let guestSide=null;
+let guestSide=null,guestPage=0;
 function guestsView(){
  let two=farOpen(),up=two?24:0,far=two&&(guestSide??farOn),y=modalBox(321+up,'Garden guests')+up,g=yard();
- if(two)[['By the shop',false],['The far end',true]].forEach(([s,f],i)=>btn(s,X-85+i*86,y-up,84,20,()=>{guestSide=f},far===f?'green':'gold'));
+ if(two)[['By the shop',false],['The far end',true]].forEach(([s,f],i)=>btn(s,X-85+i*86,y-up,84,20,()=>{guestSide=f;guestPage=0},far===f?'green':'gold'));
  txt('Wild visitors, free to come and go',X,y+1,'c');
- guestsHere(far).forEach((k,i)=>{let [icon,,how]=yardGuests[k],v=y+14+i*39,met=!!g.seen[k];frame(X-85,v,170,37,met?'w':'p','d','h');spr(icon,X-70,v+18,1,false,met?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(met?k:'Not met yet',X-55,v+4,met?'j':'c','left');textBlock(met?'Met '+new Date(g.seen[k]).toLocaleDateString('en-GB')+'. Tap to read.':how,X-55,v+15,134,'b','left',10);if(met)hit(k,X-85,v,170,37,()=>{guestCard=k;show('guest')})});
- btn('Done',X-85,y+251,170,27,dismiss)
+ let list=guestsHere(far),pages=Math.ceil(list.length/6),each=pages>1?5:6;guestPage%=pages;
+ list.slice(guestPage*each,guestPage*each+each).forEach((k,i)=>{let [icon,,how]=yardGuests[k],v=y+14+i*39,met=!!g.seen[k];frame(X-85,v,170,37,met?'w':'p','d','h');spr(icon,X-70,v+18,1,false,met?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(met?k:'Not met yet',X-55,v+4,met?'j':'c','left');textBlock(met?'Met '+new Date(g.seen[k]).toLocaleDateString('en-GB')+'. Tap to read.':how,X-55,v+15,134,'b','left',10);if(met)hit(k,X-85,v,170,37,()=>{guestCard=k;show('guest')})});
+ if(pages>1)btn('More guests',X-85,y+251,84,27,()=>{guestPage++},'gold');btn('Done',pages>1?X+1:X-85,y+251,pages>1?84:170,27,dismiss)
 }
 function gatheredView(){
  // Everything that is not one of the four basics shares a tray below them, five to a row.

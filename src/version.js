@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.88.0';
+const VERSION='0.89.0';
 const CHANGES=[
+ ['0.89.0','Lights at the far end',[
+  'Three more garden projects: a bug hotel, a hedgehog house and lights for the path.',
+  'Four new guests may come. One of them only visits when the lights are off.',
+  'Touch a lamp to turn the lights on or off. They glow after sunset.',
+  'Something small to tidy may turn up at the far end each day. It can always wait.']],
  ['0.88.0','Through the old gate',[
   'Garden jobs are now done by hand: cut, rake, pull and lift. You get six a day.',
   'Clear five plots to reach the far end. Build a path, a bird bath and a pond there.',

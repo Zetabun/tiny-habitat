@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.88.0 · Phase 88 · 30 December 2026
+Game version 0.89.0 · Phase 89 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -37,7 +37,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `pottingView` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` | Phase 59 | phase590 |
-| The Back Garden: jobs by hand, projects, guests (never coins) | back-garden yard-work far-garden | `yard` `workPlot` `workDrag` `plotWork` `buildStep` `yardGuests` `paintYard` | Phase 88, Phase 58 | phase880 phase580 |
+| The Back Garden: jobs by hand, projects, guests (never coins) | back-garden yard-work far-garden | `yard` `workPlot` `workDrag` `plotWork` `buildStep` `tidyNow` `yardGuests` | Phase 89, Phase 88, Phase 58 | phase890 phase880 phase580 |
 | Living terrariums | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals. For everyone use `residents(t)`, never `[t.pet,t.mate]` | shoal shelves pairs time water-tank | `canJoin` `leadShoal` `shoalView` `tankName` `openWho` | Phase 85, Phase 56 | phase560 phase850 |
 | Water plants, pond book, help pages, water toys, snails | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
@@ -83,7 +83,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
 - Traps count up and never show the time left. Their odds climb over three hours, and no page may give away the catch.
 - A family is never forgotten when somebody leaves. Anything that removes a critter for good must call `leaveTree` (`remind` and `setFree` do).
-- Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
+- Weather sounds must be continuous (`weatherAir`). Never use repeated `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats. Keep the hook in `theme`, and the quiet between pieces.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
@@ -99,7 +99,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
 - `loadSave` runs once, at the end of `input.js`, after every file has loaded. Never check a save before that.
 - `advance` moves time on, for play and for time away. Never pay a reward from a drawing function.
-- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. A new menu needs a `menuInfo` rule. On screen, `Shop` reads Buy and `Floor` reads Shop (`menuName`).
+- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. New menus need a `menuInfo` rule. On screen, `Shop` reads Buy and `Floor` reads Shop (`menuName`).
 
 ## Standing release rule
 
@@ -107,9 +107,9 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 2. Set `VERSION` in `src/version.js`, `dist/version.json`, the version line above and the README title to the same number.
 3. Add a page at the top of `CHANGES`: the version, a short title, and up to four plain lines about what players will notice.
 4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page if a decision, name or suite changes.
-5. Add or extend a suite. Its first line says what it covers. Put it in the table.
+5. Add or extend a suite. Its first line says what it covers. Add it to the table.
 6. Look at the changed screens in a real browser, on a small and a tall phone.
-7. Run `node tools/keep-save.cjs` for `oldsaves`, then `node tools/test.cjs --twice`. Everything must pass both times.
+7. Run `node tools/keep-save.cjs` for `oldsaves`, then `node tools/test.cjs --twice`. All must pass both times.
 8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and the browser checks, and publishes only if all pass. Check that the live `version.json` has the new number.
 
 ## Tests
@@ -117,7 +117,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups). Anything only a browser can do is checked there.
 - It also stops on text that leaves its box, or under 7 units below a page's last button.
-- **No test may depend on today's date.** Set `Date.now`.
+- **No test may depend on today's date.** Set `Date.now`
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. `dist` must match `src`.
 
 ## More detail
