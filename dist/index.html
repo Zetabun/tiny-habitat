@@ -1672,8 +1672,12 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.80.0';
+const VERSION='0.80.1';
 const CHANGES=[
+ ['0.80.1','Clearer cleaning',[
+  'Every job in a tank now has its own picture: droppings, weeds, foggy glass and more.',
+  'Markers float a little higher, so you can see the mess below them.',
+  'The card under the tank names the job you picked.']],
  ['0.80.0','XP and shop ranks',[
   'You now earn XP for new species, happy homes, babies, visitors, goals and more.',
   'A bar under your tank shows your rank and what is left. Tap it to see every rank.',
@@ -3557,10 +3561,11 @@ function place(t,k,i,now=Date.now()){
 const notes={damp:['water','Damp soil','Each pair of damp soil tiles adds 1 moisture.'],mud:['soil','Mud','A second pour makes mud. Plants prefer a single pour.'],humus:['leaves','Humus','Leaf litter on damp soil adds an extra point of moisture.'],pool:['pond','Full pond','Six pours fill a pond and add 3 moisture.'],bask:['rock','Basking','A heat lamp turns a rock into a warm spot for a reptile.']};
 
 // Local-clock life cycle. Only exposure to the right conditions advances each chore.
+// What to do, the coins, the tool under the finger, the name on the card, and the picture on the marker. No two markers share a picture.
 const chores={
- Scoop:['Tap to scoop',3,'scoop'],Trim:['Swipe across the grass',4,'snip'],Mould:['Tap to remove mould',3,'brush'],
- Algae:['Rub back and forth',5,'sponge'],Wipe:['Rub the foggy glass',4,'sponge'],Weed:['Pull the weed upwards',3,'weed'],
- Rake:['Drag to rake',2,'rake'],Refill:['Hold to refill',2,'drop'],Trail:['Rub the snail trail',2,'sponge']
+ Scoop:['Tap to scoop',3,'scoop','Droppings','dropping'],Trim:['Swipe across the grass',4,'snip','Long grass','snip'],Mould:['Tap to remove mould',3,'brush','Mould','mouldPatch'],
+ Algae:['Rub back and forth',5,'sponge','Algae','sponge'],Wipe:['Rub the foggy glass',4,'squeegee','Foggy glass','squeegee'],Weed:['Pull the weed upwards',3,'weed','Weeds','weed'],
+ Rake:['Drag to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell']
 };
 const rewards={
  'Settled in':[30,'24 comfortable hours','A First home medal'],
@@ -3651,7 +3656,7 @@ function itemPanel(t){
  btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
  btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
  if(facts)btn('Facts',X+30,y+188,54,26,()=>pondIds.includes(k)?openPond(k,{t,i}):show('plantfact'),'gold');
- if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
+ if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green',chores[job.name][4]);
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
  else btn('My supplies',X-84,y+220,168,25,()=>openSupplies('water'),'gold');
@@ -4897,12 +4902,12 @@ function controls(t,c){
  hit('Hint',X-91,y,182,h,go)
  }else{
  frame(X-92,y,184,h,'h','c','w');
- let packMode=tool==='pack',id=careTool?(tool==='play'?'heart':tool==='drink'?'drop':tool):packMode?'crate':tool;
+ let packMode=tool==='pack',chore=tool==='brush'&&activeJob(t)?chores[task.name]:null,id=chore?chore[4]:careTool?(tool==='play'?'heart':tool==='drink'?'drop':tool):packMode?'crate':tool;
  frame(X-87,y+5,33,h-11,'g','d','w');spr(id,X-70,y+h/2,2);
  hit('Drag '+tool,X-87,y+4,34,h-8,()=>{if(!careTool&&materials.includes(tool))return openSupplies(tool);show('care')},careTool?'':'held');
- let label=careTool?tool==='brush'?'Clean':tool==='play'?'Play':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
+ let label=careTool?tool==='brush'?chore?chore[3]:'Clean':tool==='play'?'Play':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
  txt(label,X-49,y+6,'b','left');
- let help=careTool?tool==='brush'?(activeJob(t)?chores[task.name][0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?firstBuild(t)&&nextSupply(t)!==tool?'Enough! Lay more or tap Done.':'Drag across the tank to lay it.':'Green marks show free spots.';
+ let help=careTool?tool==='brush'?(chore?chore[0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?firstBuild(t)&&nextSupply(t)!==tool?'Enough! Lay more or tap Done.':'Drag across the tank to lay it.':'Green marks show free spots.';
  if(hover>=0&&!careTool)help=down?.laid?'Keep going, or let go.':canPlace(t,tool,hover)||'Release to place.';
  if(!packMode&&!careTool&&!left(t,tool))help='Empty. Buy more in Shop.';
  txt(help,X-49,y+18,'k','left');
@@ -5069,6 +5074,10 @@ art('sponge','..x...x... x...x...x. ..kkkkkkk. .khygyyygk kgyyefggfk kffgeefegk 
 art('rake','........kk ........ek .......dk. ......dk.. ..k..dk... .kCkkk.... k.kCCk.... ..k.kCk... .k..k.k... ...k.k....')
 art('weed','..j....j... .jmj..jmj.. .jmj.jmj... ..jljlj.... ...jlj..... ....j...... ...beb..... ..bdeeb.... .bd.be.b... ...b..b....')
 art('scoop','.......kk. ......kek. .....kek.. ....kek... ..kkkkk... .kDDCCk... kDCCCBk... kCCCBBk... kBBABk.... .kkkk.....')
+art('dropping','....kk..... ...kdck.... ...kccbk... ..kddccbk.. ..kbbbbbk.. .kdddcccbk. .kbbbbbbbk. kdddcccccbk kccccccccbk .kkkkkkkkk.')
+art('squeegee','kkkkkkkkkkk kxxxxxxxxxk kqqqqqqqqqk .kAAAAAAAk. ..kkkCkkk.. ....kfk.... ....kek.... ....kek.... ....kek.... ....kdk.... .....k.....')
+art('mouldPatch','...kkkk.... ..kDDDDkk.. .kDBDDDDDk. kDDDDBDDDk. kDBDDDDBDDk kDDDDBDDDDk .kDDDDDDBDk .kDBDDkDDk. ..kDDk.kk.. ...kk......')
+art('trailShell','...kkkkk... ..kfffffk.. .kfcccffek. .kfcffcfek. .kfcfcffek. .kffccffek. .kefffffek. .kkeeeekkkk kuuuuuuuuxk .kkkkkkkkk.')
 art('ribbon','..kkkkkk.. .kggggfgk. kggyhhggfk kghgffghfk kghfggfgfk kgfgffgffk .kffffffk. ..krrrrk.. .krroorrk. .krk..krk. .kk....kk.')
 art('lily','.....k..... ....kxk.... .kkkxxxkkk. .kwwgggwwk. ..kxgggxk.. ...kwxwk... ..kwkjkwk.. ..kk.j.kk.. .jl..j..lj. ..jljjjlj.. ....jjj....')
 art('feedplant','...jj..jj... ...jmljmj... ....jjjj.... ..kkkkkkkk.. .kddeeeeddk. kfgghmmmggfk kfgjmlljggfk kfglljjgggfk kfejggggggek .keeeeeeekk. ..kkkkkkk...')
@@ -8266,12 +8275,13 @@ function mess(t,build){
  if(id==='Mould')for(let u=-1;u<=1;u++){oval(x+u*4,y+2*sin(u*5),3,3,'B');oval(x+u*4,y-1+2*sin(u*5),2,2,'D')}
  if(id==='Trail')for(let u=-9;u<10;u++)rect(x+u,y+sin(u*.5)*3,1,2,'x');
  if(id==='Algae'&&t.water){let r=rng(j.i*31+5);for(let u=0;u<26;u++){let a=r(64)/10,d=r(12),v=y+round(sin(a)*d*.8),q=x+round(cos(a)*d);alpha(.5+r(4)*.12,()=>rect(q,v,2+r(4),1+r(2),['#4c7d3a','#6d9b3c','#8fb84a'][r(3)]))}}
- if(id==='Scoop'){oval(x,y+2,6,3,'k');oval(x,y,4,3,'b');rect(x-2,y-4,4,3,'c');dot(x-2,y-1,'d')}
+ if(id==='Scoop')spr('dropping',x,y-1);
  if(id==='Rake')for(let u=-6;u<=6;u+=4)line(x+u,y+2,x+u+4,y-2,'c');
  if(build||shown.has(j.i))continue;shown.add(j.i);
- let v=y-7+round(sin(T*3+j.i)),focus=activeJob(t)===j||down?.job===j;
- frame(x-4,v-6,10,12,focus?'m':'g','d','h');txt('!',x,v-4);
- hit(id+' - '+chores[id][0],x-10,y-14,20,23,()=>activateJob(t,j),'job');
+ // The marker floats above the mess, so both can be seen. In the top row it stays inside the glass.
+ let top=max(Y-57,y-(id==='Weed'||id==='Trim'?19:15)),v=top+round(sin(T*3+j.i)),focus=activeJob(t)===j||down?.job===j;
+ rect(x-2,v+8,5,2,'k');rect(x-1,v+9,3,2,'k');frame(x-8,v-8,17,17,focus?'m':'g','d','h');spr(chores[id][4],x,v);
+ hit(id+' - '+chores[id][0],x-10,top-9,20,y+18-top,()=>activateJob(t,j),'job');
  hits[hits.length-1].job=j
  }
  if(!build&&down?.job){

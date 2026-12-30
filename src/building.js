@@ -94,10 +94,11 @@ function place(t,k,i,now=Date.now()){
 const notes={damp:['water','Damp soil','Each pair of damp soil tiles adds 1 moisture.'],mud:['soil','Mud','A second pour makes mud. Plants prefer a single pour.'],humus:['leaves','Humus','Leaf litter on damp soil adds an extra point of moisture.'],pool:['pond','Full pond','Six pours fill a pond and add 3 moisture.'],bask:['rock','Basking','A heat lamp turns a rock into a warm spot for a reptile.']};
 
 // Local-clock life cycle. Only exposure to the right conditions advances each chore.
+// What to do, the coins, the tool under the finger, the name on the card, and the picture on the marker. No two markers share a picture.
 const chores={
- Scoop:['Tap to scoop',3,'scoop'],Trim:['Swipe across the grass',4,'snip'],Mould:['Tap to remove mould',3,'brush'],
- Algae:['Rub back and forth',5,'sponge'],Wipe:['Rub the foggy glass',4,'sponge'],Weed:['Pull the weed upwards',3,'weed'],
- Rake:['Drag to rake',2,'rake'],Refill:['Hold to refill',2,'drop'],Trail:['Rub the snail trail',2,'sponge']
+ Scoop:['Tap to scoop',3,'scoop','Droppings','dropping'],Trim:['Swipe across the grass',4,'snip','Long grass','snip'],Mould:['Tap to remove mould',3,'brush','Mould','mouldPatch'],
+ Algae:['Rub back and forth',5,'sponge','Algae','sponge'],Wipe:['Rub the foggy glass',4,'squeegee','Foggy glass','squeegee'],Weed:['Pull the weed upwards',3,'weed','Weeds','weed'],
+ Rake:['Drag to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell']
 };
 const rewards={
  'Settled in':[30,'24 comfortable hours','A First home medal'],
@@ -188,7 +189,7 @@ function itemPanel(t){
  btn('Move',X-84,y+188,wide,26,()=>{relocating={t,i,k};tool='move';dismiss()},'gold');
  btn('Pack up',facts?X-27:X+2,y+188,wide,26,()=>{if(place(t,'pack',i)){dismiss();notify('Back in My supplies')}},'gold',facts?'':'crate');
  if(facts)btn('Facts',X+30,y+188,54,26,()=>pondIds.includes(k)?openPond(k,{t,i}):show('plantfact'),'gold');
- if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green');
+ if(job)btn(chores[job.name][0],X-84,y+220,168,25,()=>{dismiss();activateJob(t,job)},'green',chores[job.name][4]);
  else if(!a.o&&a.turf&&a.lush>=6)btn('Clear this patch',X-84,y+220,168,25,()=>{delete a.turf;delete a.lush;fx('snip');dust(...tileDust(i));save();dismiss();notify('Cleared')},'gold','snip');
  else if(a.o&&a.g)btn('Inspect ground',X-84,y+220,168,25,()=>show('ground'),'gold');
  else btn('My supplies',X-84,y+220,168,25,()=>openSupplies('water'),'gold');

@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.80.0 · Phase 80 · 30 December 2026
+Game version 0.80.1 · Phase 80 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -22,7 +22,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | How critters move and behave | tank-view behaviour watching | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
-| Feeding, live bait, games and their pay | care bait play | `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` `baitNewsView` | Phase 73, Phase 66, Phase 34 | phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
+| Feeding, live bait, cleaning, games and their pay | care bait play building | `chores` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 80.1, Phase 73, Phase 66, Phase 34 | phase790 phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `grounds` `newPieces` `showRank` | Phase 79, Phase 38.1, Phase 4.7 | phase790 phase381 phase5 check phase4 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
 | Themed sets, home rewards, tank coins, ways to earn | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
@@ -35,7 +35,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42, Phase 14, Phase 33 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs and Moonlit blooms, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
-| Garden critters, pots by the door, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardFindView` `pottingView` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
+| Garden critters, pots by the door, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `pottingView` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` | Phase 59 | phase590 |
 | The Back Garden: plots, jobs, guests, and the basket that never becomes coins | back-garden building store | `yard` `workPlot` `squareBasket` `yardGuests` `paintYard` | Phase 58 | phase580 |
 | Living terrariums: self-sown cover, ageing wood, tiny life | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
@@ -59,7 +59,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `freshName` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 phase752 |
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `serve` `guestDue` | Phase 68.1, Phase 63.2, Phase 29 | phase681 phase632 phase131 phase290 phase48 |
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |
-| The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `partBar` `decorView` | Phase 72 | phase720 |
+| The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Buying supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 28, Phase 27, Phase 9 | phase280 phase391 phase201 phase9 |
 | Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` `aboutView` `creditsView` | Phase 52.1, Phase 35, Phase 15, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
 | First day, tutorial, keeper | hints menus keeper store | `firstHour` `cosyHint` `firstShop` `firstBuild` `nextGoal` `keeperView` | Phase 63.1, Phase 62.1, Phase 24 patch 3 | phase631 phase621 phase19 phase22 phase243 phase244 |

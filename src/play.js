@@ -9,12 +9,13 @@ function mess(t,build){
  if(id==='Mould')for(let u=-1;u<=1;u++){oval(x+u*4,y+2*sin(u*5),3,3,'B');oval(x+u*4,y-1+2*sin(u*5),2,2,'D')}
  if(id==='Trail')for(let u=-9;u<10;u++)rect(x+u,y+sin(u*.5)*3,1,2,'x');
  if(id==='Algae'&&t.water){let r=rng(j.i*31+5);for(let u=0;u<26;u++){let a=r(64)/10,d=r(12),v=y+round(sin(a)*d*.8),q=x+round(cos(a)*d);alpha(.5+r(4)*.12,()=>rect(q,v,2+r(4),1+r(2),['#4c7d3a','#6d9b3c','#8fb84a'][r(3)]))}}
- if(id==='Scoop'){oval(x,y+2,6,3,'k');oval(x,y,4,3,'b');rect(x-2,y-4,4,3,'c');dot(x-2,y-1,'d')}
+ if(id==='Scoop')spr('dropping',x,y-1);
  if(id==='Rake')for(let u=-6;u<=6;u+=4)line(x+u,y+2,x+u+4,y-2,'c');
  if(build||shown.has(j.i))continue;shown.add(j.i);
- let v=y-7+round(sin(T*3+j.i)),focus=activeJob(t)===j||down?.job===j;
- frame(x-4,v-6,10,12,focus?'m':'g','d','h');txt('!',x,v-4);
- hit(id+' - '+chores[id][0],x-10,y-14,20,23,()=>activateJob(t,j),'job');
+ // The marker floats above the mess, so both can be seen. In the top row it stays inside the glass.
+ let top=max(Y-57,y-(id==='Weed'||id==='Trim'?19:15)),v=top+round(sin(T*3+j.i)),focus=activeJob(t)===j||down?.job===j;
+ rect(x-2,v+8,5,2,'k');rect(x-1,v+9,3,2,'k');frame(x-8,v-8,17,17,focus?'m':'g','d','h');spr(chores[id][4],x,v);
+ hit(id+' - '+chores[id][0],x-10,top-9,20,y+18-top,()=>activateJob(t,j),'job');
  hits[hits.length-1].job=j
  }
  if(!build&&down?.job){

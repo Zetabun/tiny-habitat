@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.80.0';
+const VERSION='0.80.1';
 const CHANGES=[
+ ['0.80.1','Clearer cleaning',[
+  'Every job in a tank now has its own picture: droppings, weeds, foggy glass and more.',
+  'Markers float a little higher, so you can see the mess below them.',
+  'The card under the tank names the job you picked.']],
  ['0.80.0','XP and shop ranks',[
   'You now earn XP for new species, happy homes, babies, visitors, goals and more.',
   'A bar under your tank shows your rank and what is left. Tap it to see every rank.',

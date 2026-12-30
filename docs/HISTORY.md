@@ -2,6 +2,12 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 80.1 · A picture for each cleaning job
+
+- Every job used the same yellow "!", and the card always showed the brush, so droppings, weeds and foggy glass looked alike.
+- Each entry of `chores` in `building.js` now also holds the job's name for the card and the picture for its marker. The third entry is still the tool under the finger. No two markers may share a picture (`phase790` checks that).
+- `mess` in `play.js` draws the marker above the mess. In the top row it stays inside the glass. A tap on the marker or on the mess picks the job. Markers stay yellow, because the hints call them yellow markers.
+
 ## Phase 80 · XP and shop ranks
 
 Ranks used to count stars, and stars came only from visitors and goals. Now nearly everything that matters earns XP, and a bar under the tank shows how far the next rank is.
