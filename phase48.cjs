@@ -58,7 +58,7 @@ function run(){
  for(let f of [s=>s.street.styles[1]=88,s=>s.street.pages[0].kind='bad',s=>s.tanks[0].pet.moments.push(12),s=>s.street.served=22,s=>s.rep=-2,s=>s.tanks[0].tipDue=-1]){
  let bad=copy(keep);f(bad);assert.ok(!valid(bad))
  }
- scene='bays';openShopfront();tap('Visitors tab');tap('Shop tab');assert.ok(p.moments.includes(10));tap('Scrapbook +3');tap('Older');tap('Newer');tap('Done');
+ scene='bays';openShopfront();tap('Visitors tab');tap('Rank tab');assert.ok(p.moments.includes(10));tap('Scrapbook +3');tap('Older');tap('Newer');tap('Done');
  meetCustomer();
  for(let [w,h] of [[320,568],[375,667],[393,852],[430,932],[768,1024],[1363,936]]){
  innerWidth=w;innerHeight=h;resize();

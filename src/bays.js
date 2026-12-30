@@ -151,14 +151,14 @@ function cabinetRow(v,h,row){
  timber(X-96,y,192,16,63+row);rect(X-95,y,190,2,swatches[pick(0)][2]);rect(X-95,y+2,190,2,swatches[pick(0)][1]);rect(X-95,y+14,190,2,'b');
  for(let x of [X-91,X,X+91]){rect(x-2,y+6,5,6,'b');rect(x-1,y+7,3,3,'e');dot(x-1,y+7,'g')}
  for(let j=0;j<2;j++){
- let x=X-45+90*j,i=2*row+j,t=state.tanks[shelfTank(i)],name=t?.pet?.name||t?.title||'Bay '+(i+1);
+ let x=X-45+90*j,i=2*row+j,t=state.tanks[shelfTank(i)],name=t?.pet?.name?tankName(t,shared(t)?60:70):t?.title||'Bay '+(i+1);
  frame(x-38,y,76,15,(t?.pet?.bond>=65||t?.pet?.awards.includes('Best friend'))?'g':t?'w':'D','d',t?'h':'p');
- txt(name,x,y+4,'b');if(tw(name)<57){dot(x-33,y+7,'c');dot(x+33,y+7,'c')}
+ let many=t?.pet?.name&&shared(t);txt(name,x-(many?4:0),y+4,'b');if(many){whoMark(x+31,y+6);hit('Who lives in bay '+(i+1),x-43,y-1,86,18,()=>openWho(t))}else if(tw(name)<57){dot(x-33,y+7,'c');dot(x+33,y+7,'c')}
  }
 }
 function bays(){
  let {pitch,top,baitH,height,rows}=cabinetLayout();
- compactClock();if(cameFrom)btn('Floor',X-5,8,47,22,backToFloor,'green');else if(!menuShut('Counter'))btn('Counter',X-5,8,47,22,door('Counter',visitCounter),'green');
+ compactClock();if(cameFrom)btn('Shop',X-5,8,47,22,backToFloor,'green');else if(!menuShut('Counter'))btn('Counter',X-5,8,47,22,door('Counter',visitCounter),'green');
  if(rackSide&&state.rack||sunSide&&state.sunny){rackScene();shopSign(top);aisle(top+height);return nav()}
  cabinetRow(top,pitch,0);
  baitRow(top+pitch,baitH);
@@ -217,9 +217,9 @@ function rackScene(){
  }
  if(sun&&t)sunbeams(X-88,v+6,176,h-24);
  timber(X-96,y,192,15,83+r);rect(X-95,y,190,2,a[2]);rect(X-95,y+2,190,2,a[1]);rect(X-95,y+13,190,2,'b');
- let name=t?.pet?.name||t?.title||(i<n?word+(i+1):'Not open yet');
- frame(X-48,y,96,14,(t?.pet?.bond>=65||t?.pet?.awards.includes('Best friend'))?'g':t?'w':'D','d',t?'h':'p');txt(name+(t?.mate?'  &  '+(t.mate.name||'mate'):''),X,y+3,'b');
- hit(word+(i+1),X-88,v,176,h,()=>{if(t)openTank(own[i]);else if(sun)openSun();else show('bigrack')})
+ let many=t?.pet?.name&&shared(t),name=t?.pet?.name?tankName(t,many?80:88):t?.title||(i<n?word+(i+1):'Not open yet');
+ frame(X-48,y,96,14,(t?.pet?.bond>=65||t?.pet?.awards.includes('Best friend'))?'g':t?'w':'D','d',t?'h':'p');txt(name,X-(many?4:0),y+3,'b');if(many)whoMark(X+41,y+5);
+ hit(word+(i+1),X-88,v,176,h,()=>{if(t)openTank(own[i]);else if(sun)openSun();else show('bigrack')});if(many)hit('Who lives in '+word.toLowerCase()+(i+1),X-52,y-2,104,18,()=>openWho(t))
  }
  for(let x of [X-95,X+88]){rect(x,top,7,height,'k');rect(x+1,top,5,height,a[0]);rect(x+2,top,2,height,a[2]);rect(x+5,top,1,height,a[1])}
  plank(X-96,top-8,192,9,902,false);rect(X-95,top-8,190,2,'f');canopy(X-96,top-8,192);
@@ -262,7 +262,7 @@ function sunView(){
  let gain=t=>{let p=t.pet;return p&&tempOff(p.kind,stats(t),p)<0&&ready(t)?0:p&&needsHeat(p.kind)&&ready(t)?1:p&&!ready(t)?3:2},list=[...sunTanks(),...smallTanks().sort((a,b)=>gain(state.tanks[a])-gain(state.tanks[b])||a-b)],pages=max(1,Math.ceil(list.length/4));sunPage%=pages;
  if(!list.length)txt('No ordinary tanks to move',X,y+110,'c');
  list.slice(sunPage*4,sunPage*4+4).forEach((i,j)=>{
- let t=state.tanks[i],p=t.pet,v=y+68+j*34,on=!!t.sun,ok=ready(t),can=on?spare>0:free>0,name=p?.name||p?.kind||t.title||'Empty tank';
+ let t=state.tanks[i],p=t.pet,v=y+68+j*34,on=!!t.sun,ok=ready(t),can=on?spare>0:free>0,name=tankName(t,58)||t.title||'Empty tank';
  frame(x,v,170,32,on?'#fff3c4':'w',on?'e':'d',on?'w':'g');if(p)fine(2,()=>petSprite(p,x+15,v+16,.75,false));else spr('leaf',x+15,v+16);
  txt(fitName(name,58),x+30,v+5,'b','left');txt(bayName(i),x+30,v+18,'c','left');
  let from=stats(t).deg+'°',to=movedDeg(t)+'°',u=x+60;txt(from,u,v+18,'c','left');u+=tw(from)+3;rect(u,v+21,5,1,'c');rect(u+3,v+20,1,3,'c');txt(to,u+8,v+18,ok?'j':'r','left');
@@ -298,7 +298,7 @@ function bigRackView(){
  if(free>0){
  let list=smallTanks(),i=list[movePick%max(1,list.length)],t=state.tanks[i],cost=ENLARGE+20;
  frame(x,v+25,170,64,'w','d','g');txt('Move a tank up from the shelf',X,v+31,'b');
- if(t){btn(bayName(i)+'  /  '+(t.pet?.name||t.pet?.kind||t.title||'Empty'),x+5,v+43,list.length>1?160:160,18,()=>movePick++,'gold',list.length>1?'goto':'');hits.at(-1).label='Choose tank';btn('Move and enlarge',x+5,v+64,160,22,()=>{state.current=i;show('enlarge')},state.coins>=ENLARGE?'green':'off','',ENLARGE)}
+ if(t){btn(bayName(i)+'  /  '+(tankName(t,96)||t.title||'Empty'),x+5,v+43,list.length>1?160:160,18,()=>movePick++,'gold',list.length>1?'goto':'');hits.at(-1).label='Choose tank';btn('Move and enlarge',x+5,v+64,160,22,()=>{state.current=i;show('enlarge')},state.coins>=ENLARGE?'green':'off','',ENLARGE)}
  else txt('No small tanks to move',X,v+58,'c');
  frame(x,v+92,170,45,'w','d','g');txt('Or start with a new, empty one',X,v+98,'b');
  btn(state.coins>=cost?'New large tank':'Need '+(cost-state.coins)+' more',x+5,v+110,160,23,()=>{if(newLargeTank()){dismiss();scene='home';chime(885);dust(X,Y);save()}else notify('Save '+(cost-state.coins)+' more coins')},state.coins>=cost?'green':'off','',cost)
@@ -310,11 +310,11 @@ function bigRackView(){
  btn('See the rack',x,y+240,84,26,()=>{changeView('bays');setSide('rack')},'gold');btn('Done',X+1,y+240,84,26,dismiss,'green')
 }
 let bayID=0,zoom=null;
-// Set on leaving the shop floor for the bays, so Floor goes back to the same place.
+// Set on leaving the shop floor for the bays, so Shop goes back to the same place.
 let cameFrom=null;
 // ---- Places with tabs. Each tab is [name, its row in menuInfo, its panel, how to open it, why it may be closed].
 const hubs={
- 'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Visitors','Visitors','regulars',()=>show('regulars')],['Sets','Sets','sets',()=>openSets(),()=>setsShut()]],
+ 'My shop':[['Rank','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Visitors','Visitors','regulars',()=>show('regulars')],['Sets','Sets','sets',()=>openSets(),()=>setsShut()]],
  Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Photos','Photos','snaps',()=>openSnaps(),()=>snapsShut()],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
  Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}],['Kinds','Kinds','sorts',()=>openSorts()],['Survey','Surveys','surveys',()=>openSurveys(),()=>surveysShut()]]
 };

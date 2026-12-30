@@ -593,7 +593,7 @@ function forestView(){
  let ready=w.traps[trapID]&&w.bait[lureID]>0,need=[!w.traps[trapID]&&trapTypes[trapID][0],!w.bait[lureID]&&lures[lureID][0]].filter(Boolean);
  txt(ready?'Ready! Tap Set trap to begin':'Buy first / '+need.join(', '),X,y+250,ready?'j':'r');
  if(first&&state.menus)btn('Map',X-85,y+266,74,32,()=>show('wild'),'gold');else{
- let lone=seekers(),w=lone.length?30:38;btn('Shop',X-85,y+266,w,32,()=>show('outfit'),'gold');btn('Map',X-83+w,y+266,lone.length?28:34,32,()=>show('wild'),'gold');
+ let lone=seekers(),w=lone.length?30:38;btn('Buy',X-85,y+266,w,32,()=>show('outfit'),'gold');btn('Map',X-83+w,y+266,lone.length?28:34,32,()=>show('wild'),'gold');
  if(lone.length){btn('',X-23,y+266,26,32,()=>openSeek(lone.includes(tank())?tank():lone[0]),'gold');spr('heart',X-10,y+282);hits.at(-1).label='Find a partner'}
  }
  let wide=!(first&&state.menus)&&seekers().length?80:94;btn(ready?'Set trap':'Get supplies',X+85-wide,y+266,wide,32,()=>{

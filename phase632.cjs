@@ -38,13 +38,13 @@ function run(){
   let seen=0;for(let full of [false,true])for(let hour of [12,23]){if(full){state.heart=true;for(let k of keys(decor))unlockDecor(k)}clock=new Date(2026,11,26,hour).getTime();
    for(let style=0;style<4;style++){shopData().styles=shopData().styles.map(()=>style);every(()=>{panel='';scene='room';state.ribbons=[];let shelves=0,own=wallShelf;wallShelf=(...a)=>{shelves++;return own(...a)};layout();wallShelf=own;
     assert(shelves===2||shelves===4,'shelves '+shelves);if(panel)return;seen++;
-    assert.equal(hits.filter(h=>h.label==='Shop').length,1);let at=l=>hits.find(h=>h.label===l||h.label.startsWith(l));
+    assert.equal(hits.filter(h=>h.label==='Buy').length,1);let at=l=>hits.find(h=>h.label===l||h.label.startsWith(l));
     for(let [l,r] of [['Supplies','Decor'],['Water ','Compost']]){let a=at(l),b=at(r);assert(a&&b,l);assert.equal(a.w,b.w);assert(abs(a.y-b.y)<=1&&a.x+a.w<=b.x)}
     assert(abs(at('Supplies').x-at('Water ').x)<=1)})}}
   assert(seen>90,'screens checked '+seen);clock=noon}
  // ---- They still go where they say, and a shut drawer says why.
  {let t=resident('Snail');t.pet.name='Fern';quiet();for(let [l,p] of [['Goals','goals'],['Book','book'],['Decor','decor'],['Compost','bin'],['Water ','barrel']]){scene='room';panel='';draw();let b=hits.find(h=>h.label.startsWith(l));b.fn();assert.equal(panel,p,l);panel=''}
-  scene='room';tap('Supplies');assert.equal(scene,'home');assert(panel);dismiss();scene='room';tap('Shop');assert.equal(scene,'home');assert.equal(panel,'shop');panel='';ok();
+  scene='room';tap('Supplies');assert.equal(scene,'home');assert(panel);dismiss();scene='room';tap('Buy');assert.equal(scene,'home');assert.equal(panel,'shop');panel='';ok();
   scene='room';state.menus={open:Object.keys(menuInfo).filter(k=>k!=='Decor'),fresh:[],news:[],at:clock};toast='';tap('Decor');assert.equal(panel,'');assert(toast.length>4);delete state.menus}
  // ---- Without a barrel yet, the counter offers one.
  {let t=resident('Snail');t.pet.name='Fern';quiet();state.noBarrel=true;scene='room';draw();tap('Get barrel');assert.equal(panel,'barrel');delete state.noBarrel;panel=''}

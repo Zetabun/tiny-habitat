@@ -24,7 +24,7 @@ function buyFilter(t){
 // One pour of fresh water takes out a good part of the dirt.
 function changeWater(t){
  if(!t?.water)return false;if((t.soiling||0)<5){notify('The water is clean');return false}
- if(!left(t,'water')){notify('No water left. Jugs are in the Shop.');return false}
+ if(!left(t,'water')){notify('No water left. Tap Buy for a jug.');return false}
  spendWater(t);weekStep('pours');
  let fits=t.pet&&homeFits(t.pet.kind,stats(t),t.pet);t.soiling=max(0,t.soiling-CHANGE);changedAt=T;
  if(t.pet){thought(t.pet,now(),'Fresh water! That feels lovely.','drop',HR);historyEvent(t,now(),'drop','Changed some of the water.','water',HR);if(!fits&&homeFits(t.pet.kind,stats(t),t.pet))t.pet.fun=min(100,t.pet.fun+5)}
@@ -232,7 +232,7 @@ function swim(t,close){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
   x=x*(1-r)+(reaction.x+(u1-reaction.x)*m)*r;y=y*(1-r)+(reaction.y+(v1-reaction.y)*m)*r;flip=u1<reaction.x;action=-1
  }
- if(close&&(game?.mode==='feed'||busy||['drink','play'].includes(tool)))return {x:X,y:low?A.top+BED*16+14:Y+2,lift:0,flip:false,sleep:false,action:-1,wet:true};
+ if(close&&(game?.mode==='feed'||busy||tool==='drink'))return {x:X,y:low?A.top+BED*16+14:Y+2,lift:0,flip:false,sleep:false,action:-1,wet:true};
  let meal=dining(t,p);
  if(meal&&!sleep&&!responding&&!tool&&!game){
   let [m,n]=tilePoint(meal.i),k=min(1,meal.dt/650,(5200-meal.dt)/850);if(surfaceTile(meal.i))n=roof+3;else if(!low)n-=9;[m,n]=keep(m-8,n);

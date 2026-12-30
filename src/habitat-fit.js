@@ -5,9 +5,9 @@ function homeStep(t,c,p,get){
  if(eggFits(t,k))return ['This home is ready for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
  if(isFish(k)!==!!t.water)return [t.water?who+' needs a dry tank. Tap here to drain this one.':who+' lives under water. Tap here to turn this into a water tank.',openWaterTank];
  if(t.water&&isSea(k)!==!!t.salt)return [who+(t.salt?' needs fresh water. Tap here to change this tank back.':' needs seawater. Tap here to make some.'),openSeaTank];
- if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build in the shop to try again for free.',()=>openShop(t.water?'gravel':'soil')];
+ if(state.coins<6&&!t.ever)return ['Short of coins? Tap Refund build under Buy to try again for free.',()=>openShop(t.water?'gravel':'soil')];
  let ground=['Sand lizard','Gecko','Hermit crab','Scorpion','Ember drake'].includes(k)?'sand':'soil';
- if(!c.soil&&!c.sand&&k!=='Axolotl'&&!t.water)return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Shop and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
+ if(!c.soil&&!c.sand&&k!=='Axolotl'&&!t.water)return left(t,ground)?['Tap here, then drag '+ground+' onto the floor.',get(ground)]:['Tap Buy and pick '+ground+' for '+own+'. Each bag covers six tiles.',get(ground)];
  let list=eggNeeds(k,c).filter(([,n,goal,low])=>low?n>goal:n<goal),[label,n,goal,low]=list[0],more=goal-n,add=(item,text)=>[n||['Cover','Greenery'].includes(label)?text:text.replace(/(\d) more /,'$1 '),get(item)];
  if(low)return [label==='Light'?who+' likes it dim. Pack up a lamp or a lantern.':label==='Warmth'?heatTip(t,c,1,k).tip:who+' likes it dry. Pack wet items or wait for the soil to dry.',label==='Warmth'&&({gravel:get('gravel'),climate:openTemp,sunshelf:openSun})[heatTip(t,c,1,k).item]||(()=>{tool='pack'})];
  if(label==='Warmth'&&t.cool?.lv)return [heatTip(t,c,-1,k).tip,openTemp];
@@ -411,8 +411,8 @@ function adviceView(t){
  txt(a.done?'All set':'Can improve',X+21,y+44,'b');
  textBlock(a.tip,X,y+87,153,'b','center',12);
  let item=a.item,loc=isTile(a.index),has=item in stock&&left(t,item)>0;
- let label=item==='clean'?'Show chores':loc?'Inspect '+tileName(t,a.index):item==='pack'?'Pack an item':item==='climate'?'Open the thermometer':item==='sunshelf'?'See the Sun shelf':has?'Place '+shortItem(item):item in stock?'Shop for '+shortItem(item):'Back to tank';
- if(item in stock&&!loc)txt(has?left(t,item)+' in your supplies':stock[item][1]+' coins in the shop',X,y+151,'j');
+ let label=item==='clean'?'Show chores':loc?'Inspect '+tileName(t,a.index):item==='pack'?'Pack an item':item==='climate'?'Open the thermometer':item==='sunshelf'?'See the Sun shelf':has?'Place '+shortItem(item):item in stock?'Buy '+shortItem(item):'Back to tank';
+ if(item in stock&&!loc)txt(has?left(t,item)+' in your supplies':stock[item][1]+' coins to buy',X,y+151,'j');
  btn(label,X-83,y+174,166,28,()=>{
  scene='home';tool='';dismiss();
  if(item==='clean'){tool='brush';task=t.chores.find(j=>j.i===a.index);return}

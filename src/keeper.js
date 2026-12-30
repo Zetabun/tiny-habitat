@@ -12,7 +12,7 @@ function keeperFace(man,x,y,size=1){
 function keeperArt(x,y,size=1){keeperFace(keeperOf().man,x,y,size)}
 // Saves are checked before this line of the script has run, so this has to be a function.
 function validKeeper(k){return k==null||typeof k==='object'&&typeof k.man==='boolean'&&typeof k.name==='string'&&/^[A-Za-z][A-Za-z' -]{0,9}$/.test(k.name)}
-// A new game asks before the first hint. Anyone else can change their mind from Settings or My shop.
+// A new game asks before the first hint. Anyone else can change their mind from Settings or the Shop rank page.
 const unstaffed=()=>!practice&&!state.keeper&&!state.tanks.length&&!state.known.length&&!state.wild?.set&&!carried().length;
 let hiring=null;
 function openKeeper(){hiring={...keeperOf()};waveAt=T;show('keeper')}

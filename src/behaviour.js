@@ -129,7 +129,7 @@ function roam(t,close=true){
  if(!curled&&p.bond>=32&&f>.8){lift+=abs(sin((f-.8)*5))*10*r}
  }
  }
- if(close&&(game?.mode==='feed'||actionUntil>now()||['drink','play'].includes(tool))){
+ if(close&&(game?.mode==='feed'||actionUntil>now()||tool==='drink')){
  let [mx,my]=game?.mode!=='feed'&&actionUntil>now()&&petAction==='food'&&isTile(p.meals?.at(-1))?residentPoint(t,p.meals.at(-1)):[X,Y+12];
  return {x:mx,y:my,lift:0,flip:false,sleep:false,action:-1}
  }

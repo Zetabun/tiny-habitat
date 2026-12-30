@@ -80,6 +80,8 @@ function creditsView(){
  txt((creditPage+1)+' of '+n,X,y+219,'c');
  btn('Previous',X-85,y+232,84,27,()=>{if(creditPage)creditPage--},creditPage?'gold':'off');btn('Next',X+1,y+232,84,27,()=>{if(creditPage<n-1)creditPage++},creditPage<n-1?'gold':'off')
 }
+// A trolley for Buy. The shop front is only ever the way into the shop itself.
+art('trolley','.............. kkk........... .kdkkkkkkkkkk. ..kdfgffgffek. ..kdfgffgffek. ...kdgffgfek.. ...kdgffgfek.. ...kkkkkkkkk.. ...kd......... ...kkkkkkkkk.. ....kck..kck.. ....kkk..kkk..')
 // ---------- One bar, the same in every scene. The arrow at the end opens a drawer with everything else.
 // A tool or a game only makes sense at the tank, so draw() goes there if either starts somewhere else.
 let menuAt=-9;
@@ -106,9 +108,9 @@ function navCalls(){
 function menuGroups(){
  let none=!state.tanks.length&&'Buy a tank first',hub=(h,id,line)=>[h,id,()=>openHub(h),hubShut(h),line];
  return [
- ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Floor','armchair',()=>scene==='floor'?dismiss():openFloor()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
+ ['Places',[['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['More to explore',[hub('My shop','shop',42),hub('Collection','cardIcon',49),hub('Reserve','leaf',42),['Events','ribbon',()=>openFair(),fairShut(),36]]]
+ ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),hub('Reserve','leaf',42),['Events','ribbon',()=>openFair(),fairShut(),36]]]
  ]
 }
 // Every row of menuInfo that a tile in the drawer leads to.
@@ -117,33 +119,34 @@ function callMark(x,y,s='!'){let w=max(13,tw(s)+7);frame(x-round(w/2),y,w,13,'r'
 function chevron(x,y,up,c='b'){for(let j=0;j<5;j++)for(let d of [-1,1])rect(x+d*j-1,y+(up?j:4-j),2,3,c)}
 function menuLock(id,x,y){if(id)spr(id,x,y,1,false,Object.fromEntries(keys(P).map(c=>[c,'C'])));spr('lock',x,y-1)}
 function nav(){
- let y=H-43,open=panel==='menu',calls=navCalls(),food=['food','play','brush','drink'].includes(tool);
+ let y=H-43,open=panel==='menu',calls=navCalls(),food=['food','brush','drink'].includes(tool);
  frame(X-93,y,186,40,'d','b','e',3);
  let bay=scene==='bays',items=[
- ['Shop','shop',needTank(()=>{scene='home';openShop(nextSupply(tank())||'soil')}),tool&&!food],
+ ['Shop','trolley',needTank(()=>{scene='home';openShop(nextSupply(tank())||'soil')}),tool&&!food],
  ['Care','care',needTank(()=>{scene='home';show('care')}),food],
+ ['Floor','shop',()=>scene==='floor'?dismiss():openFloor(),scene==='floor'&&!open],
  ['Map','map',openMap],
  ['Book','book',()=>{tab=0;show('book')}],
  bay?['Tank','tankIcon',()=>changeView('home')]:['Bays','bays',()=>changeView('bays')],
  ['More','',()=>open?dismiss():openMenu(),open]
  ];
  items.forEach(([s,id,fn,active],i)=>{
- let x=X-90+i*30,shut=s!=='Tank'&&menuShut(s);
- frame(x,y+3,29,33,active?'y':shut?'D':'h',active?'j':shut?'B':'c',active?'m':shut?'C':'w');
- if(shut)menuLock(id,x+14,y+14);else if(id)spr(id,x+14,y+14);else chevron(x+15,y+10,!open);
- txt(id?s:open?'Close':'More',x+15,y+23,shut?'B':'k');
- if(shut){}else if(isFresh(s||'More')||s==='Shop'&&isFresh('Decor'))callMark(x+15,y-6,'New');
- else if(s==='Bays'){let n=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0);if(n)callMark(x+22,y-1,n)}
- else if(!id){if(!open){let n=menuGroups().flatMap(g=>g[1]).flatMap(a=>tileKeys(a[0])).filter(a=>calls.has(a)&&a!=='Floor'&&!menuShut(a)).length;if(!state.menus&&!state.menu&&openedUp())callMark(x+15,y-6,'New');else if(n)callMark(x+22,y-1,n)}}
- else if(calls.has(s))callMark(x+22,y-1);
- hit(id?s:open?'Close menu':'More',x,y,30,38,s==='Tank'?fn:door(s,fn))
+ let x=X-91+i*26,shut=s!=='Tank'&&menuShut(s);
+ frame(x,y+3,25,33,active?'y':shut?'D':'h',active?'j':shut?'B':'c',active?'m':shut?'C':'w');
+ if(shut)menuLock(id,x+12,y+14);else if(id)spr(id,x+12,y+14);else chevron(x+13,y+10,!open);
+ txt(id?menuName(s):open?'Hide':'More',x+13,y+23,shut?'B':'k');
+ if(shut){}else if(isFresh(s||'More')||s==='Shop'&&isFresh('Decor'))callMark(x+13,y-6,'New');
+ else if(s==='Bays'){let n=state.tanks.filter((b,j)=>j!==state.current&&bayAlert(b)).length+(state.insects?.beds.filter(b=>adultCount(b)||b.ages.length&&b.wet<=now()).length||0);if(n)callMark(x+19,y-1,n)}
+ else if(!id){if(!open){let n=menuGroups().flatMap(g=>g[1]).flatMap(a=>tileKeys(a[0])).filter(a=>calls.has(a)&&!menuShut(a)).length;if(!state.menus&&!state.menu&&openedUp())callMark(x+13,y-6,'New');else if(n)callMark(x+19,y-1,n)}}
+ else if(calls.has(s))callMark(x+19,y-1);
+ hit(id?menuName(s):open?'Close menu':'More',x,y,26,38,s==='Tank'?fn:door(s,fn))
  })
 }
 // Each newly opened place is introduced once, a few at a time. Tapping a row goes there.
 const NEWS=3;
 function goMenu(k){
  menuSeen(k);dismiss();
- if(k==='Map')openMap();else if(k==='Book'){tab=0;show('book')}else if(k==='More')openMenu();else if(k==='Decor')openCounterShop();
+ if(k==='Map')openMap();else if(k==='Book'){tab=0;show('book')}else if(k==='More')openMenu();else if(k==='Floor')openFloor();else if(k==='Decor')openCounterShop();
  else (hubTab(k)?.[3]||menuGroups().flatMap(g=>g[1]).find(a=>a[0]===k)[2])()
 }
 function menuNewsView(){
@@ -153,13 +156,13 @@ function menuNewsView(){
  list.forEach((k,i)=>{
  let h=tall[i],b=floor(h/2);frame(X-85,v,170,h,'w','d','g');
  frame(X-81,v+b-16,32,32,'y','j','m',3);if(menuInfo[k][0])spr(menuInfo[k][0],X-65,v+b);else chevron(X-65,v+b-3,true);
- txt(k,X-43,v+7,'j','left');if(!barMenus.includes(k))txt('in '+(k==='Decor'?'Shop':keys(hubs).find(h=>h!==k&&tileKeys(h).includes(k))||'More'),X+79,v+7,'c','right');
- textBlock(menuInfo[k][1],X-43,v+19,116,'b','left');hit('Open '+k,X-85,v,170,h,()=>goMenu(k));v+=h+4
+ txt(menuName(k),X-43,v+7,'j','left');if(!barMenus.includes(k))txt('in '+(k==='Decor'?'Buy':menuName(keys(hubs).find(h=>h!==k&&tileKeys(h).includes(k))||'More')),X+79,v+7,'c','right');
+ textBlock(menuInfo[k][1],X-43,v+19,116,'b','left');hit('Open '+menuName(k),X-85,v,170,h,()=>goMenu(k));v+=h+4
  });
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')
 }
 function menuView(){
- let h=154,f=calmOn()?1:clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',floor:'Floor',yard:'Garden'}[scene];
+ let h=154,f=calmOn()?1:clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',yard:'Garden'}[scene];
  hits=[];alpha(.45*f,()=>rect(0,0,W,H,'k'));hit('Close menu',0,0,W,top-2,dismiss);
  frame(X-92,y,184,h+8,'h','c','g',4);
  menuGroups().forEach(([title,list],g)=>{
@@ -168,10 +171,10 @@ function menuView(){
  let w=line||42,x=X-86+list.slice(0,i).reduce((n,a)=>n+(a[4]||42)+1,0),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+floor(w/2),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
  frame(x,v+10,w,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
  let icon=v+22;spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
- txt(s,mid,v+33,shut?'B':'b');
- if(!shut&&(fresh||s==='Floor'&&call))oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
+ txt(menuName(s),mid,v+33,shut?'B':'b');
+ if(!shut&&fresh)oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
  else if(!shut&&call)callMark(x+w-7,v+7);
- hit(s,x,top+16+g*49,w,35,()=>{if(shut)return notify(shut);if(!hubs[s])menuSeen(s);fn()})
+ hit(menuName(s),x,top+16+g*49,w,35,()=>{if(shut)return notify(shut);if(!hubs[s])menuSeen(s);fn()})
  })
  });
  nav()
@@ -232,5 +235,5 @@ function nextView(){
  }
  if(trap)btn('Set another trap',X-85,y+182,170,31,()=>{changeView('home');nextTrap()},'green','basketTrap');
  else btn('Let\'s go!',X-85,y+182,170,31,()=>changeView('home'),'green','leaf');
- btn('See the shop',X-85,y+218,170,25,dismiss,'gold','bays')
+ btn('See the bays',X-85,y+218,170,25,dismiss,'gold','bays')
 }

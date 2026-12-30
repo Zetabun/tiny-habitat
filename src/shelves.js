@@ -37,6 +37,31 @@ function bayName(i=state.current){
  let j=largeTanks().indexOf(i),k=sunTanks().indexOf(i);
  return j>=0?'Rack '+(j+1):k>=0?'Sun '+(k+1):'Bay '+(smallTanks().filter(q=>q<i).length+1+max(0,i-state.tanks.length))
 }
+// Everybody who lives in a tank, for its label: one name, 'Fern & Moss' for two, or 'Fern +3' for a shoal.
+// A name that is too long loses its end, and never pushes the other one off.
+function tankName(t,w=70){
+ let list=residents(t).map(p=>p.name||kindOf(p)),n=list.length,[a,b]=list;if(!n)return '';
+ if(n===1)return cut(a,w);
+ if(n>2){let more=' +'+(n-1);return cut(a,w-tw(more)-1)+more}
+ if(tw(a+' & '+b)<=w)return a+' & '+b;
+ let room=w-tw(' & ')-2,half=floor(room/2),q=tw(a)<=half?room-tw(a):tw(b)<=half?tw(b):half;return cut(a,room-min(q,tw(b)))+' & '+cut(b,q)
+}
+// A label for two or more opens this list, with every name in full. Tapping somebody goes to their page.
+let whoTank=null;
+const shared=t=>residents(t).length+(t?.young?1:0)>1;
+function openWho(t){whoTank=t;show('whohere');fx('tap')}
+function whoMark(x,y,c='c'){for(let j=0;j<3;j++)rect(x-2+j,y+j,5-2*j,1,c)}
+function whoView(){
+ let t=whoTank,i=state.tanks.indexOf(t),list=i<0?[]:[...residents(t),t.young].filter(Boolean);if(!list.length)return dismiss();
+ let x=X-85,y=modalBox(list.length*36+90,'Who lives here');txt(bayName(i)+'  /  '+(list.length===1?'1 critter':list.length+' critters'),X,y+1,'c');y+=15;
+ list.forEach((p,j)=>{
+ let v=y+j*36,baby=p===t.young;frame(x,v,170,34,'w','d','g');fine(2,()=>petSprite(p,x+19,v+17,1,false,{},false));
+ txt(cut(p.name||'Not named yet',116),x+38,v+7,'j','left');txt(within((p.moonlit?'Moonlit ':'')+kindOf(p),kindOf(p),84),x+38,v+20,p.moonlit?'z':'b','left');
+ spr(p.gender==='Male'?'male':'female',x+160,v+11);txt(baby?'Baby':stage(p),x+165,v+20,'c','right');
+ hit('See '+(p.name||kindOf(p)),x,v,170,34,()=>{if(baby){changeView('home',i);return openYoung(t)}if(!leadShoal(t,p)){changeView('home',i);openShoal();shoalPick=residents(t).indexOf(p);return}changeView('home',i);show('pet')})
+ });
+ let v=y+list.length*36+4;btn('Go to tank',x,v,84,28,()=>{changeView('home',i)},'green','tankIcon');btn('Done',X+1,v,84,28,dismiss,'gold')
+}
 // Which shelf the Bays screen shows: rackSide, sunSide or neither for the tank shelf.
 let rackSide=false,sunSide=false,rackPage=0,movePick=0,sunPage=0;
 function setSide(k){rackSide=k==='rack'&&!!state.rack;sunSide=k==='sunshelf'&&!!state.sunny}

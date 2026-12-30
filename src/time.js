@@ -303,7 +303,7 @@ function resumeWorld(n=now()){
  if(a.jobs)rows.push(['brush','Chores waiting  '+a.jobs]);
  if(t.soiling>=50)rows.push(['brush',t.water?'Cloudy water slows growth':'Stale air slows growth']);
  if(!rows.length)rows.push(['leaf','No big changes in this bay']);
- return {name:bayName(j)+(a.name?'  /  '+a.name:''),rows,urgent,j}
+ return {name:bayName(j)+(a.name?'  /  '+tankName(t,90):''),rows,urgent,j}
  });
  let common=[];for(let k in tales)if(s.tales?.[k]?.out>from)common.push(['leaf','Lights in the Deep wood!']);if(trapReady())common.push(['basketTrap','Check your trap']);
  let hatched=freshBabies()-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);

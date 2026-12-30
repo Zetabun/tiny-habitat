@@ -63,8 +63,8 @@ function guideStep(t,c){
  if(!napping(q)&&q.drink<25&&q.drink<=q.food&&drinkFrom(t)==='sip'&&state.coins>=6)return [petName(q)+' is thirsty and the water has run out. Tap here for a jug.',()=>openShop('water')];
  if(!napping(q)&&q.drink<25&&q.drink<=q.food)return [petName(q)+' needs water. Open Care for a drink.',care];
  if(!napping(q)&&q.food<25)return [petName(q)+' needs food. Open Care for a meal.',care];
- if(sulking(q)&&!sleepAt(q,now()))return [petName(q)+' is sulking. A quick game will win it over.',()=>show('explore')];
- if(q.fun<25)return [petName(q)+' wants to play. Try Explore.',()=>show('explore')];
+ if(sulking(q)&&!sleepAt(q,now()))return [petName(q)+' is sulking. Tap here for a quick game to win it over.',()=>startGame('sport')];
+ if(q.fun<25)return [petName(q)+' wants to play. Tap here for a game.',()=>startGame('sport')];
  if(t.chores.length)return [t.step===6?p.name+' left a dropping. Tap the yellow marker to scoop it up and earn coins.':chores[t.chores[0].name][0]+' at the yellow marker to earn coins.',clean];
  if(tempOff(p.kind,c,p)&&thermoOpen(t)&&bayFit(t,c).hot)return [petName(p)+' is '+(tempOff(p.kind,c,p)>0?'too warm':'too cold')+' at '+c.deg+'°C. Tap here to put it right.',openTemp];
  if(!homeFits(p.kind,c,p))return [bayFit(t,c).rows[0].tip,()=>show('fit')];
@@ -174,7 +174,7 @@ let basicsKind='';
 function tankStatus(t,c){
  let guest=!game&&!watching&&moving(t);if(guest)return needsBar(t,c,guest);
  let {x,y,w,h,slim,top}=tankPanel(),rows=readings(c),bay=bayName(),far=large(tank())?6:0;
- let preview=hover>=0&&tool&&!['food','drink','play','brush'].includes(tool)&&!canPlace(t,tool,hover);
+ let preview=hover>=0&&tool&&!['food','drink','brush'].includes(tool)&&!canPlace(t,tool,hover);
  let targets={sand:['temp'],water:['drop'],rock:['log','temp'],log:['log'],twigs:['log'],leaves:['log'],flower:['leaf'],lily:['leaf'],feedplant:['leaf'],grass:['leaf'],moss:['leaf','drop'],lamp:['temp','sun']};
  if(preview&&furnishings[tool])targets[tool]=keys(furnishings[tool][2]).map(k=>({cover:'log',moist:'drop',green:'leaf',warm:'temp',light:'sun'})[k]);
  frame(x,y,w,h+2,'n','k','t',2);

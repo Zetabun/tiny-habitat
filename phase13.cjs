@@ -62,11 +62,11 @@ function run(){introDue=()=>'';
  // ---- A tap opens the Tank bays screen, and Floor comes back to the same spot.
  for(let to of [0,1,2]){
  let d=shop(4,3),{a}=shelfSpot();drop();d.rooms[to].items.push({k:'bays',...shelfSpace(d.rooms[to])});ok();
- folk=[];roomID=to;draw();let m=folk.find(f=>f.id===6);Object.assign(m,nearestFree(to,4,5),{path:[]});let at=[m.x,m.y];tap('Tank shelf');assert.equal(scene,'bays');assert(zoom&&zoom.into);zoom=null;assert(has('Floor')&&!has('Counter'));
+ folk=[];roomID=to;draw();let m=folk.find(f=>f.id===6);Object.assign(m,nearestFree(to,4,5),{path:[]});let at=[m.x,m.y];tap('Tank shelf');assert.equal(scene,'bays');assert(zoom&&zoom.into);zoom=null;assert(hits.some(h=>h.label==='Shop'&&h.y<40)&&!has('Counter'));
  for(let n=0;n<4;n++){tap('Bay '+(n+1));assert.equal(scene,'home');assert.equal(state.current,n);zoom=null;show('stats');dismiss();tap('Bays');assert.equal(scene,'bays');zoom=null}
- tap('Floor');assert.equal(scene,'floor');assert.equal(roomID,to);assert.deepEqual([folk[0].x,folk[0].y],at);assert(zoom&&!zoom.into);zoom=null;assert.equal(cameFrom,null)
+ hits.find(h=>h.label==='Shop'&&h.y<40).fn();assert.equal(scene,'floor');assert.equal(roomID,to);assert.deepEqual([folk[0].x,folk[0].y],at);assert(zoom&&!zoom.into);zoom=null;assert.equal(cameFrom,null)
  }
- {shop(2);tap('Bays');zoom=null;assert(has('Floor'));visitCounter();changeView('bays');zoom=null;assert(has('Counter')&&!has('Floor'),'The counter forgets the floor');
+ {shop(2);tap('Bays');zoom=null;assert(hits.some(h=>h.label==='Shop'&&h.y<40));visitCounter();changeView('bays');zoom=null;assert(has('Counter')&&!hits.some(h=>h.label==='Shop'&&h.y<40),'The counter forgets the floor');
  openFloor();changeView('bays');reset(copy(state));assert.equal(cameFrom,null);changeView('bays');zoom=null;assert(has('Counter'));
  openFloor();changeView('bays');zoom=null;beginPractice();assert.equal(cameFrom,null);startTank();visitCounter();openFloor();dismiss();whole();changeView('bays');endPractice();whole();changeView('bays');zoom=null;assert(has('Counter'))}
  console.log('Opening the shelf and coming back passed');
@@ -115,7 +115,7 @@ function run(){introDue=()=>'';
  assert.equal(room,where);assert(f&&f.room===where,'In the right room');assert(f.x===a.x+4||f.x===a.x-1,'Beside the shelf');assert.equal(f.dir,f.x>a.x?-1:1,'Facing it')
  }
  assert(busyRooms(1));changeRoom(1);for(let i=0;i<8;i++){T+=.2;draw()}tap('Talk to '+locals[turn][0]);assert.equal(panel,'visitor');assert.equal(browsingBay,bestBay(turn));
- if(has('Visit bay')){tap('Visit bay');zoom=null;assert.equal(scene,'home');tap('Bays');zoom=null;tap('Floor');assert.equal(roomID,1)}}
+ if(has('Visit bay')){tap('Visit bay');zoom=null;assert.equal(scene,'home');tap('Bays');zoom=null;hits.find(h=>h.label==='Shop'&&h.y<40).fn();assert.equal(roomID,1)}}
  // They manage without a way in, too.
  {let d=shop(1),s=refreshStreet(clock);s.next=0;s.turn=0;d.owned.stool=99;for(let y=0;y<9;y++)for(let x=0;x<10;x++){let a={k:'stool',x,y};if(pieceFits(roomNow().items,a)&&!(x===4&&y>4))roomNow().items.push(a)}ok();folk=[];for(let i=0;i<100;i++){T+=.2;draw()}assert(has('Talk to Poppy'))}
  console.log('Live tanks, alerts and visitors passed');

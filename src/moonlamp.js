@@ -25,7 +25,7 @@ function lampGlow(t,l,top,w,h){
  ctx.restore()
 }
 // Under anyone who is awake. A flier's light falls on the ground below it.
-function lampRings(t){if(!lampLit(t)||tool&&!['play','drink','brush','food'].includes(tool))return;for(let v of [t,t.mate&&partnerView(t)])if(v?.pet){let m=motion(v);if(!m.sleep)lampRing(m.x,m.y)}}
+function lampRings(t){if(!lampLit(t)||tool&&!['drink','brush','food'].includes(tool))return;for(let v of [t,t.mate&&partnerView(t)])if(v?.pet){let m=motion(v);if(!m.sleep)lampRing(m.x,m.y)}}
 function lampRing(x,y){alpha(.16,()=>oval(x,y+6,19,9,'x'));alpha(.17,()=>oval(x,y+6,13,6,'w'))}
 function lampArt(t){
  if(!t.moonlamp)return;let y=Y-68-depth()+(signsUp(t)?12:3);

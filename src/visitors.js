@@ -4,7 +4,7 @@ function reputation(){let n=xpNow();return ranks.filter(q=>n>=q[1]).length}
 // XP each rank starts at. Every step is bigger than the last. tools/balance.cjs shows how long each takes.
 const ranks=[
  ['Newcomer',0,'Open for visitors and collect tips.'],
- ['Critter Keeper',120,'Bunting and more looks in the shop.'],
+ ['Critter Keeper',120,'Bunting and more looks in Buy.'],
  ['Habitat Specialist',300,'Larger barrel holds 5 pours.'],
  ['Nature Expert',600,'Orchid window and brass fittings.'],
  ['Wildlife Sanctuary',1050,'Pond filters halve algae growth.'],
@@ -169,11 +169,11 @@ function quizButtons(y,id,t,turn,task,repeat){
  btn('Visit bay',X-84,y+246,82,24,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+246,82,24,()=>passVisit(turn),'gold');
  // The first few questions say where to look before anybody guesses.
- if(helped()<VISITS){frame(X-84,y+272,168,25,'#dff1fb','s','w',1);txt('Not sure?',X,y+274,'a');txt(within(task.where||task.clue+'.',task.clue+'.',162),X,y+285,'b')}else btn('My shop',X-84,y+273,168,23,openShopfront,'dark')
+ if(helped()<VISITS){frame(X-84,y+272,168,25,'#dff1fb','s','w',1);txt('Not sure?',X,y+274,'a');txt(within(task.where||task.clue+'.',task.clue+'.',162),X,y+285,'b')}else btn('Shop rank',X-84,y+273,168,23,openShopfront,'dark')
 }
 function visitorView(){
  let y=modalBox(340,'At the counter'),s=shopData(),id=visitResult?.id??caller();
- if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+80,'j');textBlock('Six requests each day. A healthy, comfortable resident can also earn a tip every half hour.',X,y+112,155);btn('My shop',X-80,y+250,160,28,openShopfront);return}
+ if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+80,'j');textBlock('Six requests each day. A healthy, comfortable resident can also earn a tip every half hour.',X,y+112,155);btn('Shop rank',X-80,y+250,160,28,openShopfront);return}
  let [name,role,icon,,,,hello]=locals[id],repeat=s.regulars[id],turn=s.turn;
  frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
@@ -181,12 +181,12 @@ function visitorView(){
  txt('Thank you!',X,y+84,'j','center',2);
  txt('+'+visitResult.pay+' coins    +'+visitResult.xp+' XP',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
  textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143+(extra.length>1?13:0),146);
- let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
+ let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('Shop rank',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
  if(!state.tanks[browsingBay]?.pet?.name)browsingBay=bestBay(id);
  let t=state.tanks[browsingBay],task=jobFor(id,t);
  textBlock(yarnHello(id)||hello,X,y+65,161);
- btn(bayName(browsingBay)+'  /  '+t.pet.name+(state.tanks.filter(a=>a.pet?.name).length>1?'  /  Swap':''),X-82,y+94,164,22,()=>{
+ btn(bayName(browsingBay)+'  /  '+tankName(t,76)+(state.tanks.filter(a=>a.pet?.name).length>1?'  /  Swap':''),X-82,y+94,164,22,()=>{
  let n=state.tanks.length,i=browsingBay;do i=(i+1)%n;while(!state.tanks[i].pet?.name);
  if(i!==browsingBay)browsingBay=i;else notify('Only one resident here')
  },'gold',icon);
@@ -196,7 +196,7 @@ function visitorView(){
  btn(task.ok?task.action:'Visit bay to prepare',X-84,y+186,168,29,()=>task.ok?serve(id,t,turn,''):changeView('home',browsingBay),'green');
  btn('Visit bay',X-84,y+224,82,26,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+224,82,26,()=>passVisit(turn),'gold');
- btn('My shop',X-84,y+258,168,26,openShopfront,'dark')
+ btn('Shop rank',X-84,y+258,168,26,openShopfront,'dark')
 }
 function memory(t,id,n,story,place=-1){
  let p=t.pet;if(!p?.name||practice)return;
@@ -247,7 +247,7 @@ function scrapbookView(){
  txt((scrapbookIndex+1)+'/'+list.length,X,y+216,'b');
  btn('Older',X+27,y+208,57,24,()=>scrapbookIndex=min(list.length-1,scrapbookIndex+1),scrapbookIndex+1<list.length?'gold':'off')
  }
- btn('My shop',X-84,y+253,82,26,openShopfront,'gold');btn('Done',X+2,y+253,82,26,dismiss)
+ btn('Shop rank',X-84,y+253,82,26,openShopfront,'gold');btn('Done',X+2,y+253,82,26,dismiss)
 }
 // Called before art and shop definitions load. Validate by stable IDs, never transient UI references.
 function validStreet(s){

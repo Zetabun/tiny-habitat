@@ -39,7 +39,7 @@ function duoNow(t){
  let meal=feast?.t===t&&T-feast.at>=0&&T-feast.at<FEAST?{i:feast.i,f:clamp(min((T-feast.at)*2.5,(FEAST-T+feast.at)*1.2),0,1)}:null;
  if(!meal&&!busy&&!game)for(let p of [a,b]){let d=!meal&&dining(t,p);if(d&&!d.drink)meal={i:d.i,f:clamp(min(d.dt/650,(5200-d.dt)/850),0,1)}}
  if(meal)return {id:1,...meal,a:T,lead,level};
- if(busy||here&&['drink','play'].includes(tool)||[a,b].some(p=>min(p.food,p.drink)<25||p.health<40||sulking(p)||leaving(p)))return null;
+ if(busy||here&&tool==='drink'||[a,b].some(p=>min(p.food,p.drink)<25||p.health<40||sulking(p)||leaving(p)))return null;
  let clock=T+20-lead.seed%5,i=floor(clock/DUO),u=clock-i*DUO;
  if(u>=DUO_LAST)return null;
  let photo=game?.mode==='photo',list=[0,3,4].filter(k=>duoNeed[k]<=level),k;

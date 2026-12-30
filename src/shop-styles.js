@@ -52,7 +52,7 @@ function lookArt(g,k,x,y,w,h){
 // ---- What the pages share: the two tabs in the title, and the row for the three parts of the shop.
 function storeTabs(y){
  let away=hasBack(),bag=panel==='crate';
- [['Shop','shop'],['My supplies','crate']].forEach(([s,k],i)=>{let a=away?[X-62,X-14][i]:[X-85,X-23][i],w=away?[47,77][i]:[61,86][i];btn(s,a,y-28,w,21,()=>{if(k==='shop'){if(bag)openShop(selected)}else if(!bag){if(!tank())return notify('Buy a tank first');toTank();openSupplies()}},bag===(k==='crate')?'green':'gold',away?'':k);hits.at(-1).label=k==='shop'?'Buy supplies':'My supplies'})
+ [['Buy','trolley'],['My supplies','crate']].forEach(([s,k],i)=>{let a=away?[X-62,X-14][i]:[X-85,X-23][i],w=away?[47,77][i]:[61,86][i];btn(s,a,y-28,w,21,()=>{if(k==='trolley'){if(bag)openShop(selected)}else if(!bag){if(!tank())return notify('Buy a tank first');toTank();openSupplies()}},bag===(k==='crate')?'green':'gold',away?'':k);hits.at(-1).label=k==='trolley'?'Buy supplies':'My supplies'})
 }
 // Supplies are placed in a tank, so their pages always have the tank behind them.
 function toTank(){if(scene!=='home'){leaveGame();arranging=null;scene='home'}}
@@ -65,7 +65,7 @@ function openFloorShop(i=furnishTab){
 function partBar(y){
  btn('Tank',X-85,y,40,21,()=>{if(panel==='shop')return;if(!tank())return notify('Buy a tank first');toTank();openShop(selected)},panel==='shop'?'green':'gold');hits.at(-1).label='For the tank';
  doorBtn('Decor','Counter',X-43,y,50,21,()=>openCounterShop(),panel==='decor'?'green':'gold');hits.at(-1).label='For the counter';if(isFresh('Decor'))callMark(X-4,y-7,'New');
- doorBtn('Floor','Floor',X+9,y,38,21,()=>openFloorShop(),panel==='furnish'?'green':'gold');hits.at(-1).label='For the shop floor';
+ doorBtn('Floor','Shop',X+9,y,38,21,()=>openFloorShop(),panel==='furnish'?'green':'gold');hits.at(-1).label='For the shop floor';
  let n=String(state.coins),w=tw(n);spr('coin',X+77-w,y+11);txt(n,X+86,y+7,'b','right')
 }
 // One look in a grid: a picture, then its price or whether it is yours.

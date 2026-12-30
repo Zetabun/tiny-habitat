@@ -39,7 +39,7 @@ function barrelLesson(){
  let y=modalBox(301,'Your rain barrel'),x=X-85,cost=firstBarrel();
  frame(x,y,170,62,'#dff1fb','s','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();keeperArt(X-66,y+60);ctx.restore();rainBarrel(X+59,y+54,3);
  textBlock('Every home needs water, and rain is free! Let\'s get a barrel.',X-47,y+8,84,'b','left',12);
- [['drop','It fills by itself','One free pour every four hours, up to three.'],['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug in the shop costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
+ [['drop','It fills by itself','One free pour every four hours, up to three.'],['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
  let v=y+67+i*45;frame(x,v,170,43,'w','d','g');frame(x+4,v+5,28,31,'u','g','w');spr(k,x+18,v+21);txt(a,x+38,v+6,'j','left');textBlock(b,x+38,v+18,128,'b','left',10)
  });
  btn('Buy barrel',x,y+207,170,32,()=>{if(!buyFirstBarrel())return;fx('pour');chime(880);let build=moving(tank());dismiss();if(build)openBasics();notify('Your barrel came with '+state.barrel+' free pours!');save()},'green','drop',cost);
@@ -49,7 +49,7 @@ function barrelView(){
  if(state.noBarrel)return barrelLesson();
  let y=modalBox(276,'Rain barrel'),x=X-85,big=state.bigBarrel,ok=state.slots>1,rich=state.coins>=BARREL;
  frame(x,y,170,58,'#dff1fb','s','w');rainBarrel(X-56,y+51);txt(state.barrel+' of '+capacity(),X+25,y+12,'n','center',2);txt('free pours',X+25,y+34,'b');
- textBlock((big?'Two pours':'One pour')+' every four hours, and full after rain. Use them from My supplies in the Shop.',X,y+66,160,'b');
+ textBlock((big?'Two pours':'One pour')+' every four hours, and full after rain. Use them from My supplies, under Buy.',X,y+66,160,'b');
  frame(x,y+104,170,88,big?'#e8f4c8':'w',big?'j':'d',big?'m':'g');txt('Bigger rain barrel',X,y+111,'j');
  textBlock(big?'Yours holds seven more pours and fills twice as fast.':'Holds seven more pours and fills twice as fast.',X,y+125,156,'b');
  if(big){oval(X,y+168,9,9,'j');spr('tick',X,y+168)}

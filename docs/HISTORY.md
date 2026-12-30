@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 85 · Easier to find your way
+
+From people trying the game: they tapped Shop to get back to the shop and landed on a page for buying things, and Play in Care gave a heart where Play in Explore gave a game. Tank labels also left out everybody but the first critter.
+
+- **Three places have new names on screen.** Shop is now Buy, Floor is now Shop, and My shop is now Rank. **The keys have not changed**, because saved games keep them: `menuName(k)` turns a key into the word to show. Labels for tapping use the shown word too. Write "Buy" in any text about getting supplies, and "shop floor" for the place.
+- **The bar has seven buttons:** Buy, Care, Shop, Map, Book, Bays (or Tank) and More. The shop floor was only in More before. Map stayed on the bar, as it opens long before More does and its mark says that a trap is ready. Each button is 26 wide, about 43 points on the smallest phone. A word in one can be 24 wide at most, so an open drawer says Hide, not Close.
+- The shop floor still opens at its own pace (`paced`), though it is on the bar.
+- Buy has a trolley for a picture. A bag looked like the padlock on a closed button.
+- **One Play.** Both Play buttons call `startGame('sport')`. The old tool, which gave a heart for a tap, is gone, and so is its card. `care(t,'play')` still does the caring, when a game is won. Hints about playing start a game as well.
+- **`tankName(t,w)` is the label for a tank** everywhere: one name, both names, or the first and how many more. A long name loses its end and never pushes the other off. `openWho` lists everybody with their full names, and a tap goes to their page. A label with a small arrow opens it.
+
 ## Phase 84 · Choose your water
 
 Asked for: with both a barrel and a jug, let the player pick which water is used.

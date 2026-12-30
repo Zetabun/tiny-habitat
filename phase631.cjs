@@ -59,7 +59,7 @@ function run(){
   state.coins=150;assert(!/ready/.test(nextGoal().s),'150 coins would leave no money for the tank');assert.equal(nextGoal().of,170);state.slots=2;assert.equal(roomHint(),null)}
  // ---- The first few questions say where to look. Later ones leave it to a wrong guess.
  {let t=resident('Snail');t.pet.name='Fern';t.pet.name='Pip';quiet();let seen=0;
-  for(let turn=0;turn<30;turn++){Object.assign(shopData(),{turn,served:0,next:0,regulars:[0,0,0,0,0,0]});visitResult=null;show('visitor');if(caller()<0||!sees('Not sure?'))continue;seen++;every(layout);let j=jobFor(caller(),t);assert(j.where||j.clue);assert(!has('My shop'));shopData().regulars=[3,0,0,0,0,0];assert(!sees('Not sure?'));if(panel==='visitor')assert(has('My shop'))}
+  for(let turn=0;turn<30;turn++){Object.assign(shopData(),{turn,served:0,next:0,regulars:[0,0,0,0,0,0]});visitResult=null;show('visitor');if(caller()<0||!sees('Not sure?'))continue;seen++;every(layout);let j=jobFor(caller(),t);assert(j.where||j.clue);assert(!has('Shop rank'));shopData().regulars=[3,0,0,0,0,0];assert(!sees('Not sure?'));if(panel==='visitor')assert(has('Shop rank'))}
   assert(seen>4,'clues seen '+seen)}
  // ---- The counter says when somebody is coming, and a shut drawer wears a padlock.
  {let t=resident('Snail');t.pet.name='Fern';quiet();scene='room';shopData().next=clock+9*6e4;assert(sees('Next visit in 9:00'));every(layout);shopData().served=6;assert(sees('Back tomorrow'));shopData().served=0;shopData().next=0;draw();assert(!sees('Next visit'));

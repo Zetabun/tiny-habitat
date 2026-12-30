@@ -128,7 +128,7 @@ function setsNewsView(){
  let y=modalBox(323,'Themed tank sets!'),x=X-85,isNew=!hasBack();
  frame(x,y,170,62,'n','a','t');setPicture('woodland',x+3,y+3,164,56);
  helpRows(y+68,[['log','Pieces that match','Each set is a ground, two plants and a hideaway.'],['ribbon','A brass plaque','Finish a set and the tank wears a plaque for it.'],['coin',SETPAY[0]+' coins or more','Each set pays once. It works in any tank you like.']]);
- textBlock('Find them under More, in My shop.',X,y+203,166,'c');
+ textBlock('Find them under More, in Rank.',X,y+203,166,'c');
  btn(isNew?'See the sets':'Go to the sets',x,y+217,170,31,()=>openSets(),'green','ribbon');btn(isNew?'Later':'Done',x,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // A hint for a tank that is one piece short, or for somebody who has not finished a set yet.

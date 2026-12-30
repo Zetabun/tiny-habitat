@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.84.0 · Phase 84 · 30 December 2026
+Game version 0.85.0 · Phase 85 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -39,7 +39,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` | Phase 59 | phase590 |
 | The Back Garden: plots, jobs, guests, basket (never coins) | back-garden building store | `yard` `workPlot` `squareBasket` `yardGuests` `paintYard` | Phase 58 | phase580 |
 | Living terrariums | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
-| Shoals. For everyone in a tank use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
+| Shoals. For everyone in a tank use `residents(t)`, never `[t.pet,t.mate]` | shoal shelves pairs time water-tank | `canJoin` `leadShoal` `shoalView` `tankName` `openWho` | Phase 85, Phase 56 | phase560 phase850 |
 | Water plants, pond book, help pages, water toys, snails | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
 | Photo challenges, open days, year album, pictures | photo-challenges open-days wild-year pictures photos | `snaps` `snapPhoto` `fairThemes` `holdFair` `yearGain` `monthDue` `openPicture` | Phase 83, Phase 81, Phase 71, Phase 70 | phase830 phase810 phase700 phase710 |
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
@@ -61,7 +61,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |
 | The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 84, Phase 28, Phase 27 | phase840 phase280 phase391 phase201 phase9 |
-| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `hubBox` `goBack` `aboutView` `creditsView` | Phase 52.1, Phase 35, Phase 15, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
+| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, Phase 35, Phase 15, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
 | First day, tutorial, keeper | hints menus keeper store | `firstHour` `cosyHint` `firstShop` `firstBuild` `nextGoal` `keeperView` | Phase 63.1, Phase 62.1, Phase 24 patch 3 | phase631 phase621 phase19 phase22 phase243 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, Phase 13.2, docs/GAME.md | phase550 phase542 oldsaves phase351 phase132 phase61 phase45 |
@@ -83,12 +83,12 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
 - Traps count up and never show the time left. Their odds climb over three hours, and no page may give away the catch.
 - A family is never forgotten when somebody leaves. Anything that removes a critter for good must call `leaveTree` (`remind` and `setFree` do).
-- Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts, which sound like sweeping. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
+- Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
-- The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
+- The music has one theme that repeats. Keep the hook in `theme`, and the quiet between pieces.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
-- The moonlight lamp is an optional purchase for one tank. It only helps players see.
-- Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
+- The moonlight lamp is optional, for one tank, and only helps players see.
+- Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew stays out.
 - XP is never lost, never bought and never earned by just waiting. A rank pays no coins.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
 - New menus open one at a time, each with a short introduction.
@@ -99,7 +99,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
 - `loadSave` runs once, at the end of `input.js`, after every file has loaded. Never check a save before that.
 - `advance` moves time on, for play and for time away. Never pay a reward from a drawing function.
-- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. A new menu needs a `menuInfo` rule.
+- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. A new menu needs a `menuInfo` rule. On screen, `Shop` reads Buy and `Floor` reads Shop (`menuName`).
 
 ## Standing release rule
 

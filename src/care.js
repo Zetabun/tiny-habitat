@@ -7,7 +7,7 @@ function serveMeal(t,end,wake){
 }
 const paleHeart={r:'B',o:'C',w:'D'};
 function interact(t){
- if(tool==='food')return serveAt(t);if(tool==='drink')return giveDrink(t);if(tool==='play')return care(t,tool);
+ if(tool==='food')return serveAt(t);if(tool==='drink')return giveDrink(t);
  show('pet')
 }
 // An empty bay leads to a waiting critter, or to the map to catch one.
@@ -94,7 +94,7 @@ function giveDrink(t){
  if(dozing(t)){tool='';notify(napNote(t));return false}
  if(!thirsty(t)){tool='';notify('Not thirsty');return false}
  let from=drinkFrom(t),dry=from==='sip';
- if(dry&&both(t).every(q=>q.drink>=SIP)){tool='';notify('No water left. Jugs are in the Shop.');return false}
+ if(dry&&both(t).every(q=>q.drink>=SIP)){tool='';notify('No water left. Tap Buy for a jug.');return false}
  care(t,'drink',undefined,'',pourDrink(t),dry?'You found me the last few drops.':'');
  if(dry)notify('Just a sip. The water has run out.');else if(from==='pour')notify(left(t,'water')?left(t,'water')+(left(t,'water')===1?' pour':' pours')+' of water left':'That was the last of the water');
  return true
@@ -162,28 +162,28 @@ function controls(t,c){
  let gap=h-59;h=57;
  let items=materials.filter(k=>left(t,k)>0&&(t.water?aquatic:materials).includes(k)&&!wrongWater(t,k)&&!(waterOnly.includes(k)&&!t.water)).slice(0,5);
  let v=y+h+round((gap-32)*.5);frame(X-91,v,182,32,'c','b','e');
- if(!items.length){txt('Supplies',X-81,v+12,'w','left');txt('Visit the shop',X+23,v+12,'h');hit('Shop supplies',X-90,v,152,32,()=>openShop(t.water?'gravel':'soil'))}
+ if(!items.length){txt('Supplies',X-81,v+12,'w','left');txt('Tap to buy more',X+23,v+12,'h');hit('Buy supplies',X-90,v,152,32,()=>openShop(t.water?'gravel':'soil'))}
  items.forEach((k,i)=>{let x=X-87+i*30;frame(x,v+3,28,25,tool===k?'y':'h','d','w');spr(k,x+14,v+10);txt('×'+left(t,k),x+14,v+17);hit('Use '+k,x,v,29,31,()=>{tool=k},'item-'+k)});
  btn('+',X+63,v+3,24,25,()=>openShop(t.water?'gravel':'soil'),'green')
  }
  if(['move','display','inspect'].includes(tool))return placementHint(y,h);
  if(tool==='feedplant')return plantInfo(t,y,h);
- let careTool=['food','drink','play','brush'].includes(tool);
+ let careTool=['food','drink','brush'].includes(tool);
  if(!tool){
  let [msg,go]=guideStep(t,c);
- if(!state.guide&&!t.pet&&!t.plan&&!t.note&&!carried().length)[msg,go]=['Tap Tank status for details. Open the Shop to build.',()=>show('stats')];
+ if(!state.guide&&!t.pet&&!t.plan&&!t.note&&!carried().length)[msg,go]=['Tap Tank status for details. Tap Buy to build.',()=>show('stats')];
  dialogue(msg,y,h,true);
  hit('Hint',X-91,y,182,h,go)
  }else{
  frame(X-92,y,184,h,'h','c','w');
- let packMode=tool==='pack',chore=tool==='brush'&&activeJob(t)?chores[task.name]:null,id=chore?chore[4]:careTool?(tool==='play'?'heart':tool==='drink'?'drop':tool):packMode?'crate':tool;
+ let packMode=tool==='pack',chore=tool==='brush'&&activeJob(t)?chores[task.name]:null,id=chore?chore[4]:careTool?(tool==='drink'?'drop':tool):packMode?'crate':tool;
  frame(X-87,y+5,33,h-11,'g','d','w');spr(id,X-70,y+h/2,2);
  hit('Drag '+tool,X-87,y+4,34,h-8,()=>{if(!careTool&&materials.includes(tool))return openSupplies(tool);show('care')},careTool?'':'held');
- let label=careTool?tool==='brush'?chore?chore[3]:'Clean':tool==='play'?'Play':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
+ let label=careTool?tool==='brush'?chore?chore[3]:'Clean':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
  let picks=(tool==='water'||tool==='drink'&&drinkFrom(t)==='pour')&&waterPick(t,X-51,y+3,137,14);if(!picks)txt(tool==='water'&&pourFrom(t)==='barrel'?'Rain barrel  ×'+state.barrel:label,X-49,y+6,'b','left');
  let help=careTool?tool==='brush'?(chore?chore[0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?firstBuild(t)&&nextSupply(t)!==tool?'Enough! Lay more or tap Done.':'Drag across the tank to lay it.':'Green marks show free spots.';
  if(hover>=0&&!careTool)help=down?.laid?'Keep going, or let go.':canPlace(t,tool,hover)||'Release to place.';
- if(!packMode&&!careTool&&!left(t,tool))help='Empty. Buy more in Shop.';
+ if(!packMode&&!careTool&&!left(t,tool))help='Empty. Tap Buy for more.';
  txt(help,X-49,y+(picks?21:18),'k','left');
  let v=y+h-25;
  btn('Done',X+41,v,46,20,()=>{tool=''});
@@ -199,7 +199,7 @@ function careView(){
  ['food','drink','play','brush'].forEach((k,i)=>{
  let x=X-84+i%2*85,v=y+84+floor(i/2)*43;
  let rest=i<2&&dozing(t),meal=rest&&!i;
- btn(meal?'Breakfast':['Feed',t.water?'Water':'Drink','Play','Clean'][i],x,v,82,38,()=>{if(i===1&&t.water)return openWaterTank();if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(!i)return openFeed(t);if(rest)return notify(napNote(t));if(k==='drink'&&!thirsty(t))return notify('Not thirsty');task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':t.water&&i===1?'gold':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
+ btn(meal?'Breakfast':['Feed',t.water?'Water':'Drink','Play','Clean'][i],x,v,82,38,()=>{if(i===1&&t.water)return openWaterTank();if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(!i)return openFeed(t);if(k==='play')return startGame('sport');if(rest)return notify(napNote(t));if(k==='drink'&&!thirsty(t))return notify('Not thirsty');task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':t.water&&i===1?'gold':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
  if(meal&&t.breakfast)spr('tick',x+72,v+8);
  if(i===1&&(t.water||p?.name&&!rest))txt(drinkNote(t),x+41,v+27,'c')
  });

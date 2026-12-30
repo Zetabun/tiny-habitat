@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.84.0';
+const VERSION='0.85.0';
 const CHANGES=[
+ ['0.85.0','Easier to find your way',[
+  'Shop on the bar now takes you to your shop floor. Buy is where you get supplies.',
+  'Your shop rank, goals and visitors are under More, in Rank.',
+  'Play in Care starts a game with your critter, just like Play in Explore.',
+  'Tank labels name everyone who lives there. Tap a shared one to see the full list.']],
  ['0.84.0','Choose your water',[
   'With both a rain barrel and a jug to pour from, you now choose which one to use.',
   'Tap Barrel or Jug while you water, on a dish or pond, or beside a water tank.',

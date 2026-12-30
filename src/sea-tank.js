@@ -137,7 +137,7 @@ function rockSpot(t,p,n){
 function stayPut(t,p,s,u,close,busy){
  let A=area(t),sleep=sleepAt(p,now())&&!busy,[x,y]=rockSpot(t,p,s),[a,b]=rockSpot(t,p,s+1),toy=rockSpot(t,p,s)[4]??null,f=sleep?0:u*u*(3-2*u),go=(a!==x||b!==y)&&!sleep,responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep,action=-1,sign=null,n=((s%8)+8)%8;
  if(!sleep&&!go&&!responding&&!busy){if(n===7&&canSign(p)&&(!signatureOf(p).at||signTile(t,p,s)>=0)&&u>.3){action=2;sign=(u-.3)/.7}else if(n!==7&&s%2===0&&u>.4)action=n%4?1:0}
- if(close&&(game?.mode==='feed'||busy||['drink','play'].includes(tool)))return {x:X,y:A.top+BED*16+14,lift:0,flip:false,sleep:false,action:-1,wet:true};
+ if(close&&(game?.mode==='feed'||busy||tool==='drink'))return {x:X,y:A.top+BED*16+14,lift:0,flip:false,sleep:false,action:-1,wet:true};
  // It does its share of the work without going anywhere.
  let turn=(T+p.seed%23)%28,busyHere=!sleep&&!responding&&!tool&&!game&&p.food>=35&&p.drink>=25&&turn<7&&daySlot(p,now())===1&&isTile(plannedSite(t,now()));
  // Its supper drifts to it, so it eats where it is.

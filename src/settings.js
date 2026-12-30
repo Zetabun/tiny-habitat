@@ -43,9 +43,9 @@ function reset(s){let refused=storageBad?localStorage.getItem(KEY):'';cameFrom=n
 file.onchange=async()=>{try{if(!file.files.length)return;let data=mended(JSON.parse(await file.files[0].text()));if(!valid(data))throw Error();ask('Replace your current game with this saved habitat?',()=>reset(data))}catch{notify('Invalid save file')}}
 function statsView(){
  let t=tank(),c=stats(t),y=modalBox(350,'Tank status');
- let who=t.pet?.name||t.pet?.kind||t.title;
+ let who=tankName(t,102)||t.title;
  frame(X-83,y,166,18,'n','a','t');
- txt(bayName()+(who?'  /  '+who:''),X,y+5,'w');
+ let many=shared(t);txt(bayName()+(who?'  /  '+who:''),X-(many?4:0),y+5,'w');if(many){whoMark(X+76,y+7,'u');hit('Who lives here',X-83,y-2,166,22,()=>openWho(t))}
  y+=22;
  readings(c).forEach(({icon,name,n,word},i)=>{
  let v=y+i*26;spr(icon,X-75,v+11);txt(name,X-62,v+7,'k','left');

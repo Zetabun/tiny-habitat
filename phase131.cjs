@@ -38,14 +38,14 @@ function run(){
  canvas.onpointerdown(ex(sx,sy));canvas.onpointermove(ex(sx+dx/2,sy+dy/2));canvas.onpointermove(ex(sx+dx,sy+dy));if(cancel)canvas.onpointercancel();else canvas.onpointerup(ex(sx+dx,sy+dy))
  }
 
- const places={Goals:'goals',Book:'book',Supplies:'crate',Decor:'decor',Compost:'bin','Talk to Mabel':'goals','My shop':'front'},all=[...keys(places),'Water 0/3','Shop','Bays','Shop floor','Habitat'];
+ const places={Goals:'goals',Book:'book',Supplies:'crate',Decor:'decor',Compost:'bin','Talk to Mabel':'goals','My shop':'front'},all=[...keys(places),'Water 0/3','Buy','Shop','Bays','Shop floor','Habitat'];
  const setHour=h=>{clock=new Date(2026,11,26,h,5).getTime();while(raining()!==wet)clock+=24*HR};let wet=false,views=0;
  // Every button opens its own screen, with a tank and without one.
  fresh();visitCounter();for(let l of all)assert(has(l),l+' is on the counter');
  for(let l in places){visitCounter();tap(l);assert.equal(panel,places[l],l)}
- visitCounter();tap('Water 0/3');assert.equal(panel,'barrel');visitCounter();tap('Shop');assert.equal(scene,'home');assert(panel);
+ visitCounter();tap('Water 0/3');assert.equal(panel,'barrel');visitCounter();tap('Buy');assert.equal(scene,'home');assert(panel);
  for(let [l,where] of [['Bays','bays'],['Habitat','home'],['Shop floor','floor']]){visitCounter();tap(l);assert.equal(scene,where,l);dismiss();zoom=null}
- fresh(false);visitCounter();for(let l of ['Supplies','Shop','Compost']){toast='';tap(l);assert.equal(toast,'Buy a tank first');assert.equal(scene,'room')}
+ fresh(false);visitCounter();for(let l of ['Supplies','Buy','Compost']){toast='';tap(l);assert.equal(toast,'Buy a tank first');assert.equal(scene,'room')}
  // Every size, time of day, weather, finish and decoration. Only Mabel shares her space with anything.
  const styleCount=shopData().styles.length;
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();
@@ -53,7 +53,7 @@ function run(){
  fresh();state.barrel=style;setHour(hour);shopData().styles=Array(styleCount).fill(style);shopData().name=['Fern','Willow Cottage','WWWWWWWWWWWWWW','Mosswood'][style];
  if(style%2){state.heart=true;for(let k of keys(decor))unlockDecor(k)}
  visitCounter();T=hour+style*1.3;inside=false;layout();views++;assert(words.includes('Mabel'));
- let a=hits.filter(b=>['Goals','Book','Supplies','Decor','Compost','Shop','Shop floor','My shop','Habitat','Care','Map','Bays','More'].includes(b.label)||b.label.startsWith('Water'));assert.equal(a.length,a.some(b=>b.label==='My shop')?15:14);
+ let a=hits.filter(b=>['Goals','Book','Supplies','Decor','Compost','Buy','Shop','Shop floor','My shop','Habitat','Care','Map','Bays','More'].includes(b.label)||b.label.startsWith('Water'));assert.equal(a.length,a.some(b=>b.label==='My shop')?16:15);
  for(let i=0;i<a.length;i++){let c=a[i];assert.equal(find(c.x+floor(c.w/2),c.y+c.h-6),c,c.label+' can be tapped');
  for(let d of a.slice(i+1))assert(c.x+c.w<=d.x||d.x+d.w<=c.x||c.y+c.h<=d.y+8||d.y+d.h<=c.y+8,[w,h,c.label,d.label].join(' '))}
  }}

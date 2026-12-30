@@ -109,8 +109,8 @@ function aisle(y){
  frame(X-86,y+6,172,h-12,'D','B','h');spr('lock',X-70,y+h/2);txt('Visitors are on their way',X+9,y+h/2-10,'b');txt(menuShut('Counter'),X+9,y+h/2+3,'c');hit('Visitors',X-87,y,174,h,()=>notify(menuShut('Counter')));lastCaller=-1;return
  }
  if(id<0){
- frame(X-86,y+6,172,h-12,'h','d','w');spr('shop',X-66,y+h/2);txt(waitLabel(),X+9,y+h/2-10,'b');txt('Open my shop',X+9,y+h/2+3,'j');
- hit('Open my shop',X-87,y,174,h,door('My shop',openShopfront));lastCaller=-1;return
+ frame(X-86,y+6,172,h-12,'h','d','w');spr('shop',X-66,y+h/2);txt(waitLabel(),X+9,y+h/2-10,'b');let away=menuShut('Floor');txt(away?'See your shop rank':'Go to your shop',X+9,y+h/2+3,'j');
+ hit(away?'Shop rank':'Go to your shop',X-87,y,174,h,away?door('My shop',openShopfront):door('Floor',openFloor));lastCaller=-1;return
  }
  if(lastCaller!==id){enteredAt=T;lastCaller=id}
  let i=bestBay(id),t=state.tanks[i],d=i%2?1:-1;
@@ -134,8 +134,8 @@ function shopSign(top){
  for(let j=0;j<ranks.length;j++){let u=X-86+5*j;rect(u,y+16,4,2,j<reputation()?'g':'n')}
  // Once there are a few bays, the sign also swaps between the shelf and the large rack.
  let swap=state.rack||state.slots>2||sunRoomOpen()||state.sunny,rank='Rank '+reputation();
- if(!swap){txt(rank+(menuShut('My shop')?'':'  /  My shop'),X+84,y+6,'h','right');return hit('My shop',X-93,y-1,186,23,door('My shop',openShopfront))}
- if(tw(s.name)+tw(rank)<100)txt(rank,X+20,y+6,'h','right');hit('My shop',X-93,y-1,117,23,door('My shop',openShopfront));
+ if(!swap){txt(rank+(menuShut('My shop')?'':'  /  See more'),X+84,y+6,'h','right');return hit('Shop rank',X-93,y-1,186,23,door('My shop',openShopfront))}
+ if(tw(s.name)+tw(rank)<100)txt(rank,X+20,y+6,'h','right');hit('Shop rank',X-93,y-1,117,23,door('My shop',openShopfront));
  if(sunRoomOpen()||state.sunny){
  let alerts=l=>l.filter(i=>bayAlert(state.tanks[i])).length,here=rackSide?'rack':sunSide?'sunshelf':'bays';
  [['bays','bays','Tank shelf',true,smallTanks(),()=>showRack(false)],['rack','tankIcon','Large rack',!!state.rack,largeTanks(),()=>state.rack?showRack(true):show('bigrack')],['sunshelf','sun','Sun shelf',!!state.sunny,sunTanks(),()=>{if(!state.sunny)return openSun();setSide('sunshelf');rackPage=0;enteredAt=T;hover=-1;fx('tap')}]].forEach(([k,icon,label,own,list,go],j)=>{
@@ -173,7 +173,7 @@ function rankView(){
  frame(X-86,v,172,19,i+1===r?'y':i<r?'w':'p',i<r?'d':'C','w',1);spr(i<r?'ribbon':'lock',X-75,v+9);
  txt((i+1)+'  '+title,X-62,v+5,i<r?'b':'c','left');txt(n?n+' XP':'Start',X+80,v+5,'c','right');hit('Rank '+(i+1),X-86,v,172,19,()=>openRank(i+1))
  });
- btn('My shop',X-86,y+261,84,24,openShopfront);btn('Earn XP',X+2,y+261,84,24,()=>show('xphelp'),'gold','xpStar')
+ btn('Shop rank',X-86,y+261,84,24,openShopfront);btn('Earn XP',X+2,y+261,84,24,()=>show('xphelp'),'gold','xpStar')
 }
 function customerBook(){
  let y=hubBox(311,'Regulars'),s=shopData();

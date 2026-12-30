@@ -95,14 +95,14 @@ function toysNewsView(){
  frame(X-85,y,170,62,'#a8d58a','j','y');rect(X-83,y+41,166,19,'l');for(let j=0;j<16;j++)rect(X-80+j*41%160,y+43+j*7%15,3,1,'m');
  spr('pinwheel',X-65,y+31,2);spr('runwheel',X+61,y+31,2);let a=sin(T*1.6);spr('ball',X+22+round(a*9),y+45);if(p)petSprite(p,X-5+round(a*9),y+36-round(abs(sin(T*5))*3),2,a<0&&cos(T*1.6)<0);
  helpRows(y+68,[['heart','A favourite each','Each kind loves one toy best. Try them to find it.'],['paw','More fun','A critter with a toy stays happy for longer.'],['camera','Watch them play','Place a toy, then tap Watch and wait a moment.']]);
- textBlock('Find them in the shop, under Extras.',X,y+203,166,'c');
+ textBlock('Find them in Buy, under Extras.',X,y+203,166,'c');
  btn(isNew?'See the toys':'Go to the toys',X-85,y+217,170,31,()=>openToys(),'green','ball');btn(isNew?'Later':'Done',X-85,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // Hints: somebody with no toy yet, and somebody whose favourite is still a secret.
 function toyTip(t){
  let p=t.pet;if(t.water||!p?.name||!introOpen('toys'))return [];
  let here=t.cells.filter(a=>landToys[a.o]),known=state.log?.[p.kind]?.toy;
- if(known)return hasToy(t,known)?[]:[[p.name+' loves '+toys[known]+'. Tap here to see it in the shop.',()=>openToys(known)]];
+ if(known)return hasToy(t,known)?[]:[[p.name+' loves '+toys[known]+'. Tap here to see it.',()=>openToys(known)]];
  if(!here.length)return [[p.name+' would love something to play with. Tap here to see the toys.',()=>openToys()]];
  return here.every(a=>now()-a.at>=2*HR)&&!hasToy(t,favToys[p.kind])?[[p.name+' likes '+toys[here[0].o]+', but loves another toy more. Tap here to try one.',()=>openToys(keys(landToys).find(k=>!hasToy(t,k)))]]:[]
 }

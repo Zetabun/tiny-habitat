@@ -45,7 +45,7 @@ function run(){
  for(let i of spots.slice(1)){tap('Locked '+sites[i][0]);assert.equal(spotID,0);let a=areas[areaOf(i)];assert(sees('Locked'));if(a.need)assert(sees(a.name)&&sees('0/'+a.need)&&sees('Find '+a.need),a.name);else assert(sees(sites[i][0])&&sees('after your'),sites[i][0]);everywhere()}
  tap('Nature reserve');assert.equal(panel,'wild');assert(sees('Nature reserve')&&sees('Raise a'));everywhere();
  tap('Leaf litter');assert(has('Critters at Leaf litter'));spotID=4;draw();assert.equal(spotID,0,'A closed spot cannot stay chosen');
- tap('Locked Brook');tap('Look in the leaf litter');for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Shop'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
+ tap('Locked Brook');tap('Look in the leaf litter');for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Buy'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
  tap('Set trap');assert.equal(state.wild.set.spot,0);assert(starters.includes(state.wild.set.kind));show('wild');assert(has('Locked Brook'));everywhere();ok();
  // The first catch opens the rest of the forest.
  clock+=10000;checkTrap(clock);openForest();draw();tap('Open the trap');revealAt=T-9;draw();show('wild');for(let i of spots)assert.equal(has(sites[i][0]),i<3,sites[i][0]);tap('Brook');assert.equal(spotID,2);tap('Locked Moss bog');assert(sees('1/4'));tap('Clearing');assert(has('Critters at Clearing'));
@@ -71,7 +71,7 @@ function run(){
  {meet('Snail');firstHome();let t=tank();state.known=kinds.slice();delete state.menus;wildStock().traps=[true,true,true];panel='';quiet();
  tab=0;show('book');bookPage=1;assert(!has('Go back'));detail='Toad';show('detail');tap('Status');assert.equal(panel,'redcard');tap('Go back');assert.equal(panel,'detail');assert.equal(detail,'Toad');tap('Go back');assert.equal(panel,'book');assert.equal(bookPage,1);assert(!has('Go back'));
  tab=2;tap('Breeding');tap('Go back');assert.equal(panel,'book');assert.equal(tab,2);dismiss();
- openMenu();tap('My shop');tap('Goals tab');tap('Go back');assert.equal(panel,'menu');tap('My shop');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
+ openMenu();tap('Rank');tap('Goals tab');tap('Go back');assert.equal(panel,'menu');tap('Rank');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
  show('wild');openForest();show('outfit');assert.equal(trail.length,2);tap('Go back');assert.equal(panel,'forest');show('wild');assert.equal(trail.length,0,'Returning by a button shortens the way back');dismiss();
  buyFirstBarrel();openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();
  show('outfit');openShop('soil');assert(has('Go back')&&has('Buy supplies')&&has('My supplies'));everywhere();dismiss();

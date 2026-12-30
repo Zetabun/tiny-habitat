@@ -417,9 +417,9 @@ function changeRoom(s){
  let m=folk.find(f=>f.id===6);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:roomWide(state.interior.rooms[i])-1,5),path:[],sit:false,seat:null});camSnap=true;camGo=null
 }
 function newFloorView(){
- let y=modalBox(236,'Your shop floor');
- [['shop','Tap the floor and '+keeperName()+' walks there. Tap the shelf to see your tanks.'],['crate','Tap Arrange to move the furniture, buy more, or make the room wider.'],['heart','A cosier shop earns bigger thank-yous from visitors.']].forEach(([k,s],i)=>{frame(X-84,y+i*46,168,43,'w','d','h');spr(k,X-68,y+21+i*46);textBlock(s,X-52,y+7+i*46,130,'b','left',10)});
- btn('Look around',X-74,y+148,148,30,dismiss)
+ let y=modalBox(282,'Your shop floor');
+ [['shop','Tap the floor and '+keeperName()+' walks there. Tap the shelf to see your tanks.'],['crate','Tap Arrange to move the furniture, buy more, or make the room wider.'],['heart','A cosier shop earns bigger thank-yous from visitors.'],['shop','Come back any time. Tap Shop on the bar at the bottom.']].forEach(([k,s],i)=>{frame(X-84,y+i*46,168,43,'w','d','h');spr(k==='shop'&&!i?'armchair':k,X-68,y+21+i*46);textBlock(s,X-52,y+7+i*46,130,'b','left',10)});
+ btn('Look around',X-74,y+194,148,30,dismiss)
 }
 function cosyView(){
  let y=modalBox(222,'How cosy it is'),n=cosyScore(),l=cosyLevel();

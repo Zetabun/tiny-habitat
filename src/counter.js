@@ -169,7 +169,7 @@ function room(){
  let h=H-46,windowH=clamp(H-269,82,164),top=42,desk=top+windowH+53;
  // On tall screens the shop's own sign hangs in the extra space.
  let sign=windowH>=112,winY=top+(sign?30:8),winH=windowH-(sign?32:10);
- btn('Tank',X-46,8,39,22,()=>changeView('home'),'gold');hits.at(-1).label='Habitat';doorBtn('Floor','Floor',X-5,8,47,22,openFloor,'green');hits.at(-1).label='Shop floor';
+ btn('Tank',X-46,8,39,22,()=>changeView('home'),'gold');hits.at(-1).label='Habitat';doorBtn('Floor','Shop',X-5,8,47,22,openFloor,'green');hits.at(-1).label='Shop floor';
  frame(X-95,top-9,190,h-top+9,'c','k','e');
  roomWall(X-92,top-6,184,desk-top);let late=clockPhase()==='Night'?.3:0;if(late)alpha(late,()=>rect(X-92,top-6,184,windowH+16,'#2a2350'));
  let a=swatches[pick(0)];rect(X-93,top-7,186,6,'k');rect(X-92,top-7,184,4,a[1]);rect(X-92,top-7,184,1,a[2]);

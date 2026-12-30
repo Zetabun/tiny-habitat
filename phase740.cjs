@@ -40,7 +40,7 @@ function run(){
  tap('Get Log');assert.equal(panel,'shop');assert.equal(selected,'log');quiet();
  shop('Snail','Perch');state.current=0;openSet('forest');assert(sees('Dot has 0 of 4'));tap('Get Weed forest');assert.equal(state.current,1);assert.equal(panel,'scenes');assert.equal(scenePick,'weeds');quiet();
  shop('Snail');state.known=kinds.slice();openSet('forest');assert(sees('You have no fish tank yet'));toast='';tap('Get Pondweed');assert(/Give a fish a home first/.test(toast));every(layout);quiet();
- openMenu();tap('My shop');tap('Sets tab');assert.equal(panel,'sets');dismiss();
+ openMenu();tap('Rank');tap('Sets tab');assert.equal(panel,'sets');dismiss();
  // Introduced with the fourth species, once.
  let u=shop('Snail','Frog');state.intro={toys:clock-9*HR,xp:clock-9*HR};state.known=['Snail','Frog','Toad'];assert(!setsReady());assert.equal(setsShut(),'Find 4 species first');openSets();draw();assert.notEqual(panel,'sets');state.known.push('Newt');assert(setsReady());assert.equal(setsShut(),'Tank sets open very soon');state.intro.snaps=state.intro.fair=clock-9*HR;assert.equal(introDue(),'sets');quiet();lull=0;draw();assert.equal(panel,'setsnews');every(layout);tap('See the sets');assert.equal(panel,'sets');assert(introOpen('sets'));ok();quiet();
  assert(setTip(u)[0][0].includes('themed tank set'));dress(u,'woodland');delete u.cells[42].o;let tip=setTip(u);assert(tip[0][0].includes('Woodland floor'));assert(wrap(tip[0][0],127).length<=4);tip[0][1]();assert.equal(panel,'tankset');quiet();

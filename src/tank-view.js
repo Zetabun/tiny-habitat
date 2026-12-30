@@ -69,7 +69,7 @@ function board(t){
  let c=stats(t),{l,top,w:wide,h:tall,z:sky}=area(t);
  let z=depth(),ridge=Y-68-z;
  glass(X-85,ridge-10,170,147+z);
- let build=tool&&(!['play','drink','brush','food'].includes(tool));
+ let build=tool&&(!['drink','brush','food'].includes(tool));
  moveLens(t,build);inside(()=>paintHabitat(t,c,build,false));
  rim(X-85,ridge-10,170,147+z);
  for(let d of [-1,1]){let u=X+d*90;fern(u,Y+72,5,d+637);bloom(u,Y+62,d>0?'i':'g');bloom(u+d*4,Y+66,'w')}
