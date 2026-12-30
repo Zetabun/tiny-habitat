@@ -37,7 +37,7 @@ function validExtras(s,num){
  if(s.menus!=null&&(!obj(s.menus)||!['open','fresh','news'].every(k=>list(s.menus[k],a=>str(a)&&Object.hasOwn(menuInfo,a)))||s.menus.at!=null&&!Number.isFinite(s.menus.at)||s.menus.guest!=null&&!(num(s.menus.guest.n)&&num(s.menus.guest.at))))return false;
  if(s.dayBook&&(!record(s.dayBook)||!num(s.dayBook.digs)||!num(s.dayBook.plays)))return false;
  if(s.weekBook&&!record(s.weekBook))return false;
- if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validRankUp(s)||!validXP(s,num)||!validSets(s,num)||s.nested!=null&&s.nested!==true||!validSnaps(s,num)||!validSurveys(s,num)||!validComfort(s)||!validFair(s,num)||!validYear(s,num)||!validLooks(s.looks))return false;
+ if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validRankUp(s)||!validXP(s,num)||!validSets(s,num)||s.nested!=null&&s.nested!==true||!validSnaps(s,num)||!validSurveys(s,num)||!validComfort(s)||!validFair(s,num)||!validYear(s,num)||!validDug(s)||!validLooks(s.looks))return false;
  if(s.ribbons&&!list(s.ribbons,r=>r&&kinds.includes(r.kind)&&str(r.who)&&['Settled in','Well fed','Growing up','First week','Best friend'].includes(r.id)))return false;
  return list(s.tanks,t=>t&&(!t.bin||list(t.bin,num))&&num(t.scraps??0)&&(t.scraps??0)<10000&&num(t.snacks??0)&&num(t.dew??0)&&num(t.pet?.bond??0)&&['low','glum','grim','home'].every(k=>num(t.pet?.[k]??0))&&num(t.pet?.seed??0)&&Number.isSafeInteger(t.pet?.seed??0)&&
  (t.pet?.nest==null||Number.isInteger(t.pet.nest)&&t.pet.nest>=0&&t.pet.nest<t.cells.length)&&
@@ -90,14 +90,22 @@ function mine(){
  localStorage.setItem(TAB,tabID);return true
  }catch{return true}
 }
+let tookAt=-1e9,tookText='';
 function takeOver(){
  claim();elsewhere=false;
  try{
- let s=mended(JSON.parse(localStorage.getItem(KEY)));
- if(valid(s)){practice=hiring=typing=null;reset(s);return}
+ tookAt=Date.now();tookText=localStorage.getItem(KEY);let s=mended(JSON.parse(tookText));
+ if(valid(s)){practice=hiring=typing=null;tookSeen=s.seenAt||0;reset(s);return}
  }catch{}
  // A newer version may have written it. Opening the page again brings that version with it.
  location.reload()
+}
+// Safari can take a moment to pass a save from one tab to the next. If the other tab's last one gets here just after this one took over,
+// the game carries on from that instead.
+let tookSeen=0;
+function lateSave(text){
+ if(elsewhere||practice||!text||text===tookText||Date.now()-tookAt>4000)return;
+ try{let s=mended(JSON.parse(text));if(!valid(s)||(s.seenAt||0)<=tookSeen)return;tookText=text;tookSeen=s.seenAt;reset(s);save();draw()}catch{}
 }
 function save(){
  if(practice||storageBad||elsewhere)return;

@@ -181,7 +181,7 @@ function findArt(t){
 }
 }
 function findsView(){
- let y=hubBox(seasonOpen()?341:306,'Rare finds'),bag=state.finds||[];
+ let y=hubBox(seasonOpen()||introOpen('below')?341:306,'Rare finds'),bag=state.finds||[];
  txt(bag.length+'/8  collected',X,y+1,'j');
  treasures.forEach(([s,rank],i)=>{
  let u=X-85+i%2*86,v=y+16+49*floor(i/2),owned=bag.includes(i);
@@ -191,7 +191,8 @@ function findsView(){
  hit(owned?s:'Mystery find '+i,u,v,83,47,()=>{if(!owned)return notify('Try Explore - Forage');findID=i;show('find')})
  });
  textBlock('Forage, tidy the tank or look for a gift from your resident.',X,y+215,164);
- if(seasonOpen())btn('Seasons',X-82,y+244,164,28,()=>openSeason(),'green')
+ let both=seasonOpen()&&introOpen('below');
+ if(seasonOpen())btn('Seasons',X-82,y+244,both?80:164,28,()=>openSeason(),'green');if(introOpen('below'))btn(both?'In the ground':'Found in the ground',both?X+2:X-82,y+244,both?80:164,28,()=>show('dugfinds'),'green')
 }
 function storedAt(id){return state.tanks.findIndex(t=>t.displays?.some(d=>d.id===id))}
 function storeFind(id){for(let t of state.tanks)if(t.displays)t.displays=t.displays.filter(d=>d.id!==id)}

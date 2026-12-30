@@ -170,7 +170,7 @@ function advance(t,n){
  end=Math.ceil(end);
  let h=(end-at)/HR,sleep=p&&sleepAt(p,at),wake=p&&!sleep?h:0;
  if(!p){delete t.breakfast;delete t.plate}
- ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);liveOn(t,c,at,end);taleTime(t,c,at,end);
+ ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);liveOn(t,c,at,end);digOn(t,end);taleTime(t,c,at,end);
  if(p){
  drain(p,wake,joyOf(t,p));
  growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,began);

@@ -7,7 +7,7 @@ const xpFor={
  release:[60,'Back to the wild'],notice:[120,'Reserve notice'],work:[60,'Habitat work'],thrive:[40,'Doing better'],
  home:[60,'Perfect home'],likes:[30,'Favourite things'],set:[50,'Tank set'],card:[40,'Achievement'],bay:[40,'New bay'],
  ribbon:[15,'Ribbon'],step:[25,'Nature Week'],stamp:[50,'Nature Week stamp'],visitor:[20,'Visitor helped'],goal:[15,'Goal'],
- survey:[15,'Survey'],snap:[20,'Photo challenge'],fair:[25,'Open day'],season:[25,'Season find'],treasure:[25,'Crow treasure'],
+ survey:[15,'Survey'],snap:[20,'Photo challenge'],fair:[25,'Open day'],season:[25,'Season find'],treasure:[25,'Crow treasure'],buried:[25,'Buried find'],
  flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],month:[40,'A month in the wild'],
  finds:[8,'New find',1],'catch':[6,'Good catch',1],care:[2,'Good care',1],jobs:[3,'All tidy',1],games:[4,'Good game',1],photos:[3,'Nice photo',1]
 };

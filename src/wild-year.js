@@ -7,7 +7,7 @@ const monthTint=['m','g','f','x'],monthShort='Jan Feb Mar Apr May Jun Jul Aug Se
 // Moments with a critter on them: what is counted, and what the line under its name says.
 const critterMoments={met:['met','First of its species'],sort:['met','First of its kind'],moon:['moon','First Moonlit'],baby:['baby','Hatched here'],free:['free','Back to the wild']};
 // The rest come from things that earn XP, by the same names: [icon, words].
-const thingMoments={set:['ribbon','Tank set finished'],stamp:['leaf','Nature Week stamp'],flower:['lens','Rare flower grown'],fair:['ribbon','Open day held'],treasure:['gem','Crow treasure'],
+const thingMoments={set:['ribbon','Tank set finished'],stamp:['leaf','Nature Week stamp'],flower:['lens','Rare flower grown'],fair:['ribbon','Open day held'],treasure:['gem','Crow treasure'],buried:['gem','Buried find'],
  season:['leaf','Season find'],notice:['leaf','Reserve notice done'],home:['heart','Perfect home'],guest:['paw','New garden guest'],bay:['bays','New bay'],line:['familyTree','Long family line'],rank:['xpStar','Shop rank']};
 const monthKey=(n=now())=>{let d=new Date(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},monthDate=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1);
 const monthName=(k,year=true)=>monthDate(k).toLocaleDateString('en-GB',year?{month:'long',year:'numeric'}:{month:'long'}),dayName=n=>new Date(n).toLocaleDateString('en-GB',{day:'numeric',month:'long'});

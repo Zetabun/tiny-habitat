@@ -1,5 +1,5 @@
 // Life under the ground: who sleeps in a burrow, the mound it leaves on top, and the side view below.
-// Nothing here is saved but the first-time page. A burrow follows from the ground laid in the tank, so it needs no care and pays nothing.
+// A burrow follows from the ground laid in the tank, so it needs no care and pays nothing. How it grows, and what turns up, is in buried.js.
 // Only kinds that really dig are listed, by idOf, so a web-spinning spider or a wall lizard is not. always: it never sleeps on top.
 // lay is what to add when there is too little ground. The words come from the sources in docs/SOURCES.md.
 const DIG=3,burrowers={
@@ -17,10 +17,11 @@ const canDig=t=>!!burrowOf(t)&&looseGround(t).length>=DIG;
 // Each sleep has a number that does not change before it ends, though a night runs past midnight.
 function sleepNo(p,n){let d=new Date(n-(profileOf(p.kind).nocturnal?0:12*HR));return round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)}
 // Those with other places to sleep choose anew each time: below a little more often than not, and never the same for long.
-function picksBelow(t,n=now()){
+function picksOn(t,no){
  let p=t.mate&&t.mate.seed<t.pet.seed?t.mate:t.pet;
- return !!burrowers[idOf(p)]?.always||((p.seed%997)*.137+sleepNo(p,n)*.618034)%1<.6
+ return !!burrowers[idOf(p)]?.always||((p.seed%997)*.137+no*.618034)%1<.6
 }
+const picksBelow=(t,n=now())=>picksOn(t,sleepNo(t.pet,n));
 const sleepsBelow=(t,n=now())=>introOpen('below')&&canDig(t)&&picksBelow(t,n);
 // Ready once somebody would be down there right now, so the page can show it.
 const belowReady=()=>{let t=tank(),p=t?.pet;return !!p?.name&&settledIn()&&sleepAt(p,now())&&canDig(t)&&picksBelow(t)};
@@ -67,7 +68,7 @@ function digSlide(){
 }
 function belowButton(t){
  if(tool||watching||game||!introOpen('below')||!canDig(t))return;
- let on=belowNow(t);btn(on?'Above':'Below',X+42,Y+39,36,18,()=>goBelow(t,!on),on?'gold':'dark')
+ let on=belowNow(t);btn(on?'Above':'Below',X+42,Y+39,36,18,()=>goBelow(t,!on),on?'gold':'dark');if(!on&&digWaits(t))callMark(X+76,Y+32)
 }
 // ---- The slice of ground, as seen through the side of the glass.
 const groundCut={soil:['#6d3f38','#7f4b3d','#59332f'],coir:['#7d4a33','#925a3a','#653a2c'],sand:['#c79058','#d9a868','#a87443'],hard:['#6b554b','#7d675a','#574239']};
@@ -89,15 +90,32 @@ const ceil2=n=>Math.ceil(n/2)*2;
 // Where the door, the bends and the bedroom of this tank's burrow are.
 function burrowPlan(t){
  let B=belowBox(),n=t.cells.length>64?12:8,k=idOf(t.pet),folk=sleepers(t),i=moundTile(t),long=k==='Earthworm',deepest=B.gy+B.h-31;
- let w=folk.reduce((s,a)=>s+a.w-5,5),rx=clamp(round(w/2)+7,17,54),ry=clamp(round(max(...folk.map(a=>a.h))/2)+5,11,24);
- let door=clamp(round(B.l+(tileCol[i]+.5)*160/n),B.l+16,B.r-16),shallow=k==='Toad'?.36:k==='Cricket'?.44:.56,cy=clamp(round(B.gy+(B.h-31)*shallow),B.gy+ry+13,deepest-ry-20);
+ // Some dig more tunnels as time goes by. The rest make the one they have deeper and roomier.
+ let s=denStage(t),web=long||k==='Field mouse'||k==='Ember drake',w=folk.reduce((s,a)=>s+a.w-5,5),rx=clamp(round(w/2)+7+(web?0:s),17,54),ry=clamp(round(max(...folk.map(a=>a.h))/2)+5+(web?0:s>>1),11,24);
+ let door=clamp(round(B.l+(tileCol[i]+.5)*160/n),B.l+16,B.r-16),shallow=(k==='Toad'?.36:k==='Cricket'?.44:.56)+(web?0:s*.03),cy=clamp(round(B.gy+(B.h-31)*shallow),B.gy+ry+13,deepest-ry-33);
  let side=door>X?-1:1,cx=k==='Spider'?clamp(door,B.l+rx+6,B.r-rx-6):clamp(door+side*(k==='Toad'?12:30),B.l+rx+6,B.r-rx-6),path;
  if(long)path=[[door,B.gy],[door+side*7,B.gy+17],[door-side*2,B.gy+34],[cx,cy]];
  else if(k==='Spider')path=[[door,B.gy],[door,B.gy+20],[cx,cy]];
  else if(k==='Sand lizard')path=[[door,B.gy],[door-side*9,B.gy+13],[door+side*6,B.gy+24],[cx,cy]];
  else path=[[door,B.gy],[door+side*6,B.gy+14],[cx,cy]];
  let larder=k==='Field mouse'?[clamp(cx+side*(rx+18),B.l+16,B.r-16),clamp(cy-14,B.gy+18,deepest)]:null;
- return {...B,k,folk,door,side,cx,cy,rx,ry,path,larder,deepest,sandy:sandyAt(t,i),wide:long?4:k==='Field mouse'?6:k==='Spider'?6:7}
+ let {l,r,gy}=B,wide=long?4:k==='Field mouse'?6:k==='Spider'?6:7,fit=x=>round(clamp(x,l+15,r-15)),more=[],rooms=[],doors=[];
+ if(long)more.push([[cx,cy],[cx+side*4,cy+16],[cx-side*8,deepest-6]],[[door-side*2,gy+34],[clamp(door-side*24,l+8,r-8),gy+44],[clamp(door-side*34,l+8,r-8),gy+62]]);
+ if(larder){let u=clamp(larder[0]+side*5,l+18,r-18);more.push([[cx,cy-2],larder],[larder,[u,gy]]);doors.push(u)}
+ if(web){
+  let out=long?side:-side,q=path[1],a=[fit(q[0]+out*30),q[1]+9],e=long?side:-side,c=[fit(cx+e*(rx+27)),cy+(long?-6:3)];
+  if(s>0)more.push([q,[round((q[0]+a[0])/2),q[1]+8],a]);if(s>1)rooms.push([...a,10,7]);
+  if(s>2)more.push([[cx+e*round(rx/2),cy+2],[round((cx+c[0])/2),cy+6],c]);if(s>3)rooms.push([...c,11,8]);
+  if(s>4){let u=clamp(a[0]+out*3,l+18,r-18);if(abs(u-door)>31&&doors.every(d=>abs(d-u)>31)){more.push([a,[u,gy]]);doors.push(u)}}
+ }
+ let b={...B,k,s,folk,door,side,cx,cy,rx,ry,path,more,rooms,doors,larder,deepest,sandy:sandyAt(t,i),wide};if(digWaits(t))b.find=findSpot(b,t.den.find);return b
+}
+// Where a find lies: in the earth close to the burrow, clear of its tunnels, the caption and the button.
+function findSpot(b,id){
+ let cut=[],best=null;for(let a of [b.path,...b.more])for(let j=1;j<a.length;j++)for(let q=0;q<=8;q++)cut.push([a[j-1][0]+(a[j][0]-a[j-1][0])*q/8,a[j-1][1]+(a[j][1]-a[j-1][1])*q/8,b.wide]);
+ let holes=[[b.cx,b.cy,b.rx,b.ry],[b.cx+13,b.cy-b.ry-9,9,9],...b.rooms,...b.larder?[[...b.larder,11,8]]:[]],gap=(x,y)=>min(...cut.map(([u,v,r])=>Math.hypot(u-x,v-y)-r),...holes.map(([u,v,p,q])=>Math.hypot(max(0,abs(u-x)-p*.8),max(0,abs(v-y)-q*.8))));
+ for(let y=b.gy+20;y<=b.deepest-42;y+=4)for(let x=b.l+15;x<=b.r-15;x+=5){let g=gap(x,y),far=abs(g-14)+Math.hypot(x-b.cx,(y-b.cy)*1.4)*.12;if(g>=12&&(!best||far<best.far))best={id,x,y,far}}
+ return best
 }
 function bore(path,r,c){for(let j=1;j<path.length;j++){let [a,b]=path[j-1],[u,v]=path[j],n=max(1,Math.ceil(Math.hypot(u-a,v-b)/2));for(let q=0;q<=n;q++)oval(round(a+(u-a)*q/n),round(b+(v-b)*q/n),r,r,c)}}
 function groundArt(t,B,cols){
@@ -127,12 +145,12 @@ function doorArt(x,gy,w,sandy){
  for(let s of [-1,1]){oval(x+s*(w+4),gy,6,4,a);oval(x+s*(w+4),gy,5,3,c);rect(x+s*(w+4)-3,gy-3,4,1,d)}
 }
 function burrowArt(t,b){
- let {door,side,cx,cy,rx,ry,path,gy,k,larder,deepest,l,r}=b,R=rng(t.pet.seed%991+5),edge=b.sandy?'#8f5f3a':'#432a30',lit=b.sandy?'#ebc084':'#9a6450',hole=b.sandy?'#4a2e36':'#271823';
- let silk=k==='Spider',more=k==='Earthworm'?[[[cx,cy],[cx+side*4,cy+16],[cx-side*8,deepest-6]],[[door-side*2,gy+34],[clamp(door-side*24,l+8,r-8),gy+44],[clamp(door-side*34,l+8,r-8),gy+62]]]:larder?[[[cx,cy-2],larder],[larder,[clamp(larder[0]+side*5,l+18,r-18),gy]]]:[];
- let shapes=(e,c)=>{bore(path,b.wide+e,c);for(let a of more)bore(a,max(3,b.wide-1)+e,c);oval(cx,cy,rx+e,ry+e,c);if(larder)oval(larder[0],larder[1],11+e,8+e,c)};
+ let {door,side,cx,cy,rx,ry,path,gy,k,larder,l}=b,R=rng(t.pet.seed%991+5),edge=b.sandy?'#8f5f3a':'#432a30',lit=b.sandy?'#ebc084':'#9a6450',hole=b.sandy?'#4a2e36':'#271823';
+ let silk=k==='Spider';
+ let shapes=(e,c)=>{bore(path,b.wide+e,c);for(let a of b.more)bore(a,max(3,b.wide-1)+e,c);for(let [x,y,p,q] of b.rooms)oval(x,y,p+e,q+e,c);if(b.find)oval(b.find.x,b.find.y,10+e,9+e,c);oval(cx,cy,rx+e,ry+e,c);if(larder)oval(larder[0],larder[1],11+e,8+e,c)};
  // Nothing is dug above the ground. A paler back wall lets a dark critter stand out.
- clipTo(l,gy,160,b.h,()=>{shapes(2,edge);ctx.save();ctx.translate?.(0,1);shapes(1,silk?'D':lit);ctx.restore();shapes(0,hole);oval(cx,cy,rx-3,ry-3,b.sandy?'#6d4742':'#40293a')});
- if(!silk)doorArt(door,gy,b.wide,b.sandy);if(larder)doorArt(clamp(larder[0]+side*5,l+18,r-18),gy,b.wide-1,b.sandy);
+ clipTo(l,gy,160,b.h,()=>{shapes(2,edge);ctx.save();ctx.translate?.(0,1);shapes(1,silk?'D':lit);ctx.restore();shapes(0,hole);let back=b.sandy?'#6d4742':'#40293a';oval(cx,cy,rx-3,ry-3,back);for(let [x,y,p,q] of b.rooms)oval(x,y,p-3,q-3,back);if(b.find)oval(b.find.x,b.find.y,9,8,b.sandy?'#8a5f50':'#5c4152')});
+ if(!silk)doorArt(door,gy,b.wide,b.sandy);for(let x of b.doors)doorArt(x,gy,b.wide-1,b.sandy);
  // The floor of the bedroom.
  let low=cy+ry-3;
  if(silk){alpha(.75,()=>{for(let j=0;j<26;j++){let q=j/26*Math.PI*2,u=round(cx+cos(q)*(rx-2)),v=round(cy+sin(q)*(ry-2));line(u,v,round(cx+cos(q+.5)*(rx-1)),round(cy+sin(q+.5)*(ry-1)),j%2?'w':'C')}});for(let q=4;q<30;q+=5)alpha(.6,()=>{rect(path[1][0]-5,gy+q,3,1,'w');rect(path[1][0]+3,gy+q+2,3,1,'w')})}
@@ -144,7 +162,7 @@ function burrowArt(t,b){
  if(silk){for(let d of [-1,1])for(let j=0;j<3;j++)line(door+d*4,gy-2,door+d*(12+j*5),gy-1-j%2,'w');oval(door,gy-4,9,3,'k');oval(door,gy-5,8,2,'D');dot(door-3,gy-6,'j');dot(door+2,gy-5,'c')}
  if(k==='Earthworm'){for(let j=0;j<5;j++)oval(door+side*(6+j*2),gy-1-j%2*2,2,1,j%2?'c':'d');leaf(door-3,gy-6,1,7,'c','e');leaf(door+1,gy-2,-1,6,'b','d')}
 }
-const burrowKey=(t,b)=>[b.k,b.door,b.cx,b.cy,b.rx,b.ry,b.h,b.sandy,t.pet.seed,t.cells.map(a=>(a.g||'-')[0]+min(3,a.w||0)+(a.o||'')+(a.turf||'')).join()].join();
+const burrowKey=(t,b)=>[b.k,b.door,b.cx,b.cy,b.rx,b.ry,b.h,b.sandy,b.s,b.find?.id,t.pet.seed,t.cells.map(a=>(a.g||'-')[0]+min(3,a.w||0)+(a.o||'')+(a.turf||'')).join()].join();
 // One line that says where they are.
 function belowNote(t){
  let who=tankName(t,64),many=!!t.mate,low=motion(t,false);
@@ -154,12 +172,13 @@ function belowView(t){
  let b=burrowPlan(t),cols=groundUnder(t),{l,r,top,h,gy,cx,cy,ry}=b,m=motion(t,false),n=cols.length;
  ctx.save();ctx.beginPath();ctx.rect(l,top,160,h);ctx.clip();
  still(t,'below',burrowKey(t,b),l,top,160,h,()=>{
-  groundArt(t,b,cols);for(let i of sidePlants(t,9)){let k=t.cells[i].o,q=sprites[k],u=clamp(round(l+(tileCol[i]+.5)*160/n)+(tileRow[i]*7%5-2)*4,l+q[0].length/2,r-q[0].length/2);if(k!=='burrow'&&(abs(u-b.door)>13||b.k==='Earthworm'))spr(k,u,gy-floor(q.length/2)+1)}
+  groundArt(t,b,cols);for(let i of sidePlants(t,9)){let k=t.cells[i].o,q=sprites[k],u=clamp(round(l+(tileCol[i]+.5)*160/n)+(tileRow[i]*7%5-2)*4,l+q[0].length/2,r-q[0].length/2);if(k!=='burrow'&&(abs(u-b.door)>13||b.k==='Earthworm')&&b.doors.every(d=>abs(u-d)>13))spr(k,u,gy-floor(q.length/2)+1)}
   burrowArt(t,b)
  });
  // The sky dims with the hour, as it does over the tank. Down in the earth it is always the same.
  {let q=clockPhase();if(q!=='Day')alpha(q==='Night'?.5:.2,()=>rect(l,top,160,gy-top,q==='Night'?'#101336':q==='Dawn'?'#f3a095':'#f3773b'))}
  hit('Look at the burrow',l,top,160,h,()=>show('burrow'),'glass');
+ if(b.find){let {x,y,id}=b.find;spr(id,x,y);if(!calmOn())for(let j=0;j<3;j++)if(sin(T*2.2+j*2.1)>.5){let u=x+[-9,9,4][j],v=y+[-5,-2,-10][j];rect(u,v-1,1,3,'w');rect(u-1,v,3,1,'w')}hit('Something in the ground',x-13,y-13,26,26,()=>takeDig(t),'gem')}
  if(m.under){
   let w=b.folk.reduce((s,a)=>s+a.w-5,5),u=cx-w/2;
   // Curled up side by side, each breathing in its own time.
@@ -192,10 +211,10 @@ function belowNewsView(){
 function burrowView(){
  let t=tank(),b=burrowOf(t);if(!b||!canDig(t))return dismiss();
  let y=modalBox(292,b.home),x=X-85,p=t.pet,day=profileOf(p.kind).nocturnal;burrowPicture(t,x,y);
- helpRows(y+68,[['moonIcon',b.always?'Always sleeps below':'Sleeps where it likes',b.always?'It comes up when it wakes, at '+(day?'9 pm.':'9 am.'):'Some '+(day?'days':'nights')+' down here, others up on top.'],[b.lay,looseGround(t).length+' tiles to dig in','It needs '+DIG+' of soil or sand to keep a burrow.']]);
+ helpRows(y+68,[['moonIcon',b.always?'Always sleeps below':'Sleeps where it likes',b.always?'It comes up when it wakes, at '+(day?'9 pm.':'9 am.'):'Some '+(day?'days':'nights')+' down here, others up on top.'],['twigs',denNames[denStage(t)],t.den?.n?'Slept in '+t.den.n+' time'+(t.den.n>1?'s':'')+'. It grows with use.':'It grows each time '+(t.mate?'they sleep':'it sleeps')+' here.']]);
  // The fact is longer than the other rows, so its box is taller.
  frame(x,y+154,170,54,'w','d','h');spr('book',x+18,y+181);txt('In real life',x+36,y+159,'j','left');textBlock(b.fact,x+36,y+170,130,'b','left',10);
- btn('Back to the burrow',x,y+215,170,28,()=>dismiss(),'green')
+ btn('Finds',x,y+215,50,28,()=>show('dugfinds'),'gold');btn('Back to the burrow',x+53,y+215,117,28,()=>dismiss(),'green')
 }
 // Offered to those that could dig but have too little to dig in.
 const digTip=t=>introOpen('below')&&burrowOf(t)&&t.pet.name&&!canDig(t)?[[petName(t.pet)+' could dig a burrow in three tiles of soil or sand. Tap here to add some.',()=>openShop(burrowOf(t).lay)]]:[];

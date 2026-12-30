@@ -109,6 +109,6 @@ if(WEB&&!document.hidden)claim();
 loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();findSpare();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
- window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}});
+ window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}if(e.key===KEY)lateSave(e.newValue)});
  goOffline()
 }

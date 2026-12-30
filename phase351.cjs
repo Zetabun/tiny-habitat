@@ -39,6 +39,9 @@ const coins=()=>JSON.parse(disk.get('tinyHabitat.v1')).coins,close=()=>{tabs.len
  // ---- Two copies open. Only the newest saves, and the other reads the save again before it carries on.
  {let a=openTab(),b=openTab();assert.equal(a.run(()=>elsewhere),true);b.run(()=>{state.coins=700;save()});a.run(()=>{state.coins=1;save();window.onkeydown({key:'Escape'})});assert.equal(coins(),700);
  a.run(()=>{every();draw();assert.equal(hits.map(h=>h.label).join(),'Play here');tap('Play here');assert.equal(state.coins,700);assert.equal(elsewhere,false)});assert.equal(b.run(()=>elsewhere),true);
+ // Safari can pass on the other copy's last save a moment late. It still counts, but not an older one, a broken one or one much later.
+ {let was=JSON.parse(disk.get('tinyHabitat.v1'));was.seenAt=a.run(()=>tookSeen);const late=o=>JSON.stringify({...was,...o}),send=v=>a.listeners.storage({key:'tinyHabitat.v1',newValue:v});send(late({coins:5,seenAt:was.seenAt-1}));assert.equal(a.run(()=>state.coins),700);send('{');send(null);assert.equal(a.run(()=>state.coins),700);
+ send(late({coins:777,seenAt:Date.now()+50}));assert.equal(a.run(()=>state.coins),777);assert.equal(coins(),777);a.run(()=>{tookAt-=9000});send(late({coins:6,seenAt:was.seenAt+9e6}));assert.equal(a.run(()=>state.coins),777);a.run(()=>{state.coins=700;save()})}
  // Going away and coming back takes over by itself.
  a.run(()=>{state.coins=710;save();document.hidden=true;background()});b.run(()=>{tap('Play here');state.coins=720;save();document.hidden=true;background()});assert.equal(coins(),720);
  a.run(()=>{save()});assert.equal(coins(),720,'A hidden copy cannot save');a.run(()=>{document.hidden=false;foreground();assert.equal(state.coins,720);assert.equal(elsewhere,false);state.coins=730;save()});assert.equal(coins(),730);

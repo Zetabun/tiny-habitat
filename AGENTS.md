@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.86.0 · Phase 86 · 30 December 2026
+Game version 0.87.0 · Phase 87 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -20,7 +20,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Drawing basics: text, boxes, buttons, sprites | draw sprites | `rect` `txt` `textBlock` `frame` `btn` `art` `spr` `modalBox` | Phase 6 | shelf phase391 |
 | Critter art, coats, markings, eyes | looks sprites | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
-| How critters move, sleep and burrow | tank-view behaviour watching underground | `motion` `roam` `profiles` `tuckIn` `belowView` | Phase 86, Phase 4.9 | phase860 phase46 phase49 phase52 |
+| Moving, sleep, burrows, finds | tank-view behaviour underground buried | `motion` `roam` `tuckIn` `belowView` `digOn` `takeDig` | Phase 87, Phase 86 | phase870 phase860 phase46 phase52 |
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73, Phase 34 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `grounds` `newPieces` `showRank` | Phase 79, Phase 38.1, Phase 4.7 | phase790 phase381 phase5 check phase4 |

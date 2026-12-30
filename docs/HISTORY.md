@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 87 · What lies below
+
+Asked for: the second part of Phase 86, as long as it stays something to notice and not another job.
+
+- `buried.js` holds the saved part. **`t.den` is one tank's burrow**: `k` the kind that dug it, `n` sleeps in it, `at` the last sleep counted, `given` finds turned up so far, `find` the one waiting. `state.under.got` holds the finds that are kept, with the time. Both are optional and checked by `validDug`. **`state.dug` is not this**: it belongs to the tank coins.
+- `digOn` runs in `advance`, so time away counts the same as being there. `lastSleep` moves on when a sleep is over, and `picksOn` with that number is the same choice the tank showed, so only sleeps below count.
+- A burrow takes a step at 2, 5, 9, 14 and 21 sleeps (`denSteps`). Earthworms, field mice and drakes add side tunnels, small rooms and another way up. The rest get a deeper, roomier burrow and nothing more, as in life.
+- The same kind moving in takes over the old burrow. Another kind starts again. **A find that is waiting stays either way.** Emptying a tank to turn it into water clears it.
+- **Finds never pay coins and are never needed.** There are eight, never the same twice, and one waits at a time for as long as it takes. One comes at each step, then one every seven sleeps (`MOREFINDS`), until there are none left for that ground. Three are only in soil, three only in sand and two in either, so all eight need both. Each gives 25 XP.
+- `findSpot` looks for clear earth near the bed. It must stay off the tunnels, the caption and the button at every size.
+- All eight give `digcase`, a wall piece in `digPieces`, made the same way as the pressed plants.
+- **Two tabs.** GitHub's Safari check failed once on 0.86.0: the first tab took over but read a save from before the other tab's last one. It passed when run again and never failed in 24 tries here, so the cause is a likely one, not a proven one: Safari can be slow to pass a save between tabs. `lateSave` now listens for that save for four seconds after `takeOver` and carries on from it, but only if it is newer.
+- **Sources.** Roman rule ending in Britain about 409 to 410: The Roman Society. Belemnites: British Geological Survey and Norfolk Museums. Shark teeth: Florida Museum and Natural History Museum. Flint arrowheads and reporting old finds: Portable Antiquities Scheme and Maritime Archaeology Trust. All in our own words.
+
 ## Phase 86 · Under the ground
 
 Asked for: a way to see below the soil for critters that burrow, and for those with more than one place to sleep to choose each night.
@@ -15,7 +29,6 @@ Asked for: a way to see below the soil for critters that burrow, and for those w
 - Below is only for looking. Feeding, cleaning and building stay on top.
 - The Home tab of a caught critter had room for four needs. A big fish that is too cold or hot has five, and the last was behind the button. The lines now close up.
 - **Sources.** Earthworm: papers on *Lumbricus terrestris* from the University of Lancashire and the USDA. Ladybird spider: British Arachnological Society recording scheme. Field cricket: RSPB and Orthoptera Recording Scheme. Wood mouse: Mammal Society. Common toad: Woodland Trust, Canal & River Trust and Forestry Commission. Sand lizard: The Wildlife Trusts and Amphibian and Reptile Conservation. Scorpion: Animal Diversity Web. Hermit crab: MarLIN. The drake's barrow is from the poem *Beowulf*.
-- Left for later: tunnels that grow over time, and small things to find in the ground.
 
 ## Phase 85 · Easier to find your way
 

@@ -13,7 +13,7 @@ function fillTank(t){
  if(t.water==null)state.coins-=WATERTANK;
  // Whatever stood in the tank goes back to its supplies.
  t.cells.forEach((a,i)=>{for(let n=0;n<2;n++)if(a.ref==null&&(a.o||a.g))pack(t,i)});
- t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.life;delete t.album;
+ t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.life;delete t.den;delete t.album;
  t.water=t.water?0:1;if(t.salt)t.salt=false;tool='';fx(t.water?'splash':'tap');save();return true
 }
 function openWaterTank(){let t=tank();if(!t)return;show(t.water?'watercare':'watertank')}
