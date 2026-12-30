@@ -25,7 +25,7 @@ function run(){
  const shut=()=>[...barMenus,...all()].filter(k=>menuShut(k)).sort();
 
  const sees=s=>look().replace(/\s+/g,' ').includes(s),spots=[...sites.keys()].filter(i=>!wetSpot(i)),unlit=p=>p.replace('Locked ','');
- function begin(){clock=noon;reset(blank(noon));state.keeper={name:'Mabel',man:false};state.muted=true;spotID=trapID=lureID=carryID=tab=0;T=5;quiet();draw()}
+ function begin(){clock=noon;reset(blank(noon));state.intro={sets:noon};state.keeper={name:'Mabel',man:false};state.muted=true;spotID=trapID=lureID=carryID=tab=0;T=5;quiet();draw()}
  function meet(kind){begin();startTrip();setTrap(0,0,0,clock);state.wild.set.kind=kind;state.wild.set.critter=rollCritter(kind);state.wild.set.critter.moonlit=false;clock+=10000;checkTrap(clock);openForest();draw();tap('Open the trap');revealAt=T-9;draw();return carried()[0]}
  // ---- The version is written once and shown on the first screen and in Settings.
  {begin();assert(sees('Version '+VERSION));everywhere();assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Find a critter']);

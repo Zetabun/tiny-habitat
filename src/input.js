@@ -21,6 +21,7 @@ function draw(){
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.sets?.news.length&&until<now()&&!zoom){show('setwon');fanfare('grand')}
  checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&(state.menus?.news.length||guestDue())&&until<now()&&calm()&&!zoom){if(guestDue())openFirstGuest();else state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&calm()&&!zoom){let k=introDue();if(k){openIntro(k);fx('win')}}
  // A new player's first critter gets its home before any celebration.
@@ -75,12 +76,13 @@ function updateDrag(x,y){
  if(d.drag==='tile'&&d.moved)layGround(d)
 }
 canvas.onpointerdown=e=>{
- if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y);if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y};updateDrag(x,y);if(!watching)chime(400);draw()
+ if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y);if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y,at:now()};updateDrag(x,y);if(!watching)chime(400);draw()
 }
 canvas.onpointermove=e=>{let [x,y]=point(e);if(down&&e.pointerId===down.id)updateDrag(x,y);else if(!down){canvas.style.cursor=find(x,y)?'pointer':'default';if(watching&&e.pointerType==='mouse'&&e.buttons===0)followFinger(tank(),x,y);if(!panel&&scene==='home'&&tool)hover=tileAt(...inTank([x,y]))}};
 canvas.onpointerup=e=>{
  if(!down||down.id!==e.pointerId)return;
  let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
+ if(flicked(d,x,y)){nextTank(x<d.sx?1:-1);draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
  if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
@@ -90,7 +92,7 @@ canvas.onpointerup=e=>{
  hover=-1;save();draw()
 }
 canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if(arranging)arranging.at=null;down=null;hover=-1};
-window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
+window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='home'&&['ArrowLeft','ArrowRight'].includes(e.key)&&nextTank(e.key==='ArrowRight'?1:-1)){e.preventDefault?.();draw();return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
 // This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.

@@ -231,7 +231,7 @@ function sunbeams(x,y,w,h){
 }
 // The rack on the shop floor, with the same tanks side on. The Sun shelf is its white painted twin.
 function bigRackArt(x,y,sun=false){
- let h=shelfHeight(),l=x-27,top=y+1-h,[base,dark,light]=sun?['#e9e2cf','#b9b29c','w']:swatches[pick(0)],rh=floor((h-14)/3),own=sun?sunTanks():largeTanks(),open=(sun?state.sunny:state.rack)?.n||0,v=top+6;
+ let h=shelfHeight('rack'),l=x-27,top=y+1-h,[base,dark,light]=sun?['#e9e2cf','#b9b29c','w']:swatches[pick(0)],rh=floor((h-14)/3),own=sun?sunTanks():largeTanks(),open=(sun?state.sunny:state.rack)?.n||0,v=top+6;
  rect(l,top+2,54,h-2,'k');rect(l+2,top+4,50,h-6,sun?'#bfe3dc':'#42252c');
  for(let r=0;r<3;r++){
  let t=state.tanks[own[r]],w=46,u=l+4;
@@ -312,7 +312,7 @@ let bayID=0,zoom=null;
 let cameFrom=null;
 // ---- Places with tabs. Each tab is [name, its row in menuInfo, its panel, how to open it, why it may be closed].
 const hubs={
- 'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Visitors','Visitors','regulars',()=>show('regulars')]],
+ 'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Visitors','Visitors','regulars',()=>show('regulars')],['Sets','Sets','sets',()=>openSets(),()=>setsShut()]],
  Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Photos','Photos','snaps',()=>openSnaps(),()=>snapsShut()],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
  Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}],['Kinds','Kinds','sorts',()=>openSorts()]]
 };
@@ -346,10 +346,33 @@ function changeView(next,i=state.current){
  if(next==='bays'){enteredAt=T;for(let t of state.tanks)shelfSurfaces.delete(t)}
  if(next==='bays'&&tank()?.step===7){tank().step=8;if(practice)notify('Practice complete! Tap Exit.');else show('next')}
 }
-function shelfMiddle(k=rackSide?'rack':sunSide?'sunshelf':'bays'){let s=shelfSpot(k);if(s?.room!==roomID)return {x:X,y:Y};let [x,y]=piecePoint(s.a);return {x,y:y-floor(shelfHeight()/2)}}
+function shelfMiddle(k=rackSide?'rack':sunSide?'sunshelf':'bays'){let s=shelfSpot(k);if(s?.room!==roomID)return {x:X,y:Y};let [x,y]=piecePoint(s.a);return {x,y:y-floor(shelfHeight(k)/2)}}
 function backToFloor(){
  let {room,folk:people}=cameFrom;roomID=room;openFloor();folk=people.filter(f=>state.interior.rooms[f.room]);zoom={start:T,...shelfMiddle(),into:false}
 }
+// ---- Swiping from one tank to the next. The order is the shelf's, then the rack's, then the Sun shelf's, and it goes round.
+let sliding=null;
+const tankOrder=()=>[...smallTanks(),...largeTanks(),...sunTanks()];
+// A flick is quick and level. A slower finger is still something for a curious critter to follow.
+const flicked=(d,x,y)=>['glass','pet'].includes(d.drag)&&scene==='home'&&!panel&&!tool&&!game&&!watching&&now()-d.at<600&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy);
+function nextTank(way){
+ let list=tankOrder(),n=list.length;if(n<2||panel||tool||game||watching||practice||absence||zoom||scene!=='home')return false;
+ let image=document.createElement('canvas');image.width=W*grain;image.height=H*grain;image.getContext('2d').drawImage(canvas,0,0);
+ state.current=list[(list.indexOf(state.current)+way+n)%n];task=null;actionUntil=0;hover=-1;finger=null;reaction=null;until=0;wildStock().swiped=true;
+ sliding={at:T,way,image};fx('tap');if(tank().pet&&!tank().pet.name)show('pet');return true
+}
+// The old picture slides away as the new one comes in from the other side.
+function tankSlide(){
+ if(!sliding)return;let f=clamp((T-sliding.at)/.28,0,1);if(f>=1||f<0){sliding=null;return}
+ let q=(1-f)**3,w=178,x=X-89,y=Y-80-depth(),h=152+depth(),a=document.createElement('canvas');a.width=canvas.width;a.height=canvas.height;a.getContext('2d').drawImage(canvas,0,0);
+ ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(a,round(sliding.way*q*w),0,W,H);ctx.drawImage(sliding.image,round(-sliding.way*(1-q)*w),0,W,H);ctx.restore()
+}
+// One light for each tank on the top edge of the glass, with the one in view lit.
+function tankDots(){
+ let list=tankOrder(),n=list.length;if(n<2||watching||game)return;
+ let y=Y-75-depth(),x=X-n*4+1;list.forEach((i,j)=>{let on=i===state.current;rect(x+j*8-1,y-1,on?8:5,5,'k');rect(x+j*8,y,on?6:3,3,on?'y':'t')})
+}
+const swipeTip=()=>state.tanks.length>1&&!state.wild?.swiped?[['Swipe across the glass to visit your next tank.',()=>nextTank(1)]]:[];
 function openTank(i){changeView('home',i);if(tank()?.pet&&!tank().pet.name)show('pet')}
 function openBay(slot){
  if(slot>=state.slots){bayID=slot;return show('bay')}

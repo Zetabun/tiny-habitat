@@ -92,7 +92,7 @@ function play(){
  let c=state.coins,r=flow.ribbons||0;if(typeof giveMeal==='function'){let id=hungry(t)&&bestMeal(t),low=min(t.pet.food,t.mate?.food??100);if(id&&!(dozing(t)&&t.breakfast)){if(giveMeal(t,id))count[id==='scraps'?'meals of scraps':'meals from the tank']++}else if(low<25&&!t.breakfast)count['nothing to give']++;if(!dozing(t)&&thirsty(t)){let f=drinkFrom(t);if(giveDrink(t))count[f==='sip'?'sips':f==='pour'?'drinks from the barrel':'drinks from the tank']++}}else{care(t,'food');care(t,'drink');if(typeof leaveBreakfast==='function')leaveBreakfast(t)}let day=ledger();
  for(let g=0;g<(n?1:opt.games);g++){game={mode:'sport',t,seed:floor(Math.random()*1000)};winGame(game);game=null;clock+=61000}
  careAward=real;flow['gifts and games']=(flow['gifts and games']||0)+state.coins-c-(flow.ribbons||0)+r;
- if(t.brood){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
+ if(t.brood&&!state.incubator&&state.coins>=cupCosts[0])track('helpers',buyIncubator);if(t.brood&&state.incubator){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
  }
  // Water plants: one of each kind that is still missing, and cuttings used before anything is bought. Run with CUT=off to compare.
  if(typeof pondBook==='function')for(let t of state.tanks)if(t.water&&t.pet){
@@ -108,6 +108,7 @@ function play(){
  if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);earns(1);state.coins+=pay}}))}
  if(typeof fairReady==='function'&&fairReady())(state.intro??={}).fair??=clock;if(typeof fairCall==='function'&&fairCall()){mark('first open day');track('open days',holdFair);fairShow=null;count['open days held']=(count['open days held']||0)+1;count['open day golds']=Object.values(state.fair.best).filter(n=>n>=13).length;dismiss()}
  track('visitors',()=>{for(let end=clock+opt.stay*60000;clock<end;clock+=91000){let id=caller(clock);if(id<0)continue;let t=state.tanks.find(t=>t.pet?.name&&jobFor(id,t).ok);if(id===4&&!t){t=state.tanks.find(t=>t.pet?.name);if(t&&state.coins>=6)buy(t,'twigs')}if(!t||!jobFor(id,t).ok){passVisit?.(state.street.turn);continue}let task=jobFor(id,t);if(task.options.length&&Math.random()<.4)serve(id,t,state.street.turn,task.options.find(o=>o!==task.answer));serve(id,t,state.street.turn,task.answer);visitResult=null;dismiss()}});
+ if(typeof tankSets==='object')themed();
  if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}
  if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.every(n=>n===4))mark('all six stories')}
@@ -160,6 +161,17 @@ function play(){
  let best=null,zero=!state.known.length;
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(spotShut(s,openAreas())||!dwellers(s,j).length||j===FISHTRAP&&!fishOpen())continue;let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
  if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)
+ }
+ // Themed sets: the cheapest one that a tank can still take, once there is some money to spare.
+ function themed(){
+ if(setsReady())(state.intro??={}).sets??=clock;if(!introOpen('sets'))return;
+ for(let k of setIds){
+ if(setAt(k)||setWhy(k)||state.coins<250)continue;let t=setTank(k);if(!t?.pet?.name||large120(t))continue;
+ for(let [o,have] of setParts(t,k))if(!have&&state.coins>120)track('tank sets',()=>{
+ if(scenes[o]&&setWet(k)){if(!ownScene(o)&&scenes[o].cost>state.coins-100)return;if(!ownScene(o)){state.coins-=scenes[o].cost;(state.scenes??=[]).push(o)}t.scene=o;return}
+ if(o==='soil'||o==='sand')return;let i=t.cells.findIndex((a,i)=>!a.o&&a.ref==null&&canPlace({...t,bag:{...t.bag,[o]:1}},o,i)==='');if(i>=0&&(left(t,o)||buy(t,o)))place(t,o,i,clock)});
+ }
+ track('tank sets',()=>checkSets(clock));if(state.sets){state.sets.news=[];count['tank sets, of 16']=setCount();mark('first tank set');if(setCount()===16)mark('all tank sets')}
  }
  // Nature Weeks: tap the wild visitors, and from Thursday buy what a step still needs if there is money for it.
  function week(){

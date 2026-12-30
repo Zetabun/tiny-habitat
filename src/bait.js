@@ -167,16 +167,21 @@ function bedGlass(b,x,y,w,h){
  alpha(.38,()=>{line(x+5,y+16,x+11,y+6,'w',2);line(x+9,y+15,x+14,y+7,'w')});ctx.restore();rim(x,y,w,h,true)
 }
 const bulbs=['q','x','h','g','o'];
-function cupShelf(w,y,h){
- let x=X-26,v=y+3,g=h-21,list=w.eggs.filter(Boolean),call=eggCall();glass(x,v,52,g,true);
- ctx.save();ctx.beginPath();ctx.rect(x+3,v+3,46,g-6);ctx.clip();
- rect(x+2,v+2,48,g-4,'#6b4640');for(let i=3;i>0;i--)alpha(.2,()=>oval(X,v+4,13*i,floor(g*.28*i),list.length?'g':'d'));
- rect(X-7,v+2,14,3,'c');oval(X,v+6,5,3,list.length?'h':'C');rect(x+2,v+g-10,48,9,'d');rect(x+2,v+g-10,48,2,'f');
+// The glass of the incubator and its cups. The shop floor paints it at half the size.
+function cupGlass(w,x,v,wide,g){
+ let mid=x+floor(wide/2),list=w.eggs.filter(Boolean);glass(x,v,wide,g,true);
+ ctx.save();ctx.beginPath();ctx.rect(x+3,v+3,wide-6,g-6);ctx.clip();
+ rect(x+2,v+2,wide-4,g-4,'#6b4640');for(let i=3;i>0;i--)alpha(.2,()=>oval(mid,v+4,13*i,floor(g*.28*i),list.length?'g':'d'));
+ rect(mid-7,v+2,14,3,'c');oval(mid,v+6,5,3,list.length?'h':'C');rect(x+2,v+g-10,wide-4,9,'d');rect(x+2,v+g-10,wide-4,2,'f');
+ let gap=min(16,floor((wide-8)/w.n));
  for(let i=0;i<w.n;i++){
- let u=X+(i-(w.n-1)/2)*16,e=w.eggs[i];rect(u-6,v+g-10,12,4,'b');rect(u-5,v+g-10,10,2,'g');
+ let u=mid+(i-(w.n-1)/2)*gap,e=w.eggs[i];rect(u-6,v+g-10,12,4,'b');rect(u-5,v+g-10,10,2,'g');
  if(e)eggArt(e.child.kind,u+(e.ms>INCUBATE*.8?round(sin(T*9)):0),v+g-14)
  }
- alpha(.38,()=>line(x+5,v+15,x+11,v+5,'w',2));ctx.restore();rim(x,v,52,g,true);
+ alpha(.38,()=>line(x+5,v+15,x+11,v+5,'w',2));ctx.restore();rim(x,v,wide,g,true)
+}
+function cupShelf(w,y,h){
+ let call=eggCall();cupGlass(w,X-26,y+3,52,h-21);
  frame(X-28,y+h-17,56,16,'a','n','t');txt('Incubator',X,y+h-13,'w');
  let nest=state.tanks.some(t=>t.brood),label=call?call.s.on?isFish(call.e.child.kind)?'Fan':'Turn':call.s.full?'Ready':call.s.word.replace('Too ',''):nest?'New egg':'';
  if(label){label=label[0].toUpperCase()+label.slice(1);let c=tw(label)+8;frame(X+26-c,y+2,c,15,call&&!call.s.on?'r':'y','d','g');txt(label,X+26-c/2,y+5,call&&!call.s.on?'w':'k')}

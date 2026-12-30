@@ -48,7 +48,7 @@ function pieceBox(a){
  let g=floorPlan(),[w,d]=pieceSize(a),[x,y]=piecePoint(a),l=X-90+18*a.x;
  if(a.y<0)return [l,y-18,18*w,37];
  if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
- if(builtIn(a.k)){let h=shelfHeight();return [l,y+1-h,18*w,h]}
+ if(builtIn(a.k)){let h=shelfHeight(a.k);return [l,y+1-h,18*w,h]}
  let h=max(g.th*d,{books:44,finds:44,palm:42,lamp:42,easel:38,armchair:31,music:36,stove:40,stand:40,fountain:44,pen:44,telescope:42,cardstand:34,cardcase:42,poppybook:32,idristub:36,theoboat:38,blossomtree:46,sunflowers:46,pumpkins:38,starfir:48,flutterhouse:48,owllamp:46,bughotel:44,pondtub:36}[a.k]||(moonPieces[a.k]?34:26));
  return [l,y+2-h,18*w,h]
 }
@@ -59,10 +59,10 @@ function cosyLevel(){let n=cosyScore();return cosySteps.filter(a=>n>=a).length}
 function cosyTip(){let n=cosyLevel();return n>=4?2:n>=2?1:0}
 function hearts(x,y,n){for(let i=0;i<5;i++)spr('heart',x+i*10,y,1,false,i<n?{}:{r:'C',o:'D',i:'D',b:'B'})}
 // ---- Pieces. Everything is drawn from the middle of its front edge upwards.
-// ---- The tank shelf: the Tank bays screen in miniature, with the same three rows and live habitats.
+// ---- The tank shelf: the Tank bays screen in miniature, with the same rows in the same order: two tanks, the live bait and incubator, then the rest.
 function shelfSpot(k='bays'){for(let [room,r] of (state.interior?.rooms||[]).entries()){let a=r.items.find(a=>a.k===k);if(a)return {room,a}}}
 // Against the wall it reaches up to the nameplate and no further.
-function shelfHeight(){let g=floorPlan(),more=state.slots>4?6:0;return clamp(g.y+g.th-63+more,69,94+more)}
+function shelfHeight(k='bays'){let g=floorPlan(),full=state.slots>4;return clamp(g.y+g.th-(k==='bays'?full?57:61:full?57:63),69,(full?100:94)+(k==='bays'?19:0))}
 function shelfSpace(r,k='bays'){
  let list=[],wide=pieceSize({k})[0],side=(b,x)=>b.x<x+wide&&b.x+pieceSize(b)[0]>x;
  for(let y=0;y<ROOM_D;y++)for(let x=0;x<=ROOM_W-wide;x++)if(pieceFits(r.items,{k,x,y})){
@@ -98,20 +98,32 @@ function sendShelf(){
  changeRoom(to-roomID);arranging={pick:r.items.indexOf(a),at:null,undo:[]};chime(700);save()
 }
 function shelfArt(x,y){
- let h=shelfHeight(),l=x-36,top=y+1-h,[base,dark,light]=swatches[pick(0)],full=state.slots>4,slim=full?floor((h-21)/3):13,tall=full?slim:floor((h-9-slim-12)/2),v=top+8;
+ let h=shelfHeight(),l=x-36,top=y+1-h,[base,dark,light]=swatches[pick(0)],full=state.slots>4,short=h<105,bait=short?13:15,less=h-bait-4,slim=full?floor((less-21)/3):short?9:13,tall=full?slim:floor((less-9-slim-12)/2),v=top+8;
  rect(l,top+3,72,h-3,'k');rect(l+2,top+5,68,h-7,'#42252c');
  for(let r=0;r<3;r++){
- let rh=r<2?tall:slim;for(let j=0;j<2;j++)bayCell(2*r+j,l+4+j*33,v,31,rh);
- v+=rh;rect(l,v,72,4,'k');rect(l+1,v,70,3,base);rect(l+1,v,70,1,light);rect(l+1,v+2,70,1,dark);v+=4
+ let rh=r<2?tall:slim,plank=()=>{rect(l,v,72,4,'k');rect(l+1,v,70,3,base);rect(l+1,v,70,1,light);rect(l+1,v+2,70,1,dark);v+=4};for(let j=0;j<2;j++)bayCell(2*r+j,l+4+j*33,v,31,rh);
+ v+=rh;plank();if(!r){baitCells(l+4,v,bait);v+=bait;plank()}
  }
  for(let u of [l,l+68]){rect(u,top+5,4,h-4,'k');rect(u+1,top+5,2,h-5,base);rect(u+1,top+5,1,h-5,light)}
  rect(l-2,top+1,76,5,'k');for(let i=0;i<12;i++){let u=l-1+i*6+(i>5?1:0);rect(u,top+2,6,4,i%2?'w':'l');rect(u,top+2,6,1,i%2?'h':'m');rect(u+1,top+6,4,2,i%2?'w':'l');rect(u+1,top+8,4,1,'k')}
  vine(l-1,top+8,13,38);vine(l+72,top+8,9,304)
 }
+// The live bait and the incubator, painted by the same code as on the Bays shelf at half the size.
+function baitCells(x,y,h){
+ let cups=state.incubator,shut=menuShut('Bait'),w=cups?20:31,half=(u,wide,fn)=>{ctx.save();ctx.translate?.(u,y);ctx.scale?.(.5,.5);fine(max(1,grain/2),()=>fn(wide*2,h*2));ctx.restore()};
+ rect(x,y,64,h,'#42252c');
+ for(let j=0;j<2;j++){
+ let u=x+j*(64-w);
+ if(shut){rect(u,y,w,h,'k');rect(u+1,y+1,w-2,h-1,'c');rect(u+1,y+1,w-2,1,'d');rect(u+3,y+3,w-6,h-5,'#7d4632');spr('lock',u+floor(w/2),y+floor(h/2)+1);continue}
+ let b=state.insects?.beds[j];half(u,w,(a,c)=>bedGlass(b,2,1,a-4,c-3))
+ }
+ if(!cups)return;
+ half(x+22,20,(a,c)=>cupGlass(cups,1,1,a-2,c-3));let call=eggCall();if(call&&floor(T*2)%2)rect(x+38,y+1,3,3,call.s.on?'y':'r')
+}
 function bayCell(i,x,y,w,h){
  let t=state.tanks[shelfTank(i)],cx=x+floor(w/2),own=i<state.slots,ready=bayReady(i);
  rect(x,y,w,h,'#42252c');
- if(h<18){
+ if(h<17){
  // The bottom row is a cupboard until its bays can be opened.
  rect(x,y,w,h,'k');rect(x+1,y+1,w-2,h-1,'c');rect(x+1,y+1,w-2,1,'d');rect(x+3,y+3,w-6,h-5,'#7d4632');rect(x+3,y+3,w-6,1,'b');spr('lock',cx,y+floor(h/2)+1);return
  }

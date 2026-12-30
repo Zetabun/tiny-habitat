@@ -45,7 +45,7 @@ function eggCall(){
  return list.find(a=>!a.s.on)||list.find(a=>a.s.turn)
 }
 function eggHint(t){
- if(t.brood)return ['There is an egg in the nest! Tap here to take it to the incubator.',()=>show('newegg')];
+ if(t.brood)return ['There is an egg in the nest! '+(state.incubator?'Tap here to take it to the incubator.':'It needs an incubator. Tap here to see.'),()=>show('newegg')];
  let q=eggCall();if(!q)return null;
  let k=q.e.child.kind.toLowerCase();
  if(q.s.full)return ['The '+k+' egg is ready to hatch, but the carrier is full. Tap here to make room.',()=>show('carrier')];
@@ -53,11 +53,17 @@ function eggHint(t){
  return floor(T/10)%2?null:['The '+k+' egg is ready to be '+(isFish(q.e.child.kind)?'fanned':'turned')+'. Tap here to open the incubator.',()=>openIncubator(q.i)]
 }
 function moveEgg(t){
- let w=state.incubator??=newIncubator(now());advanceIncubator(now());
+ let w=state.incubator;if(!w)return false;advanceIncubator(now());
  let i=w.eggs.findIndex((e,j)=>!e&&j<w.n);if(i<0||!t?.brood)return false;
  let ms=round(t.brood.ms/BROOD*INCUBATE);
  w.eggs[i]={child:t.brood.child,ms,wet:0,dial:3,turns:0,turnMs:ms>=INCUBATE-FIRSTEGG?ms-HR:ms};delete t.brood;
  historyEvent(t,now(),'shellEgg','The egg went to the incubator.');fx('pet');openIncubator(i);save();return true
+}
+// The incubator is bought for the first egg, much like a tank. The nest keeps the egg safe until there are enough coins.
+function buyIncubator(){
+ if(state.incubator)return false;
+ if(state.coins<cupCosts[0]){notify('Need '+(cupCosts[0]-state.coins)+' more coins');return false}
+ state.coins-=cupCosts[0];state.incubator=newIncubator(now());chime(990);save();return true
 }
 function buyCup(){
  let w=state.incubator,cost=cupCosts[w.n];if(!cost)return false;
@@ -157,7 +163,7 @@ function basketView(){
 let critterTab=0,homeBay=0,friendPage=0;
 let cupID=0,candle=false,mistedAt=-99,turnedAt=-99;
 function openIncubator(i){
- let w=state.incubator;if(!w)return openBreeding('');
+ let w=state.incubator;if(!w){let i=state.tanks.findIndex(t=>t.brood);if(i<0)return openBreeding('');if(!tank()?.brood)state.current=i;return show('newegg')}
  if(i==null)i=w.eggs.findIndex(Boolean);cupID=max(0,i);candle=false;show('incubator')
 }
 function cupScene(e,x,y){
@@ -241,10 +247,12 @@ function newEggView(){
  for(let i=0;i<10;i++){let q=i*.628+T*.2;for(let r=24;r<90;r+=2)alpha(.2,()=>rect(X+cos(q)*r,y+36+sin(q)*r*.8,2,2,'w'))}
  if(fish){riverScene(x+3,y+4,164,71);wetNestArt(k,X,y+58,2);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+(k==='Bullhead'?64:46),2);let dad=fanning(t);if(dad)fishArt(dad,X+38+round(sin(T*1.3)*2),y+(k==='Bullhead'?64:48),1.5,true,false,true)}
  else{oval(X,y+80,96,17,'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+80,3,70+i);spr('nest',X,y+57,3);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+37,3)}ctx.restore();
- textBlock(fish?nestFacts[k]:'The nest is only a safe place to wait. This '+k.toLowerCase()+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
+ textBlock(fish?nestFacts[k]:!w?'The nest keeps this '+k.toLowerCase()+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+k.toLowerCase()+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
  [['lamp','Set the warmth its kind likes best.'],['drop',fish?'Give it fresh water, so it can breathe.':'Mist it so the shell never dries out.'],[fish?'breeze':'turnEgg',near?(fish?'Fan':'Turn')+' it gently. This one will hatch in about an hour.':(fish?'Fan':'Turn')+' it three times for a stronger baby.']].forEach(([icon,line],i)=>{
  let v=y+122+i*29;frame(x,v,170,28,'w','d','g');spr(icon,x+15,v+13);let n=wrap(line,134).length;textBlock(line,x+30,v+14-n*5,134,'b','left',10)
  });
- btn(full?'The incubator is full':'Take it to the incubator',x,y+214,170,31,()=>{if(!moveEgg(t))openIncubator()},full?'gold':'green','incubator');
+ let short=w?0:max(0,cupCosts[0]-state.coins);
+ if(!w)btn(short?'Need '+short+' more coin'+(short>1?'s':''):'Buy an incubator',x,y+214,170,31,()=>{if(short)return show('earn');if(buyIncubator())moveEgg(t)},short?'gold':'green',short?'coin':'incubator',short?0:cupCosts[0]);
+ else btn(full?'The incubator is full':'Take it to the incubator',x,y+214,170,31,()=>{if(!moveEgg(t))openIncubator()},full?'gold':'green','incubator');
  btn(t.pet?'See the pair':'How it works',x,y+250,84,27,()=>t.pet?show('pair'):openBreeding('newegg'),'gold');btn('Later',X+1,y+250,84,27,dismiss,'gold')
 }

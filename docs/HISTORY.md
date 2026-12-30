@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 74 · Tank sets and swiping
+
+The user agreed to themed sets, and asked for a swipe between tanks, a price for the incubator, and a shop floor shelf that matches the one in Bays.
+
+- **A set** is a ground or a water backdrop, two plants and a hiding place (`tankSets`). A tank may hold anything else as well: a set only asks for its own pieces, and at least 8 tiles of its ground. Coir counts as soil.
+- **The plaque belongs to the tank as it is now** (`setOf`). The coins belong to the player: 20 for land and 30 for water, once for each set, 400 in all. `checkSets` pays with the clock from `checkHomes`' place in `building.js`, never while drawing. `state.sets` is `{done:{id:time},news:[ids]}`.
+- **When it opens:** `intros.sets`, with the fourth species. A set stays locked until every piece is in the shop (`setWhy`), and the reason names the place.
+- **Swiping** needs a quick, level flick (`flicked`). A slower finger on the glass still leads a curious critter. The order is the shelf, the rack, then the Sun shelf, and it goes round. Arrow keys do the same.
+- **The incubator** costs 30 coins (`cupCosts[0]`). The egg waits in its nest for as long as it takes. `state.nested` marks that the first egg has come, which the incubator itself used to mean. A save from before this keeps its incubator, and one with an egg in a nest is still given one.
+- **The shop floor shelf** draws the bait tanks and the incubator with `bedGlass` and `cupGlass`, the same code as Bays at half the size. Only this shelf is taller. The rack and the Sun shelf keep their height.
+- **Journal, from Bond and release,** opens the species page. It used to show whichever critter of that kind was updated last, so in a pair it could show the partner. `leafWho` now holds the critter it was opened from.
+
 ## Phase 73 · Real food by hand
 
 Bug hunt gave two snacks a win with no limit, so nobody needed live bait. The user asked for it to go, and for hand feeding to use live bait.

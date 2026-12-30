@@ -66,7 +66,7 @@ function pairNews(at,s){if(now()-at<60000&&!watching&&!game&&!panel&&!document.h
 function pairStatus(t,c,n=now()){
  let a=t.pet,b=t.mate,e=t.brood;
  if(e){
- return {egg:true,f:1,on:true,word:'Egg laid!',line:'An egg is waiting in the nest',tip:'Take it to the incubator to hatch it.'}
+ return {egg:true,f:1,on:true,word:'Egg laid!',line:'An egg is waiting in the nest',tip:state.incubator?'Take it to the incubator to hatch it.':'It needs an incubator to hatch. It is safe here until then.'}
  }
  if(!b)return null;
  let all=courtTime(),f=min(1,(t.court||0)/all),pause=(word,tip)=>({f,on:false,word,line:'Paused  /  '+word,tip});
@@ -90,7 +90,7 @@ function courtship(t,c,end,h){
  if(t.court<courtTime())return;
  t.court=0;delete t.missed;
  if(Math.random()<eggChance(a,b)){
- t.brood={ms:firstPair()?round(BROOD*(1-FIRSTEGG/INCUBATE)):0,at:floor(end),child:{...childOf(a,b),kin:kinFor(a,b,end)}};state.incubator??=newIncubator(floor(end));t.restAt=floor(end+REST);
+ t.brood={ms:firstPair()?round(BROOD*(1-FIRSTEGG/INCUBATE)):0,at:floor(end),child:{...childOf(a,b),kin:kinFor(a,b,end)}};state.nested=true;t.restAt=floor(end+REST);
  historyEvent(t,end,'shellEgg','The pair laid an egg!');for(let p of [a,b])thought(p,end,'We have an egg! Please look after it.','heart');
  pairNews(end,petName(a.gender==='Female'?a:b)+' laid an egg!')
  }else{
@@ -199,7 +199,7 @@ function pairedView(){
  textBlock(petName(p)+' and '+petName(m)+' share a home now. They will grow closer, and may raise a family.',X,y+73,166,'b','center',10);
  [['heart','Courtship takes '+hoursOf(courtTime())+', or '+round(courtTime()/HR/2)+' while both are having fun.'],
  ['shellEgg',firstPair()?'Your first pair are sure to lay an egg. Later pairs may need a few tries.':'Then there is a '+round(eggOdds(p,m)*100)+'% chance of an egg. If not, they try again.'],
- ['incubator','You hatch it in the incubator. '+(firstPair()?'This first one needs just an hour of good care.':'That takes '+hoursOf(INCUBATE)+' of good care.')]].forEach(([icon,line],i)=>{
+ ['incubator',(state.incubator?'You hatch it in the incubator. ':'It hatches in an incubator, for '+cupCosts[0]+' coins. ')+(firstPair()?'This first one needs just an hour of good care.':'That takes '+hoursOf(INCUBATE)+' of good care.')]].forEach(([icon,line],i)=>{
  let v=y+107+i*36;frame(x,v,170,35,'w','d','g');spr(icon,x+16,v+17,icon==='incubator'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+18-n*5,132,'b','left',10)
  });
  let good=s.on||s.rest,v=y+217;frame(x,v,170,37,good?'#e1f3bc':'#ffe0b0',good?'j':'e',good?'m':'g');
@@ -213,7 +213,7 @@ function breedingView(){
  [['paw','Pair up','A male and a female of the same kind can share a tank. Tap an adult to begin.'],
  ['heart','Courtship','It takes '+hoursOf(COURT)+', or '+round(COURT/HR/2)+' while both are having fun. Hunger, illness or mess pauses it.'],
  ['shellEgg','The egg','High Fertility makes one more likely. If there is none, they try again. Your first is certain.'],
- ['incubator','The incubator','It hatches in '+hoursOf(INCUBATE)+(wet?' of warmth and fresh water. Three fans':' of the right warmth and mist. Three turns')+' lift its weakest trait.'],
+ ['incubator','The incubator'+(state.incubator?'':'  /  '+cupCosts[0]+' coins'),'It hatches in '+hoursOf(INCUBATE)+(wet?' of warmth and fresh water. Three fans':' of the right warmth and mist. Three turns')+' lift its weakest trait.'],
  ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
  let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });

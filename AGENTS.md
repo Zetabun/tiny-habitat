@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.73.0 · Phase 73 · 29 December 2026
+Game version 0.74.0 · Phase 74 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -24,18 +24,18 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, live bait | care bait play | `handMeal` `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` `baitNewsView` | Phase 73, Phase 66, Phase 34 | phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
-| Home rewards, tank coins, ways to earn | home-rewards earning visitors | `checkHomes` `homePrizes` `digTime` `earnRows` `WELCOME` | Phase 68, Phase 67 | phase680 phase670 |
+| Themed sets, home rewards, tank coins, ways to earn | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
 | Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 49, Phase 48, Phase 46 | phase490 phase480 phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor tank-view | `lampLit` `buyLamp` `lampView` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
-| Bays and the Bays screen | bays | `bays` `bayView` `bayGoal` `cabinetRow` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
+| Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `cabinetRow` `nextTank` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42, Phase 14, Phase 33 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs and Moonlit blooms, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots by the door, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `liftPot` `rustle` `yardFindView` `pottingView` `noteStrip` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
-| Crows: trust, daily food, finds, treasures, tank gifts that are never sold | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` `validCrows` | Phase 59 | phase590 |
+| Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `takeGift` `crowScene` `crowsView` `treasuresView` `validCrows` | Phase 59 | phase590 |
 | The Back Garden: plots, jobs, guests, and the basket that never becomes coins | back-garden building store | `yard` `workPlot` `squareBasket` `yardGuests` `paintYard` | Phase 58 | phase580 |
 | Living terrariums: self-sown cover, ageing wood, tiny life | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `easing` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
@@ -44,13 +44,13 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Open days: themes, hearts, rosettes | open-days | `fairThemes` `fairMarks` `holdFair` `fairShowView` | Phase 71 | phase710 |
 | Toys on land, and pages that introduce a new part once | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Large hiding places and backdrops in water tanks | hideouts water-tank building | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` `footprint` | Phase 51 | phase510 |
-| Map areas: River and Lake, Wetland, Orchard, Heather hill, shore, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
+| Map areas, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
 | Special habits | signatures fish-habits water-tank habits behaviour watching fieldbook | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `tripView` `goalsView` | Phase 54, Phase 53 | phase540 phase530 |
-| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `hatchCup` `raise` `breedingView` | Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
-| The four kinds of spider, lizard, butterfly, frog, stickleback, minnow and bullhead | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
+| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `buyIncubator` `hatchCup` `raise` | Phase 74, Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
+| Species with four kinds | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
 | Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |

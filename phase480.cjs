@@ -12,7 +12,7 @@ function run(){
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
  modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
  txt=(s,x,...rest)=>{words.push(String(s));let w=tw(String(s))*(rest[3]||1),l=rest[2]==='left'?x:rest[2]==='right'?x-w:x-w/2;if(inside)assert(l>=X-92&&l+w<=X+92,panel+' text too wide: '+s);return print(s,x,...rest)};
- function fresh(tankToo=true){clock=noon;state=blank(noon);state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}
+ function fresh(tankToo=true){clock=noon;state=blank(noon);state.intro={sets:noon};state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}
  function look(){words=[];draw();return words.join(' ')}
  const sees=s=>look().includes(s),has=l=>{draw();return hits.some(h=>h.label===l)};
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
@@ -55,7 +55,7 @@ function run(){
  for(let k of fish){let t=couple(k);home[k](t);t.mate.fun=t.pet.fun=100;let s=pairStatus(t,stats(t));assert(s.on,k+' '+s.word);
  for(let h=0;h<80&&!t.brood;h++){for(let p of [t.pet,t.mate])Object.assign(p,{food:95,drink:100,fun:95,health:100});t.soiling=0;t.chores=[];clock+=HR/2;tick(clock)}assert(t.brood,k+' never laid');ok();
  dismiss();draw();assert(has('Egg in the nest'));show('newegg');every(layout);assert(sees('fresh water')&&sees('In the wild'));assert(wrap(nestFacts[k],164).length<=3,k);
- let near=t.brood.ms;assert(moveEgg(t));assert(!t.brood);let e=state.incubator.eggs[cupID];assert.equal(e.child.kind,k);assert.equal(eggStatus(e).on,false);
+ let near=t.brood.ms;state.incubator??=newIncubator(clock);assert(moveEgg(t));assert(!t.brood);let e=state.incubator.eggs[cupID];assert.equal(e.child.kind,k);assert.equal(eggStatus(e).on,false);
  e.dial=eggWarmth[k];assert.equal(eggStatus(e).word,'Too stale');assert.equal(eggWoe(e,eggStatus(e)),'needs fresh water');show('incubator');every(layout);assert(has('Water')&&has('Fan')&&!has('Mist')&&!has('Turn'));assert(sees('Stale water'));
  dismiss();assert(/needs fresh water/.test(eggHint(t)[0]));show('incubator');tap('Water');assert.equal(e.wet,MIST);assert(eggStatus(e).on);for(let c of [true,false]){candle=c;every(layout)}
  e.turnMs=e.ms-HR;assert(eggStatus(e).turn);assert(sees('Time to fan'));tap('Fan');assert.equal(e.turns,1);
@@ -87,7 +87,7 @@ function run(){
  for(let k of kinds)for(let s of [' needs',' is ready!'])assert(tw(k+s)<=tw('Hermit crab is ready!')+14,k);size(390,844)}
  console.log('Short screens passed');
  // ---- The front page explains the game, and About goes further.
- {state=blank(noon);state.keeper=null;panel='';scene='home';T=5;assert(unstaffed());every(layout);let s=look();assert(/real ones/.test(s)&&/how to help/.test(s));assert(has('Start playing')&&has('About'));
+ {state=blank(noon);state.intro={sets:noon};state.keeper=null;panel='';scene='home';T=5;assert(unstaffed());every(layout);let s=look();assert(/real ones/.test(s)&&/how to help/.test(s));assert(has('Start playing')&&has('About'));
  let a=wrap('Raise little creatures and meet the real ones: where they live, how they are doing and how to help.',127);assert(a.length<=4);
  tap('About');assert.equal(panel,'about');for(T=5;T<36;T+=5)every(()=>{layout();assert(sees('Red List')&&sees('made up'))});for(let k of aboutFaces)assert(redList[k]&&nature[k]&&!mythic(k),k);for(let [,l] of aboutLines)assert(wrap(l,128).length<=3,l);T=5;tap('Back');assert.equal(panel,'');
  fresh();show('settings');draw();tap('About');assert(has('Done'));tap('Go back');assert.equal(panel,'settings')}

@@ -33,7 +33,7 @@ function run(){
  // A baby born by the game's own steps: an egg laid by the pair, taken to the incubator and hatched.
  function pairUp(t,a,b){t.pet=a;t.mate=b;t.step=8;for(let p of [a,b]){delete p.held;routine(t,p);initLife(p);entry(p)}delete t.young;delete t.brood;t.restAt=0;return t}
  function lay(t){t.court=COURT-1;let was=courting;courting=()=>true;for(let i=0;i<99&&!t.brood;i++){t.court=COURT-1;courtship(t,stats(t),clock,1)}courting=was;assert(t.brood);ok()}
- function born(t,name){lay(t);assert(moveEgg(t));let w=state.incubator,i=w.eggs.findIndex(Boolean);clock+=HR;hatchCup(i,clock,false);let p=t.young;assert(p,'A baby');if(name){p.name=name;entry(p)}dismiss();ok();return p}
+ function born(t,name){lay(t);state.incubator??=newIncubator(clock);assert(moveEgg(t));let w=state.incubator,i=w.eggs.findIndex(Boolean);clock+=HR;hatchCup(i,clock,false);let p=t.young;assert(p,'A baby');if(name){p.name=name;entry(p)}dismiss();ok();return p}
  const list=()=>state.tree?.list||[];
  // ---- Nobody has a record until there is an egg. Then both parents do, and the baby when it hatches.
  {let t=fresh(),a=wild('Snail',{gender:'Male',name:'Pip',coat:1}),b=wild('Snail',{gender:'Female',name:'Fern',coat:2});state.known=['Snail'];pairUp(t,a,b);ok();assert.equal(state.tree,undefined);assert.equal(a.tid,undefined);

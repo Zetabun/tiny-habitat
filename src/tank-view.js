@@ -97,13 +97,13 @@ function board(t){
  }
 
  });
- climateArt(t,c);if(!build){helperArt(t);lampArt(t)}
+ climateArt(t,c);if(!build){helperArt(t);lampArt(t)}tankDots();
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
  underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t)}if(!game&&!tool&&!panel)digArt(t);
  });
- if(!watching&&!game&&!tool)pairMeter(t,c);lensButton(t);
+ if(!watching&&!game&&!tool){setPlaque(t);pairMeter(t,c)}lensButton(t);
  if(build)inside(()=>{
  placementGrid(t);let i=hover;
  if(['move','display','inspect'].includes(tool)){
@@ -128,7 +128,7 @@ function home(){
  trapBadge(X+34,2)
  }
  }else{frame(X-34,8,68,22,'c','b','e');txt(bayName(),X,15,'w')}
- if(!game&&!tankPanel().slim)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
+ if(!game&&!tankPanel().slim)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);tankSlide();if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
 }
 
 art('snip','kk......kk kDk....kDk .kDk..kDk. ..kDkkDk.. ...kCCk... ....kk.... .kkk..kkk. krorkkrork kr.rkk r.rk .kkk..kkk.'.replace('kk r','kkr'))

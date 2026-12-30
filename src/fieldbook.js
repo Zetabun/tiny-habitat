@@ -83,12 +83,15 @@ function homeText(k){
  if(isFish(k))list.unshift('water tank');let t=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]||'';return t[0].toUpperCase()+t.slice(1)
 }
 // The first page about a species, in labelled parts: who it is, what it needs, habits to spot and how it grows.
+// Opened from a critter's own Journal button, the top of the page is about that critter. Otherwise it is the last one of its kind.
+let leafWho=null;
 function profileLeaf(id,own,pr,e,pics,y){
  let k=baseOf(id),x=X-79,r=X+79,sign=signatures[id],level=bondLevels.indexOf(bondLevel(own.bond||0));
  let head=(v,s,note)=>{let u=x+tw(s)+5,w=note?tw(note)+5:0;txt(s,x,v,'d','left');if(note)txt(note,r,v,'c','right');rect(u,v+4,r-u-w,1,'e')};
  let row=(v,s,value)=>{txt(s,x,v,'c','left');txt(value,r,v,'b','right')};
- petSprite({kind:id,coat:own.coat},X-48,y+29,3);
- txt(own.name||'Not named yet',X+34,y+8,'j');if(own.trait)txt(own.trait,X+34,y+21,'b');txt(bondLevel(own.bond||0),X+34,y+34,'c');for(let i=0;i<4;i++)spr('heart',X+16+i*12,y+49,1,false,i<level?{}:paleHeart);
+ let who=leafWho&&idOf(leafWho)===id?leafWho:null,top=who||own;if(who)level=bondLevels.indexOf(bondLevel(who.bond||0));
+ petSprite(who||{kind:id,coat:own.coat},X-48,y+29,3);
+ txt(top.name||'Not named yet',X+34,y+8,'j');if(top.trait)txt(top.trait,X+34,y+21,'b');txt(bondLevel(top.bond||0),X+34,y+34,'c');for(let i=0;i<4;i++)spr('heart',X+16+i*12,y+49,1,false,i<level?{}:paleHeart);
  head(y+60,'What it needs');
  // The narrowest wrap with the same number of lines, so no line ends up with a single word.
  let need=homeText(k),wide=118;while(wrap(need,wide-3).length===wrap(need,118).length)wide-=3;
@@ -146,7 +149,7 @@ function diary(p){
  rect(X-69,y+105,138,8,'c');rect(X-68,y+106,1+floor(1.35*p.bond),6,'l');
  let ready=canLeave(p);
  textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':'Release opens after 5 days of good care. '+floor((p.healthy||0)/24)+'/5 days.',X,y+123,148);
- btn('Journal',X-79,y+163,158,25,()=>{leafPage=photoIndex=0;detail=idOf(p);show('detail')},'gold','book');
+ btn('Journal',X-79,y+163,158,25,()=>{leafPage=photoIndex=0;detail=idOf(p);show('detail');leafWho=p},'gold','book');
  btn(ready?'Release into the wild':'Release locked',X-79,y+195,158,25,()=>{
  if(!ready)return notify('Raise a healthy adult first');
  show('letgo')

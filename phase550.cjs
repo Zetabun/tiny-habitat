@@ -31,7 +31,7 @@ async function boot(b){
  run.tap=l=>run(`(()=>{draw();let h=hits.find(h=>h.label===${JSON.stringify(l)});assert(h,${JSON.stringify(l)}+' missing in '+panel+': '+hits.map(h=>h.label));h.fn();draw()})()`);
  await rest();return run
 }
-const play=(coins,n=3)=>`(()=>{state=blank(now());state.keeper={name:'Mabel',man:false};state.read=VERSION;state.backupAsked=now();state.muted=true;state.coins=1000;startTank();state.known=kinds.slice(0,${n});state.coins=${coins};dismiss();save()})()`;
+const play=(coins,n=3)=>`(()=>{state=blank(now());state.keeper={name:'Mabel',man:false};state.read=VERSION;state.backupAsked=now();state.muted=true;state.coins=1000;state.intro={sets:now()};startTank();state.known=kinds.slice(0,${n});state.coins=${coins};dismiss();save()})()`;
 const kept=b=>{const v=b.raw('spare');return v&&JSON.parse(v.text).coins};
 // Every screen fits on every phone, with nothing overlapping.
 const fits=`(()=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();draw();for(let b of hits){assert(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,[w,h,panel,b.label].join());for(let c of hits)if(b!==c)assert(b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,panel+': '+b.label+' over '+c.label)}}innerWidth=390;innerHeight=844;resize()})()`;

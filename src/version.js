@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.73.0';
+const VERSION='0.74.0';
 const CHANGES=[
+ ['0.74.0','Tank sets and swiping',[
+  'Sixteen themed tank sets to finish. Each one earns a brass plaque and coins, once.',
+  'Swipe across the glass to visit your next tank.',
+  'A first incubator now costs 30 coins. If you already have one, it is still yours.',
+  'The shelf on the shop floor shows bait and eggs. A Journal stays with its critter.']],
  ['0.73.0','Real food by hand',[
   'Hand feed now uses live bait from your jar, and makes a full meal.',
   'Plant eaters take ripe food from their own tank instead.',
