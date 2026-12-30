@@ -94,15 +94,15 @@ townCount=()=>townSpots.filter((_,i)=>townGrown(i)).length,townTold=i=>!!state.y
 // What this visitor wants to say, if anything: news of flowers first, then the next place that needs some.
 function townCall(id,n=now()){
  if(practice||!townOpen()||!(id>=0))return null;let mine=townSpots.map((a,i)=>i).filter(i=>townSpots[i][0]===id),news=mine.find(i=>townGrown(i,n)&&!townTold(i));if(news!=null)return {i:news,news:true};
- let next=mine.find(i=>!townTold(i));return next!=null&&!townAt(next)&&state.yard.town?.day!==dateKey(n)?{i:next,news:false}:null
+ let next=mine.find(i=>!townTold(i));return next!=null&&!townAt(next)&&state.yard.town?.day!==yardDay(n)?{i:next,news:false}:null
 }
 let townSpot=0,townWrong=[],townGiven=false;
 function openTownCall(id){let a=townCall(id);if(!a)return;townSpot=a.i;townWrong=[];townGiven=false;if(a.news){townBook().told[a.i]=true;fanfare(townBook().told.every(Boolean)?'grand':'star');save();return show('seednews')}show('seedgift')}
 function townChoices(i){let list=keys(townFlowers),want=townSpots[i][1],r=rng(i*977+13),rest=list.filter(k=>k!==want),out=[want];while(out.length<3)out.push(rest.splice(r(rest.length),1)[0]);return list.filter(k=>out.includes(k))}
 function giveSeed(k,n=now()){
- let i=townSpot,b=townBook();if(townAt(i)||b.day===dateKey(n)||!townChoices(i).includes(k))return false;
+ let i=townSpot,b=townBook();if(townAt(i)||b.day===yardDay(n)||!townChoices(i).includes(k))return false;
  if(townSpots[i][1]!==k){if(!townWrong.includes(k))townWrong.push(k);notify('That likes a different place');return false}
- b.at[i]=floor(n);b.day=dateKey(n);shopData().regulars[townSpots[i][0]]++;townGiven=true;fanfare('treasure');save();return true
+ b.at[i]=floor(n);b.day=yardDay(n);shopData().regulars[townSpots[i][0]]++;townGiven=true;fanfare('treasure');save();return true
 }
 function townFolk(id,y,s){frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();return textBlock(s,X-32,y+floor((58-wrap(s,112).length*10)/2),112,'b','left',10)}
 function seedGiftView(){

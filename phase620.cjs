@@ -41,7 +41,7 @@ function run(){
  {outside();bedBook();sowRare(0);let q=plants().marshMarigold;state.yard.used=0;days(30);growBeds();assert.equal(q.s,0,'It waits as long as it takes');
  openRarePlot(0);let was=yardLeft();for(let s of ['Clear soil','Trim grass','Leave it be']){tap(s);assert.equal(yardLeft(),was);assert(!q.fed)}tap('Keep it wet');assert(q.fed);assert.equal(yardLeft(),was-1);assert.equal(tendRare('marshMarigold','water'),false,'Once is enough');every(layout);
  days(1.9);growBeds();assert.equal(q.s,0);days(.2);growBeds();assert.equal(q.s,1);assert(!q.fed);
- state.yard.day=dateKey(clock);state.yard.used=YARDJOBS;assert.equal(tendRare('marshMarigold','water'),false,'No jobs left');assert(!q.fed);days(1);assert(tendRare('marshMarigold','water'));ok();console.log('Care passed')}
+ state.yard.day=jobDay(clock);state.yard.used=YARDJOBS;assert.equal(tendRare('marshMarigold','water'),false,'No jobs left');assert(!q.fed);days(1);assert(tendRare('marshMarigold','water'));ok();console.log('Care passed')}
  // Flowers, seed and three patches, and it pays nothing at all.
  {outside();bedBook();let had=rich(),luck=moonChance(),find=findChance();
  for(let i=0;i<8;i++){let k=sowRare(bedPlots[i]);assert.equal(k,rareIds[i]);settle(k);assert.equal(sendRare(k),false,'Seed takes time to ripen');openRarePlot(bedPlots[i]);assert(plants()[k].met);assert.equal(panel,'rareplot');every(layout);dismiss();

@@ -1675,8 +1675,11 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.87.0';
+const VERSION='0.87.1';
 const CHANGES=[
+ ['0.87.1','A good night\'s rest',[
+  'Garden jobs now come back at 5 am. Gardening after midnight used up the next day\'s.',
+  'The crows, hidden critters and seeds for visitors follow the same day.']],
  ['0.87.0','What lies below',[
   'Burrows now grow longer and roomier the more your critters sleep in them.',
   'Something old may turn up in the ground. There are eight finds, and they wait for you.',
@@ -13214,7 +13217,12 @@ art('bumbleBee','...kk.kk. ..kwwkwwk ..kwxkwxk .kkgkkgk. kbkggbbggk kkkbgbbwwk .
 art('ringletFly','.kk.....kk. kddk...kddk kdgdk.kdgdk kdddkkkdddk .kdddkdddk. ..kkdkdkk.. .kdgdkdgdk. .kdddkdddk. ..kkk.kkk..');
 const yardSeen=()=>keys(yardGuests).filter(k=>state.yard?.seen[k]).length;
 function yard(){return state.yard??={plots:yardPlan.map(()=>({n:0,at:floor(now())})),basket:{},day:'',used:0,done:0,last:'',seen:{}}}
-const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0,yardLeft=()=>state.yard?.day===dateKey(now())?max(0,YARDJOBS-state.yard.used):YARDJOBS;
+const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0,yardLeft=()=>state.yard?.day===jobDay()?max(0,YARDJOBS-state.yard.used):YARDJOBS;
+// A day in the garden starts at 5 in the morning, so jobs done after midnight belong to the evening before. The crows, hidden critters
+// and seeds for visitors keep the same day. The word in front of a day of jobs tells it from the midnight days saved before 0.87.1.
+function yardDay(n=now()){return dateKey(n-5*HR)}
+function jobDay(n=now()){return 'From 5: '+yardDay(n)}
+const RESTED='Enough for today. More to do from 5 am';
 // How many wild plots have stood untouched, fully grown, for this many days.
 const wildFor=d=>wildPlots.filter(i=>{let p=state.yard.plots[i];return !p.n&&now()-p.at>=d*DAY}).length;
 function growYard(n=now()){
@@ -13224,8 +13232,8 @@ function growYard(n=now()){
 function yardJob(i){let p=yard().plots[i];return p.n>2?null:yardPlan[i][p.n]}
 function workPlot(i){
  let g=yard(),job=yardJob(i),n=now();if(!job)return false;
- if(!yardLeft()){notify('Enough for today. The garden will wait');return false}
- if(g.day!==dateKey(n)){g.day=dateKey(n);g.used=0}
+ if(!yardLeft()){notify(RESTED);return false}
+ if(g.day!==jobDay(n)){g.day=jobDay(n);g.used=0}
  let [,k,sound,name]=yardWork[job],p=g.plots[i],[x,y]=plotPoint(i);
  g.used++;g.done++;g.last=job;p.n++;p.at=floor(n);fx(sound);dust(x,y);
  let room=yardHas(k)<BASKET,msg=room?name+'  +1':'Your basket has enough '+name.toLowerCase();if(room)g.basket[k]=yardHas(k)+1;
@@ -13426,7 +13434,7 @@ art('trRing','....kkkk.... ...kxwqqk... ...kqqqsk... ....kssk.... ..kkDDDDkk.. .
 function crowBook(){return state.crows??={fed:0,day:'',due:0,wait:null,took:{},got:{},coins:0,name:'',met:floor(now())}}
 const crowLevel=(q=state.crows)=>q?crowSteps.reduce((a,n,i)=>q.fed>=n?i:a,0):0,flock=()=>[1,1,2,3,5][crowLevel()],crowName=()=>state.crows?.name||'the crow';
 const plotsClear=()=>state.yard?.plots.filter((p,i)=>p.n>2&&!wildPlots.includes(i)).length||0,crowsCome=()=>!!state.crows||plotsClear()>=CROWPLOTS;
-const crowFed=()=>state.crows?.day===dateKey(now()),crowsRoost=()=>clockPhase()==='Night',treasureCount=()=>trinkets.filter(([id])=>state.crows?.got[id]).length;
+const crowFed=()=>state.crows?.day===yardDay(),crowsRoost=()=>clockPhase()==='Night',treasureCount=()=>trinkets.filter(([id])=>state.crows?.got[id]).length;
 // A gift is ready once its time has passed. It is chosen when the food goes out, so opening and closing the game changes nothing.
 const crowGift=(n=now())=>{let q=state.crows;return q?.wait&&n>=q.due?q.wait:null};
 function pickGift(q,rnd=Math.random){
@@ -13440,7 +13448,7 @@ function pickGift(q,rnd=Math.random){
 }
 function feedCrows(n=now(),rnd=Math.random){
  let q=crowBook();if(crowFed()||crowGift(n))return false;
- let was=crowLevel(q);q.day=dateKey(n);q.fed++;
+ let was=crowLevel(q);q.day=yardDay(n);q.fed++;
  if(!q.wait){let g=pickGift(q,rnd);if(g){q.wait=g;q.due=floor(n+(q.fed<2?.5:2+rnd()*10)*HR)}}
  crowAte=T;fx('crow');if(crowLevel(q)>was)notify('You and the crows: '+crowNames[crowLevel(q)].toLowerCase());save();return true
 }
@@ -13763,7 +13771,7 @@ art('plantPot','kkkkkkkkkkkkk kfeeeedddddck kkkkkkkkkkkkk .kfeedddddck. .kfeeddd
 // ---- Finds. More of the wild corner left alone means a better chance, and winter halves it.
 const findChance=()=>(.25+.1*wildFor(1))*(seasonOf()===3?.5:1);
 function hideCritter(n=now(),rnd=Math.random){
- let g=state.yard,day=dateKey(n);if(!g||practice||g.look===day)return;
+ let g=state.yard,day=yardDay(n);if(!g||practice||g.look===day)return;
  let first=!g.look,open=g.plots.map((p,i)=>i).filter(i=>yardJob(i)),sure=!g.found&&g.done>0;g.look=day;g.find=null;
  // Nobody hides on the first visit, which has plenty to show already. The first find after that is certain.
  if(first||!open.length||!sure&&rnd()>=findChance())return;
@@ -13857,7 +13865,7 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- helpRows(y,[['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
+ helpRows(y,[['snip','Jobs','Tap a plot to clear it. You get '+YARDJOBS+' new jobs at 5 am.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
@@ -13928,8 +13936,8 @@ function sowRare(i,n=now()){
 function tendRare(k,job,n=now()){
  if(!bedNeeds(k))return false;let q=bedPlants()[k],g=state.yard;
  if(rarePlants[k][7][q.s][0]!==job){notify('Not quite. Try the clue again');return false}
- if(!yardLeft()){notify('Enough for today. It will wait for you');return false}
- if(g.day!==dateKey(n)){g.day=dateKey(n);g.used=0}g.used++;q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
+ if(!yardLeft()){notify(RESTED);return false}
+ if(g.day!==jobDay(n)){g.day=jobDay(n);g.used=0}g.used++;q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
 }
 function sendRare(k,n=now()){
  if(!seedRipe(k))return false;let q=bedPlants()[k];q.sends=[...plantSends(k),floor(n)];q.sent++;q.at=floor(n);fanfare(q.sent<PATCHES?'goodbye':'grand');save();return true
@@ -14000,7 +14008,7 @@ function rarePlotView(){
  }
  let y=modalBox(300,p[0]),clue=p[7][q.s][1];bedPicture(k,q.s,y,66);txt(bedSteps[q.s]+'. What does it need?',X,y+74,'j');frame(x,y+87,170,46,'w','d','h');textBlock(clue,X,y+(wrap(clue,158).length>2?93:99),158,'b');
  keys(bedJobs).forEach((job,i)=>{let [s,icon]=bedJobs[job];btn(s,x+i%2*86,y+139+floor(i/2)*37,84,34,()=>{if(tendRare(k,job))notify('Just right!')},'gold',icon)});
- let left=yardLeft();txt(left?'Uses one job. '+left+(left===1?' job':' jobs')+' left today':'No garden jobs left today',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
+ let left=yardLeft();txt(left?'Uses one job. '+left+(left===1?' job':' jobs')+' left today':'More garden jobs from 5 am',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
 }
 function rarePlantsView(){
  let y=modalBox(336,'Rare plants');growBeds();
@@ -14126,15 +14134,15 @@ townCount=()=>townSpots.filter((_,i)=>townGrown(i)).length,townTold=i=>!!state.y
 // What this visitor wants to say, if anything: news of flowers first, then the next place that needs some.
 function townCall(id,n=now()){
  if(practice||!townOpen()||!(id>=0))return null;let mine=townSpots.map((a,i)=>i).filter(i=>townSpots[i][0]===id),news=mine.find(i=>townGrown(i,n)&&!townTold(i));if(news!=null)return {i:news,news:true};
- let next=mine.find(i=>!townTold(i));return next!=null&&!townAt(next)&&state.yard.town?.day!==dateKey(n)?{i:next,news:false}:null
+ let next=mine.find(i=>!townTold(i));return next!=null&&!townAt(next)&&state.yard.town?.day!==yardDay(n)?{i:next,news:false}:null
 }
 let townSpot=0,townWrong=[],townGiven=false;
 function openTownCall(id){let a=townCall(id);if(!a)return;townSpot=a.i;townWrong=[];townGiven=false;if(a.news){townBook().told[a.i]=true;fanfare(townBook().told.every(Boolean)?'grand':'star');save();return show('seednews')}show('seedgift')}
 function townChoices(i){let list=keys(townFlowers),want=townSpots[i][1],r=rng(i*977+13),rest=list.filter(k=>k!==want),out=[want];while(out.length<3)out.push(rest.splice(r(rest.length),1)[0]);return list.filter(k=>out.includes(k))}
 function giveSeed(k,n=now()){
- let i=townSpot,b=townBook();if(townAt(i)||b.day===dateKey(n)||!townChoices(i).includes(k))return false;
+ let i=townSpot,b=townBook();if(townAt(i)||b.day===yardDay(n)||!townChoices(i).includes(k))return false;
  if(townSpots[i][1]!==k){if(!townWrong.includes(k))townWrong.push(k);notify('That likes a different place');return false}
- b.at[i]=floor(n);b.day=dateKey(n);shopData().regulars[townSpots[i][0]]++;townGiven=true;fanfare('treasure');save();return true
+ b.at[i]=floor(n);b.day=yardDay(n);shopData().regulars[townSpots[i][0]]++;townGiven=true;fanfare('treasure');save();return true
 }
 function townFolk(id,y,s){frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();return textBlock(s,X-32,y+floor((58-wrap(s,112).length*10)/2),112,'b','left',10)}
 function seedGiftView(){

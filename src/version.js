@@ -1,7 +1,10 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.87.0';
+const VERSION='0.87.1';
 const CHANGES=[
+ ['0.87.1','A good night\'s rest',[
+  'Garden jobs now come back at 5 am. Gardening after midnight used up the next day\'s.',
+  'The crows, hidden critters and seeds for visitors follow the same day.']],
  ['0.87.0','What lies below',[
   'Burrows now grow longer and roomier the more your critters sleep in them.',
   'Something old may turn up in the ground. There are eight finds, and they wait for you.',

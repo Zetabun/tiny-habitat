@@ -43,7 +43,7 @@ art('trRing','....kkkk.... ...kxwqqk... ...kqqqsk... ....kssk.... ..kkDDDDkk.. .
 function crowBook(){return state.crows??={fed:0,day:'',due:0,wait:null,took:{},got:{},coins:0,name:'',met:floor(now())}}
 const crowLevel=(q=state.crows)=>q?crowSteps.reduce((a,n,i)=>q.fed>=n?i:a,0):0,flock=()=>[1,1,2,3,5][crowLevel()],crowName=()=>state.crows?.name||'the crow';
 const plotsClear=()=>state.yard?.plots.filter((p,i)=>p.n>2&&!wildPlots.includes(i)).length||0,crowsCome=()=>!!state.crows||plotsClear()>=CROWPLOTS;
-const crowFed=()=>state.crows?.day===dateKey(now()),crowsRoost=()=>clockPhase()==='Night',treasureCount=()=>trinkets.filter(([id])=>state.crows?.got[id]).length;
+const crowFed=()=>state.crows?.day===yardDay(),crowsRoost=()=>clockPhase()==='Night',treasureCount=()=>trinkets.filter(([id])=>state.crows?.got[id]).length;
 // A gift is ready once its time has passed. It is chosen when the food goes out, so opening and closing the game changes nothing.
 const crowGift=(n=now())=>{let q=state.crows;return q?.wait&&n>=q.due?q.wait:null};
 function pickGift(q,rnd=Math.random){
@@ -57,7 +57,7 @@ function pickGift(q,rnd=Math.random){
 }
 function feedCrows(n=now(),rnd=Math.random){
  let q=crowBook();if(crowFed()||crowGift(n))return false;
- let was=crowLevel(q);q.day=dateKey(n);q.fed++;
+ let was=crowLevel(q);q.day=yardDay(n);q.fed++;
  if(!q.wait){let g=pickGift(q,rnd);if(g){q.wait=g;q.due=floor(n+(q.fed<2?.5:2+rnd()*10)*HR)}}
  crowAte=T;fx('crow');if(crowLevel(q)>was)notify('You and the crows: '+crowNames[crowLevel(q)].toLowerCase());save();return true
 }

@@ -26,7 +26,12 @@ art('bumbleBee','...kk.kk. ..kwwkwwk ..kwxkwxk .kkgkkgk. kbkggbbggk kkkbgbbwwk .
 art('ringletFly','.kk.....kk. kddk...kddk kdgdk.kdgdk kdddkkkdddk .kdddkdddk. ..kkdkdkk.. .kdgdkdgdk. .kdddkdddk. ..kkk.kkk..');
 const yardSeen=()=>keys(yardGuests).filter(k=>state.yard?.seen[k]).length;
 function yard(){return state.yard??={plots:yardPlan.map(()=>({n:0,at:floor(now())})),basket:{},day:'',used:0,done:0,last:'',seen:{}}}
-const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0,yardLeft=()=>state.yard?.day===dateKey(now())?max(0,YARDJOBS-state.yard.used):YARDJOBS;
+const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0,yardLeft=()=>state.yard?.day===jobDay()?max(0,YARDJOBS-state.yard.used):YARDJOBS;
+// A day in the garden starts at 5 in the morning, so jobs done after midnight belong to the evening before. The crows, hidden critters
+// and seeds for visitors keep the same day. The word in front of a day of jobs tells it from the midnight days saved before 0.87.1.
+function yardDay(n=now()){return dateKey(n-5*HR)}
+function jobDay(n=now()){return 'From 5: '+yardDay(n)}
+const RESTED='Enough for today. More to do from 5 am';
 // How many wild plots have stood untouched, fully grown, for this many days.
 const wildFor=d=>wildPlots.filter(i=>{let p=state.yard.plots[i];return !p.n&&now()-p.at>=d*DAY}).length;
 function growYard(n=now()){
@@ -36,8 +41,8 @@ function growYard(n=now()){
 function yardJob(i){let p=yard().plots[i];return p.n>2?null:yardPlan[i][p.n]}
 function workPlot(i){
  let g=yard(),job=yardJob(i),n=now();if(!job)return false;
- if(!yardLeft()){notify('Enough for today. The garden will wait');return false}
- if(g.day!==dateKey(n)){g.day=dateKey(n);g.used=0}
+ if(!yardLeft()){notify(RESTED);return false}
+ if(g.day!==jobDay(n)){g.day=jobDay(n);g.used=0}
  let [,k,sound,name]=yardWork[job],p=g.plots[i],[x,y]=plotPoint(i);
  g.used++;g.done++;g.last=job;p.n++;p.at=floor(n);fx(sound);dust(x,y);
  let room=yardHas(k)<BASKET,msg=room?name+'  +1':'Your basket has enough '+name.toLowerCase();if(room)g.basket[k]=yardHas(k)+1;

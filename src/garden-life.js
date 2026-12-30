@@ -32,7 +32,7 @@ art('plantPot','kkkkkkkkkkkkk kfeeeedddddck kkkkkkkkkkkkk .kfeedddddck. .kfeeddd
 // ---- Finds. More of the wild corner left alone means a better chance, and winter halves it.
 const findChance=()=>(.25+.1*wildFor(1))*(seasonOf()===3?.5:1);
 function hideCritter(n=now(),rnd=Math.random){
- let g=state.yard,day=dateKey(n);if(!g||practice||g.look===day)return;
+ let g=state.yard,day=yardDay(n);if(!g||practice||g.look===day)return;
  let first=!g.look,open=g.plots.map((p,i)=>i).filter(i=>yardJob(i)),sure=!g.found&&g.done>0;g.look=day;g.find=null;
  // Nobody hides on the first visit, which has plenty to show already. The first find after that is certain.
  if(first||!open.length||!sure&&rnd()>=findChance())return;
@@ -126,7 +126,7 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- helpRows(y,[['snip','Jobs','Tap a plot to clear it. You have '+YARDJOBS+' jobs a day.'],
+ helpRows(y,[['snip','Jobs','Tap a plot to clear it. You get '+YARDJOBS+' new jobs at 5 am.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],

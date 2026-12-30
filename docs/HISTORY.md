@@ -2,6 +2,14 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 87.1 · A good night's rest
+
+Reported: the garden said "Enough for today" in the morning, after gardening the night before.
+
+- **The garden's day turned at midnight**, so four jobs at half past twelve used up the day that followed. `yardDay` now starts the day at 5 in the morning. Everything done once a day out there uses it: jobs, feeding the crows, hidden critters and seeds for visitors. Use it for anything new in the garden, not `dateKey`.
+- `jobDay` puts a word in front, so a day saved by an older version never matches and nobody opens this update with no jobs. The others keep their old form: a new form would clear away a critter that is still hiding.
+- The daily coins and Goals still turn at midnight, as the date does.
+
 ## Phase 87 · What lies below
 
 Asked for: the second part of Phase 86, as long as it stays something to notice and not another job.

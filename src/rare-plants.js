@@ -53,8 +53,8 @@ function sowRare(i,n=now()){
 function tendRare(k,job,n=now()){
  if(!bedNeeds(k))return false;let q=bedPlants()[k],g=state.yard;
  if(rarePlants[k][7][q.s][0]!==job){notify('Not quite. Try the clue again');return false}
- if(!yardLeft()){notify('Enough for today. It will wait for you');return false}
- if(g.day!==dateKey(n)){g.day=dateKey(n);g.used=0}g.used++;q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
+ if(!yardLeft()){notify(RESTED);return false}
+ if(g.day!==jobDay(n)){g.day=jobDay(n);g.used=0}g.used++;q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
 }
 function sendRare(k,n=now()){
  if(!seedRipe(k))return false;let q=bedPlants()[k];q.sends=[...plantSends(k),floor(n)];q.sent++;q.at=floor(n);fanfare(q.sent<PATCHES?'goodbye':'grand');save();return true
@@ -125,7 +125,7 @@ function rarePlotView(){
  }
  let y=modalBox(300,p[0]),clue=p[7][q.s][1];bedPicture(k,q.s,y,66);txt(bedSteps[q.s]+'. What does it need?',X,y+74,'j');frame(x,y+87,170,46,'w','d','h');textBlock(clue,X,y+(wrap(clue,158).length>2?93:99),158,'b');
  keys(bedJobs).forEach((job,i)=>{let [s,icon]=bedJobs[job];btn(s,x+i%2*86,y+139+floor(i/2)*37,84,34,()=>{if(tendRare(k,job))notify('Just right!')},'gold',icon)});
- let left=yardLeft();txt(left?'Uses one job. '+left+(left===1?' job':' jobs')+' left today':'No garden jobs left today',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
+ let left=yardLeft();txt(left?'Uses one job. '+left+(left===1?' job':' jobs')+' left today':'More garden jobs from 5 am',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
 }
 function rarePlantsView(){
  let y=modalBox(336,'Rare plants');growBeds();
