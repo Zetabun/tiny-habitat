@@ -33,7 +33,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  startTrip();dismiss();state.wild.trips=1;state.wild.bait[0]=1;let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false},clock);p.held=clock;state.wild.carrier=[p];discover(kind);entry(p);firstHome();dismiss();let t=tank(),c=carriedOne();
  for(let n=0;n<40&&!eggFits(t,c.kind);n++){let k,[,go]=homeStep(t,stats(t),c,a=>()=>{k=a});go();if(!left(t,k))assert(buy(t,k));let i=[27,28,35,36,26,34,20,19,18,21,...t.cells.keys()].find(i=>!canPlace(t,k,i));assert(place(t,k,i,clock),k)}
  assert(settle(t,c));t.pet.name='Pip';dismiss();quiet();return t}
- const second=(kind,at=noon)=>{let t=starter(kind,at);care(t,'food',20);clean(t,0);t.step=8;state.intro={...state.intro,sets:clock};quiet();draw();dismiss();return t};
+ const second=(kind,at=noon)=>{let t=starter(kind,at);care(t,'food',20);clean(t,0);t.step=8;state.intro={...state.intro,sets:clock,survey:clock};quiet();draw();dismiss();return t};
  const tabs=()=>{draw();return hits.filter(h=>h.label.endsWith(' tab'))},tabOf=n=>tabs().find(h=>h.label===n+' tab'),marks=f=>{let real=callMark,got=[];callMark=(x,y,m='!')=>{got.push([round(x),round(y),m]);return real(x,y,m)};f();callMark=real;return got};
  // ---- Every tab opens its own screen, in the same place, without adding a step to the Back arrow.
  {second('Frog');delete state.menus;state.known=kinds.slice();state.reserve=newReserve(clock);

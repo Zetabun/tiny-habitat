@@ -267,6 +267,6 @@ function placementPreview(t,i,k,bad){
  if(!t.cells[j])continue;
  let [x,y]=tilePoint(j),c=bad?'r':'m';
  alpha(.46,()=>rect(x-10,y-8,20,16,c));
- rect(x-10,y-8,20,1,c);rect(x-10,y+7,20,1,c);rect(x-10,y-8,1,16,c);rect(x+9,y-8,1,16,c)
+ rect(x-10,y-8,20,1,c);rect(x-10,y+7,20,1,c);rect(x-10,y-8,1,16,c);rect(x+9,y-8,1,16,c);tileMark(x,y,bad)
  }
 }

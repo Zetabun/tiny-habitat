@@ -2,6 +2,30 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 76 · Wildlife surveys and comfort settings
+
+About 6 in 10 catches of a keen player are a species they already have, and the carrier was usually nearly full. A survey gives those a purpose. The comfort settings are for players who find movement, small text or colours alone hard.
+
+**Surveys** (`src/surveys.js`)
+
+- **Who:** a wild catch of a species met before (`countable`). Never one that hatched, came from the garden, is Moonlit, or was caught as a partner. For these, Survey takes the place of Set free. When every bay is full it is the main button of a catch.
+- **Pay:** 12 coins for the first three a day, then the usual 8. Meeting one again pays 20, and is limited by the traps themselves. Four rewards at 5, 15, 30 and 60 surveys come once each. `finishSurvey` is the only place that pays.
+- **Meeting again:** `maybeKnown` runs once, as an ordinary trap is set. Somebody let go three or more days ago may take the place of a catch of the same species, never of a new kind or a Moonlit one. The first time is certain once three have been counted. `sid` on a critter is the id of its record. The trap page must never hint at it.
+- **The guess** is real mark and recapture: the number marked, added up over the catches, divided by how often one was met again (`livesNear`). The game draws from `patchSize`, 4 to 14 animals, more as the species' story gets better, so the guess comes out right. Pages call it a guess, not a real count.
+- **Sizes:** `bodySizes` holds a range for every species, inside the real size already shown in `nature`. `phase760.cjs` checks that. Most cold-blooded animals keep growing slowly. Insects with wings, spiders and mammals do not. A new species needs a line here.
+- **The graph:** each species gets a small lift for a survey, once a day and eight times at most. It never ends the drift and never changes the reserve's own numbers.
+- **Sources:** scientists tell newts apart by their spots, which change little over time (Mettouris and others, 2016, Ecological Research; Drechsler and others, 2015, on great crested newts). Mark and recapture: Krebs, Ecological Methodology, chapter 2.
+
+**Comfort** (`src/comfort.js`)
+
+- Less movement follows the phone's own setting until the player chooses. `held` paints scenery as it looks at one fixed moment. Anything that measures time from a tap must not be held. Critters always move.
+- Bolder text widens each stroke by half a pixel and darkens pale inks. Letters keep their place, so nothing needs a new layout.
+- Pages already fill a small phone, so larger text is a reading glass: hold a finger still for half a second. `down.glass` is then set, and lifting the finger presses nothing.
+- Shapes with colours adds a tick to finished green rows (`DONEROWS`) and a tick or cross to tiles.
+- A new game keeps these settings.
+
+A tab is now never narrower than 28 (`TABMIN`), so five tabs fit under Reserve.
+
 ## Phase 75.2 · More names
 
 The user kept seeing the same names. Every new snail was offered Pip, every frog Basil, and only 20 others came after that.

@@ -316,18 +316,20 @@ let cameFrom=null;
 const hubs={
  'My shop':[['Shop','My shop','front',()=>show('front')],['Goals','Goals','goals',()=>show('goals')],['Visitors','Visitors','regulars',()=>show('regulars')],['Sets','Sets','sets',()=>openSets(),()=>setsShut()]],
  Collection:[['Cards','Cards','cards',()=>openFolder()],['Moonlit','Moonlit','moonalbum',()=>openAlbum('')],['Finds','Finds','finds',()=>show('finds')],['Photos','Photos','snaps',()=>openSnaps(),()=>snapsShut()],['Friends','Friends','friends',()=>{friendPage=0;show('friends')}]],
- Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}],['Kinds','Kinds','sorts',()=>openSorts()]]
+ Reserve:[['Reserve','Reserve','reserve',()=>openReserve()],['Graphs','Graphs','trends',()=>show('trends'),()=>!state.reserve&&'Release an adult to start the graphs'],['Status','Status','status',()=>{statusPage=0;show('status')}],['Kinds','Kinds','sorts',()=>openSorts()],['Survey','Surveys','surveys',()=>openSurveys(),()=>surveysShut()]]
 };
 const hubOf=p=>keys(hubs).find(k=>hubs[k].some(a=>a[2]===p)),hubTab=k=>keys(hubs).flatMap(h=>hubs[h]).find(a=>a[1]===k),tabShut=a=>menuShut(a[1])||a[4]?.()||'';
 // A place opens with the first of its tabs, and lands on the first one that is open.
 const hubShut=h=>hubs[h].some(a=>!tabShut(a))?'':tabShut(hubs[h][0]);
 function openHub(h){let a=hubs[h].find(a=>!tabShut(a));if(a)door(a[1],a[3])()}
 // The title and tabs stay in the same place on every tab. Only the bottom edge moves, to fit what is inside.
-const HUB=345;
+const HUB=345,TABMIN=28;
 // Four tabs or fewer share the width evenly. Five are as wide as their names need.
 function tabSpot(list,i){
  let n=list.length,w=floor((172-2*n)/n);if(n<5)return [X-85+i*(w+2),w];
- let all=list.map(a=>tw(a[0])),pad=floor((170-(n-1)-all.reduce((a,b)=>a+b,0))/n);return [X-85+all.slice(0,i).reduce((a,b)=>a+b+pad+1,0),all[i]+pad]
+ // None is narrower than a fingertip needs. The rest share what is left, first ones first.
+ let all=list.map(a=>max(TABMIN,tw(a[0]))),spare=170-(n-1)-all.reduce((a,b)=>a+b,0),small=list.map(a=>tw(a[0])<TABMIN-4),k=small.filter(a=>!a).length,j=-1;
+ all=all.map((w,i)=>small[i]?w:(j++,w+floor(spare/k)+(j<spare%k?1:0)));return [X-85+all.slice(0,i).reduce((a,b)=>a+b+1,0),all[i]]
 }
 function hubBox(h,s){
  let y=round((H-HUB)/2),list=hubs[hubOf(panel)],n=list.length,calls=navCalls();
@@ -365,7 +367,7 @@ function nextTank(way){
 }
 // The old picture slides away as the new one comes in from the other side.
 function tankSlide(){
- if(!sliding)return;let f=clamp((T-sliding.at)/.28,0,1);if(f>=1||f<0){sliding=null;return}
+ if(!sliding)return;if(calmOn()){sliding=null;return}let f=clamp((T-sliding.at)/.28,0,1);if(f>=1||f<0){sliding=null;return}
  let q=(1-f)**3,w=178,x=X-89,y=Y-80-depth(),h=152+depth(),a=document.createElement('canvas');a.width=canvas.width;a.height=canvas.height;a.getContext('2d').drawImage(canvas,0,0);
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(a,round(sliding.way*q*w),0,W,H);ctx.drawImage(sliding.image,round(-sliding.way*(1-q)*w),0,W,H);ctx.restore()
 }
@@ -412,7 +414,7 @@ function bayView(){
  }
 }
 function zoomFrame(){
- if(!zoom)return;
+ if(!zoom)return;if(calmOn()){zoom=null;return}
  let f=clamp((T-zoom.start)/.32,0,1);if(f>=1){zoom=null;return}
  let q=(1-f)**3,from=zoom.into?1:0,s=1+q*(from?-.62:1.5);
  let x=from?(zoom.x-X)*q:0,y=from?(zoom.y-Y)*q:0;

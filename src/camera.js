@@ -18,7 +18,7 @@ function lensGoal(t,build){
 function moveLens(t,build){
  if(!large(t))return lens=null;
  let to=lensGoal(t,build);
- if(!lens||lens.t!==t||T-lens.at>1||T<lens.at)return lens={t,...to,at:T};
+ if(!lens||lens.t!==t||T-lens.at>1||T<lens.at||calmOn())return lens={t,...to,at:T};
  let q=1-Math.exp(-(T-lens.at)*7);
  for(let k of ['s','x','y']){lens[k]+=(to[k]-lens[k])*q;if(abs(to[k]-lens[k])<(k==='s'?.004:.3))lens[k]=to[k]}
  lens.at=T;return lens

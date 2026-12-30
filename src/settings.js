@@ -3,8 +3,8 @@ function settings(){
  let y=modalBox(345,'Settings');
  btn('Sound',X-76,y,75,24,()=>show('sound'),'gold',state.muted?'':'sound');hits.at(-1).label='Sound and music';btn('Test sound',X+1,y,75,24,soundTest,'gold');
  btn('Export save',X-76,y+30,75,24,exportSave,'gold');btn('Import save',X+1,y+30,75,24,()=>{file.value='';file.click()},'gold');
- btn('Shopkeeper',X-76,y+60,152,24,openKeeper,'gold','heart');
- btn('New game',X-76,y+90,152,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset(blank(now()))),'red');
+ btn('Shopkeeper',X-76,y+60,75,24,openKeeper,'gold');btn('Comfort',X+1,y+60,75,24,()=>show('comfort'),'gold','heart');
+ btn('New game',X-76,y+90,152,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset({...blank(now()),...(state.comfort&&{comfort:state.comfort})})),'red');
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn(fresh?'Get version '+fresh:'Play offline',X-76,y+165,152,24,()=>show(fresh?'update':'offline'),'green',fresh?'book':'phone');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');

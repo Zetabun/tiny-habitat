@@ -13,7 +13,7 @@ function toastArt(){if(until>now()){let w=tw(toast)+14;frame(X-w/2,36,w,19,'c','
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
- setGrain(scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:scene==='floor'?2:1);
+ setGrain(max(state.comfort?.bold?2:1,scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:scene==='floor'?2:1));
  if(elsewhere){scenery();elsewhereView();return syncUI()}
  if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
  hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else bays();
@@ -28,7 +28,7 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
  // Dust belongs to the scene. A page that opens on top hides it.
- particles=particles.filter(p=>T-p.start<.5);if(!panel)for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
+ particles=particles.filter(p=>T-p.start<.5);if(!panel&&!calmOn())for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
  toastArt();
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
@@ -36,7 +36,7 @@ function draw(){
  if(!savingShown){savingShown=true;show('saving')}
  else if(until<=now()){frame(X-84,36,168,20,'r','k','o');txt('!  Not saving. Tap for help',X,42,'w');hit('Saving problem',X-84,36,168,20,()=>show('saving'))}
  }
- syncUI()
+ readingGlass();syncUI()
 }
 let last=0;
 // The next frame is booked first, so one bad frame can never stop the game.
@@ -76,11 +76,12 @@ function updateDrag(x,y){
  if(d.drag==='tile'&&d.moved)layGround(d)
 }
 canvas.onpointerdown=e=>{
- if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y);if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y,at:now()};updateDrag(x,y);if(!watching)chime(400);draw()
+ if(down||e.button>0)return;e.preventDefault();unlockAudio();let [x,y]=point(e),h=find(x,y)||state.comfort?.glass&&panel&&{label:'',x,y,w:0,h:0,fn(){},drag:''};if(!h)return;canvas.setPointerCapture(e.pointerId);down={...h,id:e.pointerId,sx:x,sy:y,at:now()};updateDrag(x,y);if(!watching)chime(400);draw()
 }
-canvas.onpointermove=e=>{let [x,y]=point(e);if(down&&e.pointerId===down.id)updateDrag(x,y);else if(!down){canvas.style.cursor=find(x,y)?'pointer':'default';if(watching&&e.pointerType==='mouse'&&e.buttons===0)followFinger(tank(),x,y);if(!panel&&scene==='home'&&tool)hover=tileAt(...inTank([x,y]))}};
+canvas.onpointermove=e=>{let [x,y]=point(e);if(down?.glass&&e.pointerId===down.id){down.gx=x;down.gy=y}else if(down&&e.pointerId===down.id)updateDrag(x,y);else if(!down){canvas.style.cursor=find(x,y)?'pointer':'default';if(watching&&e.pointerType==='mouse'&&e.buttons===0)followFinger(tank(),x,y);if(!panel&&scene==='home'&&tool)hover=tileAt(...inTank([x,y]))}};
 canvas.onpointerup=e=>{
  if(!down||down.id!==e.pointerId)return;
+ if(down.glass){down=null;hover=-1;draw();return}
  let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
  if(flicked(d,x,y)){nextTank(x<d.sx?1:-1);draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}

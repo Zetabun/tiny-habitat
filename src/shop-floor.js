@@ -46,7 +46,7 @@ let camX=0,camFree=false,camSnap=true,camGo=null;
 const camMax=()=>18*(roomWide(roomNow())-ROOM_W);
 function moveCam(dt){
  let end=camMax();if(!end){camX=0;camFree=camSnap=false;camGo=null;return}
- let ease=(to,v)=>{to=clamp(to,0,end);let d=to-camX;camX=abs(d)<.6?to:camX+d*min(1,dt*v);return camX===to};
+ let ease=(to,v)=>{to=clamp(to,0,end);let d=to-camX;camX=abs(d)<.6||calmOn()?to:camX+d*min(1,dt*v);return camX===to};
  if(down?.drag==='floor'&&down.moved)return;
  if(arranging?.at&&down?.moved&&down.px!=null){
  let way=down.px>X+66?1:down.px<X-66?-1:0;if(way){camX=clamp(camX+way*dt*100,0,end);dragPiece(down,down.px,down.py)}return

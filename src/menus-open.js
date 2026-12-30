@@ -39,6 +39,7 @@ const menuInfo={
  Events:['ribbon','',()=>introOpen('fair'),()=>fairShut()||'Open days start very soon'],
  Photos:['camera','',()=>introOpen('snaps'),()=>snapsShut()||'Photo challenges open very soon'],
  Sets:['ribbon','',()=>introOpen('sets'),()=>setsShut()||'Tank sets open very soon'],
+ Surveys:['notepad','',()=>introOpen('survey'),()=>surveysShut()||'Surveys start very soon'],
  Friends:['heart','Old friends who went back to the wild are remembered here.',()=>state.friends?.length>0,'Opens after your first goodbye']
 };
 const barMenus=['Shop','Care','Bays','Map','Book','More'],newMenus=()=>({open:[],fresh:[],news:[]});

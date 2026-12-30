@@ -10,15 +10,15 @@ function withWork(q,times){return [...times.map((at,i)=>({at,go:i+1})),...workDa
 function storyEvents(q){
  let r=state.reserve;if(!r)return [];
  let times=(state.log?.[baseOf(q.kind)]?.relics||[]).filter(a=>a.gift!=='Golden heart'&&(a.breed||0)===breedOf(q.kind)).map(a=>floor(a.at??r.at)).sort((a,b)=>a-b).slice(-99),n=min(99,r.homes[q.kind]||0);
- while(times.length<n)times.unshift(min(r.at,times[0]??r.at));return [...withWork(q,times.slice(-n||99)),...weekHelps(q.kind)].sort((a,b)=>a.at-b.at)
+ while(times.length<n)times.unshift(min(r.at,times[0]??r.at));return [...withWork(q,times.slice(-n||99)),...weekHelps(q.kind),...surveyHelps(q.kind)].sort((a,b)=>a.at-b.at)
 }
 // Without help, a species carries on the way its real numbers are going, and slows as it goes.
 function storyAlone(q,at,from=storyFrom(q)){return clamp(storyStart[redList[q.kind][0]]+(storyDrift[nature[q.kind][3]]||0)*(1-Math.exp(-max(0,at-from)/(60*DAY))),.08,5.95)}
 // The first release ends the drift. Each one lifts the line at once, and again as its young grow up over the next few weeks.
 // A finished Nature Week lifts it half as much, and does not end the drift by itself.
 function storyAt(q,at,list=storyEvents(q),from=storyFrom(q)){
- let v=storyAlone(q,min(at,list.find(e=>!e.week)?.at??at),from);
- for(let e of list){if(e.at>at)break;v+=(e.week?.1:.2)+(e.go?.2:.1)*(1-Math.exp(-(at-e.at)/(8*DAY)))}
+ let v=storyAlone(q,min(at,list.find(e=>!e.week&&!e.count)?.at??at),from);
+ for(let e of list){if(e.at>at)break;v+=(e.count?.02:e.week?.1:.2)+(e.count?.02:e.go?.2:.1)*(1-Math.exp(-(at-e.at)/(8*DAY)))}
  return min(v,5.95)
 }
 function storyCheck(n=now()){
@@ -36,7 +36,7 @@ function populationAt(q,at,list=reserveEvents(q)){
  let v=null,cap=0,from=0,go=0,work=0,grow=to=>cap-(cap-v)*Math.exp(-max(0,to-from)/(6*DAY));
  for(let e of list){
  if(e.at>at)break;
- if(e.week)continue;
+ if(e.week||e.count)continue;
  v=v==null?naturalPop(e.at):grow(e.at);
  if(e.go)go=e.go;else work++;
  let level=levelFor(q,min(go,q.need));
@@ -323,11 +323,12 @@ function popGraph(q,x,y,w,h,[from,to],big=false,own=null){
  }
  let last=up(line(from));
  for(let i=0;i<w;i++){let v=up(line(at(i)));rect(x+i,min(v,last),1,abs(v-last)+(big?2:1),'j');last=v}
- for(let e of list){if(e.at<from)continue;let u=min(x+w-3,max(x+2,px(e.at))),v=up(line(e.at));if(big)popMark(u,v,!!e.work,e.week);else rect(u-1,v-1,3,3,e.week?'r':e.work?'z':'j')}
+ for(let e of list){if(e.at<from)continue;let u=min(x+w-3,max(x+2,px(e.at))),v=up(line(e.at));if(big)popMark(u,v,!!e.work,e.week,e.count);else if(!e.count)rect(u-1,v-1,3,3,e.week?'r':e.work?'z':'j')}
  return {px,up,at,list,line,lone}
 }
-function popMark(u,v,work,week){
- if(week){for(let i=0;i<5;i++)rect(u-[3,4,4,3,2][i],v-3+i,[7,9,9,7,5][i],1,'w');rect(u-1,v+2,3,2,'w');rect(u-2,v-2,2,1,'r');rect(u+1,v-2,2,1,'r');rect(u-3,v-1,7,1,'r');rect(u-2,v,5,1,'r');rect(u-1,v+1,3,1,'r');dot(u,v+2,'r');dot(u-2,v-1,'i')}
+function popMark(u,v,work,week,count){
+ if(count){oval(u,v,3,3,'w');oval(u,v,2,2,'c');rect(u-1,v-1,3,3,'g')}
+ else if(week){for(let i=0;i<5;i++)rect(u-[3,4,4,3,2][i],v-3+i,[7,9,9,7,5][i],1,'w');rect(u-1,v+2,3,2,'w');rect(u-2,v-2,2,1,'r');rect(u+1,v-2,2,1,'r');rect(u-3,v-1,7,1,'r');rect(u-2,v,5,1,'r');rect(u-1,v+1,3,1,'r');dot(u,v+2,'r');dot(u-2,v-1,'i')}
  else if(work){rect(u-3,v-3,7,7,'w');rect(u-2,v-2,5,5,'z');rect(u-1,v-1,3,3,'q')}
  else{for(let j=-4;j<5;j++)rect(u-4+abs(j),v+j,9-2*abs(j),1,'w');for(let j=-3;j<4;j++)rect(u-3+abs(j),v+j,7-2*abs(j),1,'j');rect(u,v-1,1,3,'m')}
 }
@@ -360,11 +361,11 @@ function historyView(){
  txt(day(span[0]),X-84,y+133,'c','left');txt('Today',X+84,y+133,'c','right');
  // Marks are named between the dates, lines below them.
  let lx=0,ly=y+136,key=(name,draw,n)=>{draw(lx,ly);txt(name,lx+n,ly-3,'b','left');lx+=n+tw(name)+9};
- let weekly=list.some(e=>e.week);lx=X-round((43+(level===3?39:0)+(weekly?41:0))/2);key('Release',(u,v)=>popMark(u+3,v,false),10);if(level===3)key('Work',(u,v)=>popMark(u+3,v,true),10);if(weekly)key('Week',(u,v)=>popMark(u+3,v,false,true),11);
+ let weekly=list.some(e=>e.week),counted=list.some(e=>e.count);lx=X-round((43+(level===3?39:0)+(weekly?41:0)+(counted?46:0))/2);key('Release',(u,v)=>popMark(u+3,v,false),10);if(level===3)key('Work',(u,v)=>popMark(u+3,v,true),10);if(weekly)key('Week',(u,v)=>popMark(u+3,v,false,true),11);if(counted)key('Survey',(u,v)=>popMark(u+3,v,false,false,true),10);
  lx=X-61;ly=y+149;key('With you',(u,v)=>rect(u,v,10,2,'j'),13);key('Without you',(u,v)=>{for(let i=0;i<3;i++)rect(u+i*4,v,3,1,'A')},14);
  let e=historyAt==null?null:list.find(a=>a.at===historyAt),pop=round(populationAt(q,when,breeds[q.kind]?storyEvents(q):undefined)),b=storyBand(line(when)),c=storyBand(lone(when)),f=e?.go&&(state.friends||[]).find(a=>idOf(a)===q.kind&&floor(a.at)===e.at);
  frame(X-62,y+159,124,55,'w','d','g');txt(historyAt==null?'Today':new Date(when).toLocaleDateString('en-GB'),X,y+164,'c');
- txt(e?.week?'A Nature Week helped them':e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(callKind(q.kind)).replace(/^a/,'A'))+' joined them':'About '+pop+' in your reserve',X,y+176,'j');
+ txt(e?.week?'A Nature Week helped them':e?.count?'Your survey helped a little':e?.work?'Habitat work '+e.work+' of '+workCosts.length:e?(f?.name||oneKind(callKind(q.kind)).replace(/^a/,'A'))+' joined them':'About '+pop+' in your reserve',X,y+176,'j');
  txt('With you:  '+(b?storyNames[b]:'Critical'),X,y+188,storyInks[b]);txt('Without:  '+(c?storyNames[c]:'Critical'),X,y+200,storyInks[c]);
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+159,21,55,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+186-j,1,1+2*j,'b')}

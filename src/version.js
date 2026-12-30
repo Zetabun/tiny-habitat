@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.75.2';
+const VERSION='0.76.0';
 const CHANGES=[
+ ['0.76.0','Surveys and comfort',[
+  'Caught a species you already know? Survey it: measure it, name it and let it go.',
+  'You may meet the same critter again, a bit bigger. Surveys earn coins and help its species.',
+  'New in Settings: Comfort, with less movement, bolder text and ticks beside colours.',
+  'Comfort has a reading glass too. Hold a finger on small words to see them twice as big.']],
  ['0.75.2','Hundreds of new names',[
   'New critters are offered far more names, and each species has some of its own.',
   'A name is not offered again while your shop, family trees or old friends use it.',

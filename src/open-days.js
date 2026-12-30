@@ -77,7 +77,7 @@ function fairBestView(){
 function fairShowView(){
  let s=fairShow;if(!s)return dismiss();
  let f=(T-s.at)/FAIRSTOP,i=floor(f);if(s.done||i>=FAIRTANKS||s.list.some(m=>!state.tanks.includes(m.t)||!m.t.pet))return fairEnd(s);
- let y=modalBox(300,s.q[1]),x=X-85,m=s.list[i],u=f-i,slide=u<.1?round((1-u/.1)*170):u>.93?-round((u-.93)/.07*170):0;
+ let y=modalBox(300,s.q[1]),x=X-85,m=s.list[i],u=f-i,slide=calmOn()?0:u<.1?round((1-u/.1)*170):u>.93?-round((u-.93)/.07*170):0;
  if(s.rang!==i){s.rang=i;chime(560+i*90)}
  ctx.save();ctx.beginPath();ctx.rect(x,y,170,196);ctx.clip();
  rect(x,y,170,196,swatches[pick(1)]?.[1]||'h');rect(x,y,170,140,'#efe0ba');for(let j=0;j<9;j++)rect(x+j*20+2,y,1,140,'#e4d1a4');rect(x,y+138,170,3,'b');for(let j=0;j<5;j++){rect(x,y+141+j*12,170,11,j%2?'#a5643f':'#b26f45');rect(x,y+152+j*12,170,1,'#7d4530')}
