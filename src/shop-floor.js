@@ -250,7 +250,7 @@ function furnishArt(a,x,y,mini=false){
  let f=(u,v)=>{rect(u-1,v-10,5,11,'k');rect(u,v-9,3,9,'h');rect(u,v-9,1,9,'w')};for(let i=0;i<w-2;i+=7)f(l+i,t+2);rect(l,t-4,w,1,'k');
  let t0=tank(),p=t0?.pet;if(!mini&&p?.name&&!sleepAt(p,now())&&p.health>=40){let q=sin(T*.35+p.seed%9),u=x+q*15,v=t+h*.52+sin(T*.6)*3;oval(u,v+7,7,2,'#24472c88');petSprite(p,u,v-abs(sin(T*4))*1.5,1,cos(T*.35+p.seed%9)<0,{},false)}
  for(let i=0;i<w-2;i+=7)f(l+i,y);rect(l,y-6,w,2,'k');rect(l+1,y-6,w-2,1,'w')}break;
- case 'fern':pot(x,y,6);break;
+ case 'fern':pot(x,y,6,a.f?907:882);break;
  case 'palm':frame(x-8,y-13,16,12,'d','b','e');rect(x-9,y-14,18,3,'k');rect(x-8,y-14,16,1,'f');for(let j=0;j<15;j++){rect(x-2+round(sin(j/6)*2*dir),y-15-j,4,1,'k');rect(x-1+round(sin(j/6)*2*dir),y-15-j,2,1,j%3?'c':'e')}{let u=x+round(sin(14/6)*2*dir),v=y-29,b=sin(T*.9)*.8;for(let d of [-1,1])for(let j=0;j<4;j++)for(let i=0;i<11;i++){let px=u+d*i,py=v-round((9-j*4)*sin(i/10*2.4)-i*j*.32+b*i/11);rect(px,py-1,1,3,'n');rect(px,py-1,1,2,i%3===0?'m':j%2?'l':'j')}}break;
  case 'tub':frame(x-17,y-12,34,11,'d','b','e');for(let i=0;i<4;i++)rect(x-13+i*8,y-8,1,6,'c');for(let i=0;i<11;i++)leaf(x-14+i*3,y-12-i%3*2,i%2?1:-1,6,'j','l');['r','w','g','i','w','r'].forEach((c,i)=>bloom(x-13+i*5+round(sin(T+i)*.6),y-18-(i%2)*4,c));break;
  case 'stand':for(let d of [-1,1]){rect(x+d*15-1,y-37,4,37,'k');rect(x+d*15,y-37,2,36,'d')}for(let j=0;j<2;j++){let v=y-7-j*18;rect(x-18,v,37,4,'k');rect(x-17,v,35,2,'e');['grass','flower','reeds'].forEach((q,i)=>{let u=x+(i-1)*11*dir;frame(u-4,v-6,8,6,j%2?'t':'d','b',j%2?'v':'e',1);spr(j?q:['flower','moss','grass'][i],u,v-11)})}break;
@@ -272,16 +272,16 @@ function furnishArt(a,x,y,mini=false){
 const marble=Object.fromEntries(keys(P).map(k=>{let v=parseInt(P[k].slice(1),16),l=(v>>16)*.3+(v>>8&255)*.59+(v&255)*.11;return [k,['#2c3163','#6673b4','#93a6e0','#c3d4fb','#f1f7ff'][k==='k'?0:l<70?1:l<120?2:l<185?3:4]]}));
 function statueArt(kind,x,y,s=1,flip=false){
  kind=moonFace(kind);
- let b=(u,v,w,h,c)=>rect(x+u*s,y+v*s,w*s,h*s,c),night=clockPhase()==='Night'||s>1,rows=sprites[kind].length;
+ let b=(u,v,w,h,c)=>rect(x+u*s,y+v*s,w*s,h*s,c),night=clockPhase()==='Night'||s>1,rows=sprites[kind].length,beat=kind.length*1.7;
  b(-9,-4,18,5,'k');b(-8,-3,16,3,'#6673b4');b(-8,-3,16,1,'#c3d4fb');
  b(-7,-13,14,10,'k');b(-6,-12,12,9,'#7f8fd0');b(-6,-12,3,9,'#a9b9ef');b(4,-12,2,9,'#56629f');
  b(-9,-16,18,4,'k');b(-8,-15,16,2,'#c3d4fb');b(-8,-15,16,1,'#f1f7ff');
  // A golden crescent on the front.
  b(-1,-11,3,1,'g');b(-2,-10,2,1,'h');b(-2,-9,1,3,'g');b(-2,-6,2,1,'h');b(-1,-5,3,1,'g');b(2,-6,1,1,'f');b(2,-10,1,1,'f');
  let v=y-16*s-rows*s/2+s;
- if(night)alpha(.24+.06*sin(T*2+x),()=>{oval(x,v,13*s,10*s,'#c9d4ff');oval(x,v,9*s,7*s,'#f4fbff')});
+ if(night)alpha(.24+.06*sin(T*2+beat),()=>{oval(x,v,13*s,10*s,'#c9d4ff');oval(x,v,9*s,7*s,'#f4fbff')});
  spr(kind,x,v,s,flip,marble);
- if(night)for(let i=0;i<3;i++)if(sin(T*2.2+i*2.1+x)>.3){let u=x+[-11,10,2][i]*s,q=v+[-3,-6,-10][i]*s;rect(u-1,q,3,1,'x');rect(u,q-1,1,3,'x');dot(u,q,'w')}
+ if(night)for(let i=0;i<3;i++)if(sin(T*2.2+i*2.1+beat)>.3){let u=x+[-11,10,2][i]*s,q=v+[-3,-6,-10][i]*s;rect(u-1,q,3,1,'x');rect(u,q-1,1,3,'x');dot(u,q,'w')}
 }
 function telescopeArt(x,y,d=1){
  for(let q of [-1,0,1]){line(x,y-19,x+q*9,y-(q?1:4),'k',4);line(x,y-19,x+q*9,y-(q?1:4),q>0?'c':'e',2)}

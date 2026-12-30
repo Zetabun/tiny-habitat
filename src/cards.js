@@ -185,7 +185,7 @@ function holderArt(a,x,y){
  let c=i=>a.c?.[i],put=(i,u,v,w=13,h=18)=>{if(c(i))miniCard(c(i),u,v,w,h);else{rect(u,v,w,h,'b');rect(u+1,v+1,w-2,h-2,'D');rect(u+floor(w/2),v+floor(h/2)-2,1,5,'C');rect(u+floor(w/2)-2,v+floor(h/2),5,1,'C')}};
  switch(a.k){
  case 'cardframe':frame(x-9,y-12,18,25,'d','b','e',1);put(0,x-6,y-9);break;
- case 'goldframe':frame(x-9,y-13,18,27,'g','d','h',1);for(let [u,v] of [[-9,-13],[6,-13],[-9,10],[6,10]])rect(x+u,y+v,3,3,'f');put(0,x-6,y-9);if(sin(T*2+x)>.7){rect(x+5,y-14,1,5,'w');rect(x+3,y-12,5,1,'w')}break;
+ case 'goldframe':frame(x-9,y-13,18,27,'g','d','h',1);for(let [u,v] of [[-9,-13],[6,-13],[-9,10],[6,10]])rect(x+u,y+v,3,3,'f');put(0,x-6,y-9);if(sin(T*2+(a.c?.[0]?.length||0))>.7){rect(x+5,y-14,1,5,'w');rect(x+3,y-12,5,1,'w')}break;
  case 'cardstand':oval(x,y-1,7,2,'k');oval(x,y-2,6,1,'d');rect(x-1,y-14,3,13,'k');rect(x,y-14,1,12,'e');frame(x-8,y-33,17,21,'c','b','e',1);put(0,x-6,y-32);rect(x-9,y-14,19,3,'k');rect(x-8,y-14,17,1,'f');break;
  case 'cardcase':frame(x-18,y-15,36,14,'d','b','e');rect(x-13,y-10,26,1,'c');rect(x-18,y-39,36,25,'k');rect(x-17,y-38,34,23,'#dff3ee');for(let i=0;i<3;i++)put(i,x-16+i*11,y-34,10,17);rect(x-17,y-17,34,2,'e');alpha(.35,()=>{line(x-13,y-19,x-3,y-37,'w',2);line(x+5,y-19,x+13,y-33,'w',2)});rect(x-19,y-41,38,3,'k');rect(x-18,y-41,36,1,'f');break;
  case 'cardboard':frame(x-27,y-14,54,28,'#b98a5a','b','e',1);for(let i=0;i<20;i++)dot(x-24+i*17%48,y-10+i*11%19,'d');for(let i=0;i<4;i++){put(i,x-25+i*13,y-8+i%2,11,17);dot(x-20+i*13,y-9+i%2,['r','q','m','g'][i])}

@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 83 · Pictures to keep
+
+Asked for: a picture of a critter, family or month to keep in a phone's photos, and GIFs too.
+
+- `pictures.js` holds the page and both file makers. `openPicture(kind, more)` opens it for a `critter`, `family`, `month` or `photo`. `paintCard` draws the whole card, `CARD` by `CARD` game pixels, wherever the pen is.
+- **`withPen` draws the game somewhere else.** It lends out the pen, the time and the camera, sets `watching` so that no marker or sign is drawn, and always gives them back. The preview on the page uses it as well, so what is shown is what is saved.
+- A close up holds still if the critter stays near one spot for the next three seconds (`strollOf`), and otherwise follows it.
+- **The GIF writer is our own** (`gifMaker`), as the game loads nothing. Each frame of the game does one small step (`workGif`), then the player taps Save GIF. That second tap matters: a phone only opens the share sheet straight after a tap.
+- Each frame of a GIF stores only the part that changed. Three seconds is roughly 50 to 300 KB. A GIF has 256 colours, so close ones are merged.
+- An iPhone or iPad gets the share sheet, which has Save Image. Everything else gets a download.
+- Nothing is sent anywhere, and a picture is not kept in the save. Only `state.wild.kept` is, so that the tip about it stops.
+- It pays no coins and no XP, so nobody feels they have to.
+- **Things that shuffled as the shop floor slid.** A potted fern picked its leaves from its place on the screen (`pot`), so each pixel of movement gave it new ones. Statues and the gold frame timed their sparkle the same way. Nothing in a room that slides may use its screen position as a seed or a phase. phase830 draws every piece and the room in several places and compares them.
+
 ## Phase 82 · Jobs that feel good
 
 Asked for: a weed that comes out as you pull it, the same care for the other small jobs, no job started by a swipe between tanks, and no banner that clashes with the XP bar.
@@ -554,7 +568,7 @@ Sources: minnows in larger shoals find food faster (Pitcher, Magurran and Winfie
 - **Storage can slip back.** Safari can restart its storage while the game is open. The last writes vanish, and requests go unanswered. The old tab mark that comes back used to look like another tab: the game paused, and Play here loaded the older save. Now every `claim` writes a new mark, `mine` knows the one it replaced and writes its own again, and the next save restores the rest from memory. `spareWork` and `photoWork` give up after eight seconds and start a new connection.
 - It protects against damage, not against losing the device or clearing the browser. Only a backup file does that.
 
-**Real browsers** (`tools/browser.cjs`): ten checks with real taps, a real server that can go down, and a browser that is really closed. Each has been seen to fail with the fault it looks for planted. GitHub runs them in Chromium and WebKit, and publishing waits for both.
+**Real browsers** (`tools/browser.cjs`): eleven checks with real taps, a real server that can go down, and a browser that is really closed. Each has been seen to fail with the fault it looks for planted. GitHub runs them in Chromium and WebKit, and publishing waits for both.
 
 ## Faster tests (no change to the game)
 

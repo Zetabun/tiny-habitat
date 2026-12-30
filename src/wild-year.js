@@ -118,7 +118,7 @@ function monthView(){
  if(top.length)top.forEach((a,j)=>{let u=x+j*43;frame(u,y+199,41,38,'w','d','g');momentPicture(a,u+20,y+216);hit(momentWords(a)[0],u,y+199,41,38,()=>{momentPage=floor(momentList(k).indexOf(a)/PAGEROWS);show('moments')})});
  else textBlock('This page fills itself in as you play.',X,y+212,150,'c');
  btn('Moments',x,y+242,84,26,()=>{momentPage=0;show('moments')},m?.list.length?'green':'off','book');btn('Photo',X+1,y+242,84,26,()=>openPick(k),bookPhotos(k).length?'gold':'off','camera');
- btn('Whole year',x,y+271,84,25,()=>openYear(k),'gold');btn('Done',X+1,y+271,84,25,()=>hasBack()?goBack():dismiss(),'gold')
+ btn('Whole year',x,y+271,70,25,()=>openYear(k),'gold');btn('Keep',x+72,y+271,53,25,()=>openPicture('month',{key:k}),'gold','leaf');hits.at(-1).label='Picture to keep';btn('Done',x+127,y+271,43,25,()=>hasBack()?goBack():dismiss(),'gold')
 }
 const momentList=k=>[...monthPage(k)?.list||[]].sort((a,b)=>b.at-a.at);
 function momentsView(){

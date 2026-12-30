@@ -120,6 +120,13 @@ const checks={
   await again(p);await until(p,()=>panel==='spare',null,'it is offered again until the player chooses');
   await tap(p,'Open my game');await until(p,()=>state.coins===404,null,'the spare opened');await again(p);const i=await info(p);assert.equal(i.coins,404);assert.notEqual(i.panel,'spare')
  },
+ async 'a picture and a GIF can be saved'({site,ctx,game}){
+  const p=await start(site,ctx,game);await toEnd(p);await p.evaluate(()=>{Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true});let i=state.tanks.findIndex(t=>t.pet?.name);state.current=i;cardLook=1;openPicture('critter',{p:tank().pet,t:tank()})});
+  const get=async label=>{const [f]=await Promise.all([p.waitForEvent('download'),tap(p,label)]);return {name:f.suggestedFilename(),data:fs.readFileSync(await f.path())}},opens=(d,type)=>p.evaluate(([b,type])=>new Promise(r=>{let i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r('broken');i.src='data:'+type+';base64,'+b}),[d.toString('base64'),type]);
+  const pic=await get('Save picture');assert(pic.name.endsWith('.png'));assert.deepEqual(await opens(pic.data,'image/png'),[1056,1056]);
+  await tap(p,'Make a GIF');await until(p,()=>gifJob?.file,null,'the GIF was made');const gif=await get('Save GIF');assert(gif.name.endsWith('.gif'));assert.deepEqual(await opens(gif.data,'image/gif'),[528,528]);assert(gif.data.length>8000&&gif.data.length<2e6,gif.data.length+' bytes');
+  assert.equal(await p.evaluate(()=>ctx===canvas.getContext('2d')&&!watching),true)
+ },
  async 'a full device says so and recovers'({site,ctx,game}){
   const p=await start(site,ctx,game);
   await p.evaluate(()=>{let s='x'.repeat(1<<20),i=0;for(;s.length>1;)try{localStorage.setItem('fill'+i++,s)}catch{s=s.slice(s.length/2)}state.notes=[];state.pad='y'.repeat(90000);save()});

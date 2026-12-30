@@ -123,7 +123,7 @@ function keepsakePage(id){
  frame(X-74,y+12,148,120,'h');printPic(pic,X-70,y+16);
  txt(pic.name+'  '+new Date(pic.when).toLocaleDateString('en-GB'),X,y+146,'c');
  txt(pic.duo!=null?duoNames(k)[pic.duo]:(pic.act===2?signatures[id]?.name:pr.acts[pic.act])||'In the habitat',X,y+162);
- btn('Photo '+(photoIndex+1)+'/'+pics.length,X-56,y+192,112,26,()=>photoIndex=(photoIndex+1)%pics.length,'gold','camera')
+ btn('Keep it',X-81,y+192,72,26,()=>openPicture('photo',{pic,sort:id}),'green','camera');btn('Photo '+(photoIndex+1)+'/'+pics.length,X-7,y+192,88,26,()=>photoIndex=(photoIndex+1)%pics.length,'gold')
  }else{spr('camera',X,y+60,3);textBlock('Tap Explore and choose Photo. The book keeps your four latest photos of this '+(breeds[k]?'kind':'species')+'.',X,y+97,144)}
  }else if(leafPage===3){redCard(id,y+8);redLinks(id,y+209)}
  else{
@@ -192,7 +192,7 @@ let profileTab=0;
 function residentSheet(t,p){
  let n=now(),y=modalBox(p.name?346:p.reward?326:312,p.name||'Welcome home!'),age=ageText(p,n),cx=X+29;
  frame(X-86,y,172,68,'w','d','g');
- let x=X-56;portrait(p,x,y);
+ let x=X-56;portrait(p,x,y);if(p.name){btn('',X-84,y+2,22,18,()=>openPicture('critter',{p,t}),'gold','camera');hits.at(-1).label='Picture to keep'}
  frame(x-22,y+51,44,14,'a','n','t');txt(p.gender,x,y+54,'w');
  let label=tw(age)>(t.mate||t.water&&shoaler(p)?34:52)?age.replace(' old',''):age;txt(label,t.mate||t.water&&shoaler(p)?cx-14:cx,y+8,'j','center',tw(label)<=52?2:1);
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just moved in'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');

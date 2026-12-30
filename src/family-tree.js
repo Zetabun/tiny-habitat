@@ -109,7 +109,7 @@ function kinCard(r,x,y,w,h,label){
 const stem=(x,y,w,h)=>rect(x,y,max(1,w),max(1,h),'c');
 function treeView(){
  let r=recordOf(treeID);if(!r)return hasBack()?goBack():dismiss();
- let who=recordName(r),y=modalBox(306,within(r.name?r.name+"'s family":'Family tree','Family tree',110)),x=X-85,folk=parentsOf(r),young=youngOf(r.id).reverse(),up=folk.map(parentsOf);
+ let who=recordName(r),y=modalBox(311,within(r.name?r.name+"'s family":'Family tree','Family tree',110)),x=X-85,folk=parentsOf(r),young=youngOf(r.id).reverse(),up=folk.map(parentsOf);
  // Grandparents, then parents, joined by branches.
  for(let i=0;i<2;i++){
  let c=x+42+i*86,old=up[i]||[];if(folk.length)stem(c,y+80,1,7);
@@ -132,7 +132,7 @@ function treeView(){
  else textBlock(livingRecord(r.id)?'Give it a partner of the same kind to carry the family on.':'This branch ends here.',X,k+22,150,'c');
  let has=folk.some(a=>a&&!a.faint);btn('Families',x,y+216,has?66:84,28,openFamilies,'gold','familyTree');
  if(has)btn('Passed down',x+68,y+216,102,28,()=>show('passed'),'green','heart');else btn('Done',X+1,y+216,84,28,dismiss,'green');
- txt('Tap anyone. Green means at home.',X,y+252,'c')
+ btn('Keep a picture',x+36,y+247,98,22,()=>openPicture('family',{id:r.id}),'gold','camera')
 }
 // ---- What came from whom. The game never kept that, so it is worked out: a part that only one parent has came from that one.
 function passedRows(r,a,b){

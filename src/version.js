@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.82.0';
+const VERSION='0.83.0';
 const CHANGES=[
+ ['0.83.0','Pictures to keep',[
+  'Save any critter as a pixel art picture for your photos. Look for the camera on its page.',
+  'Choose a portrait, a close up or the whole tank, or make a short moving GIF of it.',
+  'Families, months in your album and photos in the Book can be saved as pictures too.',
+  'Potted ferns no longer rustle wildly when the shop floor slides.']],
  ['0.82.0','Jobs that feel good',['Weeds stretch as you pull, then pop out with their roots.','Rubbing wipes the mess away where your finger goes, and grass falls as you snip.','A swipe to the next tank no longer starts a job by mistake.','The heart meter and set plaque moved to the top of the tank, clear of the XP bar.']],
  ['0.81.0','Year in the wild',[
   'The Book has a new album, with a page for every month. It fills itself in as you play.',

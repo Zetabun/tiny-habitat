@@ -48,8 +48,9 @@ function fern(x,y,n,seed){
  for(let j=0;j<=b;j++){let q=j/b,u=round(x+d*q*q*a),v=y-j;
  rect(u,v,2,2,'a');if(j%3===1){leaf(u,v,d,rand(6)+3,'j','l');leaf(u,v,-d,rand(5)+2,'l','m')}}}
 }
-function pot(x,y,w=11){oval(x,y,w+4,2,'b');for(let j=0;j<14;j++){let a=w-floor(j/5);rect(x-a,y-14+j,2*a+1,1,'k');rect(x-a+1,y-14+j,2*a-1,1,j<4?'b':'c');rect(x-a+2,y-14+j,a+2,1,j<4?'c':'d');dot(x-a+3,y-14+j,'e')}
- frame(x-w-2,y-17,w*2+5,5,'e','c','f',1);fern(x,y-17,7,x+822)}
+// The seed picks the leaves. By default that is the place on the screen, so anything that moves with the view must pass its own.
+function pot(x,y,w=11,seed=x+822){oval(x,y,w+4,2,'b');for(let j=0;j<14;j++){let a=w-floor(j/5);rect(x-a,y-14+j,2*a+1,1,'k');rect(x-a+1,y-14+j,2*a-1,1,j<4?'b':'c');rect(x-a+2,y-14+j,a+2,1,j<4?'c':'d');dot(x-a+3,y-14+j,'e')}
+ frame(x-w-2,y-17,w*2+5,5,'e','c','f',1);fern(x,y-17,7,seed)}
 // ---- Seasons follow the real calendar: spring starts in March, summer in June, autumn in September and winter in December.
 const seasonNames=['Spring','Summer','Autumn','Winter'];
 function seasonOf(n=now()){return floor((new Date(n).getMonth()+10)%12/3)}

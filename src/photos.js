@@ -58,7 +58,8 @@ function syncPhotos(){
 }
 // A backup is complete by itself, so it always carries the pixels.
 function backupText(s=state){return JSON.stringify(s,function(k,v){return k==='pics'&&Array.isArray(v)?v.filter(p=>p.data).map(({id,...p})=>p):k==='photo'&&v?.when?v.data?{...v,id:undefined}:undefined:v})}
-function download(text,name){
- let el=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+function download(text,name){downloadFile(new Blob([text],{type:'application/json'}),name)}
+function downloadFile(file,name=file.name){
+ let el=document.createElement('a'),url=URL.createObjectURL(file);
  el.href=url;el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
 }
