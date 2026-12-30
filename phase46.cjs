@@ -34,7 +34,7 @@ function run(){
  tap('Summer');assert.equal(profileTab,0);tap('Habits');tap('Locate Sleep spot');assert.equal(marker.index,nest);
  pack(t,nest);assert.notEqual(p.nest,nest);
  console.log('Age boundaries, individual memory, old saves, profile tabs, spot markers and invalid imports passed');
- for(let k of kinds){
+ for(let k of kinds.filter(k=>k!=='Beadlet anemone')){
  t=fresh(k);p=t.pet;T=200;p.trait='Curious';
  followFinger(t,X+45,Y+31);T+=.8;let a=motion(t,false);
  assert.ok(a.following&&abs(a.x-X-45)<3&&abs(a.y-Y-31)<3,k);

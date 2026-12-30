@@ -2,6 +2,35 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 77 · Rock pools
+
+Seawater for a water tank, and three animals from the shore. Most of it is in `src/sea-tank.js`.
+
+**Seawater**
+
+- `t.salt` is true in a sea tank, false in one that went back to fresh water, and missing in every other tank. `SALT` is 60 coins, once for each tank. It needs an empty water tank, and changing after that is free. Draining a sea tank makes `t.salt` false.
+- `waterFits(t,k)` says if a tank holds the kind of water somebody needs. `stats` gives `sea`, and `homeFits` compares it with `isSea`. A save with river fish in the sea, or the other way round, is not valid.
+- `seaOnly` and `freshOnly` in `supplies-data.js` say what belongs where (`wrongWater`). Kelp and coral stood on dry land before, and still can. What does not belong goes back to the supplies when the water changes.
+- A backdrop with `sea:true` in `scenes` is only for sea tanks (`sceneFor`). Each kind of water has one that is free (`firstScene`).
+- Water tank sets are for fresh water for now.
+
+**The animals**
+
+- Sea kinds are in `seaKinds`, and also in `fishKinds` and `bedFish`, so everything about water tanks holds for them. Pages show `seaScene` behind them.
+- The shore crab and the beadlet anemone have a ' beat' picture of their own (`poolArt`). An anemone sleeps closed up, as ' closed'.
+- An anemone is `rooted`. It holds one rock for a while and then creeps to the next. It does its work, eats and plays with the bubbles from where it sits. It never follows a finger or goes into a large hiding place.
+- An anemone is also in `loners`: its young grow inside it, and it puffs them out. The page Happy alone says so. A shore crab mother looks after the eggs, and a shanny father.
+- They come only to a fish trap, at the Rock pool and the Sandy cove. `tideKinds` are easier to find at the Rock pool while the tide is out.
+- Introduced once by `seaReady`: the Rocky shore is open and somebody already keeps fish.
+
+**Sources** (own words, facts only)
+
+- Shore crab: MarLIN species page 1497 (size, food, where it lives); the Wildlife Trusts; Naylor 1958 on its rhythm of tides in the laboratory. No Red List assessment was found.
+- Beadlet anemone: MarLIN 1561 (size, blue beads, fights, young); the Wildlife Trusts. Granny was collected by John Dalyell at North Berwick in 1828 and died in Edinburgh in 1887. No Red List assessment was found.
+- Shanny: MarLIN 1818 (size, food, range, eggs, air); Red List 2014, Least Concern; Oxford and Lisbon studies on how it finds its way home.
+- Rock pool advice: the seashore codes of the Marine Biological Association and the Wildlife Trusts.
+- Nobody has a full count of any of the three, so their graphs hold still until the player helps.
+
 ## Phase 76 · Wildlife surveys and comfort settings
 
 About 6 in 10 catches of a keen player are a species they already have, and the carrier was usually nearly full. A survey gives those a purpose. The comfort settings are for players who find movement, small text or colours alone hard.

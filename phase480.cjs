@@ -21,7 +21,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -72,7 +72,7 @@ function run(){
  for(let k of fish){let t=resident(k);t.pet.name='Fern';show('pet');profileTab=4;draw();assert(has('Find a partner'));profileTab=0;detail=k;show('detail');tap('More pages');tap('Pairs');assert.equal(panel,'duo');every(layout)}
  // ---- Real homes, facts and the player's own graph, reached from the species page of every critter. Fish count like anybody else.
  {for(let k of kinds){fresh();state.known=kinds.slice();entry(makePet({...rollCritter(k),grown:true},clock));detail=k;leafPage=3;show('detail');every(layout);tap('World map');assert.equal(panel,'redcard');assert(sees(mythic(k)?'Not a real animal':'Native home'),k);tap('Back from status');assert.equal(panel,'detail');assert.equal(has('Population graph'),!mythic(k))}
- for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>40&&on(nature[k][9]||'europe')>300,k+' on the maps');assert(realKinds.includes(k)&&reserveSpots[k]&&groupFor(k),k);
+ for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>(isSea(k)?35:40)&&on(nature[k][9]||'europe')>300,k+' on the maps');assert(realKinds.includes(k)&&reserveSpots[k]&&groupFor(k),k);
  let t=resident(k,{grown:true,aged:9});if(home[k])home[k](t);let p=t.pet;p.name='Fern';p.healthy=200;p.born=clock-9*DAY;let q=groupFor(k),was=popOf(q);assert(canLeave(p),k);clock+=1000;releaseResident(t,p);assert(state.reserve,k);assert.equal(popOf(q),was+1,k+' counts');assert.equal(storyEvents(q).length,1);
  let up=storyAt(q,clock+DAY)-storyAlone(q,clock+DAY);assert(up>0,k+' lifts its graph');clock+=2*DAY;if(state.reserve.news.length)state.reserve.news=[];state.reserve.ups=[];
  detail=k;leafPage=3;show('detail');draw();tap('Facts and numbers');assert(sees(nature[k][0]),k);tap('Back from status');tap('Population graph');assert.equal(panel,'history');every(layout);assert(sees('In your story:'));
@@ -84,7 +84,7 @@ function run(){
  let b=tankPanel();for(let r of mode===1?eggNeeds('Hermit crab',stats(t)).map(a=>needInfo[a[0]][0]):readings(stats(t)).map(r=>r.icon))assert(seen.some(([k,x,y])=>k===r&&y>b.top&&y<b.top+16),[w,h,mode,r].join(' '));
  let clockHit=hits.find(h=>h.label==='Daily routine'),card=hits.find(h=>/tank status|needs\. /.test(h.label));assert(clockHit&&clockHit.y>=24&&clockHit.y+clockHit.h<=card.y,[w,h].join());layout();
  if(b.slim){tap('About this tank');assert(['stats','basics'].includes(panel),panel);dismiss()}tap('Daily routine');assert.equal(panel,'clock');dismiss()}
- for(let k of kinds)for(let s of [' needs',' is ready!'])assert(tw(k+s)<=tw('Hermit crab is ready!')+14,k);size(390,844)}
+ for(let k of kinds)for(let s of [' needs',' is ready!'])assert(tw(barName(k)+s)<=tw('Hermit crab is ready!')+14,k);size(390,844)}
  console.log('Short screens passed');
  // ---- The front page explains the game, and About goes further.
  {state=blank(noon);state.intro={sets:noon};state.keeper=null;panel='';scene='home';T=5;assert(unstaffed());every(layout);let s=look();assert(/real ones/.test(s)&&/how to help/.test(s));assert(has('Start playing')&&has('About'));

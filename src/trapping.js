@@ -55,6 +55,8 @@ function seaLevel(n){let d=new Date(n),hour=d.getHours()+d.getMinutes()/60+d.get
 function seaPull(n){return .75+.25*cos(moonAge(n)*4*Math.PI)}
 // Low tide is the lowest third of the curve, about four hours. Spring tides around a new or full moon go out furthest.
 function seaAt(n=now()){let pull=seaPull(n),level=seaLevel(n);return {level,pull,low:level<-.5*pull,spring:pull>.9}}
+// Whoever is easier to find at the Rock pool while the tide is out.
+const tideKinds=['Hermit crab','Beadlet anemone','Shanny'];
 const crabLuck=(n=now())=>{let q=seaAt(n);return q.low?q.spring?5:3:1};
 let tideMemo=null;
 // The next times low tide starts or ends, to the nearest minute.
@@ -68,7 +70,7 @@ function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);retu
 function chances(s,j,b,n=now()){
  let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
  let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+[20,10,0][site[2].indexOf(b)];
- let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&kinds[i]==='Hermit crab'?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
+ let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&tideKinds.includes(kinds[i])?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
  return {rate,pool,weights,sum}
 }
 // A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within

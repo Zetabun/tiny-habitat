@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const screens=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const quiet=()=>{until=0;if(panel)dismiss();if(state.moon)state.moon.news=[];if(state.menus)state.menus.news=[];state.ribbons=[];zoom=null},every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
@@ -34,8 +34,8 @@ function run(){
  let first=state.pond.got.milfoil;t.cells[52].yieldPct=0;run(t,clock+DAY);assert.equal(state.pond.got.milfoil,first,'the first time only');
  // A land tank teaches nothing about ponds, and a plant grown before the update counts straight away.
  let l=bare(fresh());lay(l,'grass','soil',20);l.last=clock;run(l,clock+2*DAY);assert(!state.pond);t=pool();grown(t,'bistort');check();assert(hasCard('pond:bistort'));assert(!hasCard('star:pondplants'));for(let k of pondIds)pondGrown(k,clock);check();assert(hasCard('star:pondplants'));ok();
- assert.equal(cardIds.length,170);assert.deepEqual(copy(cardIds.slice(161)),[...copy(pondIds).map(k=>'pond:'+k),'star:pondplants']);state.cards.news=[];
- for(let id of cardIds.slice(161)){openCard(id);every(layout);assert.equal(pageOf(id),pondPage());assert(sees(cardNo(id)))}for(let k of pondIds)assert(wrap(pondSpread[k],128).length<=4&&wrap(plantFacts[k][1],158).length<=3&&wrap(pondSpread[k],158).length<=2,k);
+ assert.equal(cardIds.length,182);assert.deepEqual(copy(cardIds.slice(173)),[...copy(pondIds).map(k=>'pond:'+k),'star:pondplants']);state.cards.news=[];
+ for(let id of cardIds.slice(173)){openCard(id);every(layout);assert.equal(pageOf(id),pondPage());assert(sees(cardNo(id)))}for(let k of pondIds)assert(wrap(pondSpread[k],128).length<=4&&wrap(plantFacts[k][1],158).length<=3&&wrap(pondSpread[k],158).length<=2,k);
  cardPage=pondPage();show('cards');assert(sees('Pond plants'));every(layout);tap('Next page');assert.equal(cardPage,0);state.cards.got={};for(let id of ['pond:hornwort','star:pondplants']){cardID=id;show('cardhint');every(layout);tap('Pond plants');assert(['pondplant','book'].includes(panel))}console.log('Cards passed')}
  // The book: a Plants tab with a water tank or the garden beds, and both sides when there are both.
  {let t=resident('Snail');tab=0;show('book');assert(!has('Plants'));t=pool();state.yard=null;tab=0;show('book');tap('Plants');assert(sees('0 of 8 fully grown'));every(layout);tap('Hornwort page');assert(sees('Not fully grown yet'));every(layout);tap('Pond plants');assert.equal(panel,'book');

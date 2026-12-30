@@ -171,7 +171,10 @@ const speciesFacts={
  Perch:['My dark stripes hide me among the stems.','The fin on my back has sharp spines. I raise it when I feel bold.'],
  'Crucian carp':['I can last for months in a frozen pond with no air at all.','I love thick weed and a soft bed to sift through.'],
  'Arctic char':['My family has lived in deep, cold lakes since the Ice Age.','When I am ready for a family, my belly turns bright red.'],
- Eel:['I hide by day and come out as it gets dark.','One day I will swim thousands of kilometres to the Sargasso Sea.']
+ Eel:['I hide by day and come out as it gets dark.','One day I will swim thousands of kilometres to the Sargasso Sea.'],
+ 'Shore crab':['I walk sideways, and I can be green, orange or red.','When I grow, I climb out of my old shell. The new one is soft at first.'],
+ 'Beadlet anemone':['I am an animal, not a flower. My tentacles catch my supper.','When the tide goes out I close up tight and look like a blob of jelly.'],
+ Shanny:['When the tide goes out I can wait under damp weed, breathing air.','I have no scales. I am smooth, and very good at squeezing under ledges.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];

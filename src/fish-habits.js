@@ -54,6 +54,23 @@ Object.assign(habitArt,{
   d=x>X?-1:1;for(let j=0;j<16;j++){let f=(j/16+T*.22)%1,u=x+d*(12+(1-f)*34)*s;alpha(.75*sin(f*Math.PI),()=>rect(u,z+(sin(f*9+T)*4-5)*s,2*s,s,j%3?'E':'F'))}
   swish(p,x+d*round(sin(T*1.8)*1.5+ease(v,.5,.9)*4)*s,z,s,d,false);if(sin(T*5)>.2)rect(x+d*12*s,z-7*s,s,2*s,'w')
  },
+ 'Shore crab'(p,x,z,s,d,v){
+  // A small moon climbs over it, a wave follows, and it steps up and down with them.
+  let q=v*Math.PI*2,rise=min(1,v*6,(1-v)*6);alpha(.9*rise,()=>{let u=x+cos(q-2)*17*s,w=z-(15+sin(q-2)*5)*s;oval(u,w,3*s,3*s,'h');oval(u+s,w-s,2*s,2*s,'w');for(let j=0;j<11;j++)rect(x+(j-5)*4*s,z+(8-sin(q)*2+sin(j*.8+T*2))*s,3*s,s,j%2?'x':'w')});
+  poolArt(p,x+round(sin(T*5)*2)*s,z-round((1+sin(q))*2)*s,s,d<0,false,true)
+ },
+ 'Beadlet anemone'(p,x,z,s,d,v){
+  // Somebody comes too near. The blue beads swell up under its tentacles until they go away.
+  let near=min(1,v*3,(1-v)*4),big=v>.28&&v<.85;alpha(.55*near,()=>spr('Beadlet anemone',x+d*(34-near*8)*s,z+s,s,d>0,{r:'j',o:'l',i:'m',q:'u',b:'n'}));
+  poolArt(p,x-d*(big?1:0)*s,z,s,d<0,false,true);for(let j=0;j<7;j++){let u=x+(j-3)*2.6*s,w=z-(1.5-abs(j-3)*.35)*s;if(big){oval(u,w,1.5*s,1.5*s,'k');rect(u-s*.5,w-s*.5,s,s,'q');dot(u-s*.5,w-s*.5,'w')}else rect(u,w,s,s,'q')}
+  if(big&&sin(T*6)>0)txt('!',x+d*21*s,z-14*s,'w')
+ },
+ Shanny(p,x,z,s,d,v){
+  // Off it goes, a look around, and straight back to its own hole.
+  let out=ease(v,.05,.35)-ease(v,.6,.85),u=x+d*26*s*out,home=v>.6;spr('seashelf',x-d*4*s,z-2*s,s);
+  if(out>.9){txt('?',u,z-14*s,'w')}for(let j=0;j<4;j++)if(home&&out>.1)rect(x+d*(6+j*6)*s,z+7*s,2*s,s,'#fff3c4');
+  swish(p,u,z-round(abs(sin(out*Math.PI))*4)*s,s,home?-d:d,out>.05&&out<.95);if(v>.88)spr('heart',x,z-15*s)
+ },
  'Ninespine stickleback'(p,x,z,s,d,v){
   let u=x+d*18*s;weedArt(u,z,s,16,[[0,1]]);oval(u,z,5*s,4*s,'j');oval(u-d*s,z,3*s,3*s,'l');for(let i=0;i<5;i++)rect(u+(i%3-1)*2*s,z+(i%2*2-1)*s,s,s,'g');
   swish(p,x,z+round(sin(T*8)*.7)*s,s,d,true);

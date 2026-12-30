@@ -20,14 +20,14 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 
- const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45,47,51);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)}};
+ const fish=[...fishKinds],home={Stickleback:t=>{build(t,'sand',40,41,42);build(t,'pondweed',40,45);build(t,'crowfoot',50)},Minnow:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'crowfoot',40);build(t,'pondweed',46)},Bullhead:t=>{build(t,'gravel',40,41,42,43,44,45);build(t,'riverstones',40,50)},Perch:t=>{build(t,'gravel',40,41,42,43);build(t,'driftwood',43);build(t,'pondweed',41,46);build(t,'crowfoot',50)},'Crucian carp':t=>{build(t,'sand',40,41,42,43,44);build(t,'pondweed',41,46,52);build(t,'duckweed',3)},'Arctic char':t=>{build(t,'gravel',40,41,42,43,44,45,47,51);build(t,'cobbles',42,50);build(t,'crowfoot',46);t.cool={lv:3}},Eel:t=>{build(t,'sand',40,41,42,43,44);build(t,'riverstones',42,50);build(t,'driftwood',46)},'Shore crab':t=>{build(t,'sand',40,41,42,43,44,45);build(t,'wrack',41);build(t,'sealettuce',46)},'Beadlet anemone':t=>{build(t,'rock',42,50,52);build(t,'mussels',43)},Shanny:t=>{build(t,'seashelf',42,50);build(t,'wrack',46);build(t,'barnacles',43)}};
  const river=(kind,o)=>{let t=resident(kind,o);state.coins=900;home[kind](t);state.barrel=5;t.pet.name='Fern';t.last=clock;return t};
  // ---- Buying, draining and what may change.
  {let t=fresh();build(t,'soil',26);build(t,'log',30);let own=[left(t,'soil'),left(t,'log')];state.coins=WATERTANK-1;assert(!fillTank(t));assert.equal(t.water,undefined);assert(toast.includes('Need 1 more'));
@@ -38,7 +38,7 @@ function run(){
  // ---- Water things only go in water, on the bed or the surface, and land things only on land.
  {let t=fresh();for(let k of waterOnly)assert(canPlace(t,k,40),k);fillTank(t);t.bag.pondweed=t.bag.duckweed=t.bag.riverstones=t.bag.log=t.bag.water=t.bag.sand=9;
  assert(canPlace(t,'log',40)&&canPlace(t,'water',40)&&canPlace(t,'pondweed',20)&&canPlace(t,'duckweed',40));assert(!canPlace(t,'pondweed',40)&&!canPlace(t,'duckweed',2)&&!canPlace(t,'sand',63));assert(place(t,'sand',40,clock)&&place(t,'pondweed',40,clock)&&canPlace(t,'riverstones',40));ok();
- for(let k of materials){t.bag[k]=9;assert.equal(!canPlace(t,k,48)||!canPlace(t,k,5),aquatic.includes(k),k)}
+ for(let k of materials){t.bag[k]=9;assert.equal(!canPlace(t,k,48)||!canPlace(t,k,5),aquatic.includes(k)&&!seaOnly.includes(k),k)}
  for(let x=X-79;x<X+80;x+=7)for(let y=Y-70;y<Y+59;y+=5){tool='pondweed';let i=tileAt(x,y);if(i>=0)assert(bedTile(i));tool='duckweed';i=tileAt(x,y);if(i>=0)assert(surfaceTile(i))}tool='';console.log('Placing passed')}
  // ---- Homes: only the right fish in the right water.
  // Each one has its own tastes, picked by the last four bits of its seed. A good home must suit them all.

@@ -2,18 +2,18 @@
 // The shop's aisles. Add new stock to the aisle it belongs in: an aisle with more than eight items gets pages by itself.
 const aisles={
  Basics:['soil','sand','water','pond','dish','twigs','leaves','rock','coir','gravel','bark'],
- Homes:['log','nest','tent','pot','arch','hut','cave','acorn','stump','caphouse','applebox','oldwall','burrow','shell','driftwood','castle','bucket','cork','cobbles','riverstones','claypipe',...bigHomes],
- Plants:['grass','moss','flower','frond','clover','reeds','berry','shroom','cactus','lily','windfall','heather','thrift','kelp','coral','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'],
+ Homes:['log','nest','tent','pot','arch','hut','cave','acorn','stump','caphouse','applebox','oldwall','burrow','shell','driftwood','castle','bucket','cork','cobbles','riverstones','seashelf','barnacles','mussels','claypipe',...bigHomes],
+ Plants:['grass','moss','flower','frond','clover','reeds','berry','shroom','cactus','lily','windfall','heather','thrift','kelp','coral','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce'],
  Extras:['lamp','lantern','bridge','prism','branch','seeds','slab','seaglass','airstone','hoop','paddle',...keys(landToys)]
 },aisleNames=keys(aisles),aisleOf=k=>max(0,aisleNames.findIndex(a=>aisles[a].includes(k)));
 // Supplies that arrive with a later area, as positions in areas.
-const arrivals=Object.fromEntries([...['coir','gravel','bark','nettle','sage','thyme','parsley','cotton','ivy','cork','cobbles'].map(k=>[k,1]),...['seeds','windfall','applebox','oldwall','branch','burrow','heather','slab'].map(k=>[k,2]),...['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket'].map(k=>[k,4])]);
+const arrivals=Object.fromEntries([...['coir','gravel','bark','nettle','sage','thyme','parsley','cotton','ivy','cork','cobbles'].map(k=>[k,1]),...['seeds','windfall','applebox','oldwall','branch','burrow','heather','slab'].map(k=>[k,2]),...['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket','wrack','sealettuce','mussels','barnacles','seashelf'].map(k=>[k,4])]);
 let storePage=0;
 // Under water a stone neither warms the tank nor drains it, so some supplies need other words there.
-const wetWords={sand:'A soft bed for many fish. Covers six tiles.',gravel:'A clean, stony bed. Covers six tiles.',water:'Each pour freshens a cloudy tank. Use it in Care.',rock:'Adds 1 cover. Algae and grubs gather on it.',slab:'A flat stone for the river bed. Adds a place to rest.',driftwood:'Wood smoothed by the water. Perch love it.',cobbles:'Round stones from a cold lake. Arctic char love them.',duckweed:'Tiny floating leaves that give shade.'};
+const wetWords={sand:'A soft bed for many fish. Covers six tiles.',gravel:'A clean, stony bed. Covers six tiles.',water:'Each pour freshens a cloudy tank. Use it in Care.',rock:'Adds 1 cover. Algae and grubs gather on it.',slab:'A flat stone for the river bed. Adds a place to rest.',driftwood:'Wood smoothed by the water. Perch love it.',cobbles:'Round stones from a cold lake. Arctic char love them.',kelp:'A tall seaweed that sways with the tide. Adds 2 greenery.',coral:'A bright branch from a warm sea. Only for looks.',duckweed:'Tiny floating leaves that give shade.'};
 const aboutItem=(t,k)=>toys[k]?toyAbout(k):t?.water&&wetWords[k]||stock[k][3];
 // A water tank only sells what can go in it, and a dry one keeps river things off the shelf.
-const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!landToys[k]&&(!arrivals[k]||openAreas()>1||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k))));
+const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!wrongWater(t,k)&&!landToys[k]&&(t.salt||!arrivals[k]||openAreas()>1||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k))));
 // Whatever one of your critters likes best is always on the shelf.
 const likedHere=k=>[...carried(),...state.tanks.flatMap(residents)].some(p=>p?.breed&&kindLikes[idOf(p)]===k);
 const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
@@ -53,7 +53,7 @@ function store(){
  if(!views)page.items.forEach((k,i)=>{
  let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
  frame(x,v,41,43,active?'y':shut(k)?'p':'w',active?'j':'d',active?'m':'g');
- if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
+ if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',wrack:'Wrack',sealettuce:'Lettuce',mussels:'Mussels',barnacles:'Barnacle',seashelf:'Shelf',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
  if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
  if(wants.includes(k))ringMark(x,v,41,43);
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
@@ -72,7 +72,7 @@ function store(){
  }
  if(!t.ever){
  btn('Undo',X-85,y+241,47,20,()=>undo(t),t.history.length?'gold':'off');
- btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);squareBasket(t.cells,[]);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.sun&&{sun:true}),...(t.scene&&{scene:t.scene}),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool}),...(t.moonlamp&&{moonlamp:t.moonlamp}),...(t.water!=null&&{water:t.water}),...(t.filter&&{filter:true})};tool='';dismiss()}),'gold');
+ btn('Refund build',X-36,y+241,100,20,()=>ask('Return this whole build for '+t.paid+' coins? '+(t.egg?'The egg goes back into your basket.':'You keep the empty tank.'),()=>{if(t.ever){dismiss();return}if(t.egg)returnEgg(t);squareBasket(t.cells,[]);state.coins+=t.paid;state.tanks[state.current]={...newTank(now(),t.cells.length),...(t.sun&&{sun:true}),...(t.scene&&{scene:t.scene}),...(t.salt!=null&&{salt:t.salt}),...(t.help&&{help:t.help}),...(t.heat&&{heat:t.heat}),...(t.cool&&{cool:t.cool}),...(t.moonlamp&&{moonlamp:t.moonlamp}),...(t.water!=null&&{water:t.water}),...(t.filter&&{filter:true})};tool='';dismiss()}),'gold');
  }else btn('Pack up',X-85,y+241,146,20,()=>{tool='pack';dismiss()},'gold','crate')
  btn('×',X+65,y+241,20,20,dismiss,'dark')
 }

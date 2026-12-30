@@ -46,7 +46,7 @@ function run(){
  let t=fresh(),p=caughtOne(kind),steps=0;wildStock().trips=1;state.coins=kind==='Axolotl'?450:250;state.rack={n:1};
  let free=()=>{for(let i of [27,28,35,36,26,34,20,19,18,21,29,37,43,44,42,45,12,11,13,50,51,52])if(!t.cells[i].o&&t.cells[i].ref==null)return i};
  while(!eggFits(t,kind)&&steps++<60){
- panel=tool='';let [s,go]=homeStep(t,stats(t),p,k=>()=>{tool=k});assert(wrap(s,127).length<=4,s);go();if(panel==='watertank'){tap('Fill with water');panel='';continue}if(panel==='climate'){state.coins=max(state.coins,400);tap('Buy Tank cooler');panel='';continue}if(panel==='enlarge'){tap('Enlarge');panel='';continue}let k=tool;tool='';assert(k&&k!=='pack',kind+': '+s);
+ panel=tool='';let [s,go]=homeStep(t,stats(t),p,k=>()=>{tool=k});assert(wrap(s,127).length<=4,s);go();if(panel==='watertank'){tap('Fill with water');panel='';continue}if(panel==='seatank'){tap('Make it seawater');panel='';continue}if(panel==='climate'){state.coins=max(state.coins,400);tap('Buy Tank cooler');panel='';continue}if(panel==='enlarge'){tap('Enlarge');panel='';continue}let k=tool;tool='';assert(k&&k!=='pack',kind+': '+s);
  if(!left(t,k))assert(buy(t,k),kind+' cannot afford '+k+' with '+state.coins);
  let cells=t.cells.map((a,i)=>i),c=t.cells;
  let spots=t.water?cells:k==='water'?[...cells.filter(i=>c[i].o==='pond'&&(c[i].w||0)<6),...cells.filter(i=>c[i].o==='leaves'&&c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].g==='soil'&&!c[i].w),...cells.filter(i=>c[i].o==='dish')]:

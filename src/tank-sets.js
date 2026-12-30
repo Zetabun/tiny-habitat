@@ -23,10 +23,10 @@ const setWet=k=>setIds.indexOf(k)>=SETLAND,setPay=k=>SETPAY[+setWet(k)],setAt=k=
 const setsReady=()=>settledIn()&&state.known.length>3,setsShut=()=>introOpen('sets')?'':state.known.length>3?'Tank sets open very soon':'Find 4 species first';
 // The ground or backdrop first, then the pieces, each with whether this tank has it.
 function setParts(t,k){
- let [,base,parts]=tankSets[k],own=new Set(t?.cells.map(a=>a.o)),wet=setWet(k),fits=t&&!!t.water===wet;
+ let [,base,parts]=tankSets[k],own=new Set(t?.cells.map(a=>a.o)),wet=setWet(k),fits=t&&!!t.water===wet&&!(wet&&t.salt);
  return [[base,!!fits&&(wet?sceneOf(t)===scenes[base]:t.cells.filter(a=>base==='soil'?loamy(a):a.g===base).length>=SETGROUND)],...parts.map(o=>[o,!!fits&&own.has(o)])]
 }
-const setHas=(t,k)=>setParts(t,k).filter(a=>a[1]).length,setOf=t=>t?.pet?.name&&introOpen('sets')?setIds.find(k=>setWet(k)===!!t.water&&setHas(t,k)===SETPIECES)||'':'';
+const setHas=(t,k)=>setParts(t,k).filter(a=>a[1]).length,setOf=t=>t?.pet?.name&&introOpen('sets')?setIds.find(k=>setWet(k)===!!t.water&&!t.salt&&setHas(t,k)===SETPIECES)||'':'';
 // Why a set cannot be made yet. Its pieces reach the shop with the places they come from.
 function setWhy(k){
  if(setAt(k))return '';if(setWet(k))return fishOpen()?'':'Fish tanks come first. Find 6 species';

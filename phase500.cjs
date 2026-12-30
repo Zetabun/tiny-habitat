@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -41,7 +41,7 @@ function run(){
  }
  function moments(t,secs=300,step=.15){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
  // ---- Nine kinds, with everything a kind needs.
- {assert.equal(ids.length,16);assert.equal(extra.length,9);assert.equal(keys(breeds).length,7);
+ {assert.equal(ids.length,19);assert.equal(extra.length,9);assert.equal(keys(breeds).length,7);
  for(let id of extra){assert(isFish(id)&&sprites[id+' beat']&&sprites[id+' eyes shut beat'],id);assert.equal(sprites[id].join('').replace(/[^w]/g,'').length>2,true,id+' has an eye');assert.equal(sprites[id][0].length,sprites[baseOf(id)][0].length,id+' is as wide as its group');
  assert(aquatic.includes(kindLikes[id]),id+' likes something that goes under water');assert.notEqual(sprites[id].join(),sprites[id+' eyes shut'].join())}
  // Each coat shows on each kind, and the natural colours too.
@@ -79,6 +79,6 @@ function run(){
  steadyDice(()=>{for(let id of extra){let k=baseOf(id),t=couple(k,{breed:breedOf(id)});assert(canPair({...t,mate:null},t.mate),id);assert(!canPair({...t,mate:null},{...t.mate,breed:breedOf(id)%3+1}),id);let kid=childOf(t.pet,t.mate);assert.equal(idOf(kid),id);laid(t);every(layout);for(let v of ['pet','care','stats','fit','likes','journal','tree','mate']){show(v);every(layout)}dismiss();ok()}});
  {fresh();state.known=kinds.slice();for(let k of ['Stickleback','Minnow','Bullhead']){state.sorts={};openSorts(k);assert(sees('1 of 4 kinds found'));let c=state.coins;for(let i of [1,2,3])caughtOne(k,{breed:i});state.wild.carrier=[];assert.equal(state.coins,c+75+SORTPAY);openSorts(k);assert(sees('4 of 4 kinds found'));every(layout);tap('Frog kinds');assert.equal(sortKind,'Frog');cardsAt=-99;dismiss();draw()}
  checkCards();show('cards');cardPage=kindPages();assert(sees('Kinds 1/'+sortPages()));tap('Next page');assert(sees('Kinds 2/'+sortPages()));every(layout);tap('Next page');assert.equal(cardPage,starPage());tap('Previous page');assert(sees('Kinds 2/'));
- for(let id of extra){assert.equal(pageOf(id+':0'),kindPages()+1);cardID=id+':0';state.cards.got[cardID]??=1;openCard(id+':0');every(layout)}assert.equal(pageOf('star:all frog'),kindPages());assert.equal(pageOf('star:all minnow'),kindPages()+1);assert.equal(cardIds.length,170);ok()}
+ for(let id of extra){assert.equal(pageOf(id+':0'),kindPages()+1);cardID=id+':0';state.cards.got[cardID]??=1;openCard(id+':0');every(layout)}assert.equal(pageOf('star:all frog'),kindPages());assert.equal(pageOf('star:all minnow'),kindPages()+1);assert.equal(cardIds.length,182);ok()}
  console.log('Phase 50 passed');
 }

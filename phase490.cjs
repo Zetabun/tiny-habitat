@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -71,9 +71,9 @@ function run(){
  for(let k of ['Perch','Crucian carp','Arctic char']){let t=couple(k);assert(canPair({...t,mate:null},t.mate));assert(wrap(nestFacts[k],164).length<=3)}
  console.log('Eels passed');
  // ---- The Moonlit album has a page for land and one for water.
- {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),20);every(layout);tap('Water critters');assert.equal(n(),7);every(layout);tap('Land critters');assert.equal(n(),20);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
+ {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),20);every(layout);tap('Water critters');assert.equal(n(),10);every(layout);tap('Land critters');assert.equal(n(),20);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
  // ---- Real maps, facts and the graph.
- for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>40&&on('europe')>300,k+' maps');assert(redList[k]&&reserveSpots[k]&&groupFor(k));for(let q of nature[k].slice(0,3))assert(q)}
+ for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>(isSea(k)?35:40)&&on('europe')>300,k+' maps');assert(redList[k]&&reserveSpots[k]&&groupFor(k));for(let q of nature[k].slice(0,3))assert(q)}
  assert.equal(redList.Eel[0],'CR');for(let k of fish){fresh();state.known=kinds.slice();let q=groupFor(k),r=state.reserve??=newReserve(noon-60*DAY),was=storyAt(q,clock);log(k).relics.push({name:'Fern',at:clock-9*DAY,gift:'Lily pad'});r.homes[k]=(r.homes[k]||0)+3;assert(storyAt(q,clock)>=was,k);openHistory(q);every(layout);openRed(k);for(factTab of [0,1,2])every(layout);factTab=0;dismiss()}
  // ---- Every coat shows on every critter: at least a third of the body changes, and no two coats look alike.
  for(let id of kinds){let body=sprites[id].join('').replace(/[.kw]/g,''),seen=[0,1,2,3,4,5].map(coat=>[...body].map(c=>({...tints[id],...palette(coat)})[c]||P[c]).join());

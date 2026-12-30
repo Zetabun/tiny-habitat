@@ -131,7 +131,7 @@ function moveIn(t,p){
  changeView('home',i);fx('win');if(t.shoal?.includes(p)){if(!p.name){p.name=freshName(p);entry(p);save()}if(!state.wild?.shoal)openShoal();return notify(p.name+' joined the shoal!')}if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
 }
 function pairScene(p,m,y,happy){
- let x=X-85;frame(x,y,170,66,'t','n','v');if(isFish(p.kind)){ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit&&m?.moonlit);ctx.restore()}else{box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m')}
+ let x=X-85;frame(x,y,170,66,'t','n','v');if(isFish(p.kind)){ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit&&m?.moonlit,p.kind);ctx.restore()}else{box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m')}
  petSprite(p,X-38,y+32+sin(T*2),2);if(m){petSprite(m,X+38,y+32+cos(T*2),2,true);spr('heart',X,y+24+round(sin(T*3)*2),happy?2:1,false,happy?{}:paleHeart)}
  else{spr(idOf(p),X+38,y+32,2,true,Object.fromEntries(keys(P).map(q=>[q,'t'])));txt('?',X+38,y+24,'w','center',2)}
  for(let [a,d] of [[p,-1],[m,1]])if(a){let s=a.name||within(kindOf(a),a.kind,76);box(X+d*40-floor(tw(s)/2)-3,y+52,tw(s)+6,11,'n');txt(s,X+d*40,y+54,'w')}
@@ -146,13 +146,13 @@ function seekCard(t,q,z,out,v){
  textBlock(wet?'Put a jar of water from '+petName(p)+' in the fish trap, and only a grown '+other+' will come.':'Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
  [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?wet?'You need a fish trap first':'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
-// Eels never pair. This says why, and what a player can do for them instead.
+// Eels and beadlet anemones never pair. This says why, and what a player can do for them instead.
 function lonerView(t,p){
  let y=modalBox(331,'Happy alone'),x=X-85,who=petName(p);
- frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit);petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
- let v=y+78;v+=textBlock(who+' will not look for a partner here. No eel ever does in a tank.',X,v,164,'b')*11+7;
- frame(x,v,170,92,'#dff0f2','s','w');spr('map',x+18,v+21,1);txt('The longest journey',X+12,v+8,'z');textBlock('One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.',X,v+34,158,'b','center',11);v+=99;
- textBlock('Raise '+who+' well, then set it free. Every eel in the reserve helps your story.',X,v,164,'j');
+ frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit,p.kind);if(isSea(p.kind))fishArt(p,X,y+44,2,false);else petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
+ let v=y+78;v+=textBlock(who+(isSea(p.kind)?' does not need a partner. An anemone can raise a family all alone.':' will not look for a partner here. No eel ever does in a tank.'),X,v,164,'b')*11+7;
+ frame(x,v,170,92,'#dff0f2','s','w');let sea=isSea(p.kind);spr(sea?'mussels':'map',x+18,v+21,1);txt(sea?'Puffed out like bubbles':'The longest journey',X+12,v+8,'z');textBlock(sea?'Its young grow inside it. One day it puffs them out into the water, already tiny anemones, and each one finds a rock of its own. That only happens in the wild.':'One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.',X,v+34,158,'b','center',11);v+=99;
+ textBlock('Raise '+who+' well, then set it free. Every '+(sea?'anemone':'eel')+' in the reserve helps your story.',X,v,164,'j');
  btn('Real facts',x,y+261,55,27,()=>openRed(p.kind,'pair'),'gold');btn('To carrier',x+57,y+261,57,27,()=>moveOut(t,p),'gold');btn('Done',x+116,y+261,54,27,dismiss,'green')
 }
 function pairView(){

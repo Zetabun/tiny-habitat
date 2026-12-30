@@ -23,6 +23,7 @@ function run(){
  const obj=(i,o,w=0)=>Object.assign(t.cells[i],{o,at:clock-7*HR,w,dry:clock+DAY,vigour:100,yieldPct:100});
  if(isFish(kind)){
  t.water=1;t.cells.forEach((a,i)=>a.g=i<8?'sand':'gravel');obj(1,'pondweed');obj(2,'crowfoot');obj(3,'pondweed');obj(4,'duckweed');obj(9,'riverstones');obj(10,'riverstones');obj(11,'cobbles');obj(12,'slab');obj(5,'driftwood');obj(6,'rock');obj(14,'shell');if(kind==='Crucian carp'){obj(13,'pondweed');obj(16,'pondweed')}if(kind==='Arctic char'){t.cool={lv:3};obj(13,'cobbles')}
+ if(isSea(kind)){for(let a of t.cells)delete a.o;t.salt=true;t.cells.forEach((a,i)=>a.g=i<8?'sand':'gravel');['wrack','sealettuce','rock','mussels','rock','seashelf','barnacles','seashelf'].forEach((o,i)=>obj(i+1,o))}
  }else if(kind==='Spider'){
  obj(1,'branch');obj(2,'twigs');obj(3,'heather');obj(4,'log');obj(5,'leaves');obj(6,'log')
  }else if(kind==='Gecko'){

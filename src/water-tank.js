@@ -1,10 +1,11 @@
 // Water tanks for fish: buying one, the filter, clean water, how it looks and how fish swim.
+// Seawater and everything else about rock pools is in sea-tank.js.
 // t.water is 1 in a water tank and 0 in one that was drained again, so nobody pays twice. Ordinary tanks do not have it.
 // Rows 5 to 7 of the tiles are the river bed, row 0 is the surface, and everything between is open water.
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
 const fishOpen=(s=state)=>s.known.length>=6||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
-function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!isFish(p.kind))))}
+function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!waterFits(t,p.kind)))&&(t.salt==null||typeof t.salt==='boolean'&&t.water!=null))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
 function fillTank(t){
@@ -13,7 +14,7 @@ function fillTank(t){
  // Whatever stood in the tank goes back to its supplies.
  t.cells.forEach((a,i)=>{for(let n=0;n<2;n++)if(a.ref==null&&(a.o||a.g))pack(t,i)});
  t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.life;delete t.album;
- t.water=t.water?0:1;tool='';fx(t.water?'splash':'tap');save();return true
+ t.water=t.water?0:1;if(t.salt)t.salt=false;tool='';fx(t.water?'splash':'tap');save();return true
 }
 function openWaterTank(){let t=tank();if(!t)return;show(t.water?'watercare':'watertank')}
 function buyFilter(t){
@@ -46,8 +47,9 @@ function wetPlace(t,k,i){
  let a=t.cells[i];
  if(k==='water')return 'Change the water in Care';
  if(!aquatic.includes(k))return 'Not for a water tank';
+ if(wrongWater(t,k))return t.salt?stock[k][0]+' needs fresh water':stock[k][0]+' needs seawater';
  if(afloat.includes(k))return !surfaceTile(i)?stock[k][0]+' floats on top':a.o?'There is already an item here':'';
- if(!bedTile(i))return 'Put it on the river bed';
+ if(!bedTile(i))return t.salt?'Put it on the sea bed':'Put it on the river bed';
  if(layable(k))return a.g?'Pack this ground first':'';
  let all=footprint(k,i);if(all.some(j=>!t.cells[j]))return 'Needs '+hideouts[k].w+' tiles side by side';
  if(all.some(j=>j!==i&&t.displays?.some(d=>d.i===j)))return 'Move the displayed find first';
@@ -64,10 +66,11 @@ function wetTile(t,x,y){
 // ---- Drawing.
 const waterInk=scenes.river.ink;
 function pebbleBed(t){
- let {l,top,w,h}=area(t),r=rng(5512),y=top+BED*16-7;
- rect(l,y+3,w,h-BED*16+4,'#8a7d6c');
- for(let u=0;u<w;u++){let v=y+round(2+1.6*sin(u/13)+sin(u/5));rect(l+u,v,1,8,'#9c8e79');dot(l+u,v,'#c4b596')}
- for(let i=0;i<190;i++){let u=l+r(w),v=y+5+r(h-BED*16+2);rect(u,v,1+r(3),1,['#a99b84','#77695b','#bcae92','#6b6673'][r(4)])}
+ let {l,top,w,h}=area(t),r=rng(5512),y=top+BED*16-7,sea=t.salt,mud=sea?['#a5917a','#b7a288','#dcc9a4','#c4b191','#93806d','#d6c4a2','#8d8794']:['#8a7d6c','#9c8e79','#c4b596','#a99b84','#77695b','#bcae92','#6b6673'];
+ rect(l,y+3,w,h-BED*16+4,mud[0]);
+ for(let u=0;u<w;u++){let v=y+round(2+1.6*sin(u/13)+sin(u/5));rect(l+u,v,1,8,mud[1]);dot(l+u,v,mud[2])}
+ for(let i=0;i<190;i++){let u=l+r(w),v=y+5+r(h-BED*16+2);rect(u,v,1+r(3),1,mud[3+r(4)])}
+ if(sea)seaBedBits(l,y,w,h-BED*16);
  for(let [i,a] of t.cells.entries()){
   if(!a.g||!bedTile(i))continue;
   let [x,v]=tilePoint(i),q=rng(i*91+7);x-=10;v-=8;let sand=a.g==='sand';
@@ -116,7 +119,7 @@ const w0=160;
 function wetTint(t,l,y,w,h){let d=(t.soiling||0)/100;if(d>.08)alpha(min(.5,d*.55),()=>rect(l,y,w,h,'#7d8f3e'))}
 function paintWater(t,c,build,mini){
  let {l,top,w,h,z}=area(t),head=top-z,y=head+max(8,round(z*.4)),deep=top+h-y,night=clockPhase()==='Night';
- still(t,'pool',JSON.stringify([build,y,t.scene||0,t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
+ still(t,'pool',JSON.stringify([build,y,t.scene||0,t.salt||0,t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
   rect(l,head,w,z+h+2,'#d9f3ea');
   sceneOf(t).ink.forEach((k,i)=>{let v=y+round(deep*i/6),n=Math.ceil(deep/6)+1;rect(l,v,w,n,k);if(i)for(let u=0;u<w;u+=3)rect(l+u+i%2,v-1-(u*7+i)%3,2,1,k)});
   // What is far off, from the backdrop.
@@ -139,7 +142,7 @@ function paintWater(t,c,build,mini){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o))seaPlantArt(a.o,i,now()-a.at,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
@@ -156,10 +159,13 @@ function paintWater(t,c,build,mini){
 let changedAt=-9;
 const playing=new WeakMap();
 // ---- Families. The fathers of these kinds look after the eggs, in the wild as well.
-const eggDads=['Stickleback','Bullhead'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.pet,t.mate].find(p=>p?.gender==='Male'&&eggDads.includes(p.kind));
+// A shore crab is the one mother among them.
+const eggDads=['Stickleback','Bullhead','Shanny','Shore crab'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.pet,t.mate].find(p=>eggDads.includes(p?.kind)&&p.gender===(p.kind==='Shore crab'?'Female':'Male'));
 // Sticklebacks glue weed into a nest, minnows lay among clean gravel and bullheads use the hollow under a stone.
 function wetNestArt(k,x,y,s=1){
  if(k==='Bullhead'){spr('riverstones',x,y-2*s,s);return}
+ if(k==='Shanny'){spr('seashelf',x,y-2*s,s);return}
+ if(k==='Shore crab'){oval(x,y+5*s,13*s,3*s,'#2a344266');for(let e of [-1,1])spr('wrack',x+e*8*s,y-s,s,e<0);return}
  // Perch and crucian carp hang their eggs on water plants.
  if(k==='Perch'||k==='Crucian carp'){oval(x,y+5*s,12*s,3*s,'#2a344266');for(let e of [-1,0,1])spr('pondweed',x+e*8*s,y-(e?1:4)*s,s);return}
  oval(x,y+3*s,13*s,4*s,'#2a344266');
@@ -172,7 +178,7 @@ function wetNestArt(k,x,y,s=1){
  for(let j=0;j<13;j++){let u=x+(j*7%27-13)*s,v=y+(abs(j*7%27-13)>8?j%2-1:3+j%3-1)*s;rect(u-s,v,3*s,2*s,j%2?'#b9b4b6':'#8d8a93');rect(u-s,v,2*s,s,'#d6cfc4')}
 }
 function wetNest(t){
- let [x,y]=nestSpot(),k=t.brood.child.kind,low=k==='Bullhead';wetNestArt(k,x,y);eggArt(k,x+(low?1:0),y+(low?4:-3));
+ let [x,y]=nestSpot(),k=t.brood.child.kind,low=bedFish.includes(k);wetNestArt(k,x,y);eggArt(k,x+(low?1:0),y+(low?4:-3));
  for(let j=0;j<2;j++){let f=(T*.4+j/2)%1;alpha(1-f,()=>bubble(x+7+j*3,y-4-f*16,1))}
  if(sin(T*1.7)>.3)spr('heart',x+10,y-16-round(sin(T*1.7)*3))
 }
@@ -180,6 +186,7 @@ function wetNest(t){
 function poolRoof(t){let {top,z}=area(t);return top-z+max(8,round(z*.4))}
 // Every so often it stops for the habit that is all its own, beside whatever that needs.
 function swimSpot(t,p,n,sleep){
+ if(rooted(p))return rockSpot(t,p,n);
  let own=!sleep&&signTurn(n,p)&&canSign(p)&&signatureOf(p);
  if(own?.at){
   let i=signTile(t,p,n);if(i<0)return swimRoute(t,p,n,sleep);
@@ -194,7 +201,7 @@ function swimRoute(t,p,n,sleep){
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
  if(t.brood&&n%2===0&&fanning(t.host||t)===p){let [x,y]=nestSpot();return [x+15,low?y+4:y-7,'nest']}
  if(!sleep){let i=toyTile(t,p,n);if(i>=0)return toySpot(t,p,i)}
- let homes=t.cells.flatMap((a,i)=>a.o&&(hideouts[a.o]||low?dens.includes(a.o)||['rock','slab','driftwood'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
+ let homes=t.cells.flatMap((a,i)=>a.o&&(hideouts[a.o]||low?dens.includes(a.o)||['rock','slab','driftwood','wrack','sealettuce','barnacles','mussels'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
  if(isTile(spot)&&(bedTile(spot)||surfaceTile(spot))&&n%7===3&&(!low||bedTile(spot)))return at(spot);
  if(homes.length&&(low?n%3:n%3===1))return at(homes[(n+p.seed)%homes.length]);
  let u=sin(n*2.4+p.seed),v=cos(n*3.8+p.seed);
@@ -203,8 +210,9 @@ function swimRoute(t,p,n,sleep){
 }
 function swim(t,close){
  let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
+ if(rooted(p))return stayPut(t,p,s,u,close,busy);
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into,at]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:to==='toy'?.3:p.kind==='Bullhead'?.24:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=p.kind==='Bullhead'?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into,at]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:to==='toy'?.3:['Bullhead','Shanny'].includes(p.kind)?.24:p.kind==='Shore crab'?.42:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=['Bullhead','Shanny'].includes(p.kind)?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
  if(!low&&!sleep&&!go&&to!=='den'){x+=sin((u-e)*9)*2.5}
@@ -234,8 +242,10 @@ function swim(t,close){
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.
-for(let k of fishKinds.flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
+// The crab and the anemone have pictures of their own for this.
+for(let k of fishKinds.filter(k=>!['Shore crab','Beadlet anemone'].includes(k)).flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
 function fishArt(p,x,y,s,flip,sleep,quick){
+ if(['Shore crab','Beadlet anemone'].includes(p.kind))return poolArt(p,x,y,s,flip,sleep,quick);
  let beat=!sleep&&floor(T*(quick?9:3.2)+(p.seed||0)%5)%2;
  petSprite(beat?{...p,pose:' beat'}:p,x,y,s,flip,{},sleep)
 }
@@ -249,13 +259,13 @@ function fishMoves(t,m,x,z,s){
  if(m.action===1&&k==='Eel'){y+=round(sin(T*5)*1.5);for(let j=0;j<4;j++){let f=(T*.8+j/4)%1;alpha(.5*(1-f),()=>rect(x-d*(10+f*14)*s,z+(sin(f*7+T*4)*3)*s,3,1,'w'))}}
  if(m.action===0&&k==='Arctic char')for(let j=0;j<3;j++)alpha(.45,()=>rect(x-d*(13+j*5+T*9%5)*s,y-3+j*3,4*s,1,'w'));
  if(m.action===1&&k==='Arctic char')alpha(.35+.2*sin(T*4),()=>oval(x-s,y+2*s,9*s,3*s,'o'));
- fishArt(p,x,y,s,m.flip,m.sleep,m.go);
+ if(isSea(k))poolMoves(p,m,x,z,s,d);else fishArt(p,x,y,s,m.flip,m.sleep,m.go);
  // A bold perch lifts the spines on its back.
  if(k==='Perch'&&m.action===0){let up=round(2+sin(T*6)*1.4);for(let j=0;j<4;j++)rect(x+d*(j*2-4)*s,y-(6+up-abs(j-1))*s,1,(up+1)*s,j%2?'a':'j')}
  if(k==='Perch'&&m.action===1)alpha(.3,()=>{for(let j=0;j<4;j++)rect(x+(j*7-11)*s,y-9*s,2,17*s,'#1d3b3a')});
  if(k==='Bullhead'&&m.action===0){let f=.5+.5*sin(T*5);rect(x+d*3*s-s,z+3*s,3*s,round((1+f*2)*s),'f');rect(x+d*3*s-s,z+3*s+round((1+f*2)*s),3*s,1,'d')}
- if(m.action===0&&k!=='Bullhead'||T%7<1.6&&!m.sleep)puff(m.action===0?3:2,1);
- if(m.sleep&&T%9<3)puff(1,1);
+ if(m.action===0&&k!=='Bullhead'&&!isSea(k)||k==='Shore crab'&&m.action===1||T%7<1.6&&!m.sleep&&k!=='Beadlet anemone')puff(m.action===0?3:2,1);
+ if(m.sleep&&T%9<3&&k!=='Beadlet anemone')puff(1,1);
  if(m.responding&&(p.trait==='Playful'||p.bond>=32))spr('heart',x,z-13);
  return true
 }
@@ -268,9 +278,9 @@ function tankPicture(x,y,wet){
 }
 function waterTankView(){
  let t=tank();if(!t)return dismiss();if(t.water)return show('watercare');
- let own=t.water===0,why=waterBlock(t),y=modalBox(312,'Water tank'),x=X-85;
+ let own=t.water===0,seaside=seaOpen(),why=waterBlock(t),y=modalBox(312,'Water tank'),x=X-85;
  frame(x,y,170,66,'w','d','g');tankPicture(x+5,y+5,false);tankPicture(x+91,y+5,true);spr('goto',X,y+33);
- textBlock('Fill an empty tank with water and it becomes a home for river fish.',X,y+73,162,'b');
+ textBlock(seaside?'Fill it with water for river fish. After that, sea salt can make it a rock pool.':'Fill an empty tank with water and it becomes a home for river fish.',X,y+73,162,'b');
  frame(x,y+100,170,82,'#dff0f2','s','w');
  [['drop','Clean water, so no dish to fill'],['filterBox','A filter helps to keep it clear'],['temp','Water is 2°C cooler than air'],['crate','Its items go to My supplies']].forEach(([s,a],i)=>{ctx.save();ctx.beginPath();ctx.rect(x+4,y+103+i*19,17,18);ctx.clip();spr(s,x+13,y+112+i*19);ctx.restore();txt(a,x+24,y+109+i*19,'n','left')});
  txt('For '+bayName().toLowerCase()+'. '+(own?'You already own this one.':'You have '+state.coins+' coins.'),X,y+189,'c');
@@ -281,12 +291,12 @@ function waterTankView(){
 // Looking after the water.
 function waterCareView(){
  let t=tank();if(!t?.water)return dismiss();
- let n=round(100-(t.soiling||0)),y=modalBox(326,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
- frame(x,y,170,62,'w','d','g');rect(x+5,y+6,52,50,'k');rect(x+6,y+7,50,48,'#d9f3ea');waterInk.slice(0,5).forEach((k,i)=>rect(x+6,y+14+i*8,50,9,k));ripples(x+6,y+14,50);
+ let spare=!t.pet&&!t.egg&&!t.gone&&!t.plan&&seaOpen(),n=round(100-(t.soiling||0)),y=modalBox(spare?350:326,t.salt?'Seawater':'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
+ frame(x,y,170,62,'w','d','g');rect(x+5,y+6,52,50,'k');rect(x+6,y+7,50,48,'#d9f3ea');sceneOf(t).ink.slice(0,5).forEach((k,i)=>rect(x+6,y+14+i*8,50,9,k));ripples(x+6,y+14,50);
  if(t.pet)fishArt(t.pet,x+31,y+35+round(sin(T*1.7)*2),1,false,sleepAt(t.pet,now()));wetTint(t,x+6,y+15,50,40);bubble(x+14,y+50-round(T*8%30),1);
  txt(clearWord(n),x+66,y+8,n>=CLOUDY?'j':'r','left',2);rect(x+66,y+27,96,8,'b');rect(x+67,y+28,94,6,'p');rect(x+67,y+28,round(94*n/100),6,n>=CLOUDY?'q':'r');rect(x+67+round(94*CLOUDY/100),y+26,1,10,'k');
  txt(n+'% clean',x+66,y+41,'b','left');txt(rate>0?'Falling':n>=100?'Steady':'Clearing',x+162,y+41,rate>0?'c':'j','right');
- textBlock(n<CLOUDY?'Cloudy water is no fun for fish. It never makes them ill, but they grow more slowly until it clears.':rate>0?'Fish cloud the water a little every hour. It needs to stay above 50%.':t.filter?'The filter is keeping up nicely.':t.pet?'The water is as clear as it can be.':'Fresh and ready. Once a fish moves in, it clouds the water a little every hour.',X,y+70,164,'b','center',10);
+ textBlock(n<CLOUDY?'Cloudy water is no fun'+(t.salt?'':' for fish')+'. It never makes them ill, but they grow more slowly until it clears.':rate>0?(t.salt?'Its animals':'Fish')+' cloud the water a little every hour. It needs to stay above 50%.':t.filter?'The filter is keeping up nicely.':t.pet?'The water is as clear as it can be.':'Fresh and ready. Once somebody moves in, it clouds the water a little every hour.',X,y+70,164,'b','center',10);
  btn(have?'Change some water':'Get water',x,y+105,170,32,()=>{if(!have)return openShop('water');changeWater(t)},n>95?'off':'green','drop');hits.at(-1).label='Change some water';
  txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
  frame(x,y+155,170,64,t.filter?'#e8f4c8':'w',t.filter?'j':'d',t.filter?'m':'g');box(x+5,y+160,26,26,'c');box(x+6,y+161,24,24,'u');spr('filterBox',x+18,y+173);
@@ -296,7 +306,8 @@ function waterCareView(){
  let empty=!t.pet&&!t.egg&&!t.gone&&!t.plan;
  btn('Status',x,y+225,48,26,()=>show('stats'),'gold');hits.at(-1).label='Tank status';btn('Backdrop',x+50,y+225,62,26,openScenes,'gold');hits.at(-1).label='Backdrops';
  if(empty)btn('Drain it',x+114,y+225,56,26,()=>ask('Drain this tank? Its items go back to your supplies. You can fill it again for free.',()=>{if(fillTank(t))dismiss()}),'gold');else btn(mess?'Clean':'Tidy',x+114,y+225,56,26,()=>{if(!t.chores.length)return notify('All tidy!');task=t.chores[0];tool='brush';dismiss()},mess?'gold':'off');hits.at(-1).label=mess?'Clean up':'All tidy';
- btn('How fish live',x,y+256,84,27,()=>openHelp('fish'),'gold');btn('Done',X+1,y+256,84,27,dismiss,'green')
+ btn(t.salt?'How pools work':'How fish live',x,y+256,84,27,()=>openHelp(t.salt?'sea':'fish'),'gold');btn('Done',X+1,y+256,84,27,dismiss,'green');
+ if(spare)btn(t.salt?'Back to fresh water':'Make it seawater',x,y+285,170,23,openSeaTank,'gold','drop')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.
 const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap and set it at the Brook. It works like any other trap.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
@@ -320,7 +331,8 @@ function fishNewsView(){
  btn('Got it',x,y+274,170,24,dismiss,'gold')
 }
 // The river as a picture, for cards.
-function riverScene(x,y,w,h,dark){
+function riverScene(x,y,w,h,dark,kind){
+ if(kind&&isSea(kind))return seaScene(x,y,w,h,dark);
  waterInk.forEach((k,i)=>rect(x,y+floor(i*h/6),w,Math.ceil(h/6)+1,k));rect(x,y,w,4,'#d9f3ea');ripples(x,y+4,w);
  let bed=y+h-12;rect(x,bed,w,12,'#8a7d6c');for(let i=0;i<w;i++)rect(x+i,bed-1+round(sin(i/9)),1,2,'#a99b84');for(let i=0;i<34;i++)rect(x+(i*37)%(w-2),bed+3+(i*5)%8,2,1,i%2?'#77695b':'#c4b596');
  for(let [u,o] of [[12,'pondweed'],[w-13,'crowfoot'],[w-34,'pondweed']])wetPlant(null,u,{o,at:0},x+u,bed+2);spr('riverstones',x+38,bed+1);

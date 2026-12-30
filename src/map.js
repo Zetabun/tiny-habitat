@@ -475,7 +475,7 @@ function mapView(){
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
  let wet=wetSpot(s),[name,icon]=sites[s],land=wet?fishPool(s):sites[s][3],pool=!wet&&fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
- txt(name,X-78,v+6,'j','left');let edge=pool===land?78:36;txt(track.spot===s?'Fresh tracks!':s===ROCKPOOL?tideNote(true):areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+edge,v+6,track.spot===s?'r':s===ROCKPOOL&&seaAt().low?'s':'c','right');
+ txt(name,X-78,v+6,'j','left');let edge=pool===land?78:36;txt(track.spot===s?'Fresh tracks!':s===ROCKPOOL?tideNote(true).replace(pool===land?'':' tide',''):(pool!==land&&areaOf(s)===4?'Shore':areas[areaOf(s)].name)+'  '+seen+'/'+land.length,X+edge,v+6,track.spot===s?'r':s===ROCKPOOL&&seaAt().low?'s':'c','right');
  land.forEach((i,k)=>{
  let u=X-80+k*40,known=state.known.includes(kinds[i]),n=w.tally?.[kinds[i]]||0;
  frame(u,v+18,39,43,known?'#e1f3bc':'p',track.spot===s&&track.kind===kinds[i]?'r':'d','h');
@@ -694,7 +694,7 @@ function nightView(){
     txt(old?'Follow its story':(q.j===FISHTRAP?trapTypes[3][0]:trapTypes[q.j][0].split(' ')[1].replace(/^./,c=>c.toUpperCase()))+' and '+lures[q.b][0].toLowerCase(),x+34,v+26,'c','left');
     btn('Go',x+136,v+6,31,25,()=>goTrip(k),'green');hits.at(-1).label='Find '+name+(known?'':' '+(nightPage*5+i+1))
    }else{
-    let home=old?-1:areaOf(spotsFor(kinds.indexOf(k))[0]),brook=isFish(k)&&home<LANDS,need=old?TALES:brook?6:areas[home].need;
+    let home=old?-1:areaOf(spotsFor(kinds.indexOf(k))[0]),brook=isFish(k)&&!isSea(k)&&home<LANDS,need=old?TALES:brook?6:areas[home].need;
     txt(old?'Deep wood':brook?'Brook':areas[home].name,x+34,v+15,'c','left');txt('Opens at '+need+' species',x+34,v+26,'c','left');spr('lock',x+151,v+18)
    }
   });
@@ -724,7 +724,7 @@ function tidesView(){
  let v=top+tall+19;list.slice(0,2).forEach(([a,b],i)=>{let u=X-85+i*86,on=a<=n;frame(u,v,84,31,on?'#e1f3bc':'w',on?'j':'d','h');txt(on?'Low tide now':i&&!q.low||i===1?'Then':'Next low tide',u+42,v+5,on?'j':'c');txt((on?'until ':clockText(a)+' to ')+clockText(b),u+42,v+17,'b')});
  frame(X-85,v+35,170,50,'#2b2f66','z','#7f8fdc');moonDisc(X-64,v+60,13,age);
  txt(moonNames[round(age*8)%8],X-43,v+41,'g','left');textBlock(q.spring?'A strong pull. The sea goes out further, so beach finds are more likely.':'The sea goes out furthest at a new or full moon.',X-43,v+53,122,'w','left',10);
- textBlock('Set a trap at the Rock pool while the tide is low. '+(met('Hermit crab')?'Hermit crabs are':'A shy beach critter is')+' at least 3 times as likely then.',X,v+91,164,'b','center',10);
+ textBlock('Set a trap at the Rock pool while the tide is low. '+(tideKinds.filter(met).length>1?'Several shore animals are':met('Hermit crab')?'Hermit crabs are':'A shy beach critter is')+' at least 3 times as likely then.',X,v+91,164,'b','center',10);
  btn('Back',X-85,y+264,84,27,()=>show(tideFrom),'gold');btn('Rock pool',X+1,y+264,84,27,()=>{if(state.wild?.set)return show('wild');spotID=ROCKPOOL;openForest()},'green','shell')
 }
 function oddsView(){
@@ -736,12 +736,12 @@ function oddsView(){
  let step=pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
+ txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
  if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });
  txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':dawnTrip()?'The first trap today always works':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
- if(spotID===ROCKPOOL){let q=seaAt();frame(X-85,y+180,170,32,q.low?'y':'w',q.low?'j':'d','h');spr('drop',X-74,y+195);txt(tideNote(),X-64,y+185,'b','left');txt(q.low?(met('Hermit crab')?'Hermit crabs are ':'One visitor is ')+crabLuck()+' times as likely':'The pool is under water for now',X-64,y+198,q.low?'j':'c','left');hit('Tide times',X-85,y+180,170,32,openTides)}
+ if(spotID===ROCKPOOL){let q=seaAt();frame(X-85,y+180,170,32,q.low?'y':'w',q.low?'j':'d','h');spr('drop',X-74,y+195);txt(tideNote(),X-64,y+185,'b','left');txt(q.low?(trapID===FISHTRAP?'Two are ':met('Hermit crab')?'Hermit crabs are ':'One visitor is ')+crabLuck()+' times as likely':'The pool is under water for now',X-64,y+198,q.low?'j':'c','left');hit('Tide times',X-85,y+180,170,32,openTides)}
  else textBlock(seasonOpen()?'Traps, bait, tracks, weather and the season change who comes.':weatherOpen()?'Traps, bait, tracks and the weather change who comes.':'Approximate odds. Traps, bait and fresh tracks change who comes.',X,y+186,156);
  frame(X-85,y+214,170,29,'#2b2f66','z','#7f8fdc');spr('moon',X-72,y+228);txt(moonChance()>MOONLIT?'Moonlit chance is up to '+round(moonChance()*100)+'%':'1 catch in '+round(1/MOONLIT)+' is Moonlit',X-3,y+224,'w');frame(X+68,y+221,13,15,'w','k','w',1);txt('?',X+75,y+225,'z');hit('About Moonlit',X-85,y+214,170,29,()=>openMoon());
  btn('Map',X-85,y+250,56,31,()=>show('wild'),'gold');btn('To '+placeName(areaOf(spotID)).toLowerCase(),X-27,y+250,112,31,openForest,'green','basketTrap')

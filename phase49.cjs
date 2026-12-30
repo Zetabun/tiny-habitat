@@ -18,7 +18,7 @@ function run(){
  function tap(label){draw();let b=hits.find(q=>q.label===label);assert.ok(b,label+' absent '+hits.map(h=>h.label));b.fn();draw()}
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  function setup(t){
- if(isFish(t.pet.kind)){let k=t.pet.kind,g=['Eel','Crucian carp'].includes(k)?'sand':'gravel',a=t.cells[9]={o:{Bullhead:'riverstones',Eel:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles'}[k]||'pondweed',at:clock,g,vigour:60};t.soiling=20;t.cells[8]={g,at:clock};return a}
+ if(isFish(t.pet.kind)){let k=t.pet.kind,g=['Eel','Crucian carp'].includes(k)?'sand':'gravel',a=t.cells[9]={o:{Bullhead:'riverstones',Eel:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles','Shore crab':'wrack','Beadlet anemone':'mussels',Shanny:'barnacles'}[k]||'pondweed',at:clock,g:isSea(k)?'sand':g,vigour:60};t.soiling=20;t.cells[8]={g:isSea(k)?'sand':g,at:clock,...({'Beadlet anemone':{o:'rock'},Shanny:{o:'seashelf'}}[k])};return a}
  let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock'}[k];
  let a=t.cells[9]={o:main,at:clock,g:'soil',w:1,dry:clock+DAY,vigour:60};
  let b=t.cells[8]={g:'soil',o:'grass',at:clock,vigour:60};

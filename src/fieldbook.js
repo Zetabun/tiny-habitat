@@ -75,12 +75,12 @@ function bondGain(p,points){
  }
  if(p.bond>=65&&now()-p.born>=10*DAY)careAward(p,'Best friend',150)
 }
-const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale',Stickleback:'Red ribbon',Minnow:'Silver scale',Bullhead:'Smooth pebble',Perch:'Striped fin','Crucian carp':'Gold scale','Arctic char':'Ice pebble',Eel:'Sea glass ring'};
+const relics={Frog:'Lily pad',Snail:'Pearl shell',Woodlouse:'Tiny shield',Cricket:'Grass flute',Ladybird:'Spotted bead','Sand lizard':'Sun stone',Butterfly:'Silk ribbon',Hedgehog:'Acorn cap',Newt:'River charm',Firefly:'Tiny lamp','Field mouse':'Hazel cup',Toad:'Toadstone',Spider:'Silk spool',Gecko:'Wall charm','Hermit crab':'Tide charm',Scorpion:'Amber bead',Axolotl:'Coral comb',Earthworm:'Clay whistle','Moss sprite':'Green cap','Ember drake':'Warm scale',Stickleback:'Red ribbon',Minnow:'Silver scale',Bullhead:'Smooth pebble',Perch:'Striped fin','Crucian carp':'Gold scale','Arctic char':'Ice pebble',Eel:'Sea glass ring','Shore crab':'Barnacle button','Beadlet anemone':'Ruby bead',Shanny:'Tide pebble'};
 // What its home must have, in the same words as Its basics and Tank status. Warmth has a line of its own.
 function homeText(k){
- let c={...stats(newTank(now()))};if(isFish(k))c.water=1;
+ let c={...stats(newTank(now()))};if(isFish(k)){c.water=1;c.sea=+isSea(k)}
  let list=eggNeeds(k,c).filter(a=>a[0]!=='Warmth').map(([s,,n,low])=>s==='Clean water'?'clean water':low?n?s.toLowerCase()+' '+n+' or less':'no '+s.toLowerCase():['Moisture','Cover','Light','Greenery'].includes(s)?s.toLowerCase()+' '+n+'+':n>1?n+' '+s.toLowerCase():s.toLowerCase());
- if(isFish(k))list.unshift('water tank');let t=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]||'';return t[0].toUpperCase()+t.slice(1)
+ if(isFish(k))list.unshift(isSea(k)?'seawater tank':'water tank');let t=list.length>1?list.slice(0,-1).join(', ')+' and '+list.at(-1):list[0]||'';return t[0].toUpperCase()+t.slice(1)
 }
 // The first page about a species, in labelled parts: who it is, what it needs, habits to spot and how it grows.
 // Opened from a critter's own Journal button, the top of the page is about that critter. Otherwise it is the last one of its kind.

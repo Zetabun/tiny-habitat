@@ -20,7 +20,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  function caught(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -84,9 +84,9 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  for(let k in toys)if(!landToys[k]){let a=sprites[k];assert(a&&a.every(r=>r.length===a[0].length),k);assert(waterOnly.includes(k)&&aquatic.includes(k)&&stock[k]);assert(aisleNames.some(s=>aisles[s].includes(k)))}
  assert(fishKinds.every(k=>toys[favToys[k]]),'every fish has a favourite');assert.equal(new Set(fishKinds.map(k=>favToys[k])).size,4);
  {let t=deep();assert(!wetPlace(t,'hoop',44)&&wetPlace(t,'hoop',12));t.water=0;assert(canPlace(t,'hoop',44))}
- for(let kind of fishKinds)for(let k in toys)if(!landToys[k]){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
+ for(let kind of fishKinds)for(let k in toys)if(!landToys[k]&&(kind!=='Beadlet anemone'||k==='airstone')){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
  for(let i=0;i<9000;i++){T+=.1;let m=motion(t);assert(m.x>=A.l+8&&m.x<=A.l+A.w-8&&m.y>=poolRoof(t)+5&&m.y<=A.top+A.h,kind+' '+k);if(m.toy!=null){there++;assert.equal(m.toy,44);xs.push(m.x);ys.push(m.y);if(low)assert(m.y>=A.top+BED*16,'a bed fish stays low')}}
- assert(there>250,kind+' plays with '+k+': '+there);assert(max(...xs)-min(...xs)>(k==='airstone'?6:20),kind+' moves at the '+k);if(k===favToys[kind])assert(there>500,kind+' loves its '+k+': '+there)}
+ assert(there>250,kind+' plays with '+k+': '+there);assert(max(...xs)-min(...xs)>(kind==='Beadlet anemone'?-1:k==='airstone'?6:20),kind+' moves at the '+k);if(k===favToys[kind])assert(there>500,kind+' loves its '+k+': '+there)}
  {let t=resident('Perch');t.cells[44]={o:'paddle',at:clock};for(let i=0;i<9000&&motion(t).toy==null;i++)T+=.1;assert.equal(doing(t,t.pet),'Playing with the wheel');look()}
  // The favourite is found after an hour together, once for each species, and never given away.
  {let t=resident('Perch');t.cells[44]={o:'hoop',at:clock};steps(t,2);assert(!log('Perch').toy);assert(aboutItem(t,'paddle').includes('Who?'));t.cells[45]={o:'paddle',at:clock};steps(t,.5);assert(!log('Perch').toy);steps(t,1);assert.equal(log('Perch').toy,'paddle');assert(aboutItem(t,'paddle').includes('Loved by perch.'));

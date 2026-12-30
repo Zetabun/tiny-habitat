@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -40,7 +40,7 @@ function run(){
  function moments(t,secs=600,step=.1){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
  const ids=kinds.filter(k=>!isFish(k));
  // ---- Twenty habits. Each happens now and then, in the right place, and can be watched from start to end.
- {assert(ids.every(id=>signatures[id]&&habitArt[id]));assert.equal(keys(signatures).length,kinds.length+breedNames.length);let names=new Set(keys(signatures).map(k=>signatures[k].name));assert.equal(names.size,48,'No two habits share a name');
+ {assert(ids.every(id=>signatures[id]&&habitArt[id]));assert.equal(keys(signatures).length,kinds.length+breedNames.length);let names=new Set(keys(signatures).map(k=>signatures[k].name));assert.equal(names.size,51,'No two habits share a name');
  for(let id of ids){let g=signatures[id];assert(g.hint.length<75&&g.fact.length<75,id);assert(!/%/.test(g.hint+g.fact));for(let a of profileOf(id).acts)assert.notEqual(a,g.name);
  for(let o of g.at||[undefined]){if(o)assert(stock[o]||furnishings[o],id+' '+o);let t=home(id,{o}),list=moments(t,240,.15),share=list.length/1600;
  assert(share>.012&&share<.15,id+' '+o+' '+share);let A=area(t),s=list.map(a=>a[1].sign);assert(s.every(a=>a>=0&&a<=1),id);assert(Math.min(...s)<.2&&Math.max(...s)>.8,id+' from start to end');

@@ -27,7 +27,11 @@ const profiles={
  Perch:{home:['driftwood','pondweed','crowfoot'],haunt:'driftwood',pace:4.8,mode:'swim',acts:['Raising its spiny fin','Hiding behind its stripes'],game:'Shrimp dash',style:'catch',token:'larva'},
  'Crucian carp':{home:['pondweed','duckweed','crowfoot'],haunt:'pondweed',pace:7,mode:'swim',acts:['Sifting the sand','Resting in the weed'],game:'Lily steps',style:'sequence',token:'lily'},
  'Arctic char':{home:['cobbles','rock','slab'],haunt:'cobbles',pace:4.4,mode:'swim',acts:['Gliding over the stones','Showing its red belly'],game:'Cold current',style:'path',token:'drop'},
- Eel:{nocturnal:true,home:['riverstones','driftwood','cave','pot'],haunt:'riverstones',pace:7,mode:'rest',acts:['Peeping out','Rippling along'],game:'Moon tide',style:'sun',token:'moon'}
+ Eel:{nocturnal:true,home:['riverstones','driftwood','cave','pot'],haunt:'riverstones',pace:7,mode:'rest',acts:['Peeping out','Rippling along'],game:'Moon tide',style:'sun',token:'moon'},
+ // The rock pool. A crab scuttles, an anemone hardly ever moves, and a shanny darts from ledge to ledge.
+ 'Shore crab':{home:['wrack','sealettuce','seashelf','rock'],haunt:'wrack',pace:6.5,mode:'rest',acts:['Raising its claws','Blowing bubbles'],game:'Claw snap',style:'catch',token:'mussels'},
+ 'Beadlet anemone':{home:['rock','seashelf','barnacles'],haunt:'rock',pace:9,mode:'rest',acts:['Waving its tentacles','Closing up tight'],game:'Drift dinner',style:'catch',token:'shrimp'},
+ Shanny:{home:['seashelf','rock','barnacles'],haunt:'seashelf',pace:7,mode:'rest',acts:['Propped on its fins','Looking about'],game:'Ledge dash',style:'path',token:'seashelf'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -211,7 +215,7 @@ let finger=null,investigation=null;
 function followFinger(t,x,y){
  if(!t?.pet)return;
  [x,y]=inTank([x,y]);let A=area(t),p=t.pet;
- if(!p||p.trait!=='Curious'||sleepAt(p,now())||game||tool||panel||scene!=='home'||tileAt(x,y)<0)return;
+ if(!p||rooted(p)||p.trait!=='Curious'||sleepAt(p,now())||game||tool||panel||scene!=='home'||tileAt(x,y)<0)return;
  let a=finger?.p===p&&finger.at===T?finger:motion(t,false);
  finger={p,x:a.x,y:a.y,at:T,u:clamp(x,A.l+14,A.l+A.w-14),v:clamp(y,A.top+15,A.top+A.h-12)};
  reaction=null

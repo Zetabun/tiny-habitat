@@ -1,13 +1,13 @@
 // What a tank measures (stats), its temperature, thermometer, heater and cooler.
 // ---- Temperature. Warmth is counted in points of 2 degrees, and an ordinary tank has two of them: 20 degrees.
 // Each species has the range it lives in. Figures follow care guides where there are any, and careful guesses elsewhere (see AGENTS.md).
-const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26]};
+const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26],'Shore crab':[6,20],'Beadlet anemone':[8,22],Shanny:[6,20]};
 // The Sun shelf stands by the glass, where the room is three points (6 degrees) warmer.
 const SUNPOINTS=3,degrees=warm=>16+2*warm;
 // A critter that was already at home when ranges arrived keeps the temperature it is used to.
 function rangeOf(k,p){let [lo,hi]=tempRange[k],u=p?.used;return u==null?[lo,hi]:[min(lo,u),max(hi,u)]}
 const tempOff=(k,c,p)=>{let [lo,hi]=rangeOf(k,p);return c.deg<lo?-1:c.deg>hi?1:0};
-const homeFits=(k,c,p)=>!!c.water===isFish(k)&&!!species[k][4](c)&&!tempOff(k,c,p);
+const homeFits=(k,c,p)=>!!c.water===isFish(k)&&!!c.sea===isSea(k)&&!!species[k][4](c)&&!tempOff(k,c,p);
 const rangeText=(k,p)=>{let [lo,hi]=rangeOf(k,p);return hi>90?lo+'°C or more':lo+'-'+hi+'°C'};
 // One heater or cooler per tank, stored as t.heat or t.cool with a setting from 0 (off) to 3.
 const climateInfo={
@@ -73,7 +73,7 @@ function stats(t){
  }
  c.soil+=c.coir;c.moist+=floor(c.damp/2)+c.pool*3+c.moss+c.humus;c.cover+=floor(c.bark/3)+c.leaves*2+c.log*3+c.twigs+c.rock;c.green+=c.grass*2+c.flower+c.lily+c.moss;c.warm+=c.lamp*3+c.rock+(c.sand>=4?1:0)-(c.gravel>=4?1:0);c.light+=2*c.lamp;c.big=large(t)?1:0;c.lake=touching(t).length?1:0;c.warm-=c.lake;c.warm+=2*(t.heat?.lv||0)-(t.cool?.lv||0);
  // Water takes its warmth from the room and the machines, never from a rock or a lamp in it.
- c.water=t.water?1:0;if(c.water)Object.assign(c,{wet:1,moist:0,pool:0,lake:0,damp:0,mud:0,light:max(0,c.light),clean:100-round(t.soiling||0),warm:(t.sun?2+SUNPOINTS:2)-1+2*(t.heat?.lv||0)-(t.cool?.lv||0)});
+ c.water=t.water?1:0;c.sea=t.water&&t.salt?1:0;if(c.water)Object.assign(c,{wet:1,moist:0,pool:0,lake:0,damp:0,mud:0,light:max(0,c.light),clean:100-round(t.soiling||0),warm:(t.sun?2+SUNPOINTS:2)-1+2*(t.heat?.lv||0)-(t.cool?.lv||0)});
  c.deg=degrees(c.warm);if(t.life)c.ease=easing(t);return c
 }
 // How warm a tank is, small enough for the shelf: blue when too cold for its critter, red when too warm.

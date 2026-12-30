@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const axo='Axolotl',lake=[18,20],near=(a,b,d=.01)=>Math.abs(a-b)<=d;
@@ -86,7 +86,7 @@ function run(){
  console.log('A full large tank in every scene passed');
  // ---- The lists have room for every species, and for the three still to come.
  {fresh();state.known=kinds.slice();wildStock().eggs={Frog:12};let rows=l=>hits.filter(h=>h.label.endsWith(l)&&keys(redList).some(k=>h.label.includes(k)));
- for(let [p,l,below] of [['status',' status','Page 1/5'],['basket',' eggs','Critter carrier']]){show(p);draw();let a=rows(l);if(p==='status'){assert.equal(a.length,10);for(let i=1;i<5;i++){tap('Page '+i+'/5');assert.equal(rows(l).length,i<4?10:8);layout()}tap('Page 5/5');a=rows(l)}else assert.equal(a.length,kinds.filter(k=>!isFish(k)).length);let end=hits.find(h=>h.label===below).y;for(let b of a){assert(b.y+b.h<=end-1,p);for(let c of a)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,p+' overlap')}}
+ for(let [p,l,below] of [['status',' status','Page 1/6'],['basket',' eggs','Critter carrier']]){show(p);draw();let a=rows(l);if(p==='status'){assert.equal(a.length,10);for(let i=1;i<6;i++){tap('Page '+i+'/6');assert.equal(rows(l).length,i<5?10:1);layout()}tap('Page 6/6');a=rows(l)}else assert.equal(a.length,kinds.filter(k=>!isFish(k)).length);let end=hits.find(h=>h.label===below).y;for(let b of a){assert(b.y+b.h<=end-1,p);for(let c of a)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,p+' overlap')}}
  dismiss();for(let k of kinds)assert(sprites[k][0].length<=22,k);openAlbum();draw();assert(has('Water critters'));let cells=hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab'||h.label==='What Moonlit means');assert.equal(cells.length,kinds.filter(k=>!isFish(k)).length+1);for(let b of cells)for(let c of cells)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,'album overlap')}
  console.log('Lists for seventeen species passed');
 }

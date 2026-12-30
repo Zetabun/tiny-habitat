@@ -144,10 +144,10 @@ function handHint(t){
  return !hungry(t)?'Already full':bait?menuShut('Bait')?'Live bait opens later':'No live bait in the jar':'Its food is still growing'
 }
 // What can be lifted or parted to look for something.
-const hidey=t=>t.water?['riverstones','rock','driftwood','pondweed','hornwort']:['rock','log','leaves','twigs'];
+const hidey=t=>t.water&&t.salt?['seashelf','rock','wrack','barnacles','riverstones','driftwood']:t.water?['riverstones','rock','driftwood','pondweed','hornwort']:['rock','log','leaves','twigs'];
 function startGame(mode){
  let t=tank(),p=t.pet;
- if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');
+ if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.salt&&t.water?'Add rock shelves, rocks or wrack':t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');
  if(mode==='feed'&&dozing(t))return notify(napNote(t));
  let meal=mode==='feed'?hungry(t)&&handMeal(t):null;
  if(mode==='feed'&&!meal){let full=!hungry(t),bait=mealRows(t).some(a=>a.bait);if(!full&&bait&&!menuShut('Bait'))openJars();else if(!full&&!bait)show('feed');return notify(handHint(t))}
@@ -165,7 +165,7 @@ function playRest(p,day=ledger()){let ms=untilNext(p.playPaid,PLAYWAIT);return d
 function winGame(g){
  if(game!==g||g.done)return;g.done=true;let t=g.t,p=t.pet,kind=g.mode,day=ledger(),msg='';
  if(kind==='search'){
- let k=(t.water?['gravel','sand','pondweed']:['leaves','twigs','moss'])[g.seed%3];
+ let k=(t.salt?['sand','sealettuce','sand']:t.water?['gravel','sand','pondweed']:['leaves','twigs','moss'])[g.seed%3];
  if(day.digs<3){day.digs++;let find=searchFind(t,now(),'forage');t.bag[k]++;t.history=[];msg=stock[k][0]+' found!';if(day.digs===3){unlockDecor('crystal');msg='Found a crystal!'}if(find)msg='Found '+find+'!'}
  else msg='All finds collected today'
  }else if(kind==='feed'){
@@ -208,9 +208,9 @@ function activityLayer(t){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
  }else if(mode==='catch'){
- help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Perch'?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
+ help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Beadlet anemone'?'Catch the shrimps that drift past your tentacles.':['Perch','Shore crab'].includes(p.kind)?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
  let x=X+sin(a*2)*48,v=Y+cos(a*3.4)*33;
- spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp'}[p.kind]||'bug',x,v,2);
+ spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp','Shore crab':'shrimp','Beadlet anemone':'shrimp'}[p.kind]||'bug',x,v,2);
  playHit('Catch 0',x,v,()=>good(x,v),28)
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;
@@ -225,10 +225,10 @@ function activityLayer(t){
  },31)
  })
  }else if(mode==='path'){
- help=p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
+ help=p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Shanny'?'Lead the shanny from pool to ledge in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
  let b=g.path??=Array.from({length:5},(_,i)=>[X-54+27*i,Y+round(25*sin(i*1.35+g.seed))]);
  for(let j=0;j<b.length;j++){let [x,v]=b[j];if(j)line(...b[j-1],x,v,p.kind==='Spider'?'w':'u',2);oval(x,v,5,5,j<=(g.idx||0)?'m':'w')}
- spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
+ spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles',Shanny:'seashelf'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char','Shanny'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
  hit('Trace trail',x-18,v-18,36,36,()=>{},'path')
  }else{
  let sun=mode==='sun',u=sin(a*2.6+g.seed)*55,goal=(g.pick-1.5)*23;

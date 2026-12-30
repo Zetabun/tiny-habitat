@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.76.0';
+const VERSION='0.77.0';
 const CHANGES=[
+ ['0.77.0','Rock pools',[
+  'An empty water tank can now be filled with seawater. It costs 60 coins, once.',
+  'Meet the shore crab, the beadlet anemone and the shanny. Set a fish trap on the Rocky shore.',
+  'Low tide is the best time to look. New seaweeds, mussels, barnacles and rock shelves.',
+  'Four sea backdrops, from a still rock pool to an old harbour. The first one is free.']],
  ['0.76.0','Surveys and comfort',[
   'Caught a species you already know? Survey it: measure it, name it and let it go.',
   'You may meet the same critter again, a bit bigger. Surveys earn coins and help its species.',

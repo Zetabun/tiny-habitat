@@ -3,7 +3,7 @@
 // Each theme has a name, an icon, what visitors hope to see, and marks from 0 to 2 for a tank with what to do about it.
 const fairThemes=[
  ['homes','Happy homes','heart','Tanks that suit their critter.',(t,c,fit)=>fit>=90?2:fit>=70?1:0,'Its Tank status shows what would help.',['It looks so at home!','A perfect little home!']],
- ['green','Green and leafy','leaf','The more plants, the better.',(t,c)=>{let n=t.water?2*(weeds(c)+floatPlants(c)):c.green;return n>=9?2:n>=4?1:0},'Grow a few more plants in it.',['Look at all those leaves!','Like a tiny jungle!']],
+ ['green','Green and leafy','leaf','The more plants, the better.',(t,c)=>{let n=t.water?2*(weeds(c)+floatPlants(c)+seaweeds(c)):c.green;return n>=9?2:n>=4?1:0},'Grow a few more plants in it.',['Look at all those leaves!','Like a tiny jungle!']],
  ['water','By the water','drop','Ponds, damp corners and fish.',(t,c)=>t.water||c.pool?2:c.wet?1:0,'Fill a pond, or show a water tank.',['I can hear the water!','How lovely and cool!']],
  ['play','Fun and games','ball','Toys, above all a favourite.',t=>{let a=t.cells.some(b=>toys[b.o]);return hasToy(t,favToys[t.pet.kind])?2:a?1:0},'Add a toy, best of all its favourite.',['It has its own toys!','I want a go on that!']],
  ['family','Family day','shellEgg','Pairs, shoals and little ones.',t=>t.young||residents(t).length>2?2:t.mate?1:0,'Show a pair, a shoal or a baby.',['What a sweet family!','They look after each other!']],

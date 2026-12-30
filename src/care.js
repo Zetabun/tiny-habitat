@@ -158,7 +158,7 @@ function controls(t,c){
  let y=Y+78,h=H-49-y;
  if(h>=95){
  let gap=h-59;h=57;
- let items=materials.filter(k=>left(t,k)>0&&(t.water?aquatic:materials).includes(k)&&!(waterOnly.includes(k)&&!t.water)).slice(0,5);
+ let items=materials.filter(k=>left(t,k)>0&&(t.water?aquatic:materials).includes(k)&&!wrongWater(t,k)&&!(waterOnly.includes(k)&&!t.water)).slice(0,5);
  let v=y+h+round((gap-32)*.5);frame(X-91,v,182,32,'c','b','e');
  if(!items.length){txt('Supplies',X-81,v+12,'w','left');txt('Visit the shop',X+23,v+12,'h');hit('Shop supplies',X-90,v,152,32,()=>openShop(t.water?'gravel':'soil'))}
  items.forEach((k,i)=>{let x=X-87+i*30;frame(x,v+3,28,25,tool===k?'y':'h','d','w');spr(k,x+14,v+10);txt('×'+left(t,k),x+14,v+17);hit('Use '+k,x,v,29,31,()=>{tool=k},'item-'+k)});

@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.76.0 · Phase 76 · 30 December 2026
+Game version 0.77.0 · Phase 77 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -41,17 +41,17 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Shoals, and everyone who lives in a tank: use `residents(t)`, never `[t.pet,t.mate]` | shoal pairs time water-tank | `canJoin` `fillIn` `leadShoal` `shoalAt` `shoalView` | Phase 56 | phase560 |
 | Water plants, pond book, cuttings, help pages, water toys, snails, shrimps | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `pondScene` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
 | Photo challenges, open days | photo-challenges open-days fieldbook play | `snaps` `snapPhoto` `fairThemes` `holdFair` | Phase 71, Phase 70 | phase700 phase710 |
-| Wildlife surveys | surveys trapping carrier conservation | `bodySizes` `maybeKnown` `finishSurvey` `livesNear` | Phase 76 | phase760 |
-| Comfort settings | comfort settings input | `calmOn` `held` `readingGlass` `tileMark` | Phase 76 | phase760 |
-| Toys on land, and pages that introduce a new part once | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
-| Large hiding places and backdrops in water tanks | hideouts water-tank building | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` `footprint` | Phase 51 | phase510 |
+| Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
+| Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77 | phase770 |
+| Toys on land, pages that introduce a part | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
+| Large hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
 | Map areas, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16, Phase 11, Phase 7 | phase490 phase7 phase11 phase16 phase18 phase24 |
-| Special habits | signatures fish-habits water-tank habits behaviour watching fieldbook | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
+| Special habits | signatures fish-habits water-tank habits watching | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30, Phase 24 patch 1 | phase250 phase300 phase241 |
 | Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `tripView` `goalsView` | Phase 54, Phase 53 | phase540 phase530 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `buyIncubator` `hatchCup` `raise` | Phase 74, Phase 48, Phase 31, Phase 32, Phase 33, Phase 9 | phase81 phase9 phase310 phase320 phase330 phase480 |
-| Species with four kinds | sprites time traits fieldbook conservation | `breeds` `kindOf` `rollBreed` `kinOf` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
+| Species with four kinds | sprites time traits conservation | `breeds` `kindOf` `rollBreed` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
 | Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |
@@ -86,7 +86,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Weather sounds must be continuous (`weatherAir`). Never build them from repeated `hiss` bursts, which sound like sweeping. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
-- A water tank (`t.water` is 1) is only for fish, and fish live nowhere else. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
+- A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
 - The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.

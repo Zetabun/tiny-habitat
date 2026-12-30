@@ -73,7 +73,7 @@ function pocket(id,x,y,w=38,h=50){
 }
 function cardScene(q,x,y,w,h){
  let kind=baseOf(q.kind),c=profileOf(kind),dark=q.e===3||c?.nocturnal,wet=['Frog','Newt','Toad','Axolotl'].includes(kind),dry=['Sand lizard','Gecko','Scorpion','Hermit crab','Ember drake'].includes(kind),g=y+h-24;
- if(isFish(kind))return riverScene(x,y,w,h,dark);
+ if(isFish(kind))return riverScene(x,y,w,h,dark,kind);
  rect(x,y,w,h,dark?'#1c1f4d':'#8fd6de');rect(x,y+16,w,h,dark?'#2b3a70':'#b8ead9');
  if(dark){for(let i=0;i<16;i++)if(sin(T*2+i)>-.6)dot(x+4+i*31%(w-8),y+4+i*17%34,i%3?'x':'w');oval(x+w-18,y+13,7,7,'w');oval(x+w-15,y+11,6,6,'#1c1f4d')}else{oval(x+w-18,y+13,7,7,'g');oval(x+24,y+13,11,3,'w');oval(x+32,y+17,9,2,'w')}
  for(let i=0;i<8;i++)oval(x+i*20,g+2,14,8+i%3*4,dark?'n':i%2?'t':'v');

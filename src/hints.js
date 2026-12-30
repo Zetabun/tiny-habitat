@@ -147,6 +147,8 @@ const needInfo={
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
  'Water tank':['waterTank','Water tank','Fill this empty tank with water',''],'Dry tank':['waterTank','Dry tank','Drain this one, or use another',''],Pondweed:['pondweed','Pondweed','Plant pondweed on the bed','pondweed'],
+ Seawater:['seaTank','Seawater','Turn this empty tank into a rock pool',''],'Fresh water':['waterTank','Fresh water','Change this tank back to fresh water',''],
+ Seaweed:['wrack','Seaweed','Plant any seaweed on the bed','wrack'],'Mussel bed':['mussels','Mussels','Put a mussel bed down','mussels'],'Rock shelves':['seashelf','Shelves','Put rock shelves on the bed','seashelf'],Barnacles:['barnacles','Barnacles','Add a barnacle rock','barnacles'],
  Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],'Floating plant':['duckweed','Floating','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
  'Water plants':['crowfoot','Plants','Plant any weed on the bed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
  Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
@@ -154,8 +156,10 @@ const needInfo={
 // The carried critter an empty tank is being built for.
 // Who a tank would suit. Nobody is told to drain a water tank for a land critter, or to flood a dry one while a water tank stands empty.
 function guestFor(t){
- let p=carriedOne();if(!p||isFish(p.kind)===!!t.water)return p;
- let other=carried().find(q=>isFish(q.kind)===!!t.water);if(other)return other;
+ let p=carriedOne();if(!p||waterFits(t,p.kind))return p;
+ let other=carried().find(q=>waterFits(t,q.kind));if(other)return other;
+ // The wrong kind of water can be changed for free or a few coins, unless a better tank stands empty.
+ if(t.water&&isFish(p.kind))return state.tanks.some(q=>q!==t&&q.water&&!q.pet&&!q.gone&&!q.plan&&!q.egg&&waterFits(q,p.kind))?undefined:p;
  return t.water||state.tanks.some(q=>q.water===1&&!q.pet&&!q.gone&&!q.plan&&!q.egg)?undefined:p
 }
 const moving=t=>t&&!t.pet&&!t.egg&&!t.plan&&!t.gone&&!t.nursery?guestFor(t):null;

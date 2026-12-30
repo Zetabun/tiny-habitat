@@ -56,7 +56,7 @@ function run(){
  let outcomes=new Set(),rates=new Set();
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(!dwellers(s,j).length)continue;
  let {rate,pool,sum,weights}=chances(s,j,b);rates.add(rate);
- assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);if(!wetSpot(s))assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
+ assert(rate>0&&rate<100);assert.notEqual(rate,chances(s,j,(b+1)%3).rate);if(!wetSpot(s)&&j<3)assert.notEqual(rate,chances(s,(j+1)%3,b).rate);
  let offset=0;
  for(let i=0;i<pool.length;i++){
  fresh();buyGear(j,false);buyGear(b,true);
@@ -98,7 +98,7 @@ function run(){
  console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
  t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:16),k);
- let at=18;if(waterOnly.includes(k)){t.water=1;at=afloat.includes(k)?3:43}add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
+ let at=18;if(waterOnly.includes(k)){t.water=1;if(seaOnly.includes(k))t.salt=true;at=afloat.includes(k)?3:43}add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
  let a=stats(t),before=stats(newTank(n));
  for(let [stat,count] of Object.entries(furnishings[k][2]))assert.equal(a[stat],before[stat]+count);
  assert(moveItem(t,at,at+1));pack(t,at+1);assert.equal(left(t,k),1);

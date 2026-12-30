@@ -41,7 +41,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  for(let view of ['home','shelf','watch','pet','food']){
  panel='';watching=false;scene=view==='shelf'?'bays':'home';
  if(view==='watch')watching=true;if(view==='pet'||view==='food')show(view);
- let shut=0,open=0;for(T=0;T<11;T+=1.13)for(let id of look()){if(id.startsWith(kind)){id.endsWith('eyes shut')?shut++:open++}}
+ let shut=0,open=0;for(T=0;T<11;T+=1.13)for(let id of look()){if(id.startsWith(kind)){id.endsWith('eyes shut')||id.endsWith(' closed')?shut++:open++}}
  if(asleep)assert(shut&&!open,kind+' has open eyes asleep in '+view);
  else assert(open||['Snail','Woodlouse','Hedgehog'].includes(kind),kind+' awake in '+view);
  }

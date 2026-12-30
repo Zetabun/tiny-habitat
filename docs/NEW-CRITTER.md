@@ -32,8 +32,11 @@ Use the existing shared controller for every species. Give it meaningful behavio
 | Crucian carp | Sifts the sand and rests in the weed | Lily steps | See `relics` |
 | Arctic char | Glides over the stones and shows its red belly | Cold current | See `relics` |
 | Eel | Peeps out and ripples along, by night | Moon tide | See `relics` |
+| Shore crab | Raises its claws and blows bubbles | Claw snap | See `relics` |
+| Beadlet anemone | Waves its tentacles and closes up tight | Drift dinner | See `relics` |
+| Shanny | Props itself on its fins and looks about | Ledge dash | See `relics` |
 
-A fish also goes in `fishKinds` and `fishPools`. Its needs are for a water tank, and it is caught only with the fish trap (see Phase 46).
+A fish also goes in `fishKinds` and `fishPools`. Its needs are for a water tank, and it is caught only with the fish trap (see Phase 46). A sea kind also goes in `seaKinds` (see Phase 77).
 
 1. Add an original pixel sprite, its closed eyes in `lids` and a stable key at the end of `species`. Supply a discovery hint, exact habitat clue, default name, eight more in `kindNames`, a size range in `bodySizes`, favourite food, condition predicate and priority. Test affordability and that hints alone can build its home.
 2. Add a `profiles` entry with preferred objects or ground, movement pace and mode, two distinctive observable actions, game name, style and icon. Set `nocturnal` for night species. Add the release object to `relics`.
@@ -44,4 +47,4 @@ A fish also goes in `fishKinds` and `fishPools`. Its needs are for a water tank,
 7. Give each new resident a `tastes` entry. Use two reachable food sources from its diet, two available beds, two visiting spots and two compatible temperature ranges. Add its four terrain checks, task and actionable tips to `bayFit`. Extend the Phase 4.9.2 test fixtures and prove every combination can reach 100% with real items. Check that Watch, Habits, Care and customer questions agree.
 8. Decide where a new species can be caught, or which old story it belongs to (see Phase 24). Update the local species pool in `sites`, its `hide` row for markings (see Phase 36), its `nature` row and habitat work name (see Phase 37), trap weights, food weights, shell art, `eggNeeds`, `tempRange`, `eggWarmth`, `lifeDays`, a sourced `redList` row, a `reserveSpots` place and a step in `homeStep` for any new need. A map card fits four critters. Keep old saves valid if a pool changes.
 9. Use the shared gender assignment and explicitly decide which live bait, if any, this species eats. Update the relevant diets in `baitKinds` and test both permitted and rejected meals.
-10. Add coverage to the tests below. The Moonlit album has a page for land (20 species, room for 2 more) and one for water (7, room for 11 more). The egg basket leaves out fish. Species status has pages. If it should come in kinds, see Phase 38 and Phase 50. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.
+10. Add coverage to the tests below. The Moonlit album has a page for land (20 species, room for 2 more) and one for water (10, room for 8 more). The egg basket leaves out fish. Species status has pages. If it should come in kinds, see Phase 38 and Phase 50. The reserve is full at seven notices beside its Graphs card. Keep critter sprites 22 pixels wide or less, so they fit every portrait. Each species keeps up to four photos in IndexedDB. Preserve the player's collection when adding species or tank sizes.

@@ -28,7 +28,7 @@ function takeCutting(t,i){
 }
 function validPond(s){
  const p=s.pond,nat=(x,most)=>Number.isSafeInteger(x)&&x>=0&&x<=most,each=(o,most)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,n])=>pondIds.includes(k)&&nat(n,most));
- return p==null||typeof p==='object'&&each(p.got,1e14)&&each(p.at,1e14)&&each(p.cuts,1e6)&&(p.told==null||typeof p.told==='object'&&Object.entries(p.told).every(([k,v])=>['fish','plants'].includes(k)&&v===true))
+ return p==null||typeof p==='object'&&each(p.got,1e14)&&each(p.at,1e14)&&each(p.cuts,1e6)&&(p.told==null||typeof p.told==='object'&&Object.entries(p.told).every(([k,v])=>['fish','plants','sea'].includes(k)&&v===true))
 }
 // ---- A stretch of pond with the plant at its full size, for its page and its card.
 function pondScene(k,x,y,w,h){
@@ -73,7 +73,7 @@ function pondPlantView(){
 }
 // Straight to a water tank with the cutting in hand.
 function plantCutting(k){
- let t=tank();if(!t?.water){let i=state.tanks.findIndex(q=>q.water===1);if(i<0)return notify('It needs a water tank');changeView('home',i)}
+ let t=tank();if(!t?.water||t.salt){let i=state.tanks.findIndex(q=>q.water===1&&!q.salt);if(i<0)return notify('It needs a water tank');changeView('home',i)}
  scene='home';dismiss();tool=k
 }
 // ---- Help pages: a picture, a name and a line for each part. Locked parts say what opens them.
@@ -102,12 +102,13 @@ function plantsHelpView(){
 // Each is offered once, when it first matters: the first named fish, and the first plant to grow fully.
 function helpHint(t){
  if(practice||!t?.pet?.name||!t.pet.feeds)return null;let told=state.pond?.told||{};
- if(t.water&&!told.fish)return ['Fish live a little differently. Tap here to see how.',()=>openHelp('fish')];
+ if(t.water&&t.salt&&!told.sea)return ['A rock pool works a little differently. Tap here to see how.',()=>openHelp('sea')];
+ if(t.water&&!t.salt&&!told.fish)return ['Fish live a little differently. Tap here to see how.',()=>openHelp('fish')];
  if(!told.plants&&settledIn()&&t.cells.some(a=>a.yieldPct>=100&&leafy(a)&&a.o!=='leaves'))return ['One of your plants is fully grown! Tap here to see what plants can do.',()=>openHelp('plants')];
  return null
 }
 // An empty water tank asks for a fish, step by step.
 function fishStep(t){
  if(!t.water||t.pet||guestFor(t)||state.wild?.set)return null;
- return state.wild?.traps[3]?['This tank is ready for a fish. Tap here to set your fish trap.',()=>{if(!areaOpen(0))return openMap();spotID=2;trapID=FISHTRAP;openMap()}]:['Fish need a fish trap. Tap here to see one.',()=>show('outfit')]
+ return state.wild?.traps[3]?['This tank is ready for '+(t.salt?'somebody from the shore':'a fish')+'. Tap here to set your fish trap.',()=>{if(!areaOpen(0))return openMap();spotID=t.salt?ROCKPOOL:2;trapID=FISHTRAP;openMap()}]:['Fish need a fish trap. Tap here to see one.',()=>show('outfit')]
 }

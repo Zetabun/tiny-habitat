@@ -8,7 +8,7 @@ const HELD=1.3,stillT=()=>calmOn()?HELD:T;
 const held=f=>(...a)=>{if(!calmOn())return f(...a);let t=T;T=HELD;try{return f(...a)}finally{T=t}};
 // Scenery, weather, plants and party lights. Critters, water care and anything that times itself from a tap keep moving.
 scenery=held(scenery);lightWorld=held(lightWorld);weatherOver=held(weatherOver);blownLeaves=held(blownLeaves);plant=held(plant);objectArt=held(objectArt);floorArt=held(floorArt);groundEdges=held(groundEdges);naturalArt=held(naturalArt);
-bedWeedArt=held(bedWeedArt);bistortArt=held(bistortArt);lilyPads=held(lilyPads);starTuft=held(starTuft);wetPlant=held(wetPlant);riverScene=held(riverScene);shootArt=held(shootArt);agedArt=held(agedArt);glassMist=held(glassMist);lampGlow=held(lampGlow);
+bedWeedArt=held(bedWeedArt);seaPlantArt=held(seaPlantArt);seaScene=held(seaScene);bistortArt=held(bistortArt);lilyPads=held(lilyPads);starTuft=held(starTuft);wetPlant=held(wetPlant);riverScene=held(riverScene);shootArt=held(shootArt);agedArt=held(agedArt);glassMist=held(glassMist);lampGlow=held(lampGlow);
 woodland=held(woodland);marsh=held(marsh);orchard=held(orchard);moor=held(moor);shoreline=held(shoreline);riverside=held(riverside);lakeside=held(lakeside);skyOver=held(skyOver);mapLand=held(mapLand);sideSign=held(sideSign);
 drift=held(drift);roomWindow=held(roomWindow);gardenArt=held(gardenArt);potArt=held(potArt);reserveScene=held(reserveScene);sunbeams=held(sunbeams);tankScape=held(tankScape);celebration=held(celebration);ringMark=held(ringMark);moonDust=held(moonDust);printString=held(printString);
 // ---- Bolder text. Each stroke is half a pixel wider, and pale inks are a step darker.

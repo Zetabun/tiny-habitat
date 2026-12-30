@@ -43,7 +43,10 @@ const hide={
  Perch:{keys:'lmyja',body:[[5,4,15,8]],mask:[14,5,20,7],star:[14,5],feet:[[7,10,15,13]]},
  'Crucian carp':{keys:'efgd',body:[[5,3,15,9]],mask:[14,5,20,7],star:[13,4],feet:[[8,10,15,13]]},
  'Arctic char':{keys:'jloh',body:[[5,4,14,8]],mask:[13,4,19,6],star:[13,4],feet:[[8,9,15,11]]},
- Eel:{keys:'jly',body:[[1,2,17,8]],mask:[16,2,21,4],star:[15,3],feet:[[10,7,17,9]]}
+ Eel:{keys:'jly',body:[[1,2,17,8]],mask:[16,2,21,4],star:[15,3],feet:[[10,7,17,9]]},
+ 'Shore crab':{keys:'mly',body:[[5,7,16,12]],mask:null,star:[10,8],face:[[0,0],[1,0],[0,-1],[1,-1]],feet:[[0,0,6,7],[15,0,21,7]]},
+ 'Beadlet anemone':{keys:'ro',body:[[3,7,16,14]],mask:null,star:[9,8],feet:[[0,0,19,3]]},
+ Shanny:{keys:'defg',body:[[6,2,15,7]],mask:[15,2,19,5],star:[15,2],feet:[[8,7,16,9]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
@@ -64,7 +67,7 @@ function childLook(a,b){
  let gene=(p,j)=>p.look?p.look[j]:Math.random()<.5?[0,rollPart(1,p.kind),2,0][j]:rollPart(j,p.kind);
  return [0,1,2,3].map(j=>{let r=Math.random();return r<.42?gene(a,j):r<.84?gene(b,j):rollPart(j,a.kind)})
 }
-const detailWord=(p,d)=>d===1&&isFish(p.kind)?'Fin marks':details[d],detailName=p=>p.look?.[3]?detailWord(p,p.look[3]):'';
+const detailWord=(p,d)=>d===1&&isFish(p.kind)?p.kind==='Shore crab'?'Claw marks':p.kind==='Beadlet anemone'?'Bright tips':'Fin marks':details[d],detailName=p=>p.look?.[3]?detailWord(p,p.look[3]):'';
 // 'Spotted with Socks'. Short enough for a line beside a portrait.
 function lookName(p){let l=p.look;if(!l||!l[0]&&!l[3])return 'Plain';return !l[3]?patterns[l[0]]:!l[0]?(l[3]===1?'With '+detailName(p):'With a '+detailName(p)):patterns[l[0]]+' with '+(l[3]===1?'':'a ')+detailName(p)}
 // Two tones each, for shaded and lit pixels. The second pair is used where the first would not show against the coat.
@@ -74,7 +77,7 @@ const apart=(a,b)=>{let x=rgb(a),y=rgb(b);return Math.hypot((x[0]-y[0])*.8,(x[1]
 const inBox=(i,j,[a,b,c,d])=>i>=a&&i<=c&&j>=b&&j<=d;
 // Which pixels a pattern covers. Worked out once for each species, pattern and layout.
 // Critters drawn from the front are marked the same on both sides.
-const LAYOUTS=16,markCache={},facing=['Frog','Toad','Butterfly','Moss sprite',...breeds.Frog,...breeds.Butterfly];
+const LAYOUTS=16,markCache={},facing=['Frog','Toad','Butterfly','Moss sprite','Shore crab','Beadlet anemone',...breeds.Frog,...breeds.Butterfly];
 function markPixels(kind,pattern,lay){
  let id=kind+pattern+'/'+lay;if(markCache[id])return markCache[id];
  let h=hide[kind],rows=sprites[kind],R=rng(lay*97+kind.length*31+pattern*7+5),out=new Set(),at=(i,j)=>rows[j]?.[i]||'.';
@@ -87,7 +90,7 @@ function markPixels(kind,pattern,lay){
  }else if(pattern===2){
  let gap=3+lay%2,lean=[0,.35,-.35,.35][floor(lay/2)%4],off=floor(lay/4);for(let [i,j] of all)if(((round(i+j*lean)+off)%(gap+1)+gap+1)%(gap+1)===0)put(i,j)
  }else if(pattern===3){
- let n=2+lay%2,got=[];for(let t=0;t<60&&got.length<n;t++){let q=all[R(all.length)];if(q&&got.every(a=>Math.hypot(a[0]-q[0],(a[1]-q[1])*1.3)>5.5))got.push([...q,2.1+R(12)/10,1.6+R(9)/10])}
+ let n=2+lay%2,got=[],pool=kind==='Shore crab'||kind==='Beadlet anemone'?all.filter(a=>a[0]<10):all;for(let t=0;t<60&&got.length<n;t++){let q=pool[R(pool.length)];if(q&&got.every(a=>Math.hypot(a[0]-q[0],(a[1]-q[1])*1.3)>5.5))got.push([...q,2.1+R(12)/10,1.6+R(9)/10])}
  for(let [i,j] of all)if(got.some(([a,b,u,v])=>((i-a)/u)**2+((j-b)/v)**2<=1))put(i,j)
  }else if(pattern===4){
  for(let [i,j] of all)if((i+lay+(j%2?2:0))%4===0&&(i*7+j*13+lay)%5)put(i,j)
@@ -148,7 +151,7 @@ function lookView(){
  let p=lookAt;if(!p)return dismiss();
  let y=modalBox(p.moonlit?333:307,(p.name?p.name+'\'s':'Its')+' look'),x=X-85,moon=p.moonlit&&!trueColours;
  frame(x,y,170,86,moon?'#2b2f66':'t',moon?'z':'n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,79);ctx.clip();
- if(isFish(p.kind))riverScene(x+3,y+3,164,79,moon);else{oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j)}
+ if(isFish(p.kind))riverScene(x+3,y+3,164,79,moon,p.kind);else{oval(X,y+40,70,36,moon?'#4f58a8':'u');for(let j=0;j<12;j++)oval(x+5+j*15,y+78,9,9+round(sin(j*2)*4),moon?'#2f5f7a':'j');rect(x,y+72,170,14,moon?'#417f93':'l');oval(X,y+72,40,4,moon?'#2f5f7a':'j');for(let j=0;j<9;j++)fern(x+8+j*19,y+83,3,60+j)}
  petSprite({kind:p.kind,breed:p.breed,coat:p.coat,look:p.look,seed:p.seed,...(moon&&{moonlit:true})},X,y+42+round(sin(T*2)),4,false,{},false);ctx.restore();
  txt((moon?'Moonlit':coats[p.coat||0])+' '+kindOf(p),X,y+93,'j');if(moon)moonLink(X,y+89);txt(lookName(p),X,y+105,'b');
  let l=p.look||[0,0,2,0],bare=!l[0],rows=[['Coat',coats[p.coat||0],oneIn(coatOdds[p.coat||0])],['Pattern',patterns[l[0]],oneIn(lookOdds[0][l[0]])],['Markings',bare?'Hidden '+inks[l[1]].toLowerCase():inks[l[1]],oneIn(20)],['Shade',shades[l[2]]||'Usual',oneIn(lookOdds[2][l[2]])],['Detail',detailWord(p,l[3])||'None',oneIn(lookOdds[3][l[3]])]];
@@ -176,7 +179,7 @@ function glowArt(x,y,s,power){
 function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,now())){
  let id=idOf(p),alive=p.born!=null,beat=T+(p.seed||0)%7;
  if(p.pose!=null)id+=p.pose;else if(p.kind==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id+=' rest';
- if(p.pose==null&&(asleep||alive&&beat%5.3<.15))id+=' eyes shut';
+ if(p.pose==null&&(asleep||alive&&beat%5.3<.15))id+=asleep&&p.kind==='Beadlet anemone'?' closed':' eyes shut';
  if(p.kind==='Ember drake'&&alive&&!asleep)alpha((clockPhase()==='Day'?.07:.15)+.04*sin(T*5),()=>{oval(x,y,round(14*s),round(10*s),'o');oval(x,y,round(9*s),round(7*s),'g')});
  if(p.kind==='Firefly'&&alive)glowArt(x+(flip?7:-7)*s,y+3*s,s,asleep?0:.55+.45*sin(T*2.2+(p.seed||0)));
  if(p.moonlit)alpha(.3+.08*sin(T*2),()=>{oval(x,y,round(11*s),round(8*s),'#c9d4ff');oval(x,y,round(8*s),round(6*s),'#f4fbff')});

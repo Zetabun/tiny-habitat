@@ -22,7 +22,7 @@ const weekThemes={
  story:['Most bees in Britain live alone. They have no hive, so each mother looks for a small hole of her own.','A bundle of hollow stems is a fine bee hotel. Holes up to 12 mm wide suit them best.'],
  home:'Tie hollow stems in a bundle. Hang it in the sun, at least a metre up.',piece:'bughotel'},
  pond:{name:'Pond Dip',lead:'Meet the animals that need clean ponds.',icon:'wDragon',pic:['sun',1],who:'Water lovers',boost:'Frogs, toads and newts come to traps twice as often.',
- likes:k=>isFish(k)||['Frog','Toad','Newt'].includes(baseOf(k)),
+ likes:k=>isFish(k)&&!isSea(k)||['Frog','Toad','Newt'].includes(baseOf(k)),
  steps:[['spot','Spot 4 pond animals',SPOTGOAL,'wDragon'],['pours','Pour water 6 times',6,'drop'],['jobs','Tend 6 chores',6,'care']],
  wild:[['Young dragonfly','wDragon','It can live under water for years before it grows wings.'],['Water boatman','wBoatman','A tiny cousin of it is the loudest animal on Earth for its size.'],['Ramshorn snail','wRamshorn','It has red blood, just like yours. Most snails do not.']],
  story:['Thousands of old ponds in Norfolk were filled in to make fields. People call them ghost ponds.','Three were dug out again. Eight kinds of water plant grew from seeds that had waited there for 50 to 150 years.'],

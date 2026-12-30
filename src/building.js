@@ -27,7 +27,7 @@ function canPlace(t,k,i){
  if(k==='pack')return a.g||b.o?'':'Nothing here';
  if(!left(t,k))return 'Your supply is empty';
  if(t.water)return t.displays?.some(d=>d.i===i)&&!layable(k)?'Move the displayed find first':wetPlace(t,k,i);
- if(waterOnly.includes(k))return 'Needs a water tank';
+ if(waterOnly.includes(k))return seaOnly.includes(k)?'Needs a seawater tank':'Needs a water tank';
  if(k==='water'){
  if(b.o==='dish')return waterLevel(t,b)>TOPUP?'Already full':'';
  if(b.o==='pond')return b.w>=6?'Already full':'';

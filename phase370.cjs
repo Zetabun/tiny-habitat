@@ -20,14 +20,14 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  // ---- Facts: every species has a full page, and nothing is claimed for creatures from stories.
- {assert.deepEqual(Object.keys(nature).sort(),[...kinds,...breedNames].sort());assert.equal(realKinds.length,46);
+ {assert.deepEqual(Object.keys(nature).sort(),[...kinds,...breedNames].sort());assert.equal(realKinds.length,49);
  for(let k of kinds){let [sci,size,eats,trend,where,count,home,note,range]=nature[k];assert(home&&Array.isArray(range)&&range.length,k);
  if(mythic(k)){assert(!sci&&!trend&&!count);continue}
  assert(/^[A-Z][a-z]+ [a-z]+$/.test(sci),k+' has a scientific name');assert(size&&eats&&count&&trendInfo[trend],k);assert(trend==='none'||trend==='mix'?!where:where,k+' says where its trend was measured')}
@@ -47,7 +47,7 @@ function run(){
  console.log('Native maps passed')}
  // ---- The story starts at the real status, follows the real trend alone, and only ever climbs with help.
  {fresh();state.known=kinds.slice();state.reserve=newReserve(clock);let start={CR:0,EN:1,VU:2,NE:3,NT:3,LC:4};
- assert.equal(groups.length,46);for(let q of groups){assert.equal(storyBand(storyAt(q,clock)),start[redList[q.kind][0]],q.kind);let t=nature[q.kind][3],later=storyAlone(q,clock+400*DAY),now=storyAlone(q,clock);assert(t==='down'?later<now:t==='up'?later>now:later===now,q.kind);assert(later>0&&later<6)}
+ assert.equal(groups.length,49);for(let q of groups){assert.equal(storyBand(storyAt(q,clock)),start[redList[q.kind][0]],q.kind);let t=nature[q.kind][3],later=storyAlone(q,clock+400*DAY),now=storyAlone(q,clock);assert(t==='down'?later<now:t==='up'?later>now:later===now,q.kind);assert(later>0&&later<6)}
  let before=JSON.stringify(redList),q=groupFor('Hedgehog');gone('Hedgehog',0);let one=storyAt(q,clock);near(one,2.7);assert(storyAt(q,clock+30*DAY)>one);
  for(let k of realKinds){fresh();state.known=kinds.slice();gone(k,58,50,41,33,20,12,5,1);let q=groupFor(k),last=0;for(let d=-58;d<200;d++){let v=storyAt(q,clock+d*DAY);assert(v>=last-1e-9&&v<6,k);last=v}assert(storyAt(q,clock)>storyAlone(q,clock)+1)}
  // Twelve releases or so bring even the axolotl back.

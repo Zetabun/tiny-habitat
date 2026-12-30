@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -28,7 +28,7 @@ function run(){
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  const steady=f=>{let seed=11;Math.random=()=>(seed=seed*16807%2147483647)/2147483647;try{return f()}finally{Math.random=dice}};
  // ---- Every kind has its own art, closed eyes, colours, markings, status, facts, map and work in the reserve.
- {assert.equal(breedNames.length,21);assert.equal(new Set([...kinds,...breedNames]).size,48);
+ {assert.equal(breedNames.length,21);assert.equal(new Set([...kinds,...breedNames]).size,51);
  for(let b in breeds){assert(kinds.includes(b));breeds[b].forEach((k,i)=>{
  assert.equal(baseOf(k),b);assert.equal(breedOf(k),i+1);assert.equal(idOf({kind:b,breed:i+1}),k);assert.equal(idOf({kind:b}),b);
  let rows=sprites[k],wide=max(...rows.map(r=>r.length));assert(wide<=22&&rows.length<=16,k);assert.notEqual(rows.join(),sprites[b].join(),k+' has its own art');for(let r of rows)for(let c of r)assert(c==='.'||P[c],k+' uses known colours: '+c);

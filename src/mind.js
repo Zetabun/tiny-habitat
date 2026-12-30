@@ -192,7 +192,10 @@ const work={
  Perch:['Patrolling','Driftwood on the bed','Chases pests off the wood and helps a nearby plant.','driftwood'],
  'Crucian carp':['Weed grazing','A floating plant','Nibbles back the weed, so the water stays clearer.','duckweed'],
  'Arctic char':['Sweeping stones','Cobbles on the bed','Sweeps the cobbles clean with its tail.','cobbles'],
- Eel:['Night cleaning','Den stones beside sand','Eats scraps on the bed by night and keeps the water clearer.','riverstones']
+ Eel:['Night cleaning','Den stones beside sand','Eats scraps on the bed by night and keeps the water clearer.','riverstones'],
+ 'Shore crab':['Beachcombing','Wrack beside sand','Eats scraps under the seaweed and keeps the water clearer.','wrack'],
+ 'Beadlet anemone':['Catching crumbs','Mussels beside a rock','Catches crumbs that drift by and keeps the water clearer.','mussels'],
+ Shanny:['Barnacle picking','Barnacles beside a shelf','Nibbles the rocks clean and keeps the water clearer.','barnacles']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -219,6 +222,9 @@ function projectTile(t,i,n,c){
  case 'Scorpion':return a.o==='rock'&&c.deg>=24;
  case 'Stickleback':return a.o==='pondweed';
  case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
+ case 'Shore crab':return a.o==='wrack'&&(a.g==='sand'||neighbors(i,t).some(j=>t.cells[j].g==='sand'));
+ case 'Beadlet anemone':return a.o==='mussels'&&neighbors(i,t).some(j=>t.cells[j].o==='rock');
+ case 'Shanny':return a.o==='barnacles'&&neighbors(i,t).some(j=>t.cells[j].o==='seashelf');
  case 'Bullhead':case 'Eel':{let g=t.pet.kind==='Eel'?'sand':'gravel';return a.o==='riverstones'&&(a.g===g||neighbors(i,t).some(j=>t.cells[j].g===g))}
  case 'Perch':return a.o==='driftwood';
  case 'Crucian carp':return afloat.includes(a.o);
@@ -329,8 +335,8 @@ function tend(t,p,end){
  let near=others.filter(b=>leafy(b)).slice(0,p.kind==='Minnow'?2:1);t.soiling=max(0,(t.soiling||0)-1);enrich(a);near.forEach(enrich);
  text=p.kind==='Minnow'?'I snapped up flies by the leaves.':'I picked the weed clean, leaf by leaf.';break
  }
- case 'Bullhead':case 'Perch':case 'Arctic char':case 'Eel':
- t.soiling=max(0,(t.soiling||0)-1);a.boostUntil=end+HR;if(plant)enrich(plant);text={Bullhead:'I ate the scraps under my stones.',Perch:'I chased the pests off my driftwood.','Arctic char':'I swept my stones clean with my tail.',Eel:'I ate the scraps along the river bed.'}[p.kind];break;
+ case 'Bullhead':case 'Perch':case 'Arctic char':case 'Eel':case 'Shore crab':case 'Beadlet anemone':case 'Shanny':
+ t.soiling=max(0,(t.soiling||0)-1);a.boostUntil=end+HR;if(plant)enrich(plant);text={Bullhead:'I ate the scraps under my stones.',Perch:'I chased the pests off my driftwood.','Arctic char':'I swept my stones clean with my tail.',Eel:'I ate the scraps along the river bed.','Shore crab':'I tidied up under the seaweed.','Beadlet anemone':'I caught every crumb that drifted by.',Shanny:'I picked the rocks clean.'}[p.kind];break;
  case 'Crucian carp':
  t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);text='I nibbled the floating leaves into shape.';break;
  case 'Hermit crab':case 'Scorpion':{

@@ -20,7 +20,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const sizes=[[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]],night=noon+11*HR;
  const crab='Hermit crab',day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  // Six bays, each with someone at home.
@@ -52,7 +52,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  {fresh();shoreOpen();let low=day(8,12,18,30),high=day(8,12,12),odd=(s,n)=>{let {pool,weights,rate,sum}=chances(s,2,0,n);return rate*weights[pool.indexOf(14)]/sum};
  let base=copy(chances(12,2,0,high)),wet=copy(chances(12,2,0,low));assert.equal(base.rate,wet.rate);assert(odd(12,low)>odd(12,high)*1.6,odd(12,high)+' '+odd(12,low));
  {let fresh=freshTracks(high),same=freshTracks(low);assert.deepEqual(copy(fresh),copy(same));assert.equal(odd(13,low),odd(13,high))}
- for(let [at,s,no] of [[low,'Low tide until','under water'],[high,'Next low tide at','times as likely']]){clock=at;spotID=ROCKPOOL;show('odds');assert(sees(s));assert(!sees(no));layout();tap('Tide times');assert.equal(panel,'tides');layout();tap('Back');assert.equal(panel,'odds');openForest();tap('Tide times');tap('Back');assert.equal(panel,'forest');tap('Tide times');tap('Rock pool');assert.equal(panel,'forest');assert.equal(spotID,ROCKPOOL);show('wild');assert(sees(at===low?'Low tide to':'Low tide '))}
+ for(let [at,s,no] of [[low,'Low tide until','under water'],[high,'Next low tide at','times as likely']]){clock=at;spotID=ROCKPOOL;show('odds');assert(sees(s));assert(!sees(no));layout();tap('Tide times');assert.equal(panel,'tides');layout();tap('Back');assert.equal(panel,'odds');openForest();tap('Tide times');tap('Back');assert.equal(panel,'forest');tap('Tide times');tap('Rock pool');assert.equal(panel,'forest');assert.equal(spotID,ROCKPOOL);show('wild');assert(sees(at===low?'Low to':'Low '))}
  // A trap already out keeps its own spot when the tide table is opened.
  state.wild.traps=[true,true,true];state.wild.bait=[5,5,5];spotID=3;assert(setTrap(3,0,0));openTides();tap('Rock pool');assert.equal(panel,'wild');assert.equal(state.wild.set.spot,3);dismiss();ok()}
  console.log('Tides, turns, tables and crab odds passed');
@@ -74,7 +74,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  let frog=resident('Frog');build(frog,'rock',18,28);assert(!bayFit(frog).rows.find(r=>r.title==='Drinking water').done,'Nobody else drinks beetles')}
  assert(baitKinds[0].eats.includes(crab)&&baitKinds[2].eats.includes('Scorpion'));
  // Every shore supply is on its own shelf of the shop, which appears once the shore is open.
- {fresh();state.coins=500;openShop('soil');assert(!forSale('kelp'));shoreOpen();draw();assert(forSale('kelp'));for(let k of ['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket']){assert(sprites[k]);assert(furnishings[k]);openShop(k);assert(aisles[aisleNames[tab]].includes(k)&&has(furnishings[k][0]));assert(sees(furnishings[k][0]));layout()}assert.equal(materials.length-giftOnly.length,84);for(let s of aisleNames)tap(s);dismiss()}
+ {fresh();state.coins=500;openShop('soil');assert(!forSale('kelp'));shoreOpen();draw();assert(forSale('kelp'));for(let k of ['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket']){assert(sprites[k]);assert(furnishings[k]);openShop(k);assert(aisles[aisleNames[tab]].includes(k)&&has(furnishings[k][0]));assert(sees(furnishings[k][0]));layout()}assert.equal(materials.length-giftOnly.length,89);for(let s of aisleNames)tap(s);dismiss()}
  console.log('Hermit crab and scorpion homes, actions, drinks, games and supplies passed');
  // ---- Bays five and six: ten and fifteen species, in order, charged once.
  {shop(4);state.known=kinds.slice(0,9);state.coins=1099;openBay(4);assert(sees('Progress 9/10'));assert(!has('Unlock bay'));openBay(5);assert(sees('Open bay 5 first')&&sees('Progress 9/15'));dismiss();
@@ -86,9 +86,9 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  {shop();state.current=5;for(let p of ['care','stats','fit','helpers','clock','away']){if(p!=='away'){show(p);layout()}}dismiss();state.incubator=newIncubator(clock);state.incubator.n=3;state.tanks.forEach((t,i)=>{let a=t.pet,b=makePet({...rollCritter(a.kind),breed:0,grown:true},clock);b.name='Mate';b.feeds=1;b.born=clock-6*DAY;routine(t,b);initLife(b);a.gender='Male';b.gender='Female';t.mate=b;t.brood={ms:BROOD,at:clock,child:childOf(a,b)}});ok();for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();openIncubator();layout();changeView('bays');zoom=null;layout()}innerWidth=390;innerHeight=844;resize()}
  console.log('Bays five and six passed');
  // ---- The golden moon needs sixteen species, but nobody loses one they earned.
- {fresh();state.known=kinds.slice();let find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true};kinds.slice(0,14).forEach(find);moonRewards();assert(!fitted('goldmoon'));openAlbum();assert(sees('14 of 27 found')&&sees('2 more for the Golden moon'));
+ {fresh();state.known=kinds.slice();let find=k=>{(state.log??={})[k]??={first:clock,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[],colours:[0],coat:0};state.log[k].moonlit=true};kinds.slice(0,14).forEach(find);moonRewards();assert(!fitted('goldmoon'));openAlbum();assert(sees('14 of 30 found')&&sees('2 more for the Golden moon'));
  // The same save as it stood in the last version, with the golden moon already hung.
- (state.decor??={owned:[],hidden:[]});design().owned.push('goldmoon');moonBook().news=[];state=restoreWorld(copy(state));ok();assert(design().owned.includes('goldmoon'));openAlbum();assert(sees('13 more to find them all'));assert(!sees('for the Golden moon'));
+ (state.decor??={owned:[],hidden:[]});design().owned.push('goldmoon');moonBook().news=[];state=restoreWorld(copy(state));ok();assert(design().owned.includes('goldmoon'));openAlbum();assert(sees('16 more to find them all'));assert(!sees('for the Golden moon'));
  let c=state.coins;find(crab);moonRewards();find('Scorpion');moonRewards();assert.equal(state.coins,c+200);find('Axolotl');moonRewards();assert.deepEqual(copy(state.moon.news),[crab,'Scorpion','Axolotl'],'The golden moon is not given twice');assert.equal(design().owned.filter(k=>k==='goldmoon').length,1);for(let k of kinds.slice(17))find(k);moonRewards();for(let k of kinds.slice(17))find(k);moonRewards();openAlbum();assert(sees('You found them all!'));ok()}
  console.log('Moonlit album passed');
  // ---- Everything fits at every size, at both tides, by day and night.

@@ -11,7 +11,7 @@ function run(){
  const every=fn=>{for(let [w,h] of [[320,568],[360,640],[375,667],[390,844],[430,932],[768,1024],[1280,720]]){innerWidth=w;innerHeight=h;resize();fn()}innerWidth=390;innerHeight=844;resize()};
  const copy=o=>JSON.parse(JSON.stringify(o)),quiet=()=>{panel=tool='';until=0;zoom=null;scene='home';state.ribbons=[];lull=clock+59000;if(state.moon)state.moon.news=[];if(state.cards)state.cards.news=[]};
  function home(k,big=false,mate=false){
-  let t=newTank(clock,big?120:64);if(isFish(k))t.water=1;t.cells=t.cells.map(()=>isFish(k)?{}:{g:'soil'});let p=makePet({...rollCritter(k),grown:true},clock-9*DAY);p.name='Moss';p.feeds=4;t.pet=p;t.ever=true;t.step=8;routine(t,p);initLife(p);
+  let t=newTank(clock,big?120:64);if(isFish(k)){t.water=1;if(isSea(k))t.salt=true}t.cells=t.cells.map(()=>isFish(k)?{}:{g:'soil'});let p=makePet({...rollCritter(k),grown:true},clock-9*DAY);p.name='Moss';p.feeds=4;t.pet=p;t.ever=true;t.step=8;routine(t,p);initLife(p);
   if(mate){t.mate=makePet({...rollCritter(k),grown:true},clock-9*DAY);t.mate.name='Fern';t.mate.feeds=3;routine(t,t.mate);initLife(t.mate)}return t}
  function player(list){clock=noon;state=blank(clock);state.muted=true;state.keeper={name:'Robin',man:true};state.slots=6;state.known=kinds.slice();state.tanks=list;state.current=0;state.homes={news:[]};game=null;absence=null;watching=false;T=5;quiet()}
  // ---- Nobody fills more than a third of a common tank, and everyone stays inside the glass, awake, asleep and in pairs.

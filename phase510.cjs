@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -50,7 +50,7 @@ function run(){
  {let t=deep();state.current=0;put(t,'temple',58);let [x,y]=hideFoot(58,'temple');tool='';assert.equal(tileAt(x,y-30,t),58);assert.equal(tileAt(x-4,y-3,t),58);assert.equal(tileAt(x+40,y-34,t)>=0&&!t.cells[tileAt(x+40,y-34,t)].o,true);for(let k of ['grotto','bigLog']){tool=k;for(let c=0;c<8;c++)for(let r=0;r<8;r++){let i=tileAt(X-70+c*20,Y-60+r*16,t);assert(footprint(k,i).every(j=>t.cells[j]&&bedTile(j)))}}tool='move';relocating={k:'grotto',i:58};assert.equal(tileAt(X+70,Y-50,t),45);tool='';relocating=null;every(layout)}
  console.log('Placing passed');
  // ---- Fish go in, stay at the opening, and come out again. Everybody can, awake or asleep.
- for(let id of [...fishKinds,'Greek stickleback','Lez bullhead'])for(let k of bigHomes){let b=baseOf(id),t=resident(b,{breed:breedOf(id),look:[0,0,2,0],grown:true}),p=t.pet;clock=new Date(2027,3,14,profileOf(b).nocturnal?22:12).getTime();t.last=clock;p.born=clock-9*DAY;p.food=p.drink=p.fun=p.health=90;p.seed=11;put(t,k,42);let [hx,hy]=hideSpot(42,k,p),far=max(0,sprites[id][0].length*petScale(p)/2-8),was=0,went=0,out=0;
+ for(let id of [...fishKinds.filter(k=>k!=='Beadlet anemone'),'Greek stickleback','Lez bullhead'])for(let k of bigHomes){if(isSea(id)&&freshOnly.includes(k))continue;let b=baseOf(id),t=resident(b,{breed:breedOf(id),look:[0,0,2,0],grown:true}),p=t.pet;clock=new Date(2027,3,14,profileOf(b).nocturnal?22:12).getTime();t.last=clock;p.born=clock-9*DAY;p.food=p.drink=p.fun=p.health=90;p.seed=11;put(t,k,42);let [hx,hy]=hideSpot(42,k,p),far=max(0,sprites[id][0].length*petScale(p)/2-8),was=0,went=0,out=0;
  for(T=20;T<260;T+=.25){let m=motion(t);assert(m.hid&&m.x>=area(t).l&&m.x<=area(t).l+area(t).w);if(m.inside!=null){assert.equal(m.inside,42);assert(m.hid.includes(42)&&m.action<0);assert(abs(m.x-hx)<=5+far&&abs(m.y-hy)<=5,[id,k,m.x-hx,m.y-hy].join());if(!was){went++;assert.equal(doing(t,p),'Hiding in the '+hideouts[k].say)}was=1}else{if(was)out++;was=0}}
  assert(went>1&&out>1,id+' '+k+' '+went);clock=new Date(2027,3,14,profileOf(b).nocturnal?12:23).getTime();t.last=clock;p.nest=42;let m=motion(t);assert(m.sleep&&m.inside===42&&abs(m.y-hy)<=5,id+' sleeps in the '+k);draw()}
  // It is drawn in between the back and the front, and a tap on the glass brings it out.
@@ -59,7 +59,7 @@ function run(){
  let q=copy(p);q.gender=p.gender==='Male'?'Female':'Male';q.seed=5;q.name='Ivy';t.mate=q;for(let i=0;i<300;i++){T+=.3;draw()}}
  console.log('Hiding passed');
  // ---- Backdrops: bought once, for every water tank, and nothing changes but the looks.
- {let t=deep(),names=keys(scenes),before=JSON.stringify(stats(t));assert.equal(names.length,8);show('watercare');tap('Backdrops');assert.equal(panel,'scenes');every(layout);assert(sees('Only for looks.'));
+ {let t=deep(),names=sceneFor({}),before=JSON.stringify(stats(t));assert.equal(names.length,8);show('watercare');tap('Backdrops');assert.equal(panel,'scenes');every(layout);assert(sees('Only for looks.'));
  for(let k of names.slice(1)){let q=scenes[k],c=state.coins;assert.equal(new Set(q.ink).size,6);tap(q.name);every(layout);assert(sees(q.about.split(' ')[0]));state.coins=q.cost-1;tap('Buy backdrop');assert(!ownScene(k)&&!t.scene===!t.scene&&t.scene!==k);state.coins=c;tap('Buy backdrop');assert(ownScene(k)&&t.scene===k);assert.equal(state.coins,c-q.cost);tap('Use backdrop');assert.equal(state.coins,c-q.cost);ok();for(let h of [3,12]){clock=new Date(2027,3,14,h).getTime();T+=3;let on=panel;panel='';every(layout);panel=on}}
  assert.equal(JSON.stringify(stats(t)),before);tap('Clear river');let c=state.coins;tap('Use backdrop');assert.equal(t.scene,undefined);assert.equal(state.coins,c);dismiss();openShop('prism');tab=3;every(layout);tap('Views');assert.equal(panel,'scenes','A water tank has its own backdrops');dismiss();
  changeView?.('bays');every(layout);scene='home';t.scene='nope';assert(!valid(state));t.scene='deep';state.scenes=['deep','deep'];assert(!valid(state));state.scenes=['deep'];assert(valid(state));delete state.scenes;delete t.scene;assert(valid(state));

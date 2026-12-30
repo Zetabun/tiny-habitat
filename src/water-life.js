@@ -1,7 +1,7 @@
 // Water toys that fish really use, and the snails and shrimps that help to keep a water tank clean.
 // A toy is an ordinary item on the river bed. Every fish plays with all of them, and has one it loves.
 const toys={airstone:'the bubbles',hoop:'the hoop',claypipe:'the pipe',paddle:'the wheel'},
-favToys={Stickleback:'hoop',Minnow:'airstone',Bullhead:'claypipe',Perch:'paddle','Crucian carp':'hoop','Arctic char':'airstone',Eel:'claypipe'};
+favToys={Stickleback:'hoop',Minnow:'airstone',Bullhead:'claypipe',Perch:'paddle','Crucian carp':'hoop','Arctic char':'airstone',Eel:'claypipe','Shore crab':'claypipe','Beadlet anemone':'airstone',Shanny:'claypipe'};
 art('airstone','.....kkkk..... ...kkCDDCkk... ..kCDwDCCDCk.. .kCDCCnCCnCBk. .kBCnCCDCCBBk. kBBCCBCnCBBAAk kkkkkkkkkkkkkk');
 art('hoop','...kkkkkk... ..krrrrrrk.. .krokkkkrok. .krk....krk. krok....krok krk......krk krk......krk krk......krk krk......krk krok....krok .krk....krk. .krokkkkrok. ..krrrrrrk.. ...kkkkkk... ....kdek.... ..kkddeekk.. ..kkkkkkkk..');
 art('claypipe','.kkkkkkkkkkkkkkkkkk. kfoooooooooooooofkfk koeeeeeeeeeeeeeeknnk koeeeeeeeeeeeeeeknnk kedddddddddddddeknnk kedddddddddddddeknnk kddddddddddddddeknnk kdccccccccccccddknnk kccccccccccccccckfck .kkkkkkkkkkkkkkkkkk.');

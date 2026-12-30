@@ -83,16 +83,39 @@ const scenes={
    alpha(.72,()=>{house(l+round(w*.06),20,16,1);house(l+round(w*.27),15,11,0);house(l+round(w*.44),18,14,1);house(l+round(w*.8),21,18,1)});
    alpha(.5,()=>{for(let i=0;i*7<w;i++)rect(l+i*7,bed-4-i%3,1,5,'#1c394a');rect(l,bed-4,w,1,'#1c394a')});let r=rng(9);
    for(let i=0;i*23<w;i++)alpha(.55,()=>ribbon(l+3+i*23+r(8),bed,10+r(18),'#3a8a78',i,2))},
-  near(l,y,w,bed){alpha(.45,()=>shoal(l,y+round((bed-y)*.3),w,6,'#cfe9dc',4))}}
+  near(l,y,w,bed){alpha(.45,()=>shoal(l,y+round((bed-y)*.3),w,6,'#cfe9dc',4))}},
+ // For seawater tanks. The first one comes with the sea.
+ tidepool:{sea:true,name:'Rock pool',cost:0,about:'A still pool the tide left behind.',ink:['#c4f0e6','#8fdcd6','#60c2c5','#469fb3','#38839c','#2f6c88'],
+  far(l,y,w,bed){let r=rng(303),h=bed-y,wall=(u,n,c,lit)=>{for(let v=0;v<h;v++){let a=round(n*(.55+.45*v/h)+sin(v*.23+n)*2+sin(v*.07)*3);if(a>0){rect(u<l+w/2?l:l+w-a,y+v,a,1,c);rect(u<l+w/2?l+a-2:l+w-a,y+v,2,1,lit)}}};
+   alpha(.55,()=>{wall(l,round(w*.3),'#4a7f8c','#5f98a0');wall(l+w,round(w*.26),'#4a7f8c','#5f98a0')});
+   alpha(.85,()=>{wall(l,round(w*.17),'#3b6474','#578795');wall(l+w,round(w*.14),'#3b6474','#578795');for(let i=0;i*13<w;i++)crag(l+5+i*13+r(6),bed,8+r(5),4+r(4),'#3b6474','#5b8c97')});
+   // Weed hangs down from the rim, and limpets hold on below it.
+   for(let e of [0,1])for(let i=0;i<4;i++){let u=l+(e?w-3-i*round(w*.04):3+i*round(w*.04)),b=round(h*(.13+((i*5+e*3)%4)*.05));for(let n=0;n<b;n++)rect(u+round(sin(n*.4+i)*1.3),y+n,3-(n>b*.7),1,(n+i)%4?'#6f7b36':'#8f9a45')}
+   for(let i=0;i<7;i++){let e=i%2,u=l+(e?w-4-r(round(w*.09)):3+r(round(w*.1))),v=y+round(h*(.42+r(45)/100));rect(u-1,v,4,2,'#d8d2bd');rect(u,v-1,2,1,'#f1ecd9')}}},
+ sandbay:{sea:true,name:'Sandy bay',cost:60,about:'Pale sand, clear water and fish going by.',ink:['#d8f6ec','#a9e8e0','#7cd6d8','#5fc0cf','#4aa8c0','#3f90ae'],
+  far(l,y,w,bed){let r=rng(71),h=bed-y;for(let j=0;j<3;j++)alpha(.35+j*.2,()=>{for(let u=0;u<w;u++){let a=round((3-j)*5+3*sin(u*.05+j*2)+1.5*sin(u*.13+j));rect(l+u,bed-a,1,a,['#a8d3c4','#c9ddbd','#e2dcb6'][j])}});
+   for(let i=0;i*31<w-10;i++){let u=l+12+i*31+r(9);alpha(.5,()=>{for(let e of [-2,0,2])ribbon(u+e,bed-3,round(h*(.14+r(14)/100)),'#5fae7c',i+e,2,1)})}},
+  near(l,y,w,bed){alpha(.45,()=>shoal(l,y+round((bed-y)*.3),w,9,'#f0fbf4',7))}},
+ kelpwood:{sea:true,name:'Kelp forest',cost:80,about:'Golden kelp that sways with every wave.',ink:['#d3eeb9','#9fd8a8','#6bb99a','#4a9a90','#397d83','#2f646f'],
+  far(l,y,w,bed){let r=rng(94),h=bed-y;for(let i=0;i*10<w;i++)alpha(.35,()=>ribbon(l+i*10+r(6),bed,round(h*(.7+r(28)/100)),'#4d8a63',i,3));
+   for(let i=0;i*22<w-6;i++){let u=l+8+i*22+r(8),b=round(h*(.62+r(34)/100));alpha(.7,()=>{ribbon(u,bed,b,'#7f7434',i,2,2);for(let n=9;n<b-2;n+=9){let e=(n/9+i)%2?1:-1;for(let j=0;j<7;j++)rect(u+round(sin(n*.12+i)*2.4)+e*(j+1),bed-n+round(j*j*.12),2,2-(j>4),j>4?'#b39f45':'#968a3c')}})}
+   alpha(.7,()=>{for(let i=0;i*15<w;i++)crag(l+5+i*15+r(6),bed,8+r(4),3+r(4),'#2f5a5c','#4b7f77')})},
+  near(l,y,w,bed){for(let [f,n] of [[.05,2],[.95,5]]){let h=round((bed-y)*.92),x=l+round(w*f);alpha(.8,()=>{ribbon(x,bed+2,h,'#8a7c36',n,3,2);for(let i=10;i<h-3;i+=9){let u=x+round(sin(i*.12+n)*2.4+sin(T*.8+n+i*.05)*3*i/h),e=i%2?1:-1;for(let j=0;j<8;j++)rect(u+e*(j+1),bed+2-i+round(j*j*.1+sin(T+i+j*.4)*.8),2,2-(j>5),j>5?'#cdb552':'#a89540')}})}}},
+ harbour:{sea:true,name:'Old harbour',cost:110,about:'Mossy posts under the pier, where boats tie up.',ink:['#bfe8dc','#86cfc9','#5aaeb4','#438d9b','#357182','#2b5a6c'],
+  far(l,y,w,bed){let r=rng(57),h=bed-y;alpha(.5,()=>{for(let v=0;v<h;v+=9){for(let u=-(v/9%2)*8;u<w;u+=16){let a=max(0,u),b=min(w,u+15);if(b>a)rect(l+a,y+v,b-a,8,(u/8+v/9)%3?'#3e7484':'#467f8d')}}});
+   for(let i=0;i*37<w;i++){let u=l+7+i*37+r(8);alpha(.88,()=>{rect(u,y,8,h,'#4b4038');rect(u+1,y,3,h,'#65564a');for(let v=6;v<h;v+=11+r(5))rect(u+1,y+v,6,1,'#3a312c');for(let v=round(h*.3);v<h;v+=5)rect(u-1+(v*3%5>2?7:0),y+v,3,3,v%2?'#5d7f45':'#7a9a4e');for(let n=0;n<5;n++)rect(u+n*2-1,y+round(h*.3),1,5+n*3%7,'#6f8f49')})}
+   alpha(.7,()=>{for(let i=0;i*17<w;i++)crag(l+6+i*17+r(7),bed,8+r(5),3+r(3),'#2c5561','#467a84')})},
+  near(l,y,w,bed){let a=l+round(w*.3),b=l+round(w*.72);for(let u=a;u<b;u+=3){let f=(u-a)/(b-a),v=y+2+round(4*f*(1-f)*(bed-y)*.3+sin(T*.9)*1.5*f*(1-f)*4);rect(u,v,3,2,(u/3|0)%2?'#8d6f4b':'#b48f60')}}}
 };
-const sceneOf=t=>scenes[t?.scene]||scenes.river,ownScene=k=>!scenes[k].cost||!!state.scenes?.includes(k);
+// A tank shows the backdrop chosen for it, as long as it suits its water.
+const sceneFor=t=>keys(scenes).filter(k=>!scenes[k].sea===!t?.salt),firstScene=t=>t?.salt?'tidepool':'river',sceneOf=t=>scenes[t?.scene]&&!scenes[t.scene].sea===!t.salt?scenes[t.scene]:scenes[firstScene(t)],ownScene=k=>!scenes[k].cost||!!state.scenes?.includes(k);
 function validScenes(s){return (s.scenes==null||Array.isArray(s.scenes)&&new Set(s.scenes).size===s.scenes.length&&s.scenes.every(k=>Object.hasOwn(scenes,k)))&&s.tanks.every(t=>t.scene==null||Object.hasOwn(scenes,t.scene))}
 let scenePick='',sceneFrom='';
 function openScenes(){let t=tank();if(!t?.water)return;sceneFrom=panel;scenePick=keys(scenes).find(k=>scenes[k]===sceneOf(t));show('scenes')}
 function useScene(t,k){
- if(!t?.water||!scenes[k])return false;let q=scenes[k];
+ if(!t?.water||!scenes[k]||!scenes[k].sea!==!t.salt)return false;let q=scenes[k];
  if(!ownScene(k)){if(state.coins<q.cost){notify('Need '+(q.cost-state.coins)+' more coins');return false}state.coins-=q.cost;(state.scenes??=[]).push(k);fx('win');notify(q.name+' is yours!')}else fx('tap');
- if(k==='river')delete t.scene;else t.scene=k;save();return true
+ if(k===firstScene(t))delete t.scene;else t.scene=k;save();return true
 }
 // A small piece of a backdrop, painted for the size it is given.
 function scenePicture(k,x,y,w,h){
@@ -101,13 +124,13 @@ function scenePicture(k,x,y,w,h){
 }
 function scenesView(){
  let t=tank();if(!t?.water)return dismiss();
- let y=modalBox(323,'Backdrops'),x=X-85,now=keys(scenes).find(k=>scenes[k]===sceneOf(t)),q=scenes[scenePick]||scenes.river;
- keys(scenes).forEach((k,i)=>{
+ let list=sceneFor(t),up=(Math.ceil(list.length/2)-4)*55,y=modalBox(323+up,t.salt?'Sea backdrops':'Backdrops'),x=X-85,now=keys(scenes).find(k=>scenes[k]===sceneOf(t)),q=scenes[scenePick]||sceneOf(t);
+ list.forEach((k,i)=>{
   let u=x+i%2*86,v=y+floor(i/2)*55,on=k===scenePick;frame(u,v,84,52,on?'y':'w',on?'j':'d',on?'m':'g');scenePicture(k,u+4,v+4,76,31);
   txt(scenes[k].name,u+42,v+39,'c');if(k===now){box(u+66,v+6,13,12,'w');spr('tick',u+72,v+12)}else if(!ownScene(k)){let s=String(scenes[k].cost),a=tw(s)+17;box(u+79-a,v+6,a,12,'w');spr('coin',u+79-a+8,v+12);txt(s,u+79-a+14,v+9,'b','left')}
   hit(scenes[k].name,u,v,84,52,()=>{scenePick=k;chime(560)})
  });
- textBlock(q.about+' Only for looks.',X,y+224,166,'b','center',10);
+ textBlock(q.about+' Only for looks.',X,y+224+up,166,'b','center',10);
  let own=ownScene(scenePick),using=scenePick===now;
- btn(using?'In this tank now':own?'Use this one':'Buy for all water tanks',x,y+250,170,30,()=>{if(!using)useScene(t,scenePick)},using||!own&&state.coins<q.cost?'off':'green','',own?0:q.cost);hits.at(-1).label=own?'Use backdrop':'Buy backdrop';
+ btn(using?'In this tank now':own?'Use this one':t.salt?'Buy for all sea tanks':'Buy for all water tanks',x,y+250+up,170,30,()=>{if(!using)useScene(t,scenePick)},using||!own&&state.coins<q.cost?'off':'green','',own?0:q.cost);hits.at(-1).label=own?'Use backdrop':'Buy backdrop';
 }

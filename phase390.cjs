@@ -20,7 +20,7 @@ function run(){
  function caughtOne(kind,o={}){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);discoverKind(p,clock);entry(p);return p}
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
- function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind))t.water=1;t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -80,12 +80,12 @@ function run(){
  fresh();let p=meet('Frog',{name:'Ivy',coat:3});state.wild.carrier=[];state.log.Frog.bond=70;delete state.log.Frog.kin;state=restoreWorld(copy(state));assert.equal(kinOf('Frog').name,'Ivy');assert.equal(kinOf('Frog').coat,3);assert.equal(kinOf('Frog').bond,70);
  let once=JSON.stringify(state.log);state=restoreWorld(copy(state));assert.equal(JSON.stringify(state.log),once,'Only once');ok();console.log('Book passed')}
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
- {assert.equal(cardIds.length,170);assert.equal(cardIds.indexOf('star:winter'),123);assert.equal(cardPages(),13);fresh();state.muted=true;cardBook();
+ {assert.equal(cardIds.length,182);assert.equal(cardIds.indexOf('star:winter'),135);assert.equal(cardPages(),14);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
  meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}
  function check1(id){delete state.menus;T+=9;checkCards();assert(hasCard(id+':0'),id);assert.equal(hasCard('star:all frog'),id==='Moor frog')}
- for(let id of cardIds.slice(124,152)){state.cards.got[id]=1;openCard(id);every(layout);let q=cardInfo(id);assert(sees(q.title)&&sees(cardNo(id)));assert.equal(pageOf(id),kindPages()+(id.startsWith('star:')?cardIds.indexOf(id)>139:isFish(id.split(':')[0])))}cardPage=kindPages();show('cards');every(layout);assert(sees('Kinds'));assert.equal(hits.filter(h=>/card|Every/.test(h.label)).length>=16,true);ok();
+ for(let id of cardIds.slice(136,164)){state.cards.got[id]=1;openCard(id);every(layout);let q=cardInfo(id);assert(sees(q.title)&&sees(cardNo(id)));assert.equal(pageOf(id),kindPages()+(id.startsWith('star:')?cardIds.indexOf(id)>151:isFish(id.split(':')[0])))}cardPage=kindPages();show('cards');every(layout);assert(sees('Kinds'));assert.equal(hits.filter(h=>/card|Every/.test(h.label)).length>=16,true);ok();
  state.cards.news=[];tap('Achievements');assert.equal(cardPage,starPage());assert(sees('First home'));tap('Next page');assert(sees('Seasons'));dismiss();console.log('Cards passed')}
  // ---- A Moonlit kind stands for its species everywhere, and still counts once.
  {fresh();state.muted=true;meet('Spider');let p=meet('Wasp spider',{moonlit:true});p.moonlit=true;entry(p);moonRewards();assert.equal(moonFace('Spider'),'Wasp spider');assert.equal(moonCount(),1);assert.equal(moonFace('Frog'),'Frog');assert.equal(moonFace('Newt'),'Newt');

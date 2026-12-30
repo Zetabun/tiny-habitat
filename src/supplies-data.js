@@ -32,7 +32,7 @@ const sites=[
  ['Deep water','rowboat',[2,0,1],[]]
 ];
 // A fish trap only works where there is water, and only ever brings fish. The other traps never do.
-const FISHTRAP=3,fishPools={2:[20,21,22],5:[20,21],15:[21,22,26],16:[23,21],17:[23,20,26],18:[24,20,23],19:[25,21,23],20:[25,26]},fishPool=s=>fishPools[s]||[];
+const FISHTRAP=3,fishPools={2:[20,21,22],5:[20,21],12:[27,28,29],13:[27,29],15:[21,22,26],16:[23,21],17:[23,20,26],18:[24,20,23],19:[25,21,23],20:[25,26]},fishPool=s=>fishPools[s]||[];
 // Who can come to a trap at a spot.
 const dwellers=(s,j)=>j===FISHTRAP?fishPool(s):sites[s][3],spotsFor=i=>sites.flatMap((q,s)=>q[3].includes(i)||fishPool(s).includes(i)?[s]:[]);
 // Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
@@ -42,8 +42,8 @@ const LANDS=5,wetSpot=s=>areaOf(s)>=LANDS;
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
 // One weight per species, used by the pools in sites. The Moss sprite and Ember drake never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -108,6 +108,11 @@ const furnishings={
  hoop:['Hoop',18,{},'A water toy. Fish swim through it, round and back.'],
  claypipe:['Clay pipe',20,{},'A water toy. Fish slip in one end and out of the other.'],
  paddle:['Water wheel',26,{},'A water toy. It spins when a fish swims round it.'],
+ wrack:['Bladder wrack',12,{green:2,cover:1},'Seaweed that floats up on pockets of air. 2 greenery and 1 cover.'],
+ sealettuce:['Sea lettuce',9,{green:2},'Thin, bright and wavy. Adds 2 greenery.'],
+ mussels:['Mussel bed',14,{cover:1},'Blue shells packed tight. Shrimps shelter here. Adds 1 cover.'],
+ barnacles:['Barnacle rock',13,{cover:2},'A rough rock, crusted white. Adds 2 cover.'],
+ seashelf:['Rock shelf',15,{cover:3},'A ledge with a dark hollow under it. Adds 3 cover.'],
  ball:['Ball',16,{},'A toy to push about and jump over.'],
  leafpile:['Leaf pile',14,{},'A toy to dive into. Leaves go everywhere.'],
  pinwheel:['Pinwheel',18,{},'A toy to race round. It spins faster and faster.'],
@@ -115,13 +120,16 @@ const furnishings={
  runwheel:['Running wheel',28,{},'A toy to run in, for as long as you like.'],
  fountain:['Fountain',30,{},'A toy to splash and shower in.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
 // Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
 const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
 // What some fish that came after 0.64.0 like best. It is stored on each fish as fond, so older fish keep their favourites.
 fonds={Stickleback:['milfoil','starwort'],Minnow:['starwort','bistort'],Perch:['milfoil','waterlily'],'Crucian carp':['waterlily','hornwort']};
-const waterOnly=['pondweed','crowfoot','riverstones',...afloat,...weedBed.slice(2),...bigHomes,'airstone','hoop','claypipe','paddle'],aquatic=['gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
+const waterOnly=['pondweed','crowfoot','riverstones',...afloat,...weedBed.slice(2),...bigHomes,'airstone','hoop','claypipe','paddle','wrack','sealettuce','mussels','barnacles','seashelf'],aquatic=['kelp','coral','gravel','sand','rock','cobbles','slab','driftwood','castle','arch','pot','cave','shell','prism','seaglass',...waterOnly];
+// Seawater suits some things and not others. Kelp and coral can also stand on dry land, as they always could.
+const seaPlants=['wrack','sealettuce','kelp'],seaOnly=[...seaPlants,'coral','mussels','barnacles','seashelf'],freshOnly=[...weedBed,...afloat,'bigLog','bigRoots'],seaweeds=c=>seaPlants.reduce((n,k)=>n+c[k],0),
+ wrongWater=(t,k)=>!!t?.water&&(t.salt?freshOnly:seaOnly).includes(k);
 // Grounds. Soil and coir are earth: they hold water, feed roots and count as soil wherever soil is asked for.
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
@@ -214,7 +222,7 @@ art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkk
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
- {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Stickleback','Perch','Crucian carp','Eel'],hint:'Look in the soil around the log.'},
+ {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Stickleback','Perch','Crucian carp','Eel','Shore crab','Beadlet anemone','Shanny'],hint:'Look in the soil around the log.'},
  {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird'],hint:'Check the new leaves for nymphs.'},
  {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char'],hint:'Watch for larvae in the shallows.'}
 ];
