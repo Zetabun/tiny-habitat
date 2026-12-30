@@ -51,5 +51,7 @@ function run(){
  for(let id of keys(maps)){let m=maps[id],a=rangeGrid(id);for(let k of realKinds){let edge=0;for(let r=0;r<a.length/m.w;r++)if(nativeAt(k,id,r*m.w,a)&&!a[r*m.w]&&!a[r*m.w+1])edge++;assert(edge<=3,k+' '+id+' '+edge)}}ok();console.log('Status passed')}
  // ---- The page about chances holds five at once.
  {shop('Perch');state.wild.traps=[true,true,true,true];for(let a of areas)if(a.key)state.wild[a.key]=true;state.known=kinds.slice();spotID=ROCKPOOL;trapID=FISHTRAP;assert.equal(oddsAt(ROCKPOOL,FISHTRAP,0).pool.length,5);show('odds');every(layout);assert(sees('Lumpsucker')&&sees('Starfish'));let cove=oddsAt(ROCKPOOL+1,FISHTRAP,0),part=k=>cove.weights[cove.pool.indexOf(kinds.indexOf(k))];assert(part('Seahorse')>0&&part('Seahorse')<cove.sum/4,'rare: '+cove.weights);console.log('Catching passed')}
+ // ---- Messages fit the narrowest phone, whichever animal and habit they name.
+ {quiet();let tall=0,longest=0,all=[...kinds,...kinds.flatMap(k=>breeds[k]||[])];every(()=>{for(let kind of all){let name=signatures[kind]?.name;assert(name,kind);notify('A '+kind.toLowerCase()+' habit - '+name);let box_=null,lines=1,f=frame,b=textBlock;frame=(x,y,w,h,...a)=>{box_=[x,y,w,h];return f(x,y,w,h,...a)};textBlock=(...a)=>lines=b(...a);try{toastArt()}finally{frame=f;textBlock=b}assert(box_[0]>=0&&box_[0]+box_[2]<=W,toast);assert(lines*11+8<=box_[3],toast+' '+lines);if(lines>1)tall++;longest=max(longest,tw(toast))}});assert(tall>0);until=0;console.log('Messages passed')}
  console.log('More from the rock pools passed');
 }
