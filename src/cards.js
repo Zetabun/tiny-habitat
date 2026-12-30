@@ -14,7 +14,7 @@ function validHolder(a,s){return a.c==null||Object.hasOwn(cardSlots,a.k)&&Array.
 let cardID='',cardPage=0,cardAt=-9,cardNew=false,bannerAt=-99,cardsAt=-9,picking=null,holding=null,holdSlot=0;
 function cardBook(){return state.cards??={got:{},news:[],hatched:[...state.tanks.flatMap(t=>[...residents(t),t.young]),...carried()].filter(p=>p?.hatched).length}}
 const cardsHeld=()=>Object.keys(state.cards?.got||{}).length,hasCard=id=>Object.hasOwn(state.cards?.got||{},id);
-function hatchCount(){if(!practice)cardBook().hatched++}
+function hatchCount(){if(!practice){cardBook().hatched++;gain('baby')}}
 function cardInfo(id){
  let [k,e]=id.split(':');
  if(k==='star'){let a=[...starCards,...setCards,plantSet,pondSet].find(q=>q[0]===e),of=typeof a[5]==='function'?a[5]():a[5];return {star:a,set:setCards.includes(a),garden:a===plantSet,ponds:a===pondSet,e:4,title:a[1],icon:a[2],how:a[3],n:min(of,a[4](state)),of}}
@@ -29,7 +29,7 @@ function cardInfo(id){
 function checkCards(){
  if(practice||!state.known.length||!homeDone()||menuShut('More')||abs(T-cardsAt)<.4)return;cardsAt=T;
  let won=(pondCatchUp(),cardIds).filter(id=>!hasCard(id)&&(q=>q.n>=q.of)(cardInfo(id)));if(!won.length)return;
- let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id)}
+ let c=cardBook();for(let id of won){c.got[id]=floor(now());c.news.push(id);if(id.startsWith('star:'))gain('card')}
  bannerAt=T;chime(1050);save()
 }
 function openFolder(){picking=null;let n=state.cards?.news[0];if(n)cardPage=pageOf(n);show('cards')}

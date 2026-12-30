@@ -63,7 +63,7 @@ function finishSurvey(p,name,n=floor(now())){
  // Counting a species helps its story a little, once a day and up to eight times.
  let help=s.help.filter(a=>a[0]===q.kind),helped=help.length<SURVEYHELP&&!help.some(a=>dateKey(a[1])===dateKey(n));if(helped)s.help.push([q.kind,n]);
  let bonus=0;while(s.paid<surveySteps.length&&s.n>=surveySteps[s.paid][0])bonus+=surveySteps[s.paid++][1];
- bag.splice(bag.indexOf(p),1);leaveTree(p,n);state.coins+=pay+bonus;storyCheck(n);historyAt=null;save();
+ bag.splice(bag.indexOf(p),1);leaveTree(p,n);state.coins+=pay+bonus;gain('survey');storyCheck(n);historyAt=null;save();
  return surveyEnd={r,again,pay,bonus,was,size,days,helped:helped&&!!state.reserve,q}
 }
 function surveyHelps(kind){let r=state.reserve;return r?(state.surveys?.help||[]).filter(a=>a[0]===kind).map(a=>({at:max(a[1],r.at),count:true})):[]}

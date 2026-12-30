@@ -44,7 +44,7 @@ function run(){
  tap('Start a bait tank');assert.equal(panel,'bed');for(let l of ['Add Soil','Add Leaf litter','Water bait tank','Add two youngsters'])tap(l);assert.equal(insectary().beds[0].ages.length,2);
  openHunt(0);assert(has('Bait tanks')&&!sees('start a tank'),'After that the hunt is back to normal');dismiss();
  // The next place comes a minute after the page was read, not on top of the catch.
- clock+=61000;let l=lull;quiet();lull=l;draw();assert.equal(panel,'menunews');assert.deepEqual([...state.menus.news],['Visitors']);dismiss()}
+ clock+=61000;let l=lull;quiet();lull=l;draw();assert.equal(panel,'xpnews','XP is a minute after bait');dismiss();clock+=61000;l=lull;quiet();lull=l;draw();assert.equal(panel,'menunews');assert.deepEqual([...state.menus.news],['Visitors']);dismiss()}
 
  // ---- The page names somebody who would love a bug, and a hint leads there.
  {let t=player('Frog');help();assert(sees('Pip would love one!'));tap('Later');let tip=baitTip(t);assert.equal(tip.length,1);assert.equal(tip[0][0],'Pip loves live worms. Tap here to catch some.');tip[0][1]();assert.equal(panel,'hunt');dismiss();

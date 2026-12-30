@@ -11,7 +11,7 @@ const CUTWAIT=3*DAY,CUTS=3,pondSpread={
 gathered.push(...pondIds);
 const pondBook=()=>state.pond??={got:{},cuts:{},at:{}},pondMet=k=>!!state.pond?.got[k],pondSeen=()=>state.tanks.some(t=>t.water!=null)||pondIds.some(pondMet),pondCuts=()=>pondIds.reduce((n,k)=>n+yardHas(k),0),
  pondEaters=k=>fishKinds.filter(f=>diets[f]?.[k]);
-function pondGrown(k,at){if(!practice&&pondIds.includes(k)&&!pondMet(k))pondBook().got[k]=floor(at)}
+function pondGrown(k,at){if(!practice&&pondIds.includes(k)&&!pondMet(k)){pondBook().got[k]=floor(at);gain('pond')}}
 // Plants that were already fully grown before the book had a page for them.
 function pondCatchUp(){for(let t of state.tanks)if(t.water)for(let a of t.cells)if(a.yieldPct>=100)pondGrown(a.o,now())}
 // ---- Cuttings. One from each kind of plant every CUTWAIT, from a healthy, fully grown one, which then has to grow back.

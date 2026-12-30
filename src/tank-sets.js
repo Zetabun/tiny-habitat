@@ -48,7 +48,7 @@ function checkSets(n=now()){
  for(let t of state.tanks){
   if(!t.pet?.name||!t.pet.feeds)continue;
   for(let k of setIds)if(setGroup(k)===tankSide(t)&&!setAt(k)&&setHas(t,k)===SETPIECES){
-   state.sets??={done:{},news:[]};state.sets.done[k]=floor(n);state.sets.news.push(k);state.coins+=setPay(k);historyEvent(t,n,'ribbon','This tank earned the '+tankSets[k][0]+' plaque.')
+   state.sets??={done:{},news:[]};state.sets.done[k]=floor(n);state.sets.news.push(k);state.coins+=setPay(k);gain('set');historyEvent(t,n,'ribbon','This tank earned the '+tankSets[k][0]+' plaque.')
   }
  }
 }

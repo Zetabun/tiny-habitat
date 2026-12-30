@@ -36,7 +36,7 @@ function run(){
  globalThis.prompt=()=>assert.fail('The device box must never open');
  const press=(key,o={})=>{let used=false;window.onkeydown({key,...o,preventDefault(){used=true}});return used},type=s=>{for(let k of s)press(k)},lay=(t,k,...at)=>{for(let i of at){t.bag[k]=9;assert(place(t,k,i,clock),k+i)}};
  // Four tanks: a snail, a lizard that is cold on the shelf, an empty one and a newt.
- function shop(n=2){let t=home('Snail',9);state.menus=null;delete state.menus;state.slots=4;state.rep=18;state.temps=2;state.coins=5000;state.awards=['Settled in','Best friend'];state.interior=newInterior();state.interior.rooms.push({paper:5,floor:4,items:[]});
+ function shop(n=2){let t=home('Snail',9);state.menus=null;delete state.menus;state.slots=4;state.xp=starXP(18);state.temps=2;state.coins=5000;state.awards=['Settled in','Best friend'];state.interior=newInterior();state.interior.rooms.push({paper:5,floor:4,items:[]});
  let add=(k,f)=>{let q=newTank(clock);state.tanks.push(q);if(k){f(q);let p=makePet({...rollCritter(k),breed:0,stats:[5,5,5,5,5],moonlit:false,grown:true},clock-6*DAY);p.name=k.slice(0,5);p.feeds=3;q.pet=p;q.step=8;q.ever=true;routine(q,p);initLife(p);entry(p)}return q};
  add('Sand lizard',q=>{lay(q,'sand',...Array(16).keys());lay(q,'rock',3);lay(q,'cave',20)});add();add('Newt',q=>{lay(q,'pond',16);for(let i=0;i<6;i++)lay(q,'water',16);lay(q,'reeds',20);lay(q,'moss',21)});
  for(let q of state.tanks)q.last=clock;if(n)state.sunny={n};state.ribbons=[];quiet();ok();return state.tanks}

@@ -43,7 +43,7 @@ function run(){introDue=()=>'';
  function resident(t,kind,name){let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0},clock);Object.assign(p,{name,born:clock-3*DAY,feeds:2,food:90,drink:90,fun:90,health:100,good:90,healthy:90});discover(kind);t.pet=p;t.ever=true;t.step=8;entry(p);routine(t,p);initLife(p);t.last=clock;return p}
  // Bays with a woodlouse each in a home that suits it.
  function shop(n=4,rooms=1){
- fresh();state.coins=5000;state.rep=18;state.guide=false;state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));
+ fresh();state.coins=5000;state.xp=starXP(18);state.guide=false;state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));
  state.tanks.forEach((t,i)=>{state.current=i;for(let [k,...at] of [['soil',26,27,28,34],['leaves',27],['twigs',28],['log',20]])for(let j of at){if(!left(t,k))buy(t,k);place(t,k,j,clock)}resident(t,'Woodlouse',names[i])});
  state.current=0;state.ribbons=[];state.interior=undefined;folk=[];openFloor();dismiss();for(let i=1;i<rooms;i++)state.interior.rooms.push({paper:0,floor:0,items:[]});return state.interior
  }

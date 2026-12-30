@@ -11,7 +11,7 @@ function checkHomes(n=now()){
   let p=t.pet;if(!p?.name||!p.feeds||t.won?.likes&&t.won.home)continue;
   let fit=bayFit(t,stats(t),n),ids=prizeIds.filter(k=>!t.won?.[k]&&(k==='home'?fit.score>=100:fit.likes.every(a=>a.done)));
   if(!ids.length)continue;
-  t.won??={};for(let k of ids){t.won[k]=floor(n);state.coins+=homePrizes[k][1];historyEvent(t,n,k==='home'?'ribbon':'heart',k==='home'?'A perfect home for '+p.name+'!':p.name+' has all its favourite things.')}
+  t.won??={};for(let k of ids){t.won[k]=floor(n);state.coins+=homePrizes[k][1];gain(k);historyEvent(t,n,k==='home'?'ribbon':'heart',k==='home'?'A perfect home for '+p.name+'!':p.name+' has all its favourite things.')}
   state.homes.news.push({who:p.name,kind:p.kind,look:idOf(p),ids,...(first&&{old:true})})
  }
 }

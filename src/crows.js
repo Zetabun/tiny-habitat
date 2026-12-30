@@ -63,7 +63,7 @@ function feedCrows(n=now(),rnd=Math.random){
 }
 function takeGift(){
  let q=state.crows,g=crowGift();if(!g)return null;q.wait=null;q.due=0;
- if(g.t==='treasure'){q.got[g.id]=floor(now());if(treasureCount()===trinkets.length&&!q.took.crowNest){q.took.crowNest=1;returnGathered('crowNest');g={...g,nest:true}}}
+ if(g.t==='treasure'){q.got[g.id]=floor(now());gain('treasure');if(treasureCount()===trinkets.length&&!q.took.crowNest){q.took.crowNest=1;returnGathered('crowNest');g={...g,nest:true}}}
  else if(g.t==='tank'){q.took[g.id]=(q.took[g.id]||0)+1;returnGathered(g.id)}
  else if(g.t==='twig'){if(yardHas('twigs')<BASKET)returnGathered('twigs')}
  else{q.coins+=g.n;state.coins+=g.n}

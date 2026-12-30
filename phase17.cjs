@@ -51,7 +51,7 @@ function run(){introDue=()=>'';
  {found(10);let s=copy(state);for(let f of [m=>m.miss=-1,m=>m.miss=1.5,m=>m.miss='3',m=>delete m.miss,m=>delete m.got,m=>m.got='Frog',m=>m.got.push('Dragon'),m=>m.got.push(m.got[0]),m=>m.news=null,m=>m.news=['constructor'],m=>m.got={}]){let q=copy(s);f(q.moon);assert.equal(valid(q),false,String(f))}for(let v of ['x',3,true]){let q=copy(s);q.moon=v;assert.equal(valid(q),false)}}
  console.log('Payments, milestones, practice and older or damaged saves passed');
  // ---- Statues and the telescope on the shop floor.
- {found(10);state.rep=18;openAlbum();tap('Moonlit Frog');assert(sees('Statue in storage'));let hearts;tap('Place');assert.equal(scene,'floor');assert(arranging&&roomNow().items[arranging.pick].k==='statue Frog');ok();arranging=null;
+ {found(10);state.xp=starXP(18);openAlbum();tap('Moonlit Frog');assert(sees('Statue in storage'));let hearts;tap('Place');assert.equal(scene,'floor');assert(arranging&&roomNow().items[arranging.pick].k==='statue Frog');ok();arranging=null;
  let base=cosyScore();for(let k of state.moon.got.slice(0,6)){let k2=statueOf(k);if(inStore(k2)){placePiece(k2);arranging=null}}placePiece('telescope');arranging=null;assert.equal(cosyScore(),base,'Statues add no hearts');ok();layout();
  let n=roomNow().items.length;assert(!placePiece('statue Frog'),'Only one of each');assert(!placePiece('statue Gecko'),'Not one you have not earned');assert.equal(roomNow().items.length,n);
  startArranging();arranging.pick=roomNow().items.findIndex(a=>a.k==='statue Frog');turnPiece();ok();storePiece();assert.equal(inStore('statue Frog'),1);ok();undoRoom();assert.equal(inStore('statue Frog'),0);ok();arranging=null;
@@ -60,7 +60,7 @@ function run(){introDue=()=>'';
  let q=copy(state);q.moon.got=q.moon.got.filter(k=>k!=='Frog');assert(!valid(q),'A statue on show must be earned');q=copy(state);q.interior.rooms[0].items.push({...q.interior.rooms[0].items.find(a=>a.k==='telescope'),x:0,y:9});assert(!valid(q));
  dismiss();state.interior.rooms[0].items=state.interior.rooms[0].items.filter(a=>a.k!=='telescope');openAlbum('','telescope');tap('Place');assert(roomNow().items.some(a=>a.k==='telescope'));arranging=null;openAlbum('','telescope');tap('See it');assert.equal(scene,'floor');assert.equal(panel,'')}
  // Night sky walls and floor wait for six species.
- {found(5);state.coins=9999;let c=state.coins;assert(!takeLook(1,6,roomNow()));assert.equal(panel,'moonalbum');assert.equal(state.coins,c);assert(!ownsLook(1,6)&&!ownsLook(2,6));found(6);state.rep=0;c=state.coins;assert(ownsLook(1,6)&&ownsLook(2,6));assert(takeLook(1,6,roomNow()));assert.equal(state.coins,c,'It is never sold');
+ {found(5);state.coins=9999;let c=state.coins;assert(!takeLook(1,6,roomNow()));assert.equal(panel,'moonalbum');assert.equal(state.coins,c);assert(!ownsLook(1,6)&&!ownsLook(2,6));found(6);state.xp=starXP(0);c=state.coins;assert(ownsLook(1,6)&&ownsLook(2,6));assert(takeLook(1,6,roomNow()));assert.equal(state.coins,c,'It is never sold');
  openAlbum('','nightsky');tap('Use it');assert.equal(roomNow().paper,6);assert.equal(roomNow().floor,6);ok();dismiss();draw();assert.equal(wallpapers.length,7);assert.equal(floorings.length,7);assert.equal(paperRank.length,7);assert.equal(floorRank.length,7)}
  console.log('Statues, telescope and night sky rooms passed');
  // ---- The pages say what is true.
@@ -76,7 +76,7 @@ function run(){introDue=()=>'';
  for(let n of [0,1,5,14,16]){found(n);clock=at;let q=['Frog','Field mouse','Sand lizard',...moonTiers.map(a=>a[1])];for(let k of q){openAlbum('',k);layout();if(state.moon.got.includes(k)||moonTiers.some(a=>a[1]===k)){state.moon.news=[k];show('moongift');giftAt=T-1;layout();state.moon.news=[]}}
  moonBook().miss=200;for(let p of ['moonlit','odds','book','decor'])for(counterPage=0;counterPage<2;counterPage++){tab=0;show(p);layout()}counterPage=0;for(skyPick=0;skyPick<Math.max(1,n);skyPick++){show('sky');layout()}dismiss()}
  let t=resident('Frog',{moonlit:true});state.known=kinds.slice();kinds.forEach(find);clock=at;tick();state.moon.news=[];state.ribbons=[];build(t,'soil',18,19);build(t,'pond',30);for(let i=0;i<6;i++)build(t,'water',30);build(t,'dish',34);build(t,'water',34);layout();scene='bays';layout();scene='room';layout();
- state.rep=18;state.decor.placed=keys(decor).filter(k=>state.decor.owned.includes(k));openFloor();dismiss();roomNow().paper=roomNow().floor=6;for(let k of keys(moonPieces))if(placePiece(k)){arranging=null}layout();startArranging();for(arranging.pick=0;arranging.pick<roomNow().items.length;arranging.pick++)layout();arranging=null;ok()}
+ state.xp=starXP(18);state.decor.placed=keys(decor).filter(k=>state.decor.owned.includes(k));openFloor();dismiss();roomNow().paper=roomNow().floor=6;for(let k of keys(moonPieces))if(placePiece(k)){arranging=null}layout();startArranging();for(arranging.pick=0;arranging.pick<roomNow().items.length;arranging.pick++)layout();arranging=null;ok()}
  innerWidth=390;innerHeight=844;resize();
  console.log('Seven sizes by day and night passed')
 }

@@ -156,6 +156,8 @@ function care(t,k,i,live='',fill=100,say=''){
 }
 function controls(t,c){
  let y=Y+78,h=H-49-y;
+ // The bar sits close under the tank. While a tool is held its card needs the room.
+ if(xpOn()&&!tool){xpBar(Y+71);y+=8;h-=8}
  if(h>=95){
  let gap=h-59;h=57;
  let items=materials.filter(k=>left(t,k)>0&&(t.water?aquatic:materials).includes(k)&&!wrongWater(t,k)&&!(waterOnly.includes(k)&&!t.water)).slice(0,5);

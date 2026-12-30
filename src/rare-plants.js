@@ -88,7 +88,7 @@ let rarePlotID=0,rareID='marshMarigold';
 function openRarePlot(i){
  growBeds();let k=bedAt(i);rarePlotID=i;if(state.yard&&!state.yard.beds){bedBook();save();return show('newbeds')}
  if(!k&&!packetIn())return notify('More seeds come in '+waitWords(PACKET-(now()-bedBook().at)));
- if(k){let q=bedPlants()[k];rareID=k;if(q.s>2&&!q.met){q.met=true;fanfare('fresh');save()}if(freshGlow(k)){q.glow=true;fanfare('moonlit');save()}}show('rareplot')
+ if(k){let q=bedPlants()[k];rareID=k;if(q.s>2&&!q.met){q.met=true;gain('flower');fanfare('fresh');save()}if(freshGlow(k)){q.glow=true;fanfare('moonlit');save()}}show('rareplot')
 }
 const waitWords=t=>{let h=Math.ceil(t/HR);return h>24?'about '+Math.ceil(h/24)+' days':h>1?'about '+h+' hours':'less than an hour'};
 function rareBadge(k,x,y){let [,,code]=rarePlants[k];frame(x,y,17,15,redLevels[code][1],'b','w',1);txt(code,x+8,y+4,'k')}

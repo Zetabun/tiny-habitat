@@ -25,7 +25,7 @@ function run(){
  const crab='Hermit crab',near=(a,b,d=.01)=>Math.abs(a-b)<=d,day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  const axo='Axolotl',both=()=>[smallTanks().length,largeTanks().length];
  function quiet(){until=0;if(panel)dismiss();state.moon&&(state.moon.news=[]);state.ribbons=[];greeting=reaction=finger=zoom=null}
- function shop(n=3,known=8){resident('Frog');state.coins=5000;state.guide=false;state.rep=18;state.awards=['Settled in'];state.known=kinds.slice(0,known);state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));quiet();return state.tanks}
+ function shop(n=3,known=8){resident('Frog');state.coins=5000;state.guide=false;state.xp=starXP(18);state.awards=['Settled in'];state.known=kinds.slice(0,known);state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));quiet();return state.tanks}
  const every=f=>{for(let [w,h] of screens){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  // ---- What opens it: three bays, eight species and the coins, charged once.
  {shop(2,8);scene='bays';assert(!has('Large rack'),'Nothing extra on the sign before bay 3');show('bigrack');assert(sees('2 / 3')&&has('Not ready yet'));tap('Not ready yet');assert(!state.rack);

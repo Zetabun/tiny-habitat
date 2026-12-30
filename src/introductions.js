@@ -1,11 +1,12 @@
 // Pages that introduce a new part of the game once, in new games and in old ones. They come one at a time, some hours apart.
 // state.intro holds when each page was shown. From then on that part is open for good.
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
-const intros={toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews']};
+// xp opens by itself, from input.js, as soon as the first visitor has been helped.
+const intros={xp:[()=>false,'xpnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews']};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';
- let past=Object.values(state.intro||{}),when=max(0,...past,state.menus?.at||0);
+ let past=Object.entries(state.intro||{}).filter(q=>q[0]!=='xp').map(q=>q[1]),when=max(0,...past,state.menus?.at||0);
  if(past.length&&n-when<PACE&&n>=when)return '';
  return keys(intros).find(k=>!introOpen(k)&&intros[k][0]())||''
 }

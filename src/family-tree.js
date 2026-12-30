@@ -46,7 +46,7 @@ function leaveTree(p,n){nameRecord(p);let r=p.tid!=null&&recordOf(p.tid);if(r)r.
 // Long lines earn coins once each. Older saves are paid when the player opens Families.
 function claimLine(){
  let w=state.tree,sum=0;if(!w)return 0;
- while(w.paid<lineSteps.length&&w.best>=lineSteps[w.paid][0])sum+=lineSteps[w.paid++][1];
+ while(w.paid<lineSteps.length&&w.best>=lineSteps[w.paid][0]){sum+=lineSteps[w.paid++][1];gain('line')}
  state.coins+=sum;return sum
 }
 // Families from before trees were kept. Young knew their parents' seeds and names, so those still here, or remembered as old friends,

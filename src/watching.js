@@ -70,7 +70,7 @@ function specialArt(t,m,x,z,s){
 function observe(p,a){
  if(a===2){
  let q=signPage(p),name=signatureOf(p).name;if(q.sign)return;
- q.sign=floor(now());thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+kindOf(p).toLowerCase()+' habit - '+name);fx('win');save();return
+ q.sign=floor(now());gain('habit');thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+kindOf(p).toLowerCase()+' habit - '+name);fx('win');save();return
  }
  let page=entry(p);if(!page.seen.includes(a)){page.seen.push(a);thought(p,now(),'Spotted! '+profileOf(p.kind).acts[a]+'.','book');if(!watching)notify('Field book - '+profileOf(p.kind).acts[a]);save()}
 }

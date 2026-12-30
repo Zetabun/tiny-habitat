@@ -160,7 +160,7 @@ function collectTrap(){
  if(!z?.ready||z.kind&&carrierFull())return false;
  w.set=null;spotID=z.spot;weekStep('traps');
  if(z.kind){
- let p=makePet(z.critter||rollCritter(z.kind),n);p.from=z.spot;if(z.pair!=null)p.meant=z.pair;surveyArrive(p,z);bringHome(p,n,p.name?'I remember this place!':'I came in from the wild.');revealAt=T
+ let p=makePet(z.critter||rollCritter(z.kind),n);p.from=z.spot;if(z.pair!=null)p.meant=z.pair;surveyArrive(p,z);gain('catch');bringHome(p,n,p.name?'I remember this place!':'I came in from the wild.');revealAt=T
  }else chime(420);
  save();return true
 }

@@ -32,21 +32,21 @@ function run(){
  serve(id,t,id,job.answer);assert.equal(state.coins,c+job.price+job.bonus+WELCOME);
  assert.equal(t.cells[5].o,'twigs');assert.equal(p,t.pet);tap('Done');clock+=90000
  }
- assert.equal(state.rep,6);assert.equal(capacity(),5);assert.equal(t.bag.twigs,0);assert.equal(caller(),-1);
+ assert(state.xp>=6*xpFor.visitor[0]);assert.equal(capacity(),3);state.xp=starXP(6);assert.equal(capacity(),5);assert.equal(t.bag.twigs,0);assert.equal(caller(),-1);
  assert.ok(s.regulars.every(x=>x===1));assert.ok(p.moments.includes(8));
  refreshStreet(clock+=DAY);meetCustomer();c=state.coins;tap(jobFor(0,t).answer);assert.equal(state.coins,c+10);
  assert.ok(p.moments.includes(7));clock+=90000;meetCustomer();tap('Pass');assert.equal(caller(),-1);clock+=30000;assert.equal(caller(),2);
  console.log('Six customers, repeat visits, daily cap, cooldown, wrong answers, sale safety and duplicate payments passed');
  t=fresh();p=t.pet;s=shopData();
- let old=copy(state);delete old.street;delete old.tanks[0].tipDue;old.rep=12;assert.ok(valid(old));
+ let old=copy(state);delete old.street;delete old.tanks[0].tipDue;delete old.xp;old.rep=12;assert.ok(valid(old));
  state=restoreWorld(old);assert.equal(reputation(),5);assert.equal(tank().tipDue,n+HR/2);assert.equal(shopData().name,'Mosswood');
  for(let [points,r] of [[0,1],[3,2],[6,3],[9,4],[12,5],[18,6],[29,6],[30,7],[50,8],[80,9],[120,10],[170,11],[230,12],[900,12]]){
- state.rep=points;assert.equal(reputation(),r);
+ state.xp=starXP(points);assert.equal(reputation(),r);
  for(let g=0;g<7;g++){shopData().styles[g]=0;state.looks=[];state.coins=9999;for(let k=1;k<4;k++){takeLook(g,k);assert.equal(ownsLook(g,k),finishRank(g,k)<=r);assert.ok(finishRank(g,pick(g))<=r)}}
  }
  t=tank();p=t.pet;c=state.coins;window.prompt=()=>null;
- state.rep=0;let speed=bedRate(t,stats(t),t.cells[3],3,n);
- state.rep=18;assert.equal(bedRate(t,stats(t),t.cells[3],3,n),speed*1.25);
+ state.xp=starXP(0);let speed=bedRate(t,stats(t),t.cells[3],3,n);
+ state.xp=starXP(18);assert.equal(bedRate(t,stats(t),t.cells[3],3,n),speed*1.25);
  t.cells[12]={o:'pond',w:6,at:n,dry:n+DAY};t.cells[11]={o:'lamp',at:n};
  ageWorld(t,stats(t),n,22,0);assert.equal(t.cells[12].bloom,11);assert.ok(!hasJob(t,'Algae',12));
  state.rain=n-24*HR;tick(n);assert.equal(state.barrel,5);

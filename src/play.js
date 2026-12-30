@@ -84,7 +84,8 @@ function guideView(y){
  lines.forEach((s,i)=>textBlock(s,X-78,y+31+i*34,156,'b','left',10));
  btn('Milestones',X-82,y+169,81,23,()=>show('journal'),'gold','ribbon');btn('Breeding',X+1,y+169,81,23,()=>openBreeding('book'),'gold','heart');
  btn('Moonlit',X-82,y+197,81,23,()=>openMoon(),'gold','goldmoon');btn(state.guide?'Hide hints':'Show hints',X+1,y+197,81,23,()=>{state.guide=!state.guide;dismiss()},'gold');
- btn(practice?'End practice':'Replay tutorial',X-82,y+225,164,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice));
+ btn(practice?'End practice':'Replay tutorial',X-82,y+225,107,24,()=>practice?endPractice():ask('Play in a practice tank? Your real game stays safe. Tap Exit at the top to return.',beginPractice));
+ btn('Earn XP',X+28,y+225,54,24,()=>{if(!introOpen('xp'))return notify('Help a visitor first');show('xphelp')},introOpen('xp')?'green':'off');
  [['Fish','fish','fishTrap',pondSeen()],['Plants','plants','leaf',true],['Garden','yard','snip',!!state.yard],['Bait','bait','bug',!menuShut('Bait')]].forEach(([s,k,icon,on],i)=>btn(s,X-82+i*41,y+253,40,23,()=>{if(!on)return notify(k==='fish'?'Fill a water tank first':k==='bait'?menuShut('Bait'):'The garden opens later on');if(k==='bait')return show('baitnews');if(k==='yard')return show('yardhelp');openHelp(k)},on?'gold':'off'))
 }
 function starPoints(t){
@@ -279,7 +280,7 @@ const goals=[
 // Nature Weeks take the place of the two weekly goals once they open.
 const openGoals=()=>weekOn()?goals.slice(0,3):goals;
 function progress(id){
- ledger();for(let b of [state.dayBook,state.weekBook])b.counts[id]=(b.counts[id]||0)+1;weekStep(id)
+ ledger();for(let b of [state.dayBook,state.weekBook])b.counts[id]=(b.counts[id]||0)+1;weekStep(id);gain(id)
 }
 function goalsView(){
  let y=hubBox(335,'Noticeboard'),day=ledger(),wk=state.weekBook;
@@ -288,11 +289,11 @@ function goalsView(){
  if(weekOn()){txt('This week',X,y+157,'c');weekCard(y+168)}
  openGoals().forEach(([id,title,goal,pay],i)=>{
  let b=i<3?day:wk,v=y+39+i*39+(i>=3?10:0),n=b.counts[id]||0,paid=b.paid.includes(id);
- if(i===0||i===3)txt(i?'This week':'Today',X,v-11,'c');
+ if(i===0||i===3)txt((i?'This week':'Today')+', '+xpFor.goal[0]+' XP each',X,v-11,'c');
  frame(X-86,v,172,35,'w','d','h');txt(title,X-79,v+6,'b','left');txt(min(n,goal)+'/'+goal+'   +'+pay+' coins',X-79,v+19,'c','left');
  btn(paid?'Paid':'Claim',X+32,v+5,49,24,()=>{
  if(n<goal||b.paid.includes(id))return notify(paid?'Already collected':'Keep going!');
- b.paid.push(id);earns(1);state.coins+=pay;fx('win');save()
+ b.paid.push(id);gain('goal');state.coins+=pay;fx('win');save()
  },!paid&&n>=goal?'green':'off')
  });
  doorBtn('Counter','Counter',X-85,y+245,84,24,visitCounter,'gold','shop');doorBtn('Reserve','Reserve',X+1,y+245,84,24,openReserve,'gold','leaf')

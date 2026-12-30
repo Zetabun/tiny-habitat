@@ -33,7 +33,7 @@ function snapPhoto(t,m){
  let got=snapNow(t,m),p=t.pet,was=rollCount(0)===ROLL;if(!got.length)return 0;
  for(let k of got)(state.snaps??={})[k]={kind:idOf(p),coat:p.coat||0,seed:floor(p.seed||0),at:floor(now()),name:p.name||'',...(p.moonlit&&{moon:true})};
  if(!was&&rollCount(0)===ROLL)unlockDecor('prints');
- snapPick=got[0];snapRoll=floor(snapIds.indexOf(got[0])/ROLL);state.coins+=got.length*SNAPCOINS;return got.length*SNAPCOINS
+ snapPick=got[0];snapRoll=floor(snapIds.indexOf(got[0])/ROLL);state.coins+=got.length*SNAPCOINS;gain('snap',got.length);return got.length*SNAPCOINS
 }
 const snapSay=got=>got.length>1?got.length+' challenges done!':snaps[got[0]][0]+'!';
 function openSnaps(k=''){if(k){snapPick=k;snapRoll=floor(snapIds.indexOf(k)/ROLL)}show('snaps')}

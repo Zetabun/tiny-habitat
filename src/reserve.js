@@ -18,13 +18,13 @@ function validSorts(s){
 }
 function discoverKind(p,n=now()){
  if(!p.breed||state.sorts?.[idOf(p)])return false;
- (state.sorts??={})[idOf(p)]={at:floor(n)};state.coins+=25;
+ (state.sorts??={})[idOf(p)]={at:floor(n)};state.coins+=25;gain('kind');
  if(breeds[p.kind].every(k=>state.sorts[k]))state.coins+=SORTPAY;
  return true
 }
 function discover(kind){
  if(state.known.includes(kind))return false;
- state.known.push(kind);state.coins+=25;return true
+ state.known.push(kind);state.coins+=25;gain('species');return true
 }
 function arrive(t,now){
  let {kind,critter,egg}=t.plan,p=makePet(critter||{kind},now);
@@ -50,7 +50,7 @@ function retire(t,p,n){
  let gift=relics[p.kind]||'Leaf print',who=p.name||p.kind;
  joinReserve(t,p,n);
  entry(p).relics.push({name:who,at:n,gift,...(p.breed&&{breed:p.breed})});storyCheck(n);remind({...p,name:who},n,gift);
- historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;
+ historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;gain('release');
  if(extra)return leaveShoal(t,p);
  if(p===t.pet)t.pet=t.mate||null;
  delete t.mate;delete t.court;fillIn(t,n);t.plan=null;t.step=8;tidyPlaces(t,t.pet);
@@ -67,7 +67,7 @@ function countsFor(t,p){let q=noticeFor(p.kind);return q&&!noticeDone(q)&&releas
 // Pays for a rare kind's own notice once, including for releases from before it was pinned.
 function rescueCheck(){
  let r=state.reserve;if(!r)return;
- for(let q of rescues)if(noticeDone(q)&&!r.rescued?.includes(q.id)){(r.rescued??=[]).push(q.id);r.news.push(q.id);state.coins+=q.coins;if(r.follow===q.id)r.follow=null}
+ for(let q of rescues)if(noticeDone(q)&&!r.rescued?.includes(q.id)){(r.rescued??=[]).push(q.id);r.news.push(q.id);state.coins+=q.coins;gain('notice');if(r.follow===q.id)r.follow=null}
 }
 const rescueOpen=p=>{let q=rescueFor(idOf(p));return q&&!noticeDone(q)?q:null};
 let lastRelease=null;
@@ -85,7 +85,7 @@ function joinReserve(t,p,n){
  r.pop[q.id]=popOf(q)+1;
  if(!noticeDone(q))return;
  if(r.follow===q.id)r.follow=null;
- r.news.push(q.id);if(q.coins)state.coins+=q.coins;if(q.gift)unlockDecor(q.gift)
+ r.news.push(q.id);gain('notice');if(q.coins)state.coins+=q.coins;if(q.gift)unlockDecor(q.gift)
 }
 // ---------- Populations over time. Nothing is stored but dates, so a graph can never disagree with the notices.
 // The numbers belong to the game's reserve. They are not real counts and never change a species' real Red List status.

@@ -49,7 +49,7 @@ function doWork(q){
  let n=worksOf(q),cost=workCosts[n];
  if(!noticeDone(q)||n>=workCosts.length)return false;
  if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
- state.coins-=cost;((state.reserve[q.free?'care':'work']??={})[q.id]??=[]).push(now());storyCheck();historyAt=null;fx('win');save();return true
+ state.coins-=cost;((state.reserve[q.free?'care':'work']??={})[q.id]??=[]).push(now());gain('work');storyCheck();historyAt=null;fx('win');save();return true
 }
 // The notice being followed, or the first unfinished one for a critter you have met.
 function followed(){
@@ -63,7 +63,7 @@ function candidate(q){
 }
 function openReserve(){rescueCheck();if(state.reserve?.news.length)return openRestored();storyCheck();if(state.reserve?.ups?.length)return openBetter();show('reserve')}
 let better=[];
-function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);show('better');fanfare('grand');save()}
+function openBetter(){better=state.reserve.ups.splice(0,4);state.coins+=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);gain('thrive',better.length);show('better');fanfare('grand');save()}
 function openRestored(){doneID=state.reserve.news.shift();show('restored');fanfare('grand');save()}
 function openNotice(q){noticeID=q.id;show('notice')}
 // A species keeps its name, status and notices to itself until it has been found.

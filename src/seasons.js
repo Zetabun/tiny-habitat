@@ -12,7 +12,7 @@ function seasonFind(n=now()){
 }
 function takeFind(){
  let q=seasonFind();if(!q)return;let b=seasonBook();
- b.got.push(q.id);b.at=floor(now());state.coins+=FINDPAY;justFound=q.id;fanfare('star');show('seasonfound');save()
+ b.got.push(q.id);b.at=floor(now());state.coins+=FINDPAY;gain('season');justFound=q.id;fanfare('star');show('seasonfound');save()
 }
 function openSeason(s=seasonOf()){if(!seasonOpen())return;seasonTab=s;findPick=-1;seasonBook().seen=seasonKey();show('season');save()}
 // Says so once when a new season begins, as soon as nothing else is on the screen.

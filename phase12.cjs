@@ -31,7 +31,7 @@ function run(){
  // The tank shelf has its own suite. Here the floor holds the 0.12.0 furniture alone.
  settleShelf=()=>false;newInterior=()=>({rooms:[{paper:state.street?.styles[1]||0,floor:state.street?.styles[2]||0,items:JSON.parse(layout12)}],owned:{...starterPieces,moss:1},found:''});
  const pieces=keys(shopPieces),snap=()=>JSON.stringify(roomNow().items);
- function floorOpen(o={}){fresh();state.coins=o.coins??5000;state.rep=o.rep??18;openFloor();dismiss();zoom=null;return state.interior}
+ function floorOpen(o={}){fresh();state.coins=o.coins??5000;state.xp=starXP(o.rep??18);openFloor();dismiss();zoom=null;return state.interior}
  function piece(k){return roomNow().items.findIndex(a=>a.k===k)}
  // A real drag, through the same handlers a finger uses.
  function drag(label,dx,dy,cancel=false){
@@ -76,14 +76,14 @@ function run(){
  state.interior.owned={...state.interior.owned,stool:1,runner:1};r.items.push({k:'stool',x:0,y:0});arranging.pick=2;storePiece();sellPiece('stool');assert.equal(arranging.undo.length,0);ok()}
  console.log('Dragging, limits, undo, keyboard and turned rugs passed');
  // ---- Rooms open in order, at the right rank and price.
- {let d=floorOpen({coins:1000,rep:0});changeRoom(1);assert(sees('Needs shop rank 2'));let c=state.coins;tap('Needs shop rank 2');assert.equal(state.coins,c);assert.equal(d.rooms.length,1);state.rep=3;state.coins=100;tap('Open the sun room');assert.equal(d.rooms.length,1);assert(toast.includes('150 more'));
+ {let d=floorOpen({coins:1000,rep:0});changeRoom(1);assert(sees('Needs shop rank 2'));let c=state.coins;tap('Needs shop rank 2');assert.equal(state.coins,c);assert.equal(d.rooms.length,1);state.xp=starXP(3);state.coins=100;tap('Open the sun room');assert.equal(d.rooms.length,1);assert(toast.includes('150 more'));
  state.coins=1000;tap('Open the sun room');assert.equal(state.coins,750);assert.equal(d.rooms.length,2);assert.equal(roomNow().paper,5);openRoom();assert.equal(state.coins,750);ok();
  changeRoom(1);assert.equal(roomID,2);changeRoom(1);assert.equal(roomID,2);tap('Back to sun room');assert.equal(roomID,1);tap('Previous room');assert.equal(roomID,0);
  // A swipe changes room, a short slide does not, and arranging never swipes.
  let e=x=>({pointerId:1,button:0,preventDefault(){},clientX:x,clientY:600});let swipe=(a,b)=>{draw();canvas.onpointerdown(e(a));canvas.onpointermove(e(b));canvas.onpointerup(e(b))};
  roomNow().items=[];folk=[];swipe(300,120);assert.equal(roomID,1);swipe(120,300);assert.equal(roomID,0);swipe(200,230);assert.equal(roomID,0);startArranging();swipe(300,120);assert.equal(roomID,0);arranging=null}
  // Each room keeps its own look. Locked styles are skipped.
- {let d=floorOpen({rep:0});startArranging();state.looks=[];state.coins=5000;for(let g of [1,2])for(let k=1;k<6;k++){let done=takeLook(g,k,roomNow());assert.equal(!!done,lookRank(g,k)<=1);ok()}state.rep=18;let a=new Set,b=new Set;for(let k=0;k<6;k++){takeLook(1,k,roomNow());takeLook(2,k,roomNow());a.add(roomNow().paper);b.add(roomNow().floor);draw()}assert.equal(a.size,6);assert.equal(b.size,6);assert.equal(shopData().styles[1],0,'The bays keep their wallpaper')}
+ {let d=floorOpen({rep:0});startArranging();state.looks=[];state.coins=5000;for(let g of [1,2])for(let k=1;k<6;k++){let done=takeLook(g,k,roomNow());assert.equal(!!done,lookRank(g,k)<=1);ok()}state.xp=starXP(18);let a=new Set,b=new Set;for(let k=0;k<6;k++){takeLook(1,k,roomNow());takeLook(2,k,roomNow());a.add(roomNow().paper);b.add(roomNow().floor);draw()}assert.equal(a.size,6);assert.equal(b.size,6);assert.equal(shopData().styles[1],0,'The bays keep their wallpaper')}
  console.log('Rooms, swiping and styles passed');
  // ---- Mabel walks round furniture and never through it.
  {let d=floorOpen({coins:99999});for(let k of ['books','stove','fountain','pen','palm','tub','armchair'])buyPiece(k);arranging=null;let r=roomNow();folk=[];T=10;draw();let m=folk.find(f=>f.id===6);assert(m);
@@ -134,7 +134,7 @@ function run(){
  d.rooms.push({paper:5,floor:4,items:[]},{paper:4,floor:5,items:[]});for(let k of pieces){d.owned[k]=2;for(let r of d.rooms){let at=freeSpot(r,k);if(at){r.items.push({k,...at});break}}}
  for(roomID=0;roomID<3;roomID++){folk=[];arranging=null;layout();startArranging();layout();for(arranging.pick=0;arranging.pick<roomNow().items.length;arranging.pick++){layout();count++}arranging.pick=-1;openFloorShop(6);layout();dismiss();show('cosy');layout();dismiss();arranging=null}
  roomID=0;for(furnishTab=0;furnishTab<5;furnishTab++)for(let k of pieces.filter(k=>shopPieces[k][5]===furnishTab)){furnishPick=k;show('furnish');layout()}dismiss();show('newfloor');layout();dismiss();show('front');layout();dismiss();visitCounter();layout();
- state.interior.rooms.length=1;openFloor();changeRoom(1);layout();state.rep=0;layout();state.rep=0;roomID=0;for(furnishTab=0;furnishTab<5;furnishTab++){furnishPick=pieces.find(k=>shopPieces[k][5]===furnishTab);show('furnish');layout()}dismiss()
+ state.interior.rooms.length=1;openFloor();changeRoom(1);layout();state.xp=starXP(0);layout();state.xp=starXP(0);roomID=0;for(furnishTab=0;furnishTab<5;furnishTab++){furnishPick=pieces.find(k=>shopPieces[k][5]===furnishTab);show('furnish');layout()}dismiss()
  }
  innerWidth=390;innerHeight=844;resize();
  console.log(count+' arranged views, damaged saves, practice and seven sizes passed')

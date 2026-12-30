@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.79.0';
+const VERSION='0.80.0';
 const CHANGES=[
+ ['0.80.0','XP and shop ranks',[
+  'You now earn XP for new species, happy homes, babies, visitors, goals and more.',
+  'A bar under your tank shows your rank and what is left. Tap it to see every rank.',
+  'XP takes the place of stars. You keep every rank, and what you did before counts.',
+  'Ways to earn XP are listed under Shop ranks and in the Field book guide.']],
  ['0.79.0','Special pieces',[
   '25 new things to put in your tanks, from a birch log and an old boot to a windmill.',
   'Fourteen of them are special pieces. Each shop rank opens at least one more.',

@@ -35,7 +35,7 @@ function openFair(){fairPicks=[];show('fair')}
 function holdFair(){
  if(!fairCall()||practice)return false;
  let b=fairBook(),q=fairTheme(),list=fairLine().map(i=>{let t=state.tanks[i];return {t,...fairMarks(t,q)}}),n=list.reduce((a,m)=>a+m.n,0),old=b.best[q[0]]||0,gold=fairMedal(n)===3&&fairMedal(old)<3?FAIRGOLD:0,pay=FAIRBASE+2*n+gold;
- state.coins+=pay;b.best[q[0]]=max(old,n);b.n++;b.at=floor(now());
+ state.coins+=pay;gain('fair');b.best[q[0]]=max(old,n);b.n++;b.at=floor(now());
  fairShow={q,list,n,pay,gold,up:fairMedal(n)>fairMedal(old),at:T,rang:-1};show('fairshow');fanfare('treasure');save();return true
 }
 const fairHearts=(x,y,n,of,s=1)=>{for(let i=0;i<of;i++)spr('heart',x+i*13*s,y,s,false,i<n?{}:Object.fromEntries(keys(P).map(c=>[c,'p'])))};

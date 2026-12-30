@@ -1,15 +1,16 @@
 // Visitors at the counter, their questions, ranks and memories.
-function reputation(){let n=state.rep||0;return ranks.filter(q=>n>=q[1]).length}
-// The shop keeps goal credit from 4.7. Requests require an explicit action, tips never spend stock.
+function reputation(){let n=xpNow();return ranks.filter(q=>n>=q[1]).length}
+// Requests require an explicit action, tips never spend stock.
+// XP each rank starts at. Every step is bigger than the last. tools/balance.cjs shows how long each takes.
 const ranks=[
  ['Newcomer',0,'Open for visitors and collect tips.'],
- ['Critter Keeper',3,'Bunting and more looks in the shop.'],
- ['Habitat Specialist',6,'Larger barrel holds 5 pours.'],
- ['Nature Expert',9,'Orchid window and brass fittings.'],
- ['Wildlife Sanctuary',12,'Pond filters halve algae growth.'],
- ['Master Keeper',18,'Misting boosts damp plants by 25%.'],
+ ['Critter Keeper',120,'Bunting and more looks in the shop.'],
+ ['Habitat Specialist',300,'Larger barrel holds 5 pours.'],
+ ['Nature Expert',600,'Orchid window and brass fittings.'],
+ ['Wildlife Sanctuary',1050,'Pond filters halve algae growth.'],
+ ['Master Keeper',1700,'Misting boosts damp plants by 25%.'],
  // From here on a rank opens a special piece. They are in special-pieces.js.
- ['Wildlife Champion',30,'A rose arch and a pearl clam.'],['Grand Keeper',50,'A windmill and a ship bell.'],['Living Legend',80,'A crystal arch for any tank.'],['Friend of Nature',120,'A lighthouse for any tank.'],['Wild Guardian',170,'A globe of the real moon.'],['Nature Keeper',230,'A statue of your own critter.']
+ ['Wildlife Champion',2600,'A rose arch and a pearl clam.'],['Grand Keeper',3900,'A windmill and a ship bell.'],['Living Legend',5800,'A crystal arch for any tank.'],['Friend of Nature',8400,'A lighthouse for any tank.'],['Wild Guardian',11900,'A globe of the real moon.'],['Nature Keeper',16500,'A statue of your own critter.']
 ];
 const locals=[
  ['Poppy','Nature writer','flower','r','f','p','I am writing about local wildlife.'],
@@ -26,13 +27,7 @@ const BARREL=200;
 function shopData(s=state){
  return s.street??={name:'Mosswood',styles:[0,0,0,0,0,0,0],regulars:[0,0,0,0,0,0],day:'',served:0,turn:0,next:0,tips:0,visits:0,passed:0}
 }
-function earns(n){
- let before=reputation();state.rep=(state.rep||0)+n;
- if(reputation()>before){state.rankUp=introOpen('special')?reputation():null;notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
-}
-function nextRank(){
- let r=reputation();if(r===ranks.length)return 'The highest rank of all';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
-}
+function nextRank(){let r=reputation();return r===ranks.length?'The highest rank of all':xpLeft(r+1)+' XP to rank '+(r+1)}
 function bestBay(id){
  let best=-1,score=-1;
  state.tanks.forEach((t,i)=>{
@@ -145,7 +140,7 @@ function serve(id,t,turn,answer){
  if(id===4)t.bag.twigs--;
  let meet=!s.regulars[id],bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
- visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);earns(1);cheered=true;fx('win');save()
+ visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);visitResult.xp=gain('visitor');cheered=true;fx('win');save()
 }
 function passVisit(turn){
  let s=refreshStreet(now());if(caller()<0||s.turn!==turn)return;
@@ -169,7 +164,7 @@ function remark(id,t){
 // A wrong answer is struck out. The visitor still waits and still pays the usual price.
 function quizButtons(y,id,t,turn,task,repeat){
  let pay=task.price+extraPay(id);
- txt(task.bonus?'Right first time  +'+(pay+task.bonus)+' coins   +1 star':'Not quite. Still  +'+pay+' coins   +1 star',X,y+155,task.bonus?'j':'r');
+ txt(task.bonus?'Right first time  +'+(pay+task.bonus)+' coins   +'+xpFor.visitor[0]+' XP':'Not quite. Still  +'+pay+' coins   +'+xpFor.visitor[0]+' XP',X,y+155,task.bonus?'j':'r');
  task.options.forEach((a,i)=>{let out=wrongTry.turn===turn&&wrongTry.list.includes(a);btn(a,X-84,y+169+i*25,168,23,()=>out?notify(task.clue):serve(id,t,turn,a),out?'off':'green')});
  btn('Visit bay',X-84,y+246,82,24,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+246,82,24,()=>passVisit(turn),'gold');
@@ -184,7 +179,7 @@ function visitorView(){
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
  if(visitResult){
  txt('Thank you!',X,y+84,'j','center',2);
- txt('+'+visitResult.pay+' coins    +1 star',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
+ txt('+'+visitResult.pay+' coins    +'+visitResult.xp+' XP',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
  textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143+(extra.length>1?13:0),146);
  let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('My shop',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
@@ -197,7 +192,7 @@ function visitorView(){
  },'gold',icon);
  textBlock(task.goal,X,y+(task.options.length?122:125),158);
  if(task.options.length)return quizButtons(y,id,t,turn,task,repeat);
- txt('+'+(task.price+extraPay(id))+' coins   +1 star',X,y+168,'j');
+ txt('+'+(task.price+extraPay(id))+' coins   +'+xpFor.visitor[0]+' XP',X,y+168,'j');
  btn(task.ok?task.action:'Visit bay to prepare',X-84,y+186,168,29,()=>task.ok?serve(id,t,turn,''):changeView('home',browsingBay),'green');
  btn('Visit bay',X-84,y+224,82,26,()=>changeView('home',browsingBay),'gold');
  btn('Pass',X+2,y+224,82,26,()=>passVisit(turn),'gold');

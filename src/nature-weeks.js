@@ -11,7 +11,7 @@ function checkWeek(n=now()){
  if(known<WEEKSNEED)return;w=state.weeks??={stamps:{},wild:[],help:[]};
  if(known===WEEKSNEED){w.wait??=dateKey(n);if(w.wait===dateKey(n))return}
  // Goals of the old kind that were finished but not claimed are paid now, because their row has gone.
- let b=state.weekBook;if(b?.id===weekKey(n))for(let [id,,goal,pay] of goals.slice(3))if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);state.coins+=pay}
+ let b=state.weekBook;if(b?.id===weekKey(n))for(let [id,,goal,pay] of goals.slice(3))if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);state.coins+=pay;gain('goal')}
  delete w.wait;return startWeek(n)
  }
  if(n>=w.end||w.end-n>15*DAY){settleWeek(n);startWeek(n)}
@@ -25,7 +25,7 @@ function startWeek(n){
 }
 // Whatever was finished is paid, even if nobody came back to claim it.
 function settleWeek(n){
- let w=state.weeks,pay=0;weekThemes[w.theme].steps.forEach(([id,,goal],i)=>{if((w.counts[id]||0)>=goal&&!w.paid.includes(i)){w.paid.push(i);pay+=WEEKPAY}});
+ let w=state.weeks,pay=0;weekThemes[w.theme].steps.forEach(([id,,goal],i)=>{if((w.counts[id]||0)>=goal&&!w.paid.includes(i)){w.paid.push(i);pay+=WEEKPAY;gain('step')}});
  if(!pay)return;state.coins+=pay;if(w.paid.length===3)giveStamp(n);if(!panel)notify('Last week\'s steps  +'+pay+' coins')
 }
 function validWeeks(w,num){
@@ -45,7 +45,7 @@ function stepCount(i){
 const stepReady=i=>stepCount(i)>=weekTheme().steps[i][2]&&!weekOn().paid.includes(i),weekReady=()=>!!weekOn()&&[0,1,2].some(stepReady),stepsDone=()=>weekOn().paid.length;
 function claimStep(i){
  let w=weekOn();if(!w||!stepReady(i))return;
- w.paid.push(i);state.coins+=WEEKPAY;earns(1);if(w.paid.length===3){giveStamp(now());show('stamped');fanfare('grand')}else fanfare('star');save()
+ w.paid.push(i);state.coins+=WEEKPAY;gain('step');if(w.paid.length===3){giveStamp(now());show('stamped');fanfare('grand')}else fanfare('star');save()
 }
 const weekBoost=k=>weekTheme()?.likes(k)?WEEKBOOST:1;
 // The species that most needs it, first among those the theme is about and then among all the ones you have met.
@@ -53,7 +53,7 @@ function helpedKind(k){
  let at=a=>state.reserve?storyAt(groupFor(a),now()):storyStart[redList[a][0]],most=a=>a.sort((a,b)=>at(a)-at(b))[0],list=realKinds.filter(met);return most(list.filter(weekThemes[k].likes))||most(list)||null
 }
 function giveStamp(n){
- let w=state.weeks,k=w.theme,q=w.stamps[k]??={n:0,at:n},kind=helpedKind(k);q.n++;q.at=floor(n);
+ let w=state.weeks,k=w.theme,q=w.stamps[k]??={n:0,at:n},kind=helpedKind(k);q.n++;q.at=floor(n);gain('stamp');
  if(kind){w.help.push([kind,floor(n)]);if(w.help.length>99)w.help.shift();storyCheck()}
  stampAt=T;w.news={theme:k,first:q.n===1,...(kind&&{kind})}
 }

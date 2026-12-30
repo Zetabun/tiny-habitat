@@ -26,7 +26,7 @@ function run(){
  assert(most<=3,'At most '+most+' in one frame');assert(total>=6*28&&total<=6*34,'In four seconds: '+total);quiet();console.log('Shelf in turns passed')}
  // ---- Gestures at random. The order is always the same, and the save is checked after every one.
  {let seed=7;const rnd=n=>{seed=(seed*16807+11)%2147483647;return seed%n},dice=Math.random;let ds=99;Math.random=()=>{ds=(ds*48271)%2147483647;return ds/2147483647};
- shop('Snail','Frog','Perch','Gecko');state.coins=4000;state.rep=12;state.tanks[1].cells[33].o='log';interiorData();state.interior.rooms.push({paper:5,floor:4,items:[]});state.interior.rooms[0].wide=2;let log=[],moved=0;
+ shop('Snail','Frog','Perch','Gecko');state.coins=4000;state.xp=starXP(12);state.tanks[1].cells[33].o='log';interiorData();state.interior.rooms.push({paper:5,floor:4,items:[]});state.interior.rooms[0].wide=2;let log=[],moved=0;
  const steps=800;for(let i=0;i<steps;i++){
   if(i%150===0){let q=[[320,568],[390,844],[844,390],[1363,936]][i/150%4];innerWidth=q[0];innerHeight=q[1];resize()}
   if(i%25===0){let go=[()=>{scene='home';state.current=rnd(4)},()=>openFloor(),()=>{openFloor();startArranging()},()=>changeView('bays'),()=>{scene='home';tool='soil'},()=>openYard(),()=>visitCounter(),()=>{scene='home';state.current=1;relocating={i:33,k:state.tanks[1].cells[33].o};if(relocating.k)tool='move';else relocating=null}][i/25%8];panel='';tool='';relocating=null;arranging=null;game=null;watching=false;zoom=null;go();if(panel&&rnd(2))panel=''}

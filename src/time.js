@@ -75,7 +75,7 @@ function sleepAt(p,n){if(p.held)return false;let h=new Date(n).getHours();return
 function comfort(t,c=stats(t)){return max(0,(homeFits(t.pet.kind,c,t.pet)&&(!t.mate||!tempOff(t.mate.kind,c,t.mate))?100:57)-t.chores.length*8-c.mud*3-floor((t.soiling||0)/5))}
 function careAward(p,id,cost){
  if(p.awards.includes(id))return;
- p.awards.push(id);state.coins+=cost;
+ p.awards.push(id);state.coins+=cost;gain('ribbon');
  if(!state.awards.includes(id))state.awards.push(id);
  (state.ribbons??=[]).push({id,who:p.name||p.kind,kind:p.kind})
 }

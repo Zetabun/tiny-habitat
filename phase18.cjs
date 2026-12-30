@@ -25,7 +25,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  const crab='Hermit crab',day=(m,d,h=12,min=0)=>new Date(2026,m-1,d,h,min).getTime(),shoreOpen=()=>{state.known=kinds.slice(0,14);for(let a of areas)if(a.key)wildStock()[a.key]=true};
  // Six bays, each with someone at home.
  function shop(n=6){
- fresh();state.coins=5000;state.rep=18;state.guide=false;state.known=kinds.slice();state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));
+ fresh();state.coins=5000;state.xp=starXP(18);state.guide=false;state.known=kinds.slice();state.slots=n;while(state.tanks.length<n)state.tanks.push(newTank(clock));
  state.tanks.forEach((t,i)=>{state.current=i;build(t,'soil',26,27,28,34);build(t,'leaves',27);build(t,'log',20);let p=caughtOne(['Woodlouse','Snail',crab,'Scorpion','Frog','Gecko'][i],{name:'Pal '+(i+1)});state.wild.carrier=[];delete p.held;t.pet=p;t.ever=true;t.step=8;p.feeds=1;p.born=clock-6*DAY;t.last=clock;routine(t,p);initLife(p)});
  state.current=0;state.ribbons=[];panel='';return state
  }

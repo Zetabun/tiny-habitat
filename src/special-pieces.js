@@ -106,7 +106,7 @@ function rankPageView(){
  if(more.length)rows.push(['shop','For your shop',more.slice(0,3).join(', ')+(more.length>3?' and more.':'.')]);
  helpRows(y+53,rows);
  rows.forEach((q,i)=>{if(showRank[q[0]]&&!shut)hit(q[1],x,y+53+i*43,170,41,()=>{if(introOpen('special')){state.rankUp=null;openPieces(q[0])}else notify('In the shop very soon')})});
- txt(shut?(n-(state.rep||0))+' more stars to go':mine<RANKS?nextRank():'The highest rank of all!',X,y+229,'c');
+ txt(shut?xpLeft(r)+' more XP to go':mine<RANKS?nextRank():'The highest rank of all!',X,y+229,'c');
  if(fresh)btn('Lovely!',x,y+244,84,29,dismiss),btn('All ranks',X+1,y+244,84,29,()=>{dismiss();show('ranks')},'gold','ribbon');
  else{if(r>1)btn('Rank '+(r-1),x,y+244,54,29,()=>{rankPick--},'gold');btn('Done',X-28,y+244,56,29,goBack);if(r<RANKS)btn('Rank '+(r+1),X+31,y+244,54,29,()=>{rankPick++},'gold')}
 }
@@ -116,7 +116,7 @@ function specialNewsView(){
  let y=modalBox(323,'Special pieces!'),x=X-85,isNew=!hasBack(),r=reputation(),open=showPieces.filter(k=>!pieceShut(k)).length;
  frame(x,y,170,62,'n','a','t');rect(x+3,y+3,164,56,'#3c6a76');for(let i=0;i<14;i++)rect(x+8+i*37%156,y+7+i*13%30,2,2,'t');rect(x+3,y+48,164,11,'d');rect(x+3,y+48,164,2,'f');
  ['windmill','lamppost','clam','crystalArch','lighthouse'].forEach((k,i)=>pieceArt(k,x+22+i*32,y+45,i+1));
- helpRows(y+68,[['ribbon','They open by shop rank','You are rank '+r+', so '+open+' of '+showPieces.length+' are open now.'],['heart','Just for fun','No critter ever needs one. Pick what you love.'],['goalList','Stars raise your rank','Help visitors and finish goals. There are '+RANKS+' ranks.']]);
+ helpRows(y+68,[['ribbon','They open by shop rank','You are rank '+r+', so '+open+' of '+showPieces.length+' are open now.'],['heart','Just for fun','No critter ever needs one. Pick what you love.'],['xpStar','XP raises your rank','Look for the bar under your tank. There are '+RANKS+' ranks.']]);
  textBlock('Find them in the shop, under Extras.',X,y+203,166,'c');
  btn(isNew?'See the pieces':'Go to the pieces',x,y+217,170,31,()=>openPieces(),'green','ribbon');btn(isNew?'Later':'Done',x,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }

@@ -17,6 +17,7 @@ if(!who){
  const steps=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.first))))].sort((a,b)=>{let d=k=>mid(all.at(-1).map(q=>q.first[k]??999));return d(a)-d(b)});
  for(const k of steps)line(k,r=>{let got=r.filter(q=>q.first[k]!=null);return got.length*2<r.length?'- ('+got.length+'/'+r.length+')':'day '+mid(r.map(q=>q.first[k]??999)).toFixed(1)});
  for(const d of [1,3,7,14,21,28,42,56,70].filter(d=>d<=days))line('coins, day '+d,r=>mid(r.map(q=>q.coins[d-1])));
+ for(const d of [1,2,3,5,7,10,14,21,28,42,56,70].filter(d=>d<=days&&all[0][0].xps?.length))line('XP, day '+d,r=>mid(r.map(q=>q.xps[d-1])));
  for(const d of [7,14,28,42,56,70].filter(d=>d<=days))line('species, day '+d,r=>mid(r.map(q=>q.known[d-1])));
  for(const d of [7,14,28,42].filter(d=>d<=days))line('cards, day '+d,r=>mid(r.map(q=>q.cards[d-1])));
  const src=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.flow))))];
@@ -37,7 +38,8 @@ function play(){
  Math.random=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
  Date.now=()=>clock;save=()=>{};draw=()=>{};notify=()=>{};fx=()=>{};chime=()=>{};
  state=blank(clock);state.muted=true;state.guide=false;
- const first={},coins=[],known=[],flow={},count={'water tanks set up':0,'water changes':0,released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0,'packed to leave':0,'hungry on arrival, %':0,'thirsty on arrival, %':0,'health, average':0,'cosy hearts':0,'coins spent on extras':0,'Moonlit species':0,'meals from the tank':0,'meals of scraps':0,'nothing to give':0,'drinks from the tank':0,'drinks from the barrel':0,'sips':0,'extra kinds, of 21':0,'sets of four':0,'habits seen, of 32':0,'cards, of all':0,'share of catches already known, %':0,'lamps bought':0,'rare notices done':0,'waiting in the carrier':0};let seen=0,visits=0,catches=0;const cards=[],fresh=p=>!!p.breed&&typeof signatureOf==='function'&&!seenSign(idOf(p))&&!state.tanks.some(t=>[t.pet,t.mate].some(q=>q&&idOf(q)===idOf(p)));
+ const first={},coins=[],known=[],xps=[],flow={},count={'water tanks set up':0,'water changes':0,released:0,'released for a notice':0,'babies hatched':0,'went exploring':0,'habitat work':0,'free critters':0,'packed to leave':0,'hungry on arrival, %':0,'thirsty on arrival, %':0,'health, average':0,'cosy hearts':0,'coins spent on extras':0,'Moonlit species':0,'meals from the tank':0,'meals of scraps':0,'nothing to give':0,'drinks from the tank':0,'drinks from the barrel':0,'sips':0,'extra kinds, of 21':0,'sets of four':0,'habits seen, of 32':0,'cards, of all':0,'share of catches already known, %':0,'lamps bought':0,'rare notices done':0,'waiting in the carrier':0};let seen=0,visits=0,catches=0;const cards=[],fresh=p=>!!p.breed&&typeof signatureOf==='function'&&!seenSign(idOf(p))&&!state.tanks.some(t=>[t.pet,t.mate].some(q=>q&&idOf(q)===idOf(p)));
+ if(typeof gain==='function'){let real=gain;gain=(id,n)=>{let v=real(id,n);count['XP from: '+id]=(count['XP from: '+id]||0)+v;return v}}
  const rare=p=>typeof rescueOpen==='function'&&!!rescueOpen(p);
  const mark=k=>first[k]??=(clock-start)/DAY,track=(k,f)=>{let c=state.coins,r=f();flow[k]=(flow[k]||0)+state.coins-c;return r};
  // Finished homes: they suit the species, its notice where it has one, and give it a drink.
@@ -105,7 +107,7 @@ function play(){
  if(typeof dawnTrip==='function'&&dawnTrip())trap();
  for(let e of state.incubator?.eggs||[])if(e){e.wet=max(e.wet,MIST);if(eggStatus(e).turn)turnEgg(e)}
  // The day's small jobs, then the visitors.
- if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);earns(1);state.coins+=pay}}))}
+ if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);typeof gain==='function'?gain('goal'):earns(1);state.coins+=pay}}))}
  if(typeof fairReady==='function'&&fairReady())(state.intro??={}).fair??=clock;if(typeof fairCall==='function'&&fairCall()){mark('first open day');track('open days',holdFair);fairShow=null;count['open days held']=(count['open days held']||0)+1;count['open day golds']=Object.values(state.fair.best).filter(n=>n>=13).length;dismiss()}
  track('visitors',()=>{for(let end=clock+opt.stay*60000;clock<end;clock+=91000){let id=caller(clock);if(id<0)continue;let t=state.tanks.find(t=>t.pet?.name&&jobFor(id,t).ok);if(id===4&&!t){t=state.tanks.find(t=>t.pet?.name);if(t&&state.coins>=6)buy(t,'twigs')}if(!t||!jobFor(id,t).ok){passVisit?.(state.street.turn);continue}let task=jobFor(id,t);if(task.options.length&&Math.random()<.4)serve(id,t,state.street.turn,task.options.find(o=>o!==task.answer));serve(id,t,state.street.turn,task.answer);visitResult=null;dismiss()}});
  if(typeof tankSets==='object')themed();
@@ -130,7 +132,7 @@ function play(){
  if(typeof surveysReady==='function'&&surveysReady()&&!introOpen('survey')){(state.intro??={}).survey=clock;mark('surveys open')}
   while(carried().length>=5){let p=carried().find(p=>!fresh(p)&&living(p.kind)>1+wanted(p.kind))||carried().find(p=>!fresh(p))||carried()[0];if(typeof canSurvey==='function'&&canSurvey(p)){let e=track('surveys',()=>finishSurvey(p,freshName(p),clock));count.surveys=(count.surveys||0)+1;if(e.again){count['met again']=(count['met again']||0)+1;mark('first met again')}continue}count['free critters']++;track('set free',()=>setFree(p))}
  for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(state.tanks.some(t=>t.young))mark('first baby at home');if(talesOpen())mark('Deep wood opens');
- for(let r=2;r<=reputation();r++)mark('shop rank '+r);count['stars']=state.rep||0;
+ for(let r=2;r<=reputation();r++)mark('shop rank '+r);if(typeof gain==='function')count['XP']=xpNow();else count['stars']=state.rep||0;
  if(state.known.some(isFish))mark('first fish');for(let k of fishKinds)if(state.known.includes(k)&&state.tanks.some(t=>t.pet?.kind===k))count['fish kinds kept, of 13']=Math.max(count['fish kinds kept, of 13']||0,new Set([...(count.fk??=[]),k]).size),count.fk.includes(k)||count.fk.push(k);if(state.awards.includes('Growing up'))mark('first adult raised');for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&leaving(p))count['packed to leave']++;if(state.known.length===kinds.length)mark('every species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
  if(first['SAVE REFUSED']==null&&!valid(JSON.parse(JSON.stringify(state))))mark('SAVE REFUSED')
  }
@@ -203,7 +205,7 @@ function play(){
  track('bays',startTank);dismiss();
  {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];state.noBarrel=true;track('supplies',buyFirstBarrel);t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
  visit();
- for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit()}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);known.push(state.known.length);cards.push(cardCount())}
+ for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit()}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);if(typeof xpNow==='function')xps.push(xpNow());known.push(state.known.length);cards.push(cardCount())}
  count['cards, of all']=cards.at(-1);count['waiting in the carrier']/=visits;count['share of catches already known, %']*=100/max(1,catches);
- delete count.n;delete count.fk;delete count.retired;for(let k of ['hungry on arrival, %','thirsty on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k.endsWith('%')?100:1);send(JSON.stringify({who:opt.who,first,coins,known,cards,flow,count}))
+ delete count.n;delete count.fk;delete count.retired;for(let k of ['hungry on arrival, %','thirsty on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k.endsWith('%')?100:1);send(JSON.stringify({who:opt.who,first,coins,known,cards,xps,flow,count}))
 }

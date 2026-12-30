@@ -2,6 +2,34 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 80 · XP and shop ranks
+
+Ranks used to count stars, and stars came only from visitors and goals. Now nearly everything that matters earns XP, and a bar under the tank shows how far the next rank is.
+
+- `experience.js` holds it all. `xpFor` lists what each thing is worth and the words for it. `gain(id)` is the only way to add XP. Call it where the thing happens, next to the coins, and never from a drawing function. The two exceptions are achievement cards and spotted habits, which the game already notices while drawing and which each count once.
+- Big things pay once each: a new species 60, a perfect home 60, a release 60, a finished notice 120, a first Moonlit of a species 80. A visitor pays 20 and a goal 15.
+- Small things (`small` in the table: care, catches, foraging, jobs, games, photos) share a limit of `SMALLCAP` a day, kept in `dayBook.xp`. This stops a player from repeating a game for XP, as `playRest` does for coins.
+- **XP is never lost and never bought.** There are no streaks and nothing for only waiting. A practice habitat earns none. A rank pays no coins.
+- `ranks` in `visitors.js` has the XP for each rank. Every step is bigger than the one before (`phase800` checks that). The names, and what each rank opens, are the same as in Phase 79.
+
+**Pace**
+
+- `tools/balance.cjs` plays four kinds of player and lists the day each rank comes and what the XP came from. A normal player earns about 400 a day. They reach rank 2 in the first session, 4 on day 1, 6 on day 4, 7 on day 6, 8 on day 9, 10 in the third week and 12 after about five weeks. A light player takes about half as long again.
+- New species pay most at the start. Later on it is visitors, releases, babies, weekly things and notices, so the last ranks never depend on one kind of play.
+- If you change an amount or add a source, run 42 days again before you move a rank. Raising a rank's XP later would take a rank away from players, so only ever lower one.
+
+**Older saves**
+
+- `state.rep` is the old count of stars. It stays readable and nothing writes it now. `starXP` turns stars into XP at the same place between two ranks, so nobody drops a rank.
+- `settleXP` runs once. It also adds up what the save has already done (`xpDone`) and keeps the larger of the two. `state.xpFrom` holds the old stars until the page that explains the change has been seen.
+- To give a test shop a rank, write `state.xp=starXP(18)`, not `state.rep=18`.
+
+**What players see**
+
+- `xpBar` sits between the tank and the hint, and gives way while a tool is held. It opens the list of ranks. New XP shows as a small label over the tank. If a page is open, the label waits until it closes. In calm mode it does not move.
+- A new player sees no bar, and no message about a rank, until they have helped their first visitor. The live bait page comes first, the XP page a minute later, and Visitors a minute after that (`phase181`).
+- `xpHelpView` lists the ways to earn it. A row stays hidden until its part of the game is open. It is reached from Shop ranks and from the Guide in the Field book.
+
 ## Phase 79 · Special pieces and higher ranks
 
 More to put in every kind of tank, and a reason to keep earning stars.

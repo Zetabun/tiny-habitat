@@ -14,7 +14,7 @@ function run(){
  const open=modalBox,paint=draw,print=txt,dice=Math.random;
  modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
  txt=(s,x,...rest)=>{words.push(String(s));let w=tw(String(s))*(rest[3]||1),l=rest[2]==='left'?x:rest[2]==='right'?x-w:x-w/2;if(inside)assert(l>=X-92&&l+w<=X+92,panel+' text too wide: '+s);return print(s,x,...rest)};
- function fresh(tankToo=true){clock=noon;state=blank(noon);state.intro={sets:noon};state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}
+ function fresh(tankToo=true){clock=noon;state=blank(noon);state.intro={sets:noon,xp:noon};state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}
  function look(){words=[];draw();return words.join(' ')}
  const sees=s=>look().includes(s),has=l=>{draw();return hits.some(h=>h.label===l)};
  function tap(label){draw();let b=hits.find(h=>h.label===label);assert(b,label+' missing in '+panel+': '+hits.map(h=>h.label));b.fn();draw()}
@@ -50,7 +50,7 @@ function run(){
  for(let a of starCards){let q=cardInfo('star:'+a[0]);assert(Number.isInteger(q.n)&&q.n>=0&&q.n<=q.of&&q.of>0,a[0])}}
  console.log('Milestones and achievements passed');
  // ---- An older save is given what it has earned in one go, and practice earns nothing.
- {let t=resident('Hedgehog');state.known=kinds.slice(0,12);state.log.Hedgehog.awards=['Growing up','Best friend'];delete state.cards;ok();state=restoreWorld(copy(state));quiet();check();assert(cardsHeld()>=14);assert(sees('You earned '+cardsHeld()+' cards!'));tap('New cards');assert.equal(panel,'cards');
+ {let t=resident('Hedgehog');state.known=kinds.slice(0,12);state.log.Hedgehog.awards=['Growing up','Best friend'];delete state.cards;ok();state=restoreWorld(copy(state));quiet();check();state.rankUp=null;assert(cardsHeld()>=14);assert(sees('You earned '+cardsHeld()+' cards!'));tap('New cards');assert.equal(panel,'cards');
  let n=state.cards.news.length;tap('Open new  '+n);while(state.cards.news.length)tap('Next  '+state.cards.news.length);tap('Folder');assert(has(cardPage>kindPages()?'See species':'Achievements'));ok();dismiss();
  let was=JSON.stringify(state.cards);beginPractice();startTank();tank().step=8;state.known=['Frog'];check();hatchCount();assert(!state.cards);endPractice();assert.equal(JSON.stringify(state.cards),was)}
  // ---- Unknown species stay a mystery, and every missing card says how to earn it.
@@ -60,7 +60,7 @@ function run(){
  cardID='Newt:0';show('card');draw();assert.equal(panel,'cards','A card you do not have cannot be opened');dismiss()}
  console.log('Folder passed');
  // ---- Frames and stands: buying, hanging, swapping, storing and undoing. A card is only ever in one place.
- {let t=resident('Frog');state.known=kinds.slice(0,8);state.coins=5000;state.rep=9999;quiet();check();state.cards.news=[];openFloor();quiet();
+ {let t=resident('Frog');state.known=kinds.slice(0,8);state.coins=5000;state.xp=starXP(9999);quiet();check();state.cards.news=[];openFloor();quiet();
  openCard('Frog:0');tap('Put on show');assert.equal(panel,'needframe');every(layout);dismiss();openFloor();quiet();
  for(let k in cardSlots){assert(shopPieces[k]);assert.equal(shopPieces[k][5],5);arranging=null;let n=roomNow().items.length;buyPiece(k);assert.equal(roomNow().items.length,n+1,k);ok()}arranging=null;quiet();every(()=>{quiet();layout()});
  openCard('Frog:0');tap('Put on show');let at=findCard('Frog:0');assert(at);ok();assert(has('Take down'));openHolder(at.a);assert(sees('Field card'));every(layout);
@@ -73,10 +73,10 @@ function run(){
  undoRoom();assert.equal(holders().flatMap(q=>q.a.c||[]).filter(id=>id==='Frog:0').length,1,'Undo cannot copy a card');ok();arranging=null;
  state=restoreWorld(copy(state));assert(findCard('Frog:0'))}
  // ---- With no cards yet, a frame says so.
- {resident('Frog');state.coins=900;state.rep=999;quiet();openFloor();quiet();buyPiece('cardframe');arranging=null;quiet();usePiece(holders()[0].a);assert.equal(panel,'');assert.equal(toast,'Earn a card first')}
+ {resident('Frog');state.coins=900;state.xp=starXP(999);quiet();openFloor();quiet();buyPiece('cardframe');arranging=null;quiet();usePiece(holders()[0].a);assert.equal(panel,'');assert.equal(toast,'Earn a card first')}
  console.log('Frames, stands and cases passed');
  // ---- Damaged saves are refused.
- {resident('Frog');state.coins=900;state.rep=999;quiet();check();openFloor();quiet();buyPiece('cardframe');arranging=null;ok();let bad=f=>{let q=copy(state);f(q);assert(!valid(q),String(f))},it=q=>q.interior.rooms.flatMap(r=>r.items).find(a=>a.k==='cardframe'),other=q=>q.interior.rooms[0].items.find(a=>a.k!=='cardframe');
+ {resident('Frog');state.coins=900;state.xp=starXP(999);quiet();check();openFloor();quiet();buyPiece('cardframe');arranging=null;ok();let bad=f=>{let q=copy(state);f(q);assert(!valid(q),String(f))},it=q=>q.interior.rooms.flatMap(r=>r.items).find(a=>a.k==='cardframe'),other=q=>q.interior.rooms[0].items.find(a=>a.k!=='cardframe');
  bad(q=>q.cards=7);bad(q=>q.cards.got=[]);bad(q=>q.cards.got={'Dragon:0':1});bad(q=>q.cards.got['Frog:0']=-1);bad(q=>q.cards.got['Frog:4']=1);bad(q=>q.cards.news=['Newt:0']);bad(q=>q.cards.news=['Frog:0','Frog:0']);bad(q=>q.cards.hatched=.5);bad(q=>it(q).c=['Newt:0']);bad(q=>it(q).c=[]);bad(q=>it(q).c=['Frog:0',null]);bad(q=>it(q).c='Frog:0');bad(q=>other(q).c=['Frog:0']);bad(q=>it(q).c=['toString']);
  let q=copy(state);it(q).c=['Frog:0'];assert(valid(q));it(q).c=[null];assert(valid(q))}
  console.log('Damaged saves passed');

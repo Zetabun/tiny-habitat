@@ -28,7 +28,7 @@ function run(){
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
 
  // ---- Tips while away: the first eight hours count, when the last visit still shows.
- {let run=(food,hours)=>{let t=resident('Snail',{coat:0});state.street=undefined;state.rep=0;let p=t.pet,s=shopData();p.name='Fern';t.tipDue=clock+HR/2;t.last=clock;
+ {let run=(food,hours)=>{let t=resident('Snail',{coat:0});state.street=undefined;state.xp=starXP(0);let p=t.pet,s=shopData();p.name='Fern';t.tipDue=clock+HR/2;t.last=clock;
    for(let k of ['food','drink','fun','health'])p[k]=100;p.food=food;clock+=hours*HR;advance(t,clock);ok();return [s.visits,s.tips,t]};
   let [visits,tips]=run(100,24);assert.equal(visits,16,'Eight hours of visits, two an hour');
   assert.equal(run(100,240)[0],16,'Ten days away is no better than one');assert.equal(run(100,4)[0],8);

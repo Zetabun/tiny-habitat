@@ -153,7 +153,7 @@ function frontView(){
  frame(X-85,y,170,59,'w','d','g');spr('ribbon',X-68,y+17,2);
  txt('Rank '+r+'  '+ranks[r-1][0],X+13,y+9,'j');
  txt(nextRank(),X+13,y+25,'b');
- let pct=r===ranks.length?1:((state.rep||0)-ranks[r-1][1])/(ranks[r][1]-ranks[r-1][1]);
+ let pct=(q=>q.n/q.of)(xpPart());
  rect(X-74,y+42,148,7,'b');rect(X-73,y+43,146,5,'p');rect(X-73,y+43,146*pct,5,'l');
  txt('Today  '+s.served+'/6 helped',X-81,y+67,'c','left');txt('All tips  '+s.tips,X+81,y+67,'c','right');
  btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,'green','heart');
@@ -167,13 +167,13 @@ function renameShop(){
 }
 function rankView(){
  let y=modalBox(340,'Shop ranks'),r=reputation();
- txt((state.rep||0)+' stars  /  '+nextRank(),X,y+1,'j');txt('Tap a rank to see what it opens.',X,y+13,'c');
+ txt(xpNow()+' XP  /  '+nextRank(),X,y+1,'j');txt('Tap a rank to see what it opens.',X,y+13,'c');
  ranks.forEach(([title,n],i)=>{
  let v=y+25+i*19.5;v=floor(v);
  frame(X-86,v,172,19,i+1===r?'y':i<r?'w':'p',i<r?'d':'C','w',1);spr(i<r?'ribbon':'lock',X-75,v+9);
- txt((i+1)+'  '+title,X-62,v+5,i<r?'b':'c','left');txt(n?n+' stars':'Start',X+80,v+5,'c','right');hit('Rank '+(i+1),X-86,v,172,19,()=>openRank(i+1))
+ txt((i+1)+'  '+title,X-62,v+5,i<r?'b':'c','left');txt(n?n+' XP':'Start',X+80,v+5,'c','right');hit('Rank '+(i+1),X-86,v,172,19,()=>openRank(i+1))
  });
- btn('My shop',X-84,y+261,168,24,openShopfront)
+ btn('My shop',X-86,y+261,84,24,openShopfront);btn('Earn XP',X+2,y+261,84,24,()=>show('xphelp'),'gold','xpStar')
 }
 function customerBook(){
  let y=hubBox(311,'Regulars'),s=shopData();

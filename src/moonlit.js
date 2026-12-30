@@ -16,7 +16,7 @@ function moonFace(k){return state.moon?.face?.[k]||(!breeds[k]||sortMoon(k)?k:br
 function moonRewards(){
  if(practice)return;
  for(let k of kinds)if(state.log?.[k]?.moonlit&&!state.moon?.got.includes(k)){
- let m=moonBook(),id=moonFace(k);if(id!==k)(m.face??={})[k]=id;m.got.push(k);m.news.push(k);state.coins+=MOONGIFT;
+ let m=moonBook(),id=moonFace(k);if(id!==k)(m.face??={})[k]=id;m.got.push(k);m.news.push(k);state.coins+=MOONGIFT;gain('moon');
  let q=moonTiers.find(a=>a[0]===m.got.length);if(q&&!(q[1]==='goldmoon'&&tierDone(q)&&state.decor?.owned?.includes(q[1]))){m.news.push(q[1]);if(decor[q[1]])unlockDecor(q[1])}
  }
 }
