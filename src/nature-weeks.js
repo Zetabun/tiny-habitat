@@ -79,7 +79,7 @@ function mapVisitor(q,u,v){
 }
 // ---- Introductions, once and only when nothing else is on the screen.
 function announceWeek(){
- let w=weekOn();if(!w||panel||game||watching||zoom||tool||document.hidden||until>now()||state.menus?.news.length)return;
+ let w=weekOn();if(!w||panel||game||down||watching||zoom||tool||document.hidden||until>now()||state.menus?.news.length)return;
  if(!w.intro){show('newweeks');fx('win');return}
  if(w.news)return show('stamped');
  if(w.told!==w.end){w.told=w.end;notify(weekTheme().name+' has begun! See Goals');save()}

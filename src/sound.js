@@ -43,6 +43,13 @@ function fx(key){
  else if(key==='crow'){for(let i=0;i<3;i++){blip(620,430,.13,.03,i*.24,'sawtooth');hiss(1500,.11,.03,i*.24)}}
  else if(key==='splash'){hiss(760,.34,.1);for(let i=0;i<5;i++)blip(300+i*70,620+i*110,.08,.024,.08+i*.07)}
  else if(key==='Butterfly'){for(let i=0;i<3;i++)hiss(5200,.05,.016,i*.09)}
+ else if(key.startsWith('tug')){let n=+key.slice(4);hiss(420+n*60,.07,.05);blip(120+n*34,150+n*46,.07,.05,0,'triangle')}
+ else if(key==='done Weed'){blip(210,1080,.1,.11);hiss(620,.2,.1,.05);for(let i=0;i<3;i++)hiss(1500,.03,.05,.22+i*.07)}
+ else if(key==='done Scoop'){hiss(1700,.1,.08);blip(380,820,.11,.06,.2)}
+ else if(key==='done Mould'){for(let i=0;i<3;i++)hiss(1300,.07,.07,i*.1);blip(520,980,.1,.045,.3)}
+ else if(key==='done Trim'){hiss(4100,.07,.16);hiss(3300,.08,.14,.1);blip(700,1150,.09,.04,.2)}
+ else if(key==='done Rake'){hiss(1900,.12,.08);hiss(1500,.14,.07,.13);blip(560,900,.09,.04,.25)}
+ else if(['done Algae','done Trail','done Wipe'].includes(key)){blip(1150,1850,.09,.035);blip(1500,2350,.12,.035,.12)}
  else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
  else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
  else if(key==='trap'){hiss(900,.16,.16,.3);blip(190,85,.16,.12,.3,'triangle');blip(660,665,.12,.06,.5);blip(990,995,.24,.06,.62)}

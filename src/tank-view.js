@@ -57,14 +57,13 @@ function paintHabitat(t,c,build,mini){
 
  floorArt(t,l,top,build,c,mini);
 }
-function pairMeter(t,c){
- let s=pairStatus(t,c);if(!s)return;
- let w=58+tw(s.word),x=X-floor(w/2),y=Y+61;
+function pairMeter(t,s,x,y,n){
+ let w=26+n+tw(s.word);
  frame(x,y,w,14,s.on?'w':'p',s.on?'d':'c','h');
  if(s.egg)spr('shellEgg',x+9,y+7);else spr('heart',x+9,y+7-(s.on&&sin(T*4)>.4?1:0),1,false,s.on?{}:paleHeart);
- rect(x+17,y+4,34,6,'b');rect(x+18,y+5,32,4,'p');rect(x+18,y+5,round(32*s.f),4,s.egg?'g':s.baby?'m':s.on?'r':'C');
- txt(s.word,x+55,y+3,s.on||s.baby?'j':'b','left');
- hit('Pair progress',x,Y+60,w,15,()=>openPair(t))
+ rect(x+17,y+4,n+2,6,'b');rect(x+18,y+5,n,4,'p');rect(x+18,y+5,round(n*s.f),4,s.egg?'g':s.baby?'m':s.on?'r':'C');
+ txt(s.word,x+n+23,y+3,s.on||s.baby?'j':'b','left');
+ hit('Pair progress',x,y-1,w,16,()=>openPair(t))
 }
 function board(t){
  let c=stats(t),{l,top,w:wide,h:tall,z:sky}=area(t);
@@ -97,13 +96,13 @@ function board(t){
  }
 
  });
- climateArt(t,c);if(!build){helperArt(t);lampArt(t)}tankDots();
+ climateArt(t,c);if(!build){helperArt(t);lampArt(t)}
  inside(()=>{
  if(t.brood&&!tool&&!watching&&!game)hit('Egg in the nest',X-66,Y+30,28,26,()=>show('newegg'));
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
  underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t)}if(!game&&!tool&&!panel)digArt(t);
  });
- if(!watching&&!game&&!tool){setPlaque(t);pairMeter(t,c)}lensButton(t);
+ tankSigns(t,c);lensButton(t);
  if(build)inside(()=>{
  placementGrid(t);let i=hover;
  if(['move','display','inspect'].includes(tool)){
@@ -159,9 +158,9 @@ function lightWorld(){
 function plant(t,i,a,x,y){
  let k=a.o,nowAge=now()-a.at,breeze=sin(T*2+i*.4),fed=a.fed>now();
  if(k==='grass'){
- let len=hasJob(t,'Trim',i)?23:8+min(11,floor((a.growth||0)*.6));
+ let long=hasJob(t,'Trim',i);
  for(let j=0;j<13;j++){
- let h=floor(len*(.65+.34*sin(j*47+i))),dx=round((j-6)*.74),sw=breeze*2+dx*.8;
+ let dx=round((j-6)*.74),len=long?snipped(t,i,x+dx,j)?9:23:8+min(11,floor((a.growth||0)*.6)),h=floor(len*(.65+.34*sin(j*47+i))),sw=breeze*2+dx*.8;
  for(let u=0;u<h;u++){
  let m=u/h,v=x+dx+round(sw*m*m);
  rect(v,y+5-u,1+(u<h*.55),1,u===h-1?'y':u<h*.35?'j':j%2?'l':'m')

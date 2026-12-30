@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 82 · Jobs that feel good
+
+Asked for: a weed that comes out as you pull it, the same care for the other small jobs, no job started by a swipe between tanks, and no banner that clashes with the XP bar.
+
+- `job-feel.js` holds every job: how it looks (`jobArt`), what the finger does (`choreDrag`), and the moment it is done (`jobPop`, `popArt`). It was part of `play.js`.
+- **A job ends while the finger is still down**, as soon as it gives way (`jobRipe`). Before, nothing happened until the finger lifted. `down.spent` then ignores the rest of that touch.
+- **The mess answers.** The drag keeps its path in `d.trail`, in tank coordinates. Slime, algae, fog, rake marks and long blades go where that path has been. A weed stretches with the finger, creaks at five steps, and springs back if it is let go too soon.
+- Rubbing adds up over several strokes (`rubs`, never saved). It takes `RUB` of movement with at least one turn.
+- Droppings and mould are still one tap. A finger that has moved more than 24 away was not a tap.
+- **Swiping.** `flicked` now also counts a quick, level stroke that starts on a marker. `maybeSwipe` holds back a job that a level stroke would finish until it is clear that it is not a swipe. An unfinished try gives the hint and no longer picks up the tool. Long grass says snip back and forth, and raking says drag down, so no hint asks for the same stroke as a swipe.
+- With calm motion on, one gleam marks the end of a job, and nothing flies or shakes.
+- **Signs.** `tankSigns` puts the tank lights, the set plaque and the pair's heart meter in one row on the top edge of the glass. They used to hang where the XP bar now is. They cover no tile, and keep clear of a mister and a feeder. The moonlight lamp hangs a little lower below a sign.
+- The weekly introduction no longer opens while a finger is down.
+
 ## Phase 81 · Year in the wild
 
 There was plenty to do each day and little to look back on. The album is a page for every month that fills itself in, so it is never a chore.

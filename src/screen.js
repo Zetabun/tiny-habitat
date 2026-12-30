@@ -3,7 +3,7 @@ let scene='home',panel='',tool='',toast='',until=0,selected='soil',tab=0,detail=
 const now=()=>Date.now();
 function notify(s){toast=s;until=now()+2100}
 const tileDust=i=>onScreen(tilePoint(i));
-function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,v:5+Math.random()*11,start:T})}
+function dust(x,y,ink='h'){for(let i=0;i<7;i++)particles.push({x,y,ink,u:Math.random()*16-8,v:5+Math.random()*11,start:T})}
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],

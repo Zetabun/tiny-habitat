@@ -32,7 +32,7 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&state.moon?.news.length&&state.tanks.some(t=>t.ever)&&until<now()&&!zoom){giftAt=T;show('moongift');fanfare('grand')}
  cardBanner();overlay();zoomFrame();
  // Dust belongs to the scene. A page that opens on top hides it.
- particles=particles.filter(p=>T-p.start<.5);if(!panel&&!calmOn())for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,'h')}
+ particles=particles.filter(p=>T-p.start<.5);if(!panel&&!calmOn())for(let p of particles){let t=(T-p.start)*2;rect(p.x+p.u*t,p.y-p.v*t+6*t*t,2,2,p.ink||'h')}
  toastArt();
  if(spareNote&&!panel&&!game&&!down&&!absence){let s=spareNote;spareNote='';show(s)}
  let trouble=storageBad||saveFailed&&now()-saveFailed>5000;
@@ -71,7 +71,8 @@ function layGround(d){
  }
 }
 function updateDrag(x,y){
- if(!down)return;let d=down;gameMove(d,x,y);if(d.job){choreDrag(d,x,y);return}
+ if(!down||down.spent)return;let d=down;gameMove(d,x,y);
+ if(d.job){choreDrag(d,x,y);if(tank()&&jobRipe(d,x,y)){finishJob(tank(),d);d.spent=true;save()}return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
  if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
@@ -87,7 +88,8 @@ canvas.onpointerup=e=>{
  if(!down||down.id!==e.pointerId)return;
  if(down.glass){down=null;hover=-1;draw();return}
  let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
- if(flicked(d,x,y)){nextTank(x<d.sx?1:-1);draw();return}
+ if(d.spent){hover=-1;draw();return}
+ if(flicked(d,x,y)&&(nextTank(x<d.sx?1:-1)||d.drag!=='job')){draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
  if(d.drag==='floor'&&d.moved&&abs(x-d.sx)>5&&camMax()&&(arranging||camX!==d.cam)){hover=-1;draw();return}

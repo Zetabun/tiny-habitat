@@ -225,9 +225,8 @@ function clean(t,j,n=now()){
  if(id==='Mould')a.rot=0;
  if(id==='Weed')a.weed=0;
  if(id==='Trail')t.slime=0;
- progress('jobs');fx(id);let amount=chores[id][1];state.coins+=amount;if(t.pet?.feeds)t.step=max(7,t.step);
+ progress('jobs');fx(jobSound(id));jobPop(t,job);let amount=chores[id][1];state.coins+=amount;if(t.pet?.feeds)t.step=max(7,t.step);
  notify(({Scoop:'Scooped',Trim:'Trimmed',Weed:'Weed pulled',Algae:t.water?'Glass clear':'Pond clear',Refill:'Filled',Wipe:'Glass clear',Rake:'Raked',Mould:'Mould gone',Trail:'Polished'})[id]+'!  +'+amount+' coins');chime(900);
- dust(...tileDust(job.i))
 }
 function clockPhase(n=now()){
  let d=new Date(n),h=d.getHours()+d.getMinutes()/60;

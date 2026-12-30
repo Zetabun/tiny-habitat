@@ -72,12 +72,11 @@ function setPicture(k,x,y,w,h){
  if(big)spr(c+' big',mid,foot-floor(big.length/2)+4);else spr(c,mid,foot-sprites[c].length+3,2);ctx.restore()
 }
 const setIcon=k=>tankSets[k][2][2],baseIcon=k=>setWet(k)?'drop':tankSets[k][1],baseName=k=>setWet(k)?scenes[tankSets[k][1]].name:'8 tiles of '+tankSets[k][1];
-// The plaque sits on the foot of the tank. A pair's meter has the middle, so then only the badge shows.
-function setPlaque(t){
- let k=setOf(t);if(!k)return;
- let small=!!pairStatus(t,stats(t)),name=tankSets[k][0],w=small?17:tw(name)+22,x=X-79,y=Y+59;
+// The plaque hangs on the top edge of the tank. Beside a pair's meter only its badge shows. tankSigns puts it in place.
+function setPlaque(k,x,y,small){
+ let name=tankSets[k][0],w=small?17:tw(name)+22;
  frame(x,y,w,14,'g','c','y',2);spr('ribbon',x+8,y+7);if(!small)txt(name,x+16,y+3,'b','left');
- if(!tool&&!watching&&!game)hit('Plaque: '+name,x-1,y-1,w+2,16,()=>openSet(k))
+ hit('Plaque: '+name,x-1,y-1,w+2,16,()=>openSet(k))
 }
 let setPick='woodland',setHalf=0;
 function openSets(side=tankSide(tank())){setHalf=side;show('sets')}

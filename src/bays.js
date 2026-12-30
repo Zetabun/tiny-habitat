@@ -358,7 +358,7 @@ function backToFloor(){
 let sliding=null;
 const tankOrder=()=>[...smallTanks(),...largeTanks(),...sunTanks()];
 // A flick is quick and level. A slower finger is still something for a curious critter to follow.
-const flicked=(d,x,y)=>['glass','pet'].includes(d.drag)&&scene==='home'&&!panel&&!tool&&!game&&!watching&&now()-d.at<600&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy);
+const flicked=(d,x,y)=>(['glass','pet'].includes(d.drag)||d.drag==='job'&&!d.back)&&scene==='home'&&!panel&&!tool&&!game&&!watching&&now()-d.at<600&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy);
 function nextTank(way){
  let list=tankOrder(),n=list.length;if(n<2||panel||tool||game||watching||practice||absence||zoom||scene!=='home')return false;
  let image=document.createElement('canvas');image.width=W*grain;image.height=H*grain;image.getContext('2d').drawImage(canvas,0,0);
@@ -371,11 +371,18 @@ function tankSlide(){
  let q=(1-f)**3,w=178,x=X-89,y=Y-80-depth(),h=152+depth(),a=document.createElement('canvas');a.width=canvas.width;a.height=canvas.height;a.getContext('2d').drawImage(canvas,0,0);
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.drawImage(a,round(sliding.way*q*w),0,W,H);ctx.drawImage(sliding.image,round(-sliding.way*(1-q)*w),0,W,H);ctx.restore()
 }
-// One light for each tank on the top edge of the glass, with the one in view lit.
-function tankDots(){
- let list=tankOrder(),n=list.length;if(n<2||watching||game)return;
- let y=Y-75-depth(),x=X-n*4+1;list.forEach((i,j)=>{let on=i===state.current;rect(x+j*8-1,y-1,on?8:5,5,'k');rect(x+j*8,y,on?6:3,3,on?'y':'t')})
+// The top edge of the glass holds one light for each tank, with the one in view lit, then the plaque of a set and the heart meter of a pair.
+// With a pair the plaque shows only its badge. The signs keep clear of a mister on the left and a feeder on the right.
+function tankSigns(t,c){
+ if(watching||game)return;
+ let list=tankOrder(),n=list.length<2?0:list.length,s=!tool&&pairStatus(t,c),k=!tool&&setOf(t),name=k&&tankSets[k][0],y=Y-77-depth();
+ let plaque=k?s?19:tw(name)+22:0,bar=k&&s&&t.help?22:32,meter=s?26+bar+tw(s.word):0,rest=plaque+meter,gap=n?clamp(floor(((rest&&t.help?.feed?133:153)-rest)/n),4,8):0,dots=n?n*gap+(rest?2:0):0,full=dots+rest;
+ let x=round(max(X-78,min(X-full/2,X+(rest&&t.help?.feed?57:78)-full)))+(rest?0:1);
+ if(rest&&!n&&t.help?.mist)x=max(x,X-57);
+ if(n)list.forEach((i,j)=>{let on=i===state.current;rect(x+j*gap-1,y+1,on?gap:5,5,'k');rect(x+j*gap,y+2,on?gap-2:3,3,on?'y':'t')});
+ if(k)setPlaque(k,x+dots,y,!!s);if(s)pairMeter(t,s,x+dots+plaque,y,bar)
 }
+const signsUp=t=>!tool&&(!!setOf(t)||!!pairStatus(t,stats(t)));
 const swipeTip=()=>state.tanks.length>1&&!state.wild?.swiped?[['Swipe across the glass to visit your next tank.',()=>nextTank(1)]]:[];
 function openTank(i){changeView('home',i);if(tank()?.pet&&!tank().pet.name)show('pet')}
 function openBay(slot){

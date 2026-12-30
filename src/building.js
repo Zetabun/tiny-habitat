@@ -96,9 +96,9 @@ const notes={damp:['water','Damp soil','Each pair of damp soil tiles adds 1 mois
 // Local-clock life cycle. Only exposure to the right conditions advances each chore.
 // What to do, the coins, the tool under the finger, the name on the card, and the picture on the marker. No two markers share a picture.
 const chores={
- Scoop:['Tap to scoop',3,'scoop','Droppings','dropping'],Trim:['Swipe across the grass',4,'snip','Long grass','snip'],Mould:['Tap to remove mould',3,'brush','Mould','mouldPatch'],
+ Scoop:['Tap to scoop',3,'scoop','Droppings','dropping'],Trim:['Snip back and forth',4,'snip','Long grass','snip'],Mould:['Tap to remove mould',3,'brush','Mould','mouldPatch'],
  Algae:['Rub back and forth',5,'sponge','Algae','sponge'],Wipe:['Rub the foggy glass',4,'squeegee','Foggy glass','squeegee'],Weed:['Pull the weed upwards',3,'weed','Weeds','weed'],
- Rake:['Drag to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell']
+ Rake:['Drag down to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell']
 };
 const rewards={
  'Settled in':[30,'24 comfortable hours','A First home medal'],

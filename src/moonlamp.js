@@ -28,7 +28,7 @@ function lampGlow(t,l,top,w,h){
 function lampRings(t){if(!lampLit(t)||tool&&!['play','drink','brush','food'].includes(tool))return;for(let v of [t,t.mate&&partnerView(t)])if(v?.pet){let m=motion(v);if(!m.sleep)lampRing(m.x,m.y)}}
 function lampRing(x,y){alpha(.16,()=>oval(x,y+6,19,9,'x'));alpha(.17,()=>oval(x,y+6,13,6,'w'))}
 function lampArt(t){
- if(!t.moonlamp)return;let y=Y-68-depth()+3;
+ if(!t.moonlamp)return;let y=Y-68-depth()+(signsUp(t)?12:3);
  spr('moonlamp',X,y,1,false,lampLit(t)?{}:{x:'C',w:'D',s:'B',q:'B'});
  if(!tool&&!watching&&!game)hit('Moonlight lamp',X-13,y-11,26,22,openLamp)
 }
