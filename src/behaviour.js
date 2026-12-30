@@ -31,7 +31,10 @@ const profiles={
  // The rock pool. A crab scuttles, an anemone hardly ever moves, and a shanny darts from ledge to ledge.
  'Shore crab':{home:['wrack','sealettuce','seashelf','rock'],haunt:'wrack',pace:6.5,mode:'rest',acts:['Raising its claws','Blowing bubbles'],game:'Claw snap',style:'catch',token:'mussels'},
  'Beadlet anemone':{home:['rock','seashelf','barnacles'],haunt:'rock',pace:9,mode:'rest',acts:['Waving its tentacles','Closing up tight'],game:'Drift dinner',style:'catch',token:'shrimp'},
- Shanny:{home:['seashelf','rock','barnacles'],haunt:'seashelf',pace:7,mode:'rest',acts:['Propped on its fins','Looking about'],game:'Ledge dash',style:'path',token:'seashelf'}
+ Shanny:{home:['seashelf','rock','barnacles'],haunt:'seashelf',pace:7,mode:'rest',acts:['Propped on its fins','Looking about'],game:'Ledge dash',style:'path',token:'seashelf'},
+ Starfish:{home:['mussels','barnacles','rock'],haunt:'mussels',pace:13,mode:'rest',acts:['Curling an arm','Feeling its way'],game:'Star steps',style:'memory',token:'mussels'},
+ Lumpsucker:{home:['rock','kelp','seashelf'],haunt:'rock',pace:8,mode:'rest',acts:['Holding on tight','Puffing its cheeks'],game:'Hold tight',style:'sequence',token:'rock'},
+ Seahorse:{home:['rope','wrack','kelp','dulse','sealettuce'],haunt:'rope',pace:9,mode:'swim',acts:['Bowing its head','Swaying with the weed'],game:'Shrimp sip',style:'catch',token:'shrimp'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],

@@ -71,6 +71,24 @@ Object.assign(habitArt,{
   if(out>.9){txt('?',u,z-14*s,'w')}for(let j=0;j<4;j++)if(home&&out>.1)rect(x+d*(6+j*6)*s,z+7*s,2*s,s,'#fff3c4');
   swish(p,u,z-round(abs(sin(out*Math.PI))*4)*s,s,home?-d:d,out>.05&&out<.95);if(v>.88)spr('heart',x,z-15*s)
  },
+ Starfish(p,x,z,s,d,v){
+  // It hunches over a mussel and pulls. Slowly the two halves come apart.
+  let on=min(1,v*4,(1-v)*5),open=ease(v,.35,.8),g=z+7*s;
+  for(let e of [-1,1]){oval(x+e*(2+open*2)*s,g+2*s,3*s,4*s,'k');oval(x+e*(2+open*2)*s,g+2*s,2*s,3*s,e<0?'z':'s')}if(open>.2)oval(x,g+2*s,round((1+open)*s),2*s,'f');
+  poolArt(p,x,z-round(on*4-abs(sin(T*2.2))*on)*s,s,false,false,true);if(open>.1&&open<1)for(let e of [-1,1])rect(x+e*(13+sin(T*8))*s,z-2*s,s,4*s,'w')
+ },
+ Lumpsucker(p,x,z,s,d,v){
+  // Wave after wave rushes over it, and it does not budge.
+  let push=max(0,sin(v*Math.PI*6)),g=z+7*s;oval(x,g+2*s,17*s,4*s,'k');oval(x,g+2*s,16*s,3*s,'A');oval(x-3*s,g+s,9*s,s,'B');
+  for(let j=0;j<8;j++){let f=(T*.9+j/8)%1;alpha(push*.8*sin(f*Math.PI),()=>rect(x-d*(24-f*48)*s,z+(j*7%19-11)*s,7*s,s,j%2?'x':'w'))}
+  petSprite(p,x+d*round(push*1.6)*s,z,s,d<0,{},push>.75);if(push<.1&&v>.2)for(let j=0;j<2;j++)bubble(x+d*(12+j*3)*s,z-(4+T*9%9+j*4)*s,1+j)
+ },
+ Seahorse(p,x,z,s,d,v){
+  // It takes hold of a stem and slowly turns the colour of the weed.
+  let mix=min(1,v*3.4,(1-v)*4);weedArt(x-d*3*s,z+4*s,s,26,[[-7,1],[0,2],[8,3]]);
+  petSprite(p,x,z+round(sin(T*1.5))*s,s,d<0,{e:'j',f:'l',g:'m',y:'y',m:'y'});alpha(1-mix,()=>petSprite(p,x,z+round(sin(T*1.5))*s,s,d<0));
+  weedArt(x-d*3*s,z+4*s,s,14,[[3,5]]);if(mix===1)for(let j=0;j<4;j++)if(sin(T*3+j*1.7)>.4)puff(x+[-11,10,-8,12][j]*s,z+[-9,-4,6,8][j]*s,1,'h')
+ },
  'Ninespine stickleback'(p,x,z,s,d,v){
   let u=x+d*18*s;weedArt(u,z,s,16,[[0,1]]);oval(u,z,5*s,4*s,'j');oval(u-d*s,z,3*s,3*s,'l');for(let i=0;i<5;i++)rect(u+(i%3-1)*2*s,z+(i%2*2-1)*s,s,s,'g');
   swish(p,x,z+round(sin(T*8)*.7)*s,s,d,true);

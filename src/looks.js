@@ -46,7 +46,10 @@ const hide={
  Eel:{keys:'jly',body:[[1,2,17,8]],mask:[16,2,21,4],star:[15,3],feet:[[10,7,17,9]]},
  'Shore crab':{keys:'mly',body:[[5,7,16,12]],mask:null,star:[10,8],face:[[0,0],[1,0],[0,-1],[1,-1]],feet:[[0,0,6,7],[15,0,21,7]]},
  'Beadlet anemone':{keys:'ro',body:[[3,7,16,14]],mask:null,star:[9,8],feet:[[0,0,19,3]]},
- Shanny:{keys:'defg',body:[[6,2,15,7]],mask:[15,2,19,5],star:[15,2],feet:[[8,7,16,9]]}
+ Shanny:{keys:'defg',body:[[6,2,15,7]],mask:[15,2,19,5],star:[15,2],feet:[[8,7,16,9]]},
+ Starfish:{keys:'oef',body:[[7,2,14,16],[2,6,19,9]],mask:null,star:[10,3],feet:[[0,5,4,8],[18,5,21,8]]},
+ Lumpsucker:{keys:'efg',body:[[5,2,15,7]],mask:[16,5,20,8],star:[13,4],feet:[[5,8,15,11]]},
+ Seahorse:{keys:'efg',body:[[3,7,9,14]],mask:[6,2,12,4],star:[5,3],feet:[[6,15,11,18]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
@@ -67,7 +70,7 @@ function childLook(a,b){
  let gene=(p,j)=>p.look?p.look[j]:Math.random()<.5?[0,rollPart(1,p.kind),2,0][j]:rollPart(j,p.kind);
  return [0,1,2,3].map(j=>{let r=Math.random();return r<.42?gene(a,j):r<.84?gene(b,j):rollPart(j,a.kind)})
 }
-const detailWord=(p,d)=>d===1&&isFish(p.kind)?p.kind==='Shore crab'?'Claw marks':p.kind==='Beadlet anemone'?'Bright tips':'Fin marks':details[d],detailName=p=>p.look?.[3]?detailWord(p,p.look[3]):'';
+const detailWord=(p,d)=>d===1&&isFish(p.kind)?p.kind==='Shore crab'?'Claw marks':p.kind==='Beadlet anemone'||p.kind==='Starfish'?'Bright tips':p.kind==='Seahorse'?'Tail marks':'Fin marks':details[d],detailName=p=>p.look?.[3]?detailWord(p,p.look[3]):'';
 // 'Spotted with Socks'. Short enough for a line beside a portrait.
 function lookName(p){let l=p.look;if(!l||!l[0]&&!l[3])return 'Plain';return !l[3]?patterns[l[0]]:!l[0]?(l[3]===1?'With '+detailName(p):'With a '+detailName(p)):patterns[l[0]]+' with '+(l[3]===1?'':'a ')+detailName(p)}
 // Two tones each, for shaded and lit pixels. The second pair is used where the first would not show against the coat.
@@ -77,7 +80,7 @@ const apart=(a,b)=>{let x=rgb(a),y=rgb(b);return Math.hypot((x[0]-y[0])*.8,(x[1]
 const inBox=(i,j,[a,b,c,d])=>i>=a&&i<=c&&j>=b&&j<=d;
 // Which pixels a pattern covers. Worked out once for each species, pattern and layout.
 // Critters drawn from the front are marked the same on both sides.
-const LAYOUTS=16,markCache={},facing=['Frog','Toad','Butterfly','Moss sprite','Shore crab','Beadlet anemone',...breeds.Frog,...breeds.Butterfly];
+const LAYOUTS=16,markCache={},facing=['Frog','Toad','Butterfly','Moss sprite','Shore crab','Beadlet anemone','Starfish',...breeds.Frog,...breeds.Butterfly];
 function markPixels(kind,pattern,lay){
  let id=kind+pattern+'/'+lay;if(markCache[id])return markCache[id];
  let h=hide[kind],rows=sprites[kind],R=rng(lay*97+kind.length*31+pattern*7+5),out=new Set(),at=(i,j)=>rows[j]?.[i]||'.';
@@ -90,7 +93,7 @@ function markPixels(kind,pattern,lay){
  }else if(pattern===2){
  let gap=3+lay%2,lean=[0,.35,-.35,.35][floor(lay/2)%4],off=floor(lay/4);for(let [i,j] of all)if(((round(i+j*lean)+off)%(gap+1)+gap+1)%(gap+1)===0)put(i,j)
  }else if(pattern===3){
- let n=2+lay%2,got=[],pool=kind==='Shore crab'||kind==='Beadlet anemone'?all.filter(a=>a[0]<10):all;for(let t=0;t<60&&got.length<n;t++){let q=pool[R(pool.length)];if(q&&got.every(a=>Math.hypot(a[0]-q[0],(a[1]-q[1])*1.3)>5.5))got.push([...q,2.1+R(12)/10,1.6+R(9)/10])}
+ let n=2+lay%2,got=[],pool=['Shore crab','Beadlet anemone','Starfish'].includes(kind)?all.filter(a=>a[0]<10):all;for(let t=0;t<60&&got.length<n;t++){let q=pool[R(pool.length)];if(q&&got.every(a=>Math.hypot(a[0]-q[0],(a[1]-q[1])*1.3)>5.5))got.push([...q,2.1+R(12)/10,1.6+R(9)/10])}
  for(let [i,j] of all)if(got.some(([a,b,u,v])=>((i-a)/u)**2+((j-b)/v)**2<=1))put(i,j)
  }else if(pattern===4){
  for(let [i,j] of all)if((i+lay+(j%2?2:0))%4===0&&(i*7+j*13+lay)%5)put(i,j)

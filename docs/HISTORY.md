@@ -2,6 +2,36 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 78 · More from the rock pools
+
+Three more sea animals, things to put in their tanks, and tank sets for the sea.
+
+**The animals**
+
+- **Starfish** is `rooted`, like the anemone, but `creepOf` lets it move on every other stop. `holdsOn` says what it sits by. A rooted animal whose habit needs something (`signatures.at`) goes there first, and shows nothing without it. It is also in `loners`; the words for that page are in `lonerFacts`.
+- **Lumpsucker** is a bed fish. It hops from place to place in a wobbly arc and then holds on. The father guards the eggs beside a rock.
+- **Seahorse** is the only sea animal that is not in `bedFish`. It drifts by weed and rope, and is too tall for a large hideout, so it never goes into one. The father carries the eggs in a pouch (`pouchArt`), so there is no nest on the bed and `pouchDad` is on the page about a new egg.
+- `poolKinds` have a ' beat' picture of their own. All others get theirs worked out.
+- Coats only change the letters in `palette`. The lumpsucker's red belly uses letters outside it, so it stays red.
+- A trap at the Rock pool can now find five animals, so the rows on the page about chances are shorter there. Seahorses come only to the Sandy cove, and are rarest.
+
+**Things for the tank**
+
+- Dulse and coral weed are seaweeds (`seaPlants`). The mooring rope is drawn with them, but it does not grow. The lobster pot is a large hideout, two tiles wide. The treasure chest is a water toy, and works in fresh water too.
+- Four sea sets in `tankSets`. `setGroup` is 0 for land, 1 for fresh water and 2 for the sea, and `tankSide` says which of these a tank is.
+
+**Status and facts**
+
+- `DD`, Data deficient, is new in `redLevels`. Its story starts halfway, like a species with no assessment.
+- The map drew a green line down its left edge for some coasts, because the last square of one row counted as next to the first square of the row below. `nativeAt` now keeps to one row.
+
+**Sources** (own words, facts only)
+
+- Starfish: MarLIN 1194 (size, food, young) and its BIOTIC record 4137 (where it lives, arms that grow back). No Red List assessment was found.
+- Lumpsucker: MarLIN 1531, the Marine Conservation Society and the Wildlife Trusts (eggs, size, sucker); European Red List 2015, Near Threatened (EUNIS 124848); COSEWIC 2017 for Canada, where it is Threatened.
+- Seahorse: MarLIN 1891 and the Seahorse Trust (size, food, pouch, colour, anchors); Red List 2017, Data Deficient; protected in Britain by the Wildlife and Countryside Act 1981. It holds on to eelgrass in the wild. Eelgrass is disappearing, so the shop does not sell it.
+- Nobody has a full count of any of the three, so their graphs hold still until the player helps.
+
 ## Phase 77 · Rock pools
 
 Seawater for a water tank, and three animals from the shore. Most of it is in `src/sea-tank.js`.
@@ -12,7 +42,6 @@ Seawater for a water tank, and three animals from the shore. Most of it is in `s
 - `waterFits(t,k)` says if a tank holds the kind of water somebody needs. `stats` gives `sea`, and `homeFits` compares it with `isSea`. A save with river fish in the sea, or the other way round, is not valid.
 - `seaOnly` and `freshOnly` in `supplies-data.js` say what belongs where (`wrongWater`). Kelp and coral stood on dry land before, and still can. What does not belong goes back to the supplies when the water changes.
 - A backdrop with `sea:true` in `scenes` is only for sea tanks (`sceneFor`). Each kind of water has one that is free (`firstScene`).
-- Water tank sets are for fresh water for now.
 
 **The animals**
 

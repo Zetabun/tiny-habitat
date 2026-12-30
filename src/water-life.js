@@ -1,11 +1,13 @@
 // Water toys that fish really use, and the snails and shrimps that help to keep a water tank clean.
 // A toy is an ordinary item on the river bed. Every fish plays with all of them, and has one it loves.
-const toys={airstone:'the bubbles',hoop:'the hoop',claypipe:'the pipe',paddle:'the wheel'},
-favToys={Stickleback:'hoop',Minnow:'airstone',Bullhead:'claypipe',Perch:'paddle','Crucian carp':'hoop','Arctic char':'airstone',Eel:'claypipe','Shore crab':'claypipe','Beadlet anemone':'airstone',Shanny:'claypipe'};
+const toys={airstone:'the bubbles',hoop:'the hoop',claypipe:'the pipe',paddle:'the wheel',chest:'the treasure'},
+favToys={Stickleback:'hoop',Minnow:'airstone',Bullhead:'claypipe',Perch:'paddle','Crucian carp':'hoop','Arctic char':'airstone',Eel:'claypipe','Shore crab':'claypipe','Beadlet anemone':'airstone',Shanny:'claypipe',Starfish:'chest',Lumpsucker:'chest',Seahorse:'airstone'};
 art('airstone','.....kkkk..... ...kkCDDCkk... ..kCDwDCCDCk.. .kCDCCnCCnCBk. .kBCnCCDCCBBk. kBBCCBCnCBBAAk kkkkkkkkkkkkkk');
 art('hoop','...kkkkkk... ..krrrrrrk.. .krokkkkrok. .krk....krk. krok....krok krk......krk krk......krk krk......krk krk......krk krok....krok .krk....krk. .krokkkkrok. ..krrrrrrk.. ...kkkkkk... ....kdek.... ..kkddeekk.. ..kkkkkkkk..');
 art('claypipe','.kkkkkkkkkkkkkkkkkk. kfoooooooooooooofkfk koeeeeeeeeeeeeeeknnk koeeeeeeeeeeeeeeknnk kedddddddddddddeknnk kedddddddddddddeknnk kddddddddddddddeknnk kdccccccccccccddknnk kccccccccccccccckfck .kkkkkkkkkkkkkkkkkk.');
 art('paddle','....kkkkkk.... ..kkegggfekk.. .kekk.kk.kkek. .kk.k.kk.k.kk. kek..kkkk..kek kgkkkkeekkkkgk kgk..keek..kgk kgkkkkeekkkkgk kek..kkkk..kek .kk.k.kk.k.kk. .kekk.kk.kkek. ..kkefggfekk.. ....kkkkkk.... ....kdeek..... ...kkddeekk... ...kkkkkkkk...');
+art('chest','...kkkkkkkkkk... ..kffffgfffffk.. .kfeeekgkeeeefk. kfedddkgkdddddek keddddkgkddddddk kkkkkkkkkkkkkkkk kgggggkhkggggggk kfffffkkkfffffek keeeeekgkeeeeedk keddddkkkddddddk kedddddddddddddk kdccccccccccccck .kkkkkkkkkkkkkk.');
+art('chest open','....kkkkkkkk.... ...kcdccccdck... ..kbbbbbbbbbbk.. .kbnnnnnnnnnnbk. .kffffgggfffffk. kkkgggfghggfhkkk kfghhhgghfghgffk kkkkkkkkkkkkkkkk kgggggkhkggggggk kfffffkkkfffffek keeeeekgkeeeeedk keddddkkkddddddk kedddddddddddddk kdccccccccccccck .kkkkkkkkkkkkkk.');
 art('pondSnail','..kkkk... .kfedfk.. kfeccefk. kedcfdekk kfeddefkm .kkkkkmlk .kmmmmmmk ..kkkkkk.');
 const toyFans=k=>kinds.filter(q=>favToys[q]===k&&state.log?.[q]?.toy===k),
 toyAbout=k=>{let list=toyFans(k).map(q=>plural(q,2));return stock[k][3]+' '+(list.length?'Loved by '+(list.length>1?list.slice(0,-1).join(', ')+' and ':'')+list.at(-1)+'.':'Somebody will love it. Who?')},
@@ -19,12 +21,13 @@ function toyTile(t,p,n){
 }
 function toySpot(t,p,i){
  let [x,y]=tilePoint(i),k=t.cells[i].o,low=bedFish.includes(p.kind);
- return [x,low&&k!=='claypipe'?y+2:y-(k==='claypipe'?1:k==='airstone'?12:9),'toy',undefined,i]
+ return [x,low&&k!=='claypipe'?y+2:y-(k==='claypipe'?1:k==='airstone'||k==='chest'?12:9),'toy',undefined,i]
 }
 // How a fish moves while it plays. v runs from 0 to 1 over one visit. It gives a change of place and which way it faces.
 function toyMove(k,v,low){
  let grow=min(1,v*6,(1-v)*6);
  if(k==='airstone'){let a=v*Math.PI*6;return low?[sin(a)*7*grow,-abs(sin(a))*5*grow,cos(a)<0]:[sin(a)*9*grow,-sin(v*Math.PI)*26+sin(a*1.7)*3*grow,cos(a)<0]}
+ if(k==='chest'){let a=v*Math.PI*4;return low?[sin(a)*13*grow,-abs(sin(a*2))*4*grow,cos(a)<0]:[sin(a)*13*grow,-6*grow+sin(a*2)*3*grow,cos(a)<0]}
  let a=v*Math.PI*(k==='paddle'?6:4);
  if(k==='paddle')return low?[sin(a)*22*grow,0,cos(a)<0]:[sin(a)*24*grow,(cos(a)-1)*9*grow,cos(a)<0];
  return [sin(a)*(k==='hoop'?27:24)*grow,k==='hoop'?sin(a*2)*2*grow:0,cos(a)<0]
@@ -37,6 +40,9 @@ function toyArt(k,x,y,i,front,busy){
  if(!front)alpha(.4,()=>oval(x,y+6,k==='claypipe'?14:9,2,'#2a3442'));
  if(k==='airstone'){
   spr(k,x,y+3);for(let j=0;j<15;j++){let f=(T*(.3+j%4*.05)+j*.067)%1;alpha(min(1,(1-f)*4),()=>bubble(x+round(sin(T*2.4+j*1.9)*(1+f*6))+(j%3-1)*3,y-2-f*76,j%5===0&&f>.3?3:j%5<3?2:1))}
+ }else if(k==='chest'){
+  // The lid lifts every few seconds, and stays up while somebody is there.
+  let f=(T+i*1.7)%8,open=busy||f<2.6;spr(open?'chest open':'chest',x,y+(open?0:1));if(open)for(let j=0;j<9;j++){let q=((busy?T:f)*(.5+j%3*.08)+j*.11)%1;alpha(min(1,(1-q)*3),()=>bubble(x+(j*5%13-6)+round(sin(T*3+j)*2),y-6-q*40,j%4?1:2))}if(open&&sin(T*6+i)>.5)rect(x-3+floor(T*2)%3*3,y-1,1,1,'w')
  }else if(k==='hoop'){
   if(!front)return hoopArt(x,y);ctx.save();ctx.beginPath();ctx.rect(x+1,y-24,12,34);ctx.clip();hoopArt(x,y);ctx.restore()
  }else if(k==='claypipe'){

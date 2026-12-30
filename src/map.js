@@ -733,7 +733,7 @@ function oddsView(){
  txt(trapTypes[trapID][0]+'  /  '+lures[lureID][0],X,y+3,'c');
  let used=0;
  pool.forEach((id,i)=>{
- let step=pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
+ let step=pool.length>4?30:pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
  txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');

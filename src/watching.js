@@ -174,7 +174,10 @@ const speciesFacts={
  Eel:['I hide by day and come out as it gets dark.','One day I will swim thousands of kilometres to the Sargasso Sea.'],
  'Shore crab':['I walk sideways, and I can be green, orange or red.','When I grow, I climb out of my old shell. The new one is soft at first.'],
  'Beadlet anemone':['I am an animal, not a flower. My tentacles catch my supper.','When the tide goes out I close up tight and look like a blob of jelly.'],
- Shanny:['When the tide goes out I can wait under damp weed, breathing air.','I have no scales. I am smooth, and very good at squeezing under ledges.']
+ Shanny:['When the tide goes out I can wait under damp weed, breathing air.','I have no scales. I am smooth, and very good at squeezing under ledges.'],
+ Starfish:['I walk on hundreds of tiny tube feet, very slowly.','If I lose an arm, I can grow a new one.'],
+ Lumpsucker:['I am not much of a swimmer. I would rather hold on.','A father of my kind guards the eggs for weeks on end.'],
+ Seahorse:['I hold on with my tail, so the sea cannot carry me off.','Dads of my kind carry the eggs. It is a very good system.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];

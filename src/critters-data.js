@@ -29,17 +29,22 @@ const species={
  Eel:['A shy night swimmer hides under stones by a dark bank.','A water tank, two den stones, four sand and at most 3 light.','Ripple','River snails',c=>c.water&&c.riverstones>=2&&c.sand>=4&&c.light<=3&&c.clean>=50,8],
  'Shore crab':['Something scuttles sideways where the tide goes out.','A seawater tank, four sand and two seaweeds.','Scuttle','Mussels',c=>c.water&&c.sea&&c.sand>=4&&seaweeds(c)>=2&&c.clean>=50,6],
  'Beadlet anemone':['A blob of red jelly on a rock. Wait for the tide.','A seawater tank, two rocks and a mussel bed.','Jelly','Tiny shrimps',c=>c.water&&c.sea&&c.rock>=2&&c.mussels>=1&&c.clean>=50,6],
- Shanny:['A little fish props itself up under a rocky ledge.','A seawater tank, two rock shelves and a barnacle rock.','Pebble','Barnacles',c=>c.water&&c.sea&&c.seashelf>=2&&c.barnacles>=1&&c.clean>=50,7]
+ Shanny:['A little fish props itself up under a rocky ledge.','A seawater tank, two rock shelves and a barnacle rock.','Pebble','Barnacles',c=>c.water&&c.sea&&c.seashelf>=2&&c.barnacles>=1&&c.clean>=50,7],
+ Starfish:['An orange star creeps over the mussels on hundreds of tiny feet.','A seawater tank, two mussel beds and three sand.','Astra','Mussels',c=>c.water&&c.sea&&c.mussels>=2&&c.sand>=3&&c.clean>=50,7],
+ Lumpsucker:['A round blue fish holds on tight while the waves rush by.','A seawater tank, two rocks and two kelp.','Bubbles','Tiny shrimps',c=>c.water&&c.sea&&c.rock>=2&&c.kelp>=2&&c.clean>=50,8],
+ Seahorse:['A tiny horse with a curly tail hides in the seaweed.','A seawater tank, three seaweeds and a mooring rope.','Pearl','Tiny shrimps',c=>c.water&&c.sea&&seaweeds(c)>=3&&c.rope>=1&&c.clean>=50,9]
 };
 // These live under water, in a water tank. Every other critter needs a dry one.
 // Whoever lives under water. The sea kinds need seawater, and the rest need fresh water.
-const seaKinds=['Shore crab','Beadlet anemone','Shanny'],isSea=k=>seaKinds.includes(baseOf(k)),
+const seaKinds=['Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker','Seahorse'],isSea=k=>seaKinds.includes(baseOf(k)),
  fishKinds=['Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Eel',...seaKinds],isFish=k=>fishKinds.includes(baseOf(k));
-// Bullheads, eels and everybody from the rock pools live on the bed. The others swim above it.
-const bedFish=['Bullhead','Eel',...seaKinds],floats=p=>isFish(p.kind)&&!bedFish.includes(p.kind);
+// These have a second picture of their own, for when they move.
+const poolKinds=['Shore crab','Beadlet anemone','Starfish','Seahorse'];
+// Bullheads, eels and nearly everybody from the rock pools live on the bed. A seahorse does not. The others swim above it.
+const bedFish=['Bullhead','Eel',...seaKinds.filter(k=>k!=='Seahorse')],floats=p=>isFish(p.kind)&&!bedFish.includes(p.kind);
 // Eels cross an ocean to have their young, and nobody has ever seen it happen, so no eel here ever pairs.
 // A beadlet anemone needs no partner: its young grow inside it, and it puffs them out into the water.
-const loners=['Eel','Beadlet anemone'],isLoner=k=>loners.includes(k);
+const loners=['Eel','Beadlet anemone','Starfish'],isLoner=k=>loners.includes(k);
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 
 // Names. A new critter is offered one that nobody in the shop has had lately: see freshName in fieldbook.js.
@@ -85,17 +90,20 @@ const kindNames={
  Eel:'Wriggles Slinky Streamer Sargasso Voyager River Sway Severn',
  'Shore crab':'Nipsy Clawdia Sidler Scurry Barnaby Harbour Nibbs Kelpie',
  'Beadlet anemone':'Blobby Granny Beadie Squish Rubina Wibble Jellypot Fringe',
- Shanny:'Blenny Goby Skipjack Ledger Rockwell Finlay Cranny Tidbit'
+ Shanny:'Blenny Goby Skipjack Ledger Rockwell Finlay Cranny Tidbit',
+ Starfish:'Fivepence Asteria Creeper Sundial Pointer Solara Capella Amble',
+ Lumpsucker:'Clinger Buoy Stout Grip Barrel Ballast Tubby Fender',
+ Seahorse:'Neptune Coral Trotter Curlew Marina Gallop Seabright Canter'
 };
 const moonlitNames='Luna Stardust Comet Nova Twilight Midnight Selene Eclipse Orion Halo Silver Celeste Stella Nebula Vega Lyra Starling Cosmos Moonbeam Skye'.split(' ');
 
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
-const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75,Stickleback:32,Minnow:36,Bullhead:40,Perch:46,'Crucian carp':58,'Arctic char':54,Eel:90,'Shore crab':44,'Beadlet anemone':88,Shanny:42};
+const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75,Stickleback:32,Minnow:36,Bullhead:40,Perch:46,'Crucian carp':58,'Arctic char':54,Eel:90,'Shore crab':44,'Beadlet anemone':88,Shanny:42,Starfish:62,Lumpsucker:56,Seahorse:40};
 const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,FAMILY=2*DAY,MOONLIT=.02;
 // The first family of a shop is quick and certain: a short courtship, a sure egg, and a last hour in the incubator. state.nested marks that the first egg has come. Older saves were given their incubator with it.
 const FIRSTCOURT=2*HR,FIRSTEGG=HR,firstPair=()=>!state.nested&&!state.incubator,courtTime=()=>firstPair()?FIRSTCOURT:COURT,eggChance=(a,b)=>firstPair()?1:eggOdds(a,b);
 // Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
 const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[30,150,300];
-const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5,Stickleback:2,Minnow:2,Bullhead:1,Perch:2,'Crucian carp':3,'Arctic char':1,Eel:2,'Shore crab':2,'Beadlet anemone':2,Shanny:2};
+const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5,Stickleback:2,Minnow:2,Bullhead:1,Perch:2,'Crucian carp':3,'Arctic char':1,Eel:2,'Shore crab':2,'Beadlet anemone':2,Shanny:2,Starfish:2,Lumpsucker:1,Seahorse:3};

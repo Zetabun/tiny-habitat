@@ -142,7 +142,7 @@ function paintWater(t,c,build,mini){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o))seaPlantArt(a.o,i,now()-a.at,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o)&&a.o!=='coral'||a.o==='rope')seaPlantArt(a.o,i,now()-a.at,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
@@ -160,11 +160,12 @@ let changedAt=-9;
 const playing=new WeakMap();
 // ---- Families. The fathers of these kinds look after the eggs, in the wild as well.
 // A shore crab is the one mother among them.
-const eggDads=['Stickleback','Bullhead','Shanny','Shore crab'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.pet,t.mate].find(p=>eggDads.includes(p?.kind)&&p.gender===(p.kind==='Shore crab'?'Female':'Male'));
+const eggDads=['Stickleback','Bullhead','Shanny','Shore crab','Lumpsucker','Seahorse'],nestSpot=()=>[X-52,Y+45],fanning=t=>[t.pet,t.mate].find(p=>eggDads.includes(p?.kind)&&p.gender===(p.kind==='Shore crab'?'Female':'Male'));
 // Sticklebacks glue weed into a nest, minnows lay among clean gravel and bullheads use the hollow under a stone.
 function wetNestArt(k,x,y,s=1){
  if(k==='Bullhead'){spr('riverstones',x,y-2*s,s);return}
  if(k==='Shanny'){spr('seashelf',x,y-2*s,s);return}
+ if(k==='Lumpsucker'){oval(x,y+5*s,12*s,3*s,'#2a344266');spr('rock',x,y-2*s,s);return}
  if(k==='Shore crab'){oval(x,y+5*s,13*s,3*s,'#2a344266');for(let e of [-1,1])spr('wrack',x+e*8*s,y-s,s,e<0);return}
  // Perch and crucian carp hang their eggs on water plants.
  if(k==='Perch'||k==='Crucian carp'){oval(x,y+5*s,12*s,3*s,'#2a344266');for(let e of [-1,0,1])spr('pondweed',x+e*8*s,y-(e?1:4)*s,s);return}
@@ -178,7 +179,7 @@ function wetNestArt(k,x,y,s=1){
  for(let j=0;j<13;j++){let u=x+(j*7%27-13)*s,v=y+(abs(j*7%27-13)>8?j%2-1:3+j%3-1)*s;rect(u-s,v,3*s,2*s,j%2?'#b9b4b6':'#8d8a93');rect(u-s,v,2*s,s,'#d6cfc4')}
 }
 function wetNest(t){
- let [x,y]=nestSpot(),k=t.brood.child.kind,low=bedFish.includes(k);wetNestArt(k,x,y);eggArt(k,x+(low?1:0),y+(low?4:-3));
+ let [x,y]=nestSpot(),k=t.brood.child.kind,low=bedFish.includes(k);if(k==='Seahorse')return;wetNestArt(k,x,y);eggArt(k,x+(low?1:0),y+(low?4:-3));
  for(let j=0;j<2;j++){let f=(T*.4+j/2)%1;alpha(1-f,()=>bubble(x+7+j*3,y-4-f*16,1))}
  if(sin(T*1.7)>.3)spr('heart',x+10,y-16-round(sin(T*1.7)*3))
 }
@@ -196,12 +197,13 @@ function swimSpot(t,p,n,sleep){
  let a=swimRoute(t,p,n,sleep);return own?[a[0],a[1],'sign']:a
 }
 function swimRoute(t,p,n,sleep){
- let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;if(hideouts[o])return hideSpot(i,o,p);return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),low?y+3:y-(leafy(t.cells[i]||{})?16:9),o||'']};
+ let A=area(t),low=bedFish.includes(p.kind),roof=poolRoof(t)+13,floorY=A.top+BED*16,at=i=>{let [x,y]=tilePoint(i),o=t.cells[i]?.o;if(hideouts[o]&&p.kind!=='Seahorse')return hideSpot(i,o,p);return surfaceTile(i)?[x,roof+2,o]:[x+(low?0:n%2?9:-9),hideouts[o]?y-26:low?y+3:y-(leafy(t.cells[i]||{})||o==='rope'?16:9),o||'']};
  if(sleep)return at(isTile(p.nest)&&bedTile(p.nest)?p.nest:BED*8+8+p.seed%8);
  if(p.food<35){let i=foodTile(t,p);if(i>=0)return at(i)}
  if(t.brood&&n%2===0&&fanning(t.host||t)===p){let [x,y]=nestSpot();return [x+15,low?y+4:y-7,'nest']}
  if(!sleep){let i=toyTile(t,p,n);if(i>=0)return toySpot(t,p,i)}
- let homes=t.cells.flatMap((a,i)=>a.o&&(hideouts[a.o]||low?dens.includes(a.o)||['rock','slab','driftwood','wrack','sealettuce','barnacles','mussels'].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
+ // A seahorse is too tall for a hideout. It would rather hold on to something.
+ let homes=t.cells.flatMap((a,i)=>a.o&&(hideouts[a.o]&&p.kind!=='Seahorse'||low?dens.includes(a.o)||['rock','slab','driftwood','wrack','sealettuce','dulse','coralweed','barnacles','mussels',...p.kind==='Lumpsucker'?['kelp']:[]].includes(a.o):profileOf(p.kind).home.includes(a.o)||a.o===preferences(p).decor)&&(!low||bedTile(i))?[i]:[]),spot=favourite(p);
  if(isTile(spot)&&(bedTile(spot)||surfaceTile(spot))&&n%7===3&&(!low||bedTile(spot)))return at(spot);
  if(homes.length&&(low?n%3:n%3===1))return at(homes[(n+p.seed)%homes.length]);
  let u=sin(n*2.4+p.seed),v=cos(n*3.8+p.seed);
@@ -211,9 +213,11 @@ function swimRoute(t,p,n,sleep){
 function swim(t,close){
  let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
  if(rooted(p))return stayPut(t,p,s,u,close,busy);
- let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof,A.top+A.h-7)];
- let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into,at]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:to==='toy'?.3:['Bullhead','Shanny'].includes(p.kind)?.24:p.kind==='Shore crab'?.42:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=['Bullhead','Shanny'].includes(p.kind)?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
+ let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof+(p.kind==='Seahorse'?9:0),A.top+A.h-(p.kind==='Seahorse'?12:7))];
+ let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into,at]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:to==='toy'?.3:['Bullhead','Shanny'].includes(p.kind)?.24:p.kind==='Shore crab'?.42:p.kind==='Seahorse'?.72:p.kind==='Lumpsucker'?.55:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=['Bullhead','Shanny'].includes(p.kind)?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
  x+=(a-x)*f;y+=(b-y)*f;
+ // A lumpsucker is no swimmer. It wobbles up, over and down again, and then it holds on.
+ if(p.kind==='Lumpsucker'&&go){y-=sin(q*Math.PI)*13;x+=sin(q*22)*1.5}
  let sway=low?0:sleep?sin(T*.9+p.seed)*1.2:sin(T*1.7+p.seed)*2.2;
  if(!low&&!sleep&&!go&&to!=='den'){x+=sin((u-e)*9)*2.5}
  // Everybody it is inside of, or on the way into or out of. They are drawn again in front of it.
@@ -242,10 +246,10 @@ function swim(t,close){
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.
-// The crab and the anemone have pictures of their own for this.
-for(let k of fishKinds.filter(k=>!['Shore crab','Beadlet anemone'].includes(k)).flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
+// Those in poolKinds have pictures of their own for this.
+for(let k of fishKinds.filter(k=>!poolKinds.includes(k)).flatMap(b=>[b,...breeds[b]||[]]))for(let id of [k,k+' eyes shut'])if(sprites[id])sprites[id+' beat']=sprites[id].map(r=>'.'+r[0]+r.slice(2));
 function fishArt(p,x,y,s,flip,sleep,quick){
- if(['Shore crab','Beadlet anemone'].includes(p.kind))return poolArt(p,x,y,s,flip,sleep,quick);
+ if(poolKinds.includes(p.kind))return poolArt(p,x,y,s,flip,sleep,quick);
  let beat=!sleep&&floor(T*(quick?9:3.2)+(p.seed||0)%5)%2;
  petSprite(beat?{...p,pose:' beat'}:p,x,y,s,flip,{},sleep)
 }
@@ -259,13 +263,13 @@ function fishMoves(t,m,x,z,s){
  if(m.action===1&&k==='Eel'){y+=round(sin(T*5)*1.5);for(let j=0;j<4;j++){let f=(T*.8+j/4)%1;alpha(.5*(1-f),()=>rect(x-d*(10+f*14)*s,z+(sin(f*7+T*4)*3)*s,3,1,'w'))}}
  if(m.action===0&&k==='Arctic char')for(let j=0;j<3;j++)alpha(.45,()=>rect(x-d*(13+j*5+T*9%5)*s,y-3+j*3,4*s,1,'w'));
  if(m.action===1&&k==='Arctic char')alpha(.35+.2*sin(T*4),()=>oval(x-s,y+2*s,9*s,3*s,'o'));
- if(isSea(k))poolMoves(p,m,x,z,s,d);else fishArt(p,x,y,s,m.flip,m.sleep,m.go);
+ if(isSea(k))poolMoves(p,{...m,host:t.host||t},x,z,s,d);else fishArt(p,x,y,s,m.flip,m.sleep,m.go);
  // A bold perch lifts the spines on its back.
  if(k==='Perch'&&m.action===0){let up=round(2+sin(T*6)*1.4);for(let j=0;j<4;j++)rect(x+d*(j*2-4)*s,y-(6+up-abs(j-1))*s,1,(up+1)*s,j%2?'a':'j')}
  if(k==='Perch'&&m.action===1)alpha(.3,()=>{for(let j=0;j<4;j++)rect(x+(j*7-11)*s,y-9*s,2,17*s,'#1d3b3a')});
  if(k==='Bullhead'&&m.action===0){let f=.5+.5*sin(T*5);rect(x+d*3*s-s,z+3*s,3*s,round((1+f*2)*s),'f');rect(x+d*3*s-s,z+3*s+round((1+f*2)*s),3*s,1,'d')}
- if(m.action===0&&k!=='Bullhead'&&!isSea(k)||k==='Shore crab'&&m.action===1||T%7<1.6&&!m.sleep&&k!=='Beadlet anemone')puff(m.action===0?3:2,1);
- if(m.sleep&&T%9<3&&k!=='Beadlet anemone')puff(1,1);
+ if(m.action===0&&k!=='Bullhead'&&!isSea(k)||k==='Shore crab'&&m.action===1||T%7<1.6&&!m.sleep&&!rooted(p))puff(m.action===0?3:2,1);
+ if(m.sleep&&T%9<3&&!rooted(p))puff(1,1);
  if(m.responding&&(p.trait==='Playful'||p.bond>=32))spr('heart',x,z-13);
  return true
 }

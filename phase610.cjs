@@ -63,7 +63,7 @@ function run(){
  {fresh();for(let k of realKinds){let c=baseOf(k);if(!state.known.includes(c))state.known.push(c);(state.sorts??={})[k]={at:clock}}
  for(let k of realKinds){let [code,,where]=redList[k];if(code==='NE')assert(!/\d{4}/.test(where),k);else assert(/^(Red List|Great Britain|Europe), 20[0-2]\d$/.test(where),k+' '+where);
  let falls=nature[k][3]==='down';assert.equal(statusMeaning(k).includes('falling'),code==='LC'&&falls,k);assert(wrap(statusMeaning(k),156).length<=2,k);openRed(k,'status');assert(!has('Choose ground'));for(let i=0;i<3;i++){factTab=i;every(layout)}factTab=0;assert(sees(where),k)}
- assert.equal(redList['Wasp spider'][0],'LC');assert.equal(Object.keys(redList).filter(k=>redList[k][0]==='NE').length,6);
+ assert.equal(redList['Wasp spider'][0],'LC');assert.equal(Object.keys(redList).filter(k=>redList[k][0]==='NE').length,7);
  // A corrected rating pays nothing.
  let t=fresh();state.reserve=newReserve(clock-9*DAY);state.reserve.best={'Wasp spider':3};let q=groupFor('Wasp spider');assert.equal(storyBest(q),4);let had=state.coins;storyCheck();assert(!state.reserve.ups?.length);assert.equal(state.coins,had);
  assert(credits.flatMap(c=>c[1]).join(' ').includes('Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026'));

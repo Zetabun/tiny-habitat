@@ -208,9 +208,9 @@ function activityLayer(t){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
  }else if(mode==='catch'){
- help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Beadlet anemone'?'Catch the shrimps that drift past your tentacles.':['Perch','Shore crab'].includes(p.kind)?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
+ help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Beadlet anemone'?'Catch the shrimps that drift past your tentacles.':['Perch','Shore crab','Seahorse'].includes(p.kind)?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
  let x=X+sin(a*2)*48,v=Y+cos(a*3.4)*33;
- spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp','Shore crab':'shrimp','Beadlet anemone':'shrimp'}[p.kind]||'bug',x,v,2);
+ spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp','Shore crab':'shrimp','Beadlet anemone':'shrimp',Seahorse:'shrimp'}[p.kind]||'bug',x,v,2);
  playHit('Catch 0',x,v,()=>good(x,v),28)
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;

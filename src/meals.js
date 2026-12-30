@@ -31,7 +31,10 @@ const diets={
  Eel:{riverstones:'River snails',driftwood:'Little shrimps',shell:'River snails',cobbles:'Caddis larvae'},
  'Shore crab':{mussels:'Mussels',wrack:'Winkles',barnacles:'Barnacles',sealettuce:'Sea lettuce'},
  'Beadlet anemone':{mussels:'Tiny shrimps',barnacles:'Tiny shrimps',wrack:'Sandhoppers',sealettuce:'Sandhoppers'},
- Shanny:{barnacles:'Barnacles',mussels:'Mussels',wrack:'Winkles',sealettuce:'Sea lettuce'}
+ Shanny:{barnacles:'Barnacles',mussels:'Mussels',wrack:'Winkles',sealettuce:'Sea lettuce'},
+ Starfish:{mussels:'Mussels',barnacles:'Barnacles',wrack:'Winkles',coralweed:'Tiny snails'},
+ Lumpsucker:{kelp:'Tiny shrimps',mussels:'Tiny shrimps',wrack:'Sandhoppers',dulse:'Sandhoppers'},
+ Seahorse:{wrack:'Tiny shrimps',dulse:'Tiny shrimps',sealettuce:'Tiny shrimps',kelp:'Tiny shrimps'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -77,7 +80,10 @@ const influences={
  Eel:'River snails gather faster under the den stones.',
  'Shore crab':'Mussels grow back faster near a tidy crab.',
  'Beadlet anemone':'Tiny shrimps gather faster around the mussels.',
- Shanny:'Barnacles grow back faster where a shanny lives.'
+ Shanny:'Barnacles grow back faster where a shanny lives.',
+ Starfish:'Mussels grow back faster where a starfish lives.',
+ Lumpsucker:'Tiny shrimps gather faster among the kelp.',
+ Seahorse:'Tiny shrimps gather faster among the wrack.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -95,7 +101,7 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
- if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
+ if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone','Starfish'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Lumpsucker'&&a.o==='kelp'||t.pet?.kind==='Seahorse'&&a.o==='wrack'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(rooted&&richSoil(t,i)?1.15:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){

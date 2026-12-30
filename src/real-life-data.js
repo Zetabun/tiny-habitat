@@ -1,7 +1,7 @@
 // Real conservation status, native ranges, facts and trends, and the reserve notices. Every fact needs a source.
 // Real Red List categories. Each critter stands for one real species, with the place its status covers and the year it was published. Where a species lives wild in Britain and the British list is the newest, use that one.
 // Never guess one: AGENTS.md lists the sources. NE means nobody has assessed it. FT marks a creature from folk tales, and is not a Red List category.
-const redLevels={LC:['Least concern','#8bc34a','Not close to dying out at the moment.'],NT:['Near threatened','#d6cf3f','Close to being at risk of dying out.'],VU:['Vulnerable','#f7ac59','At high risk of dying out in the wild.'],EN:['Endangered','#ee7d43','At very high risk of dying out in the wild.'],CR:['Critically endangered','#dd4f3d','At extreme risk of dying out in the wild.'],NE:['Not evaluated','#C6b8ac','We found no Red List assessment for it.'],FT:['Only in stories','#c9a6e8','It is not a real animal, so it has no Red List status.']};
+const redLevels={LC:['Least concern','#8bc34a','Not close to dying out at the moment.'],NT:['Near threatened','#d6cf3f','Close to being at risk of dying out.'],VU:['Vulnerable','#f7ac59','At high risk of dying out in the wild.'],EN:['Endangered','#ee7d43','At very high risk of dying out in the wild.'],CR:['Critically endangered','#dd4f3d','At extreme risk of dying out in the wild.'],NE:['Not evaluated','#C6b8ac','We found no Red List assessment for it.'],DD:['Data deficient','#a9bccb','Too little is known to say how safe it is.'],FT:['Only in stories','#c9a6e8','It is not a real animal, so it has no Red List status.']};
 const redList={
  Woodlouse:['LC','Common rough woodlouse','Great Britain, 2015','Very common. It helps to turn dead wood and leaves into soil.','Leave a pile of old logs to rot in a quiet corner.'],
  Snail:['LC','Garden snail','Great Britain, 2014','At home in most gardens, parks and hedges.','Skip the slug pellets. They harm other wildlife too.'],
@@ -32,7 +32,10 @@ const redList={
  Eel:['CR','European eel','Red List, 2020','It swims 5,000 km or more to the Sargasso Sea. Nobody has seen it breed there.','Tell an adult if a river is blocked or dirty. Eels must reach the sea.'],
  'Shore crab':['NE','Common shore crab','No assessment yet','The crab you are most likely to meet on a British beach. It can be green, orange or red.','Rock pooling? Use a bucket, not a net, and put everybody back.'],
  'Beadlet anemone':['NE','Beadlet anemone','No assessment yet','One called Granny was collected in 1828 and lived in a jar until 1887.','Look, but never pull one off its rock.'],
- Shanny:['LC','Shanny','Red List, 2014','Out of water it can breathe air. It waits under damp weed for the tide.','Turn stones back the way you found them. Somebody lives there.']
+ Shanny:['LC','Shanny','Red List, 2014','Out of water it can breathe air. It waits under damp weed for the tide.','Turn stones back the way you found them. Somebody lives there.'],
+ Starfish:['NE','Common starfish','No assessment yet','It pulls a mussel open with its tube feet, then pushes its stomach inside.','Wet your hands first, and put it back where you found it.'],
+ Lumpsucker:['NT','Lumpsucker','Europe, 2015','A sucker under the belly holds it to a rock. Fathers guard the eggs for weeks.','Bend down and look in pools in spring. He may be on guard.'],
+ Seahorse:['DD','Long-snouted seahorse','Red List, 2017','He carries the eggs in a pouch. British law protects seahorses.','Never touch one. Boats should anchor away from seagrass.']
 };
 // ---- Facts and native maps. Real information only: docs/SOURCES.md has the rules, and every source is in docs/HISTORY.md. Say "Not known" rather than guess.
 // The grids come from Natural Earth's public domain outlines (tools/maps.py). Each pair is a country and how many squares it fills.
@@ -70,7 +73,10 @@ const nature={
  Eel:['Anguilla anguilla','Males to 45 cm, females far longer','Insects, worms, snails and fish','down','across Europe','Young eels reaching the North Sea fell to about 1% of the number seen in the 1960s and 1970s.','Rivers and coasts of Europe and North Africa','It is born far out in the Atlantic Ocean.',[[EU_WEST+' DK ES PT IT IS HR BA ME AL GR SI PL CZ '+BALTIC],['NO SE FI',0,69],['RU',55,69,20,42],['TR',0,42,0,36],['MA DZ TN',33],['EG LY',30.6],['BG RO UA',42,47],['~',30,70,-24,36.5]]],
  'Shore crab':['Carcinus maenas','Shell up to 8 cm long','Mussels, worms, snails and scraps','none','','Very common here, but nobody has a full count.','Northern Norway to West Africa','It does harm in America and Australia.',[['~',20,43.9,-18,-5.6],['~',43,51,-11,-1],['~',48.5,71.5,-11,14],['~',66,71.5,14,26]]],
  'Beadlet anemone':['Actinia equina','Up to 5 cm across','Shrimps, crabs and little fish','none','','Found all round the British coast. Nobody has a full count.','Arctic Russia to West Africa, and the Mediterranean','',[['~',0,62,-19,9.9],['~',57,71.5,4,12],['~',66,71.5,12,42],['~',30,41,-6,36.5],['~',41,46,-2,20]]],
- Shanny:['Lipophrys pholis','Up to 16 cm long','Barnacles, snails and seaweed','none','','Common on rocky British shores. Nobody has a full count.','Southern Norway to Morocco, and the Mediterranean','',[['~',29,43.9,-18,-5.6],['~',43,51,-11,-1],['~',48.5,61,-11,8],['~',35,44.5,-6,10]]]
+ Shanny:['Lipophrys pholis','Up to 16 cm long','Barnacles, snails and seaweed','none','','Common on rocky British shores. Nobody has a full count.','Southern Norway to Morocco, and the Mediterranean','',[['~',29,43.9,-18,-5.6],['~',43,51,-11,-1],['~',48.5,61,-11,8],['~',35,44.5,-6,10]]],
+ Starfish:['Asterias rubens','Up to 52 cm across','Mussels, snails and barnacles','none','','Found all round Britain and Ireland. Nobody has a full count.','Arctic Norway to Senegal','A few live in the Mediterranean.',[['~',14,43.9,-18.5,-5.6],['~',43,51,-11,-1],['~',48.5,71.5,-25,14],['~',66,71.5,14,31]]],
+ Lumpsucker:['Cyclopterus lumpus','Up to 55 cm long','Shrimps, jellies and fish eggs','none','','Nobody has a full count. In Canada its numbers have fallen so far that it is listed as threatened.','Arctic Russia to Spain, and North America','',[['~',43,51,-11,-1],['~',48.5,71.5,-25,14],['~',65,71.5,12,45],['~',39,62,-80,-50],['~',59,71,-55,-20]]],
+ Seahorse:['Hippocampus guttulatus','Up to 15 cm long','Tiny shrimps and drifting animals','none','','There are too few counts to know how many are left.','Southern Britain to Morocco, and the Mediterranean','It lives in the Black Sea too.',[['~',28,43.9,-18,-5.6],['~',43,51.8,-6.5,2],['~',30,46,-6,36.5],['~',41,47,27,42]]]
 };
 // The other kinds of spider, lizard, butterfly and frog. The same rules hold: real facts with a source, and never a guess.
 Object.assign(redList,{
@@ -138,7 +144,7 @@ const rescues=[
 ],pins=[...notices,...rescues],rescueFor=k=>rescues.find(q=>q.kind===k);
 // ---- Your story. Every real species starts at its real Red List status and real trend, then releases and habitat work change a made-up future.
 // Heights run from 0 to 6, one step for each status. The sixth is the game's own. A species nobody has assessed starts in the middle.
-const realKinds=[...kinds,...breedNames].filter(k=>redList[k][0]!=='FT'),storyStart={CR:.5,EN:1.5,VU:2.5,NE:3,NT:3.5,LC:4.5},storyDrift={down:-.6,up:.4},STORYPAY=50,
+const realKinds=[...kinds,...breedNames].filter(k=>redList[k][0]!=='FT'),storyStart={CR:.5,EN:1.5,VU:2.5,NE:3,DD:3,NT:3.5,LC:4.5},storyDrift={down:-.6,up:.4},STORYPAY=50,
 storyNames=['Critically endangered','Endangered','Vulnerable','Near threatened','Least concern','Thriving'],storyTints=['#f1b0a4','#f8c5a3','#fbdfab','#eeeaa9','#d3e8ae','#aedb9a'],storyInks=['r','#b4481f','d','#82740f','j','j'];
 // Species without a notice form a group of their own, with the same graph and habitat work.
 const groups=realKinds.map(k=>noticeFor(k)||rescueFor(k)||{id:k,title:k,kind:k,need:3,free:true}).sort((a,b)=>storyStart[redList[a.kind][0]]-storyStart[redList[b.kind][0]]),groupFor=k=>groups.find(q=>q.kind===k);

@@ -82,11 +82,11 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  console.log('Shoals passed');
  // ---- Toys.
  for(let k in toys)if(!landToys[k]){let a=sprites[k];assert(a&&a.every(r=>r.length===a[0].length),k);assert(waterOnly.includes(k)&&aquatic.includes(k)&&stock[k]);assert(aisleNames.some(s=>aisles[s].includes(k)))}
- assert(fishKinds.every(k=>toys[favToys[k]]),'every fish has a favourite');assert.equal(new Set(fishKinds.map(k=>favToys[k])).size,4);
+ assert(fishKinds.every(k=>toys[favToys[k]]),'every fish has a favourite');assert.equal(new Set(fishKinds.map(k=>favToys[k])).size,5);
  {let t=deep();assert(!wetPlace(t,'hoop',44)&&wetPlace(t,'hoop',12));t.water=0;assert(canPlace(t,'hoop',44))}
- for(let kind of fishKinds)for(let k in toys)if(!landToys[k]&&(kind!=='Beadlet anemone'||k==='airstone')){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
+ for(let kind of fishKinds)for(let k in toys)if(!landToys[k]&&(!rooted({kind})||k===favToys[kind])){let t=resident(kind);if(sleepAt(t.pet,clock))clock=new Date(2026,11,26,23).getTime();assert(!sleepAt(t.pet,clock));t.cells[44]={o:k,at:clock};t.pet.food=t.pet.health=60;t.pet.fun=60;let A=area(t),low=bedFish.includes(kind),there=0,xs=[],ys=[];
  for(let i=0;i<9000;i++){T+=.1;let m=motion(t);assert(m.x>=A.l+8&&m.x<=A.l+A.w-8&&m.y>=poolRoof(t)+5&&m.y<=A.top+A.h,kind+' '+k);if(m.toy!=null){there++;assert.equal(m.toy,44);xs.push(m.x);ys.push(m.y);if(low)assert(m.y>=A.top+BED*16,'a bed fish stays low')}}
- assert(there>250,kind+' plays with '+k+': '+there);assert(max(...xs)-min(...xs)>(kind==='Beadlet anemone'?-1:k==='airstone'?6:20),kind+' moves at the '+k);if(k===favToys[kind])assert(there>500,kind+' loves its '+k+': '+there)}
+ assert(there>250,kind+' plays with '+k+': '+there);assert(max(...xs)-min(...xs)>(rooted({kind})?-1:k==='airstone'?6:20),kind+' moves at the '+k);if(k===favToys[kind])assert(there>500,kind+' loves its '+k+': '+there)}
  {let t=resident('Perch');t.cells[44]={o:'paddle',at:clock};for(let i=0;i<9000&&motion(t).toy==null;i++)T+=.1;assert.equal(doing(t,t.pet),'Playing with the wheel');look()}
  // The favourite is found after an hour together, once for each species, and never given away.
  {let t=resident('Perch');t.cells[44]={o:'hoop',at:clock};steps(t,2);assert(!log('Perch').toy);assert(aboutItem(t,'paddle').includes('Who?'));t.cells[45]={o:'paddle',at:clock};steps(t,.5);assert(!log('Perch').toy);steps(t,1);assert.equal(log('Perch').toy,'paddle');assert(aboutItem(t,'paddle').includes('Loved by perch.'));

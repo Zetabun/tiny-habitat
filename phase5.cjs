@@ -60,7 +60,7 @@ function run(){
  let offset=0;
  for(let i=0;i<pool.length;i++){
  fresh();buyGear(j,false);buyGear(b,true);
- let r=[0,(offset+weights[i]*.5)/sum,[0,.5,.999999999,.25][i]];offset+=weights[i];
+ let r=[0,(offset+weights[i]*.5)/sum,[0,.5,.999999999,.25,.7][i]];offset+=weights[i];
  assert(setTrap(s,j,b,n,()=>r.shift()));let z=copy(state.wild.set);
  assert.equal(z.kind,kinds[pool[i]]);outcomes.add(z.kind);
  assert(z.due>n&&z.due<=n+3*HR);assert(valid(copy(state)));

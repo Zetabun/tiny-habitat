@@ -41,7 +41,7 @@ function run(){
  }
  function moments(t,secs=300,step=.15){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
  // ---- Nine kinds, with everything a kind needs.
- {assert.equal(ids.length,19);assert.equal(extra.length,9);assert.equal(keys(breeds).length,7);
+ {assert.equal(ids.length,22);assert.equal(extra.length,9);assert.equal(keys(breeds).length,7);
  for(let id of extra){assert(isFish(id)&&sprites[id+' beat']&&sprites[id+' eyes shut beat'],id);assert.equal(sprites[id].join('').replace(/[^w]/g,'').length>2,true,id+' has an eye');assert.equal(sprites[id][0].length,sprites[baseOf(id)][0].length,id+' is as wide as its group');
  assert(aquatic.includes(kindLikes[id]),id+' likes something that goes under water');assert.notEqual(sprites[id].join(),sprites[id+' eyes shut'].join())}
  // Each coat shows on each kind, and the natural colours too.
@@ -79,6 +79,6 @@ function run(){
  steadyDice(()=>{for(let id of extra){let k=baseOf(id),t=couple(k,{breed:breedOf(id)});assert(canPair({...t,mate:null},t.mate),id);assert(!canPair({...t,mate:null},{...t.mate,breed:breedOf(id)%3+1}),id);let kid=childOf(t.pet,t.mate);assert.equal(idOf(kid),id);laid(t);every(layout);for(let v of ['pet','care','stats','fit','likes','journal','tree','mate']){show(v);every(layout)}dismiss();ok()}});
  {fresh();state.known=kinds.slice();for(let k of ['Stickleback','Minnow','Bullhead']){state.sorts={};openSorts(k);assert(sees('1 of 4 kinds found'));let c=state.coins;for(let i of [1,2,3])caughtOne(k,{breed:i});state.wild.carrier=[];assert.equal(state.coins,c+75+SORTPAY);openSorts(k);assert(sees('4 of 4 kinds found'));every(layout);tap('Frog kinds');assert.equal(sortKind,'Frog');cardsAt=-99;dismiss();draw()}
  checkCards();show('cards');cardPage=kindPages();assert(sees('Kinds 1/'+sortPages()));tap('Next page');assert(sees('Kinds 2/'+sortPages()));every(layout);tap('Next page');assert.equal(cardPage,starPage());tap('Previous page');assert(sees('Kinds 2/'));
- for(let id of extra){assert.equal(pageOf(id+':0'),kindPages()+1);cardID=id+':0';state.cards.got[cardID]??=1;openCard(id+':0');every(layout)}assert.equal(pageOf('star:all frog'),kindPages());assert.equal(pageOf('star:all minnow'),kindPages()+1);assert.equal(cardIds.length,182);ok()}
+ for(let id of extra){assert.equal(pageOf(id+':0'),kindPages()+1);cardID=id+':0';state.cards.got[cardID]??=1;openCard(id+':0');every(layout)}assert.equal(pageOf('star:all frog'),kindPages());assert.equal(pageOf('star:all minnow'),kindPages()+1);assert.equal(cardIds.length,194);ok()}
  console.log('Phase 50 passed');
 }

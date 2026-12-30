@@ -147,12 +147,18 @@ function seekCard(t,q,z,out,v){
  [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?wet?'You need a fish trap first':'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
 // Eels and beadlet anemones never pair. This says why, and what a player can do for them instead.
+// Why each of these is happy alone: the first line, an icon, a heading, the story and what to call one.
+const lonerFacts={
+ Eel:[' will not look for a partner here. No eel ever does in a tank.','map','The longest journey','One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.','eel'],
+ 'Beadlet anemone':[' does not need a partner. An anemone can raise a family all alone.','mussels','Puffed out like bubbles','Its young grow inside it. One day it puffs them out into the water, already tiny anemones, and each one finds a rock of its own. That only happens in the wild.','anemone'],
+ Starfish:[' does not need a partner. Starfish never raise a family together.','drop','Adrift on the open sea','Starfish let their eggs go into the sea. The tiny young drift about for three weeks or so, and then settle down among the mussels. No tank is big enough for that.','starfish']
+};
 function lonerView(t,p){
- let y=modalBox(331,'Happy alone'),x=X-85,who=petName(p);
- frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit,p.kind);if(isSea(p.kind))fishArt(p,X,y+44,2,false);else petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
- let v=y+78;v+=textBlock(who+(isSea(p.kind)?' does not need a partner. An anemone can raise a family all alone.':' will not look for a partner here. No eel ever does in a tank.'),X,v,164,'b')*11+7;
- frame(x,v,170,92,'#dff0f2','s','w');let sea=isSea(p.kind);spr(sea?'mussels':'map',x+18,v+21,1);txt(sea?'Puffed out like bubbles':'The longest journey',X+12,v+8,'z');textBlock(sea?'Its young grow inside it. One day it puffs them out into the water, already tiny anemones, and each one finds a rock of its own. That only happens in the wild.':'One day a grown eel leaves its river and swims 5,000 km or more to the Sargasso Sea. Its young drift back on the current. Nobody has ever seen eels breed there.',X,v+34,158,'b','center',11);v+=99;
- textBlock('Raise '+who+' well, then set it free. Every '+(sea?'anemone':'eel')+' in the reserve helps your story.',X,v,164,'j');
+ let y=modalBox(331,'Happy alone'),x=X-85,who=petName(p),sea=isSea(p.kind),[line,icon,title,story,word]=lonerFacts[p.kind];
+ frame(x,y,170,70,'t','n','v');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,62);ctx.clip();riverScene(x+3,y+4,164,62,p.moonlit,p.kind);if(sea)fishArt(p,X,y+44,2,false);else petSprite(p,X+round(sin(T*.5)*26),y+33+round(sin(T*1.3)*3),2,cos(T*.5)<0);ctx.restore();
+ let v=y+78;v+=textBlock(who+line,X,v,164,'b')*11+7;
+ frame(x,v,170,92,'#dff0f2','s','w');spr(icon,x+18,v+21,1);txt(title,X+12,v+8,'z');textBlock(story,X,v+34,158,'b','center',11);v+=99;
+ textBlock('Raise '+who+' well, then set it free. Every '+word+' in the reserve helps your story.',X,v,164,'j');
  btn('Real facts',x,y+261,55,27,()=>openRed(p.kind,'pair'),'gold');btn('To carrier',x+57,y+261,57,27,()=>moveOut(t,p),'gold');btn('Done',x+116,y+261,54,27,dismiss,'green')
 }
 function pairView(){

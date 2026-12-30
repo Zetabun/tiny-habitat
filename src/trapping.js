@@ -56,7 +56,7 @@ function seaPull(n){return .75+.25*cos(moonAge(n)*4*Math.PI)}
 // Low tide is the lowest third of the curve, about four hours. Spring tides around a new or full moon go out furthest.
 function seaAt(n=now()){let pull=seaPull(n),level=seaLevel(n);return {level,pull,low:level<-.5*pull,spring:pull>.9}}
 // Whoever is easier to find at the Rock pool while the tide is out.
-const tideKinds=['Hermit crab','Beadlet anemone','Shanny'];
+const tideKinds=['Hermit crab','Beadlet anemone','Shanny','Starfish','Lumpsucker'];
 const crabLuck=(n=now())=>{let q=seaAt(n);return q.low?q.spring?5:3:1};
 let tideMemo=null;
 // The next times low tide starts or ends, to the nearest minute.

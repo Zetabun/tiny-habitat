@@ -37,8 +37,8 @@ function homeStep(t,c,p,get){
  Light:()=>add('lantern',who+' needs more light. Add a lantern.'),Log:()=>add('log',who+(k==='Hedgehog'?' looks for beetles under a log.':' likes to hide under a log.')+' Add one.'),'Seed pile':()=>add('seeds',who+' nibbles seeds all day. Put down a seed pile.'),
  Branch:()=>add('branch',who+(k==='Spider'?' hangs its web from a branch.':' loves to climb.')+' Add a branch.'),Burrow:()=>add('burrow',who+' hides in a dry den. Add a burrow.'),Twigs:()=>add('twigs',who+' ties its web to twigs. Add some.'),
  Reeds:()=>add('reeds',who+' feels safe among reeds. Plant some.'),Moss:()=>add('moss',goal>1?who+' lives in deep moss. Add '+more+' more patch'+(more===1?'':'es')+'.':who+' rests on moss. Add some.'),
- Shell:()=>add('shell',who+' likes a spare shell to try on. Add one.'),'Hot stones':()=>add('rock',who+' sleeps on hot stones. Add '+(more>1?'two rocks.':'one more rock.')),'Rock shelves':()=>add('seashelf',who+' hides under a ledge. Add '+(more>1?'two rock shelves.':'one more rock shelf.')),Barnacles:()=>add('barnacles',who+' nibbles barnacles. Add a barnacle rock.'),'Mussel bed':()=>add('mussels','Tiny shrimps for '+own+' gather by mussels. Add a mussel bed.'),Seaweed:()=>add('wrack',who+' hides under seaweed. Plant '+(more>1?'two.':'one more.')),
- Rocks:()=>add('rock',who+(k==='Beadlet anemone'?' holds on to':' squeezes under')+' rocks. Add '+(more>1?'two.':'one more.')),Water:()=>c.dish?add('water','Fill the dish for '+own+' with one pour of water.'):add('dish',who+' needs a drink. Put down a dish.')
+ Shell:()=>add('shell',who+' likes a spare shell to try on. Add one.'),'Hot stones':()=>add('rock',who+' sleeps on hot stones. Add '+(more>1?'two rocks.':'one more rock.')),'Rock shelves':()=>add('seashelf',who+' hides under a ledge. Add '+(more>1?'two rock shelves.':'one more rock shelf.')),Barnacles:()=>add('barnacles',who+' nibbles barnacles. Add a barnacle rock.'),'Mussel bed':()=>add('mussels',k==='Starfish'?who+' eats mussels. Add '+(more>1?'two beds.':'one more bed.'):'Tiny shrimps for '+own+' gather by mussels. Add a mussel bed.'),Kelp:()=>add('kelp',who+' rests by kelp. Plant '+(more>1?'two.':'one more.')),'Mooring rope':()=>add('rope',who+' holds on with its tail. Add a mooring rope.'),Seaweed:()=>add('wrack',who+' hides under seaweed. Plant '+(more>1?'two.':'one more.')),
+ Rocks:()=>add('rock',who+(isSea(k)?' holds on to':' squeezes under')+' rocks. Add '+(more>1?'two.':'one more.')),Water:()=>c.dish?add('water','Fill the dish for '+own+' with one pour of water.'):add('dish',who+' needs a drink. Put down a dish.')
  }[label]()
 }
 function wanted(t,p){
@@ -116,7 +116,10 @@ const tastes={
  Eel:[['riverstones','driftwood'],['riverstones','driftwood'],['shell','cobbles'],[1,1]],
  'Shore crab':[['mussels','wrack'],['seashelf','wrack'],['sealettuce','barnacles'],[1,1]],
  'Beadlet anemone':[['mussels','barnacles'],['rock','seashelf'],['wrack','sealettuce'],[1,1]],
- Shanny:[['barnacles','mussels'],['seashelf','rock'],['wrack','sealettuce'],[1,1]]
+ Shanny:[['barnacles','mussels'],['seashelf','rock'],['wrack','sealettuce'],[1,1]],
+ Starfish:[['mussels','barnacles'],['mussels','rock'],['sealettuce','coralweed'],[1,1]],
+ Lumpsucker:[['kelp','mussels'],['rock','seashelf'],['dulse','coral'],[1,1]],
+ Seahorse:[['wrack','dulse'],['rope','kelp'],['coralweed','coral'],[1,1]]
 };
 function preferences(p){
  let [food,bed,decor,heat]=tastes[p.kind],s=p.seed||0;
@@ -237,14 +240,23 @@ function bayFit(t,c=stats(t),n=now()){
  requirement(c.rock+c.seashelf>=3,'Add a third rock, or a rock shelf, so I can choose a spot.','rock');break;
  case 'Shanny':
  cloudy();requirement(c.seashelf>=2,'Add two rock shelves to hide under. You have '+c.seashelf+'.','seashelf');requirement(c.barnacles,'Add a barnacle rock to nibble at.','barnacles');warmth();
- requirement(seaweeds(c),'Plant a seaweed for shade.','wrack');break
+ requirement(seaweeds(c),'Plant a seaweed for shade.','wrack');break;
+ case 'Starfish':
+ cloudy();requirement(c.mussels>=2,'Add two mussel beds for my supper. You have '+c.mussels+'.','mussels');requirement(c.sand>=3,'Lay sand on three tiles of the bed. You have '+c.sand+'.','sand');warmth();
+ requirement(c.rock+c.barnacles,'Add a rock or a barnacle rock to climb over.','rock');break;
+ case 'Lumpsucker':
+ cloudy();requirement(c.rock>=2,'Add two rocks to hold on to. You have '+c.rock+'.','rock');requirement(c.kelp>=2,'Plant two kelp. You have '+c.kelp+'.','kelp');warmth();
+ requirement(c.rock+c.seashelf>=3,'Add a third rock, or a rock shelf, so I can choose a spot.','rock');break;
+ case 'Seahorse':
+ cloudy();requirement(seaweeds(c)>=3,'Plant three seaweeds to hide among. You have '+seaweeds(c)+'.','wrack');requirement(c.rope,'Add a mooring rope for my tail to hold.','rope');warmth();
+ requirement(seaweeds(c)>=4,'Plant a fourth seaweed, so there is always one nearby.','dulse');break
  }
  function row(group,title,icon,points,cap,tip,item='',index=-1){
  let a={title,icon,points,cap,tip,item,index,done:points===cap};group.push(a);return a
  }
  warmth();let need=needs[0],native=homeFits(k,c,p);
  row(rows,'Terrain','soil',28-7*needs.length,28,need?.tip||'The terrain and shelter suit this species.',need?.item,need?.index);
- let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock',Stickleback:'pondweed',Minnow:'crowfoot',Bullhead:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles',Eel:'riverstones','Shore crab':'wrack','Beadlet anemone':'mussels',Shanny:'barnacles'}[k];
+ let wi=workSite(t,n),task={Woodlouse:'leaves',Snail:'moss',Cricket:'twigs',Ladybird:'flower',Frog:'pond','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock',Stickleback:'pondweed',Minnow:'crowfoot',Bullhead:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles',Eel:'riverstones','Shore crab':'wrack','Beadlet anemone':'mussels',Shanny:'barnacles',Starfish:'mussels',Lumpsucker:'kelp',Seahorse:'rope'}[k];
  let inspect=typeTile(t,task),workHint='Set up '+work[k][1].toLowerCase()+'.';
  if(['Ladybird','Butterfly'].includes(k)&&inspect<0)inspect=typeTile(t,'lily');
  if(wi<0&&inspect>=0){
@@ -265,6 +277,9 @@ function bayFit(t,c=stats(t),n=now()){
  else if(k==='Shore crab')workHint='Lay sand beside the wrack.';
  else if(k==='Beadlet anemone')workHint='Set a rock beside the mussels. Move one next to the other.';
  else if(k==='Shanny')workHint='Set a rock shelf beside the barnacles. Move one next to the other.';
+ else if(k==='Starfish')workHint='Lay sand beside the mussels.';
+ else if(k==='Lumpsucker')workHint='Set a rock beside the kelp. Move one next to the other.';
+ else if(k==='Seahorse')workHint='Plant a seaweed beside the rope. Move one next to the other.';
  else workHint=k==='Frog'||k==='Newt'?'Clear algae and fill this pond.':['Ladybird','Butterfly'].includes(k)?'Let muddy flower beds dry out.':'Clear mould and keep this spot damp.'
  }
  row(rows,'Habitat task','leaf',wi<0?0:12,12,wi<0?workHint:work[k][2],task,wi<0?inspect:wi);
@@ -486,6 +501,9 @@ function needRows(k,c){
  Eel:[['Den stones',c.riverstones,2],['Sand',c.sand,4],['Light',c.light,3,true],['Clean water',c.clean,CLOUDY]],
  'Shore crab':[['Seaweed',seaweeds(c),2],['Sand',c.sand,4],['Clean water',c.clean,CLOUDY]],
  'Beadlet anemone':[['Rocks',c.rock,2],['Mussel bed',c.mussels,1],['Clean water',c.clean,CLOUDY]],
- Shanny:[['Rock shelves',c.seashelf,2],['Barnacles',c.barnacles,1],['Clean water',c.clean,CLOUDY]]
+ Shanny:[['Rock shelves',c.seashelf,2],['Barnacles',c.barnacles,1],['Clean water',c.clean,CLOUDY]],
+ Starfish:[['Mussel bed',c.mussels,2],['Sand',c.sand,3],['Clean water',c.clean,CLOUDY]],
+ Lumpsucker:[['Rocks',c.rock,2],['Kelp',c.kelp,2],['Clean water',c.clean,CLOUDY]],
+ Seahorse:[['Seaweed',seaweeds(c),3],['Mooring rope',c.rope,1],['Clean water',c.clean,CLOUDY]]
  })[k]
 }

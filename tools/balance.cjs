@@ -130,7 +130,7 @@ function play(){
  if(typeof surveysReady==='function'&&surveysReady()&&!introOpen('survey')){(state.intro??={}).survey=clock;mark('surveys open')}
   while(carried().length>=5){let p=carried().find(p=>!fresh(p)&&living(p.kind)>1+wanted(p.kind))||carried().find(p=>!fresh(p))||carried()[0];if(typeof canSurvey==='function'&&canSurvey(p)){let e=track('surveys',()=>finishSurvey(p,freshName(p),clock));count.surveys=(count.surveys||0)+1;if(e.again){count['met again']=(count['met again']||0)+1;mark('first met again')}continue}count['free critters']++;track('set free',()=>setFree(p))}
  for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(state.tanks.some(t=>t.young))mark('first baby at home');if(talesOpen())mark('Deep wood opens');
- if(state.known.some(isFish))mark('first fish');for(let k of fishKinds)if(state.known.includes(k)&&state.tanks.some(t=>t.pet?.kind===k))count['fish kinds kept, of 7']=Math.max(count['fish kinds kept, of 7']||0,new Set([...(count.fk??=[]),k]).size),count.fk.includes(k)||count.fk.push(k);if(state.awards.includes('Growing up'))mark('first adult raised');for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&leaving(p))count['packed to leave']++;if(state.known.length===kinds.length)mark('every species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
+ if(state.known.some(isFish))mark('first fish');for(let k of fishKinds)if(state.known.includes(k)&&state.tanks.some(t=>t.pet?.kind===k))count['fish kinds kept, of 13']=Math.max(count['fish kinds kept, of 13']||0,new Set([...(count.fk??=[]),k]).size),count.fk.includes(k)||count.fk.push(k);if(state.awards.includes('Growing up'))mark('first adult raised');for(let t of state.tanks)for(let p of [t.pet,t.mate])if(p&&leaving(p))count['packed to leave']++;if(state.known.length===kinds.length)mark('every species');if(state.awards.includes('Settled in'))mark('Settled in');if(state.awards.includes('Best friend'))mark('Best friend');
  if(first['SAVE REFUSED']==null&&!valid(JSON.parse(JSON.stringify(state))))mark('SAVE REFUSED')
  }
  // Old stories: an empty tank is kept ready for each one until something leaves a trail.
@@ -172,7 +172,7 @@ function play(){
  if(scenes[o]&&setWet(k)){if(!ownScene(o)&&scenes[o].cost>state.coins-100)return;if(!ownScene(o)){state.coins-=scenes[o].cost;(state.scenes??=[]).push(o)}t.scene=o;return}
  if(o==='soil'||o==='sand')return;let i=t.cells.findIndex((a,i)=>!a.o&&a.ref==null&&canPlace({...t,bag:{...t.bag,[o]:1}},o,i)==='');if(i>=0&&(left(t,o)||buy(t,o)))place(t,o,i,clock)});
  }
- track('tank sets',()=>checkSets(clock));if(state.sets){state.sets.news=[];count['tank sets, of 16']=setCount();mark('first tank set');if(setCount()===16)mark('all tank sets')}
+ track('tank sets',()=>checkSets(clock));if(state.sets){state.sets.news=[];count['tank sets, of 20']=setCount();mark('first tank set');if(setCount()===setIds.length)mark('all tank sets')}
  }
  // Nature Weeks: tap the wild visitors, and from Thursday buy what a step still needs if there is money for it.
  function week(){

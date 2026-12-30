@@ -92,7 +92,7 @@ function redCard(k,y){
  let [code,name,where,fact,tip]=redList[k],[label,colour]=redLevels[code],scale=['LC','NT','VU','EN','CR'];
  txt(name,X,y,'j');frame(X-64,y+12,128,18,colour,'b','w');txt(label,X,y+17,'k');
  if(code==='FT'){frame(X-75,y+36,150,19,'#efe3fb','#7d5aa6','w',1);txt('Not on the Red List',X,y+42,'#5a3c80')}
- else scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||code!=='NE'?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
+ else scale.forEach((c,i)=>{let on=c===code,x=X-75+i*30;frame(x,y+(on?35:37),29,on?19:16,on||!['NE','DD'].includes(code)?redLevels[c][1]:'D',on?'k':'c',on?'w':'h',1);txt(c,x+14,y+41,on?'k':'b');if(on)for(let j=0;j<4;j++)rect(x+11+j,y+55+3-j,7-2*j,1,'k')});
  txt(where,X,y+62,'c');textBlock(statusMeaning(k),X,y+74,156,'b');
  let n=wrap(fact,150).length;textBlock(fact,X,y+101-(n>3?5:0),150,'j');
  frame(X-79,y+138,158,51,'#e1f3bc','j','w');txt('You can help',X,y+143,'j');textBlock(tip,X,y+156,146,'b')
@@ -115,7 +115,7 @@ function nativeAt(k,id,i,a=rangeGrid(id)){
  let m=maps[id],lon=m.l+(i%m.w+.5)*m.dx,lat=m.t-(floor(i/m.w)+.5)*m.dy,c=a[i];
  // A limit inside a country wavers a little, because no animal lives up to a ruled line.
  let u=.9*sin(lon*.5)+.6*sin(lon*1.7),v=1.1*sin(lat*.9)+.7*sin(lat*2.3);
- return nature[k][8].some(([who,s=-90,n=90,w=-180,e=180])=>who!=='@'&&(/GB|~/.test(who)?lat>=s&&lat<=n&&lon>=w&&lon<=e:lat+u>=s&&lat+u<=n&&lon+v>=w&&lon+v<=e)&&(who==='~'?!c&&[1,-1,m.w,-m.w].some(d=>a[i+d]):c>1&&who.split(' ').includes(mapCodes[c])))
+ return nature[k][8].some(([who,s=-90,n=90,w=-180,e=180])=>who!=='@'&&(/GB|~/.test(who)?lat>=s&&lat<=n&&lon>=w&&lon<=e:lat+u>=s&&lat+u<=n&&lon+v>=w&&lon+v<=e)&&(who==='~'?!c&&[1,-1,m.w,-m.w].some(d=>a[i+d]&&(abs(d)>1||floor((i+d)/m.w)===floor(i/m.w))):c>1&&who.split(' ').includes(mapCodes[c])))
 }
 // Runs of land and of native home, worked out once for each species and map.
 function rangeRuns(k,id){
@@ -210,7 +210,7 @@ function statusView(){
  btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],Starfish:[80,99,3],Lumpsucker:[59,96,3],Seahorse:[95,99,2],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;
@@ -369,7 +369,7 @@ function historyView(){
  txt('With you:  '+(b?storyNames[b]:'Critical'),X,y+188,storyInks[b]);txt('Without:  '+(c?storyNames[c]:'Critical'),X,y+200,storyInks[c]);
  let step=d=>{let a=when,stops=[...list.filter(e=>e.at>=span[0]).map(e=>e.at),n],k=d<0?stops.filter(b=>b<a-1).at(-1):stops.find(b=>b>a+1);if(k==null)return notify(d<0?'Nothing earlier on this graph':'This is today');historyAt=k===n?null:k};
  for(let d of [-1,1]){let u=d<0?X-85:X+64,label=d<0?'Earlier':'Later';btn('',u,y+159,21,55,()=>step(d),'gold');hits.at(-1).label=label;for(let j=0;j<5;j++)rect(u+(d<0?8+j:12-j),y+186-j,1,1+2*j,'b')}
- txt(real==='NE'?'Not assessed, so it starts halfway.':'Real life now:  '+redLevels[real][0],X,y+219,'b');txt('After that it is a story, not real counts.',X,y+231,'c');
+ txt(real==='NE'?'Not assessed, so it starts halfway.':real==='DD'?'Too little is known, so it starts halfway.':'Real life now:  '+redLevels[real][0],X,y+219,'b');txt('After that it is a story, not real counts.',X,y+231,'c');
  let work=workNames[q.id],cost=workCosts[done],here=state.tanks.findIndex(t=>residents(t).some(p=>idOf(p)===q.kind));
  if(level<3)btn('Release '+left+' more '+(q.free?'to start work':'to thrive'),X-85,y+243,170,29,()=>{if(!q.free||q.own)return openNotice(q);if(here<0)return show('wild');changeView('home',here)},'green','leaf');
  else if(done<workCosts.length)btn(work+'  '+(done+1)+'/'+workCosts.length,X-85,y+243,170,29,()=>{if(state.coins<cost)return notify('Need '+(cost-state.coins)+' more coins');ask(work+' for '+cost+' coins? The '+plural(callKind(q.kind),2)+' will have room to raise more young.',()=>{doWork(q);show('history')})},state.coins<cost?'off':'green','',cost);

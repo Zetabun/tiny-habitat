@@ -21,7 +21,7 @@ function visitCounter(){
 }
 // ---- Weather. It changes at 9 am and 9 pm local time, when critters wake or settle down. Every four spells hold one of each kind.
 const skyNames={sun:['Sunny','Clear'],cloud:['Cloudy','Cloudy'],rain:['Rainy','Rainy'],wind:['Windy','Windy']};
-const skyLikes={Cricket:'sun','Sand lizard':'sun',Butterfly:'sun',Gecko:'sun',Woodlouse:'cloud',Hedgehog:'cloud',Firefly:'cloud',Scorpion:'cloud',Axolotl:'cloud',Snail:'rain',Frog:'rain',Newt:'rain',Toad:'rain',Earthworm:'rain',Ladybird:'wind','Field mouse':'wind',Spider:'wind','Hermit crab':'wind',Stickleback:'sun',Minnow:'cloud',Bullhead:'rain',Perch:'cloud','Crucian carp':'sun','Arctic char':'wind',Eel:'rain','Shore crab':'rain','Beadlet anemone':'cloud',Shanny:'sun'};
+const skyLikes={Cricket:'sun','Sand lizard':'sun',Butterfly:'sun',Gecko:'sun',Woodlouse:'cloud',Hedgehog:'cloud',Firefly:'cloud',Scorpion:'cloud',Axolotl:'cloud',Snail:'rain',Frog:'rain',Newt:'rain',Toad:'rain',Earthworm:'rain',Ladybird:'wind','Field mouse':'wind',Spider:'wind','Hermit crab':'wind',Stickleback:'sun',Minnow:'cloud',Bullhead:'rain',Perch:'cloud','Crucian carp':'sun','Arctic char':'wind',Eel:'rain','Shore crab':'rain','Beadlet anemone':'cloud',Shanny:'sun',Starfish:'cloud',Lumpsucker:'wind',Seahorse:'sun'};
 const SKYBOOST=3;
 // Spells are numbered by calendar day: even by day, odd by night.
 function weatherPart(n=now()){let d=new Date(n),h=d.getHours(),day=round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY);return day*2+(h<9?-1:h<21?0:1)}

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.77.0';
+const VERSION='0.78.0';
 const CHANGES=[
+ ['0.78.0','More from the rock pools',[
+  'Three new sea animals: a starfish, a lumpsucker and a seahorse with a curly tail.',
+  'New for seawater tanks: dulse, coral weed, mooring rope, a lobster pot and a treasure chest.',
+  'Four tank sets for the sea. Look under Sets in My shop, and tap Sea.',
+  'A new status, Data deficient, for animals that nobody knows enough about yet.']],
  ['0.77.0','Rock pools',[
   'An empty water tank can now be filled with seawater. It costs 60 coins, once.',
   'Meet the shore crab, the beadlet anemone and the shanny. Set a fish trap on the Rocky shore.',

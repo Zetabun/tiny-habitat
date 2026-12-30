@@ -17,7 +17,7 @@ function run(){
  function shop(...list){clock=noon;state=blank(clock);state.muted=true;state.coins=300;state.keeper={name:'Robin',man:true};state.slots=6;state.known=['Snail','Frog','Hedgehog','Cricket','Gecko','Perch','Minnow','Toad','Newt'];state.temps=2;delete state.menus;state.wild={...wildStock(),trips:9};state.homes={news:[]};shopData().regulars=[1,1,1,0,0,0];shopData().next=clock+9e5;state.intro={toys:clock,snaps:clock,fair:clock,sets:clock,survey:clock};for(let [i,k] of list.entries())state.tanks.push(home(k,['Moss','Dot','Nutmeg','Pip','Bartholomew1'][i]));game=absence=practice=null;watching=false;T=5;coinSpot=null;sliding=null;quiet();return state.tanks[0]}
  const caughtOne=(kind,o={})=>{let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p};
  const all=(t,f)=>t.cells.forEach(f),bare=()=>{shop();let t=newTank(clock);t.water=1;t.bag=newSupplies(t.bag);state.tanks=[t];state.current=0;return t},put=(t,k,...at)=>{for(let i of at){t.bag[k]=(t.bag[k]||0)+1;assert(place(t,k,i,clock),k+' at '+i)}};
- const builds={'Shore crab':t=>{put(t,'sand',40,41,42,43,44,45);put(t,'wrack',41);put(t,'sealettuce',46)},'Beadlet anemone':t=>{put(t,'rock',42,50,60);put(t,'mussels',43)},Shanny:t=>{put(t,'seashelf',42,50);put(t,'barnacles',43);put(t,'wrack',47)}};
+ const builds={'Shore crab':t=>{put(t,'sand',40,41,42,43,44,45);put(t,'wrack',41);put(t,'sealettuce',46)},'Beadlet anemone':t=>{put(t,'rock',42,50,60);put(t,'mussels',43)},Shanny:t=>{put(t,'seashelf',42,50);put(t,'barnacles',43);put(t,'wrack',47)},Starfish:t=>{put(t,'sand',40,41,42,43);put(t,'mussels',41,50);put(t,'rock',46);put(t,'coralweed',44)},Lumpsucker:t=>{put(t,'rock',42,50,52);put(t,'kelp',43,46);put(t,'dulse',45)},Seahorse:t=>{put(t,'rope',42);put(t,'wrack',43,46);put(t,'dulse',50);put(t,'coralweed',45)}};
  const pool=k=>{clock=noon;let t=home(k,'Nemo');state.tanks=[t];state.current=0;t.salt=true;all(t,a=>{for(let q in a)delete a[q]});t.bag=newSupplies(t.bag);builds[k](t);t.last=clock;Object.assign(t.pet,{food:90,drink:90,fun:90,health:95,look:[0,0,2,0],coat:0});return t};
  // ---- Seawater: only for an empty water tank, paid for once, and free to change after that.
  {let t=bare();state.coins=59;put(t,'pondweed',41);put(t,'duckweed',3);put(t,'rock',50);put(t,'sand',42);assert(saltBlock(t).includes('Need 1 more'));assert(!changeSea(t));state.coins=100;t.pet=makePet(rollCritter('Perch'),clock);assert(!changeSea(t));t.pet=null;t.egg={kind:'Perch',ms:0};assert(!changeSea(t));t.egg=null;
@@ -32,10 +32,10 @@ function run(){
  delete t.water;delete t.salt;for(let k of ['wrack','mussels','seashelf'])assert.equal(canPlace(t,k,20),'Needs a seawater tank');assert(!canPlace(t,'kelp',20),'Kelp also stands on land');
  for(let k of seaPlants){assert(sprites[k]);for(let old of [0,2*HR,3*DAY])seaPlantArt(k,3,old,100,100)}console.log('Seaweed, shells and rocks passed')}
  // ---- Three animals, each with a home that suits it and nobody else's water.
- for(let k of seaKinds){let t=pool(k),c=stats(t),fit=bayFit(t);assert(isFish(k)&&isSea(k)&&bedFish.includes(k));assert(homeFits(k,c,t.pet),k);assert(fit.native&&fit.thriving,k+fit.score);ok();
+ for(let k of seaKinds){let t=pool(k),c=stats(t),fit=bayFit(t);assert(isFish(k)&&isSea(k)&&bedFish.includes(k)===(k!=='Seahorse'));assert(homeFits(k,c,t.pet),k);assert(fit.native&&fit.thriving,k+fit.score);ok();
  t.salt=false;assert(!homeFits(k,stats(t),t.pet));assert(!waterFits(t,k));t.salt=true;assert(!homeFits('Perch',c));t.soiling=60;assert(!homeFits(k,stats(t),t.pet));t.soiling=0;
  for(let s of [sprites[k],sprites[k+' eyes shut'],sprites[k+' beat']])assert(s&&s.every(r=>r.length===s[0].length),k);
- let A=area(t),xs=[],pc=t.pet;for(T=5;T<400;T+=.2){let m=motion(t);assert(m.x>=A.l+8&&m.x<=A.l+A.w-8&&m.y>=A.top+BED*16&&m.y<=A.top+A.h,[k,m.x,m.y].join());xs.push(m.x)}
+ let A=area(t),xs=[],pc=t.pet;for(T=5;T<400;T+=.2){let m=motion(t);assert(m.x>=A.l+8&&m.x<=A.l+A.w-8&&(k==='Seahorse'||m.y>=A.top+BED*16)&&m.y<=A.top+A.h,[k,m.x,m.y].join());xs.push(m.x)}
  assert(max(...xs)-min(...xs)>(k==='Beadlet anemone'?8:20),k+' gets about');every(()=>{for(let i=0;i<6;i++){T+=1.7;layout()}});
  clock=noon+12*HR;t.last=clock;assert.equal(motion(t).sleep,!profileOf(k).nocturnal);layout()}
  {let t=pool('Beadlet anemone'),p=t.pet,still=0,n=0,last=null;for(T=5;T<300;T+=.2){let m=motion(t);if(m.x===last)still++;last=m.x;n++}assert(still/n>.55,'It hardly moves: '+still/n);
@@ -44,7 +44,7 @@ function run(){
  {let t=pool('Shore crab'),m=makePet({...rollCritter('Shore crab'),grown:true,seed:9,gender:'Female'},clock-9*DAY);t.pet.gender='Male';m.name='Clawdia';t.mate=m;routine(t,m);assert.equal(fanning(t),m,'The mother looks after her eggs')}
  console.log('Animals passed');
  // ---- The trap: only a fish trap, only on the shore, and best at low tide.
- {shop('Perch');assert.deepEqual(copy(fishPool(ROCKPOOL)).map(i=>kinds[i]),copy(seaKinds));for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)assert(!dwellers(s,j).some(i=>isSea(kinds[i])));
+ {shop('Perch');assert.deepEqual(copy(fishPool(ROCKPOOL)).map(i=>kinds[i]),copy(seaKinds.filter(k=>k!=='Seahorse')));for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)assert(!dwellers(s,j).some(i=>isSea(kinds[i])));
  let low=null,high=null;for(let h=0;h<48;h++){let q=seaAt(noon+h*HR);if(q.low)low??=noon+h*HR;else high??=noon+h*HR}let part=(n,k)=>{let q=chances(ROCKPOOL,FISHTRAP,2,n);return q.weights[q.pool.indexOf(kinds.indexOf(k))]/q.weights[q.pool.indexOf(27)]};
  assert(part(low,'Shanny')>2*part(high,'Shanny')||suits('Shore crab',low)!==suits('Shore crab',high));
  state.wild.traps=[true,true,true,true];for(let a of areas)if(a.key)state.wild[a.key]=true;for(let id of [ROCKPOOL,ROCKPOOL+1]){spotID=id;trapID=FISHTRAP;show('odds');every(layout);assert(sees('Shore crab')||sees('?'));openMap();every(layout)}openTides();every(layout);ok();console.log('Catching passed')}
