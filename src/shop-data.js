@@ -6,7 +6,8 @@ const interiorRooms=[
  ['Sun room',250,2,5,4,'A warm glass room, with space for a shelf of tanks that love heat.'],
  ['Snug',450,3,2,5,'A quiet corner for books, music and a warm stove.']
 ];
-const ROOM_W=10,ROOM_D=9;
+// Every room can be made wider twice, by WIDER tiles. What each step costs, and its shop rank.
+const ROOM_W=10,ROOM_D=9,WIDER=5,WIDEN=[[250,2],[450,4]],roomWide=r=>ROOM_W+WIDER*(r?.wide||0);
 // Name, coins, shop rank, tiles wide, tiles deep (0 hangs on the wall), tab, description, and whether turning it shows.
 const shopPieces={
  stool:['Stool',10,1,1,1,0,'A little round seat. Tap it and your shopkeeper will sit down.'],
@@ -15,7 +16,7 @@ const shopPieces={
  tea:['Tea table',28,1,2,1,0,'A pot of tea is always on.',true],
  lamp:['Floor lamp',30,1,1,1,0,'Tap to switch it on or off. It glows after dark.'],
  stove:['Stove',140,3,2,1,0,'Tap to light it. Everyone gathers round.'],
- table:['Table',26,1,2,1,1,'Shows off jars and cuttings from the shop.',true],
+ table:['Table',26,1,2,1,1,'Shows your live bait, or jars and cuttings. Turn it to choose.',true],
  books:['Bookcase',60,1,2,1,1,'Tap to open your Field book.'],
  finds:['Treasures',80,2,2,1,1,'Displays the rare finds you have collected.'],
  easel:['Easel',45,1,1,1,1,'Shows the newest photo you have taken.'],

@@ -7,9 +7,10 @@ function newInterior(){
 // A turned rug swaps its sides. Everything else keeps its footprint.
 function pieceSize(a){let [,,,w,d,tab]=pieceInfo(a.k);return tab===3&&a.f?[d,w]:[w,d]}
 function pieceLayer(a){let q=pieceInfo(a.k);return q[5]===3?0:q[4]?1:2}
-function pieceFits(items,a,skip=-1){
- let [w,d]=pieceSize(a),layer=pieceLayer(a);
- if(a.x<0||a.x+w>ROOM_W||(layer===2?a.y!==-1:a.y<0||a.y+d>ROOM_D))return false;
+// Takes a room, or only its list of pieces for a room of the first size.
+function pieceFits(r,a,skip=-1){
+ let [w,d]=pieceSize(a),layer=pieceLayer(a),items=r.items||r;
+ if(a.x<0||a.x+w>roomWide(r)||(layer===2?a.y!==-1:a.y<0||a.y+d>ROOM_D))return false;
  return items.every((b,i)=>{
  if(i===skip||pieceLayer(b)!==layer)return true;
  let [u,v]=pieceSize(b);return a.x+w<=b.x||b.x+u<=a.x||layer<2&&(a.y+d<=b.y||b.y+v<=a.y)
@@ -18,11 +19,11 @@ function pieceFits(items,a,skip=-1){
 function validInterior(s){
  let d=s.interior;if(d==null)return true;
  const nat=x=>Number.isSafeInteger(x)&&x>=0;
- if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||!d.owned||typeof d.owned!=='object')return false;
+ if(typeof d!=='object'||!Array.isArray(d.rooms)||!d.rooms.length||d.rooms.length>interiorRooms.length||typeof d.found!=='string'||d.sized!=null&&d.sized!==true||!d.owned||typeof d.owned!=='object')return false;
  if(!Object.entries(d.owned).every(([k,n])=>Object.hasOwn(shopPieces,k)&&nat(n)&&n<=99))return false;
  let count={};
- return d.rooms.every((r,room)=>r&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||a.k==='sunshelf'&&room===1&&!!s.sunny||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(giftPieces,a.k)||Object.hasOwn(seasonPieces,a.k)||Object.hasOwn(weekPieces,a.k)||Object.hasOwn(plantPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true)&&validHolder(a,s))&&r.items.every((a,i)=>{
- count[a.k]=(count[a.k]||0)+1;return pieceFits(r.items,a,i)
+ return d.rooms.every((r,room)=>r&&(r.wide==null||r.wide===1||r.wide===2)&&nat(r.paper)&&r.paper<7&&nat(r.floor)&&r.floor<7&&Array.isArray(r.items)&&r.items.every(a=>a&&typeof a.k==='string'&&(a.k==='bays'||a.k==='rack'&&!!s.rack||a.k==='sunshelf'&&room===1&&!!s.sunny||Object.hasOwn(moonPieces,a.k)||Object.hasOwn(giftPieces,a.k)||Object.hasOwn(seasonPieces,a.k)||Object.hasOwn(weekPieces,a.k)||Object.hasOwn(plantPieces,a.k)||Object.hasOwn(shopPieces,a.k))&&Number.isInteger(a.x)&&Number.isInteger(a.y)&&(a.f==null||a.f===true)&&(a.off==null||a.off===true)&&validHolder(a,s))&&r.items.every((a,i)=>{
+ count[a.k]=(count[a.k]||0)+1;return pieceFits(r,a,i)
  }))&&Object.entries(count).every(([k,n])=>n<=(builtIn(k)?1:pieceOwned(k,s)))
 }
 
@@ -35,17 +36,42 @@ function interiorData(){return state.interior??=newInterior()}
 function roomNow(){return interiorData().rooms[roomID]}
 function floorPlan(){
  let base=H-48,th=clamp(floor((base-128)/ROOM_D),16,22);
- return {top:36,base,th,y:base-th*ROOM_D}
+ return {top:36,base,th,y:base-th*ROOM_D,l:X-90-round(camX)}
 }
-function cellPoint(x,y){let g=floorPlan();return [X-90+round(18*(x+.5)),g.y+round(g.th*(y+1))-3]}
-function cellAt(x,y){let g=floorPlan();return [clamp(floor((x-X+90)/18),0,ROOM_W-1),clamp(floor((y-g.y)/g.th),0,ROOM_D-1)]}
+function cellPoint(x,y){let g=floorPlan();return [g.l+round(18*(x+.5)),g.y+round(g.th*(y+1))-3]}
+function cellAt(x,y){let g=floorPlan();return [clamp(floor((x-g.l)/18),0,roomWide(roomNow())-1),clamp(floor((y-g.y)/g.th),0,ROOM_D-1)]}
+// ---- Looking along a wide room. The view stays as wide as ever, and camX is how far it has moved to the right.
+// It follows the keeper. A drag along the floor looks around, until the keeper next walks into view.
+let camX=0,camFree=false,camSnap=true,camGo=null;
+const camMax=()=>18*(roomWide(roomNow())-ROOM_W);
+function moveCam(dt){
+ let end=camMax();if(!end){camX=0;camFree=camSnap=false;camGo=null;return}
+ let ease=(to,v)=>{to=clamp(to,0,end);let d=to-camX;camX=abs(d)<.6?to:camX+d*min(1,dt*v);return camX===to};
+ if(down?.drag==='floor'&&down.moved)return;
+ if(arranging?.at&&down?.moved&&down.px!=null){
+ let way=down.px>X+66?1:down.px<X-66?-1:0;if(way){camX=clamp(camX+way*dt*100,0,end);dragPiece(down,down.px,down.py)}return
+ }
+ if(camGo!=null){if(ease(camGo,7))camGo=null;return}
+ let m=folk.find(f=>f.id===6&&f.room===roomID);if(!m||arranging){camX=clamp(camX,0,end);return}
+ let at=18*(m.x+.5)-camX;if(camSnap){camX=clamp(camX+at-90,0,end);camSnap=camFree=false;return}
+ if(camFree){if(!m.path.length||at<20||at>160)return;camFree=false}
+ ease(at<72?camX+at-72:at>108?camX+at-108:camX,6)
+}
+function panRoom(d,x){if(!camMax()||panel)return;d.cam??=camX;if(!d.moved||abs(x-d.sx)<6)return;camX=clamp(d.cam-x+d.sx,0,camMax());camFree=true;camGo=null}
+// Turns the view to a piece that has just been put somewhere out of sight.
+function showSpot(a){let x=18*a.x+9*pieceSize(a)[0]-camX;if(camMax()&&(x<16||x>164)){camGo=x+camX-90;camFree=true}}
+// Something to tap in the room. Only the part that can be seen counts.
+function roomHit(s,x,y,w,h,fn,drag){
+ if(camMax()){let b=min(x+w,X+92);x=max(x,X-92);w=b-x;if(w<4)return false}
+ hit(s,x,y,w,h,fn,drag);return true
+}
 // Where a piece is drawn from: the middle of its front edge.
 function piecePoint(a){
  let g=floorPlan(),[w,d]=pieceSize(a);
- return [X-90+18*a.x+9*w,a.y<0?g.y-58:g.y+g.th*(a.y+d)-2]
+ return [g.l+18*a.x+9*w,a.y<0?g.y-58:g.y+g.th*(a.y+d)-2]
 }
 function pieceBox(a){
- let g=floorPlan(),[w,d]=pieceSize(a),[x,y]=piecePoint(a),l=X-90+18*a.x;
+ let g=floorPlan(),[w,d]=pieceSize(a),[x,y]=piecePoint(a),l=g.l+18*a.x;
  if(a.y<0)return [l,y-18,18*w,37];
  if(pieceLayer(a)===0)return [l,g.y+g.th*a.y,18*w,g.th*d];
  if(builtIn(a.k)){let h=shelfHeight(a.k);return [l,y+1-h,18*w,h]}
@@ -65,10 +91,10 @@ function shelfSpot(k='bays'){for(let [room,r] of (state.interior?.rooms||[]).ent
 function shelfHeight(k='bays'){let g=floorPlan(),full=state.slots>4;return clamp(g.y+g.th-(k==='bays'?full?57:61:full?57:63),69,(full?100:94)+(k==='bays'?19:0))}
 function shelfSpace(r,k='bays'){
  let list=[],wide=pieceSize({k})[0],side=(b,x)=>b.x<x+wide&&b.x+pieceSize(b)[0]>x;
- for(let y=0;y<ROOM_D;y++)for(let x=0;x<=ROOM_W-wide;x++)if(pieceFits(r.items,{k,x,y})){
+ for(let y=0;y<ROOM_D;y++)for(let x=0;x<=roomWide(r)-wide;x++)if(pieceFits(r,{k,x,y})){
  // It is tall, so avoid hiding wall pieces and furniture, and keep the front and the doorway clear.
  let near=r.items.filter(b=>b.k!==k&&side(b,x)),hides=near.filter(b=>b.y<0?y<3:pieceLayer(b)&&b.y<y&&b.y>y-5).length;
- list.push([y*3+hides*20+near.filter(b=>pieceLayer(b)===1&&b.y===y+1).length*8+(y===ROOM_D-1?40:0)+min(x,ROOM_W-wide-x),x,y])
+ list.push([y*3+hides*20+near.filter(b=>pieceLayer(b)===1&&b.y===y+1).length*8+(y===ROOM_D-1?40:0)+min(x,roomWide(r)-wide-x),x,y])
  }
  let at=list.sort((a,b)=>a[0]-b[0])[0];return at&&{x:at[1],y:at[2]}
 }
@@ -212,7 +238,7 @@ function furnishArt(a,x,y,mini=false){
  case 'tea':rect(x-3,y-11,7,11,'k');rect(x-2,y-11,5,10,'c');oval(x,y-1,7,2,'k');oval(x,y-2,6,1,'d');oval(x,y-12,17,5,'k');oval(x,y-13,16,4,'e');oval(x,y-14,14,3,'f');{let u=x-5*dir;oval(u,y-18,6,5,'k');oval(u,y-18,5,4,'x');oval(u,y-20,3,1,'w');rect(u-1,y-24,3,2,'k');line(u+5*dir,y-18,u+8*dir,y-21,'k',2);for(let i=0;i<3;i++)alpha(.5-.13*i,()=>rect(u+8*dir+sin(T*3+i)*2,y-25-i*4,2,2,'w'));oval(x+8*dir,y-15,4,2,'k');rect(x+8*dir-3,y-18,6,4,'w');rect(x+8*dir-2,y-18,4,1,'c')}break;
  case 'lamp':oval(x,y-1,6,2,'k');oval(x,y-2,5,1,'d');rect(x-1,y-30,3,28,'k');rect(x,y-30,1,28,'f');for(let j=0;j<12;j++){let w=5+floor(j*.4);rect(x-w-1,y-42+j,2*w+3,1,'k');rect(x-w,y-42+j,2*w+1,1,a.off?(j<3?'C':'B'):j<3?'w':j<8?'g':'f')}rect(x-10,y-30,21,1,'k');break;
  case 'stove':rect(x-4,y-42,9,16,'k');rect(x-3,y-42,7,15,'A');rect(x-2,y-42,2,15,'B');for(let d of [-1,1])rect(x+d*11-2,y-4,4,5,'k');frame(x-16,y-29,32,26,'A','k','B');rect(x-17,y-30,34,3,'k');rect(x-16,y-30,32,1,'C');box(x-10,y-23,21,14,'k');rect(x-9,y-22,19,12,a.off?'n':'#7a2a24');if(!a.off)for(let i=0;i<5;i++){let h=4+round(3*sin(T*7+i*2)+2);rect(x-7+i*3,y-10-h,3,h,'o');rect(x-6+i*3,y-10-max(1,h-3),2,max(1,h-3),'g')}rect(x+8,y-17,2,4,'f');break;
- case 'table':legs(x,y,16,12);frame(x-18,y-16,36,7,'e','c','f');rect(x-14,y-11,28,2,'d');jar(x-10*dir,y-14,'l',16);jar(x+1*dir,y-14,'o',13);spr('flower',x+11*dir,y-20);break;
+ case 'table':legs(x,y,16,12);frame(x-18,y-16,36,7,'e','c','f');rect(x-14,y-11,28,2,'d');if(baitTable(a)){[0,1,2].forEach(i=>baitPot(i,x-12+i*12,y-14));break}jar(x-10*dir,y-14,'l',16);jar(x+1*dir,y-14,'o',13);spr('flower',x+11*dir,y-20);break;
  case 'books':case 'finds':frame(x-18,y-44,36,43,k==='books'?'c':'d','b','e');for(let j=0;j<3;j++){let v=y-41+j*13;rect(x-15,v,30,11,k==='books'?'b':'#dff3ee');if(k==='books'){let r=rng(71+j*13);for(let u=0;u<27;){let w=2+r(3),h=6+r(4);rect(x-14+u,v+11-h,w,h,['r','t','g','s','h','#8d79b8','m'][r(7)]);rect(x-14+u,v+12-h,w,1,'w');u+=w+(r(5)?0:2)}}rect(x-16,v+11,32,2,'e')}
  if(k==='finds'){(state.finds||[]).slice(0,6).forEach((id,i)=>findIcon(id,x-7+i%2*15,y-34+floor(i/2)*13));alpha(.35,()=>{line(x-12,y-32,x-4,y-40,'w',2);line(x+2,y-8,x+12,y-20,'w',2)});rect(x-1,y-42,2,38,'e')}break;
  case 'easel':line(x-3,y-34,x-10,y-1,'b',3);line(x+3,y-34,x+9,y-1,'b',3);line(x,y-34,x,y-4,'c',2);frame(x-12,y-36,25,21,'h','c','f');photoIn(x-9,y-33,19,14);rect(x-11,y-14,23,3,'k');rect(x-10,y-14,21,1,'f');break;
@@ -267,7 +293,7 @@ function roomPaper(k,x,y,w,h){
  if(k===6){
  let a=['#141a44','#1a2355','#222e69','#2c3a7d'],b=h/4,q=rng(611);a.forEach((c,i)=>rect(x,y+floor(i*b),w,Math.ceil(b)+1,c));
  for(let i=1;i<4;i++)for(let j=0;j<2;j++)for(let u=j;u<w;u+=2+j*2)rect(x+u,y+floor(i*b)-2+j,1,1,a[i]);
- for(let i=0;i<70;i++){let u=x+3+q(w-6),v=y+3+q(max(1,h-18)),t=i%9;if(sin(T*1.6+i*1.9)>-.75)rect(u,v,1,1,t===0?'g':t<4?'#8fa4ea':'w');if(t===1&&sin(T*1.6+i*1.9)>.2){rect(u-1,v,3,1,'x');rect(u,v-1,1,3,'x')}}
+ for(let i=0;i<70*w/186;i++){let u=x+3+q(w-6),v=y+3+q(max(1,h-18)),t=i%9;if(sin(T*1.6+i*1.9)>-.75)rect(u,v,1,1,t===0?'g':t<4?'#8fa4ea':'w');if(t===1&&sin(T*1.6+i*1.9)>.2){rect(u-1,v,3,1,'x');rect(u,v-1,1,3,'x')}}
  // The moon through its month.
  for(let i=0;i<7;i++)moonDisc(x+w/2+(i-3)*25,y+34+round(abs(i-3)**2*.9),6,(i+1)/8);
  for(let i=0;i<w;i++){let v=round(5+3*sin(i/13)+2*sin(i/5+2));rect(x+i,y+h-v-9,1,v+9,'#10153a');if(i%3===0)rect(x+i,y+h-v-9,1,1,'#3d4c96')}return
@@ -279,7 +305,7 @@ function roomPaper(k,x,y,w,h){
  if(!grey)oval(x+w-34,y+17,7,7,night?'w':'g');
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  for(let j=0;j<3;j++){let u=x+(T*(j+1)*1.5+67*j)%(w+40)-20,v=y+10+j*9;oval(u,v,11,3,night?'A':'w');oval(u+3,v-2,5,3,night?'A':'w')}
- inSeason(()=>{for(let i=0;i<14;i++){oval(x+i*15,y+h-9,14,16+i%4*4,night?'n':'t');grove(x+i*15,y+h-6,9,500+i)}});if(seasonOf()!==1&&!rain)drift(x,y,w,h,weatherAt()==='cloud'&&seasonOf()===3?30:6);
+ inSeason(()=>{for(let i=0;i<w/15+1;i++){oval(x+i*15,y+h-9,14,16+i%4*4,night?'n':'t');grove(x+i*15,y+h-6,9,500+i)}});if(seasonOf()!==1&&!rain)drift(x,y,w,h,weatherAt()==='cloud'&&seasonOf()===3?30:6);
  if(night)alpha(.4,()=>rect(x,y,w,h,'#201947'));if(rain)for(let i=0;i<40;i++){let u=x+i*41%w,v=y+(i*17+T*84)%h;line(u,v,u-2,v+5,'x')}if(weatherAt()==='wind'){gusts(x,y,w,h);blownLeaves(x,y,w,h)}ctx.restore();
  for(let i=0;i<=w;i+=31){rect(x+min(i,w-4)-1,y,5,h,'k');rect(x+min(i,w-4),y,3,h,'w');rect(x+min(i,w-4),y,1,h,'D')}
  for(let j of [round(h*.42)]){rect(x,y+j,w,4,'k');rect(x,y+j,w,2,'w')}
@@ -292,15 +318,15 @@ function roomFloor(k,x,y,w,h){
  }return
  }
  if(k<4)return tiles(x,y,w,h,k);
- if(k===4){rect(x,y,w,h,'#7da05a');let r=rng(91);for(let j=0;j<h;j+=6)for(let i=(j/6)%2*6;i<w;i+=12)rect(x+i,y+j,min(6,w-i),min(6,h-j),'#8caf63');for(let i=0;i<150;i++)rect(x+r(w-3),y+r(h-2),2,1,r(2)?'#a4c675':'#6b8d4c');return}
+ if(k===4){rect(x,y,w,h,'#7da05a');let r=rng(91);for(let j=0;j<h;j+=6)for(let i=(j/6)%2*6;i<w;i+=12)rect(x+i,y+j,min(6,w-i),min(6,h-j),'#8caf63');for(let i=0;i<150*w/186;i++)rect(x+r(w-3),y+r(h-2),2,1,r(2)?'#a4c675':'#6b8d4c');return}
  rect(x,y,w,h,'b');for(let j=0;j*9<h;j++)for(let i=0;i*18<w;i++){let u=x+i*18,v=y+j*9,c=(i+j)%2;rect(u,v,min(17,w-i*18),min(8,h-j*9),c?'d':'#9b5238');if(c)for(let q=0;q<3;q++)rect(u,v+q*3,min(17,w-i*18),1,'e');else for(let q=0;q<4;q++)if(i*18+q*5<w)rect(u+q*5,v,1,min(8,h-j*9),'e')}
 }
 function roomShell(r){
- let g=floorPlan(),a=swatches[pick(0)],l=X-93;
- rect(l-2,g.top-2,190,g.base-g.top+4,'k');roomPaper(r.paper,l,g.top,186,g.y-g.top);
- rect(l,g.y-9,186,9,'k');rect(l,g.y-8,186,7,a[0]);rect(l,g.y-8,186,2,a[2]);
- roomFloor(r.floor,l,g.y,186,g.base-g.y);alpha(.2,()=>rect(l,g.y,186,4,'k'));
- for(let d of [-1,1]){let x=X+d*92-(d>0?3:1);rect(x-1,g.top,5,g.base-g.top,'k');rect(x,g.top,3,g.base-g.top,a[0]);rect(x,g.top,1,g.base-g.top,a[2])}
+ let g=floorPlan(),a=swatches[pick(0)],l=g.l-3,w=6+18*roomWide(r);
+ rect(X-95,g.top-2,190,g.base-g.top+4,'k');ctx.save();ctx.beginPath();ctx.rect(X-93,g.top,186,g.base-g.top);ctx.clip();roomPaper(r.paper,l,g.top,w,g.y-g.top);
+ rect(l,g.y-9,w,9,'k');rect(l,g.y-8,w,7,a[0]);rect(l,g.y-8,w,2,a[2]);
+ roomFloor(r.floor,l,g.y,w,g.base-g.y);alpha(.2,()=>rect(l,g.y,w,4,'k'));ctx.restore();
+ for(let x of [l,l+w-4]){if(x<X-94||x>X+90)continue;rect(x-1,g.top,5,g.base-g.top,'k');rect(x,g.top,3,g.base-g.top,a[0]);rect(x,g.top,1,g.base-g.top,a[2])}
 }
 function arrow(x,y,d){for(let j=0;j<5;j++)rect(d>0?x-2+j:x+2-j,y-4+j,1,9-2*j,'k')}
 // Whether a visitor or a tank needs you at the shelf, in a room further that way.
@@ -318,43 +344,49 @@ function roomPlate(){
 function interior(){
  let d=interiorData(),g=floorPlan();
  if(!arranging){
- if(roomID<d.rooms.length)btn('Arrange',X-46,8,43,22,startArranging,'green');else{btn('Back',X-46,8,43,22,()=>changeRoom(-1),'green');hits.at(-1).label='Back to '+interiorRooms[roomID-1][0].toLowerCase()}
+ if(roomID<d.rooms.length){btn('Arrange',X-46,8,43,22,startArranging,'green');if(sizeNew())callMark(X-12,3,'New')}else{btn('Back',X-46,8,43,22,()=>changeRoom(-1),'green');hits.at(-1).label='Back to '+interiorRooms[roomID-1][0].toLowerCase()}
  btn('Counter',X-2,8,45,22,visitCounter,'gold')
  }
  if(roomID>=d.rooms.length)return lockedRoom();
  let r=d.rooms[roomID],night=clockPhase()==='Night';
- roomShell(r);if(fitted('bunting'))bunting(g.top+23);
- stepFolk();
- if(arranging)for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)alpha(.16,()=>rect(X-89+18*i,g.y+g.th*j+1,16,g.th-2,'w'));
+ stepFolk();g=floorPlan();let long=camMax(),tilesWide=roomWide(r);
+ roomShell(r);if(long){ctx.save();ctx.beginPath();ctx.rect(X-93,g.top,186,g.base-g.top);ctx.clip()}
+ if(fitted('bunting'))for(let n=1+(r.wide||0),i=0;i<n;i++)bunting(g.top+23,[11,9,8][n-1],round(g.l+18*tilesWide*(i+.5)/n));
+ if(arranging)for(let j=0;j<ROOM_D;j++)for(let i=0;i<tilesWide;i++)if(abs(g.l+18*i+9-X)<100)alpha(.16,()=>rect(g.l+1+18*i,g.y+g.th*j+1,16,g.th-2,'w'));
  let held=arranging?.at,shown=r.items.map((a,i)=>({a:arranging?.pick===i&&held?{...a,x:held.x,y:held.y}:a,i}));
  hit(arranging?'Empty floor':'Walk around',X-92,g.top+24,184,g.base-g.top-24,floorTap,'floor');
  let put=({a,i})=>{
- let on=arranging?.pick===i,[x,y]=piecePoint(a);
- if(on){let [l,t,w,h]=pieceBox(a),bad=held&&!pieceFits(r.items,a,i);let q=pieceLayer(a)===1?g.y+g.th*a.y:t,qh=pieceLayer(a)===1?g.th*pieceSize(a)[1]:h;alpha(.55,()=>rect(l,q,w,qh,bad?'r':'y'))}
+ let on=arranging?.pick===i,[x,y]=piecePoint(a);if(long&&abs(x-X)>98+9*pieceSize(a)[0])return;
+ if(on){let [l,t,w,h]=pieceBox(a),bad=held&&!pieceFits(r,a,i);let q=pieceLayer(a)===1?g.y+g.th*a.y:t,qh=pieceLayer(a)===1?g.th*pieceSize(a)[1]:h;alpha(.55,()=>rect(l,q,w,qh,bad?'r':'y'))}
  furnishArt(a,x,y);
- if(on){let [l,t,w,h]=pieceBox(a),c=held&&!pieceFits(r.items,a,i)?'r':'w';for(let u of [l,l+w-5])for(let v of [t,t+h-1])rect(u,v,5,1,c);for(let u of [l,l+w-1])for(let v of [t,t+h-5])rect(u,v,1,5,c)}
+ if(on){let [l,t,w,h]=pieceBox(a),c=held&&!pieceFits(r,a,i)?'r':'w';for(let u of [l,l+w-5])for(let v of [t,t+h-1])rect(u,v,5,1,c);for(let u of [l,l+w-1])for(let v of [t,t+h-5])rect(u,v,1,5,c)}
  let [l,t,w,h]=pieceBox(a),name=pieceInfo(a.k)[0];
- if(arranging)hit(name+' '+(i+1),l,t,w,h,()=>arranging.pick=arranging.pick===i?-1:i,'piece'),hits.at(-1).piece=i;
- else if(pieceLayer(a))hit(name,l,t,w,h,()=>usePiece(a),'floor')
+ if(arranging){if(roomHit(name+' '+(i+1),l,t,w,h,()=>arranging.pick=arranging.pick===i?-1:i,'piece'))hits.at(-1).piece=i}
+ else if(pieceLayer(a))roomHit(name,l,t,w,h,()=>usePiece(a),'floor')
  };
  shown.filter(q=>pieceLayer(q.a)===2).forEach(put);shown.filter(q=>pieceLayer(q.a)===0).forEach(put);
  let sparkle=shinyAt(),list=shown.filter(q=>pieceLayer(q.a)===1).map(q=>({y:piecePoint(q.a)[1],draw:()=>put(q)}));
  if(!arranging){
  for(let f of folk)if(f.room===roomID){let [x,y]=cellPoint(f.x,f.y);list.push({y:f.sit?y+1:y,draw:()=>person(f,x,y)})}
- if(sparkle){let [x,y]=cellPoint(...sparkle);list.push({y:y-6,draw:()=>{let s=1+round(abs(sin(T*3)));oval(x,y-1,3,1,'#24152f55');rect(x-1,y-4,3,3,'g');dot(x,y-4,'w');rect(x-3-s,y-3,2,1,'w');rect(x+2+s,y-3,2,1,'w');rect(x,y-7-s,1,2,'w');hit('Something shiny',x-9,y-12,19,18,takeShiny,'floor')}})}
+ if(sparkle){let [x,y]=cellPoint(...sparkle);list.push({y:y-6,draw:()=>{let s=1+round(abs(sin(T*3)));oval(x,y-1,3,1,'#24152f55');rect(x-1,y-4,3,3,'g');dot(x,y-4,'w');rect(x-3-s,y-3,2,1,'w');rect(x+2+s,y-3,2,1,'w');rect(x,y-7-s,1,2,'w');roomHit('Something shiny',x-9,y-12,19,18,takeShiny,'floor')}})}
  }
  list.sort((a,b)=>a.y-b.y).forEach(q=>q.draw());
  if(night)alpha(.34,()=>rect(X-93,g.top,186,g.base-g.top,'#141a44'));
  for(let a of r.items)if(litPiece(a)&&(night||a.k!=='glow'&&!moonPieces[a.k])){let [x,y]=piecePoint(a),v=y-(a.k==='lamp'?32:a.k==='stove'?14:18);let moon=moonPieces[a.k];for(let j=0;j<(moon?2:3);j++)alpha(moon?.06:night?.1:.045,()=>oval(x,v,13+j*9,11+j*7,moon?'x':a.k==='glow'?'u':a.k==='stove'?'o':'g'))}
- roomPlate();
+ if(long)ctx.restore();roomPlate();
  if(!arranging){
- for(let f of folk)if(f.room===roomID&&f.id===caller()){let [x,y]=cellPoint(f.x,f.y);frame(x-7,y-66+round(sin(T*3)*1.5),15,15,'w','d','h');txt('!',x+1,y-62+round(sin(T*3)*1.5),'r')}
+ for(let f of folk)if(f.room===roomID&&f.id===caller()){let [x,y]=cellPoint(f.x,f.y);if(long&&abs(x-X)>88){farCall(f,x>X?1:-1,y);continue}frame(x-7,y-66+round(sin(T*3)*1.5),15,15,'w','d','h');txt('!',x+1,y-62+round(sin(T*3)*1.5),'r')}
  nav()
  }else{arrangeBar(r);if(!shelfSpot()){frame(X-84,61,168,17,'r','b','o');txt('The tank shelf needs 4 clear tiles',X,66,'w')}}
  if(roomSlide){let f=(T-roomSlide.at)/.22;if(f>=1||f<0)roomSlide=null;else alpha(1-f,()=>rect(X-93,g.top,186,g.base-g.top,'k'))}
 }
+// Somebody who wants help, further along than the view reaches.
+function farCall(f,way,y){
+ let x=X+way*82-10,v=y-52+round(sin(T*3)*1.5);frame(x,v,21,17,'w','d','h');txt('!',x+(way>0?7:14),v+5,'r');arrow(x+(way>0?14:7),v+8,way);
+ hit('Look along the room',x-2,v-4,25,26,()=>{camGo=18*(f.x+.5)-90;camFree=true})
+}
 function lockedRoom(){
- let g=floorPlan(),[name,cost,rank,paperID,floorID,blurb]=interiorRooms[roomID],ready=reputation()>=rank;
+ camX=0;camSnap=true;camGo=null;let g=floorPlan(),[name,cost,rank,paperID,floorID,blurb]=interiorRooms[roomID],ready=reputation()>=rank;
  roomShell({paper:paperID,floor:floorID});alpha(.62,()=>rect(X-93,g.top,186,g.base-g.top,'#1d1730'));
  // Dust sheets and boxes, waiting for someone to clear them.
  for(let [x,y,w,h] of [[-62,g.th*9-8,30,28],[52,g.th*9-14,40,22],[-14,g.th*9-4,24,18],[-70,16,28,34],[64,14,30,26]]){let u=X+x,v=g.y+y;oval(u,v,w/2+2,3,'#00000066');for(let j=0;j<h;j++){let q=round(w/2-6+6*(j/h)+sin(j/3)*1.2);rect(u-q-1,v-h+j,2*q+3,1,'k');rect(u-q,v-h+j,2*q+1,1,j<4?'w':'D')}for(let i=-1;i<2;i++)rect(u+i*w/4,v-h+6,1,h-7,'C')}
@@ -382,11 +414,11 @@ function openFloor(){
 function changeRoom(s){
  let i=roomID+s;if(i<0||i>=interiorRooms.length||i>interiorData().rooms.length)return;
  arranging=null;roomID=i;roomSlide={at:T};fx('tap');
- let m=folk.find(f=>f.id===6);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:ROOM_W-1,5),path:[],sit:false,seat:null})
+ let m=folk.find(f=>f.id===6);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:roomWide(state.interior.rooms[i])-1,5),path:[],sit:false,seat:null});camSnap=true;camGo=null
 }
 function newFloorView(){
  let y=modalBox(236,'Your shop floor');
- [['shop','Tap the floor and '+keeperName()+' walks there. Tap the shelf to see your tanks.'],['crate','Tap Arrange to move the shelf and furniture, and to buy more.'],['heart','A cosier shop earns bigger thank-yous from visitors.']].forEach(([k,s],i)=>{frame(X-84,y+i*46,168,43,'w','d','h');spr(k,X-68,y+21+i*46);textBlock(s,X-52,y+7+i*46,130,'b','left',10)});
+ [['shop','Tap the floor and '+keeperName()+' walks there. Tap the shelf to see your tanks.'],['crate','Tap Arrange to move the furniture, buy more, or make the room wider.'],['heart','A cosier shop earns bigger thank-yous from visitors.']].forEach(([k,s],i)=>{frame(X-84,y+i*46,168,43,'w','d','h');spr(k,X-68,y+21+i*46);textBlock(s,X-52,y+7+i*46,130,'b','left',10)});
  btn('Look around',X-74,y+148,148,30,dismiss)
 }
 function cosyView(){
@@ -397,18 +429,18 @@ function cosyView(){
  textBlock('A second copy of the same piece does not count.',X,y+119,154,'c');btn('Done',X-74,y+148,148,26,dismiss)
 }
 // ---- People. Mabel goes where you tap. Visitors wander, look at things and sit down.
-function blocked(r,x,y){return x<0||y<0||x>=ROOM_W||y>=ROOM_D||r.items.some(a=>{if(pieceLayer(a)!==1)return false;let [w,d]=pieceSize(a);return x>=a.x&&x<a.x+w&&y>=a.y&&y<a.y+d})}
+function blocked(r,x,y){return x<0||y<0||x>=roomWide(r)||y>=ROOM_D||r.items.some(a=>{if(pieceLayer(a)!==1)return false;let [w,d]=pieceSize(a);return x>=a.x&&x<a.x+w&&y>=a.y&&y<a.y+d})}
 function nearestFree(room,x,y){
  let r=interiorData().rooms[room],best=null,score=99;
- for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)if(!blocked(r,i,j)){let q=abs(i-x)+abs(j-y);if(q<score){score=q;best={x:i,y:j}}}
+ for(let j=0;j<ROOM_D;j++)for(let i=0;i<roomWide(r);i++)if(!blocked(r,i,j)){let q=abs(i-x)+abs(j-y);if(q<score){score=q;best={x:i,y:j}}}
  return best||{x:4,y:ROOM_D-1}
 }
 // The shortest way round the furniture. If nothing gets there, stop at the closest spot.
 function walkTo(f,x,y){
- let r=interiorData().rooms[f.room],sx=round(f.x),sy=round(f.y);if(!r)return [];
- let key=(a,b)=>b*ROOM_W+a,from=new Map([[key(sx,sy),-1]]),queue=[[sx,sy]],best=[sx,sy],score=abs(sx-x)+abs(sy-y);
+ let r=interiorData().rooms[f.room],sx=round(f.x),sy=round(f.y);if(!r)return [];let wide=roomWide(r);
+ let key=(a,b)=>b*wide+a,from=new Map([[key(sx,sy),-1]]),queue=[[sx,sy]],best=[sx,sy],score=abs(sx-x)+abs(sy-y);
  for(let i=0;i<queue.length&&score;i++){let [a,b]=queue[i];for(let [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){let p=a+u,q=b+v;if(blocked(r,p,q)||from.has(key(p,q)))continue;from.set(key(p,q),key(a,b));queue.push([p,q]);let n=abs(p-x)+abs(q-y);if(n<score){score=n;best=[p,q]}}}
- let path=[],k=key(...best);while(from.get(k)!==-1){path.unshift([k%ROOM_W,floor(k/ROOM_W)]);k=from.get(k)}
+ let path=[],k=key(...best);while(from.get(k)!==-1){path.unshift([k%wide,floor(k/wide)]);k=from.get(k)}
  return path
 }
 const seats=['stool','bench','armchair'];
@@ -420,12 +452,12 @@ function headFor(f,a){
  f.path=walkTo(f,a.x+floor((w-1)/2),min(ROOM_D-1,a.y+(a.y<0?1:d)))
 }
 function person(f,x,y){
- let walking=f.path.length>0,seat=f.sit&&f.seat;
+ let walking=f.path.length>0,seat=f.sit&&f.seat;if(camMax()&&abs(x-X)>112)return;
  if(seat){let [u,v]=piecePoint(seat);x=u;y=v-1}
  customerArt(f.id,x,y,walking?sin(T*11):0,f.dir||1,!!seat);
- if(f.id===caller())hit('Talk to '+locals[f.id][0],x-14,y-62,29,62,meetCustomer,'floor');
- else if(f.id===6)hit(keeperName(),x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
- else hit(locals[f.id][0],x-13,y-46,27,46,()=>notify(folkSays(f)),'floor')
+ if(f.id===caller())roomHit('Talk to '+locals[f.id][0],x-14,y-62,29,62,meetCustomer,'floor');
+ else if(f.id===6)roomHit(keeperName(),x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
+ else roomHit(locals[f.id][0],x-13,y-46,27,46,()=>notify(folkSays(f)),'floor')
 }
 function mabelSays(){let n=cosyLevel();return state.interior.found!==dateKey(now())?'I dropped something shiny':n>=5?'It feels like home!':n?'What shall we add next?':'Let us make it cosy'}
 function folkSays(f){
@@ -442,7 +474,7 @@ function browser(n=now()){
 function stepFolk(){
  let dt=clamp(T-floorStamp,0,.2);floorStamp=T;
  let guest=browser(),shelf=shelfSpot(),want=[[6,roomID],...(caller()>=0?[[caller(),shelf?.room??0]]:[]),...(guest?[[guest.id,guest.room]]:[])];
- for(let [id,room] of want)if(!folk.some(f=>f.id===id))folk.push({id,room,...nearestFree(room,id===6?5:4,id===6?5:ROOM_D-1),path:[],dir:1,wait:T+(id===6?0:1),seat:null,sit:false});
+ for(let [id,room] of want)if(!folk.some(f=>f.id===id)){if(id===6)camSnap=true;folk.push({id,room,...nearestFree(room,id===6?5:4,id===6?5:ROOM_D-1),path:[],dir:1,wait:T+(id===6?0:1),seat:null,sit:false})}
  for(let f of folk){
  let r=state.interior.rooms[f.room];if(!r)continue;
  let staying=want.some(([id,room])=>id===f.id&&(id===6||room===f.room));
@@ -461,16 +493,16 @@ function stepFolk(){
  let list=r.items.filter(a=>pieceLayer(a)),n=floor(T*7)+f.id*5;f.wait=T+6;
  // Whoever is asking about a critter waits by the shelf.
  if(f.id===caller()&&shelf?.room===f.room){if(!f.face||blocked(r,round(f.x),round(f.y))||abs(f.y-shelf.a.y)>1||f.x!==shelf.a.x+4&&f.x!==shelf.a.x-1)headFor(f,shelf.a);f.wait=T+2}
- else if(list.length&&n%4)headFor(f,list[n%list.length]);else{f.sit=false;f.seat=null;f.face=0;f.path=walkTo(f,(n*3)%ROOM_W,2+(n*5)%(ROOM_D-2))}
+ else if(list.length&&n%4)headFor(f,list[n%list.length]);else{f.sit=false;f.seat=null;f.face=0;f.path=walkTo(f,(n*3)%roomWide(r),2+(n*5)%(ROOM_D-2))}
  }
  }
- folk=folk.filter(f=>!f.gone&&f.room<state.interior.rooms.length)
+ folk=folk.filter(f=>!f.gone&&f.room<state.interior.rooms.length);moveCam(dt)
 }
 function floorTap(x,y){
  let g=floorPlan();
  if(arranging){
  let r=roomNow(),a=r.items[arranging.pick];if(!a||x==null){arranging.pick=-1;return}
- let [w]=pieceSize(a),[u,v]=cellAt(x,y);movePiece(arranging.pick,clamp(u-floor((w-1)/2),0,ROOM_W-w),a.y<0?-1:v);return
+ let [w]=pieceSize(a),[u,v]=cellAt(x,y);movePiece(arranging.pick,clamp(u-floor((w-1)/2),0,roomWide(r)-w),a.y<0?-1:v);return
  }
  let m=folk.find(f=>f.id===6);if(!m||x==null)return;
  m.sit=false;m.seat=null;m.path=walkTo(m,...(y<g.y?[cellAt(x,y)[0],0]:cellAt(x,y)))
@@ -479,7 +511,7 @@ function floorTap(x,y){
 function shinyAt(room=roomID){
  let d=interiorData(),day=dateKey(now());if(d.found===day)return null;
  let seed=[...day].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7);if(seed%d.rooms.length!==room)return null;
- let free=[];for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++)if(!blocked(d.rooms[room],i,j))free.push([i,j]);
+ let free=[];for(let j=0;j<ROOM_D;j++)for(let i=0;i<roomWide(d.rooms[room]);i++)if(!blocked(d.rooms[room],i,j))free.push([i,j]);
  return free.length?free[(seed>>>3)%free.length]:null
 }
 function takeShiny(){
@@ -512,31 +544,33 @@ function usePiece(a){
  case 'window':return notify({rain:'Rain on the glass',cloud:seasonOf()===3?'Snow is falling outside':'Soft grey clouds today',wind:'Leaves are blowing past'}[weatherAt()]||{Night:'A quiet night',Dawn:'The sun is coming up',Day:'A lovely day out',Dusk:'The sun is going down'}[clockPhase()]);
  case 'easel':case 'photo':return notify(newestPhoto()?'Your newest photo':'Take a photo in Explore');
  case 'pen':return notify(!p?.name?'Nobody to play here yet':sleepAt(p,now())?p.name+' is asleep in its bay':p.name+' is having a wander');
+ case 'table':return baitTable(a)?show('jars'):notify('Jars and cuttings from the shop');
  case 'stool':case 'bench':case 'armchair':return;
  default:notify(name+(a.k==='tea'?'  /  A nice cup of tea':a.k==='glow'?'  /  Brightest at night':''))
  }
 }
 // ---- Arrange mode
-function startArranging(){arranging={pick:-1,at:null,undo:[]};fx('tap')}
+function startArranging(){camFree=true;arranging={pick:-1,at:null,undo:[]};fx('tap')}
 function rememberRoom(){let u=arranging?.undo;if(!u)return;u.push(JSON.stringify(roomNow().items));if(u.length>12)u.shift()}
 function movePiece(i,x,y){
  let r=roomNow(),a=r.items[i];if(!a||a.x===x&&a.y===y)return false;
- let [w,d]=pieceSize(a),b={...a,x:clamp(x,0,ROOM_W-w),y:a.y<0?-1:clamp(y,0,ROOM_D-d)};
- if(!pieceFits(r.items,b,i)){notify('No room there');return false}
- rememberRoom();a.x=b.x;a.y=b.y;settleShelf();settleSun();chime(560);save();return true
+ let [w,d]=pieceSize(a),b={...a,x:clamp(x,0,roomWide(r)-w),y:a.y<0?-1:clamp(y,0,ROOM_D-d)};
+ if(!pieceFits(r,b,i)){notify('No room there');return false}
+ rememberRoom();a.x=b.x;a.y=b.y;settleShelf();settleSun();showSpot(a);chime(560);save();return true
 }
 function dragPiece(d,x,y){
- let r=roomNow(),a=r?.items[d.piece];if(!a)return;let g=floorPlan(),[w,q]=pieceSize(a);
+ let r=roomNow(),a=r?.items[d.piece];if(!a)return;d.cam??=camX;d.px=x;d.py=y;let g=floorPlan(),[w,q]=pieceSize(a);
  if(!d.moved)return;arranging.pick=d.piece;
- arranging.at={x:clamp(a.x+round((x-d.sx)/18),0,ROOM_W-w),y:a.y<0?-1:clamp(a.y+round((y-d.sy)/g.th),0,ROOM_D-q)}
+ arranging.at={x:clamp(a.x+round((x-d.sx+camX-d.cam)/18),0,roomWide(r)-w),y:a.y<0?-1:clamp(a.y+round((y-d.sy)/g.th),0,ROOM_D-q)}
 }
 function dropPiece(d){let at=arranging?.at;if(!at)return;arranging.at=null;movePiece(d.piece,at.x,at.y)}
 function turnPiece(){
  let r=roomNow(),i=arranging.pick,a=r.items[i];if(!a)return;
+ if(a.k==='table'&&!menuShut('Bait')){rememberRoom();if(a.off)delete a.off;else a.off=true;chime(620);notify(a.off?'Jars and cuttings on show':'Live bait on show');return save()}
  if(!pieceInfo(a.k)[7])return notify('It looks the same turned');
  let b={...a};if(b.f)delete b.f;else b.f=true;
- let [w,d]=pieceSize(b);b.x=clamp(b.x,0,ROOM_W-w);if(b.y>=0)b.y=clamp(b.y,0,ROOM_D-d);
- if(!pieceFits(r.items,b,i))return notify('No room to turn');
+ let [w,d]=pieceSize(b);b.x=clamp(b.x,0,roomWide(r)-w);if(b.y>=0)b.y=clamp(b.y,0,ROOM_D-d);
+ if(!pieceFits(r,b,i))return notify('No room to turn');
  rememberRoom();r.items[i]=b;settleShelf();chime(620);save()
 }
 function storePiece(){let r=roomNow(),i=arranging.pick;if(!r.items[i]||builtIn(r.items[i].k))return;rememberRoom();let [a]=r.items.splice(i,1);settleShelf();settleRack();settleSun();arranging.pick=-1;fx('tap');notify(pieceInfo(a.k)[0]+' stored');save()}
@@ -544,28 +578,57 @@ function undoRoom(){let u=arranging.undo.pop();if(!u)return;roomNow().items=JSON
 function arrangeBar(r){
  let on=!!r.items[arranging.pick],y=H-40;
  if(builtIn(r.items[arranging.pick]?.k)){let k=r.items[arranging.pick].k,to=k==='sunshelf'?-1:nextShelfRoom(k);btn(to<0?'Move room':'To '+interiorRooms[to][0].toLowerCase(),X-92,y,90,32,sendShelf,to<0?'off':'gold')}
- else if(on){btn('Turn',X-92,y,44,32,turnPiece,pieceInfo(r.items[arranging.pick].k)[7]?'gold':'off');btn('Store',X-46,y,44,32,storePiece,'gold')}
- else{btn('Furnish',X-92,y,48,32,()=>openFloorShop(furnishTab>5?0:furnishTab),'green');btn('Style',X-42,y,40,32,()=>openFloorShop(6),'gold')}
- btn('Undo',X,y,44,32,undoRoom,arranging.undo.length?'gold':'off');btn('Done',X+46,y,46,32,()=>{arranging=null;fx('tap')},on?'green':'dark')
+ else if(on){btn(r.items[arranging.pick].k==='table'&&!menuShut('Bait')?'Show':'Turn',X-92,y,44,32,turnPiece,pieceInfo(r.items[arranging.pick].k)[7]?'gold':'off');hits.at(-1).label='Turn';btn('Store',X-46,y,44,32,storePiece,'gold')}
+ else{btn('Furnish',X-92,y,46,32,()=>openFloorShop(furnishTab>5?0:furnishTab),'green');btn('Style',X-45,y,34,32,()=>openFloorShop(6),'gold');btn('Size',X-10,y,30,32,()=>openSize(),'gold');if(sizeNew())callMark(X+14,y-7,'New')}
+ btn('Undo',on?X:X+21,y,on?44:34,32,undoRoom,arranging.undo.length?'gold':'off');btn('Done',on?X+46:X+56,y,on?46:36,32,()=>{arranging=null;fx('tap')},on?'green':'dark')
 }
 function floorKey(k){
  if(k==='Escape'){if(!arranging)return false;if(arranging.pick>=0)arranging.pick=-1;else arranging=null;return true}
  let step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!step||roomID>=interiorData().rooms.length)return false;
  if(arranging){let a=roomNow().items[arranging.pick];if(!a)return false;movePiece(arranging.pick,a.x+step[0],a.y<0?-1:a.y+step[1]);return true}
- let m=folk.find(f=>f.id===6);if(!m)return false;m.sit=false;m.seat=null;let x=round(m.x)+step[0],y=round(m.y)+step[1];if(!blocked(roomNow(),x,y))m.path=[[x,y]];return true
+ let m=folk.find(f=>f.id===6);if(!m)return false;m.sit=false;m.seat=null;camFree=false;camGo=null;let x=round(m.x)+step[0],y=round(m.y)+step[1];if(!blocked(roomNow(),x,y))m.path=[[x,y]];return true
 }
 // ---- Buying, selling and storage
+// ---- Making a room wider. The page lists every open room, and what the next step costs.
+const sizeStep=r=>WIDEN[r?.wide||0],sizeNew=()=>!!state.interior&&!state.interior.sized&&reputation()>=WIDEN[0][1];
+function openSize(){interiorData().sized=true;show('roomsize')}
+function widenRoom(i){
+ let r=interiorData().rooms[i],q=sizeStep(r);if(!q)return false;
+ if(reputation()<q[1]){notify('Opens at shop rank '+q[1]);return false}
+ if(state.coins<q[0]){notify('Save '+(q[0]-state.coins)+' more coins');return false}
+ state.coins-=q[0];r.wide=(r.wide||0)+1;settleShelf();settleRack();settleSun();if(arranging)arranging.undo=[];fanfare('grand');notify('The '+interiorRooms[i][0].toLowerCase()+' is wider!');save();return true
+}
+function sizeView(){
+ let d=interiorData(),y=modalBox(80+d.rooms.length*62+33,'Room size'),x=X-85;
+ textBlock('A wider room has more space to furnish. Walk to the side and the view follows you.',X,y+2,164,'b');
+ d.rooms.forEach((r,i)=>{
+ let v=y+38+i*62,q=sizeStep(r),shut=q&&reputation()<q[1],n=1+(r.wide||0);frame(x,v,170,59,'w','d','g');
+ txt(interiorRooms[i][0],x+8,v+8,'j','left');txt(roomWide(r)+' tiles wide',x+162,v+8,'c','right');
+ // The room from above, with the parts still to be built in outline.
+ for(let j=0;j<3;j++){let u=x+8+j*24,own=j<n;rect(u,v+24,23,24,own?'b':'p');rect(u+1,v+25,21,22,own?swatches[pick(0)][0]:'w');if(own){for(let a=0;a<3;a++)rect(u+1,v+31+a*7,21,1,'c');rect(u+1,v+25,21,3,'h')}else txt('+',u+12,v+33,'c')}
+ btn(!q?'As wide as it goes':shut?'Rank '+q[1]:'Extend',x+86,v+23,78,27,()=>{if(q)widenRoom(i)},!q||shut||state.coins<q[0]?'off':'green','',q&&!shut?q[0]:0);hits.at(-1).label='Extend '+interiorRooms[i][0].toLowerCase()
+ });
+ btn('Done',x,y+40+d.rooms.length*62,170,28,()=>hasBack()?goBack():dismiss(),'gold')
+}
+// ---- The table can show the live bait: three pots with what is really in the jars.
+const baitTable=a=>a.k==='table'&&!a.off&&!menuShut('Bait');
+function baitPot(k,x,y){
+ let n=state.insects?.jar[k]||0,s=sideSize(),small=fn=>fine(s<1?grain:1,fn);
+ rect(x-5,y-13,10,14,'k');rect(x-4,y-12,8,12,'#cfeee6');rect(x-4,y-4,8,4,['d','m','f'][k]);rect(x-4,y-4,8,1,['e','l','h'][k]);
+ small(()=>{for(let i=0;i<min(n,3);i++){let u=x+[0,-1.5,1.5][i]+(k===2?sin(T*5+i*2)*1.2:0),v=y-[5,8,10][i]+(k===2?cos(T*4+i)*1:0);spr(baitKinds[k].icon,u,v,s<1?s:.5)}});
+ rect(x-3,y-11,1,8,'w');rect(x-5,y-16,10,4,'k');rect(x-4,y-15,8,2,['r','l','s'][k]);rect(x-4,y-15,8,1,'w')
+}
 function onShow(k){return interiorData().rooms.reduce((n,r)=>n+r.items.filter(a=>a.k===k).length,0)}
 function inStore(k){interiorData();return pieceOwned(k)-onShow(k)}
 // Try the open middle of the room first, then anywhere it fits.
 function freeSpot(r,k){
- let a={k,x:0,y:0},[w,d]=pieceSize(a),list=[],wall=pieceLayer(a)===2;
- for(let y=wall?-1:0;y<=(wall?-1:ROOM_D-d);y++)for(let x=0;x+w<=ROOM_W;x++)list.push([abs(x+w/2-5)+abs(y+d/2-4),x,y]);
- list.sort((p,q)=>p[0]-q[0]);let at=list.find(([,x,y])=>pieceFits(r.items,{k,x,y}));return at&&{x:at[1],y:at[2]}
+ let a={k,x:0,y:0},[w,d]=pieceSize(a),list=[],wall=pieceLayer(a)===2,mid=r===roomNow()?round(camX/18)+5:5;
+ for(let y=wall?-1:0;y<=(wall?-1:ROOM_D-d);y++)for(let x=0;x+w<=roomWide(r);x++)list.push([abs(x+w/2-mid)+abs(y+d/2-4),x,y]);
+ list.sort((p,q)=>p[0]-q[0]);let at=list.find(([,x,y])=>pieceFits(r,{k,x,y}));return at&&{x:at[1],y:at[2]}
 }
 function placePiece(k){
  if(inStore(k)<1)return false;if(scene!=='floor')openFloor();let r=roomNow();if(!r||inStore(k)<1)return false;let at=freeSpot(r,k);if(!at){notify('No room for it here');return false}
- arranging??={pick:-1,at:null,undo:[]};rememberRoom();r.items.push({k,...at});arranging.pick=r.items.length-1;dismiss();chime(830);notify('Drag it into place');save();return true
+ arranging??={pick:-1,at:null,undo:[]};rememberRoom();r.items.push({k,...at});arranging.pick=r.items.length-1;showSpot({k,...at});dismiss();chime(830);notify('Drag it into place');save();return true
 }
 function buyPiece(k){
  let [name,cost,rank]=shopPieces[k],d=interiorData();

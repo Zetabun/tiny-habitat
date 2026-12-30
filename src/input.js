@@ -70,7 +70,7 @@ function updateDrag(x,y){
  if(!down)return;let d=down;gameMove(d,x,y);if(d.job){choreDrag(d,x,y);return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
- if(d.drag==='piece'&&arranging)dragPiece(d,x,y);
+ if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
  if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
  if(d.drag==='tile'&&d.moved)layGround(d)
@@ -85,6 +85,7 @@ canvas.onpointerup=e=>{
  if(flicked(d,x,y)){nextTank(x<d.sx?1:-1);draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
+ if(d.drag==='floor'&&d.moved&&abs(x-d.sx)>5&&camMax()&&(arranging||camX!==d.cam)){hover=-1;draw();return}
  if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
  if(d.laid){}else if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){
  if(place(tank(),tool,hover)){fx(tool==='water'?'pour':'leaves');dust(...tileDust(hover));chime(620);if(tool!=='pack'&&!left(tank(),tool))tool=''}

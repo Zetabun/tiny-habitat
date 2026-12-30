@@ -116,9 +116,9 @@ function run(){
  // Things do what their descriptions say.
  {let d=floorOpen({coins:99999});let r=roomNow();r.items=[];for(let k of pieces)d.owned[k]=1;let put=k=>{r.items=[];r.items.push({k,...freeSpot(r,k)});arranging=null;panel='';folk=[];draw();return r.items[0]};
  for(let k of ['lamp','stove']){let a=put(k);tap(shopPieces[k][0]);assert.equal(a.off,true);ok();tap(shopPieces[k][0]);assert(!a.off);ok()}
- for(let [k,p] of [['books','book'],['finds','finds'],['chart','status']]){put(k);tap(shopPieces[k][0]);assert.equal(panel,p);dismiss();assert.equal(scene,'floor')}
+ for(let [k,p] of [['books','book'],['finds','finds'],['chart','status'],['table','jars']]){put(k);tap(shopPieces[k][0]);assert.equal(panel,p);dismiss();assert.equal(scene,'floor')}
  put('clock');tap('Clock');assert(toast.includes('12:00'));put('music');tap('Music box');assert(tuneUntil>T);draw();tap('Music box');assert.equal(tuneUntil,0);
- for(let k of pieces)if(pieceLayer({k})&&!['books','finds','chart'].includes(k)){put(k);tap(shopPieces[k][0]);assert.equal(panel,'',k)}
+ for(let k of pieces)if(pieceLayer({k})&&!['books','finds','chart','table'].includes(k)){put(k);tap(shopPieces[k][0]);assert.equal(panel,'',k)}
  let t=tank(),p=makePet({...rollCritter('Frog'),breed:0},clock);Object.assign(p,{name:'Fern',born:noon-3*DAY});t.pet=p;entry(p);routine(t,p);initLife(p);put('pen');tap('Playpen');assert(toast.includes('wander'));clock=noon+11*HR;draw();tap('Playpen');assert(toast.includes('asleep'));clock=noon}
  console.log('Daily find and every use passed');
  // ---- Damaged saves are refused, and good ones come back exactly.

@@ -164,5 +164,6 @@ function furnishView(){
  }
  hearts(x+7,y+288,cosyLevel());hit('How cosy it is',x,y+275,56,25,()=>show('cosy'));
  btn('',X-28,y+275,26,26,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
- btn('See the floor',X,y+275,86,26,()=>{if(scene==='floor')dismiss();else openFloor()},'gold')
+ btn('Size',X,y+275,32,26,openSize,'gold');if(sizeNew())callMark(X+26,y+269,'New');
+ btn('See it',X+34,y+275,52,26,()=>{if(scene==='floor')dismiss();else openFloor()},'gold');hits.at(-1).label='See the floor'
 }

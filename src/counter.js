@@ -10,7 +10,7 @@ function drift(x,y,w,h,n=12,s=seasonOf()){
  else{let c=['#df7f32','#d25f42','#f3cf55','#b54f2b'][i%4];rect(u,v,sin(T*3+i)>0?3:2,2,c);dot(u+(sin(T*3+i)>0?3:-1),v+1,'#85502b')}
  }
 }
-function bunting(y,n=11){for(let i=0;i<n;i++){let x=X-7*(n-1)+i*14,v=y+3+round(8*sin(i*Math.PI/(n-1)));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}}
+function bunting(y,n=11,mid=X){for(let i=0;i<n;i++){let x=mid-7*(n-1)+i*14,v=y+3+round(8*sin(i*Math.PI/(n-1)));line(x-7,v,x+7,v,'k');for(let j=0;j<9;j++)rect(x-6+j*.65,v+j,13-j*1.4,1,['r','g','t','w'][i%4])}}
 // ---- The counter. Everything here is drawn at one pixel per pixel, back to front.
 // Bands of sky meet in a checkerboard, so the colours blend without soft edges.
 const skies={Day:['#45b4d8','#5cc8e2','#83dcec','#aeeaf0','#dcf6e6'],Dusk:['#5b4a86','#a75a80','#e57f6d','#f7ac59','#ffdc8c'],Night:['#12183f','#1a2452','#243564','#314a77','#416389'],Rain:['#566c80','#657d8f','#768f9d','#8aa3ab','#a3b9b9']};

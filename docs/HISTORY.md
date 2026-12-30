@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 75 · Wider rooms
+
+The user asked for more space on the shop floor and in the Sun room without changing how much is in view: the room should slide past as the keeper walks. They also asked for the live bait on show, free, on the table that was already there.
+
+- **Width** is `roomWide(room)`: 10 tiles, and 5 more for each step in `room.wide` (none, 1 or 2). A save without it stays as it was. `WIDEN` holds the prices and ranks: 250 coins at rank 2, then 450 at rank 4, for each room. The Snug has it too, as every room uses the same code.
+- **The view** is always 10 tiles. `camX` is how far it has moved to the right, and `floorPlan().l` is the left wall, so `cellPoint`, `cellAt` and `piecePoint` all follow it. Never work out a place in the room from `X` alone. `camX` is not saved.
+- **`moveCam`** keeps the keeper in the middle third. A drag along the floor looks around (`panRoom`) until the keeper next walks into view. While a piece is dragged near the side, the room moves on by itself. A drag that has nowhere left to go still changes room.
+- **Taps** in a wide room go through `roomHit`, which counts only the part in view, so nothing outside the frame can be tapped.
+- **A visitor out of view** has an arrow at the edge (`farCall`).
+- **The table** shows three pots with the real live bait once bait has opened (`baitTable`), and opens the jars. `off` on the piece brings back the jars and cuttings. Every shop starts with this table, so it costs nothing.
+
 ## Phase 74 · Tank sets and swiping
 
 The user agreed to themed sets, and asked for a swipe between tanks, a price for the incubator, and a shop floor shelf that matches the one in Bays.

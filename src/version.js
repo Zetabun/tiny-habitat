@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.74.0';
+const VERSION='0.75.0';
 const CHANGES=[
+ ['0.75.0','Wider rooms',[
+  'Make any room wider, twice. Tap Arrange, then Size. The view follows as you walk.',
+  'Drag along the floor to look around a wide room. An arrow points to who needs help.',
+  'The table on the shop floor now shows your live bait. Tap it to open the jars.',
+  'Prefer the old jars and cuttings? Pick the table in Arrange, then tap Show.']],
  ['0.74.0','Tank sets and swiping',[
   'Sixteen themed tank sets to finish. Each one earns a brass plaque and coins, once.',
   'Swipe across the glass to visit your next tank.',
