@@ -181,8 +181,9 @@ function sideTank(t,x,y,w,h){
  for(let i of sidePlants(t,wide>40?12:8)){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
  if(c.lamp){rect(l+wide-9,top,1,3,'k');rect(l+wide-12,top+3,7,3,'r');rect(l+wide-11,top+6,5,1,'g');alpha(.25,()=>{for(let j=0;j<deep-ground-4;j++)rect(l+wide-11-floor(j/3),top+7+j,5+2*floor(j/3),1,'g')})}
  for(let v of t.pet?t.mate?[t,partnerView(t)]:[t]:[]){
- let m=motion(v,false),p=v.pet,rows=sprites[idOf(p)]||[],half=Math.ceil((rows[0]?.length||14)*s/2),tall=rows.length*s/2;
+ let m=motion(v,false);if(m.under&&v.host)continue;let p=v.pet,rows=sprites[idOf(p)]||[],half=Math.ceil((rows[0]?.length||14)*s/2),tall=rows.length*s/2;
  let q=area(t),u=clamp(l+round((m.x-q.l-12)*wide/(q.w-24)),l+min(half,floor(wide/2)),l+wide-min(half,floor(wide/2))),low=floorY+3+round((m.y-q.top-11)/(q.h-20)*(ground-4)),up=profileOf(p.kind).mode==='fly'&&!m.sleep?deep*.3+sin(T*2)*2:m.lift/4;
+ if(m.under){small(()=>moundArt(u,floorY,sandyAt(t,moundTile(t)),s<1?.45:.7));txt('z',u+4,max(top+1,floorY-13),'w');continue}
  if(t.water){let roof=poolRoof(t);low=top+7+tall+round(clamp((m.y-roof)/(q.top+q.h-roof),0,1)*(deep-10-2*tall))+tall;up=0}
  else if(s<1)small(()=>oval(u,low,max(2,half-1),1,'#24152f55'));
  let mid=max(top+1+tall,low-tall-up);small(()=>petSprite(p,u,mid,s,m.flip,{},m.sleep));

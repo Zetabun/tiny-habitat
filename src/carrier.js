@@ -41,9 +41,11 @@ function homeTab(p,y){
  let t=state.tanks[homeBay],c=t?stats(t):stats(newTank(now())),fits=t&&eggFits(t,p.kind),pair=t&&canPair(t,p),join=t&&canJoin(t,p),free=t&&!t.pet&&!t.egg&&!t.gone;
  let what=!t?'No tank yet':t.gone?'Away':t.egg?'Egg inside':t.shoal?'Shoal of '+residents(t).length:t.mate?'Pair inside':t.pet?(t.pet.name||kindOf(t.pet)):'Empty';
  btn(bayName(homeBay)+'  /  '+what,X-85,y,170,21,()=>{homeBay=(homeBay+1)%max},'gold',max>1?'goto':'');hits.at(-1).label='Choose bay';
- eggNeeds(p.kind,c).forEach(([label,n,goal,low],i)=>{
- let v=y+25+i*21,ok=low?n<=goal:n>=goal;
- frame(X-85,v,170,20,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(label,X-76,v+6,'b','left');txt(n+' / '+(low?'max ':'')+goal+needUnit(label),X+76,v+6,ok?'j':'c','right')
+ // Too hot or too cold is a fifth line for some, so the lines close up to make room.
+ let needs=eggNeeds(p.kind,c),step=needs.length>4?17:21;
+ needs.forEach(([label,n,goal,low],i)=>{
+ let v=y+25+i*step,ok=low?n<=goal:n>=goal,m=step>17?6:4;
+ frame(X-85,v,170,step-1,ok?'#e1f3bc':'w',ok?'j':'d',ok?'m':'g');txt(label,X-76,v+m,'b','left');txt(n+' / '+(low?'max ':'')+goal+needUnit(label),X+76,v+m,ok?'j':'c','right')
  });
  let go=()=>changeView('home',homeBay),v=y+113;
  if(!t)btn('Buy tank',X-85,v,170,30,()=>{if(state.coins<TANK)return notify('Save '+(TANK-state.coins)+' more coins for a tank');state.current=homeBay;startTank()},state.coins<TANK?'off':'green','',TANK);

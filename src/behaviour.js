@@ -270,7 +270,7 @@ function elapsedText(ms){
 }
 function doing(t,p){
  let m=motion(t,false);
- if(m.sleep)return 'Sleeping';if(m.dining)return m.dining.drink?'Drinking':'Foraging';
+ if(m.sleep)return m.under?'Asleep below':'Sleeping';if(m.dining)return m.dining.drink?'Drinking':'Foraging';
  if(m.following)return 'Following you';
  if(m.inspect)return 'Investigating';
  if(m.responding)return 'At the glass';

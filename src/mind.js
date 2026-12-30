@@ -81,7 +81,7 @@ function recognise(t,i,n){
 }
 function currentWish(t,p,n){
  let m=p.mind;
- if(sleepAt(p,n))return 'I am curled up at '+tileName(t,p.nest)+'.';
+ if(sleepAt(p,n))return sleepsBelow(t,n)?'I am tucked up in my burrow.':'I am curled up at '+tileName(t,p.nest)+'.';
  if(p.food<30)return 'I could eat some '+favouriteFood(p).toLowerCase()+'.';
  if(p.drink<30)return 'I need fresh water to drink.';
  if(m.missing&&n-m.missing.at<=3*DAY)return 'I miss my '+stock[m.missing.k][0].toLowerCase()+'. Can we put it back?';

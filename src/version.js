@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.85.0';
+const VERSION='0.86.0';
 const CHANGES=[
+ ['0.86.0','Under the ground',[
+  'Critters that dig can now sleep in a burrow. A small mound and a sign show where.',
+  'Tap the mound, or Below in the corner of the tank, to see them curled up underground.',
+  'Worms and ladybird spiders always go down. Others choose a new place each time.',
+  'A big fish that is too cold no longer hides a need behind the button on its Home tab.']],
  ['0.85.0','Easier to find your way',[
   'Shop on the bar now takes you to your shop floor. Buy is where you get supplies.',
   'Your shop rank, goals and visitors are under More, in Rank.',

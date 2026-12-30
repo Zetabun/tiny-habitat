@@ -3,6 +3,7 @@ function youngAt(t,close=true){
  let b=t.young,A=area(t),all=footsteps.get(b);if(!all)footsteps.set(b,all={});
  let folk=t.mate?[t.pet,t.mate].sort((p,q)=>p.seed-q.seed||(p.gender>q.gender?1:-1)):[t.pet],i=folk[1]?floor((T+b.seed%40)/40)%2:0;
  let see=p=>motion(p===t.pet?t:partnerView(t),close),lead=folk[i],m=see(lead),o=folk[1]&&see(folk[1-i]);
+ if(m.under&&(!o||o.under))return {x:m.x,y:m.y,lift:0,flip:false,go:false,sleep:true,under:true,top:m.y,lead:m,fed:null};
  let half=sprites[b.kind][0].length/2,g=round(half+sprites[b.kind][0].length*petScale(lead)/2)-1,edge=Math.ceil(half)+3,slow=['slide'].includes(profileOf(b.kind).mode);
  let was=all[close],dt=was?T-was.T:9,cut=!was||dt<0||dt>1.5||was.t!==t;if(cut)was={x:0,y:0,log:[],flip:false};
  let log=was.log;if(cut||dt>0)log.push([T,m.x,m.y,m.lift||0,i]);while(log.length>1&&(log[0][0]<T-.8||log[0][4]!==i))log.shift();
@@ -23,7 +24,7 @@ function youngAt(t,close=true){
  return {x:round(x),y:round(y),lift:round(lift),flip,go,sleep:nap&&!go,top:min(m.y,o?.y??m.y),lead:{x:m.x,y:m.y-(m.lift||0)},fed:!nap&&!go&&(duo?m.duo.id===1:beat<5)?duo?(T%2.6)/2.6:beat/5:null}
 }
 function youngArt(t,k){
- let b=t.young,{x,y}=k,z=y-k.lift;
+ if(k.under)return;let b=t.young,{x,y}=k,z=y-k.lift;
  if(!floats(b))oval(x,y+5,6,2,'#12232e64');if(isFish(b.kind))fishArt(b,x,z+round(sin(T*2+1)*1.2),1,k.flip,k.sleep,k.go);else petSprite(b,x,z+(k.sleep?round(sin(T*2+1)*.6):0),1,k.flip,{},k.sleep);
  if(k.sleep)txt('z',x+4,z-13+sin(T+1),'w');
  else if(b.fresh){frame(x-7,z-26,15,15,'r','k','o');txt('!',x+1,z-22,'w')}
@@ -35,7 +36,7 @@ function youngArt(t,k){
 }
 function motion(t,close=true){
  let m=roam(t,close),q=swimmer(t.pet)&&poolOf(t);
- return joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m)
+ return tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m))
 }
 function depth(){
  let z=clamp(12+floor((H-354)*.28),12,34);
@@ -69,6 +70,8 @@ function board(t){
  let c=stats(t),{l,top,w:wide,h:tall,z:sky}=area(t);
  let z=depth(),ridge=Y-68-z;
  glass(X-85,ridge-10,170,147+z);
+ if(belowNow(t)){lens=null;belowView(t);rim(X-85,ridge-10,170,147+z);for(let d of [-1,1]){let u=X+d*90;fern(u,Y+72,5,d+637);bloom(u,Y+62,d>0?'i':'g')}belowButton(t);return}
+ if(belowTank)belowTank=null;
  let build=tool&&(!['drink','brush','food'].includes(tool));
  moveLens(t,build);inside(()=>paintHabitat(t,c,build,false));
  rim(X-85,ridge-10,170,147+z);
@@ -91,8 +94,8 @@ function board(t){
  for(let q of group)if(q.y>=m1.y)met.push([q,shoalArt(q)]);
  if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
- if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>interact(t),tool?'':'pet');
- if(kid&&!build)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
+ if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>m1.under&&!tool?goBelow(t):interact(t),tool?'':'pet');
+ if(kid&&!build&&!kid.under)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
  }
 
  });
@@ -102,7 +105,7 @@ function board(t){
  if(t.egg&&!tool&&!watching&&!game)hit('Incubating egg',X-13,Y-15,26,28,()=>show('basket'));
  underGlass(t,c,build);if(!watching&&!game){mess(t,build);if(!tool&&!panel)spotMarker(t)}if(!game&&!tool&&!panel)digArt(t);
  });
- tankSigns(t,c);lensButton(t);
+ tankSigns(t,c);lensButton(t);belowButton(t);
  if(build)inside(()=>{
  placementGrid(t);let i=hover;
  if(['move','display','inspect'].includes(tool)){
@@ -127,7 +130,7 @@ function home(){
  trapBadge(X+34,2)
  }
  }else{frame(X-34,8,68,22,'c','b','e');txt(bayName(),X,15,'w')}
- if(!game&&!tankPanel().slim)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);tankSlide();if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
+ if(!game&&!tankPanel().slim)timeStrip(t);let c=stats(t);tankStatus(t,c);board(t);tankSlide();digSlide();if(game){activityLayer(t);return}controls(t,c);nav();if(!tool)drawLesson(t)
 }
 
 art('snip','kk......kk kDk....kDk .kDk..kDk. ..kDkkDk.. ...kCCk... ....kk.... .kkk..kkk. krorkkrork kr.rkk r.rk .kkk..kkk.'.replace('kk r','kkr'))
@@ -240,7 +243,7 @@ function petScale(p){
 }
 function animal(t){
  let A=area(t);
- let p=t.pet,m=motion(t),{x,y,lift,sleep,flip}=m,active=actionUntil>now(),k=p.kind;
+ let p=t.pet,m=motion(t);if(m.under)return underArt(t,m);let {x,y,lift,sleep,flip}=m,active=actionUntil>now(),k=p.kind;
  let stageID=ageFactor(p,now()),s=petScale(p),big=stageID===0?1:2,art=fn=>fine(s%1?grain*(eye?.s||1):1,fn),ill=p.health<40;
  // Keep the whole animal inside the glass.
  let half=sprites[idOf(p)][0].length*s/2;x=round(clamp(x,A.l+2+half,A.l+A.w-2-half));

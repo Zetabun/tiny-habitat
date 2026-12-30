@@ -9,8 +9,8 @@ function openPicture(kind,more={}){onCard={kind,...more};cardLook=kind==='critte
 const keepTip=t=>!wildStock().kept&&t.pet?.name&&now()-t.pet.born>DAY?[['You can keep a picture of '+t.pet.name+', or a moving one. Tap here to make it.',()=>openPicture('critter',{p:t.pet,t})]]:[];
 // Draws with another pen, as Watch mode shows it: no markers, tools or tap areas.
 function withPen(pen,size,at,fn){
- let was=[ctx,watching,tool,grain,eye,lens,T];
- try{ctx=pen;watching=true;tool='';grain=size;eye=lens=null;T=at;return fn()}finally{[ctx,watching,tool,grain,eye,lens,T]=was}
+ let was=[ctx,watching,tool,grain,eye,lens,T,picturing];
+ try{ctx=pen;watching=true;tool='';grain=size;eye=lens=null;T=at;picturing=true;return fn()}finally{[ctx,watching,tool,grain,eye,lens,T,picturing]=was}
 }
 function clipTo(x,y,w,h,fn){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();fn();ctx.restore()}
 // ---- The scenes, each in the window from 8,8 to 168,136.

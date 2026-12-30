@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 86 · Under the ground
+
+Asked for: a way to see below the soil for critters that burrow, and for those with more than one place to sleep to choose each night.
+
+- `underground.js` holds all of it. **Nothing is saved but the first-time page** (`state.intro.below`). A burrow follows from the ground in the tank and the critter's seed. It costs nothing, pays nothing and needs no care, so it can never become a chore.
+- **`burrowers` lists only kinds that really dig**, by `idOf`. The first idea also had the Moorish gecko, St Piran's hermit crab and yellow-tailed scorpion. No source showed them digging: they use cracks, walls and rock pools. So they stay on top, and so do the spiders that spin webs. The field cricket was added.
+- A burrow needs three tiles (`DIG`) of soil, coir or sand. With fewer, the critter sleeps on top as before and the keeper may suggest adding some.
+- **`picksBelow` is the choice.** `always` kinds go down each time. The rest go down about three times in five and never do the same more than four times running. `sleepNo` counts whole sleeps, so nobody moves at midnight. In a pair the one with the lower seed decides, so swapping them changes nothing.
+- `tuckIn` runs at the end of `motion`. It sets `under` and moves the sleeper to its mound, so everything that asks where a critter is agrees. **It leaves games and pictures alone** (`game`, `picturing`), so a photo still shows the critter.
+- `belowView` draws the slice of ground from the tiles in each column: soil, sand, damp, stones, ponds and roots. The still part is kept by `still` under `burrowKey`, which must hold anything new that changes it. Tools, games and Watch always show the top (`belowNow`).
+- Below is only for looking. Feeding, cleaning and building stay on top.
+- The Home tab of a caught critter had room for four needs. A big fish that is too cold or hot has five, and the last was behind the button. The lines now close up.
+- **Sources.** Earthworm: papers on *Lumbricus terrestris* from the University of Lancashire and the USDA. Ladybird spider: British Arachnological Society recording scheme. Field cricket: RSPB and Orthoptera Recording Scheme. Wood mouse: Mammal Society. Common toad: Woodland Trust, Canal & River Trust and Forestry Commission. Sand lizard: The Wildlife Trusts and Amphibian and Reptile Conservation. Scorpion: Animal Diversity Web. Hermit crab: MarLIN. The drake's barrow is from the poem *Beowulf*.
+- Left for later: tunnels that grow over time, and small things to find in the ground.
+
 ## Phase 85 · Easier to find your way
 
 From people trying the game: they tapped Shop to get back to the shop and landed on a page for buying things, and Play in Care gave a heart where Play in Explore gave a game. Tank labels also left out everybody but the first critter.
