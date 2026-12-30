@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.75.1';
+const VERSION='0.75.2';
 const CHANGES=[
+ ['0.75.2','Hundreds of new names',[
+  'New critters are offered far more names, and each species has some of its own.',
+  'A name is not offered again while your shop, family trees or old friends use it.',
+  'Idea on the naming page picks from all of them. Moonlit critters get night names.']],
  ['0.75.1','Small fixes',[
   'The screen no longer loses its buttons while you drag an item to a new tile.',
   'A full shelf of tanks in Bays moves more smoothly, above all on older phones.',

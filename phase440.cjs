@@ -108,7 +108,7 @@ function run(){
  // ---- A new critter's page says what each fact is about, and no page shows a bare percentage for a colour.
  {assert.deepEqual(coatOdds.map(oneIn),['2 in 3','1 in 4','1 in 11','1 in 40','1 in 400','1 in 400']);
  for(let coat=0;coat<6;coat++)for(let o of [{},{moonlit:true},{parents:['Pip','Fern']},{hatched:true}])for(let reward of [true,false]){let t=fresh(),p=wild('Woodlouse',{coat,...o});state.known=['Woodlouse'];t.pet=p;t.step=8;routine(t,p);p.reward=reward;entry(p);show('pet');
- assert(sees(p.moonlit?'Real colour':'Colour')&&sees('Traits')&&sees(coats[coat])&&sees('What will you call it?')&&has('Choose a name')&&has('Call it Morsel'));assert(!words.some(s=>/%/.test(s)&&/chance/.test(s)));if(coat===2&&!o.parents)assert(sees('Rare find! Only 1 in 11 in the wild.'));if(reward&&!coat)every(layout);else layout();
+ assert(sees(p.moonlit?'Real colour':'Colour')&&sees('Traits')&&sees(coats[coat])&&sees('What will you call it?')&&has('Choose a name')&&has('Call it '+freshName(p)));assert(!words.some(s=>/%/.test(s)&&/chance/.test(s)));if(coat===2&&!o.parents)assert(sees('Rare find! Only 1 in 11 in the wild.'));if(reward&&!coat)every(layout);else layout();
  if(coat===3){p.name='Bob';openLook(p);assert(sees('1 in 40')||p.moonlit);assert(!words.includes('2.5%'));layout()}dismiss()}
  show('colours');assert(sees('1 in 11'));layout();dismiss();console.log('Naming page passed')}
  for(let [v,title,lines] of CHANGES){let n=lines.reduce((n,s)=>n+11*wrap(s,148).length+6,0);assert(n<=188,v+' is too long for its page: '+n)}

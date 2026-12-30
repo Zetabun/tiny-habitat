@@ -254,9 +254,15 @@ function petView(){
  let t=tank(),p=t?.pet;if(!p)return dismiss();
  residentSheet(t,p)
 }
-const petNames=['Pip','Biscuit','Clover','Pebble','Mochi','Sprout','Nutmeg','Bramble','Dot','Fig','Olive','Waffles','Bean','Marble','Peanut','Tansy','Juno','Widget','Moss','Pickle'];
+// Names that suit this critter, the best ones first. A Moonlit one likes a night name.
+const namesFor=p=>[species[p.kind][2],...kindNames[baseOf(p.kind)].split(' ')],
+ideasFor=p=>[...new Set([...(p.moonlit?moonlitNames:[]),...namesFor(p),...petNames])];
+const namedNow=p=>[...state.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name);
+// The offered name. It depends only on the critter's own seed, so it stays the same from one frame to the next.
+// Two in five come from the species' own list. Anyone in the shop, in the family trees or among old friends keeps their name to themselves.
 function freshName(p){
- let used=[...state.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name),own=species[p.kind][2],i=(p.seed||0)%petNames.length;
- return used.includes(own)?[...petNames.slice(i),...petNames.slice(0,i)].find(s=>!used.includes(s))||own:own
+ let now=namedNow(p),used=new Set([...now,...treeList().map(r=>r.name),...(state.friends||[]).map(f=>f.name)]),seed=floor(p.seed||0),own=namesFor(p),
+ first=p.moonlit&&seed%5<3?moonlitNames:seed%5<2?own:petNames,turn=l=>{let i=floor(seed/5)%l.length;return[...l.slice(i),...l.slice(0,i)]},all=[...turn(first),...turn(petNames),...turn(own)];
+ return all.find(s=>!used.has(s))||all.find(s=>!now.includes(s))||own[0]
 }
-function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:petNames,done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}
+function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:ideasFor(p).filter(s=>!namedNow(p).includes(s)),done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}

@@ -979,6 +979,50 @@ const bedFish=['Bullhead','Eel'],floats=p=>isFish(p.kind)&&!bedFish.includes(p.k
 const loners=['Eel'],isLoner=k=>loners.includes(k);
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 
+// Names. A new critter is offered one that nobody in the shop has had lately: see freshName in fieldbook.js.
+// Every name is 12 letters or fewer and stands in one list only. A new species needs a line of its own in kindNames.
+const petNames=`
+Acorn Alder Almond Amber Apple Apricot Archie Ash Aspen Aster Bagel Barley Basket Bean Beetroot Bertie Betty Bilberry Birch Biscuit Blossom Bluebell Bobbin Bonnie Bracken
+Bramley Briar Brioche Bubbles Buckley Bunty Burdock Button Cashew Catkin Cedar Chai Chestnut Chickpea Chip Chutney Cinnamon Clementine Cloud Clover Cocoa Conker
+Cookie Copper Cornflake Cosmo Cricklet Crouton Crumble Crumpet Custard Daisy Damson Dandy Dill Domino Doodle Dumpling Dusty Earl Edith Elder Ernie Fennel Fern Fidget Fig
+Flapjack Flint Florence Flossie Flora Freckle Fudge Fuzzy Gherkin Gilbert Ginger Gizmo Gorse Granola Gravy Gus Harebell Harriet Hattie Heather Henry Holly Honey Hopper
+Humphrey Iris Ivy Jasmine Jellybean Jigsaw Juniper Juno Kiwi Lavender Lemon Lentil Lettie Lilac Linden Lottie Lupin Maple Marble Marigold Marlow Marmalade Marrow Martha
+Maude Mimosa Minty Mittens Mochi Monty Moss Mulberry Muffin Mustard Myrtle Nettle Noodle Nugget Nutkin Nutmeg Oakley Oats Olive Onion Orla Oscar Pancake Pansy Parsley
+Parsnip Patch Peach Peanut Pecan Penny Pepper Percy Petunia Pickle Pippin Pistachio Plum Pocket Poppy Popcorn Porridge Posy Potato Primrose Pudding Pumpkin Quince Radish
+Raisin Ramble Reggie Rhubarb Ribbon Rocket Rosie Rowan Ruby Rufus Rusty Saffron Sage Sesame Sherbet Smudge Socks Sorrel Spud Sprout Squash Stanley Sultana Syrup Tansy
+Tapioca Teacup Teasel Thimble Thistle Thyme Tilly Toast Toffee Topsy Treacle Truffle Tulip Turnip Twiglet Vera Violet Waffles Walnut Walter Wicket Widget Wilbur Willow
+Winnie Wisteria Wobble Woody Yarrow Yoyo Zinnia Ziggy`.trim().split(/\s+/);
+const kindNames={
+ Woodlouse:'Armour Rollo Crumbs Barky Trundle Pebbledash Scuttle Boulder',
+ Snail:'Turbo Whirl Shelby Swirl Dawdle Helix Spiral Doorstep',
+ Cricket:'Fiddle Banjo Tempo Skipper Melody Twang Jingle Springer',
+ Ladybird:'Spotty Scarlet Cherry Dotty Rosehip Tuppence Paprika Speckle',
+ Frog:'Hopscotch Lily Croaker Boing Puddle Splosh Bogart Leapy',
+ 'Sand lizard':'Sandy Basker Dune Zigzag Sorbet Dash Mango Flicky',
+ Butterfly:'Flutter Silk Confetti Breeze Buddleia Meadow Tickle Kite',
+ Hedgehog:'Prickles Spike Conifer Snuffles Bristle Thorn Tumble Snout',
+ Newt:'Paddle Wiggle Isaac Mossy Brook Dabble Squidge Figgy',
+ Firefly:'Sparky Lantern Twinkle Beacon Flash Candle Glowbert Wick',
+ 'Field mouse':'Whiskers Nibbles Squeak Cheddar Pipkin Barleycorn Scamper Tippy',
+ Toad:'Wartley Grumble Mudge Stodge Mortimer Bumpy Gruff Gumboot',
+ Spider:'Webster Tangle Lacey Spindle Weaver Stitch Cobweb Gossamer',
+ Gecko:'Sticky Clamber Tiptoe Limpet Lime Echo Moonpie Suki',
+ 'Hermit crab':'Snips Nipper Sheldon Periwinkle Barnacle Scallop Sandcastle Pincer',
+ Scorpion:'Dusk Sizzle Onyx Sting Cactus Chilli Pharaoh Sable',
+ Axolotl:'Smiley Frill Blush Lagoon Dimples Feathers Bubblegum Pinky',
+ Earthworm:'Squiggle Linguine Digby Burrow Tunnel Loopy Spaghetti Mulch',
+ 'Moss sprite':'Lichen Thicket Mistle Dapple Hollow Glade Wisp Sprig',
+ 'Ember drake':'Scorch Kindle Coalie Smoulder Soot Charcoal Blaze Furnace',
+ Stickleback:'Thornton Pins Bodkin Needles Weedy Nestor Tack Spiny',
+ Minnow:'Glint Zippy Tiddler Shimmer Dart Sixpence Quicksilver Bolt',
+ Bullhead:'Rocky Gravel Rumble Bruno Grit Slate Mason Barney',
+ Perch:'Stripes Tiger Ripley Captain Bandit Finley Humbug Rudder',
+ 'Crucian carp':'Goldie Doubloon Treasure Honeycomb Saffy Sunbeam Florin Brass',
+ 'Arctic char':'Glacier Icicle Fjord Snowy Aurora Tundra Chilly Polar',
+ Eel:'Wriggles Slinky Streamer Sargasso Voyager River Sway Severn'
+};
+const moonlitNames='Luna Stardust Comet Nova Twilight Midnight Selene Eclipse Orion Halo Silver Celeste Stella Nebula Vega Lyra Starling Cosmos Moonbeam Skye'.split(' ');
+
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
@@ -1543,8 +1587,12 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.75.1';
+const VERSION='0.75.2';
 const CHANGES=[
+ ['0.75.2','Hundreds of new names',[
+  'New critters are offered far more names, and each species has some of its own.',
+  'A name is not offered again while your shop, family trees or old friends use it.',
+  'Idea on the naming page picks from all of them. Moonlit critters get night names.']],
  ['0.75.1','Small fixes',[
   'The screen no longer loses its buttons while you drag an item to a new tile.',
   'A full shelf of tanks in Bays moves more smoothly, above all on older phones.',
@@ -8994,12 +9042,18 @@ function petView(){
  let t=tank(),p=t?.pet;if(!p)return dismiss();
  residentSheet(t,p)
 }
-const petNames=['Pip','Biscuit','Clover','Pebble','Mochi','Sprout','Nutmeg','Bramble','Dot','Fig','Olive','Waffles','Bean','Marble','Peanut','Tansy','Juno','Widget','Moss','Pickle'];
+// Names that suit this critter, the best ones first. A Moonlit one likes a night name.
+const namesFor=p=>[species[p.kind][2],...kindNames[baseOf(p.kind)].split(' ')],
+ideasFor=p=>[...new Set([...(p.moonlit?moonlitNames:[]),...namesFor(p),...petNames])];
+const namedNow=p=>[...state.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name);
+// The offered name. It depends only on the critter's own seed, so it stays the same from one frame to the next.
+// Two in five come from the species' own list. Anyone in the shop, in the family trees or among old friends keeps their name to themselves.
 function freshName(p){
- let used=[...state.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone),t.gone?.young]),...carried()].filter(a=>a&&a!==p).map(a=>a.name),own=species[p.kind][2],i=(p.seed||0)%petNames.length;
- return used.includes(own)?[...petNames.slice(i),...petNames.slice(0,i)].find(s=>!used.includes(s))||own:own
+ let now=namedNow(p),used=new Set([...now,...treeList().map(r=>r.name),...(state.friends||[]).map(f=>f.name)]),seed=floor(p.seed||0),own=namesFor(p),
+ first=p.moonlit&&seed%5<3?moonlitNames:seed%5<2?own:petNames,turn=l=>{let i=floor(seed/5)%l.length;return[...l.slice(i),...l.slice(0,i)]},all=[...turn(first),...turn(petNames),...turn(own)];
+ return all.find(s=>!used.has(s))||all.find(s=>!now.includes(s))||own[0]
 }
-function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:petNames,done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}
+function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:ideasFor(p).filter(s=>!namedNow(p).includes(s)),done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}
 // Music, sound effects and nature sounds.
 // Rain, calls and taps are made on the spot. The audio context starts on a gesture, including after iOS interruption.
 let noiseBuffer=null,nextAmbience=0,nextCall=0;

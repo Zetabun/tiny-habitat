@@ -36,6 +36,50 @@ const bedFish=['Bullhead','Eel'],floats=p=>isFish(p.kind)&&!bedFish.includes(p.k
 const loners=['Eel'],isLoner=k=>loners.includes(k);
 const kinds=keys(species),materials=keys(stock),dateKey=t=>new Date(t).toDateString();
 
+// Names. A new critter is offered one that nobody in the shop has had lately: see freshName in fieldbook.js.
+// Every name is 12 letters or fewer and stands in one list only. A new species needs a line of its own in kindNames.
+const petNames=`
+Acorn Alder Almond Amber Apple Apricot Archie Ash Aspen Aster Bagel Barley Basket Bean Beetroot Bertie Betty Bilberry Birch Biscuit Blossom Bluebell Bobbin Bonnie Bracken
+Bramley Briar Brioche Bubbles Buckley Bunty Burdock Button Cashew Catkin Cedar Chai Chestnut Chickpea Chip Chutney Cinnamon Clementine Cloud Clover Cocoa Conker
+Cookie Copper Cornflake Cosmo Cricklet Crouton Crumble Crumpet Custard Daisy Damson Dandy Dill Domino Doodle Dumpling Dusty Earl Edith Elder Ernie Fennel Fern Fidget Fig
+Flapjack Flint Florence Flossie Flora Freckle Fudge Fuzzy Gherkin Gilbert Ginger Gizmo Gorse Granola Gravy Gus Harebell Harriet Hattie Heather Henry Holly Honey Hopper
+Humphrey Iris Ivy Jasmine Jellybean Jigsaw Juniper Juno Kiwi Lavender Lemon Lentil Lettie Lilac Linden Lottie Lupin Maple Marble Marigold Marlow Marmalade Marrow Martha
+Maude Mimosa Minty Mittens Mochi Monty Moss Mulberry Muffin Mustard Myrtle Nettle Noodle Nugget Nutkin Nutmeg Oakley Oats Olive Onion Orla Oscar Pancake Pansy Parsley
+Parsnip Patch Peach Peanut Pecan Penny Pepper Percy Petunia Pickle Pippin Pistachio Plum Pocket Poppy Popcorn Porridge Posy Potato Primrose Pudding Pumpkin Quince Radish
+Raisin Ramble Reggie Rhubarb Ribbon Rocket Rosie Rowan Ruby Rufus Rusty Saffron Sage Sesame Sherbet Smudge Socks Sorrel Spud Sprout Squash Stanley Sultana Syrup Tansy
+Tapioca Teacup Teasel Thimble Thistle Thyme Tilly Toast Toffee Topsy Treacle Truffle Tulip Turnip Twiglet Vera Violet Waffles Walnut Walter Wicket Widget Wilbur Willow
+Winnie Wisteria Wobble Woody Yarrow Yoyo Zinnia Ziggy`.trim().split(/\s+/);
+const kindNames={
+ Woodlouse:'Armour Rollo Crumbs Barky Trundle Pebbledash Scuttle Boulder',
+ Snail:'Turbo Whirl Shelby Swirl Dawdle Helix Spiral Doorstep',
+ Cricket:'Fiddle Banjo Tempo Skipper Melody Twang Jingle Springer',
+ Ladybird:'Spotty Scarlet Cherry Dotty Rosehip Tuppence Paprika Speckle',
+ Frog:'Hopscotch Lily Croaker Boing Puddle Splosh Bogart Leapy',
+ 'Sand lizard':'Sandy Basker Dune Zigzag Sorbet Dash Mango Flicky',
+ Butterfly:'Flutter Silk Confetti Breeze Buddleia Meadow Tickle Kite',
+ Hedgehog:'Prickles Spike Conifer Snuffles Bristle Thorn Tumble Snout',
+ Newt:'Paddle Wiggle Isaac Mossy Brook Dabble Squidge Figgy',
+ Firefly:'Sparky Lantern Twinkle Beacon Flash Candle Glowbert Wick',
+ 'Field mouse':'Whiskers Nibbles Squeak Cheddar Pipkin Barleycorn Scamper Tippy',
+ Toad:'Wartley Grumble Mudge Stodge Mortimer Bumpy Gruff Gumboot',
+ Spider:'Webster Tangle Lacey Spindle Weaver Stitch Cobweb Gossamer',
+ Gecko:'Sticky Clamber Tiptoe Limpet Lime Echo Moonpie Suki',
+ 'Hermit crab':'Snips Nipper Sheldon Periwinkle Barnacle Scallop Sandcastle Pincer',
+ Scorpion:'Dusk Sizzle Onyx Sting Cactus Chilli Pharaoh Sable',
+ Axolotl:'Smiley Frill Blush Lagoon Dimples Feathers Bubblegum Pinky',
+ Earthworm:'Squiggle Linguine Digby Burrow Tunnel Loopy Spaghetti Mulch',
+ 'Moss sprite':'Lichen Thicket Mistle Dapple Hollow Glade Wisp Sprig',
+ 'Ember drake':'Scorch Kindle Coalie Smoulder Soot Charcoal Blaze Furnace',
+ Stickleback:'Thornton Pins Bodkin Needles Weedy Nestor Tack Spiny',
+ Minnow:'Glint Zippy Tiddler Shimmer Dart Sixpence Quicksilver Bolt',
+ Bullhead:'Rocky Gravel Rumble Bruno Grit Slate Mason Barney',
+ Perch:'Stripes Tiger Ripley Captain Bandit Finley Humbug Rudder',
+ 'Crucian carp':'Goldie Doubloon Treasure Honeycomb Saffy Sunbeam Florin Brass',
+ 'Arctic char':'Glacier Icicle Fjord Snowy Aurora Tundra Chilly Polar',
+ Eel:'Wriggles Slinky Streamer Sargasso Voyager River Sway Severn'
+};
+const moonlitNames='Luna Stardust Comet Nova Twilight Midnight Selene Eclipse Orion Halo Silver Celeste Stella Nebula Vega Lyra Starling Cosmos Moonbeam Skye'.split(' ');
+
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];

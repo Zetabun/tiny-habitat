@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 75.2 · More names
+
+The user kept seeing the same names. Every new snail was offered Pip, every frog Basil, and only 20 others came after that.
+
+- `petNames` has over 200 names. `kindNames` gives every species eight of its own, and `moonlitNames` is for Moonlit critters. All are in `src/critters-data.js`.
+- `freshName` depends only on the critter's seed, so the button does not change from frame to frame. It leaves out every name in the shop, the family trees and among old friends.
+- A name has 12 letters or fewer and stands in one list only. `phase752.cjs` checks that, and that a new species has its line.
+- Nobody who has a name already is renamed.
+
 ## Phase 75.1 · A check of the whole game
 
 The user asked for another check of everything. Random play used to call the buttons directly, so it never dragged anything. This time it used real pointer events.

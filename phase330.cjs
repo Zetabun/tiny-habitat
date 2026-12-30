@@ -93,7 +93,7 @@ function run(){
  // The goal never asks for an area that is open.
  {fresh();let t=resident('Snail');state.known=kinds.slice(0,8);state.far=3;state.slots=3;state.tanks.push(newTank(clock),newTank(clock));assert(!nextGoal().s.includes('Heather'));state.far=0;assert(nextGoal().s.includes('9 species to open Heather hill'))}
  // Nobody is offered a name that is already taken.
- {let t=lone();t.pet.name=species.Snail[2];let p=caughtOne('Snail',{gender:'Male'}),a=freshName(p);assert(a!==t.pet.name&&petNames.includes(a));assert.equal(freshName(p),a);for(let i=0;i<petNames.length;i++)caughtOne('Frog').name=petNames[i];assert.equal(freshName(p),species.Snail[2],'Every name is taken');state.wild.carrier=[];assert.equal(freshName(caughtOne('Frog')),species.Frog[2])}
+ {let t=lone();t.pet.name=species.Snail[2];let p=caughtOne('Snail',{gender:'Male'}),a=freshName(p);assert(a!==t.pet.name&&ideasFor(p).includes(a));assert.equal(freshName(p),a);for(let s of ideasFor(p).slice(1))caughtOne('Frog').name=s;assert.equal(freshName(p),species.Snail[2],'Every name is taken');state.wild.carrier=[]}
  // Damaged records are refused.
  {let t=lone();setSeek(t);ok();for(let bad of [s=>s.wild.set.pair='x',s=>s.wild.set.pair=-1,s=>s.wild.seeks='a',s=>s.far=6,s=>s.far=-1,s=>s.far='2',s=>{s.wild.set.critter.gender='x'}]){let s=copy(state);bad(s);assert(!valid(s),bad)}}
  {let t=lone();let p=caughtOne('Snail',{gender:'Male'});p.meant=t.pet.seed;ok();p.meant=-1;assert(!valid(copy(state)));p.meant=99999;assert(!meantFor(p));ok()}
