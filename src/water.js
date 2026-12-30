@@ -77,3 +77,19 @@ function supplyWater(t){
 function buyFirstBarrel(){if(!state.noBarrel)return false;state.coins-=firstBarrel();delete state.noBarrel;state.rain=now();state.barrel=capacity();return true}
 function capacity(){return state.noBarrel?0:(reputation()>=3?5:3)+(state.bigBarrel?7:0)}
 function buyBarrel(){if(state.bigBarrel||state.noBarrel||state.slots<2||state.coins<BARREL)return false;state.coins-=BARREL;state.bigBarrel=true;return true}
+// ---- Where a pour comes from. The barrel is shared by the whole shop and refills for free. A jug is bought, and belongs to one tank.
+// state.pour is the player's choice, 'barrel' or 'jug'. Without one it is the barrel. When the chosen one is empty, the other steps in.
+const pourPick=()=>state.pour==='jug'?'jug':'barrel';
+function pourFrom(t){let jug=t.bag.water||0,free=state.barrel;return !jug&&!free?'':pourPick()==='jug'?jug?'jug':'barrel':free?'barrel':'jug'}
+function spendWater(t){let from=pourFrom(t);if(!from)return false;if(from==='jug')t.bag.water--;else state.barrel--;return true}
+const twoWaters=t=>(t.bag.water||0)>0&&state.barrel>0;
+// Two halves side by side, only while there really is a choice.
+function waterPick(t,x,y,w,h=17){
+ if(!twoWaters(t))return false;
+ let half=floor((w-2)/2),from=pourFrom(t);
+ [['barrel','Barrel',state.barrel],['jug','Jug',t.bag.water]].forEach(([id,name,n],i)=>{
+  let u=x+i*(w-half),on=from===id,s=name+' '+n;frame(u,y,half,h,on?'j':'p',on?'n':'d',on?'m':'w',2);txt(tw(s)>half-6?name[0]+' '+n:s,u+half/2,y+floor((h-8)/2)+1,on?'w':'b');
+  hit('Use the '+(id==='jug'?'jug':'rain barrel'),u,y-3,half,h+6,()=>{state.pour=id;fx('tap');save()})
+ });
+ return true
+}

@@ -25,7 +25,7 @@ function buyFilter(t){
 function changeWater(t){
  if(!t?.water)return false;if((t.soiling||0)<5){notify('The water is clean');return false}
  if(!left(t,'water')){notify('No water left. Jugs are in the Shop.');return false}
- if(t.bag.water)t.bag.water--;else state.barrel--;weekStep('pours');
+ spendWater(t);weekStep('pours');
  let fits=t.pet&&homeFits(t.pet.kind,stats(t),t.pet);t.soiling=max(0,t.soiling-CHANGE);changedAt=T;
  if(t.pet){thought(t.pet,now(),'Fresh water! That feels lovely.','drop',HR);historyEvent(t,now(),'drop','Changed some of the water.','water',HR);if(!fits&&homeFits(t.pet.kind,stats(t),t.pet))t.pet.fun=min(100,t.pet.fun+5)}
  progress('care');fx('splash');chime(840);save();return true
@@ -302,7 +302,7 @@ function waterCareView(){
  txt(n+'% clean',x+66,y+41,'b','left');txt(rate>0?'Falling':n>=100?'Steady':'Clearing',x+162,y+41,rate>0?'c':'j','right');
  textBlock(n<CLOUDY?'Cloudy water is no fun'+(t.salt?'':' for fish')+'. It never makes them ill, but they grow more slowly until it clears.':rate>0?(t.salt?'Its animals':'Fish')+' cloud the water a little every hour. It needs to stay above 50%.':t.filter?'The filter is keeping up nicely.':t.pet?'The water is as clear as it can be.':'Fresh and ready. Once somebody moves in, it clouds the water a little every hour.',X,y+70,164,'b','center',10);
  btn(have?'Change some water':'Get water',x,y+105,170,32,()=>{if(!have)return openShop('water');changeWater(t)},n>95?'off':'green','drop');hits.at(-1).label='Change some water';
- txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
+ if(!waterPick(t,x+16,y+139,138,14))txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
  frame(x,y+155,170,64,t.filter?'#e8f4c8':'w',t.filter?'j':'d',t.filter?'m':'g');box(x+5,y+160,26,26,'c');box(x+6,y+161,24,24,'u');spr('filterBox',x+18,y+173);
  txt('Filter',x+37,y+160,'j','left');if(t.filter)txt('Running',x+164,y+160,'j','right');
  textBlock(t.filter?mess>2?'It is working hard. Clean the yellow markers to help it.':'Clears the water all day, even while you are away.':'Clears the water all day, even while you are away.',x+37,y+171,128,'b','left',10);

@@ -42,10 +42,10 @@ function run(){
  for(let kind of kinds)baitKinds.forEach((b,k)=>{let t=awake(kind),p=t.pet;insectary().jar=[2,2,2];let id='bait'+k,eats=b.eats.includes(kind);assert.equal(!!rows(t)[id],eats);assert.equal(giveMeal(t,id,27),eats);assert.equal(state.insects.jar[k],eats?1:2);assert.equal(p.food,eats?100:40);if(eats)assert(p.events.some(e=>e.s?.includes('live '+b.adult.toLowerCase())),kind);ok()});
  {let t=awake('Frog');insectary().jar=[1,0,0];grow(t,'log');assert.equal(bestMeal(t),'tank','Food that grows back goes first');t.pet.food=99;assert(!giveMeal(t,'bait0'));assert.equal(state.insects.jar[0],1,'Nothing is wasted on a full critter');assert(toast.includes('full'))}
  console.log('Meals for all twenty species passed');
- // ---- Drinks: the dish, then a jug, then the barrel, then a sip.
+ // ---- Drinks: the dish, then the free barrel, then a jug, then a sip.
  {let t=awake('Frog'),p=t.pet;state.barrel=2;t.bag.water=1;t.cells[40]={o:'dish',w:1,dry:clock+DAY};assert.equal(drinkFrom(t),'dish');assert(giveDrink(t));assert.equal(p.drink,100);assert.deepEqual([state.barrel,t.bag.water,t.cells[40].w],[2,1,1],'A dish is free');
  assert(!giveDrink(t));assert(toast.includes('Not thirsty'));dry(t);
- for(let left of [[2,0],[1,0],[0,0]]){p.drink=20;assert.equal(drinkFrom(t),'pour');assert(giveDrink(t));assert.equal(p.drink,100);assert.deepEqual([state.barrel,t.bag.water],left)}
+ for(let left of [[1,1],[0,1],[0,0]]){p.drink=20;assert.equal(drinkFrom(t),'pour');assert(giveDrink(t));assert.equal(p.drink,100);assert.deepEqual([state.barrel,t.bag.water],left)}
  p.drink=20;assert.equal(drinkFrom(t),'sip');assert(giveDrink(t));assert.equal(p.drink,SIP);assert(toast.includes('sip'));assert(!giveDrink(t));assert.equal(p.drink,SIP);assert(toast.includes('No water left'));ok();
  delete state.drunk;p.drink=20;assert.equal(drinkFrom(t),'first');assert(giveDrink(t));assert.equal(p.drink,100);assert.equal(state.barrel,0);p.drink=20;assert.equal(drinkFrom(t),'sip','Only the first is free');ok();
  t=awake('Scorpion');grow(t,'rock');t.cells[20].w=0;assert.equal(drinkFrom(t),'prey')}

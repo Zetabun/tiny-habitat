@@ -1673,8 +1673,13 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.83.0';
+const VERSION='0.84.0';
 const CHANGES=[
+ ['0.84.0','Choose your water',[
+  'With both a rain barrel and a jug to pour from, you now choose which one to use.',
+  'Tap Barrel or Jug while you water, on a dish or pond, or beside a water tank.',
+  'The free barrel goes first unless you say otherwise, so your jug lasts longer.',
+  'If one runs out, the other takes over by itself.']],
  ['0.83.0','Pictures to keep',[
   'Save any critter as a pixel art picture for your photos. Look for the camera on its page.',
   'Choose a portrait, a close up or the whole tank, or make a short moving GIF of it.',
@@ -2059,7 +2064,7 @@ function mended(s){
 function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)&&validLamps(s)&&validWater(s)&&validHomes(s)}
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
- return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validTree(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&validYard(s)&&validPond(s)&&validCrows(s)&&validGardenLife(s)&&validBeds(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
+ return s&&s.v===1&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validTree(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&validYard(s)&&validPond(s)&&validCrows(s)&&validGardenLife(s)&&validBeds(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.pour==null||s.pour==='barrel'||s.pour==='jug')&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&
  Array.isArray(s.known)&&s.known.every(k=>kinds.includes(k))&&Array.isArray(s.awards)&&Array.isArray(s.notes)&&Array.isArray(s.tanks)&&s.tanks.every(t=>t&&(t.sun==null||t.sun===true&&!large(t)))&&s.tanks.filter(t=>t.sun).length<=(s.sunny?.n||0)&&s.tanks.filter(t=>!t.sun&&!(s.rack&&large(t))).length<=s.slots&&(!s.rack||s.tanks.filter(large).length<=s.rack.n)&&s.tanks.every(t=>t&&num(t.last)&&num(t.paid)&&Array.isArray(t.history)&&t.history.every(item=>{let a=JSON.parse(item);return Array.isArray(a)&&a[0]?.length===t.cells.length&&a[0].every(x=>x&&typeof x==='object')&&materials.slice(0,13).every(k=>num(a[1][k]))&&num(a[2])&&num(a[3])})&&Array.isArray(t.chores)&&t.chores.every(a=>a&&t.cells[a.i]&&['Scoop','Trim','Rake','Mould','Algae','Refill','Weed','Trail','Wipe'].includes(a.name))&&Array.isArray(t.cells)&&[64,LARGE].includes(t.cells.length)&&materials.slice(0,13).every(k=>num(t.bag[k]))&&t.cells.every(c=>c&&(!c.g||layable(c.g))&&(!c.o||materials.includes(c.o))&&(c.ref==null||t.cells[c.ref]?.o==='pond'||bigHomes.includes(t.cells[c.ref]?.o)))&&(!t.pet||(kinds.includes(t.pet.kind)&&typeof t.pet.name==='string'&&Array.isArray(t.pet.awards)&&num(t.pet.energy)&&num(t.pet.health)&&num(t.pet.born)&&num(t.pet.food)&&num(t.pet.fun)&&num(t.pet.drink)))&&(!t.plan||kinds.includes(t.plan.kind)))
 }
 // storageBad protects a save that cannot be read. saveFailed is the time writing started to fail, and is retried.
@@ -3259,7 +3264,7 @@ function moveHelper(from,t,k){
 function fillHelper(t,k){
  let a=t.help[k],need=helperInfo.find(q=>q[0]===k)[4]-a.level;if(!need)return notify('Already full');
  let n=min(need,k==='mist'?left(t,'water'):state.coins);if(!n)return notify(k==='mist'?'No free pours. One fills every 4 hours':'Need more coins');
- if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++){if(t.bag.water)t.bag.water--;else state.barrel--}
+ if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++)spendWater(t)
  a.level+=n;fx(k==='mist'?'pour':'feed');notify(k==='mist'?'Added '+n+' pour'+(n===1?'':'s'):'Added '+n+' meal'+(n===1?'':'s'));save()
 }
 function fitName(s,w){while(tw(s)>w)s=s.slice(0,-1);return s}
@@ -3712,7 +3717,7 @@ function place(t,k,i,now=Date.now()){
  if(k==='feedplant'){t.fertiliser--;a.vigour=100;a.fed=now+DAY;if(a.o==='grass')a.growth=max(12,a.growth||0);notify('Plant fed! +1 greenery')}
  else if(k==='pack')pack(t,i);
  else{
- let free=takeGathered(k);if(free);else if(t.bag[k])t.bag[k]--;else state.barrel--;
+ let free=takeGathered(k);if(free);else if(k==='water')spendWater(t);else t.bag[k]--;
  if(layable(k)){a.g=k;a.placed=now}
  else if(k==='water'){
  if(leafy(b)){b.vigour=min(100,(b.vigour??90)+12)}
@@ -3802,7 +3807,7 @@ function itemPanel(t){
  let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water'),level=drink?waterLevel(t,a):0;
  let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':k==='dish'?!n?'Empty':level>TOPUP?'Full':level>.4?'Half full':'Nearly empty':drink?n+' of '+cap+' pours':n>1?'Muddy':loamy(a)||plant?wet?'Watered':'Dry':stock[k][0];
  frame(X-85,y,170,43,'w','d','g');if(k==='dish')spr(dishLook(t,a),X-62,y+22,2,false,n?{}:dryDish);else spr(k,X-62,y+22,2);
- let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
+ let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');if(wetWeed||!(!t.water&&(drink||plant||loamy(a)))||!waterPick(t,X-38,y+22,118))txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
  let value0=a.yieldPct||0,desc='',rate=bedRate(t,c,a,i,now());
  if(plant||food){
  let value=a.yieldPct||0;barLine(plant?'Growth':'Food',value,X-79,y+53);
@@ -4996,7 +5001,7 @@ function pourDrink(t){
  let from=drinkFrom(t);
  if(from==='first')state.drunk=true;
  if(from==='dish')drinkSome(t,t.cells.findIndex((_,i)=>waterSource(t,i)),now(),both(t).filter(p=>p.drink<=95).length);
- if(from==='pour'){weekStep('pours');if(t.bag.water)t.bag.water--;else state.barrel--}
+ if(from==='pour'){weekStep('pours');spendWater(t)}
  return from==='sip'?SIP:100
 }
 function giveDrink(t){
@@ -5090,11 +5095,11 @@ function controls(t,c){
  frame(X-87,y+5,33,h-11,'g','d','w');spr(id,X-70,y+h/2,2);
  hit('Drag '+tool,X-87,y+4,34,h-8,()=>{if(!careTool&&materials.includes(tool))return openSupplies(tool);show('care')},careTool?'':'held');
  let label=careTool?tool==='brush'?chore?chore[3]:'Clean':tool==='play'?'Play':tool==='drink'?'Drink'+(drinkFrom(t)==='pour'?'  ×'+left(t,'water'):''):mealRows(t).find(a=>a.id===serving)?.name||'Feed':packMode?'Pack up':stock[tool][0]+'  ×'+left(t,tool);
- txt(label,X-49,y+6,'b','left');
+ let picks=(tool==='water'||tool==='drink'&&drinkFrom(t)==='pour')&&waterPick(t,X-51,y+3,137,14);if(!picks)txt(tool==='water'&&pourFrom(t)==='barrel'?'Rain barrel  ×'+state.barrel:label,X-49,y+6,'b','left');
  let help=careTool?tool==='brush'?(chore?chore[0]:'Choose a yellow marker.'):tool==='food'?'Tap where to put the food.':'Tap your resident.':packMode?'Tap a tile to lift an item.':tool==='water'?'Pour on soil, plants or ponds.':tool==='pond'?'Green corners start a pond.':layable(tool)?firstBuild(t)&&nextSupply(t)!==tool?'Enough! Lay more or tap Done.':'Drag across the tank to lay it.':'Green marks show free spots.';
  if(hover>=0&&!careTool)help=down?.laid?'Keep going, or let go.':canPlace(t,tool,hover)||'Release to place.';
  if(!packMode&&!careTool&&!left(t,tool))help='Empty. Buy more in Shop.';
- txt(help,X-49,y+18,'k','left');
+ txt(help,X-49,y+(picks?21:18),'k','left');
  let v=y+h-25;
  btn('Done',X+41,v,46,20,()=>{tool=''});
  if(!careTool){btn('Pack',X-49,v,41,20,()=>{tool='pack'},'gold');if(!t.ever&&t.history.length)btn('Undo',X-5,v,42,20,()=>undo(t),'gold')}
@@ -5427,7 +5432,7 @@ function buyFilter(t){
 function changeWater(t){
  if(!t?.water)return false;if((t.soiling||0)<5){notify('The water is clean');return false}
  if(!left(t,'water')){notify('No water left. Jugs are in the Shop.');return false}
- if(t.bag.water)t.bag.water--;else state.barrel--;weekStep('pours');
+ spendWater(t);weekStep('pours');
  let fits=t.pet&&homeFits(t.pet.kind,stats(t),t.pet);t.soiling=max(0,t.soiling-CHANGE);changedAt=T;
  if(t.pet){thought(t.pet,now(),'Fresh water! That feels lovely.','drop',HR);historyEvent(t,now(),'drop','Changed some of the water.','water',HR);if(!fits&&homeFits(t.pet.kind,stats(t),t.pet))t.pet.fun=min(100,t.pet.fun+5)}
  progress('care');fx('splash');chime(840);save();return true
@@ -5704,7 +5709,7 @@ function waterCareView(){
  txt(n+'% clean',x+66,y+41,'b','left');txt(rate>0?'Falling':n>=100?'Steady':'Clearing',x+162,y+41,rate>0?'c':'j','right');
  textBlock(n<CLOUDY?'Cloudy water is no fun'+(t.salt?'':' for fish')+'. It never makes them ill, but they grow more slowly until it clears.':rate>0?(t.salt?'Its animals':'Fish')+' cloud the water a little every hour. It needs to stay above 50%.':t.filter?'The filter is keeping up nicely.':t.pet?'The water is as clear as it can be.':'Fresh and ready. Once somebody moves in, it clouds the water a little every hour.',X,y+70,164,'b','center',10);
  btn(have?'Change some water':'Get water',x,y+105,170,32,()=>{if(!have)return openShop('water');changeWater(t)},n>95?'off':'green','drop');hits.at(-1).label='Change some water';
- txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
+ if(!waterPick(t,x+16,y+139,138,14))txt(have?'Uses 1 pour. You have '+have+'.':'You have no water left.',X,y+142,'c');
  frame(x,y+155,170,64,t.filter?'#e8f4c8':'w',t.filter?'j':'d',t.filter?'m':'g');box(x+5,y+160,26,26,'c');box(x+6,y+161,24,24,'u');spr('filterBox',x+18,y+173);
  txt('Filter',x+37,y+160,'j','left');if(t.filter)txt('Running',x+164,y+160,'j','right');
  textBlock(t.filter?mess>2?'It is working hard. Clean the yellow markers to help it.':'Clears the water all day, even while you are away.':'Clears the water all day, even while you are away.',x+37,y+171,128,'b','left',10);
@@ -10225,6 +10230,22 @@ function supplyWater(t){
 function buyFirstBarrel(){if(!state.noBarrel)return false;state.coins-=firstBarrel();delete state.noBarrel;state.rain=now();state.barrel=capacity();return true}
 function capacity(){return state.noBarrel?0:(reputation()>=3?5:3)+(state.bigBarrel?7:0)}
 function buyBarrel(){if(state.bigBarrel||state.noBarrel||state.slots<2||state.coins<BARREL)return false;state.coins-=BARREL;state.bigBarrel=true;return true}
+// ---- Where a pour comes from. The barrel is shared by the whole shop and refills for free. A jug is bought, and belongs to one tank.
+// state.pour is the player's choice, 'barrel' or 'jug'. Without one it is the barrel. When the chosen one is empty, the other steps in.
+const pourPick=()=>state.pour==='jug'?'jug':'barrel';
+function pourFrom(t){let jug=t.bag.water||0,free=state.barrel;return !jug&&!free?'':pourPick()==='jug'?jug?'jug':'barrel':free?'barrel':'jug'}
+function spendWater(t){let from=pourFrom(t);if(!from)return false;if(from==='jug')t.bag.water--;else state.barrel--;return true}
+const twoWaters=t=>(t.bag.water||0)>0&&state.barrel>0;
+// Two halves side by side, only while there really is a choice.
+function waterPick(t,x,y,w,h=17){
+ if(!twoWaters(t))return false;
+ let half=floor((w-2)/2),from=pourFrom(t);
+ [['barrel','Barrel',state.barrel],['jug','Jug',t.bag.water]].forEach(([id,name,n],i)=>{
+  let u=x+i*(w-half),on=from===id,s=name+' '+n;frame(u,y,half,h,on?'j':'p',on?'n':'d',on?'m':'w',2);txt(tw(s)>half-6?name[0]+' '+n:s,u+half/2,y+floor((h-8)/2)+1,on?'w':'b');
+  hit('Use the '+(id==='jug'?'jug':'rain barrel'),u,y-3,half,h+6,()=>{state.pour=id;fx('tap');save()})
+ });
+ return true
+}
 // Settings, volumes, the change log page and Statistics.
 function settings(){
  let y=modalBox(345,'Settings');

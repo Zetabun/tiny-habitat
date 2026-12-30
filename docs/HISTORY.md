@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 84 · Choose your water
+
+Asked for: with both a barrel and a jug, let the player pick which water is used.
+
+- **`spendWater(t)` is the only place that takes a pour.** Watering, drinks, changing a water tank's water and filling the mister all call it. Each used to take from the jug first, so a full barrel gathered nothing while bought water was used up.
+- `state.pour` is the player's choice, `barrel` or `jug`, and is optional. Without it the barrel goes first, because it is free and refills. `pourFrom` gives the source for the next pour. When the chosen one is empty the other steps in, and the choice is kept for when it fills again.
+- `waterPick` draws the two halves, Barrel and Jug, each with its number. It only appears while both have water, so nobody is asked a question with one answer. It is on the tool card for Water and Drink, on the page of a dish, pond, plant or damp soil, and on a water tank's page.
+- The barrel is shared by the whole shop. A jug belongs to one tank, so its number changes from tank to tank.
+
 ## Phase 83 · Pictures to keep
 
 Asked for: a picture of a critter, family or month to keep in a phone's photos, and GIFs too.
@@ -958,7 +967,7 @@ Feed and Drink use what the player has. Adam asked for this, with free scraps an
   - Foraged scraps: always free, fill to `SCRAP` (55) and come round every `SCRAPWAIT` (2 hours). Hunger empties a critter from 55 in about two hours, so a longer wait would leave it with nothing.
 - For a day after scraps, hunger alone does not lower health (`kept` in `thrive`). Without this, people who play once a day saw average health fall from 75 to 48. Thirst and dirt still count.
 - The first meal of any critter is free and goes straight to the tank.
-- **`drinkFrom(t)`** gives the next source: its dish or pond, the shop's first free drink (`state.drunk`), a jug, the barrel, then a sip to `SIP` (50). A scorpion drinks from its prey. `drinkNote` puts it on the Care button.
+- **`drinkFrom(t)`** gives the next source: its dish or pond, the shop's first free drink (`state.drunk`), the barrel or a jug (Phase 84), then a sip to `SIP` (50). A scorpion drinks from its prey. `drinkNote` puts it on the Care button.
 - **Breakfast** uses the same meals and water. `t.plate` holds how full each will leave them. Without one, both are full, which is how older saves read.
 - **A treat** is a snack: 20% food and full fun, once every `TREATWAIT` (4 hours). It used to be a free full meal.
 - A pair shares one meal and one pour. `scrapAt` is set on both, so swapping them does not reset the wait.

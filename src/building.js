@@ -61,7 +61,7 @@ function place(t,k,i,now=Date.now()){
  if(k==='feedplant'){t.fertiliser--;a.vigour=100;a.fed=now+DAY;if(a.o==='grass')a.growth=max(12,a.growth||0);notify('Plant fed! +1 greenery')}
  else if(k==='pack')pack(t,i);
  else{
- let free=takeGathered(k);if(free);else if(t.bag[k])t.bag[k]--;else state.barrel--;
+ let free=takeGathered(k);if(free);else if(k==='water')spendWater(t);else t.bag[k]--;
  if(layable(k)){a.g=k;a.placed=now}
  else if(k==='water'){
  if(leafy(b)){b.vigour=min(100,(b.vigour??90)+12)}
@@ -151,7 +151,7 @@ function itemPanel(t){
  let wet=irrigated(t,i,now()),cap=k==='pond'?6:1,n=a.w||0,free=left(t,'water'),level=drink?waterLevel(t,a):0;
  let bad=hasJob(t,'Mould',i)||hasJob(t,'Algae',i),job=t.chores.find(j=>j.i===i),status=bad?'Needs cleaning':k==='dish'?!n?'Empty':level>TOPUP?'Full':level>.4?'Half full':'Nearly empty':drink?n+' of '+cap+' pours':n>1?'Muddy':loamy(a)||plant?wet?'Watered':'Dry':stock[k][0];
  frame(X-85,y,170,43,'w','d','g');if(k==='dish')spr(dishLook(t,a),X-62,y+22,2,false,n?{}:dryDish);else spr(k,X-62,y+22,2);
- let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
+ let wetWeed=plant&&t.water;txt(wetWeed&&!bad?a.vigour>=80?'Thriving':'Could be healthier':status,X+19,y+9,bad?'r':'j');if(wetWeed||!(!t.water&&(drink||plant||loamy(a)))||!waterPick(t,X-38,y+22,118))txt(wetWeed?'Needs no watering':'Water you have  '+free,X+19,y+25,'c');
  let value0=a.yieldPct||0,desc='',rate=bedRate(t,c,a,i,now());
  if(plant||food){
  let value=a.yieldPct||0;barLine(plant?'Growth':'Food',value,X-79,y+53);

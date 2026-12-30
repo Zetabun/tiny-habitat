@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.83.0';
+const VERSION='0.84.0';
 const CHANGES=[
+ ['0.84.0','Choose your water',[
+  'With both a rain barrel and a jug to pour from, you now choose which one to use.',
+  'Tap Barrel or Jug while you water, on a dish or pond, or beside a water tank.',
+  'The free barrel goes first unless you say otherwise, so your jug lasts longer.',
+  'If one runs out, the other takes over by itself.']],
  ['0.83.0','Pictures to keep',[
   'Save any critter as a pixel art picture for your photos. Look for the camera on its page.',
   'Choose a portrait, a close up or the whole tank, or make a short moving GIF of it.',

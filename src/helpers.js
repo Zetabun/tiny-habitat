@@ -42,7 +42,7 @@ function moveHelper(from,t,k){
 function fillHelper(t,k){
  let a=t.help[k],need=helperInfo.find(q=>q[0]===k)[4]-a.level;if(!need)return notify('Already full');
  let n=min(need,k==='mist'?left(t,'water'):state.coins);if(!n)return notify(k==='mist'?'No free pours. One fills every 4 hours':'Need more coins');
- if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++){if(t.bag.water)t.bag.water--;else state.barrel--}
+ if(k==='feed')state.coins-=n;else for(let i=0;i<n;i++)spendWater(t)
  a.level+=n;fx(k==='mist'?'pour':'feed');notify(k==='mist'?'Added '+n+' pour'+(n===1?'':'s'):'Added '+n+' meal'+(n===1?'':'s'));save()
 }
 function fitName(s,w){while(tw(s)>w)s=s.slice(0,-1);return s}
