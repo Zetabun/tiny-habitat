@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.75.0 · Phase 75 · 30 December 2026
+Game version 0.75.1 · Phase 75.1 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -30,7 +30,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `cloudRate` `fishArt` `riverScene` `bayFit` | Phase 49, Phase 48, Phase 46 | phase490 phase480 phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor tank-view | `lampLit` `buyLamp` `lampView` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
-| Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `cabinetRow` `nextTank` | Phase 13, Phase 34.2 | phase13 phase6 phase350 |
+| Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `cabinetRow` `nextTank` | Phase 13, Phase 34.2 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `chanceBy` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43, Phase 8, Phase 33 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42, Phase 14, Phase 33 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs and Moonlit blooms, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |

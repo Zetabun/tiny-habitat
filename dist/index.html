@@ -1543,8 +1543,12 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.75.0';
+const VERSION='0.75.1';
 const CHANGES=[
+ ['0.75.1','Small fixes',[
+  'The screen no longer loses its buttons while you drag an item to a new tile.',
+  'A full shelf of tanks in Bays moves more smoothly, above all on older phones.',
+  'Small layout fixes on the Water and Kinds pages.']],
  ['0.75.0','Wider rooms',[
   'Make any room wider, twice. Tap Arrange, then Size. The view follows as you walk.',
   'Drag along the floor to look around a wide room. An arrow points to who needs help.',
@@ -3532,7 +3536,7 @@ function moveItem(t,i,j){
  relocating=null;tool='';dust(...tileDust(j));notify('Moved '+stock[k][0]);save();return true
 }
 function placementHint(y,h){
- let label=tool==='move'?'Move '+stock[relocating.k][0]:tool==='display'?'Place your find':'Inspect tank';
+ let t=tank(),label=tool==='move'?'Move '+stock[relocating.k][0]:tool==='display'?'Place your find':'Inspect tank';
  frame(X-91,y,182,h,'w','d','g');txt(label,X-81,y+6,'j','left');
  txt(tool==='inspect'?'Tap any item or soil.':tool==='move'&&hover>=0?moveError(t,relocating.i,hover)||'Release to move.':'Try a green mark.',X-81,y+20,'b','left');
  btn('Cancel',X+32,y+h-26,52,22,()=>{tool='';relocating=null},'gold')
@@ -5310,7 +5314,7 @@ function waterTankView(){
 // Looking after the water.
 function waterCareView(){
  let t=tank();if(!t?.water)return dismiss();
- let n=round(100-(t.soiling||0)),y=modalBox(324,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
+ let n=round(100-(t.soiling||0)),y=modalBox(326,'Water'),x=X-85,rate=cloudRate(t,dirtIn(t)),mess=t.chores.length,have=left(t,'water');
  frame(x,y,170,62,'w','d','g');rect(x+5,y+6,52,50,'k');rect(x+6,y+7,50,48,'#d9f3ea');waterInk.slice(0,5).forEach((k,i)=>rect(x+6,y+14+i*8,50,9,k));ripples(x+6,y+14,50);
  if(t.pet)fishArt(t.pet,x+31,y+35+round(sin(T*1.7)*2),1,false,sleepAt(t.pet,now()));wetTint(t,x+6,y+15,50,40);bubble(x+14,y+50-round(T*8%30),1);
  txt(clearWord(n),x+66,y+8,n>=CLOUDY?'j':'r','left',2);rect(x+66,y+27,96,8,'b');rect(x+67,y+28,94,6,'p');rect(x+67,y+28,round(94*n/100),6,n>=CLOUDY?'q':'r');rect(x+67+round(94*CLOUDY/100),y+26,1,10,'k');
@@ -5504,7 +5508,7 @@ function seasonView(){
 }
 function seasonFoundView(){
  let q=seasonFinds[justFound];if(!q)return dismiss();
- let s=floor(justFound/4),n=seasonGot(s),done=n===4,k=seasonKeys[s],y=modalBox(done?308:262,(s===2?'An ':'A ')+seasonNames[s].toLowerCase()+' find!'),x=X-85,close=()=>show('wild');
+ let s=floor(justFound/4),n=seasonGot(s),done=n===4,k=seasonKeys[s],y=modalBox(done?310:264,(s===2?'An ':'A ')+seasonNames[s].toLowerCase()+' find!'),x=X-85,close=()=>show('wild');
  hits.at(-1).fn=close;
  seasonPicture(s,x+2,y+2,166,72);alpha(.55,()=>oval(X,y+38,30,30,'h'));spr(q[1],X,y+38+round(sin(T*2)),3);for(let i=0;i<7;i++)if(sin(T*3+i*1.7)>0)dot(X+round(cos(i*.9)*36),y+38+round(sin(i*.9)*28),'w');
  txt(q[0],X,y+83,'j','center',2);textBlock(q[2],X,y+106,160,'b');
@@ -7447,14 +7451,16 @@ function tag(x,y,price,owned=false,rope=23){
 }
 // Only habitat scenery is cached. Miniatures render the same layers and coordinates
 // as the open bay. Drawing them must never register controls or trigger observations.
+// Each picture is painted 8 times a second. They take turns, so a full shelf never paints them all in one frame.
 const shelfSurfaces=new WeakMap();
+let shelfTurn=0;
 function shelfSurface(t){
- let {l,top,w,h,z}=area(t),height=z+h+10,frameID=floor(T*8),phase=clockPhase(),scape=pick(4);
+ let {l,top,w,h,z}=area(t),height=z+h+10,phase=clockPhase(),scape=pick(4);
  let a=shelfSurfaces.get(t);
  if(!a){
- a={image:document.createElement('canvas')};a.image.width=w;shelfSurfaces.set(t,a)
+ a={image:document.createElement('canvas'),turn:shelfTurn++%3/3};a.image.width=w;shelfSurfaces.set(t,a)
  }
- if(a.frameID===frameID&&a.image.height===height&&a.w===w&&a.phase===phase&&a.scape===scape&&a.last===t.last)return a.image;
+ let frameID=floor(T*8+a.turn);if(a.frameID===frameID&&a.image.height===height&&a.w===w&&a.phase===phase&&a.scape===scape&&a.last===t.last)return a.image;
  if(a.image.height!==height)a.image.height=height;if(a.image.width!==w)a.image.width=w;
  let main=ctx;
  try{
@@ -15821,7 +15827,7 @@ function factCard(k,y){
  textBlock(count,X,v+37,154,'b');txt('Checked in December 2026',X,y+204,'c')
 }
 function redView(){
- let story=!mythic(redID),y=modalBox(326,redID),tabs=[['Status','Red List status page'],['Home','Where it lives'],...(story?[['Facts','Facts page']]:[])],w=floor((172-2*tabs.length)/tabs.length);factTab=min(factTab,tabs.length-1);
+ let story=!mythic(redID),y=modalBox(328,redID),tabs=[['Status','Red List status page'],['Home','Where it lives'],...(story?[['Facts','Facts page']]:[])],w=floor((172-2*tabs.length)/tabs.length);factTab=min(factTab,tabs.length-1);
  tabs.forEach(([s,label],i)=>{btn(s,X-85+i*(w+2),y-1,w,21,()=>factTab=i,factTab===i?'green':'gold');hits.at(-1).label=label});
  if(factTab===1)nativeCard(redID,y+27);else if(factTab)factCard(redID,y+26);else{
  petSprite({kind:redID,coat:0},X,y+42,2,false,met(redID)?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
@@ -15855,7 +15861,7 @@ function sortsView(){
  });
  let v=y+192;frame(x,v,170,48,n>3?'#e1f3bc':'#fff1b2',n>3?'j':'e','w');
  txt(known?n+' of 4 kinds found':'Not found yet',X,v+6,'j');
- textBlock(!known?'Find your first one on the Wildlife map. Then its other kinds can turn up too.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for a '+low+' may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
+ textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for a '+low+' may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
  txt('Pairs must be the same kind.',X,y+244,'c');
  btn('Wildlife map',x,y+255,112,25,()=>show('wild'),'green','leaf');btn('Done',X+29,y+255,56,25,dismiss,'gold')
 }
@@ -16039,7 +16045,7 @@ function historyView(){
 }
 // Good news from the story, four species at a time.
 function betterView(){
- let y=modalBox(103+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');
+ let y=modalBox(105+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');
  better.forEach(([k,a,b],i)=>{
  let v=y+15+i*46,q=groupFor(k);frame(X-85,v,170,44,'#e1f3bc','j','w');petSprite({kind:k,coat:0},X-66,v+21,1,false,{},false);
  txt(groupName(q),X+16,v+5,'b');txt(a?storyNames[a]:'Critical',X+16,v+17,storyInks[a]);txt(storyNames[b],X+16,v+29,'j');trendMark('up',X+16-round(tw(storyNames[b])/2)-13,v+29);

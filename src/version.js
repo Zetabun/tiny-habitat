@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.75.0';
+const VERSION='0.75.1';
 const CHANGES=[
+ ['0.75.1','Small fixes',[
+  'The screen no longer loses its buttons while you drag an item to a new tile.',
+  'A full shelf of tanks in Bays moves more smoothly, above all on older phones.',
+  'Small layout fixes on the Water and Kinds pages.']],
  ['0.75.0','Wider rooms',[
   'Make any room wider, twice. Tap Arrange, then Size. The view follows as you walk.',
   'Drag along the floor to look around a wide room. An arrow points to who needs help.',

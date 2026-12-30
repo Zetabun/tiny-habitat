@@ -240,7 +240,7 @@ function moveItem(t,i,j){
  relocating=null;tool='';dust(...tileDust(j));notify('Moved '+stock[k][0]);save();return true
 }
 function placementHint(y,h){
- let label=tool==='move'?'Move '+stock[relocating.k][0]:tool==='display'?'Place your find':'Inspect tank';
+ let t=tank(),label=tool==='move'?'Move '+stock[relocating.k][0]:tool==='display'?'Place your find':'Inspect tank';
  frame(X-91,y,182,h,'w','d','g');txt(label,X-81,y+6,'j','left');
  txt(tool==='inspect'?'Tap any item or soil.':tool==='move'&&hover>=0?moveError(t,relocating.i,hover)||'Release to move.':'Try a green mark.',X-81,y+20,'b','left');
  btn('Cancel',X+32,y+h-26,52,22,()=>{tool='';relocating=null},'gold')

@@ -70,14 +70,16 @@ function tag(x,y,price,owned=false,rope=23){
 }
 // Only habitat scenery is cached. Miniatures render the same layers and coordinates
 // as the open bay. Drawing them must never register controls or trigger observations.
+// Each picture is painted 8 times a second. They take turns, so a full shelf never paints them all in one frame.
 const shelfSurfaces=new WeakMap();
+let shelfTurn=0;
 function shelfSurface(t){
- let {l,top,w,h,z}=area(t),height=z+h+10,frameID=floor(T*8),phase=clockPhase(),scape=pick(4);
+ let {l,top,w,h,z}=area(t),height=z+h+10,phase=clockPhase(),scape=pick(4);
  let a=shelfSurfaces.get(t);
  if(!a){
- a={image:document.createElement('canvas')};a.image.width=w;shelfSurfaces.set(t,a)
+ a={image:document.createElement('canvas'),turn:shelfTurn++%3/3};a.image.width=w;shelfSurfaces.set(t,a)
  }
- if(a.frameID===frameID&&a.image.height===height&&a.w===w&&a.phase===phase&&a.scape===scape&&a.last===t.last)return a.image;
+ let frameID=floor(T*8+a.turn);if(a.frameID===frameID&&a.image.height===height&&a.w===w&&a.phase===phase&&a.scape===scape&&a.last===t.last)return a.image;
  if(a.image.height!==height)a.image.height=height;if(a.image.width!==w)a.image.width=w;
  let main=ctx;
  try{

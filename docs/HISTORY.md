@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 75.1 · A check of the whole game
+
+The user asked for another check of everything. Random play used to call the buttons directly, so it never dragged anything. This time it used real pointer events.
+
+- **Moving an item** used a name that did not exist (`placementHint`), from the first version on. While a finger or a mouse was over a tile, the picture stopped half way and the menu below was missing. It was the only undefined name in the whole script. To look for more, run ESLint's `no-undef` rule over the script in `dist/index.html`.
+- **The shelf in Bays** painted every small tank in the same frame, 8 times a second. Each one now has a turn (`shelfTurn`), so a frame paints about a third of them.
+- **A pressed button** sits one line lower, so a box needs 8 lines under its lowest button, not 7. Water, a species' status, a good news page and a season find were one short.
+- **`phase751.cjs`** drags, swipes, cancels and presses keys at random, always in the same order, and checks the save after every step.
+
 ## Phase 75 · Wider rooms
 
 The user asked for more space on the shop floor and in the Sun room without changing how much is in view: the room should slide past as the keeper walks. They also asked for the live bait on show, free, on the table that was already there.

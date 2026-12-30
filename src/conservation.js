@@ -159,7 +159,7 @@ function factCard(k,y){
  textBlock(count,X,v+37,154,'b');txt('Checked in December 2026',X,y+204,'c')
 }
 function redView(){
- let story=!mythic(redID),y=modalBox(326,redID),tabs=[['Status','Red List status page'],['Home','Where it lives'],...(story?[['Facts','Facts page']]:[])],w=floor((172-2*tabs.length)/tabs.length);factTab=min(factTab,tabs.length-1);
+ let story=!mythic(redID),y=modalBox(328,redID),tabs=[['Status','Red List status page'],['Home','Where it lives'],...(story?[['Facts','Facts page']]:[])],w=floor((172-2*tabs.length)/tabs.length);factTab=min(factTab,tabs.length-1);
  tabs.forEach(([s,label],i)=>{btn(s,X-85+i*(w+2),y-1,w,21,()=>factTab=i,factTab===i?'green':'gold');hits.at(-1).label=label});
  if(factTab===1)nativeCard(redID,y+27);else if(factTab)factCard(redID,y+26);else{
  petSprite({kind:redID,coat:0},X,y+42,2,false,met(redID)?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])),false);
@@ -193,7 +193,7 @@ function sortsView(){
  });
  let v=y+192;frame(x,v,170,48,n>3?'#e1f3bc':'#fff1b2',n>3?'j':'e','w');
  txt(known?n+' of 4 kinds found':'Not found yet',X,v+6,'j');
- textBlock(!known?'Find your first one on the Wildlife map. Then its other kinds can turn up too.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for a '+low+' may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
+ textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for a '+low+' may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
  txt('Pairs must be the same kind.',X,y+244,'c');
  btn('Wildlife map',x,y+255,112,25,()=>show('wild'),'green','leaf');btn('Done',X+29,y+255,56,25,dismiss,'gold')
 }
@@ -377,7 +377,7 @@ function historyView(){
 }
 // Good news from the story, four species at a time.
 function betterView(){
- let y=modalBox(103+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');
+ let y=modalBox(105+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');
  better.forEach(([k,a,b],i)=>{
  let v=y+15+i*46,q=groupFor(k);frame(X-85,v,170,44,'#e1f3bc','j','w');petSprite({kind:k,coat:0},X-66,v+21,1,false,{},false);
  txt(groupName(q),X+16,v+5,'b');txt(a?storyNames[a]:'Critical',X+16,v+17,storyInks[a]);txt(storyNames[b],X+16,v+29,'j');trendMark('up',X+16-round(tw(storyNames[b])/2)-13,v+29);

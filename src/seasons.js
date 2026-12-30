@@ -68,7 +68,7 @@ function seasonView(){
 }
 function seasonFoundView(){
  let q=seasonFinds[justFound];if(!q)return dismiss();
- let s=floor(justFound/4),n=seasonGot(s),done=n===4,k=seasonKeys[s],y=modalBox(done?308:262,(s===2?'An ':'A ')+seasonNames[s].toLowerCase()+' find!'),x=X-85,close=()=>show('wild');
+ let s=floor(justFound/4),n=seasonGot(s),done=n===4,k=seasonKeys[s],y=modalBox(done?310:264,(s===2?'An ':'A ')+seasonNames[s].toLowerCase()+' find!'),x=X-85,close=()=>show('wild');
  hits.at(-1).fn=close;
  seasonPicture(s,x+2,y+2,166,72);alpha(.55,()=>oval(X,y+38,30,30,'h'));spr(q[1],X,y+38+round(sin(T*2)),3);for(let i=0;i<7;i++)if(sin(T*3+i*1.7)>0)dot(X+round(cos(i*.9)*36),y+38+round(sin(i*.9)*28),'w');
  txt(q[0],X,y+83,'j','center',2);textBlock(q[2],X,y+106,160,'b');
