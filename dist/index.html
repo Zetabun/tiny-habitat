@@ -26,10 +26,10 @@ function alpha(a,fn){ctx.save();ctx.globalAlpha*=a;fn();ctx.restore()}
 function rng(seed){return (limit=1)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return floor(seed/4294967296*limit)}}
 const F={};
 function glyphs(str,patterns){patterns.split(' ').forEach((p,i)=>{let w=parseInt(p[0],16),rows=p.slice(1).match(/../g);F[str[i]]=[w,rows.map(a=>parseInt(a,16))]})}
-glyphs("ABCDEFGHIJKLMNOPQRSTUVWXYZ","50e11111f111111 51e11111e11111e 50f10101010100f 51e11111111111e 51f10101e10101f 51f10101e101010 50f10101311110f 51111111f111111 307020202020207 50702020202120c 511121418141211 51010101010101f 5111b1515111111 511191915131311 50e11111111110e 51e11111e101010 50e11111115120d 51e11111e141211 50f10100e01011e 51f040404040404 51111111111110e 511111111110a04 51111111515150a 511110a040a1111 511110a04040404 51f01020408101f")
-glyphs("abcdefghijklmnopqrstuvwxyz","400000e010f090f 408080e0909090e 400000708080807 401010709090907 4000006090f0807 40708080e080808 4000007090907010e 408080e09090909 101000101010101 3020002020202020204 40808090a0c0a09 202020202020201 500001a15151515 400000e09090909 400000609090906 400000e0909090e0808 4000007090909070101 300000304040404 40000070806010e 304040704040403 400000909090907 500001111110a04 50000111115150a 50000110a040a11 4000009090907010e 400000f0106080f")
-glyphs("0123456789","50e11131519110e 302060202020207 50e11010204081f 51e01010e01011e 502060a121f0202 51f10101e01011e 50e10101e11110e 51f010204080808 50e11110e11110e 50e11110f01010e")
-glyphs(" .,!?'-+/():%&×","200000000000000 101000000000001 20000000000010102 101010101010001 50e110102040004 101010000000000 300000007000000 50004041f040400 501010204081010 302040404040402 302010101010102 100000100000100 5191a0204080b13 50c12140815120d 50000110a040a11")
+glyphs("ABCDEFGHIJKLMNOPQRSTUVWXYZ","5040a11111f1111 51e12121e11111e 50e11101010110e 51c12111111121c 51f10101c10101f 51f10101c101010 50e11101711110e 51111111f111111 307020202020207 50702020212120c 511121418141211 51010101010101f 5111b1515111111 511191915131311 50e11111111110e 51e1111111e1010 50e11111115120d 51e1111111e1211 50e11100e01110e 51f040404040404 51111111111110e 51111110a0a0404 511111115151b11 511110a040a1111 511110a04040404 51f01020408101f")
+glyphs("abcdefghijklmnopqrstuvwxyz","400000601070907 408080a0d09090e 400000609080906 40101050b090907 4000006090f0807 40304040e040404 4000007090907010e 408080a0d090909 101000101010101 3010001010101010502 40808090a0c0a09 202020202020201 500001a15151515 400000a0d090909 400000609090906 400000e09090e080808 4000007090907010101 300000506040404 40000070806010e 302020702020203 400000909090b05 5000011110a0a04 50000111515150a 50000110a040a11 40000090909070106 400000f0204080f")
+glyphs("0123456789","50e11111111110e 302060202020207 50e11010608101f 50e11010601110e 51212121f020202 51f101e0101110e 50608101e11110e 51f010202040404 50e11110e11110e 50e11110f01020c")
+glyphs(" .,!?'-+/():%&×","200000000000000 101000000000001 20000000000010102 101010101010001 50e110106040004 101010000000000 300000007000000 50004041f040400 501010204081010 302040404040402 302010101010102 100000100000100 519190204081313 5040a0a0c15120d 50000110a040a11")
 glyphs('°','3020502');glyphs('©','73e415d515d413e');
 F['.']=[1,[0,0,0,0,0,0,1]];
 function tw(s){return [...String(s)].reduce((n,c)=>n+(F[c]||F['?'])[0]+1,-1)}
@@ -66,13 +66,13 @@ function spr(id,x,y,size=1,flip=false,swap={}){
  let width=Math.max(...rows.map(row=>row.length));x=round(x-width*size/2);y=round(y-rows.length*size/2);
  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){let k=row[i];if(k!=='.')rect(x+(flip?width-i-1:i)*size,y+j*size,size,size,swap[k]||k)}})
 }
-art('coin','...bbbbb... ..bgggggb.. .bghhhhggb. bghfeeeffgb bghfegedfgb bghfegedfgb bgffegedfeb bgffdddfefb .beffffeeb. ..beeeeeb.. ...bbbbb...')
-art('gear','....kkk.... .kk.kCk.kk. kCCkCDCkCCk kDCBCCCBCCk .kCCkkkCCk. kBCkDwDkCBk kCCkDwDkCCk kBCkDDDkCBk .kCCkkkCCk. kCBCCCCCBbk kBCkCCCkBCk .kk.kBk.kk. ....kkk....')
-art('sound','....kk..... ...kDk..k.. ..kDDk...k. kkDDCk.k..k kDDDCk..k.k kDDDCk..k.k kDDDCk..k.k kkDDCk.k..k ..kDDk...k. ...kDk..k.. ....kk.....')
-art('heart','.kkk..kkk. koookkooork kowooooork kooooooork .kooooork. ..kooork.. ...kork... ....kk....')
-art('drop','.....k..... ....kqk.... ....kqk.... ...kxqqk... ..kxqqqqk.. .kxwqqqqsk. .kwqqqqqsk. .kxqqqqqsk. .kqqqqqssk. ..ksssssk.. ...kkkkk...')
-art('leaf','.........kk ......kkkmk ....kkmmmlk ...kymmmllk ..kymmlmllk .kymmlmlljk .kmmlmlljk. .kmlmlljk.. ..jljjkk... .jk.kk..... jk.........')
-art('book','...kkkkkkkkk ..kccccccckk .kdeeeeeedck kdefeeefedck kdefhhfeedck kdefhhheedck kdefghfeedck kdefefeeedck kdefeeeeedck kdeeeeedddck kbbbbbbbbbbk kDwwwwwwwDk. kDDDDDDDDDkk .kkkkkkkkkk.')
+art('coin','...kkkkk... ..kghhhgk.. .khgffffgk. kghffdffefk khffddffefk kgffdddfefk kgfffdffefk kgffffffeek .kgffffeek. ..keeeeek.. ...kkkkk...')
+art('gear','....kkk.... .kk.kDk.kk. kDCkkCkkCBk kCCCCCCCCBk .kCCkkkCCk. .kCkgffkCk. kkCkfeekCkk kDCkfeekCBk kkCkeedkCkk .kCCkkkCBk. kCCCCCCCBBk kCBkkCkkBBk .kk.kkk.kk.')
+art('sound','.....kk.... ....kgk..k. kkkkhfk...k kffhhfk.k.k kfghffk..kk kfghffk..kk kfgfffk..kk keeeefk.k.k kkkkeek...k ....kek..k. .....kk....')
+art('heart','.kkk...kkk. kiiokkkoork kipoooooork kpooooooork .kooooorrk. ..kooorrk.. ...korrk... ....kkk....')
+art('drop','....kk..... ....kqk.... ...kwqk.... ...kwqqk... ..kxwqqk... ..kwqqqsk.. .kxwqqqssk. .kxqqqqszk. .kqxqqsszk. ..ksssszk.. ...kkkkk...')
+art('leaf','kkk........ kymkkk..... kmymllkk... .kmymlllk.. .kllymlllk. .kllljmlljk ..kllljmljk ..kkllljjk. ....kkkjjk. .......kkck .........kk')
+art('book','.kkkkkkkkkk. kzkttttttttk kzkvtttttttk kzktghhhhgtk kzktghjhhgtk kzktgjmjhgtk kzktghjhhgtk kzktghhhhgtk kzkttttttttk kzkttttttrtk kakaaaaaarak kwwwwwwwwrDk .kDDDDDDDrDk ..kkkkkkkrk.')
 art('map','kkkk.kkkk.kkk kmmmkhhhhkmmk kmmmkhhrhkmmk kmlmkhrrrkqmk kmmmkhhrhkqqk kmmlkhhchkmqk kqmmkhchhkmqk kqqmkchhhkmmk kmqmkhhhhkmlk kkkkkhhhhkkkk ....kkkkkk...')
 art('tankIcon','kkkkkkkkkkkkk kfffffffffffk kkkkkkkkkkkkk kuxxxxxxxxxxk kxwxxxxxxmxxk kxxxxxxxmmxxk kxxxxmxxxmxxk kllmlmllmlllk kdcddddcdddck kkkkkkkkkkkkk')
 art('armchair','..kkkkkkkk.. .kttttttttk. .ktvttttvtk. .kttttttttk. kkkttttttkkk ktkvvvvvvktk ktkvvvvvvktk kttttttttttk kaaaaaaaaaak kkkkkkkkkkkk .kk......kk.')
@@ -81,23 +81,23 @@ art('graphIcon','kkkkkkkkkkkk kwwwwwwwwwwk kwwwwwwwwjwk kwwwwwwwjwwk kwwwwjjjwww
 art('till','....kkkkk.... ....kuuuk.... ....kkkkk.... ..kkkkkkkkk.. .kehehehehek. .keeeeeeeeek. kkkkkkkkkkkkk kddddddddddck kddddkgkdddck kccccccccccck kkkkkkkkkkkkk')
 art('caller','...kkkkk... ..krrrrrk.. .krrrrrrrk. .kcpppppck. .kpkpppkpk. .kpppppppk. ..kpprppk.. ...kkkkk... ..ktttttk.. .ktttwtttk. .kkkkkkkkk.')
 art('clockIcon','...kkkkk... .kkwwwwwkk. .kwwwkwwwk. kwwwwkwwwwk kwwwwkwwwwk kwwwwkkkwwk kwwwwwwwwwk kwwwwwwwwwk .kwwwwwwwk. .kkwwwwwkk. ...kkkkk...')
-art('shop','....kkkkkk.... ..kkffffgfkk.. .kddedddedddk. .kwwrrwwrrwwk. kwwrrrwwrrrwwk kDDrrrDDrrrDDk .kkbbkkkkbbkk. .kfgffggffgfk. .kebbbggbbbek. .kebcbggbxbek. .kebgbggbbbek. .kebcbeeeeeek. kkkkkkkkkkkkkk')
-art('crate','..kk.k..kk.... .kymklkkllk... ..kjlkkljk.kk. kkkkkkkkkkkkkk kffffefffffffk kdddfdddfddddk .kkkbkkkbkkkk. .kefdfefdfefk. .kedfdedfdedk. .kedfdedfdedk. .kcccccccccck. .kkkkkkkkkkkk.')
-art('care','....kk..kk... ...kookkork.. ...kowooork.. ...koooorrk.. ....korrrk... .....krrk.... .kk...kk..kk. kppk.....kppk kpipkkkkkpppk .kpppppppppk. ..kpppppppk.. ...kkkkkkk...')
-art('bays','kkkkkk.kkkkkk kuxxxk.kuxxxk kxlmqk.kxqlmk kjlljk.kjljjk kkkkkk.kkkkkk ............. kkkkkk.kkkkkk kuxxxk.kuxxxk kxlmqk.kxqlmk kjlljk.kjljjk kkkkkk.kkkkkk')
-art('lock','...kkkkk... ..kDDDDDk.. .kDCkkkCDk. .kCk...kCk. .kCk...kCk. kkkkkkkkkkk kgggggggggk kffffbffffk kfffbbbfffk kffffbffffk keeeeeeeeek .kkkkkkkkk.')
-art('soil','....kkkkk... ...kDppppk.. ...kdddddk.. ..kpDDDDppk. .kpDppppppk. .kppppbjpppk kpppbblmbppk kppbjlmbpppk kpppbbppppdk kppppppppddk .kddddddddk. ..kkkkkkkk..')
-art('water','....kkkk.... ....kqqk.... ...kuxxskkk. ..kxxqxqskxk .kxwqqqqskxk .kxwqqqqskxk .kxwqqqqskxk .kqqqqqqskk. .kqqqqqssk.. .ksssssssk.. ..kkkkkkk...')
+art('shop','..kkkkkkkkkk.. .kffffffffffk. .kkkkkkkkkkkk. kttwwttwwttwwk kttwwttwwttwwk kaaDDaaDDaaDDk .kkkkkkkkkkkk. .kwwwwwwwkkkk. .kwkkkkkwkcck. .kwkxxqkwkcgk. .kwkxqqkwkcck. .kDkkkkkDkcck. kkkkkkkkkkkkkk')
+art('crate','....kk..kk.... ...kymkkmlkk.. ..kkmlklmjkrk. .klmkljkljkork kkkkkkkkkkkkkk khffffffffffek kkekkkkkkkkekk kfekeeeeeekedk kfekkkkkkkkedk kfekddddddkedk kkekkkkkkkkekk kkkkkkkkkkkkkk')
+art('care','...kk...kk... ..kiokkkook.. ..kooooorrk.. ...kooorrk... ....korrk.... .kkkkkrkkkkk. kvuuuuuuuuvtk kvttttttttttk .kvtttwtttak. .kttttttttak. ..kaaaaaaak.. ...kkkkkkk...')
+art('bays','kkkkkkkkkkkkk kxwxxxkxxxwxk kxxmxxkxqqxxk kllmmlkffgffk kkkkkkkkkkkkk keeeeeeeeeeek kkkkkkkkkkkkk kxxxxxxxwxxxk kxmxxmxxxxjxk kjjlljjlljjjk kkkkkkkkkkkkk')
+art('lock','...kkkkk... ..kwDDCBk.. ..kDkkkBk.. ..kCk.kBk.. .kkkkkkkkk. khggggggfek kgggkkkffek kgggkkkffek kgffgkfffek kgfffkffeek .kfffffeek. ..kkkkkkk..')
+art('soil','...kkk.kkk.. ..kbcbkbcbk. .kkcbbbcbbkk khhkkkkkkpHk kkwhhhppHHkk .kwhpppppHk. .kwjjjjjjHk. kwhjljmmjpHk kwpjlmmljpHk kwpjjjjjjpHk kppppppppHHk .kkkkkkkkkk.')
+art('water','...kkkkkkk.. ..kwuuuuuuk. kkkkxxxxxk.. k.kkwxqqsk.. k..kwqqqsk.. k.kwxqqqqsk. kkkwqqqqqsk. .kkxqqqqqsk. ..kxqqqqssk. ...ksssssk.. ...kkkkkkk..')
 art('twigs','.........kk.... .kk.....kedk.k. kedk...kedk.kfk kcedk.kedkkked. .kcedkedkkedck. ..kcefedkedkk.. ...kfeedcdk.... .kkfedkcedckkk. kfeedckkcedddek kedckk..kkccckk .kkk......kkk..')
 art('leaves','....kkk....... ...kgfek.kkk.. .kkkgfdekfgfk. kffkfedkfgedk. kgfekdkkfedckk kfeedkkgkdckfk .kedkkgfekkfgk ..kkkgfeedkfek .kookfeedkkedk krookkddkokkk. .krrrkkkroorrk ..kkkk..krrrk. .........kkk..')
-art('grass','......j...... .j....lj..jj. .jl..jlm.jm.. ..jm.jlmjml.j j.jmyjmmmljl. .ljlmjmmllm.. .jmlllmllmlj. ..jlljllljj.. ...ajjjjja...')
+art('grass','...m......m.. .m.lm..y.ml.. .ml.l.ym.l..m ..ll.ml.ll.ml j.jl.ml.lj.l. jl.jlll.lj.lj .jljlljlljlj. .jjljjljjjj.. ..njjjnjjnn..')
 art('rock','.....kkkkk.... ...kkDDDDCkk.. ..kDwDDDCCCBk. ..kDDDCCCCCBk. .kDDCCCCCBBBAk .kDCCCBBCBBBAk kDCCBCBBBBBAAk kCCBBBBBBAAAAk kCBBBBAABBAAAk .kBAAAAAAAAAk. ..kkkkkkkkkk..')
 art('moss','....jjjj...... ..jjmyymjjj... .jmyymmlmymjj. jmymllmmyymmlj jmmllmmmmmllmj jlmmlllmllmmlj jllyllllllyllj .jljjllljjjlj. ..aaajjjaaaa..')
-art('flower','....bb.bb... ...bwwbwwb.. ...bwgggwb.. ..bwggfggwb. ..bwwgggwwb. ...bbwwwbb.. .....bjb.... ..jj..j..jj. ..jmljjjlmj. ...jlljllj.. ....jjjjj... ......j.....')
+art('flower','...hgg...... ..hgegg.hgg. ...ggg.hgegg ....l...ggg. .hgg.l..l... hgegg.l.l... .ggg.jl.lj.. ..l.jml.lmj. .jjlmmllmmlj jlmlljlljmml jjlljjjjllj. .njjj.njjn..')
 // Small growth on a log.
-art('sprig','.........bb. ...b....beeb ...bb..beb.. b...b.beb... bebbebeb..bb ..bbfebbbeeb ...bedbbbbb. ..bedb...... .bedb....... .bbb........')
-art('tuft','.....jjj.... ..jjjymmj.j. .jymymmmljmj jymmmlmllmlj jmlllllljlla .jljjljjjja. ..aaaaaaaa..')
-art('log','.......kk.... ......kdk.... ..kkkkkdkkkk. .kfgfkeddeddk kfeddgkddccck kfdgcdkccccck kfdggdkbbccbk .kdddkccbbbk. ..kkkkkkkkk..')
+art('sprig','..........b. .b....b..eb. beb..bebeb.. .beb..bfb... ..bebbeb..bb ...bffbbbeeb ....bfeddbb. ...bedbbb... ..bedb...... ..bbb.......')
+art('tuft','.....y..m... ..y.ml.ml.y. .mlymlymllm. mlmlmmlmllml jlljlmljljlj .jjljjljjjj. ..nnjnnjnn..')
+art('log','...kkkkkk.... .kkeeedeekk.. kfeddeddekkk. kedcdddckffdk kddddcdkffefk kdcddddkfeefk kcddccckdffdk .kkccbbckkkk. ...kkkkkkk...')
 art('moonlamp',`
  kkkkkkkkkkkkkkk
  kCDDDDDDDDDDCBk
@@ -112,11 +112,11 @@ art('lamp','......kk...... .....kBBk..... .....kCAk..... ....kkkkkk.... ...ktvtt
 art('dish','...kkkkkkkk... .kkwwDDDDDDkk. kwDsssssssssDk kDsqxxxxqqqsDk kDsqqxwqqqqsCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
 art('dishHalf','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBsqxwqqqsBCk kDCsssssssssCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
 art('dishLow','...kkkkkkkk... .kkwwDDDDDDkk. kwDBBBBBBBBBDk kDBBBBBBBBBBDk kDBBBBBBBBBBCk kDCCsqxqsCCCCk kCDDDDDDDDCCBk .kBCCCCCCBBBk. ..kkBBBBBBkk.. ....kkkkkk....')
-art('pond','...kkkkkkk... ..kCCCCCBCk.. .kCxxxxxxqCk. kCqxqqqqqsqBk kCqqqqxxqsqBk kBqssqqqsssBk .kBBBBBBBBBk. ..kkkkkkkkk..')
-art('sand','...kkkkk.... ..kgffffk... ..keeeeek... .khhhhhhgk.. .khghghggk.. khggggggggk. khggfgfgfgk. kgggfgfgfgk. kggfffefffk. kffffffffek. .keeeeeeek.. ..kkkkkkk...')
-art('sun','.....e..... .e.......e. ....eee.... ...eggge... ..egghgge.. e.egghgge.e ..eggggge.. ...eggge... ....eee.... .e.......e. .....e.....')
-art('temp','...bbb... ..bwwDb.. ..bwDDb.. ..bwrob.. ..bwrob.. ..bwrob.. .bwwroob. .bwooorb. .boorrrb. ..bbbbb..')
-art('brush','.........kk. ........kfk. .......kek.. ......kek... .....kek.... ..kkkfk..... .kdddk...... kfffffk..... kyhyygyk.... .kyygyk..... ..kkkk......')
+art('pond','...kCCkkDDk.. .kDkkxxqkkCk. kCkxwxqqqqkDk kkqxxqqmmqskk kDkqqqqjmsskk kCCkssssszkBk .kkCkkkkkkBk. ...kkBBkkk...')
+art('sand','...kkkkkk... ..khghhggk.. .khhgghggfk. kggkkkkkkfek kkhggggffekk .kgggggggek. .khwwwwwwek. kggwwddwwfek kggwdeeddfek kggwwwwwwfek kfgggggffeek .kkkkkkkkkk.')
+art('sun','.....e..... .e...e...e. ..e.....e.. ....fff.... ...fhggf... ee.fggfe.ee ...fgffe... ....fee.... ..e.....e.. .e...e...e. .....e.....')
+art('temp','...kkk... ..kwwwk.. ..kwkwk.. ..kwrwk.. ..kwrwk.. ..kwrwk.. .kwrrrwk. .kworrwk. .kwrrrwk. ..kkkkk..')
+art('brush','.........kkk ........kffk .......kfek. ......kfek.. ..kk.kfek... .kttkkek.... ktvttkk..... kwktttk..... .kwkttak.... ..kwkakk.... ...kkk......')
 art('food','...jj..jj... ..jmmjjmmj.. .jmymlmymlj. kkkkkkkkkkkk kgffffffffdk .kfeeeeeedk. .kkeeeeddkk. ..kkkkkkkk..')
 art('cardIcon','..kkkkkkk... ..kqqqqqqkk. ..kqkkkkqkqk ..kqkmmkqkqk ..kqkmmkqkqk ..kqkkkkqkqk ..kqqqqqqkqk ..kqwwwwqkqk ..kqwwwqqkqk ..kkkkkkkkqk ...kqqqqqqqk ...kkkkkkkkk')
 art('jarIcon','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxxwwxxxxqk kxwqiiqxxqk kxwirriqxqk kxxqiiqggqk kxqqqqgfggk kqqggqqggqk kkqqqqqqqkk .kkkkkkkkk.')
@@ -775,24 +775,24 @@ art('coral','...kk....kk... ..kiik..kiik.. ..kiok.kkiok.. .kkiokkiikokk. kiikoik
 art('bucket','....kkkkkk.... ..kkC....Ckk.. .kC........Ck. .kkkkkkkkkkkk. kxxqqqqqqqqqsk .kwwwwwwwwwwk. .kqxqqggqqqsk. .kqxqgggfqqsk. ..kxqqgfqqsk.. ..kqqqqqqqsk.. ..kkqqqqqskk.. ....kkkkkk....')
 art('web','...CCCwCCC... ..CC..w..CC.. .Cw...w...wC. CC.w.CwC.w.CC C...w.w.w...C C..C.www.C..C wwwwwwwwwwwww C..C.www.C..C C...w.w.w...C CC.w.CwC.w.CC .Cw...w...wC. ..CC..w..CC.. ...CCCwCCC...')
 art('moth','..k...k.. ...k.k... .kkkBkkk. kDCkBkCDk kCDDkDDCk kDBCkCBDk .kDkBkDk. ..k.k.k..')
-art('bridge','..kk.......kk.. .kffkkkkkkkffk. .keedfffffdeek. .kddkkkkkkkddk. kkddkkkkkkkddkk kfffeffeffefffk kdddedddedddedk keffefffefffeek kdddkdddkddkddk .kkk.kkk.kk.kk.')
-art('lantern','....kkk.... ...kDDCk... ...kC.Ck... ..kkAAAkk.. .kBBCCBBBk. kAAAAAAAAAk .kbghhhgbk. .kbhwwwhbk. .kbghhhgbk. .kbfgfgfbk. kBBBAAABBBk .kkkkkkkkk.')
-art('hut','.......kk...... ......kggk..... .....khhggk.... ....khggffgk... ...kggffegffk.. ..kgffefefeffk. .kffefefeeefefk keededddededdek .kkhggggggghkk. ..kfgkkkghgfk.. ..kfkbbbkfffk.. ..kfkbbbkffek.. ..kekbbbkedek.. ..kkkkkkkkkkk..')
-art('cave','.....kkkkk..... ...kkDDCCCkk... ..kDDCCCCCBBk.. .kCCCCBBBBBBAk. .kCCBBkkkkBBAk. kCBBBkbbbbkBBAk kCBBAkbbbkkkBAk kBBAkkbkkkAkAAk kAAAkkk..kkAAAk .kkk.......kkk.')
-art('nest','.ke.........fk. .kfkk.....kkgk. kffdekkkkkdefek kegffdcccdffgek .kdeffgggfeddk. .kffdeeeedfffk. ..kdeffffdedk.. ...kddeddddk... ....kkkkkkk....')
-art('acorn','......kk..... .....kek..... ....kkdkk.... ..kkfeefekk.. .kfefefefedk. kdededededdck kccccccccccck .kgffffffeek. .khfgkkkefdk. .kgfkbbbkeek. ..kekbbbkdk.. ..kdkbbbkck.. ...kkkkkkk...')
-art('tent','......k....... .....kgk...... ....khfgk..... ....kgfogk.... ...kfgrofgk... ..kfgkbrofgk.. ..kgkbbkrofgk. .kfgkbbbkrofk. .kgkbbkbkroogk kffkbbkbkrrork kkgkkkkkkggkkk')
-art('pot','..kkkkkk....... .kiffppikkkkk.. .kfeeddpeeffek. kfekkkkpeeeedk. kekbbbbkeeeedk. kekbbbbkddddck. kdkbbkkkdddcck. .kdkkkkdcccck.. .kdddddckkkk... ..kkkkkk.......')
-art('stump','..kkk....kkk.. .kmylkkkkyljk. .kjjghgghgjjk. .kehffddffelk. .kdegggggfedk. .kcdeddddcdck. .kdcekkkdcdek. .keckbbbkdcdk. kddckbbbkdcedk kecckbbbkccdck kkkk.....kkkkk')
-art('caphouse','.....kkkkk..... ...kkorrrrkk... ..kiiowwrrrok.. .kwworrooorwwk. kiorroorrorrrok krrwwrrrwwrrrrk kddddccddddccdk .kkhhgggggggkk. ..khhkkkkghgk.. ..khkbbbbkggk.. ..kgkbbbbkfgk.. .kggkbbbbkfgfk. .kkkkkkkkkkkkk.')
-art('frond','......kmk..... ...kk.kmk.kk.. ..kymkkmkkymk. ...klmlmlmlk.. .kk.kljlmlk.kk kymkkkjjjkkmmk .kllmmjmmlllk. ..kkjjljjjkk.. .kmymljlymlk.. kjjllkjklljjk. .kkk.kjk.kkk.. .....kkk......')
-art('berry','....kkkkk.... ..kkymmmlkk.. .kmlorlmymlk. kyymlrmlorlmk kmlmlmjlrrjlk klorjlymljmlk .krlmljlorjjk .kjjlljjrjjk. ..kkjjjjjkk.. ...kdk.kdk... ...kkk.kkk...')
-art('reeds','..kk........ ..kfk...kk.. ..kek...kfk. ..kdk...kek. ..kjk...kdk. k.kjk.k.kjk. kmklkmkkjkmk klmjlmjllmlk .kljlmjljlk. ..kjlljljk.. .kvtvuvvtvk. ..kkkkkkkk..')
-art('cactus','.....kkk.... ....kmmmk... ....kmllk... .kk.kmllk.kk kmkkkmlmkklk kmlkkmllkllk kmljkmljljjk .klmlmlljkk. ..kkkmllk... ....kmljk... ....kmljk... ...kffefek.. ...kkkkkkk..')
-art('clover','..kk..kk... .kymkkymk.. .kmlkmlmk.. ..kjljjk... .kmljlmk... .kllkjlk.kk ..kkjkkkklk ....kjkmljk ....kjljkk. .....kkk...')
-art('shroom','....kkkk..... ...kiwrok.... ..koworrrk... .krrroowrrk.. .kdddddddk... ..kkhhkk.kkk. ....khk.kigfk ....kgkkefefk .kkkhgkkkggkk kljkgfkmlkgk. .kkkkkkkkkk..')
-art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk....kBmk. .kCBk....kClk. .kDBk....kCBk. .kBAk....kBAk. kCCBBk..kCCBBk kBAAAk..kBAAAk .kkkk....kkkk.')
-art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
+art('bridge','.....kkkkk..... ...kkffhffkk... .kkfkkkkkkkfkk. kfk.e.e.e.e.kfk kek.e.e.e.e.kek kkkgggfffgfgkkk kgffdfdfdfdfeek kekkkkkkkkkkkdk kdk..b...b..kdk kkk.........kkk')
+art('lantern','....kkk.... ...k...k... ..k.kkk.k.. ..kkBCBkk.. ...kkkkk... ..kghwhfk.. .kghwwhgfk. .kghwohgfk. .kfghhgfek. ..kkkkkkk.. ..kCBBBAk.. ..kkkkkkk..')
+art('hut','...kkk......... ...kok.kkk..... ...kdkkffgkk... ..kkkfgfffefkk. .kkfgfffefffek. kkfgfffefffefek kkkkkkkkkkkkkkk .kwwwwwwwwwwDk. .kwkkkkwkkkkDk. .kwkcbkwkxqkDk. .kwkcbkwkqqkDk. .kwkcgkwkkkkDk. .kDkcbkDDDDDCk. kkkkkkkkkkkkkkk')
+art('cave','......kkkk..... ...kkkljmjkk... ..kCDmjCBCCBk.. .kDCCkCCCkBCBk. .kCCCCkkkkCBBk. kDCBCkbbbbkBCAk kCCCkbbbbbbkBAk kCBCkbbbbbbkCAk kBBBkbbbbbbkAAk kkkkkkkkkkkkkkk')
+art('nest','..k.......k..k. .kfkkkkkkkfkkk. kgfbbbbbbbbbfek kfgkbbbbbbbkfdk kefgkkkkkkkfedk .kefgfefgfefdk. .kkdefdgedfdkk. k..kkdedfdkk... ....kkkkkkk..k.')
+art('acorn','......kk..... .....kck..... ...kkkckkkk.. ..kcdcdcdcbk. .kcdcdcdcdcbk kdcdcdcdcdcbk kkkkkkkkkkkkk .kgffffffedk. .kgfkkkffedk. .kgkbbbkfedk. ..kkbbgkedk.. ...kbbbkkk... ...kkkkk.....')
+art('tent','......kk...... .....kwtk..... ....kwwttk.... ....kwkwttk... ...kwkckwttk.. ...kwkcbkwttk. ..kwkccbbkwtk. ..kwkcbbbkwttk .kwwkcbbbkwwtk .kwkccbbbbkwtk kkkkkkkkkkkkkk')
+art('pot','...kkkkkkkkk... ...kfedbdeck... ..kfeeeeeedck.. ..kfeekkkedck.. .kffekbbbkedck. .kfeekbbbkedck. kkkkkkbbbkkkkkk kgffekbbbkeeedk kfeeekbbbkeeddk kkkkkkkkkkkkkkk')
+art('stump','...kkkkkkkk... .kkfffeeffekk. kfffekkkkeffdk kkefffffffedkk klkkkkkkkkkkbk klmckkkkdcdcbk kmdkbbbbkcdcbk .kdkbbbbkcdbk. .kdkbbbbkcdbk. kcdkbbbbkcdcbk kkkkkkkkkkkkkk')
+art('caphouse','.....kkkkk..... ...kkIIIIJkk... ..kIIwwIIIJJk.. .kIIIwwIIIIwJk. kIwIIIIIIIIIJJk kIIIIIwwIIIIIJk kJJJJJJJJJJJJJk .kkkkkkkkkkkkk. ...khwwwwwhk... ...kwkkkwxhk... ...kwkckwkhk... ...khkckwwDk... ...kkkkkkkkk...')
+art('frond','......l....... .....ll....... .mm...l....mm. .llm.l....mll. lm.l..l...l.ml .ll.jml.mj.ll. l...jjj.jj...l ml.lljj.jll.lm l....j..j....l ......jj...... ......j....... .....nnnn.....')
+art('berry','...kkkk.kk... .kkmylmkmlkk. kmyllmlmlljlk kmlrolljllrok klljrrllmljrk kjlljlmrolllk kmroljljrrljk kljrrlljjlljk .kjljjljjjjk. ..kkkbkkbkk.. ....kck.kck..')
+art('reeds','..b.......b. .cdb......c. .cdb..b..cdb .cdb.cdb.cdb .ccb.cdb.cdb ..l..cdb.ccb m.l..ccb..l. ml.l..l..ll. .mlll.l.ml.m .jmljmljl.ml ..jlljlljll. ...njjnjjn..')
+art('cactus','.....GiG.... ....kkkkk... ...kymllk... .G.kmlhljk.. kkkkhlllkkkk kmlkklljkmlk khlljkkklhjk klljkmlkljk. .kkkmllhjk.. ..kylhlljk.. ..kmllljjk.. ...khlljk... ....kkkkk...')
+art('clover','...ml.ml... ..mmllmll.. ..lyyyylj.. .ml.llj.ml. mmll.j.mmll llyljnjlyll lylj.n.jlyl .jj..j..jj. ....jn..... ...jn......')
+art('shroom','.....kkkk.... ...kkooorkk.. ..koohhorrrk. .koohhorrohrk .kkkkkkkkkkk. ..kkkkhhDk... .korkhhDkkk.. kohorkhkorrk. kkkkkkkhkkkkk ..kwDkhwDkwk. ..kkkkkkkkkk.')
+art('arch','....kkkkkk.... ..kkfefefekk.. .kfekkkkkkefk. kfmkk....kkfek kekmk....kmkek kfklk....klkfk kmkk......kkmk klek......kelk kfek......kefk kemk......kmek kkkk......kkkk')
+art('prism','......kk..... .....kwIk.... .....kIJk.k.. ..k..kIJkkIk. .kIk.kwJkIJk. .kIJkkIJkIJk. .kwJkIIJkwJk. ..kIJIJJkJk.. ..kkIJJJJkk.. .kBkkkkkkkCk. ..kkkkkkkkk..')
 art('breeze','............ .....kkk.... ....kqqqk... .....kkkqk.. .kkkkkkqqk.. kqqqqqqqkkk. .kkkkkkkkqqk ..kqqqqqqqqk ...kkkkkkkk. ....kqqqk... .....kkk....');
 art('jarOfWater','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxwxxxxxxqk kqwqqxqqqqk kqqqqqqxqsk kqxqqqqqqsk kqqqlqqqqsk kqqllqqxqsk kqqqlqqqssk .ksssssssk. ..kkkkkkk..');
 art('turnEgg','....kkkk.... ..kkgffgkk.. .kgfkkkkfgk. .kfk....kfkk kfk....kfffk kgk.....kfk. kgk......k.. kfk......... .kfk...kkk.. .kgfkkkfgk.. ..kkgffkk... ....kkkk....');
@@ -802,13 +802,13 @@ art('mister','.....kkkk... ....kxqqsk.. ....kxqqsk.. ..kkkkkkkkk. .kgfffffffdk .
 art('feeder','kkkkkkkkkkkk kuuuuuuuuuvk kuwfdfdfdfvk kuwdfdfdfdvk .kufdfdfdvk. ..kufdfdvk.. ...kkkkkk... ..kooorrrrk. ..korrrrrbk. ...kkkkkk... ....kfdk.... .....kk.....');
 art('crew','...kkkkk... ..kwhwhwhk. .kwhwhwhwhk kwhwhwhwhDk khDhDhDhDCk .kkkkkkkkk. ..k.k.k.k..');
 art('incubator','....kkkkk.... ..kkuuuuukk.. .kuwukkkuuvk. .kwukwwhkuvk. kuuukwhhkuuvk kuuukhhfkuuvk kuuuukkkuuuvk kkkkkkkkkkkkk kgffrfffgffdk kdddddddddddk .kkkkkkkkkkk.');
-art('shellEgg','....kkk.... ...khwwk... ..khwggwk.. .khwwghwwk. .khwwwwgwk. khggwwggwhk khggwwwwwhk khhwwgghhfk .kfhhhhffk. ..kfffffk.. ...kkkkk...')
-art('basketTrap','...kkkkkkk... ..kfdddddfk.. .kek.....kek. .kdk.....kdk. kgggggggggggk kddfddfddfddk .kffeffefffk. .kdedddededk. ..keefeefek.. ...kkkkkkk...')
+art('shellEgg','....kkk.... ...khwhk... ..khwwhgk.. ..kwwhfgk.. .khwhhhggk. .khfhhggfk. .khhhhhggk. .kghhfhgfk. .kgghhggfk. ..kkgffkk.. ....kkk....')
+art('basketTrap','.....kkk..... ...kkdddkk... ..kdkkkkkdk.. .kkkkkkkkkkk. kgffegffegfek kkkkkkkgkkkkk .kfdfkgkfdfk. .kdfdfdfdfdk. .kcdcdcdcdck. ..kkkkkkkkk..')
 art('trapMini','.kkkkk. k.....k kgggggk kedededk .kdedk. ..kkk..'.replace('kedededk','kededek'))
 art('phone','.kkkkkkk. kcccccccc kqqqqqqqk kqqqmmqqk kqqmllmqk kqqmllmqk kqqqjqqqk kjmjjmjjk kjjjjjjjk kcccgcccc .kkkkkkk.')
 art('tick','.......kk ......kwk k....kwk. kk..kwk.. kwkkwk... .kwwk.... ..kk.....')
-art('meshTrap','...kkkkkkk... ..kxtxtxtxk.. .ktxtxtxtxtk. kxtxtkkktxtxk ktxtkbbbktxtk kxtxkbbbkxtxk ktxtkbbbktxtk kgggggggggggk .kdddddddddk. ..kkkkkkkkk..')
-art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkkefk. .kekbbbbkddk. .kekbbbbkddk. .kekbbbbkddk. kdegfffffgdek .kkkkkkkkkkk.')
+art('meshTrap','..kkkkkkkkk.. .kvuvuvuvuvk. .kkkkkkkkkkk. .kv.v.v.v.vk. .kuvuvuvuvuk. .kvkkkkkkkvk. .kukaaaaakuk. .kvkaaaaakvk. kgggggggggffk .kkkkkkkkkkk.')
+art('boxTrap','.........kkk. ......kkkffk. ...kkkffeekk. kkkffeekkkk.. kffeekkbbkek. kkkkkkbbbkekk kfffefffffffk keeeeekeeeedk kdddkkkkkdddk kkkkkkkkkkkkk')
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
@@ -826,13 +826,13 @@ kgggggggggdk
 .kdgggggdck.
 ..kdddddck..
 ...kkkkkk...`);
-art('worm','..kkk....... .kiipk.....k kioorpk...kik kpkkorpk.kirk .k.kporpkpork ...kkporriok .....kkkkkk.')
-art('aphid','..k...k.. .k.kkk.k. ..kyymk.. .kmwymmk. kklmyllkk .kjlmmlk. k.kljlk.k ...kkk...')
-art('blueFly','..kk...kk.. .kxxk.kxxk. kxwwxkxwwxk kqxqbbbqxqk .kkkCBBkkk. .kkrAAArkk. ..kAzszAk.. .k.kzqzk.k. ...kAAAk... ....kkk....')
-art('larva','........kk. ......kkhhk ....kkhhgfk .kkkhgghfk. khghghffk.. kfgffkkk... .kkkk......')
+art('worm','..kkkk....... .kiioik..kkk. kioookokkiook kook.koiioook kook..kooork. .kk....kkkk.. .............')
+art('aphid','k...k.... .k.k..... .kkkkkk.. kmkmyymk. kkmmymmlk .kkllmllk .k.kkkkk. k..k..k..')
+art('blueFly','.....kkk... ....kwxuk.. ...kwxuk... .kkkxukkkk. krokkkqsqsk kkoksqsqszk .kkzszszzk. ..kkkkkkk.. .k.k..k.k.. k..k...k.k.')
+art('larva','..kkkk..... .kghgfkk... khgkkgffkk. kgk..kkfgfk kbk....kkfk .k.......k. ...........')
 art('trowel','.........kk. ........kefk .......kefdk ......kefdk. .....kBek... ...kkDBk.... .kkDDCk..... kDDCCCBk.... kDCBBBk..... kCBBkk...... kkkk........')
-art('softBrush','..........kk .........kfk ........kfdk .......kfdk. ......kfdk.. .....kCBk... ...kkDCk.... ..kgggk..... .khhgfk..... khwhgfk..... kggffk...... .kkkk.......')
-art('dipNet','..kkkkkk..... .kwwwwwxk.... kxkxxxxkxk... kxxkkkkxxk... kuxxuxxxuk... .kuxxxxuk.... ..kuuuukdk... ...kkkkkefk.. ........kefk. .........kefk ..........kk.')
+art('softBrush','..........kk .........kok ........kork .......kork. ......kork.. ....kkgek... ...kgfkk.... ..khfgk..... .kwhhgk..... kwhhgk...... kwhgk....... .kkk........')
+art('dipNet','..kkkkkk..... .kggggffk.... kgkkkkkkfk... kkwuwuwkkk... .kuwuwuwkfk.. .kwuwuwk.kfk. ..kwuwuk..kek ..kuwuwk..kdk ...kwuk....kk ...kkuk...... ....kk.......')
 
 // Versioned local save. Times in milliseconds, needs measured in waking hours.
 const HR=3600000,DAY=24*HR,KEY='tinyHabitat.v1';
@@ -1675,8 +1675,12 @@ const menuPanels={project:'Garden',projects:'Garden',newfar:'Garden',farhelp:'Ga
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.89.0';
+const VERSION='0.90.0';
 const CHANGES=[
+ ['0.90.0','Fresh pictures, clearer letters',[
+  'Sixty small pictures are drawn afresh: shop items, homes, plants, tools and bait.',
+  'The letters are redrawn and easier to read. The small f now looks like a small f.',
+  'Your tanks, critters and saves stay just as they were.']],
  ['0.89.0','Lights at the far end',[
   'Three more garden projects: a bug hotel, a hedgehog house and lights for the path.',
   'Four new guests may come. One of them only visits when the lights are off.',
@@ -5628,17 +5632,17 @@ function home(){
 }
 
 art('snip','kk......kk kDk....kDk .kDk..kDk. ..kDkkDk.. ...kCCk... ....kk.... .kkk..kkk. krorkkrork kr.rkk r.rk .kkk..kkk.'.replace('kk r','kkr'))
-art('sponge','..x...x... x...x...x. ..kkkkkkk. .khygyyygk kgyyefggfk kffgeefegk keeeedddek .kkkkkkkk.')
-art('rake','........kk ........ek .......dk. ......dk.. ..k..dk... .kCkkk.... k.kCCk.... ..k.kCk... .k..k.k... ...k.k....')
-art('weed','..j....j... .jmj..jmj.. .jmj.jmj... ..jljlj.... ...jlj..... ....j...... ...beb..... ..bdeeb.... .bd.be.b... ...b..b....')
-art('scoop','.......kk. ......kek. .....kek.. ....kek... ..kkkkk... .kDDCCk... kDCCCBk... kCCCBBk... kBBABk.... .kkkk.....')
+art('sponge','..w...u... .....x..w. .kkkkkkkk. kyggygggfk kgfgggfgek kvvvvvvvtk ktattattak .kkkkkkkk.')
+art('rake','........kk .......kfk ......kek. .k...kek.. kDk.kek... .kCkek.... kkkCkk.... k.kkCkk... ..k.kkBk.. ....k.kk..')
+art('weed','..g........ .gfg...l... ..l..m.ml.. .ml.ml.jml. ..jl.lljl.. ....jllj... .....dc.... ....cdcc... ...c.cd.c.. .....c.....')
+art('scoop','........kk .......krk ......krk. ..kkkkrk.. .kDCCkk... kDwCCBk... kDCCCBk... kCCCBAk... .kBBAk.... ..kkk.....')
 art('dropping','....kk..... ...kdck.... ...kccbk... ..kddccbk.. ..kbbbbbk.. .kdddcccbk. .kbbbbbbbk. kdddcccccbk kccccccccbk .kkkkkkkkk.')
 art('squeegee','kkkkkkkkkkk kxxxxxxxxxk kqqqqqqqqqk .kAAAAAAAk. ..kkkCkkk.. ....kfk.... ....kek.... ....kek.... ....kek.... ....kdk.... .....k.....')
 art('mouldPatch','...kkkk.... ..kDDDDkk.. .kDBDDDDDk. kDDDDBDDDk. kDBDDDDBDDk kDDDDBDDDDk .kDDDDDDBDk .kDBDDkDDk. ..kDDk.kk.. ...kk......')
 art('trailShell','...kkkkk... ..kfffffk.. .kfcccffek. .kfcffcfek. .kfcfcffek. .kffccffek. .kefffffek. .kkeeeekkkk kuuuuuuuuxk .kkkkkkkkk.')
-art('ribbon','..kkkkkk.. .kggggfgk. kggyhhggfk kghgffghfk kghfggfgfk kgfgffgffk .kffffffk. ..krrrrk.. .krroorrk. .krk..krk. .kk....kk.')
-art('lily','.....k..... ....kxk.... .kkkxxxkkk. .kwwgggwwk. ..kxgggxk.. ...kwxwk... ..kwkjkwk.. ..kk.j.kk.. .jl..j..lj. ..jljjjlj.. ....jjj....')
-art('feedplant','...jj..jj... ...jmljmj... ....jjjj.... ..kkkkkkkk.. .kddeeeeddk. kfgghmmmggfk kfgjmlljggfk kfglljjgggfk kfejggggggek .keeeeeeekk. ..kkkkkkk...')
+art('ribbon','..kkkkkk.. .kriookrk. krkkgfkkrk kikgwgfkok kokgggekrk krkkfekkrk .krokkork. ..kkkkkk.. .kiokkork. .kok..krk. .kk....kk.')
+art('lily','....kk..... .kkkwukkk.. kuwkwxkwuk. .kxwwgwxk.. ..kwgfgwk.. .kxwwgwxk.. .kukkwkkuk. ..k..lk.k.. .jlj.l.ml.. ..jlllml... ....jjj....')
+art('feedplant','....m..mm... ....lm.lj... ...kkljkkk.. ..kcbjbcbck. .kkkkkkkkkkk .kjlllllljjk ..kjllllljk. ..kjlhhljjk. ..kjllllljk. ...kjjjjjk.. ...kkkkkkk..')
 function lightWorld(){
  let phase=clockPhase();weatherOver(0,0,W,H,weatherAt(),min(H,Y+58));if(phase==='Day')return;
  let night=phase==='Night',dawn=phase==='Dawn';
@@ -8892,7 +8896,7 @@ function plantInfo(t,y,h){
  txt('Tap a plant for',X-43,y+6,'b','left');txt('+1 greenery for a day.',X-43,y+18,'b','left');
  btn('Cancel',X-43,y+h-25,120,20,()=>tool='','gold')
 }
-art('bug','..kk...kk.. .kwwk.kwwk. .kxxkkkxxk. ..kkgggkk.. .kfgkgkgfk. .kggkgkgfk. ..kkkkkkk..')
+art('bug','.kkk...kkk. kwxxk.kxxwk kxxukgkuxxk .kkkbgbkkk. ...kgbgk... ...kbgbk... ....kkk....')
 art('camera','....kkkkk.... ...kCCCBCk... kkkkkkkkkkkkk kDDDDDDDDDrrk kBBkkk kkBBBAk kBkxxqqqkBBAk kBkxwqsskBBAk kBkqqsszkBBAk kBAkkkkkBAAAk kkkkkkkkkkkkk'.replace('kkk kk','kkkkk'))
 art('moonflower','...kkkkk... ..kxwwwxk.. .kxwwxwwxk. kxwwwgwwwxk kwwxghgxwwk kxwwwgwwwxk .kxwwxwwxk. ..kxwwwxk.. .kkkkakkkk. kljkkakkjlk .kkk.a.kkk.')
 art('moonpool','....kkkkkkk.... ..kkCCCCCCCkk.. .kCCzzzzzzzCCk. kCzzzswwszzzzCk kCzzswwszzzxzCk kCzzswwszzzzzCk kCzzswwwswzzzCk kCzxzswwwszzzCk .kCCzzzzzzzCCk. ..kkBBBBBBBkk.. ....kkkkkkk....')

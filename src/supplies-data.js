@@ -190,24 +190,24 @@ art('coral','...kk....kk... ..kiik..kiik.. ..kiok.kkiok.. .kkiokkiikokk. kiikoik
 art('bucket','....kkkkkk.... ..kkC....Ckk.. .kC........Ck. .kkkkkkkkkkkk. kxxqqqqqqqqqsk .kwwwwwwwwwwk. .kqxqqggqqqsk. .kqxqgggfqqsk. ..kxqqgfqqsk.. ..kqqqqqqqsk.. ..kkqqqqqskk.. ....kkkkkk....')
 art('web','...CCCwCCC... ..CC..w..CC.. .Cw...w...wC. CC.w.CwC.w.CC C...w.w.w...C C..C.www.C..C wwwwwwwwwwwww C..C.www.C..C C...w.w.w...C CC.w.CwC.w.CC .Cw...w...wC. ..CC..w..CC.. ...CCCwCCC...')
 art('moth','..k...k.. ...k.k... .kkkBkkk. kDCkBkCDk kCDDkDDCk kDBCkCBDk .kDkBkDk. ..k.k.k..')
-art('bridge','..kk.......kk.. .kffkkkkkkkffk. .keedfffffdeek. .kddkkkkkkkddk. kkddkkkkkkkddkk kfffeffeffefffk kdddedddedddedk keffefffefffeek kdddkdddkddkddk .kkk.kkk.kk.kk.')
-art('lantern','....kkk.... ...kDDCk... ...kC.Ck... ..kkAAAkk.. .kBBCCBBBk. kAAAAAAAAAk .kbghhhgbk. .kbhwwwhbk. .kbghhhgbk. .kbfgfgfbk. kBBBAAABBBk .kkkkkkkkk.')
-art('hut','.......kk...... ......kggk..... .....khhggk.... ....khggffgk... ...kggffegffk.. ..kgffefefeffk. .kffefefeeefefk keededddededdek .kkhggggggghkk. ..kfgkkkghgfk.. ..kfkbbbkfffk.. ..kfkbbbkffek.. ..kekbbbkedek.. ..kkkkkkkkkkk..')
-art('cave','.....kkkkk..... ...kkDDCCCkk... ..kDDCCCCCBBk.. .kCCCCBBBBBBAk. .kCCBBkkkkBBAk. kCBBBkbbbbkBBAk kCBBAkbbbkkkBAk kBBAkkbkkkAkAAk kAAAkkk..kkAAAk .kkk.......kkk.')
-art('nest','.ke.........fk. .kfkk.....kkgk. kffdekkkkkdefek kegffdcccdffgek .kdeffgggfeddk. .kffdeeeedfffk. ..kdeffffdedk.. ...kddeddddk... ....kkkkkkk....')
-art('acorn','......kk..... .....kek..... ....kkdkk.... ..kkfeefekk.. .kfefefefedk. kdededededdck kccccccccccck .kgffffffeek. .khfgkkkefdk. .kgfkbbbkeek. ..kekbbbkdk.. ..kdkbbbkck.. ...kkkkkkk...')
-art('tent','......k....... .....kgk...... ....khfgk..... ....kgfogk.... ...kfgrofgk... ..kfgkbrofgk.. ..kgkbbkrofgk. .kfgkbbbkrofk. .kgkbbkbkroogk kffkbbkbkrrork kkgkkkkkkggkkk')
-art('pot','..kkkkkk....... .kiffppikkkkk.. .kfeeddpeeffek. kfekkkkpeeeedk. kekbbbbkeeeedk. kekbbbbkddddck. kdkbbkkkdddcck. .kdkkkkdcccck.. .kdddddckkkk... ..kkkkkk.......')
-art('stump','..kkk....kkk.. .kmylkkkkyljk. .kjjghgghgjjk. .kehffddffelk. .kdegggggfedk. .kcdeddddcdck. .kdcekkkdcdek. .keckbbbkdcdk. kddckbbbkdcedk kecckbbbkccdck kkkk.....kkkkk')
-art('caphouse','.....kkkkk..... ...kkorrrrkk... ..kiiowwrrrok.. .kwworrooorwwk. kiorroorrorrrok krrwwrrrwwrrrrk kddddccddddccdk .kkhhgggggggkk. ..khhkkkkghgk.. ..khkbbbbkggk.. ..kgkbbbbkfgk.. .kggkbbbbkfgfk. .kkkkkkkkkkkkk.')
-art('frond','......kmk..... ...kk.kmk.kk.. ..kymkkmkkymk. ...klmlmlmlk.. .kk.kljlmlk.kk kymkkkjjjkkmmk .kllmmjmmlllk. ..kkjjljjjkk.. .kmymljlymlk.. kjjllkjklljjk. .kkk.kjk.kkk.. .....kkk......')
-art('berry','....kkkkk.... ..kkymmmlkk.. .kmlorlmymlk. kyymlrmlorlmk kmlmlmjlrrjlk klorjlymljmlk .krlmljlorjjk .kjjlljjrjjk. ..kkjjjjjkk.. ...kdk.kdk... ...kkk.kkk...')
-art('reeds','..kk........ ..kfk...kk.. ..kek...kfk. ..kdk...kek. ..kjk...kdk. k.kjk.k.kjk. kmklkmkkjkmk klmjlmjllmlk .kljlmjljlk. ..kjlljljk.. .kvtvuvvtvk. ..kkkkkkkk..')
-art('cactus','.....kkk.... ....kmmmk... ....kmllk... .kk.kmllk.kk kmkkkmlmkklk kmlkkmllkllk kmljkmljljjk .klmlmlljkk. ..kkkmllk... ....kmljk... ....kmljk... ...kffefek.. ...kkkkkkk..')
-art('clover','..kk..kk... .kymkkymk.. .kmlkmlmk.. ..kjljjk... .kmljlmk... .kllkjlk.kk ..kkjkkkklk ....kjkmljk ....kjljkk. .....kkk...')
-art('shroom','....kkkk..... ...kiwrok.... ..koworrrk... .krrroowrrk.. .kdddddddk... ..kkhhkk.kkk. ....khk.kigfk ....kgkkefefk .kkkhgkkkggkk kljkgfkmlkgk. .kkkkkkkkkk..')
-art('arch','....kkkkkk.... ..kkDDCCCBkk.. .klmlBBBCCCkk. .kjCBkkkkBBlk. .klBk....kBmk. .kCBk....kClk. .kDBk....kCBk. .kBAk....kBAk. kCCBBk..kCCBBk kBAAAk..kBAAAk .kkkk....kkkk.')
-art('prism','......k...... .....kxk..... ....kxuqk.... ...kxwuqk..k. .k.kxuqsk.kxk kxkkxqsskkxqk kuqkxqsskxqsk .kuqxqssqqsk. .kqsqszsszsk. ..kszzzzzsk.. ...kkkkkkk...')
+art('bridge','.....kkkkk..... ...kkffhffkk... .kkfkkkkkkkfkk. kfk.e.e.e.e.kfk kek.e.e.e.e.kek kkkgggfffgfgkkk kgffdfdfdfdfeek kekkkkkkkkkkkdk kdk..b...b..kdk kkk.........kkk')
+art('lantern','....kkk.... ...k...k... ..k.kkk.k.. ..kkBCBkk.. ...kkkkk... ..kghwhfk.. .kghwwhgfk. .kghwohgfk. .kfghhgfek. ..kkkkkkk.. ..kCBBBAk.. ..kkkkkkk..')
+art('hut','...kkk......... ...kok.kkk..... ...kdkkffgkk... ..kkkfgfffefkk. .kkfgfffefffek. kkfgfffefffefek kkkkkkkkkkkkkkk .kwwwwwwwwwwDk. .kwkkkkwkkkkDk. .kwkcbkwkxqkDk. .kwkcbkwkqqkDk. .kwkcgkwkkkkDk. .kDkcbkDDDDDCk. kkkkkkkkkkkkkkk')
+art('cave','......kkkk..... ...kkkljmjkk... ..kCDmjCBCCBk.. .kDCCkCCCkBCBk. .kCCCCkkkkCBBk. kDCBCkbbbbkBCAk kCCCkbbbbbbkBAk kCBCkbbbbbbkCAk kBBBkbbbbbbkAAk kkkkkkkkkkkkkkk')
+art('nest','..k.......k..k. .kfkkkkkkkfkkk. kgfbbbbbbbbbfek kfgkbbbbbbbkfdk kefgkkkkkkkfedk .kefgfefgfefdk. .kkdefdgedfdkk. k..kkdedfdkk... ....kkkkkkk..k.')
+art('acorn','......kk..... .....kck..... ...kkkckkkk.. ..kcdcdcdcbk. .kcdcdcdcdcbk kdcdcdcdcdcbk kkkkkkkkkkkkk .kgffffffedk. .kgfkkkffedk. .kgkbbbkfedk. ..kkbbgkedk.. ...kbbbkkk... ...kkkkk.....')
+art('tent','......kk...... .....kwtk..... ....kwwttk.... ....kwkwttk... ...kwkckwttk.. ...kwkcbkwttk. ..kwkccbbkwtk. ..kwkcbbbkwttk .kwwkcbbbkwwtk .kwkccbbbbkwtk kkkkkkkkkkkkkk')
+art('pot','...kkkkkkkkk... ...kfedbdeck... ..kfeeeeeedck.. ..kfeekkkedck.. .kffekbbbkedck. .kfeekbbbkedck. kkkkkkbbbkkkkkk kgffekbbbkeeedk kfeeekbbbkeeddk kkkkkkkkkkkkkkk')
+art('stump','...kkkkkkkk... .kkfffeeffekk. kfffekkkkeffdk kkefffffffedkk klkkkkkkkkkkbk klmckkkkdcdcbk kmdkbbbbkcdcbk .kdkbbbbkcdbk. .kdkbbbbkcdbk. kcdkbbbbkcdcbk kkkkkkkkkkkkkk')
+art('caphouse','.....kkkkk..... ...kkIIIIJkk... ..kIIwwIIIJJk.. .kIIIwwIIIIwJk. kIwIIIIIIIIIJJk kIIIIIwwIIIIIJk kJJJJJJJJJJJJJk .kkkkkkkkkkkkk. ...khwwwwwhk... ...kwkkkwxhk... ...kwkckwkhk... ...khkckwwDk... ...kkkkkkkkk...')
+art('frond','......l....... .....ll....... .mm...l....mm. .llm.l....mll. lm.l..l...l.ml .ll.jml.mj.ll. l...jjj.jj...l ml.lljj.jll.lm l....j..j....l ......jj...... ......j....... .....nnnn.....')
+art('berry','...kkkk.kk... .kkmylmkmlkk. kmyllmlmlljlk kmlrolljllrok klljrrllmljrk kjlljlmrolllk kmroljljrrljk kljrrlljjlljk .kjljjljjjjk. ..kkkbkkbkk.. ....kck.kck..')
+art('reeds','..b.......b. .cdb......c. .cdb..b..cdb .cdb.cdb.cdb .ccb.cdb.cdb ..l..cdb.ccb m.l..ccb..l. ml.l..l..ll. .mlll.l.ml.m .jmljmljl.ml ..jlljlljll. ...njjnjjn..')
+art('cactus','.....GiG.... ....kkkkk... ...kymllk... .G.kmlhljk.. kkkkhlllkkkk kmlkklljkmlk khlljkkklhjk klljkmlkljk. .kkkmllhjk.. ..kylhlljk.. ..kmllljjk.. ...khlljk... ....kkkkk...')
+art('clover','...ml.ml... ..mmllmll.. ..lyyyylj.. .ml.llj.ml. mmll.j.mmll llyljnjlyll lylj.n.jlyl .jj..j..jj. ....jn..... ...jn......')
+art('shroom','.....kkkk.... ...kkooorkk.. ..koohhorrrk. .koohhorrohrk .kkkkkkkkkkk. ..kkkkhhDk... .korkhhDkkk.. kohorkhkorrk. kkkkkkkhkkkkk ..kwDkhwDkwk. ..kkkkkkkkkk.')
+art('arch','....kkkkkk.... ..kkfefefekk.. .kfekkkkkkefk. kfmkk....kkfek kekmk....kmkek kfklk....klkfk kmkk......kkmk klek......kelk kfek......kefk kemk......kmek kkkk......kkkk')
+art('prism','......kk..... .....kwIk.... .....kIJk.k.. ..k..kIJkkIk. .kIk.kwJkIJk. .kIJkkIJkIJk. .kwJkIIJkwJk. ..kIJIJJkJk.. ..kkIJJJJkk.. .kBkkkkkkkCk. ..kkkkkkkkk..')
 art('breeze','............ .....kkk.... ....kqqqk... .....kkkqk.. .kkkkkkqqk.. kqqqqqqqkkk. .kkkkkkkkqqk ..kqqqqqqqqk ...kkkkkkkk. ....kqqqk... .....kkk....');
 art('jarOfWater','..kkkkkkk.. ..kdfffek.. .kkkkkkkkk. kxwxxxxxxqk kqwqqxqqqqk kqqqqqqxqsk kqxqqqqqqsk kqqqlqqqqsk kqqllqqxqsk kqqqlqqqssk .ksssssssk. ..kkkkkkk..');
 art('turnEgg','....kkkk.... ..kkgffgkk.. .kgfkkkkfgk. .kfk....kfkk kfk....kfffk kgk.....kfk. kgk......k.. kfk......... .kfk...kkk.. .kgfkkkfgk.. ..kkgffkk... ....kkkk....');
@@ -217,13 +217,13 @@ art('mister','.....kkkk... ....kxqqsk.. ....kxqqsk.. ..kkkkkkkkk. .kgfffffffdk .
 art('feeder','kkkkkkkkkkkk kuuuuuuuuuvk kuwfdfdfdfvk kuwdfdfdfdvk .kufdfdfdvk. ..kufdfdvk.. ...kkkkkk... ..kooorrrrk. ..korrrrrbk. ...kkkkkk... ....kfdk.... .....kk.....');
 art('crew','...kkkkk... ..kwhwhwhk. .kwhwhwhwhk kwhwhwhwhDk khDhDhDhDCk .kkkkkkkkk. ..k.k.k.k..');
 art('incubator','....kkkkk.... ..kkuuuuukk.. .kuwukkkuuvk. .kwukwwhkuvk. kuuukwhhkuuvk kuuukhhfkuuvk kuuuukkkuuuvk kkkkkkkkkkkkk kgffrfffgffdk kdddddddddddk .kkkkkkkkkkk.');
-art('shellEgg','....kkk.... ...khwwk... ..khwggwk.. .khwwghwwk. .khwwwwgwk. khggwwggwhk khggwwwwwhk khhwwgghhfk .kfhhhhffk. ..kfffffk.. ...kkkkk...')
-art('basketTrap','...kkkkkkk... ..kfdddddfk.. .kek.....kek. .kdk.....kdk. kgggggggggggk kddfddfddfddk .kffeffefffk. .kdedddededk. ..keefeefek.. ...kkkkkkk...')
+art('shellEgg','....kkk.... ...khwhk... ..khwwhgk.. ..kwwhfgk.. .khwhhhggk. .khfhhggfk. .khhhhhggk. .kghhfhgfk. .kgghhggfk. ..kkgffkk.. ....kkk....')
+art('basketTrap','.....kkk..... ...kkdddkk... ..kdkkkkkdk.. .kkkkkkkkkkk. kgffegffegfek kkkkkkkgkkkkk .kfdfkgkfdfk. .kdfdfdfdfdk. .kcdcdcdcdck. ..kkkkkkkkk..')
 art('trapMini','.kkkkk. k.....k kgggggk kedededk .kdedk. ..kkk..'.replace('kedededk','kededek'))
 art('phone','.kkkkkkk. kcccccccc kqqqqqqqk kqqqmmqqk kqqmllmqk kqqmllmqk kqqqjqqqk kjmjjmjjk kjjjjjjjk kcccgcccc .kkkkkkk.')
 art('tick','.......kk ......kwk k....kwk. kk..kwk.. kwkkwk... .kwwk.... ..kk.....')
-art('meshTrap','...kkkkkkk... ..kxtxtxtxk.. .ktxtxtxtxtk. kxtxtkkktxtxk ktxtkbbbktxtk kxtxkbbbkxtxk ktxtkbbbktxtk kgggggggggggk .kdddddddddk. ..kkkkkkkkk..')
-art('boxTrap','..kkkkkkkkk.. .kgggggggggk. kfeeeeeeeeefk kdddddddddddk .kfgkkkkkefk. .kekbbbbkddk. .kekbbbbkddk. .kekbbbbkddk. kdegfffffgdek .kkkkkkkkkkk.')
+art('meshTrap','..kkkkkkkkk.. .kvuvuvuvuvk. .kkkkkkkkkkk. .kv.v.v.v.vk. .kuvuvuvuvuk. .kvkkkkkkkvk. .kukaaaaakuk. .kvkaaaaakvk. kgggggggggffk .kkkkkkkkkkk.')
+art('boxTrap','.........kkk. ......kkkffk. ...kkkffeekk. kkkffeekkkk.. kffeekkbbkek. kkkkkkbbbkekk kfffefffffffk keeeeekeeeedk kdddkkkkkdddk kkkkkkkkkkkkk')
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
@@ -241,13 +241,13 @@ kgggggggggdk
 .kdgggggdck.
 ..kdddddck..
 ...kkkkkk...`);
-art('worm','..kkk....... .kiipk.....k kioorpk...kik kpkkorpk.kirk .k.kporpkpork ...kkporriok .....kkkkkk.')
-art('aphid','..k...k.. .k.kkk.k. ..kyymk.. .kmwymmk. kklmyllkk .kjlmmlk. k.kljlk.k ...kkk...')
-art('blueFly','..kk...kk.. .kxxk.kxxk. kxwwxkxwwxk kqxqbbbqxqk .kkkCBBkkk. .kkrAAArkk. ..kAzszAk.. .k.kzqzk.k. ...kAAAk... ....kkk....')
-art('larva','........kk. ......kkhhk ....kkhhgfk .kkkhgghfk. khghghffk.. kfgffkkk... .kkkk......')
+art('worm','..kkkk....... .kiioik..kkk. kioookokkiook kook.koiioook kook..kooork. .kk....kkkk.. .............')
+art('aphid','k...k.... .k.k..... .kkkkkk.. kmkmyymk. kkmmymmlk .kkllmllk .k.kkkkk. k..k..k..')
+art('blueFly','.....kkk... ....kwxuk.. ...kwxuk... .kkkxukkkk. krokkkqsqsk kkoksqsqszk .kkzszszzk. ..kkkkkkk.. .k.k..k.k.. k..k...k.k.')
+art('larva','..kkkk..... .kghgfkk... khgkkgffkk. kgk..kkfgfk kbk....kkfk .k.......k. ...........')
 art('trowel','.........kk. ........kefk .......kefdk ......kefdk. .....kBek... ...kkDBk.... .kkDDCk..... kDDCCCBk.... kDCBBBk..... kCBBkk...... kkkk........')
-art('softBrush','..........kk .........kfk ........kfdk .......kfdk. ......kfdk.. .....kCBk... ...kkDCk.... ..kgggk..... .khhgfk..... khwhgfk..... kggffk...... .kkkk.......')
-art('dipNet','..kkkkkk..... .kwwwwwxk.... kxkxxxxkxk... kxxkkkkxxk... kuxxuxxxuk... .kuxxxxuk.... ..kuuuukdk... ...kkkkkefk.. ........kefk. .........kefk ..........kk.')
+art('softBrush','..........kk .........kok ........kork .......kork. ......kork.. ....kkgek... ...kgfkk.... ..khfgk..... .kwhhgk..... kwhhgk...... kwhgk....... .kkk........')
+art('dipNet','..kkkkkk..... .kggggffk.... kgkkkkkkfk... kkwuwuwkkk... .kuwuwuwkfk.. .kwuwuwk.kfk. ..kwuwuk..kek ..kuwuwk..kdk ...kwuk....kk ...kkuk...... ....kk.......')
 
 // Versioned local save. Times in milliseconds, needs measured in waking hours.
 const HR=3600000,DAY=24*HR,KEY='tinyHabitat.v1';

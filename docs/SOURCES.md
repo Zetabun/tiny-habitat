@@ -28,12 +28,12 @@ Tiny Habitat is meant to be sold. Everything in it must be ours, or free to use 
 ## Maps, art, music and code
 
 - Coastlines: Natural Earth, which is public domain, through the npm package `world-atlas` (ISC licence). `tools/maps.py` builds them. Home areas are drawn by hand from written descriptions.
-- Art, music and sounds added since 0.5.2 were made for this game, in code. Nothing is loaded from elsewhere.
+- Art, music and sounds added since 0.5.2 were made for this game, in code. The small pictures and letters from 0.5.1 were redrawn in 0.90.0. Nothing is loaded from elsewhere.
 - Anything new from outside needs a licence that allows commercial use. Write the licence down here.
 
 ## Still to settle before the game is sold
 
 - Look up the worldwide and European ratings by hand on iucnredlist.org. The list is in `docs/HISTORY.md`, Phase 61.
 - Optional: tell IUCN how the status words are used.
-- Confirm where the lettering and the first 76 sprites, which came with version 0.5.1, were made.
+- Confirm who made version 0.5.1, and with what tools. Its small pictures and lettering were redrawn in 0.90.0 (Phase 90). The Frog, the scenery drawn by code and the first code itself still build on it.
 - Check that the name Tiny Habitat is free to use in the places where the game will be sold.

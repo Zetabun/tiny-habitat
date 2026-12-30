@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 90 · Fresh pictures, clearer letters
+
+Asked for: check where the early pictures and the lettering came from, and redraw them before the game is sold.
+
+- **What was found.** Version 0.5.1 held 72 pictures. Its notes call them original and hand-authored, but do not say who made them. 58 were still in the game unchanged, and `tuft` and `sprig` were copies of its first moss and twigs. All 60 are now drawn afresh for this game, along with the letters, the numbers and `?` `%` `&`.
+- **Same size, same colour keys.** Each new picture is exactly as wide and tall as the old one, and every letter kept its width, so no page moved. Keep it so when changing them again. The heart needs `r o i p` and the egg needs `g h w f`, because the game recolours them.
+- `phase900` holds a fingerprint of each of the 72 early pictures and fails if one comes back.
+- **Not redrawn: the Frog.** It was changed in 0.6.0 but is about two thirds the same as the first one. Its markings sit on exact pixels, and critters already at home must keep their look.
+- **Simple shapes stay alike.** A heart, a drop or a letter H can only look so different on a grid this small.
+- Scenery that is drawn by code, such as the title, the vines and the tank glass, came with 0.5.1 as well, as did the code around it.
+
 ## Phase 89 · Lights at the far end
 
 Asked for: the second half of the garden plan. A bug hotel, a hedgehog house and lights, with a little upkeep that never becomes a chore.

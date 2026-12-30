@@ -53,7 +53,7 @@ function plantInfo(t,y,h){
  txt('Tap a plant for',X-43,y+6,'b','left');txt('+1 greenery for a day.',X-43,y+18,'b','left');
  btn('Cancel',X-43,y+h-25,120,20,()=>tool='','gold')
 }
-art('bug','..kk...kk.. .kwwk.kwwk. .kxxkkkxxk. ..kkgggkk.. .kfgkgkgfk. .kggkgkgfk. ..kkkkkkk..')
+art('bug','.kkk...kkk. kwxxk.kxxwk kxxukgkuxxk .kkkbgbkkk. ...kgbgk... ...kbgbk... ....kkk....')
 art('camera','....kkkkk.... ...kCCCBCk... kkkkkkkkkkkkk kDDDDDDDDDrrk kBBkkk kkBBBAk kBkxxqqqkBBAk kBkxwqsskBBAk kBkqqsszkBBAk kBAkkkkkBAAAk kkkkkkkkkkkkk'.replace('kkk kk','kkkkk'))
 art('moonflower','...kkkkk... ..kxwwwxk.. .kxwwxwwxk. kxwwwgwwwxk kwwxghgxwwk kxwwwgwwwxk .kxwwxwwxk. ..kxwwwxk.. .kkkkakkkk. kljkkakkjlk .kkk.a.kkk.')
 art('moonpool','....kkkkkkk.... ..kkCCCCCCCkk.. .kCCzzzzzzzCCk. kCzzzswwszzzzCk kCzzswwszzzxzCk kCzzswwszzzzzCk kCzzswwwswzzzCk kCzxzswwwszzzCk .kCCzzzzzzzCCk. ..kkBBBBBBBkk.. ....kkkkkkk....')

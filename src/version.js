@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.89.0';
+const VERSION='0.90.0';
 const CHANGES=[
+ ['0.90.0','Fresh pictures, clearer letters',[
+  'Sixty small pictures are drawn afresh: shop items, homes, plants, tools and bait.',
+  'The letters are redrawn and easier to read. The small f now looks like a small f.',
+  'Your tanks, critters and saves stay just as they were.']],
  ['0.89.0','Lights at the far end',[
   'Three more garden projects: a bug hotel, a hedgehog house and lights for the path.',
   'Four new guests may come. One of them only visits when the lights are off.',

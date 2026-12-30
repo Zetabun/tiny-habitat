@@ -134,17 +134,17 @@ function home(){
 }
 
 art('snip','kk......kk kDk....kDk .kDk..kDk. ..kDkkDk.. ...kCCk... ....kk.... .kkk..kkk. krorkkrork kr.rkk r.rk .kkk..kkk.'.replace('kk r','kkr'))
-art('sponge','..x...x... x...x...x. ..kkkkkkk. .khygyyygk kgyyefggfk kffgeefegk keeeedddek .kkkkkkkk.')
-art('rake','........kk ........ek .......dk. ......dk.. ..k..dk... .kCkkk.... k.kCCk.... ..k.kCk... .k..k.k... ...k.k....')
-art('weed','..j....j... .jmj..jmj.. .jmj.jmj... ..jljlj.... ...jlj..... ....j...... ...beb..... ..bdeeb.... .bd.be.b... ...b..b....')
-art('scoop','.......kk. ......kek. .....kek.. ....kek... ..kkkkk... .kDDCCk... kDCCCBk... kCCCBBk... kBBABk.... .kkkk.....')
+art('sponge','..w...u... .....x..w. .kkkkkkkk. kyggygggfk kgfgggfgek kvvvvvvvtk ktattattak .kkkkkkkk.')
+art('rake','........kk .......kfk ......kek. .k...kek.. kDk.kek... .kCkek.... kkkCkk.... k.kkCkk... ..k.kkBk.. ....k.kk..')
+art('weed','..g........ .gfg...l... ..l..m.ml.. .ml.ml.jml. ..jl.lljl.. ....jllj... .....dc.... ....cdcc... ...c.cd.c.. .....c.....')
+art('scoop','........kk .......krk ......krk. ..kkkkrk.. .kDCCkk... kDwCCBk... kDCCCBk... kCCCBAk... .kBBAk.... ..kkk.....')
 art('dropping','....kk..... ...kdck.... ...kccbk... ..kddccbk.. ..kbbbbbk.. .kdddcccbk. .kbbbbbbbk. kdddcccccbk kccccccccbk .kkkkkkkkk.')
 art('squeegee','kkkkkkkkkkk kxxxxxxxxxk kqqqqqqqqqk .kAAAAAAAk. ..kkkCkkk.. ....kfk.... ....kek.... ....kek.... ....kek.... ....kdk.... .....k.....')
 art('mouldPatch','...kkkk.... ..kDDDDkk.. .kDBDDDDDk. kDDDDBDDDk. kDBDDDDBDDk kDDDDBDDDDk .kDDDDDDBDk .kDBDDkDDk. ..kDDk.kk.. ...kk......')
 art('trailShell','...kkkkk... ..kfffffk.. .kfcccffek. .kfcffcfek. .kfcfcffek. .kffccffek. .kefffffek. .kkeeeekkkk kuuuuuuuuxk .kkkkkkkkk.')
-art('ribbon','..kkkkkk.. .kggggfgk. kggyhhggfk kghgffghfk kghfggfgfk kgfgffgffk .kffffffk. ..krrrrk.. .krroorrk. .krk..krk. .kk....kk.')
-art('lily','.....k..... ....kxk.... .kkkxxxkkk. .kwwgggwwk. ..kxgggxk.. ...kwxwk... ..kwkjkwk.. ..kk.j.kk.. .jl..j..lj. ..jljjjlj.. ....jjj....')
-art('feedplant','...jj..jj... ...jmljmj... ....jjjj.... ..kkkkkkkk.. .kddeeeeddk. kfgghmmmggfk kfgjmlljggfk kfglljjgggfk kfejggggggek .keeeeeeekk. ..kkkkkkk...')
+art('ribbon','..kkkkkk.. .kriookrk. krkkgfkkrk kikgwgfkok kokgggekrk krkkfekkrk .krokkork. ..kkkkkk.. .kiokkork. .kok..krk. .kk....kk.')
+art('lily','....kk..... .kkkwukkk.. kuwkwxkwuk. .kxwwgwxk.. ..kwgfgwk.. .kxwwgwxk.. .kukkwkkuk. ..k..lk.k.. .jlj.l.ml.. ..jlllml... ....jjj....')
+art('feedplant','....m..mm... ....lm.lj... ...kkljkkk.. ..kcbjbcbck. .kkkkkkkkkkk .kjlllllljjk ..kjllllljk. ..kjlhhljjk. ..kjllllljk. ...kjjjjjk.. ...kkkkkkk..')
 function lightWorld(){
  let phase=clockPhase();weatherOver(0,0,W,H,weatherAt(),min(H,Y+58));if(phase==='Day')return;
  let night=phase==='Night',dawn=phase==='Dawn';

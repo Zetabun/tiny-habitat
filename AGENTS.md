@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.89.0 · Phase 89 · 30 December 2026
+Game version 0.90.0 · Phase 90 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -17,7 +17,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 | Task | Files in `src` | Start at | Notes | Suites |
 | --- | --- | --- | --- | --- |
-| Drawing basics: text, boxes, buttons, sprites | draw sprites | `rect` `txt` `textBlock` `frame` `btn` `art` `spr` `modalBox` | Phase 6 | shelf phase391 |
+| Drawing: text, boxes, buttons, sprites | draw sprites | `rect` `txt` `textBlock` `frame` `btn` `art` `spr` `modalBox` | Phase 90, Phase 6 | shelf phase900 |
 | Critter art, coats, markings, eyes | looks sprites | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | Moving, sleep, burrows, finds | tank-view behaviour underground buried | `motion` `roam` `tuckIn` `belowView` `digOn` `takeDig` | Phase 87, Phase 86 | phase870 phase860 phase46 phase52 |
