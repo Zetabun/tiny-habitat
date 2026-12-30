@@ -142,7 +142,7 @@ function paintWater(t,c,build,mini){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o)&&a.o!=='coral'||a.o==='rope')seaPlantArt(a.o,i,now()-a.at,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o)&&a.o!=='coral'||a.o==='rope')seaPlantArt(a.o,i,now()-a.at,x,v);else if(newPieces[a.o])pieceArt(a.o,x,v,i,t);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }

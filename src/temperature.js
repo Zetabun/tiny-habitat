@@ -64,8 +64,11 @@ function thermoOpen(t=tank()){
  let p=t&&(t.pet||moving(t));return !!p&&(needsHeat(p.kind)||needsCool(p.kind)||tempOff(p.kind,stats(t),p)>0)
 }
 function openTemp(){if(!tank())return;state.temps=2;show('climate');save()}
+// Asked many times for every picture, so the row of zeros is made only once.
+let noItems=null;
 function stats(t){
- let c={moist:0,warm:t.sun?2+SUNPOINTS:2,light:2,green:0,cover:0,wet:0,pool:0,damp:0,mud:0,humus:0,...Object.fromEntries(materials.map(k=>[k,0]))};
+ if(noItems?.n!==materials.length)noItems={n:materials.length,row:Object.fromEntries(materials.map(k=>[k,0]))};
+ let c={moist:0,warm:t.sun?2+SUNPOINTS:2,light:2,green:0,cover:0,wet:0,pool:0,damp:0,mud:0,humus:0,...noItems.row};
  for(let a of t.cells){
  if(a.fed>t.last)c.green++;if(a.o)c[a.o]++;if(a.o==='lily')c.flower++;if(a.g)c[a.g]++;
  if(furnishings[a.o])for(let [stat,n] of Object.entries(furnishings[a.o][2]))c[stat]+=n;

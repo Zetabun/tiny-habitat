@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.78.0 · Phase 78 · 30 December 2026
+Game version 0.79.0 · Phase 79 · 30 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -23,7 +23,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | How critters move and behave | tank-view behaviour watching | `motion` `roam` `specialArt` `profiles` `routine` | Phase 4.6, Phase 4.9 | phase46 phase49 phase52 |
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, live bait, games and their pay | care bait play | `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `drinkFrom` `feedView` `jarView` `baitNewsView` | Phase 73, Phase 66, Phase 34 | phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
-| Tank contents, plants, grounds | supplies-data building temperature | `stock` `furnishings` `place` `canPlace` `stats` `grounds` | Phase 38.1, Phase 4.7 | phase381 phase5 check phase4 |
+| Tank contents, plants, grounds, special pieces, shop ranks | supplies-data building temperature special-pieces shopfront | `stock` `furnishings` `place` `canPlace` `stats` `grounds` `newPieces` `showRank` `rankView` | Phase 79, Phase 38.1, Phase 4.7 | phase790 phase381 phase5 check phase4 |
 | Themed sets, home rewards, tank coins, ways to earn | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
 | What a tank needs, and hints | habitat-fit hints | `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 19, Phase 4.9 patch 2 | phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
@@ -87,7 +87,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. It never makes it ill.
 - The music has one theme that repeats, so that players remember it. Keep the hook in `theme`, and keep the quiet between pieces.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
-- The moonlight lamp is an optional purchase for one tank. It only helps the player see, and never changes light, warmth or comfort.
+- The moonlight lamp is an optional purchase for one tank. It only helps the player see.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew was removed and stays out.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
 - New menus open one at a time, each with a short introduction.
@@ -114,10 +114,10 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## Tests
 
-- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table. They cannot judge looks or sound.
+- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups). Anything only a browser can do is checked there.
 - The runner also stops on text that leaves its box, or under 7 units below a page's last button.
-- **No test may depend on today's date.** Set `Date.now`. Try `faketime`.
+- **No test may depend on today's date.** Set `Date.now`.
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. It also fails if `dist` was not built from `src`.
 
 ## More detail
@@ -125,5 +125,5 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - `docs/GAME.md`: how the game plays today, the save format, what the older suites cover and later work.
 - `docs/HISTORY.md`: what changed and why.
 - `docs/NEW-CRITTER.md`: everything a new critter needs.
-- `docs/SOURCES.md`: what a commercial game may use, and what is still to settle.
+- `docs/SOURCES.md`: what a commercial game may use.
 - `Tiny Habitat Game Design Document.pdf`: the original long plan.

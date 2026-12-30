@@ -1,5 +1,5 @@
 // Visitors at the counter, their questions, ranks and memories.
-function reputation(){let n=state.rep||0;return n>=18?6:min(5,1+floor(n/3))}
+function reputation(){let n=state.rep||0;return ranks.filter(q=>n>=q[1]).length}
 // The shop keeps goal credit from 4.7. Requests require an explicit action, tips never spend stock.
 const ranks=[
  ['Newcomer',0,'Open for visitors and collect tips.'],
@@ -7,7 +7,9 @@ const ranks=[
  ['Habitat Specialist',6,'Larger barrel holds 5 pours.'],
  ['Nature Expert',9,'Orchid window and brass fittings.'],
  ['Wildlife Sanctuary',12,'Pond filters halve algae growth.'],
- ['Master Keeper',18,'Misting boosts damp plants by 25%.']
+ ['Master Keeper',18,'Misting boosts damp plants by 25%.'],
+ // From here on a rank opens a special piece. They are in special-pieces.js.
+ ['Wildlife Champion',30,'A rose arch and a pearl clam.'],['Grand Keeper',50,'A windmill and a ship bell.'],['Living Legend',80,'A crystal arch for any tank.'],['Friend of Nature',120,'A lighthouse for any tank.'],['Wild Guardian',170,'A globe of the real moon.'],['Nature Keeper',230,'A statue of your own critter.']
 ];
 const locals=[
  ['Poppy','Nature writer','flower','r','f','p','I am writing about local wildlife.'],
@@ -26,10 +28,10 @@ function shopData(s=state){
 }
 function earns(n){
  let before=reputation();state.rep=(state.rep||0)+n;
- if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
+ if(reputation()>before){state.rankUp=introOpen('special')?reputation():null;notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
 }
 function nextRank(){
- let r=reputation();if(r===6)return 'All perks unlocked';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
+ let r=reputation();if(r===ranks.length)return 'The highest rank of all';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
 }
 function bestBay(id){
  let best=-1,score=-1;

@@ -284,7 +284,7 @@ function progress(id){
 function goalsView(){
  let y=hubBox(335,'Noticeboard'),day=ledger(),wk=state.weekBook;
  wk.counts.green=max(wk.counts.green||0,...state.tanks.map(t=>stats(t).green));
- txt('Shop rank '+reputation()+'/6',X,y+1,'j');txt(nextRank(),X,y+14,'c');
+ txt('Shop rank '+reputation()+'/'+ranks.length,X,y+1,'j');txt(nextRank(),X,y+14,'c');
  if(weekOn()){txt('This week',X,y+157,'c');weekCard(y+168)}
  openGoals().forEach(([id,title,goal,pay],i)=>{
  let b=i<3?day:wk,v=y+39+i*39+(i>=3?10:0),n=b.counts[id]||0,paid=b.paid.includes(id);

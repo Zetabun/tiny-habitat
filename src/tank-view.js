@@ -186,7 +186,7 @@ function objectArt(t,i,a,mini=false){
  let [x,y]=tilePoint(i),k=a.o;
  if(landToys[k])return toyArt(k,x,y,i,false,t.host||t);
  oval(x,y+5,9,3,'#22213760');
- if(furnishings[k]){if(k==='shroom'&&fitted('glowcap'))glowArt(x,y-4,1.1,(clockPhase()==='Day'?.35:.8)+.15*sin(T*1.7+i));propArt(k,x,y,i);return}
+ if(furnishings[k]){if(k==='shroom'&&fitted('glowcap'))glowArt(x,y-4,1.1,(clockPhase()==='Day'?.35:.8)+.15*sin(T*1.7+i));if(newPieces[k])pieceArt(k,x,y,i,t);else propArt(k,x,y,i);return}
  if(['flower','lily','grass','moss'].includes(k)){plant(t,i,a,x,y);return}
  if(k==='pond'){
  let dirty=hasJob(t,'Algae',i);

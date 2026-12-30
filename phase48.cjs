@@ -40,7 +40,7 @@ function run(){
  t=fresh();p=t.pet;s=shopData();
  let old=copy(state);delete old.street;delete old.tanks[0].tipDue;old.rep=12;assert.ok(valid(old));
  state=restoreWorld(old);assert.equal(reputation(),5);assert.equal(tank().tipDue,n+HR/2);assert.equal(shopData().name,'Mosswood');
- for(let [points,r] of [[0,1],[3,2],[6,3],[9,4],[12,5],[18,6],[67,6]]){
+ for(let [points,r] of [[0,1],[3,2],[6,3],[9,4],[12,5],[18,6],[29,6],[30,7],[50,8],[80,9],[120,10],[170,11],[230,12],[900,12]]){
  state.rep=points;assert.equal(reputation(),r);
  for(let g=0;g<7;g++){shopData().styles[g]=0;state.looks=[];state.coins=9999;for(let k=1;k<4;k++){takeLook(g,k);assert.equal(ownsLook(g,k),finishRank(g,k)<=r);assert.ok(finishRank(g,pick(g))<=r)}}
  }

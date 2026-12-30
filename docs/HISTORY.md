@@ -2,6 +2,25 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 79 · Special pieces and higher ranks
+
+More to put in every kind of tank, and a reason to keep earning stars.
+
+- `special-pieces.js` holds 25 pieces. Eleven are everyday ones that arrive with the second area, or with the shore. A brand-new shop is as simple as before (`phase381` checks that).
+- Fourteen are special. `showRank` says which shop rank opens each. The shop shows a locked piece with its picture and its rank. `buy` refuses it, and nothing else is locked: a piece that is already owned can always be placed.
+- **A special piece is never needed.** No home, favourite, set, goal or card may ask for one. `phase790` checks the sets and favourites.
+- They reach the shop after a page that introduces them (`special` in `intros`), from rank 2, in old games as well.
+- `pieceArt` draws them all with their feet on one line, on land and under water. Pieces that move are cases in it. The moon globe uses `moonAge`. The statue is the resident's own sprite in stone greys (`stoneSwap`).
+- `stats` counts them like all furnishings, from the numbers in `newPieces`. The words of each piece must name the same numbers (`phase790`).
+- Daisies are a real plant: they are in `gardenPlants` and `crops`, and butterflies drink from them.
+
+**Ranks**
+
+- `ranks` in `visitors.js` has twelve. The first six keep their stars and perks, so nobody loses a rank. Ranks 7 to 12 need 30, 50, 80, 120, 170 and 230 stars. Old games with many stars go straight to the rank they have earned.
+- `tools/balance.cjs` shows 6 to 9 stars a day. Rank 6 comes within three days, and rank 12 after three and a half to six weeks. That is why the grandest pieces are on the later ranks.
+- `rankOpens` works out what a rank opens from the lists themselves (rooms, furniture, looks, counter pieces), so the page cannot be out of date.
+- A new rank sets `state.rankUp`, and its page opens at the next quiet moment. Before special pieces are introduced a new rank is only a short message, as several come on the first day. A rank pays no coins.
+
 ## Phase 78 · More from the rock pools
 
 Three more sea animals, things to put in their tanks, and tank sets for the sea.
@@ -11,6 +30,7 @@ Three more sea animals, things to put in their tanks, and tank sets for the sea.
 - **Starfish** is `rooted`, like the anemone, but `creepOf` lets it move on every other stop. `holdsOn` says what it sits by. A rooted animal whose habit needs something (`signatures.at`) goes there first, and shows nothing without it. It is also in `loners`; the words for that page are in `lonerFacts`.
 - **Lumpsucker** is a bed fish. It hops from place to place in a wobbly arc and then holds on. The father guards the eggs beside a rock.
 - **Seahorse** is the only sea animal that is not in `bedFish`. It drifts by weed and rope, and is too tall for a large hideout, so it never goes into one. The father carries the eggs in a pouch (`pouchArt`), so there is no nest on the bed and `pouchDad` is on the page about a new egg.
+- `toastArt` gives a message two lines when it is wider than the phone. `phase780` checks the message of every animal's habit.
 - `poolKinds` have a ' beat' picture of their own. All others get theirs worked out.
 - Coats only change the letters in `palette`. The lumpsucker's red belly uses letters outside it, so it stays red.
 - A trap at the Rock pool can now find five animals, so the rows on the page about chances are shorter there. Seahorses come only to the Sandy cove, and are rarest.

@@ -176,7 +176,7 @@ function bays(){
  if(reputation()>=2)for(let d of [-1,1]){
  let x=X+d*87;
  if(reputation()>=3)vine(x,top+pitch,35,411+d);
- for(let r=0;r<reputation()-1;r++){
+ for(let r=0;r<min(5,reputation()-1);r++){
  let a=top+8+r*10;
  if(r>=2)bloom(x,a,r===4?'y':'i',2);else leaf(x,a,-d,7,'j','m')
  }

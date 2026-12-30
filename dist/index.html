@@ -1672,8 +1672,13 @@ const menuPanels={plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.78.0';
+const VERSION='0.79.0';
 const CHANGES=[
+ ['0.79.0','Special pieces',[
+  '25 new things to put in your tanks, from a birch log and an old boot to a windmill.',
+  'Fourteen of them are special pieces. Each shop rank opens at least one more.',
+  'Six new shop ranks, 7 to 12. Tap a rank under My shop to see all that it opens.',
+  'The moon globe shows the real moon, and the statue looks like whoever lives there.']],
  ['0.78.0','More from the rock pools',[
   'Three new sea animals: a starfish, a lumpsucker and a seahorse with a curly tail.',
   'New for seawater tanks: dulse, coral weed, mooring rope, a lobster pot and a treasure chest.',
@@ -2009,7 +2014,7 @@ function validExtras(s,num){
  if(s.menus!=null&&(!obj(s.menus)||!['open','fresh','news'].every(k=>list(s.menus[k],a=>str(a)&&Object.hasOwn(menuInfo,a)))||s.menus.at!=null&&!Number.isFinite(s.menus.at)||s.menus.guest!=null&&!(num(s.menus.guest.n)&&num(s.menus.guest.at))))return false;
  if(s.dayBook&&(!record(s.dayBook)||!num(s.dayBook.digs)||!num(s.dayBook.plays)))return false;
  if(s.weekBook&&!record(s.weekBook))return false;
- if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validSets(s,num)||s.nested!=null&&s.nested!==true||!validSnaps(s,num)||!validSurveys(s,num)||!validComfort(s)||!validFair(s,num)||!validLooks(s.looks))return false;
+ if(!validWeeks(s.weeks,num)||!validIntro(s,num)||!validRankUp(s)||!validSets(s,num)||s.nested!=null&&s.nested!==true||!validSnaps(s,num)||!validSurveys(s,num)||!validComfort(s)||!validFair(s,num)||!validLooks(s.looks))return false;
  if(s.ribbons&&!list(s.ribbons,r=>r&&kinds.includes(r.kind)&&str(r.who)&&['Settled in','Well fed','Growing up','First week','Best friend'].includes(r.id)))return false;
  return list(s.tanks,t=>t&&(!t.bin||list(t.bin,num))&&num(t.scraps??0)&&(t.scraps??0)<10000&&num(t.snacks??0)&&num(t.dew??0)&&num(t.pet?.bond??0)&&['low','glum','grim','home'].every(k=>num(t.pet?.[k]??0))&&num(t.pet?.seed??0)&&Number.isSafeInteger(t.pet?.seed??0)&&
  (t.pet?.nest==null||Number.isInteger(t.pet.nest)&&t.pet.nest>=0&&t.pet.nest<t.cells.length)&&
@@ -2504,8 +2509,11 @@ function thermoOpen(t=tank()){
  let p=t&&(t.pet||moving(t));return !!p&&(needsHeat(p.kind)||needsCool(p.kind)||tempOff(p.kind,stats(t),p)>0)
 }
 function openTemp(){if(!tank())return;state.temps=2;show('climate');save()}
+// Asked many times for every picture, so the row of zeros is made only once.
+let noItems=null;
 function stats(t){
- let c={moist:0,warm:t.sun?2+SUNPOINTS:2,light:2,green:0,cover:0,wet:0,pool:0,damp:0,mud:0,humus:0,...Object.fromEntries(materials.map(k=>[k,0]))};
+ if(noItems?.n!==materials.length)noItems={n:materials.length,row:Object.fromEntries(materials.map(k=>[k,0]))};
+ let c={moist:0,warm:t.sun?2+SUNPOINTS:2,light:2,green:0,cover:0,wet:0,pool:0,damp:0,mud:0,humus:0,...noItems.row};
  for(let a of t.cells){
  if(a.fed>t.last)c.green++;if(a.o)c[a.o]++;if(a.o==='lily')c.flower++;if(a.g)c[a.g]++;
  if(furnishings[a.o])for(let [stat,n] of Object.entries(furnishings[a.o][2]))c[stat]+=n;
@@ -3468,7 +3476,7 @@ const DRINK=HR/2,TOPUP=.75;
 const dryDish={x:'C',q:'C',s:'B',w:'D'};
 function remember(t){if(t.ever)return;t.history.push(JSON.stringify([t.cells,t.bag,t.paid,state.barrel]));if(t.history.length>80)t.history.shift()}
 function undo(t){if(t.ever)return;let item=t.history.pop();if(!item)return;let [cells,bag,paid,rain,dew]=JSON.parse(item);if(!squareBasket(t.cells,cells)){t.history.push(item);return notify('That garden item is in use elsewhere')}if(state.coins+t.paid<paid){t.history.push(item);return notify('Not enough coins to undo')}state.coins+=t.paid-paid;Object.assign(t,{cells,bag:newSupplies({lily:0,...bag}),paid});state.barrel=rain;t.bag.water+=dew||0;if(t.displays)t.displays=t.displays.filter(d=>!t.cells[d.i].o&&t.cells[d.i].ref==null);t.chores=t.chores.filter(j=>jobFits(t,j));recheck(t,Date.now());tool='';save();notify('Undone')}
-function buy(t,k){if(giftOnly.includes(k))return false;if(k==='lily'&&!state.awards.includes('First week'))return false;let [name,cost,n]=stock[k];if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}remember(t);state.coins-=cost;t.bag[k]+=n;t.paid+=cost;return true}
+function buy(t,k){if(giftOnly.includes(k)||pieceShut(k))return false;if(k==='lily'&&!state.awards.includes('First week'))return false;let [name,cost,n]=stock[k];if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}remember(t);state.coins-=cost;t.bag[k]+=n;t.paid+=cost;return true}
 function left(t,k){return (t.bag[k]||0)+(k==='water'?state.barrel:0)+yardHas(k)}
 function canPlace(t,k,i){
  if(!t.cells[i])return 'Choose a tile';
@@ -3991,8 +3999,8 @@ function dust(x,y){for(let i=0;i<7;i++)particles.push({x,y,u:Math.random()*16-8,
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
- oneWay=['seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
+ noTank=['rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ oneWay=['specialnews','seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
 const twins=(a,b)=>a===b||[a,b].every(k=>['shop','crate','decor','furnish'].includes(k))||[a,b].every(k=>k==='fit'||k==='likes')||[a,b].every(k=>['weather','season','night'].includes(k))||!!hubOf(a)&&hubOf(a)===hubOf(b);
@@ -4019,7 +4027,7 @@ function dismiss(){
  }
  return
  }
- if(panel==='celebrate')state.ribbons.shift();if(panel==='moongift')state.moon.news.shift();if(panel==='menunews')state.menus.news.splice(0,NEWS);if(panel==='baitnews')baitMet();if(panel==='homeprize')homePrizeMet();if(panel==='setwon')setNewsMet();show('')}
+ if(panel==='celebrate')state.ribbons.shift();if(panel==='moongift')state.moon.news.shift();if(panel==='menunews')state.menus.news.splice(0,NEWS);if(panel==='baitnews')baitMet();if(panel==='homeprize')homePrizeMet();if(panel==='rankpage')state.rankUp=null;if(panel==='setwon')setNewsMet();show('')}
 function ask(s,action){returnTo=panel;confirmation={s,action};show('confirm')}
 function hud(){
  let l=4,r=W-4,off=scene==='home'&&tank()&&!game?4:0;
@@ -5104,7 +5112,7 @@ function objectArt(t,i,a,mini=false){
  let [x,y]=tilePoint(i),k=a.o;
  if(landToys[k])return toyArt(k,x,y,i,false,t.host||t);
  oval(x,y+5,9,3,'#22213760');
- if(furnishings[k]){if(k==='shroom'&&fitted('glowcap'))glowArt(x,y-4,1.1,(clockPhase()==='Day'?.35:.8)+.15*sin(T*1.7+i));propArt(k,x,y,i);return}
+ if(furnishings[k]){if(k==='shroom'&&fitted('glowcap'))glowArt(x,y-4,1.1,(clockPhase()==='Day'?.35:.8)+.15*sin(T*1.7+i));if(newPieces[k])pieceArt(k,x,y,i,t);else propArt(k,x,y,i);return}
  if(['flower','lily','grass','moss'].includes(k)){plant(t,i,a,x,y);return}
  if(k==='pond'){
  let dirty=hasJob(t,'Algae',i);
@@ -5337,7 +5345,7 @@ function paintWater(t,c,build,mini){
   if(hideouts[a.o]){hideArt(a.o,i);if(!build)agedArt(t,i,a);continue}
   let [x,v]=tilePoint(i);if(toys[a.o]){toyArt(a.o,x,v,i,false,mini?false:playing.get(t)===i);continue}
   alpha(.4,()=>oval(x,v+5,9,2,'#2a3442'));
-  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o)&&a.o!=='coral'||a.o==='rope')seaPlantArt(a.o,i,now()-a.at,x,v);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
+  if(a.o==='pondweed'||a.o==='crowfoot')wetPlant(t,i,a,x,v);else if(seaPlants.includes(a.o)&&a.o!=='coral'||a.o==='rope')seaPlantArt(a.o,i,now()-a.at,x,v);else if(newPieces[a.o])pieceArt(a.o,x,v,i,t);else if(weedBed.includes(a.o)){ctx.save();ctx.beginPath();ctx.rect(l,head,w,z+h);ctx.clip();bedWeedArt(a.o,i,now()-a.at,x,v,y);ctx.restore()}else{let big=a.o==='rock'&&i%3!==2;spr(a.o,x,v-(big?4:2),big?2:1,i%2);if(a.o==='prism')alpha(.2,()=>oval(x,v-3,12,10,'x'));if(!build)agedArt(t,i,a)}
   if(leafy(a)&&!build&&!mini&&forageOK(t,a,i))for(let j=0;j<3;j++)rect(x+round(cos(T*2+j*2+i)*9),v-12+round(sin(T*2.6+j*2)*6),2,1,j?'h':'o')
   else if(!build&&!mini&&forageOK(t,a,i))for(let j=0;j<2;j++)rect(x+(j?7:-8)+round(sin(T*3+j)*2),v+4,2,1,'o')
  }
@@ -7990,7 +7998,7 @@ function bays(){
  if(reputation()>=2)for(let d of [-1,1]){
  let x=X+d*87;
  if(reputation()>=3)vine(x,top+pitch,35,411+d);
- for(let r=0;r<reputation()-1;r++){
+ for(let r=0;r<min(5,reputation()-1);r++){
  let a=top+8+r*10;
  if(r>=2)bloom(x,a,r===4?'y':'i',2);else leaf(x,a,-d,7,'j','m')
  }
@@ -8526,7 +8534,7 @@ function progress(id){
 function goalsView(){
  let y=hubBox(335,'Noticeboard'),day=ledger(),wk=state.weekBook;
  wk.counts.green=max(wk.counts.green||0,...state.tanks.map(t=>stats(t).green));
- txt('Shop rank '+reputation()+'/6',X,y+1,'j');txt(nextRank(),X,y+14,'c');
+ txt('Shop rank '+reputation()+'/'+ranks.length,X,y+1,'j');txt(nextRank(),X,y+14,'c');
  if(weekOn()){txt('This week',X,y+157,'c');weekCard(y+168)}
  openGoals().forEach(([id,title,goal,pay],i)=>{
  let b=i<3?day:wk,v=y+39+i*39+(i>=3?10:0),n=b.counts[id]||0,paid=b.paid.includes(id);
@@ -9763,7 +9771,7 @@ let storePage=0;
 const wetWords={sand:'A soft bed for many fish. Covers six tiles.',gravel:'A clean, stony bed. Covers six tiles.',water:'Each pour freshens a cloudy tank. Use it in Care.',rock:'Adds 1 cover. Algae and grubs gather on it.',slab:'A flat stone for the river bed. Adds a place to rest.',driftwood:'Wood smoothed by the water. Perch love it.',cobbles:'Round stones from a cold lake. Arctic char love them.',kelp:'A tall seaweed that sways with the tide. Adds 2 greenery.',coral:'A bright branch from a warm sea. Only for looks.',duckweed:'Tiny floating leaves that give shade.'};
 const aboutItem=(t,k)=>toys[k]?toyAbout(k):t?.water&&wetWords[k]||stock[k][3];
 // A water tank only sells what can go in it, and a dry one keeps river things off the shelf.
-const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!wrongWater(t,k)&&!landToys[k]&&(t.salt||!arrivals[k]||openAreas()>1||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k))));
+const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(!showRank[k]||introOpen('special')||left(t,k)>0)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!wrongWater(t,k)&&!landToys[k]&&(t.salt||!arrivals[k]||openAreas()>1||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):openAreas()>(arrivals[k]||0)||k===selected||likedHere(k))));
 // Whatever one of your critters likes best is always on the shelf.
 const likedHere=k=>[...carried(),...state.tanks.flatMap(residents)].some(p=>p?.breed&&kindLikes[idOf(p)]===k);
 const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
@@ -9797,14 +9805,14 @@ function store(){
  if(full){btn(shop?'Wildlife':'Traps',X-85,y+266,84,27,()=>show(shop?'outfit':'wild'),'dark','basketTrap');hits.at(-1).label=shop?'Wildlife supplies':'Traps and map';doorBtn('Helpers','Helpers',X+1,y+266,84,27,()=>show('helpers'),'dark','crew')}
  if(views)lookNames(4).forEach((q,k)=>lookTile(4,k,X-85+k%2*86,y+67+floor(k/2)*45,84,43,lookPick[1]===k,null,()=>{lookPick=[4,k];chime(560)}));
  if(page.pages>1&&!views)moreTile(X+44,y+112,41,43,page,()=>{let next=shelfPage(list,8,page.page+1);pickItem(next.items.find(k=>wants.includes(k))||next.items[0])},shop&&list.some(k=>wants.includes(k)&&!page.items.includes(k)));
- if(shop&&!parts&&t.water&&tab===3&&page.items.length<8){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'#dff0f2','s','w');scenePicture('deep',x+4,v+4,33,16);txt('Scenes',x+20,v+21);txt('View',x+20,v+31,'j');hit('Backdrops',x,v,41,43,openScenes)}
- if(shop&&!t.water&&tab===3&&!introOpen('toys')&&page.items.length<8&&!first){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'p','d','g');menuLock('ball',x+20,v+14);txt('Toys',x+20,v+27,'c');hit('Toys',x,v,41,43,()=>notify(TOYLOCK))}
+ if(shop&&!parts&&t.water&&tab===3&&page.items.length<(page.pages>1?7:8)){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'#dff0f2','s','w');scenePicture('deep',x+4,v+4,33,16);txt('Scenes',x+20,v+21);txt('View',x+20,v+31,'j');hit('Backdrops',x,v,41,43,openScenes)}
+ if(shop&&!t.water&&tab===3&&!introOpen('toys')&&page.items.length<(page.pages>1?7:8)&&!first){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'p','d','g');menuLock('ball',x+20,v+14);txt('Toys',x+20,v+27,'c');hit('Toys',x,v,41,43,()=>notify(TOYLOCK))}
  if(!list.length)textBlock('Nothing here yet. Anything you buy or pack up waits here until you place it.',X,y+90,150,'c');
  if(!views)page.items.forEach((k,i)=>{
  let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
  frame(x,v,41,43,active?'y':shut(k)?'p':'w',active?'j':'d',active?'m':'g');
- if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',wrack:'Wrack',sealettuce:'Lettuce',mussels:'Mussels',barnacles:'Barnacle',seashelf:'Shelf',coralweed:'Pinkweed',rope:'Rope',lobsterPot:'Pot',chest:'Chest',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel'}[k]||name.split(' ')[0],x+20,v+21);
- if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
+ let closed=shop&&pieceShut(k);if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);if(closed)spr('lock',x+34,v+8);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',wrack:'Wrack',sealettuce:'Lettuce',mussels:'Mussels',barnacles:'Barnacle',seashelf:'Shelf',coralweed:'Pinkweed',rope:'Rope',lobsterPot:'Pot',chest:'Chest',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel',...pieceNames}[k]||name.split(' ')[0],x+20,v+21);
+ if(closed)txt('Rank '+showRank[k],x+20,v+31,'r');else if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
  if(wants.includes(k))ringMark(x,v,41,43);
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
  });
@@ -9813,6 +9821,7 @@ function store(){
  if(views)lookButton(4,lookPick[1],null,X-85,y+214,170,24);
  else if(first&&!wants.length)btn(nextSupply(t)?'Back to the tank':'See what is next',X-85,y+214,170,24,()=>{let k=nextSupply(t);dismiss();if(k&&left(t,k))tool=k},'green','tankIcon');
  else if(shut(selected))btn('Not needed yet',X-85,y+214,170,24,()=>{pickItem(wants[0],false);notify('Pick a marked item for now')},'off','lock');
+ else if(shop&&pieceShut(selected))btn('Opens at shop rank '+showRank[selected],X-85,y+214,170,24,()=>openRank(showRank[selected]),'off','lock');
  else if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);
  else if(!t.bag[selected]&&yardHas(selected))btn('Place',X-85,y+214,170,24,()=>{tool=selected;dismiss()});
  else{
@@ -10330,6 +10339,7 @@ function outlineOf(t,i,a){
  let k=a.o,[x,y]=tilePoint(i);
  if(hideouts[k]){let [u,v]=hideFoot(i,k),rows=sprites[k+' big'];return [rows,u,v-floor(rows.length/2),1,false]}
  if(t.water){let big=k==='rock'&&i%3!==2;return [sprites[k],x,y-(big?4:2),big?2:1,!!(i%2)]}
+ if(newPieces[k])return [sprites[k],x,y+6-Math.ceil(sprites[k].length/2),1,!!(i%2)];
  if(k==='log')return [sprites.log,x,y-3,2,!!(i%2)];if(k==='rock')return [sprites.rock,x,y-4,i%3===2?1:2,!!(i%2)];
  if(k==='twigs')return [sprites.twigs,x+1,y-1,1,i%3===1];return [sprites[k],x,y-1,1,!!(i%2)]
 }
@@ -10996,7 +11006,7 @@ function moonView(){
  btn(moonFrom?'Back':'Done',x,y+265,84,27,()=>moonFrom?show(moonFrom):dismiss(),moonFrom?'gold':'green')
 }
 // Visitors at the counter, their questions, ranks and memories.
-function reputation(){let n=state.rep||0;return n>=18?6:min(5,1+floor(n/3))}
+function reputation(){let n=state.rep||0;return ranks.filter(q=>n>=q[1]).length}
 // The shop keeps goal credit from 4.7. Requests require an explicit action, tips never spend stock.
 const ranks=[
  ['Newcomer',0,'Open for visitors and collect tips.'],
@@ -11004,7 +11014,9 @@ const ranks=[
  ['Habitat Specialist',6,'Larger barrel holds 5 pours.'],
  ['Nature Expert',9,'Orchid window and brass fittings.'],
  ['Wildlife Sanctuary',12,'Pond filters halve algae growth.'],
- ['Master Keeper',18,'Misting boosts damp plants by 25%.']
+ ['Master Keeper',18,'Misting boosts damp plants by 25%.'],
+ // From here on a rank opens a special piece. They are in special-pieces.js.
+ ['Wildlife Champion',30,'A rose arch and a pearl clam.'],['Grand Keeper',50,'A windmill and a ship bell.'],['Living Legend',80,'A crystal arch for any tank.'],['Friend of Nature',120,'A lighthouse for any tank.'],['Wild Guardian',170,'A globe of the real moon.'],['Nature Keeper',230,'A statue of your own critter.']
 ];
 const locals=[
  ['Poppy','Nature writer','flower','r','f','p','I am writing about local wildlife.'],
@@ -11023,10 +11035,10 @@ function shopData(s=state){
 }
 function earns(n){
  let before=reputation();state.rep=(state.rep||0)+n;
- if(reputation()>before){notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
+ if(reputation()>before){state.rankUp=introOpen('special')?reputation():null;notify('Rank '+reputation()+' - '+ranks[reputation()-1][0]);fanfare('grand')}
 }
 function nextRank(){
- let r=reputation();if(r===6)return 'All perks unlocked';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
+ let r=reputation();if(r===ranks.length)return 'The highest rank of all';let n=ranks[r][1]-(state.rep||0);return n+' more star'+(n===1?'':'s')+' to rank '+(r+1)
 }
 function bestBay(id){
  let best=-1,score=-1;
@@ -11617,7 +11629,7 @@ function shopSign(top){
  let s=shopData(),y=top-31;
  frame(X-92,y,184,21,'a','n','t');
  txt(s.name,X-85,y+6,'w','left');
- for(let j=0;j<6;j++){let u=X-86+5*j;rect(u,y+16,4,2,j<reputation()?'g':'n')}
+ for(let j=0;j<ranks.length;j++){let u=X-86+5*j;rect(u,y+16,4,2,j<reputation()?'g':'n')}
  // Once there are a few bays, the sign also swaps between the shelf and the large rack.
  let swap=state.rack||state.slots>2||sunRoomOpen()||state.sunny,rank='Rank '+reputation();
  if(!swap){txt(rank+(menuShut('My shop')?'':'  /  My shop'),X+84,y+6,'h','right');return hit('My shop',X-93,y-1,186,23,door('My shop',openShopfront))}
@@ -11639,7 +11651,7 @@ function frontView(){
  frame(X-85,y,170,59,'w','d','g');spr('ribbon',X-68,y+17,2);
  txt('Rank '+r+'  '+ranks[r-1][0],X+13,y+9,'j');
  txt(nextRank(),X+13,y+25,'b');
- let pct=r===6?1:((state.rep||0)-ranks[r-1][1])/(ranks[r][1]-ranks[r-1][1]);
+ let pct=r===ranks.length?1:((state.rep||0)-ranks[r-1][1])/(ranks[r][1]-ranks[r-1][1]);
  rect(X-74,y+42,148,7,'b');rect(X-73,y+43,146,5,'p');rect(X-73,y+43,146*pct,5,'l');
  txt('Today  '+s.served+'/6 helped',X-81,y+67,'c','left');txt('All tips  '+s.tips,X+81,y+67,'c','right');
  btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,'green','heart');
@@ -11653,13 +11665,13 @@ function renameShop(){
 }
 function rankView(){
  let y=modalBox(340,'Shop ranks'),r=reputation();
- txt((state.rep||0)+' stars  /  '+nextRank(),X,y+1,'j');
- ranks.forEach(([title,n,desc],i)=>{
- let v=y+17+i*39;
- frame(X-86,v,172,37,i+1===r?'y':i<r?'w':'h','d','w');spr(i<r?'ribbon':'lock',X-74,v+17);
- txt((i+1)+'  '+title,X-61,v+5,'b','left');txt(n+' stars',X+80,v+5,'c','right');textBlock(desc,X-61,v+16,141,'c','left',9)
+ txt((state.rep||0)+' stars  /  '+nextRank(),X,y+1,'j');txt('Tap a rank to see what it opens.',X,y+13,'c');
+ ranks.forEach(([title,n],i)=>{
+ let v=y+25+i*19.5;v=floor(v);
+ frame(X-86,v,172,19,i+1===r?'y':i<r?'w':'p',i<r?'d':'C','w',1);spr(i<r?'ribbon':'lock',X-75,v+9);
+ txt((i+1)+'  '+title,X-62,v+5,i<r?'b':'c','left');txt(n?n+' stars':'Start',X+80,v+5,'c','right');hit('Rank '+(i+1),X-86,v,172,19,()=>openRank(i+1))
  });
- btn('My shop',X-84,y+257,168,26,openShopfront)
+ btn('My shop',X-84,y+261,168,24,openShopfront)
 }
 function customerBook(){
  let y=hubBox(311,'Regulars'),s=shopData();
@@ -12812,6 +12824,129 @@ function crowTip(){
  if(menuShut('Garden')||!state.yard)return [];if(!state.crows)return crowsCome()?[['A crow is watching from your garden. Tap here to go and see.',()=>{openYard();crowBook();if(!panel)show('crows')}]]:[];
  return crowGift()?[['The crows have left something in the garden. Tap here to see.',openYard]]:[]
 }
+// More things for every tank: everyday pieces, and special pieces that open one by one as the shop rank rises.
+// A special piece is never needed for a perfect home, a set or a goal. Its rank is in showRank, and the shop shows that on the tile.
+// To add one: a row in newPieces, a picture, a rank in showRank and, if it moves, a case in pieceArt.
+const newPieces={
+ pebbles:['Pebbles',5,{},'A handful of smooth stones. Only for looks.'],pinecone:['Pine cone',6,{cover:1},'It opens when the air is dry. Adds 1 cover.'],
+ daisies:['Daisies',8,{green:1},'They close up at night. Adds 1 greenery.'],birchlog:['Birch log',18,{cover:3},'White bark and a hollow end. Adds 3 cover.'],
+ birdbox:['Bird box',17,{cover:3},'No bird wanted it, but critters do. Adds 3 cover.'],wicker:['Basket',13,{cover:2},'A woven basket with a way in. Adds 2 cover.'],
+ oldBoot:['Old boot',12,{cover:2},'Lost long ago. Dry or wet, it makes a snug den with 2 cover.'],teapot:['Teapot',15,{cover:2},'The spout is chipped. Dry or wet, it adds 2 cover.'],
+ snag:['Sunken branch',11,{cover:2},'A branch that fell in the water. Adds 2 cover.'],cockles:['Cockle shells',7,{},'Washed up by the tide. Only for looks.'],
+ buoy:['Buoy',14,{cover:1},'It bobs on its rope. Adds 1 cover.'],
+ windchime:['Wind chime',40,{},'It turns in the breeze and catches the light.'],helmet:['Diving helmet',45,{cover:3},'Somebody left it on the bed. Adds 3 cover.'],
+ lamppost:['Lamp post',55,{light:2},'A street lamp for a small street. Adds 2 light.'],volcano:['Bubble volcano',60,{},'It rumbles, it glows, and it only ever blows bubbles.'],
+ wishwell:['Wishing well',75,{moist:1},'Make a wish. Adds 1 moisture.'],anchor:['Anchor',70,{cover:1},'From a very small ship. Adds 1 cover.'],
+ rosearch:['Rose arch',95,{green:2},'Roses that flower all year. Adds 2 greenery.'],clam:['Pearl clam',100,{},'It opens now and then to show its pearl.'],
+ windmill:['Windmill',130,{cover:3},'Its sails turn day and night. Adds 3 cover.'],shipbell:['Ship bell',120,{cover:1},'It rings with a stream of bubbles. Adds 1 cover.'],
+ crystalArch:['Crystal arch',160,{cover:1},'It twinkles in any tank. Adds 1 cover.'],lighthouse:['Lighthouse',200,{},'Its beam sweeps round any tank.'],
+ moonglobe:['Moon globe',240,{},'It shows the moon as it is tonight, in any tank.'],statue:['Statue',300,{},'A stone statue of whoever lives in the tank.']
+};
+// The shop rank that opens each special piece. Every rank from 2 up opens at least one.
+const showRank={windchime:2,helmet:2,lamppost:3,volcano:4,wishwell:5,anchor:6,rosearch:7,clam:7,windmill:8,shipbell:8,crystalArch:9,lighthouse:10,moonglobe:11,statue:12},
+showPieces=keys(showRank),pieceShut=k=>showRank[k]>reputation();
+Object.assign(furnishings,newPieces);for(let k in newPieces){let [name,cost,,desc]=newPieces[k];stock[k]=[name,cost,1,desc]}
+materials.push(...keys(newPieces));dens.push('birchlog','birdbox','wicker','oldBoot','teapot','helmet','windmill');
+{let wet=['snag','buoy','helmet','volcano','anchor','clam','shipbell'];waterOnly.push(...wet);aquatic.push(...wet,'pebbles','oldBoot','teapot','cockles','crystalArch','lighthouse','moonglobe','statue');seaOnly.push('buoy','cockles')}
+gardenPlants.push('daisies');crops.push('daisies');diets.Butterfly.daisies='Nectar';woody.push('birchlog','snag','wicker');
+aisles.Basics.push('pebbles','pinecone');aisles.Homes.push('birchlog','birdbox','wicker','oldBoot','teapot','snag','buoy');aisles.Plants.push('daisies');aisles.Extras.push('cockles',...showPieces);
+for(let k of ['pebbles','pinecone','daisies','birchlog','birdbox','wicker','oldBoot','teapot'])arrivals[k]=1;arrivals.cockles=arrivals.buoy=4;
+art('pebbles','......kkkk....... .....kwDDCkkkk... ....kDDDCCkhggk.. ..kkkkDCCBkgfek.. .kDDCCkCBAkfekkk. kwDCCCBkkkkkkCDCk kDCCBBAkkxqkDCCBk .kkkkkkkkkkkkkkk.');
+art('pinecone','....kkk.... ...kbddk... ..kdfebdk.. .kdebddebk. kebfdefddek kddebddebdk kefddfbddek kddebddebdk .kbddebddk. .kdebddebk. ..kddebdk.. ...kbddk... ....kkk....');
+art('daisies','....kk.......... ..kkwwkk........ .kwwkkwwk..kk... .kwkggkwkkkwwkk. kwwkgfkwwkwkkwwk .kwwkkwwkwwkgkwk ..kkwwkk.kwkkwwk ...kkkk...kwwkk. ....jk....kkkk.. .k..jl.kk..jk... kmk.jj.kmk.jk.k. kmlkjjkmlk.jjkmk .kjljjjljjljjjlk ..kkkkkkkkkkkkk.');
+art('birchlog','....kkkkkkkkkk.. ...khwwwwwwwwwk. ..khggwwwwwAAwwk .khgdggAAwwwwwwk .khdkdfwwwwwAwwk khgdkdffwAAAwwwk .kgdkdfwwwwwwAAk .kggdffAADDDDDDk ..kfffCCCCCCCCmk ...kfkkkkkklllk. ....k......kkk..');
+art('birdbox','......k...... .....kjk..... ....kjljk.... ...kjlmljk... ..kjlmmmljk.. .kjllmmmlljk. kjjllllllljjk .kffeeeeeddk. .kffekkkeddk. .kffekkkeddk. .kffekkkeddk. .kffeeeeeddk. .kffeekeeddk. .kccccccccck. ..kkkkbkkkk.. ....kccck.... .....kkk.....');
+art('wicker','....kkkkkkkk.... ...keeeeeeeek... ..kekkkkkkkkek.. .kekkkkkkkkkkek. kggggggggggggggk keeeeeeeeeeeeeek .kfddffbbbfddfk. .kdffdbbkbbffdk. .kfddfbkkkbddfk. ..kffdbkkkbffk.. ..kddfbkkkbddk.. ..kffdbkkkbffk.. ...kkkkkkkkkk...');
+art('oldBoot','..kkkkkk....... .kekkkkek...... .keeeeeek...... .kddcccbk...... .kddcccbk...... .kddccgggk..... .kddmlcbk...... .kddllgggkk.... .kddcccbkkekk.. .kddcccccccddk. .kddcccccccdcck .kddcccccccccck kAAAAAAAAAAAAAk knnnnnnnnnnnnnk .kkkkkkkkkkkkk.');
+art('teapot','........kk........ .......kggk....... ......kqqqqk...... .....kxxxxxxk..... .k...kkwwwwwkkkk.. kqk.kwwwwwwwwDwwk. kxqkkwwwwwwwDDkkDk .kqqwswwwnwDsDDkDk ..kqqwwnnnnnDDCkDk ...kwwwnnnnnDCCCk. ....kwwnnnnnCCkk.. ....kwDDnnnCCCk... .....ksssssssk.... ......kkkkkkk.....');
+art('snag','.............k... ...k........kek.. ..kek....k.kedk.. ..kdek..kekedk... ...kdekkekedkk... ...kedekekmdkek.. ..kkleeeeedeek... .kffeeeeeellldkk. kfeeeddddeeddddck keddkkkddddcccck. .kddkkkdccccckk.. ..kkkkkkkkkkk....');
+art('cockles','....kkkkk........ ..kkEiEiEkk...... .kEiEiEiEiEk.kk.. .kiEiEiEiEikkhhkk kFiEFiEiFEiFkgwgk .kFiFEiFEFiFkhfhk ..kkFFiFFikkfgfgk ....kkFFkkwwkfkk. ......kkkwDwwk... .........kkkk....');
+art('buoy','......k...... .....kAk..... ....kgggk.... .....kAk..... ...kkiiokk... ..kiiioorrk.. .kiiioorrrrk. .kiioorrrrrk. .kwwwwwwwDDk. .kwwwwwwwDDk. .korrrrrGGGk. ..krrrrGGGk.. ...kkreGkk... ....kfek..... .....kefk.... ......kk.....');
+art('windchime','.......k....... ...kkkkgkkkk... ..kfffffffffk.. ..keeeeeeeeek.. ..kCkkCCkCkCk.. ..kCkkCCkCkCk.. ..kwkkwCkwkwk.. ..kwkkwCkwkwk.. ..kqkkxCkqksk.. ..kqkkxCkqksk.. ..kqkkxCkqksk.. ..kqkkxCkqksk.. ..kqkkxCkqkk... ...k.kxCkqk.... .....kxggk..... .....kggggk.... .....kggggk.... ......kggk..... .......kk......');
+art('helmet','.....kkkkkk..... ....kggggffk.... ...kggggfffek... ..kgggcccceeek.. .kgggcqcanceeek. .kggcqacnnncedk. .kggcaacnnncddk. .kgfcancnnncddk. .kfffcncnncdddk. ..kfeeccccdddk.. ..kkeeeeddddkk.. .kggggggggggggk. .keheeheeheehek. .keccccccccccek. ..kkkkkkkkkkkk..');
+art('lamppost','..kkkkkkk.. .knnnnnnnk. .kggwwwggk. .kghwhwggk. .kghwhwggk. .kghwhwggk. .knnnnnnnk. ..kkAnnkk.. ...kAnnk... ...kAnnk... ...kAnnk... ...kAnnk... ...kAnnk... ...kAnnk... ..kAAAAAk.. .kBBBBBBBk. .knnnnnnnk. ..kkkkkkk..');
+art('volcano','......kkkkk...... .....koooook..... .....kDrrrBk..... ....kDDoCoBBk.... ....kDDgCCgBk.... ...kDDoCCCoBBk... ...kDDCCCCBBBk... ..kDDDCCCCCBBBk.. ..kDDDCCCCCBBBk.. .kDDiDCCCCCBBBBk. .kDDDCCCCCCBtBBk. kDDDDCCCCCCvBBBBk kDlllCCCCCCCBBBBk .kkkkkkkkkkkkkkk.');
+art('wishwell','.......kkk....... .....kkeeekk..... ...kkeefffeekk... ..keeffgggffeek.. .keffffeeeffffek. ..kckkkkkkkkkck.. ..kcdddddddddck.. ..kckkkkDkkkkck.. ..kck..kDk..kck.. ..kck.kfffk.kck.. ..kckkkeeekkkck.. .kwwwwwwwwwwwwwk. .kCDnnnnnnnnnBBk. .kCCCDCCCDCCCDBk. .kCDCCCDCCCDCBBk. .kCCCDCCCDCCCDBk. .kBDlBBDBBBDBBBk. .kBllmBBBDBBBDBk. ..kkkkkkkkkkkkk..');
+art('anchor','......kkk...... .....kBBBk..... .....kB.Bk..... .....kBBBk..... ....kkkCAkkk... ...kCCCCCCClk.. ....kkkCAkkmk.. ......kCAk.k... ......kCAk..... .k....kCAk...k. kBk...kCAk..kBk kBBk..kCAk.kBBk kCBk.kkCAk.kAAk .kCBkllCAkkAAk. ..kCCBBBBAAAk.. ...kkCCAAAkk... .....kkkkk.....');
+art('rosearch','......kkkkk...... ....kklljjmkk.... ...kEFllirmllk... ..kjFFllrrmlljk.. .kljjmkkkkklEFjk. .kljjk.....kFFjk. kirjk.......kjjmk krrjk.......kjjmk klljk.......kjjmk klljk.......kirmk kEFjk.......krrmk kFFjk.......kjjmk klljk.......kjjmk klirk.......kEFmk klrrk.......kFFmk klljk.......kjjmk kleek.......keemk .kkk.........kkk.');
+art('clam','.....kkkkkkk..... ...kkFFFFFFIkk... ..kFEFFEFIEIIEk.. .kFFFFFIIIIIIIJk. kEEEIIIIIIIIJEEEk .kIIIIIIIJJJJJJk. .kIIIIIJJJJJJJJk. .kIIIJJIJJIJJIJk. ..kkJJJJJJJJJkk.. ....kkkkkkkkk....');
+art('clam open','.....kkkkkkk..... ...kkFFFFFFFkk... ..kFFIIIIIIIFFk.. .kFIIEIIEIIEIIFk. .kFIEIIIEIIIEIFk. ..kEEEEEEEEEEEk.. ..kGGGGGGGGGGGk.. ..kGGGGwwxGGGGk.. .kEEEEwwwxEEEEEk. kJJJJJxwxqJJJJJJk kJIJJIJJIJJIJJIJk .kJJIJJJIJJJIJJk. ..kJJJJJJJJJJJk.. ...kkkkkkkkkkk...');
+art('shipbell','.kkkkkkkkkkkkk. kfffffffffffffk keeeeeeeeeeeeek kedkkkkckkkkedk kedk.kkck..kedk kedkkhggk..kedk kedkhggffk.kedk kedkhggffk.kedk kedkhggffk.kedk kelhhgggffkkedk kemgggffeekkedk kedkkkkkkk.kedk kedk..k....kedk kedk.......kelk kedkkkkkkkkkedk kccccccccccccck .kkkkkkkkkkkkk.');
+art('windmill','......kkkkk...... .....krrrrrk..... ....korrrrrGk.... ...koorrrrrGGk... ...kGGGGGGGGGk... ....kwwwwDDCk.... ...kwwwwwDDCwk... ...kwwwwwDDCwk... ...kwwwwwDDCwk... ...kwwzzwDzCwk... ...kwwzzwDzCwk... ...kwwwwwDDCwk... ...kwwwwwDDCwk... ...kwwwbbbDCCk... ...kwwwdccDCCk... ...kwwwdcgDCCk... ...klllllllllk... ....kkkkkkkkk....');
+art('crystalArch','.......kkkk....... .....kkqwsqkk..... ...kkxqxsIxwxkk... ..kqxqxwqxqxsqwk.. .kqwqxsqkkwsqxqxk. .kxqxskk..kkxwxsk. kxwxsk......kxsqwk kqxsk........kqxqk kwsqk........kxwxk ksqxwk......kxqxsk kqxqxk......kqwsqk kxqwsk......kxsqxk kqxsqk......kwqxqk kxIqxk......kqxIwk kIqxqk......kxqxIk kwIqxk......kqxIqk kxIxIk......kIsIxk kJJJJk......kJJJJk .kkkk........kkkk.');
+art('lighthouse','.....kkkk..... ....krrrrk.... ...kooorrrk... ....khwhhk.... ....khwhhk.... ...kAAAAAAk... ...kwwwwDDk... ...kwwwwDDk... ...kwwwwDDk... ...koorrGGk... ...koorrGGk... ...koorrGGk... ..kwwwwwDDDk.. ..kwwwbbDDDk.. ..kwwwbbDDDk.. .kBCCBBBCCBAk. kCCBBBCCBBBAAk .kkkkkkkkkkkk.');
+art('moonglobe','.....kkkkk..... ....kwwwwwk.... ...kwwwwwwDk... ..kwCCCwwCDDk.. .kwwCCCwDDDDDk. .kwwCCCDDDDDCk. .kwwwwDDDCDCCk. .kwwwDDDCCCCCk. .kwwDDCDDCCCCk. ..kDDCCCCCCCk.. ...kDDCCCCCk... ....kDCCCCk.... .....kfffk..... ...kkeeeeekk... ..kfffffffffk.. ..kdddddddddk.. ...kkkkkkkkk...');
+art('plinth','..kkkkkkkkkkkk.. .kDDDDDDDDDDDDk. .kCCCCCCCCCCCCk. ..kDDDCCCCCBBk.. ..kDDDggggCBBk.. ..kDDDffffCBBk.. .kkDDDCCCCCBBkk. kCCCCCCCCCCCCCCk kBBBBBBBBBBBBBBk .kkkkkkkkkkkkkk.');
+art('statue','.....kkkk....... ....kDwDCk...... ...kDCBBDk...... ...kCBDCBkkk.... ...kDCBBCkDw.... ....kkkkkCDk.... ....kDCCCCk..... ..kkkkkkkkkkkk.. .kDDDDDDDDDDDDk. .kCCCCCCCCCCCCk. ..kDDDCCCCCBBk.. ..kDDDggggCBBk.. ..kDDDffffCBBk.. .kkDDDCCCCCBBkk. kCCCCCCCCCCCCCCk kBBBBBBBBBBBBBBk .kkkkkkkkkkkkkk.');
+sprites['windchime low']=sprites.windchime.slice(4);sprites['windchime top']=sprites.windchime.slice(0,4);
+const pieceNames={birchlog:'Birch',birdbox:'Bird box',oldBoot:'Boot',snag:'Snag',cockles:'Cockles',windchime:'Chime',helmet:'Helmet',lamppost:'Lamp',volcano:'Volcano',wishwell:'Well',rosearch:'Roses',clam:'Clam',shipbell:'Bell',crystalArch:'Crystal',moonglobe:'Moon',lighthouse:'Beacon'};
+// Stone greys for the statue, by how light each colour is.
+let stoneInk=null;
+function stoneSwap(){
+ if(stoneInk)return stoneInk;stoneInk={};
+ for(let k in P)if(k!=='k'){let c=parseInt(P[k].slice(1),16),n=((c>>16)*3+(c>>8&255)*6+(c&255))/10;stoneInk[k]=n<70?'A':n<115?'B':n<165?'C':n<215?'D':'w'}
+ return stoneInk
+}
+// Every new piece stands with its foot on the same line, however tall it is.
+function pieceArt(k,x,y,i,t){
+ let h=sprites[k].length,c=y+6-Math.ceil(h/2),night=clockPhase()!=='Day',wet=!!t?.water,put=(id=k,u=x,v=c,...a)=>spr(id,u,v,1,...a);
+ if(!showRank[k])return put(k,x,c+(k==='buoy'?round(sin(T*1.3+i)*1.4):0),k!=='birdbox'&&i%2>0,k==='daisies'&&clockPhase()==='Night'?{g:'w',f:'D'}:{});
+ if(k==='windchime'){let top=y-20,w=round(sin(T*1.1+i)*1.6);rect(x+8,top,2,27,'k');rect(x+8,top+1,1,25,'d');rect(x-1,top,10,2,'k');put('windchime top',x,top+4);put('windchime low',x+w,top+13);if(sin(T*1.1+i)>.96)rect(x+w-3,top+9,1,3,'w');return}
+ if(k==='lamppost'){alpha(night?.3:.13,()=>{oval(x,c-5,night?17:12,night?14:10,'g');oval(x,c-5,8,7,'h')});return put()}
+ if(k==='volcano'){let a=.5+.5*sin(T*1.7+i);put();alpha(.25+.3*a,()=>oval(x,c-6,6,4,'o'));for(let j=0;j<5;j++){let f=(T*.22+j*.2+i*.1)%1;bubble(x+round(sin(T*2+j*2)*(1+f*5)),c-9-f*46,1+(j%2))}return}
+ if(k==='wishwell'){put();let f=(T*.16+i*.3)%1;if(f<.3){let v=c+1-round(sin(f/.3*3.14)*7);rect(x-1,v,3,3,'g');dot(x,v,'w')}return}
+ if(k==='anchor'){put();for(let j=0;j<4;j++)rect(x+5+round(sin(T*.9+j*.7+i)*(j*.5)),c-3+j*2,2,2,j%2?'l':'m');return}
+ if(k==='clam'){let open=(T*.13+i*.27)%1<.4,q=sprites['clam open'];if(!open)return put();put('clam open',x,y+6-Math.ceil(q.length/2));alpha(.25,()=>oval(x,y,6,5,'w'));if(sin(T*3)>.6){rect(x+2,y-4,1,5,'w');rect(x,y-2,5,1,'w')}return}
+ if(k==='shipbell'){put();let f=(T*.12+i*.2)%1;if(f<.5)for(let j=0;j<4;j++)bubble(x+round(sin(T*3+j)*2),c-9-(f*2*40+j*7)%44,1);return}
+ if(k==='windmill'){
+  put();let u=x,v=c-4;for(let j=0;j<4;j++){let a=T*.55+i+j*1.5708,p=cos(a),q=sin(a);line(u,v,u+p*11,v+q*11,'k',4);line(u+p*2,v+q*2,u+p*10,v+q*10,'e',2);line(u+p*4-q*2,v+q*4+p*2,u+p*10-q*2,v+q*10+p*2,'w',2)}oval(u,v,2,2,'k');dot(u,v,'g');return
+ }
+ if(k==='crystalArch'){alpha(night?.22:.12,()=>oval(x,c,15,12,'x'));put();for(let j=0;j<3;j++)if(sin(T*1.6+j*2.1+i)>.75){let [u,v]=[[-7,-2],[1,-9],[7,1]][j];rect(x+u,c+v-2,1,5,'w');rect(x+u-2,c+v,5,1,'w')}return}
+ if(k==='lighthouse'){let a=cos(T*.5+i),v=c-5;alpha(night?.3:.14,()=>{for(let n=0;n<34;n++){let q=2+floor(n*.32);rect(x+(a<0?-n-3:n+3)*abs(a),v-floor(q/2),1,q,'h')}oval(x,v,6,5,'g')});return put()}
+ if(k==='moonglobe'){
+  let v=c-3,p=moonAge(),lit=cos(p*6.2832);if(night)alpha(.2,()=>oval(x,v,12,12,'h'));put();
+  for(let b=-5;b<6;b++){let half=Math.sqrt(33-b*b),n=floor(half);for(let a=-n;a<=n;a++)if(!(p<.5?a>lit*half:a<-lit*half))rect(x+a,v+b,1,1,(a*3+b*5)%11?'n':'A')}return
+ }
+ if(k==='statue'){let p=t?.pet,id=p&&(sprites[idOf(p)]?idOf(p):p.kind);if(!sprites[id])return put();let v=y+6-5;put('plinth',x,v);spr(id,x,v-4-Math.ceil(sprites[id].length/2),1,false,stoneSwap());return}
+ put()
+}
+// ---- Shop ranks. What each rank opens, worked out from the lists themselves so the page can never be out of date.
+let rankPick=2;
+const RANKS=ranks.length;
+function rankOpens(r){
+ let looks=0;for(let g=0;g<7;g++)lookNames(g).forEach((_,k)=>{if(k&&!nightLook(g,k)&&lookRank(g,k)===r)looks++});
+ return [...interiorRooms.filter((q,i)=>i&&q[2]===r).map(q=>q[0]),...(WIDEN.some(q=>q[1]===r)?['Wider rooms']:[]),...keys(shopPieces).filter(k=>shopPieces[k][2]===r).map(k=>shopPieces[k][0]),...keys(decor).filter(k=>decor[k][3]===r&&decor[k][1]&&decor[k][4]==null).map(k=>decor[k][0]),...(looks?[looks+(looks>1?' shop looks':' shop look')]:[])]
+}
+function openRank(r){rankPick=r;show('rankpage')}
+function openPieces(k){
+ let ok=(t,q)=>t?.ever&&(t.water?aquatic.includes(q)&&!wrongWater(t,q):!waterOnly.includes(q)),i=k?[state.current,...state.tanks.keys()].find(j=>ok(state.tanks[j],k)):state.current;
+ if(k&&i==null)return notify(waterOnly.includes(k)?'Set up a water tank first':'You need a dry tank for this');
+ state.current=i;let t=tank();k??=showPieces.findLast(q=>!pieceShut(q)&&ok(t,q))||showPieces.find(q=>ok(t,q));changeView('home');openShop(k)
+}
+function rankPageView(){
+ let r=rankPick,mine=reputation(),shut=r>mine,fresh=state.rankUp===r,[title,n,perk]=ranks[r-1],y=modalBox(320,fresh?'A new shop rank!':'Shop rank '+r),x=X-85;
+ frame(x,y,170,47,shut?'p':'y',shut?'d':'j','h');for(let d of [-1,1])spr(shut?'lock':'ribbon',X+d*68,y+23,2);
+ txt('Rank '+r,X,y+6,shut?'c':'j','center',2);txt(title,X,y+31,'b');
+ let more=rankOpens(r),rows=showPieces.filter(k=>showRank[k]===r).map(k=>[k,stock[k][0],(!aquatic.includes(k)?'For dry tanks.':waterOnly.includes(k)?'For water tanks.':'For any tank.')+' '+stock[k][1]+' coins, in the shop under Extras.']);
+ if(r<7)rows.unshift(['heart','Shop perk',perk]);
+ if(more.length)rows.push(['shop','For your shop',more.slice(0,3).join(', ')+(more.length>3?' and more.':'.')]);
+ helpRows(y+53,rows);
+ rows.forEach((q,i)=>{if(showRank[q[0]]&&!shut)hit(q[1],x,y+53+i*43,170,41,()=>{if(introOpen('special')){state.rankUp=null;openPieces(q[0])}else notify('In the shop very soon')})});
+ txt(shut?(n-(state.rep||0))+' more stars to go':mine<RANKS?nextRank():'The highest rank of all!',X,y+229,'c');
+ if(fresh)btn('Lovely!',x,y+244,84,29,dismiss),btn('All ranks',X+1,y+244,84,29,()=>{dismiss();show('ranks')},'gold','ribbon');
+ else{if(r>1)btn('Rank '+(r-1),x,y+244,54,29,()=>{rankPick--},'gold');btn('Done',X-28,y+244,56,29,goBack);if(r<RANKS)btn('Rank '+(r+1),X+31,y+244,54,29,()=>{rankPick++},'gold')}
+}
+// The special pieces reach the shop once a shop has its second rank, in new games and in old ones.
+const piecesReady=()=>settledIn()&&reputation()>1&&state.tanks.some(t=>t.ever);
+function specialNewsView(){
+ let y=modalBox(323,'Special pieces!'),x=X-85,isNew=!hasBack(),r=reputation(),open=showPieces.filter(k=>!pieceShut(k)).length;
+ frame(x,y,170,62,'n','a','t');rect(x+3,y+3,164,56,'#3c6a76');for(let i=0;i<14;i++)rect(x+8+i*37%156,y+7+i*13%30,2,2,'t');rect(x+3,y+48,164,11,'d');rect(x+3,y+48,164,2,'f');
+ ['windmill','lamppost','clam','crystalArch','lighthouse'].forEach((k,i)=>pieceArt(k,x+22+i*32,y+45,i+1));
+ helpRows(y+68,[['ribbon','They open by shop rank','You are rank '+r+', so '+open+' of '+showPieces.length+' are open now.'],['heart','Just for fun','No critter ever needs one. Pick what you love.'],['goalList','Stars raise your rank','Help visitors and finish goals. There are '+RANKS+' ranks.']]);
+ textBlock('Find them in the shop, under Extras.',X,y+203,166,'c');
+ btn(isNew?'See the pieces':'Go to the pieces',x,y+217,170,31,()=>openPieces(),'green','ribbon');btn(isNew?'Later':'Done',x,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
+}
+const validRankUp=s=>s.rankUp==null||Number.isInteger(s.rankUp)&&s.rankUp>1&&s.rankUp<=RANKS;
 // Who hides in the Back Garden, and the two pots by its door.
 // A find is at most one a day, saved in state.yard.find until it is taken or let go. It is chosen when the garden is first opened that day.
 // It is an ordinary critter with p.yard set, and setFree pays nothing for one, so the garden can never be farmed for coins.
@@ -15182,7 +15317,7 @@ function validSurveys(s,num){
 // Pages that introduce a new part of the game once, in new games and in old ones. They come one at a time, some hours apart.
 // state.intro holds when each page was shown. From then on that part is open for good.
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
-const intros={toys:[()=>toysReady()&&landHome()>=0,'toysnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews']};
+const intros={toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews']};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';
@@ -16758,7 +16893,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -17221,7 +17356,7 @@ const held=f=>(...a)=>{if(!calmOn())return f(...a);let t=T;T=HELD;try{return f(.
 scenery=held(scenery);lightWorld=held(lightWorld);weatherOver=held(weatherOver);blownLeaves=held(blownLeaves);plant=held(plant);objectArt=held(objectArt);floorArt=held(floorArt);groundEdges=held(groundEdges);naturalArt=held(naturalArt);
 bedWeedArt=held(bedWeedArt);seaPlantArt=held(seaPlantArt);seaScene=held(seaScene);bistortArt=held(bistortArt);lilyPads=held(lilyPads);starTuft=held(starTuft);wetPlant=held(wetPlant);riverScene=held(riverScene);shootArt=held(shootArt);agedArt=held(agedArt);glassMist=held(glassMist);lampGlow=held(lampGlow);
 woodland=held(woodland);marsh=held(marsh);orchard=held(orchard);moor=held(moor);shoreline=held(shoreline);riverside=held(riverside);lakeside=held(lakeside);skyOver=held(skyOver);mapLand=held(mapLand);sideSign=held(sideSign);
-drift=held(drift);roomWindow=held(roomWindow);gardenArt=held(gardenArt);potArt=held(potArt);reserveScene=held(reserveScene);sunbeams=held(sunbeams);tankScape=held(tankScape);celebration=held(celebration);ringMark=held(ringMark);moonDust=held(moonDust);printString=held(printString);
+drift=held(drift);pieceArt=held(pieceArt);roomWindow=held(roomWindow);gardenArt=held(gardenArt);potArt=held(potArt);reserveScene=held(reserveScene);sunbeams=held(sunbeams);tankScape=held(tankScape);celebration=held(celebration);ringMark=held(ringMark);moonDust=held(moonDust);printString=held(printString);
 // ---- Bolder text. Each stroke is half a pixel wider, and pale inks are a step darker.
 const boldInks={c:'b',B:'b',d:'c',j:'#1d5231',m:'l',z:'n',r:'#b3301f'};
 const plainText=txt;
@@ -17274,7 +17409,7 @@ function syncUI(){
  hits.forEach((h,i)=>{let b=document.createElement('button');b.textContent=h.label;b.style.cssText='left:'+h.x/W*100+'%;top:'+h.y/H*100+'%;width:'+h.w/W*100+'%;height:'+h.h/H*100+'%';b.onclick=()=>{if(!elsewhere)unlockAudio();hits[i]?.fn();save();draw()};ui.append(b)})
 }
 // A message too long for one line of a narrow phone gets two.
-function toastArt(){if(until>now()){let w=tw(toast)+14;if(w<=W-4){frame(X-w/2,36,w,19,'c','b','e');return txt(toast,X,41,'w')}w=min(W-4,190);frame(X-w/2,36,w,30,'c','b','e');textBlock(toast,X,41,w-14,'w','center',11)}}
+function toastArt(){if(until>now()){let w=tw(toast)+14;if(w<=min(W-4,196)){frame(X-w/2,36,w,19,'c','b','e');return txt(toast,X,41,'w')}w=min(W-4,190);frame(X-w/2,36,w,30,'c','b','e');textBlock(toast,X,41,w-14,'w','center',11)}}
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
@@ -17287,6 +17422,7 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.sets?.news.length&&until<now()&&!zoom){show('setwon');fanfare('grand')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.rankUp&&until<now()&&calm()&&!zoom){openRank(state.rankUp);fanfare('grand')}
  checkMenus();checkCards();if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&(state.menus?.news.length||guestDue())&&until<now()&&calm()&&!zoom){if(guestDue())openFirstGuest();else state.menus.news.includes('Bait')?openBaitNews():show('menunews');fx('win')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&calm()&&!zoom){let k=introDue();if(k){openIntro(k);fx('win')}}
  // A new player's first critter gets its home before any celebration.

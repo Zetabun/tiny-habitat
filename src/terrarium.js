@@ -141,6 +141,7 @@ function outlineOf(t,i,a){
  let k=a.o,[x,y]=tilePoint(i);
  if(hideouts[k]){let [u,v]=hideFoot(i,k),rows=sprites[k+' big'];return [rows,u,v-floor(rows.length/2),1,false]}
  if(t.water){let big=k==='rock'&&i%3!==2;return [sprites[k],x,y-(big?4:2),big?2:1,!!(i%2)]}
+ if(newPieces[k])return [sprites[k],x,y+6-Math.ceil(sprites[k].length/2),1,!!(i%2)];
  if(k==='log')return [sprites.log,x,y-3,2,!!(i%2)];if(k==='rock')return [sprites.rock,x,y-4,i%3===2?1:2,!!(i%2)];
  if(k==='twigs')return [sprites.twigs,x+1,y-1,1,i%3===1];return [sprites[k],x,y-1,1,!!(i%2)]
 }

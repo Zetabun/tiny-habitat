@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.78.0';
+const VERSION='0.79.0';
 const CHANGES=[
+ ['0.79.0','Special pieces',[
+  '25 new things to put in your tanks, from a birch log and an old boot to a windmill.',
+  'Fourteen of them are special pieces. Each shop rank opens at least one more.',
+  'Six new shop ranks, 7 to 12. Tap a rank under My shop to see all that it opens.',
+  'The moon globe shows the real moon, and the statue looks like whoever lives there.']],
  ['0.78.0','More from the rock pools',[
   'Three new sea animals: a starfish, a lumpsucker and a seahorse with a curly tail.',
   'New for seawater tanks: dulse, coral weed, mooring rope, a lobster pot and a treasure chest.',
