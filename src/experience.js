@@ -8,7 +8,7 @@ const xpFor={
  home:[60,'Perfect home'],likes:[30,'Favourite things'],set:[50,'Tank set'],card:[40,'Achievement'],bay:[40,'New bay'],
  ribbon:[15,'Ribbon'],step:[25,'Nature Week'],stamp:[50,'Nature Week stamp'],visitor:[20,'Visitor helped'],goal:[15,'Goal'],
  survey:[15,'Survey'],snap:[20,'Photo challenge'],fair:[25,'Open day'],season:[25,'Season find'],treasure:[25,'Crow treasure'],
- flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],
+ flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],month:[40,'A month in the wild'],
  finds:[8,'New find',1],'catch':[6,'Good catch',1],care:[2,'Good care',1],jobs:[3,'All tidy',1],games:[4,'Good game',1],photos:[3,'Nice photo',1]
 };
 const SMALLCAP=40;
@@ -32,13 +32,13 @@ function xpDone(s=state){
 // An older save changes over once, with the clock and never while drawing. xpFrom keeps its stars until the page has told the player.
 function settleXP(){if(state.xp!=null||practice||storageBad)return;let n=max(starXP(state.rep||0),floor(xpDone()));if(state.rep)state.xpFrom=state.rep;state.xp=n}
 let xpWhy='';
-// The only way to earn XP. Returns how much it came to. Several of one thing at once go in n.
-function gain(id,n=1){
+// The only way to earn XP. Returns how much it came to. Several of one thing at once go in n. p is the critter it is about, for the album.
+function gain(id,n=1,p=null){
  if(practice||storageBad||n<1)return 0;
- let [v,why,small]=xpFor[id];v*=n;settleXP();
+ let [v,why,small]=xpFor[id];v*=n;settleXP();yearGain(id,p);
  if(small){let d=ledger();v=min(v,SMALLCAP-(d.xp||0));if(v<1)return 0;d.xp=(d.xp||0)+v}
  let was=reputation();state.xp+=v;xpWhy=why;
- if(reputation()>was&&introOpen('xp'))state.rankUp=reputation();
+ if(reputation()>was){yearMark(state,now(),'rank',null,{n:reputation()});if(introOpen('xp'))state.rankUp=reputation()}
  return v
 }
 const validXP=(s,num)=>['xp','xpFrom'].every(k=>s[k]==null||Number.isSafeInteger(s[k])&&s[k]>=0&&s[k]<1e9)&&(s.dayBook?.xp==null||num(s.dayBook.xp));
@@ -83,9 +83,9 @@ function openXP(){openIntro('xp');xpAt=T;fanfare('star')}
 // Ways to earn it. A row waits until the player has met that part of the game.
 const xpRows=[
  ['species'],['kind',()=>!menuShut('Kinds')],['moon',()=>!menuShut('Moonlit')],['home'],['likes'],['baby',()=>!menuShut('Eggs')],['release',()=>!menuShut('Reserve')],
- ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')]
+ ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')],['month',()=>introOpen('year')]
 ];
-const xpNames={species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
+const xpNames={month:'Finish a month in the album',species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
 function xpHelpView(){
  let rows=xpRows.filter(q=>!q[1]||q[1]()),h=rows.length*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
  frame(x,y,170,h+7,'w','d','h');rows.forEach(([id],i)=>{let v=y+4+i*15;if(i%2)rect(x+3,v-1,164,15,'h');txt(xpNames[id],x+8,v+3,'b','left');txt('+'+xpFor[id][0],x+162,v+3,'j','right')});

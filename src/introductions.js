@@ -2,7 +2,7 @@
 // state.intro holds when each page was shown. From then on that part is open for good.
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
 // xp opens by itself, from input.js, as soon as the first visitor has been helped.
-const intros={xp:[()=>false,'xpnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews']};
+const intros={xp:[()=>false,'xpnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews'],year:[()=>yearReady(),'yearnews']};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';
@@ -10,5 +10,5 @@ function introDue(n=now()){
  if(past.length&&n-when<PACE&&n>=when)return '';
  return keys(intros).find(k=>!introOpen(k)&&intros[k][0]())||''
 }
-function openIntro(k){(state.intro??={})[k]=floor(now());lull=now()+60000;show(intros[k][1]);save()}
+function openIntro(k){(state.intro??={})[k]=floor(now());if(k==='year')yearBook().told=monthKey();lull=now()+60000;show(intros[k][1]);save()}
 const validIntro=(s,num)=>s.intro==null||typeof s.intro==='object'&&!Array.isArray(s.intro)&&Object.entries(s.intro).every(([k,v])=>Object.hasOwn(intros,k)&&num(v)&&v>0);

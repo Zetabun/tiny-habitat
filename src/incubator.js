@@ -21,7 +21,7 @@ function hatchCup(i,n,live){
  let w=state.incubator,e=w.eggs[i],nest=nestFor(e.child);if(!nest&&carrierFull())return;
  let c={...e.child,stats:[...e.child.stats]};
  if(e.turns>=3){let k=c.stats.indexOf(min(...c.stats));if(c.stats[k]<10){c.stats[k]++;c.lift=k}}
- let p=makePet(c,floor(n));w.eggs[i]=null;hatchCount();p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);joinTree(p,e.child,n);
+ let p=makePet(c,floor(n));w.eggs[i]=null;p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);joinTree(p,e.child,n);hatchCount(p);
  if(nest){p.raise=0;if(nest.pet.used!=null)p.used=nest.pet.used;nest.young=p;historyEvent(nest,floor(n),'heart','A baby has joined its parents.');for(let a of [nest.pet,nest.mate])thought(a,floor(n),'Our baby is here! We will look after it.','heart')}
  else{p.held=floor(n);(wildStock().carrier??=[]).push(p)}
  entry(p);thought(p,n,e.turns?'I felt you '+(isFish(p.kind)?'fanning':'turning')+' my egg. Hello!':'I hatched in the incubator!','heart');
@@ -97,7 +97,7 @@ function returnEgg(t){
 }
 function hatchEgg(t,n){
  let kind=t.egg.kind;delete t.egg;t.nursery=false;t.plan={kind,egg:true,critter:{...rollCritter(kind),grown:false,aged:0}};arrive(t,n);
- hatchCount();t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
+ hatchCount(t.pet);t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
  historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
 }
 // Fish eggs are a clump of clear beads, each with a tiny eye.

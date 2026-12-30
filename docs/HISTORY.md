@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 81 · Year in the wild
+
+There was plenty to do each day and little to look back on. The album is a page for every month that fills itself in, so it is never a chore.
+
+- `wild-year.js` holds it all. `state.year.m['2026-07']` is a month, by the player's own calendar: `n` counts, `list` is its moments, `photo` its main photo.
+- **`gain` writes the moments.** It takes the critter as a third argument. `gainMoments` and `thingMoments` say what counts. Visitors, goals and small daily things are left out, or a month would only be a list of those. To add a moment, add its XP name to `thingMoments`.
+- A month holds `MOMENTS` moments. When it is full, things go before critters. The counts are always whole.
+- **Photos.** The Book keeps four photos of each species, so the album has its own copy (`keepPhoto`), with the same id, so the pixels are stored once. `photoList` includes it, or `tidyPhotos` would delete it. Where IndexedDB is not available there is no copy, because the main save would hold the pixels twice. A better photo replaces the main one until the player picks (`own`).
+- **The end of a month.** `monthDue` finds the latest finished month since `told`. Only one is ever marked, however long the player was away, and nothing is missed. It pays XP and no coins, when the page is closed (`closeMonth`), so drawing never pays.
+- **Older saves.** `fillYear` runs once and uses only things with a date: first meetings, kinds, old friends, trees, sets, stamps, crow treasures, guests and photos. `from` is when that happened, and those pages say that they were pieced together. Months from before the introduction are never marked.
+- Introduced a week after the first moment. It is in the Book, under My year.
+
 ## Phase 80.1 · A picture for each cleaning job
 
 - Every job used the same yellow "!", and the card always showed the brush, so droppings, weeds and foggy glass looked alike.

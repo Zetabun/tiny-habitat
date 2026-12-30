@@ -4,7 +4,8 @@
 const photoIds=new Set(),lostPhotos=new Set();
 let photoLink=null,photoBusy=null,photoAgain=false,photoOff=false,photosTidied=false;
 function packed(s){return JSON.stringify(s,function(k,v){return k==='data'&&photoIds.has(this.id)?undefined:v})}
-function photoList(s=practice||state){return Object.values(s.log||{}).flatMap(e=>e.pics)}
+function photoList(s=practice||state){return [...Object.values(s.log||{}).flatMap(e=>e.pics),...Object.values(s.year?.m||{}).map(m=>m.photo).filter(Boolean)]}
+const newPhotoId=()=>now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
 function openPhotos(){
  return photoLink??=new Promise((ok,no)=>{
  let q=indexedDB.open('tinyHabitat',1);setTimeout(()=>no(Error('No reply')),8000);
@@ -25,7 +26,7 @@ function readPhotos(ids){return photoWork('readonly',(store,out)=>ids.forEach((i
 async function movePhotos(){
  let pics=photoList(),fresh=pics.filter(p=>p.data&&!photoIds.has(p.id)),away=pics.filter(p=>!p.data);
  if(fresh.length){
- for(let p of fresh)p.id??=now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
+ for(let p of fresh)p.id??=newPhotoId();
  let copies=fresh.map(p=>[p.id,p.data]);
  await photoWork('readwrite',store=>copies.forEach(([id,data])=>store.put({data,at:now()},id)));
  let back=await readPhotos(copies.map(a=>a[0]));
@@ -56,7 +57,7 @@ function syncPhotos(){
  })
 }
 // A backup is complete by itself, so it always carries the pixels.
-function backupText(s=state){return JSON.stringify(s,function(k,v){return k==='pics'&&Array.isArray(v)?v.filter(p=>p.data).map(({id,...p})=>p):v})}
+function backupText(s=state){return JSON.stringify(s,function(k,v){return k==='pics'&&Array.isArray(v)?v.filter(p=>p.data).map(({id,...p})=>p):k==='photo'&&v?.when?v.data?{...v,id:undefined}:undefined:v})}
 function download(text,name){
  let el=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
  el.href=url;el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(url),5000)

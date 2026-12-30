@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.80.1';
+const VERSION='0.81.0';
 const CHANGES=[
+ ['0.81.0','Year in the wild',[
+  'The Book has a new album, with a page for every month. It fills itself in as you play.',
+  'Finds, babies, goodbyes and big moments are all there, with one large photo you can choose.',
+  'When a month ends you get a look back at what you did, and some XP.',
+  'Months you have already played are filled in from what your game remembers.']],
  ['0.80.1','Clearer cleaning',[
   'Every job in a tank now has its own picture: droppings, weeds, foggy glass and more.',
   'Markers float a little higher, so you can see the mess below them.',

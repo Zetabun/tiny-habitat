@@ -18,13 +18,13 @@ function validSorts(s){
 }
 function discoverKind(p,n=now()){
  if(!p.breed||state.sorts?.[idOf(p)])return false;
- (state.sorts??={})[idOf(p)]={at:floor(n)};state.coins+=25;gain('kind');
+ (state.sorts??={})[idOf(p)]={at:floor(n)};state.coins+=25;gain('kind',1,p);
  if(breeds[p.kind].every(k=>state.sorts[k]))state.coins+=SORTPAY;
  return true
 }
 function discover(kind){
  if(state.known.includes(kind))return false;
- state.known.push(kind);state.coins+=25;gain('species');return true
+ state.known.push(kind);state.coins+=25;gain('species',1,{kind,coat:0});return true
 }
 function arrive(t,now){
  let {kind,critter,egg}=t.plan,p=makePet(critter||{kind},now);
@@ -50,7 +50,7 @@ function retire(t,p,n){
  let gift=relics[p.kind]||'Leaf print',who=p.name||p.kind;
  joinReserve(t,p,n);
  entry(p).relics.push({name:who,at:n,gift,...(p.breed&&{breed:p.breed})});storyCheck(n);remind({...p,name:who},n,gift);
- historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;gain('release');
+ historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;gain('release',1,{...p,name:who});
  if(extra)return leaveShoal(t,p);
  if(p===t.pet)t.pet=t.mate||null;
  delete t.mate;delete t.court;fillIn(t,n);t.plan=null;t.step=8;tidyPlaces(t,t.pet);

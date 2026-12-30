@@ -47,6 +47,7 @@ function capture(t,g){
  let e=entry(p),pose=motion(t),found=snapNow(t,pose),had=state.coins,a=pose.action,duo=pose.duo?.f>.6?pose.duo.id:null,first=a>=0&&!e.pics.some(q=>q.act===a&&(a<2||(q.sort||p.kind)===idOf(p))),mark=a===2?2+(p.breed||0):a;
  let data=shot.toDataURL('image/png'),mine=picsOf(idOf(p),e);if(mine.length>=4){let old=mine.at(-1);prints.delete(old.data);e.pics.splice(e.pics.indexOf(old),1)}
   e.pics.unshift({data,when:now(),act:a,name:p.name,...(breeds[p.kind]&&{sort:idOf(p)})});if(duo!=null){e.pics[0].duo=duo;e.pics[0].name=p.name+' & '+t.mate.name;if(!(e.duo??=[]).includes(duo))e.duo.push(duo)}
+ yearPhoto(e.pics[0],p.kind);
  let bonus=first&&!(e.paid||[]).includes(mark);
  if(bonus){(e.paid??=[]).push(mark);state.coins+=5}
  progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
@@ -157,7 +158,7 @@ function diary(p){
 }
 let bookPage=0;
 function fieldBook(){
- let t=tank(),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;let y=modalBox(tab===0?state.weeks?.theme?348:322:tab===3?bedsOpen()&&pondSeen()?348:320:tab===2?322:296,'Field book');
+ let t=tank(),tabs=bookTabs();if(!tabs.some(a=>a[1]===tab))tab=0;let y=modalBox(tab===0?state.weeks?.theme||introOpen('year')?348:322:tab===3?bedsOpen()&&pondSeen()?348:320:tab===2?322:296,'Field book');
  tabs.forEach(([s,id],i)=>{let four=tabs.length>3;btn(s,X-85+(four?[0,49,91,131][i]:i*57),y,four?[48,41,39,39][i]:55,22,()=>{tab=id},tab===id?'green':'gold')});
  if(tab===0){
  txt(state.known.length+' of '+kinds.length+' species found',X,y+30,'c');
@@ -167,7 +168,8 @@ function fieldBook(){
  hit(k+' hint',x,v,84,59,()=>{detail=k;leafPage=photoIndex=0;show('detail')})});
  btn('Finds',X-85,y+233,53,23,()=>show('finds'),'gold');btn('Colours',X-30,y+233,53,23,()=>{colourPage=0;show('colours')},'gold');btn('Page '+(bookPage+1)+'/'+pages,X+25,y+233,60,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
  btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
- if(state.weeks?.theme){let n=keys(state.weeks.stamps).length;btn('Nature Week stamps   '+n+'/'+themeKeys.length,X-85,y+283,170,22,()=>openStamps(),'green');hits.at(-1).label='Nature Week stamps'}
+ let year=introOpen('year');if(year){btn('My year',X-85,y+283,state.weeks?.theme?84:170,22,()=>openYear(),'green','camera');hits.at(-1).label='Year in the wild'}
+ if(state.weeks?.theme){let n=keys(state.weeks.stamps).length;btn((year?'Stamps   ':'Nature Week stamps   ')+n+'/'+themeKeys.length,year?X+1:X-85,y+283,year?84:170,22,()=>openStamps(),'green');hits.at(-1).label='Nature Week stamps'}
  }else if(tab===3)plantLeaf(y);
  else if(tab===1){
  if(!state.notes.length)textBlock('Try water on soil. New discoveries appear here as you build.',X,y+70,145);
