@@ -74,7 +74,7 @@ function yardFindView(){
  btn('Leave it be',x,y+221,170,26,()=>{leaveBe();dismiss();notify('It slips back out of sight')},'gold')
 }
 // ---- Pots. One stands on each side of the door once there is a little open ground.
-const potsOpen=()=>!!state.yard&&(!!state.yard.pots||plotsClear()>=POTPLOTS),potAge=q=>clamp((now()-q.at)/POTTIME,0,1),potReady=i=>{let q=state.yard?.pots?.[i];return !!q&&potAge(q)>=1};
+const potsOpen=()=>!!state.yard&&(!!state.yard.pots||plotsClear()>=POTPLOTS&&partOpen('pots')),potAge=q=>clamp((now()-q.at)/POTTIME,0,1),potReady=i=>{let q=state.yard?.pots?.[i];return !!q&&potAge(q)>=1};
 const potCalls=()=>potSpots().filter(potReady).length;
 let potID=0,potPick='moonDaisy';
 function potUp(i,k,n=now()){
@@ -118,7 +118,7 @@ function pottingView(){
 // ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
 // Someone who has already met a critter or used a pot is told nothing.
 const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is ready, and rare seeds have come. Tap to see.','seedPacket'],arrange:['','gem'],useful:['','leaf'],callers:['','leaf'],free:['','leaf'],grow:['This plot is ready. Tap to choose what grows there.','flower']};
-const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':barePlots().length&&!g.told?.grow&&!g.grow&&!plotFound?'grow':potsOpen()&&!g.pots&&!g.told?.pots?'pots':farOpen()&&!g.far?'far':bedsOpen()&&!g.beds?'beds':''};
+const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':barePlots().length&&partOpen('grow')&&!g.told?.grow&&!g.grow&&!plotFound?'grow':potsOpen()&&!g.pots&&!g.told?.pots?'pots':farOpen()&&!g.far?'far':bedsOpen()&&!g.beds?'beds':''};
 function seeYard(k){if(k==='far')return openFar();if(k==='grow')return openGrow(barePlots()[0]);if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
  let k=panel?'':yardNote();if(!k)return;
@@ -130,11 +130,11 @@ function noteStrip(){
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
  helpRows(y,[['snip','Jobs','Clear plots by hand, then dig them over. See what is there.'],
- ['flower','Growing','Choose what each dug plot grows, then pick it by hand.'],
+ ['flower','Growing',partOpen('grow')?'Choose what each dug plot grows, then pick it by hand.':'Dig over a plot. Once the soil settles, you can plant.',!partOpen('grow')],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
- ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
- ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':plotsClear()>=CROWPLOTS?'Something watched you work. Look again tomorrow.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
- ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':byMorning()&&!looseCount()&&plotsClear()>=BEDPLOTS?'Every plot is ready. The first seeds come tomorrow.':'Clear and dig all nine plots for the first seeds.',!beds]]);
+ ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':plotsClear()>=POTPLOTS?'Two pots will be put out by the door soon.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
+ ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':plotsClear()>=CROWPLOTS?'Something watched you work. Look again later.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
+ ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':!looseCount()&&plotsClear()>=BEDPLOTS?'Every plot is ready. The first seeds come soon.':'Clear and dig all nine plots for the first seeds.',!beds]]);
  if(canArrange()){btn('Garden style',x,y+262,84,28,()=>openYardShop(4),'gold');btn('Done',x+86,y+262,84,28,dismiss)}else btn('Done',x,y+262,170,28,dismiss)
 }
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()}]]:[];

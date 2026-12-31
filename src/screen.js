@@ -24,6 +24,7 @@ function goBack(){
  let v=trail.pop();[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho]=v.at;panel=v.p;hover=-1;until=0;if(v.p==='visitor')backToVisitor();if(v.p==='menu')menuAt=T
 }
 function backBtn(x,y){btn('',x,y,21,20,goBack,'gold');hits.at(-1).label='Go back';for(let j=0;j<4;j++)rect(x+6+j,y+9-j,2,1+2*j,'k');rect(x+9,y+8,6,3,'k')}
+const restAfter=['rankpage','menunews','homeprize','setwon','moongift','celebrate','gardenup'];
 function dismiss(){
  if(panel==='menunews'&&backupDue())lull=now()+60000;
  if(panel==='catch'&&homeless())return firstHome();
@@ -36,7 +37,9 @@ function dismiss(){
  }
  return
  }
- if(panel==='celebrate')state.ribbons.shift();if(panel==='moongift')state.moon.news.shift();if(panel==='menunews')state.menus.news.splice(0,NEWS);if(panel==='baitnews')baitMet();if(panel==='homeprize')homePrizeMet();if(panel==='rankpage')state.rankUp=null;if(panel==='setwon')setNewsMet();if(panel==='monthdone')closeMonth();show('')}
+ // A minute to look around after a page that came by itself, before the next one that can wait. The first steps of a new game follow straight on.
+ if(helped()>0&&restAfter.includes(panel))lull=now()+60000;
+ if(panel==='celebrate')state.ribbons.shift();if(panel==='moongift')state.moon.news.shift();if(panel==='menunews')state.menus.news.splice(0,NEWS);if(panel==='baitnews')baitMet();if(panel==='homeprize')homePrizeMet();if(panel==='rankpage')state.rankUp=null;if(panel==='setwon')setNewsMet();if(panel==='monthdone')closeMonth();if(panel==='gardenup'||panel==='gardennews')gardenMet();show('')}
 function ask(s,action){returnTo=panel;confirmation={s,action};show('confirm')}
 function hud(){
  let l=4,r=W-4,off=scene==='home'&&tank()&&!game?4:0;

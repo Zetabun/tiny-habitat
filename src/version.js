@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.98.0';
+const VERSION='0.99.0';
 const CHANGES=[
+ ['0.99.0','A calmer first day',[
+  'In a new game, the garden opens with your second bay.',
+  'Its bigger parts then come one at a time. Garden work still has no limit.',
+  'Pages that open by themselves now leave you a minute to look around.',
+  'Fixed: the page about a new garden stage came straight back when closed.']],
  ['0.98.0','Critter Cam',[
   'New to buy: a camera for every bay. See what happened while you were away.',
   'Tap Watch recap on the page you come back to, or Critter Cam under Explore.',

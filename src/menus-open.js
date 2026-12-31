@@ -25,7 +25,7 @@ const menuInfo={
  Bait:['blueFly','Catch live bugs and raise them as full meals.',()=>helped()>0||state.known.length>2||!!state.insects?.gear.some(Boolean),'Help a visitor first'],
  Visitors:['caller','Get to know your regulars and what they like.',()=>helped()>0,'Help a visitor first'],
  'My shop':['xpStar','Name your shop and raise its rank.',()=>helped()>0,'Help a visitor first'],
- Garden:['snip','A back door leads to an overgrown garden. Gather free basics for your tanks.',()=>helped()>0||madeFriends()&&state.known.length>1,'Help a visitor first'],
+ Garden:['snip','A back door leads to an overgrown garden. Gather free basics for your tanks.',()=>!!state.yard||madeFriends()&&(state.slots>1||state.known.length>2),'Open your second bay first'],
  Decor:['gem','Decorate your counter, and choose its colours.',()=>helped()>0,'Help a visitor first'],
  Floor:['shop','Walk around inside your shop and arrange the furniture.',()=>helped()>=VISITS,'Help '+VISITS+' visitors first'],
  Carrier:['carrier','New catches wait here safely until they have a home.',()=>homeDone()&&(carried().length>0||state.known.length>1),'Catch another critter first'],

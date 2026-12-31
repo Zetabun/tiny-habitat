@@ -24,7 +24,7 @@ function run(){
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  const all=(n,k)=>[...Array(n).keys()].map(k||(i=>i));
- function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0){p.n=3;(state.yard.dug??=[]).push(i)}});state.yard.tier=state.yard.tierSeen=gardenTier();return t}
+ function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();delete state.yard.pace;dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0){p.n=3;(state.yard.dug??=[]).push(i)}});state.yard.tier=state.yard.tierSeen=gardenTier();return t}
  const same=x=>()=>x;
  // They wait until there is open ground, say so once, and a first visit explains them.
  {outside(CROWPLOTS-1);assert(!crowsCome());assert.equal(crowTip().length,0);assert(!has('Meet the crows'));outside(CROWPLOTS);assert(crowsCome());assert.equal(crowTip().length,1);crowTip()[0][1]();assert.equal(scene,'yard');assert.equal(panel,'crows');assert.equal(crowTip().length,0);every(layout);assert(sees('Wary'));assert(sees('mealworms once a day'));dismiss();tap('Meet the crows');assert.equal(panel,'crows');ok();console.log('Arrival passed')}

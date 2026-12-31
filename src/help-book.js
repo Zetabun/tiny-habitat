@@ -90,11 +90,11 @@ const helpBook=[
  ['Garden','snip',()=>{let shut=menuShut('Garden'),yard=shut||(state.yard?'':'Visit your garden first');return [
   ['snip','Clearing it up','Cut, rake and pull by hand. Then dig for what is under it.',yard,()=>show('yardhelp')],
   ['trolley','What you gather','Free to use in your tanks, but never to sell.',yard],
-  ['posy','Growing things','Dug plots grow flowers, veg, herbs or a meadow.',yard||(dugPlots().length?'':'Dig over a clear plot first')],
+  ['posy','Growing things','Dug plots grow flowers, veg, herbs or a meadow.',yard||(!dugPlots().length?'Dig over a clear plot first':partOpen('grow')?'':'Opens soon')],
   ['drop','The rain barrel','The one outside and the one by your counter are the same.',yard],
-  ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()>=CROWPLOTS?'':'Clear some plots first')],
-  ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':'Clear more plots first'),()=>show('farhelp')],
-  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':'Clear more plots first')]]}],
+  ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()<CROWPLOTS?'Clear some plots first':crowsCome()?'':'Opens soon')],
+  ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon'),()=>show('farhelp')],
+  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')]]}],
  ['Collecting','cardIcon',()=>[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],

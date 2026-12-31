@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 99 · A calmer first day
+
+With no daily limit, a new player could clear the whole garden, and meet planting, pots, the far end and the crows, within minutes of the first visitor. In the two-week check the garden brought in about half of the XP of day one.
+
+- **The garden opens with the second bay**, or a third species. A game that has already been outside keeps it open (`state.yard`).
+- **The work never waits, only the bigger parts do.** `partRules` in `plot-finds.js` holds them in order: planting, the far end, crows, pots and rare plants. Each says what it needs, and how to tell that it has been seen. The next one comes once the garden is ready, the last one has been looked at, and `PARTGAP` (3 hours) has gone by.
+- `state.yard.pace` holds when the last one opened, and which are open. Only a garden begun since this version has one, given by `openYard`. **A garden without it keeps the old rules**, so ask `farOpen`, `crowsCome`, `potsOpen`, `bedsOpen` or `partOpen('grow')`, never `pace` itself.
+- Anything new and large in the garden should join `partRules`, and say what it is waiting for in its own words, such as "Opens soon".
+- **A rest between pages.** Closing one of `restAfter` in `screen.js` sets `lull` for a minute, once the first visitor has been helped. Before that, one step follows straight on from another.
+- **Fixed: a page that would not close.** The stage page was only marked as seen by its green button. The × brought it straight back. A page that opens by itself must be marked as seen in `dismiss`, never in a button.
+
+After two weeks everybody still has about the same XP as before.
+
 ## Phase 98 · Critter Cam
 
 Asked for: an upgrade that shows what each critter got up to since the last visit, sped up, with the big moments in real time.

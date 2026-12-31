@@ -35,7 +35,7 @@ art('ladysSlipper','.....kkk....... ....kbrbk...... ....kbrrk...... .kk.kbrbk.kk
 art('rareLeaves','......kk....... .....kmlk...... .kkk.kmljk.kkk. kmmlkkmlkkkmmlk .kmmlkmjkkmmljk ..kmljjjjjmljk. .kkkkjjjjjkkkk. kmmmlljjjllmmlk .kllljkkkjllljk ..kkkk...kkkk..');
 art('trowel','..........kk. .........kdek .........kedk ........kdek. .......kCkk.. ....kkkCk.... ...kDCCk..... ..kDCCBk..... .kDCCBBk..... kDCCBBk...... kCCBBk....... kCBkk........ .kk..........');
 art('seedPacket','.kkkkkkkkk. .kwwwwwwwk. .kkkkkkkkk. .khhhhhhhk. .khhFFhhhk. .khFgFhhhk. .khhFFhhhk. .khhhjhhhk. .khljjlhhk. .khhljhhhk. .khhhhhhhk. .kddddddDk. .kkkkkkkkk.');
-const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&!byMorning()),bedBook=()=>state.yard.beds??={at:0,plants:{}},
+const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&(state.yard.pace?partOpen('beds'):!byMorning())),bedBook=()=>state.yard.beds??={at:0,plants:{}},
 bedPlants=()=>state.yard?.beds?.plants||{},nextRare=()=>rareIds.find(k=>!bedPlants()[k]),bedAt=i=>keys(bedPlants()).find(k=>bedPlants()[k].plot===i),
 bedTime=k=>rarePlants[k][3]*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
 seedRipe=k=>{let q=bedPlants()[k];return !!q&&q.s>2&&q.sent<PATCHES&&now()-q.at>=RIPEN},bedNeeds=k=>{let q=bedPlants()[k];return !!q&&q.s<3&&!q.fed},rareSafe=()=>keys(bedPlants()).filter(k=>bedPlants()[k].sent>=PATCHES).length;

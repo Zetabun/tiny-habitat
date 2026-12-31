@@ -38,7 +38,7 @@ Object.assign(yardGuests,{
  'Elephant hawk-moth':['hawkMoth',()=>built('lights')&&!lightsOn()&&clockPhase()==='Night'&&[5,6].includes(new Date(now()).getMonth()),'Turn the garden lights off on an early summer night.','It sips nectar from flowers such as honeysuckle, and can see their colours even in the dark.','far']
 });
 const thingNames={grass:'Grass',leaves:'Leaves',twigs:'Twigs',moss:'Moss'};
-const farOpen=()=>!!state.yard&&(!!state.yard.far||plotsClear()>=FARPLOTS),farBook=()=>state.yard.far??={},
+const farOpen=()=>!!state.yard&&(!!state.yard.far||plotsClear()>=FARPLOTS&&partOpen('far')),farBook=()=>state.yard.far??={},
 project=k=>state.yard?.far?.[k]||{n:0},built=k=>project(k).n>=projects[k].steps.length,buildsDone=()=>projectIds.filter(built).length,
 guestsHere=(far=farOn)=>keys(yardGuests).filter(k=>!!yardGuests[k][4]===far),guestsMet=far=>guestsHere(far).filter(k=>state.yard?.seen[k]).length,
 stepNow=k=>projects[k].steps[project(k).n],stepCost=k=>{let [,,coins=0,things={}]=stepNow(k)||[];return {coins,things,free:!coins&&!keys(things).length}},
@@ -60,7 +60,7 @@ function buildStep(k,n=now()){
  settleGarden();save();return true
 }
 function openFar(){
- if(!farOpen())return notify('Clear '+FARPLOTS+' plots to reach the old gate');
+ if(!farOpen())return notify(plotsClear()<FARPLOTS?'Clear '+FARPLOTS+' plots to reach the old gate':'The old gate is stiff. Try again later');
  let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;settleGarden();if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}visitNest();sendGnome();save()
 }
 // ---- Where things are. Everything is measured from the middle, so wide screens only show more hedge and lawn.

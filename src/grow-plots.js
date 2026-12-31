@@ -46,7 +46,7 @@ function growFull(i){
 // A meadow is better left long, so nobody is asked to cut it.
 const growCalls=()=>digPlots.filter(i=>growReady(i)&&!growFull(i)&&plantedAt(i).k!=='meadow').length;
 function plantPlot(i,k,n=now()){
- if(!dugOver(i)||!growPlans[k]||plantedAt(i)?.k===k)return false;let g=state.yard;if(growReady(i)&&!growFull(i))pickPlot(i,n);
+ if(!dugOver(i)||!growPlans[k]||plantedAt(i)?.k===k||!partOpen('grow'))return false;let g=state.yard;if(growReady(i)&&!growFull(i))pickPlot(i,n);
  (g.grow??={})[i]={k,at:floor(n)};(g.told??={}).grow=true;growNew={i,at:T};fanfare('fresh');save();return true
 }
 function pickPlot(i,n=now()){
@@ -123,8 +123,8 @@ function growScene(){
  // A rare plant, a packet of its seed or the crows have the middle of the plot. The left edge then belongs to what grows beside them.
  for(let i of dugPlots()){
  let [x,y]=plotPoint(i),q=plantedAt(i),side=growSide(i),ripe=growReady(i),l=x-w/2,t=y-a.ph/2,wide=side?27:w;
- hit(q?growPlans[q.k][0]+', plot '+(i+1):'Plant plot '+(i+1),l,t,wide,h,()=>openPlot(i));if(panel||state.yard.find?.plot===i||plotFound?.i===i)continue;
- if(!q){let u=side?l+11:x,v=side?y+floor(h/2)-12:y;box(u-6,v-6,12,12,'#24152f88');rect(u-3,v-1,6,2,'h');rect(u-1,v-3,2,6,'h')}
+ hit(q?growPlans[q.k][0]+', plot '+(i+1):(partOpen('grow')?'Plant plot ':'Dug plot ')+(i+1),l,t,wide,h,()=>openPlot(i));if(panel||state.yard.find?.plot===i||plotFound?.i===i)continue;
+ if(!q){if(!partOpen('grow'))continue;let u=side?l+11:x,v=side?y+floor(h/2)-12:y;box(u-6,v-6,12,12,'#24152f88');rect(u-3,v-1,6,2,'h');rect(u-1,v-3,2,6,'h')}
  else if(ripe&&!growFull(i)){
  workHit((growPlans[q.k][4]==='pluck'?'Pull up ':'Cut ')+growPlans[q.k][5]+', plot '+(i+1),l,t,wide,h,growWork(i));
  if(workNow()?.work.key!=='grow'+i){let u=side?l+10:x,v=round(y-h/2+9)+(calmOn()?0:round(sin(T*3+i)));box(u-8,v-8,16,16,'k');box(u-7,v-7,14,14,'m');spr(q.k==='veg'?cropOf():'snip',u,v)}
@@ -132,7 +132,8 @@ function growScene(){
 }
 // ---- Pages.
 let plotID=0,growPick='flowers';
-function openPlot(i){plotID=i;if(plantedAt(i))return show('plotpage');openGrow(i)}
+const soilRests='The soil is settling. Plant here later';
+function openPlot(i){plotID=i;if(!partOpen('grow'))return notify(soilRests);if(plantedAt(i))return show('plotpage');openGrow(i)}
 function openGrow(i){plotID=i;growPick=plantedAt(i)?.k||growIds.find(k=>!growOf(k).length)||'flowers';show('growpick')}
 function growPickView(){
  let q=plantedAt(plotID);if(!dugOver(plotID))return dismiss();let y=modalBox(276,q?'Grow something else?':'What shall grow here?'),x=X-85;

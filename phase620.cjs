@@ -24,7 +24,7 @@ function run(){
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  const all=(n,k)=>[...Array(n).keys()].map(k||(i=>i)),same=x=>()=>x;
- function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0){p.n=3;(state.yard.dug??=[]).push(i)}});state.yard.tier=state.yard.tierSeen=gardenTier();state.yard.find=null;state.yard.far={};return t}
+ function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();delete state.yard.pace;dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0){p.n=3;(state.yard.dug??=[]).push(i)}});state.yard.tier=state.yard.tierSeen=gardenTier();state.yard.find=null;state.yard.far={};return t}
  const hide=(kind='Cricket',plot=5,more={})=>{state.yard.find={plot,at:'cut',critter:{...rollCritter(kind,0),...more}}};
  const days=n=>{clock+=n*DAY},plants=()=>state.yard.beds.plants,rich=()=>JSON.stringify([state.coins,state.yard.basket,tank()?.bag]);
  const settle=k=>{let q=plants()[k];while(q.s<3){state.yard.used=0;assert(tendRare(k,rarePlants[k][7][q.s][0],clock),k);clock+=rarePlants[k][3]*DAY;growBeds()}return q};

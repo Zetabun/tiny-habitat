@@ -49,11 +49,24 @@ function settleGarden(){
 }
 // The crows and the first rare seeds come the morning after the work that brings them, so that one long day does not bring everything at once.
 const byMorning=()=>!!state.yard?.eve&&state.yard.eve===jobDay();
+// A garden begun since 0.99.0 brings in one big part at a time, in this order. Each waits until the garden is ready for it, the last one has been
+// looked at, and PARTGAP has gone by. The work itself never waits. state.yard.pace holds when the last one opened, and which are open.
+// Older gardens have no pace, and keep everything they had.
+const PARTGAP=3*HR,partRules={
+ grow:[()=>dugPlots().length>0,()=>!!state.yard.grow||!!state.yard.told?.grow],far:[()=>plotsClear()>=FARPLOTS,()=>!!state.yard.far],
+ crows:[()=>plotsClear()>=CROWPLOTS,()=>!!state.crows],pots:[()=>plotsClear()>=POTPLOTS,()=>!!state.yard.pots||!!state.yard.told?.pots],
+ beds:[()=>plotsClear()>=BEDPLOTS&&!looseCount(),()=>!!state.yard.beds]
+},partOpen=k=>!state.yard?.pace||state.yard.pace.open.includes(k);
+function settlePace(n=now()){
+ let q=state.yard?.pace;if(!q||practice)return '';if(q.at>n)q.at=floor(n);
+ if(n-q.at<PARTGAP||q.open.some(k=>!partRules[k][1]()))return '';
+ let k=keys(partRules).find(k=>!q.open.includes(k)&&partRules[k][0]());if(k){q.open.push(k);q.at=floor(n)}return k||''
+}
 let plotFound=null;
 function digUnder(i){
  if(!looseSoil(i))return false;let g=state.yard,n=(g.dug??=[]).length,[x,y]=patchAt(i);
  g.dug.push(i);useJob();yardPop('dig',x,y,i*5+2);gain('under');fanfare(n===digPlots.length-1?'grand':'treasure');
- plotFound={i,n,at:T};if(n===digPlots.length-1&&!g.beds)g.eve=g.day;settleGarden();save();return true
+ plotFound={i,n,at:T};if(n===digPlots.length-1&&!g.beds)g.eve=g.day;settleGarden();settlePace();save();return true
 }
 // ---- In the garden. Loose soil sits in the middle of a plot, or at one side of it once a rare bed or the crows are there.
 const patchSide=i=>!!bedAt(i)||packetSpot(i)||crowsCome()&&crowPlot()===i;
@@ -155,15 +168,18 @@ function gardenUpView(){
  for(let j=0;j<4+to*3;j++)bloom(x+9+r(152),y+30+r(26),['w','g','F','I','r'][j%5]);for(let j=0;j<=to;j++)butterflyArt(x+18+j*28+(calmOn()?0:sin(T*1.6+j)*6),y+14+(calmOn()?0:cos(T*2+j)*5),['w','g','i','x','o','I'][j],j);
  txt(gardenTiers[to][1],X,y+70,'j','center');txt(list.length>1?'Gifts for all that you have done:':to<2?'The bar shows how far the next gift is.':'A gift for all that you have done:',X,y+83,'c');
  list.forEach((i,j)=>giftRow(i,x,y+97+j*gap,false,gap-3));let v=y+97+list.length*gap;if(far){textBlock('Finish a project there, and you can put things out where you like.',X,v+2,164,'c');v+=26}
- btn('Lovely!',x,v+3,170,29,()=>{g.tierSeen=g.tier;save();dismiss()},'green','heart')
+ btn('Lovely!',x,v+3,170,29,dismiss,'green','heart')
 }
 // Shown once to somebody whose garden was started before 0.96.0.
+// However either page is closed, it has been seen.
+function gardenMet(){let g=state.yard;if(!g)return;if(panel==='gardenup')g.tierSeen=g.tier||0;else (g.told??={}).free=true;save()}
 const gardenNews=()=>!!state.yard&&!!state.yard.done&&!state.yard.told?.free;
 function gardenNewsView(){
  let y=modalBox(274,'More to do outside'),x=X-85;frame(x,y,170,50,'#4c7a3c','j','l');let r=rng(6);for(let i=0;i<90;i++)rect(x+3+r(163),y+3+r(43),1,3,r(3)?'j':'l');oval(X,y+32,30,11,'k');oval(X,y+31,29,10,'c');oval(X,y+30,25,7,'d');spr('trowel',X+4,y+22,2);
  [['snip','No more daily limit. Work out here for as long as you like.'],['trowel','There is loose soil under each clear plot. Dig it over and see what comes up.'],['leaf','The bar below fills as the garden comes back to life. Each stage brings a gift.']].forEach(([k,s],i)=>{let v=y+55+i*46;frame(x,v,170,43,'w','d','h');spr(k,x+15,v+21);textBlock(s,x+31,v+6,136,'b','left')});
- btn('Get digging',x,y+200,170,30,()=>{(state.yard.told??={}).free=true;save();dismiss()},'green','leaf')
+ btn('Get digging',x,y+200,170,30,dismiss,'green','leaf')
 }
 function validPlotFinds(g,nat){
+ const q=g.pace;if(q!=null&&!(typeof q==='object'&&nat(q.at,1e14)&&Array.isArray(q.open)&&new Set(q.open).size===q.open.length&&q.open.every(k=>Object.hasOwn(partRules,k))))return false;
  return (g.eve==null||typeof g.eve==='string')&&(g.dug==null||Array.isArray(g.dug)&&g.dug.length<=digPlots.length&&new Set(g.dug).size===g.dug.length&&g.dug.every(i=>digPlots.includes(i)))&&['tier','tierSeen'].every(k=>g[k]==null||nat(g[k],gardenTiers.length-1))
 }

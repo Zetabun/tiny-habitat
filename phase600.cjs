@@ -24,7 +24,7 @@ function run(){
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  const all=(n,k)=>[...Array(n).keys()].map(k||(i=>i)),same=x=>()=>x;
- function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0)p.n=3});state.yard.find=null;return t}
+ function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();delete state.yard.pace;dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0)p.n=3});state.yard.find=null;return t}
  const hide=(kind='Cricket',plot=5,more={})=>{state.yard.find={plot,at:'cut',critter:{...rollCritter(kind,0),...more}}};
  // Nobody on the first visit, one for certain on the next day, then at most one a day, fixed for that day.
  {resident('Snail');openYard();assert.equal(state.yard.look,dateKey(clock));assert.equal(state.yard.find,null);dismiss();workPlot(0);clock+=DAY;openYard();let f=state.yard.find;assert(f,'The second day is certain');let was=JSON.stringify(f);for(let i=0;i<20;i++){changeView('home');openYard()}assert.equal(JSON.stringify(state.yard.find),was);
