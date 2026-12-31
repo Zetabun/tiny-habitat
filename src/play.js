@@ -86,7 +86,7 @@ function explore(){
 // Snacks came from Bug hunt, which is gone. Any left over in an older save can still be used up.
 function handMeal(t){
  let rows=mealRows(t),bait=rows.some(a=>a.bait);
- return rows.find(a=>a.ok&&(a.id==='welcome'||(bait?a.bait:a.id==='tank')))||(t.snacks>0?{id:'snack',name:'Snack',icon:'food'}:null)
+ return rows.find(a=>a.ok&&(a.id==='welcome'||(bait?a.bait:a.id==='tank'||a.id==='veg')))||(t.snacks>0?{id:'snack',name:'Snack',icon:'food'}:null)
 }
 function handHint(t){
  let p=t.pet,bait=mealRows(t).some(a=>a.bait);

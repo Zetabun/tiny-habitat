@@ -90,6 +90,7 @@ const helpBook=[
  ['Garden','snip',()=>{let shut=menuShut('Garden'),yard=shut||(state.yard?'':'Visit your garden first');return [
   ['snip','Clearing it up','Cut, rake and pull by hand. Then dig for what is under it.',yard,()=>show('yardhelp')],
   ['trolley','What you gather','Free to use in your tanks, but never to sell.',yard],
+  ['posy','Growing things','Dug plots grow flowers, veg, herbs or a meadow.',yard||(dugPlots().length?'':'Dig over a clear plot first')],
   ['drop','The rain barrel','The one outside and the one by your counter are the same.',yard],
   ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()>=CROWPLOTS?'':'Clear some plots first')],
   ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':'Clear more plots first'),()=>show('farhelp')],

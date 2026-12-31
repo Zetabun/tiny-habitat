@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.96.0';
+const VERSION='0.97.0';
 const CHANGES=[
+ ['0.97.0','What shall grow here?',[
+  'Every plot you dig in the Back Garden can now become something. You choose what.',
+  'Grow flowers, veg, herbs or a mini meadow. They grow while you are away.',
+  'Pick them by hand: pots for your tanks, meals for critters, and grass.',
+  'Four new garden guests come to see what you have grown.']],
  ['0.96.0','Under the garden',[
   'No more daily limit in the Back Garden. Clear and build for as long as you like.',
   'Something is hidden under every plot. Dig over the loose soil to find it.',

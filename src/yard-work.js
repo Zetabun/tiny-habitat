@@ -58,8 +58,8 @@ function showPops(){
  let u=T-a.at,{x,y}=a,fade=min(1,(1-u)*2.5);if(u<0||u>=1)continue;
  if(calmOn()){alpha(fade*.8,()=>gleam(x,y-4,4));continue}
  alpha(fade,()=>{
- let [inks,n,wide,high]={cut:[['m','l','y','j'],26,46,54],rake:[['d','e','f','j'],22,44,46],pull:[['c','d','l'],14,40,56],lift:[['b','c','l','m'],16,38,40],weed:[['m','l','c','b'],22,44,54],level:[['c','d','D'],18,50,26],dig:[['b','c','d'],24,40,60],lay:[['C','D','w'],14,42,30],heap:[['e','f','d','l'],24,44,46],fill:[['x','q','w'],20,36,46]}[a.act];
- bits(a,u,n,inks,wide,high,a.act==='cut'?1:2,a.act==='cut'?4:2);
+ let [inks,n,wide,high]={cut:[['m','l','y','j'],26,46,54],rake:[['d','e','f','j'],22,44,46],pull:[['c','d','l'],14,40,56],lift:[['b','c','l','m'],16,38,40],weed:[['m','l','c','b'],22,44,54],level:[['c','d','D'],18,50,26],dig:[['b','c','d'],24,40,60],lay:[['C','D','w'],14,42,30],heap:[['e','f','d','l'],24,44,46],fill:[['x','q','w'],20,36,46],reap:[['m','l','r','g','I'],26,48,54],pluck:[['b','c','m','l'],20,40,56]}[a.act];
+ bits(a,u,n,inks,wide,high,a.act==='cut'||a.act==='reap'?1:2,a.act==='cut'||a.act==='reap'?4:2);
  if(a.act==='pull')spr('twigs',x+round(u*22),round(y-thrown(u,96,130)),1,floor(u*9)%2>0);
  if(u>.12)[[-12,-8,0],[13,-12,.12],[1,-19,.24]].forEach(([p,q,w])=>gleam(x+p,y+q,round(4*sin(clamp((u-.12-w)/.5,0,1)*Math.PI))))
  })

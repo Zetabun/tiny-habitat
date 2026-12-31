@@ -32,6 +32,7 @@ function boardRows(){
  if(crowGift())add('wait','crowStand','The crows have left you something.',openYard);
  if(potCalls())add('wait','plantPot','A plant is ready to lift from its pot.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()});
  if(isOut('compost')&&heapReady())add('wait','leaf','The compost is ready.',()=>{openYard();openFar();show('heap')});
+ if(growCalls())add('wait','snip','Something is ready to pick in the garden.',openYard);
  if(bedCalls())add('wait','snip','Rare plants need a visit.',openYard)
  }
  let dug=first(a=>digWaits(a.t)&&a.t.pet?.name);if(dug)add('wait','twigs',petName(dug.t.pet)+' has dug up something old.',atTank(dug.i,()=>goBelow(dug.t)));

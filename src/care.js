@@ -53,6 +53,7 @@ function mealRows(t){
  t.cells.forEach((a,i)=>{if(source(t,a)&&(best<0||(a.yieldPct||0)>(t.cells[best].yieldPct||0)))best=i});
  let i=at>=0?at:best,add=i<0?growsFood(p.kind,preferences(p).food):'';
  rows.push({id:'tank',at,name:i<0?'Food from its tank':source(t,t.cells[i]),note:at>=0?'Full meal.  '+ripe+' in tank':i>=0?'Growing back.  '+floor(min(99,t.cells[i].yieldPct||0))+'%':'Try '+stock[add][0].toLowerCase(),icon:i<0?add:t.cells[i].o,ok:at>=0});
+ if(vegFor[p.kind]&&state.yard?.picked?.veg){let n=vegLeft();rows.push({id:'veg',name:'Garden veg',note:n?'Full meal.  '+n+' left':'More is growing outside',icon:cropOf(),ok:n>0})}
  let ms=max(...both(t).map(q=>untilNext(q.scrapAt,SCRAPWAIT))),peckish=both(t).some(q=>q.food<SCRAP);
  rows.push({id:'scraps',name:'Foraged scraps',note:ms?'More in '+timeToGrow(ms/HR):peckish?'Free.  Half a meal':'Not hungry enough',icon:'scrapBowl',ok:!ms&&peckish});
  return rows
@@ -67,6 +68,7 @@ function giveMeal(t,id,i){
  let fill=100,live='',say='';
  if(a.bait){state.insects.jar[a.k]--;live=baitKinds[a.k].adult}
  else if(id==='tank'){t.cells[a.at].yieldPct=0;say='You picked me '+a.name.toLowerCase()+' from my own tank.'}
+ else if(id==='veg'){state.yard.veg--;say='You brought me something fresh from your garden!'}
  else if(id==='scraps'){fill=SCRAP;for(let q of both(t))q.scrapAt=floor(now());say='You foraged some scraps for me. That will keep me going.'}
  serving='';
  if(nap)return leaveBreakfast(t,[fill,pourDrink(t)]);

@@ -51,7 +51,7 @@ function run(){
 
  // ---- The gate. The sign always says what is missing.
  {let g=garden(i=>i<5&&!wildPlots.includes(i)?3:0);assert(!farOpen());tap('The far end is shut');assert.equal(toast,'Clear 5 plots to reach the old gate');assert(!g.far&&!farOn);
- let open=yardPlan.map((_,i)=>i).filter(i=>!wildPlots.includes(i)).slice(0,5);g.plots.forEach((p,i)=>p.n=open.includes(i)?3:0);delete g.told.far;assert(farOpen());assert.equal(yardNote(),'far');until=0;every(layout);
+ let open=yardPlan.map((_,i)=>i).filter(i=>!wildPlots.includes(i)).slice(0,5);g.plots.forEach((p,i)=>p.n=open.includes(i)?3:0);delete g.told.far;g.told.grow=true;assert(farOpen());assert.equal(yardNote(),'far');until=0;every(layout);
  seeYard('far');assert(farOn);assert.equal(panel,'newfar');every(layout);assert(g.told.far);tap('Take a look');assert.equal(yardNote()==='far',false);assert(sees('Projects'));tap('Garden help');assert.equal(panel,'farhelp');every(layout);dismiss();tap('Back to the garden');assert(!farOn);tap('The far end');assert(farOn);assert.equal(panel,'');ok1();
  // It stays open if a plot is lost to an older save, and leaving by any door starts by the shop next time.
  g.plots.forEach(p=>p.n=0);assert(farOpen());openYard();assert(!farOn)}
@@ -87,7 +87,7 @@ function run(){
  assert.deepEqual(copy(who({},6,13)),[]);assert.deepEqual(copy(who({path:{n:4}},6,13)),['Pied wagtail']);assert.deepEqual(copy(who({path:{n:3},bath:{n:3},pond:{n:4}},6,13)),[]);
  assert.deepEqual(copy(who(all3,6,13)),['Pied wagtail','Blackbird','Common frog','Southern hawker']);assert.deepEqual(copy(who(all3,0,13)),['Pied wagtail','Blackbird','Grey heron']);assert.deepEqual(copy(who(all3,0,23)),['Blackbird']);assert.deepEqual(copy(who(all3,3,13)),['Pied wagtail','Blackbird','Common frog']);
  for(let k of guestsHere(true).slice(0,5)){let m=k==='Grey heron'?9:6;far(all3);clock=new Date(2026,m,14,13).getTime();for(let q of guestsHere(true))if(q!==k)state.yard.seen[q]=clock;T=22*7+1;paid=[];every(layout);tap('Look at the '+k.toLowerCase());assert.equal(panel,'guest');assert(sees(k));every(layout);meetGuest(k);assert.deepEqual(paid.filter(a=>a==='guest'),['guest']);tap('Garden guests');assert(has(k));every(layout);tap('By the shop');assert(!has(k));every(layout);ok1()}}
- clock=noon;T=5;assert.equal(guestsHere(false).length,6);assert.equal(guestsHere(true).length,15);
+ clock=noon;T=5;assert.equal(guestsHere(false).length,10);assert.equal(guestsHere(true).length,15);
  for(let k of keys(yardGuests))assert(sprites[yardGuests[k][0]],k);
  // Before the gate opens, the page is as it was.
  {garden();show('guests');assert(!has('By the shop'));every(layout)}

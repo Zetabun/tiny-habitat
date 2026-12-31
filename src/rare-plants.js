@@ -37,7 +37,7 @@ art('trowel','..........kk. .........kdek .........kedk ........kdek. .......kCk
 art('seedPacket','.kkkkkkkkk. .kwwwwwwwk. .kkkkkkkkk. .khhhhhhhk. .khhFFhhhk. .khFgFhhhk. .khhFFhhhk. .khhhjhhhk. .khljjlhhk. .khhljhhhk. .khhhhhhhk. .kddddddDk. .kkkkkkkkk.');
 const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&!byMorning()),bedBook=()=>state.yard.beds??={at:0,plants:{}},
 bedPlants=()=>state.yard?.beds?.plants||{},nextRare=()=>rareIds.find(k=>!bedPlants()[k]),bedAt=i=>keys(bedPlants()).find(k=>bedPlants()[k].plot===i),
-bedTime=k=>rarePlants[k][3]*DAY,packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
+bedTime=k=>rarePlants[k][3]*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
 seedRipe=k=>{let q=bedPlants()[k];return !!q&&q.s>2&&q.sent<PATCHES&&now()-q.at>=RIPEN},bedNeeds=k=>{let q=bedPlants()[k];return !!q&&q.s<3&&!q.fed},rareSafe=()=>keys(bedPlants()).filter(k=>bedPlants()[k].sent>=PATCHES).length;
 // What wants doing: a packet to sow, a plant that needs a job, a first flower to see, or ripe seed.
 const bedCalls=()=>(packetIn()?1:0)+keys(bedPlants()).filter(k=>bedNeeds(k)||seedRipe(k)||freshGlow(k)||bedPlants()[k].s>2&&!bedPlants()[k].met).length;
@@ -68,12 +68,12 @@ function rareArt(k,s,x,y,z=1,moon=false){
 }
 const bedSpots=[[-15,-4],[3,-8],[18,-1],[0,3],[-11,10],[9,12]];
 function bedScene(){
- if(!bedsOpen())return;growBeds();let a=yardArea(),spare=packetIn()?bedPlots.find(i=>!bedAt(i)):-1,day=clockPhase()==='Day',dark=clockPhase()==='Night';
+ if(!bedsOpen())return;growBeds();let a=yardArea(),spare=packetPlot(),day=clockPhase()==='Day',dark=clockPhase()==='Night';
  for(let i of bedPlots){
- let [x,y]=plotPoint(i),k=bedAt(i),q=bedPlants()[k],moon=k&&!!moonBloom(k),w=24,h=min(18,floor(a.ph/2)-6);
+ let k=bedAt(i);if(!k&&i!==spare)continue;let [x,y]=plotPoint(i),q=bedPlants()[k],moon=k&&!!moonBloom(k),slim=plantedAt(i),w=slim?17:24,h=min(slim?15:18,floor(a.ph/2)-6);
  oval(x,y+4,w+1,h+1,'#24152f66');oval(x,y+3,w,h,'k');oval(x,y+2,w-1,h-1,'c');oval(x,y+1,w-3,h-3,'b');let r=rng(i*31+7);for(let j=0;j<16;j++)rect(x-w+7+r(2*w-14),y-h+7+r(2*h-12),2,1,j%3?'c':'d');
  if(moon&&dark)moonGlow(x,y-4,20,12);
- if(q){for(let [u,v] of [...bedSpots].sort((p,s)=>p[1]-s[1]))rareArt(k,q.s,x+u,y+round(v*h/18)+5,1,moon);
+ if(q){for(let [u,v] of [...bedSpots].sort((p,s)=>p[1]-s[1]))rareArt(k,q.s,x+round(u*w/24),y+round(v*h/18)+5,1,moon);
  if(q.s>2&&day&&i%3!==1)for(let j=0;j<2;j++){let t=T*1.1+i*2+j*3,u=x+round(sin(t)*19),v=y-9+round(cos(t*1.7)*9);rect(u-1,v,3,2,'g');dot(u,v,'k');dot(u,v+1,'k');rect(u-1,v-1-floor(T*12+j)%2,2,1,'w')}
  for(let j=0;j<q.sent;j++){let u=x-8+j*8;rect(u-1,y+h-1,5,5,'k');rect(u,y+h,3,3,'m')}}
  let call=k?bedNeeds(k)||seedRipe(k)||freshGlow(k)||q.s>2&&!q.met:i===spare;

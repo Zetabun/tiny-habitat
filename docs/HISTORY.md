@@ -2,6 +2,22 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 97 · What shall grow here?
+
+Second half of the garden work from Phase 96. Clearing and digging ended with nine tidy plots and nothing to do in them.
+
+- **Each dug plot grows what the player chooses**: a flower bed, a veg patch, a herb corner or a mini meadow. `growPlans` in `grow-plots.js` holds the days, the harvest and the way each is picked. Choosing and changing are free. Changing a plot that is ready picks it first.
+- Saved in `yard.grow`, one entry for each planted plot (`k`, `at`, `rich`). Only a plot in `yard.dug` can have one. The stage is always worked out from the clock, so nothing needs to run while the game is closed.
+- **Nothing dies and nothing is lost.** Once ready, a plot waits for as long as it likes. If the basket is full it stays in the ground, and the page says so.
+- **What it is for.** Flowers and herbs give pots for land tanks (`posy`, `herbpot`), which are gift only and can never be sold. Veg goes to `yard.veg`, twelve at most, and is a full meal for the kinds in `vegFor`. A long meadow makes finding a critter likelier, by 5% each for up to three. Cutting it gives grass.
+- No coins. The first harvest of each kind pays 15 XP. After that it counts with the small daily things, which have a limit.
+- **Sharing a plot.** A rare plant, a packet of its seed or the crows keep the middle, and whatever grows keeps to the two sides. The left 27 pixels then belong to the growing things and the rest to the other. `growSide` decides. A shared bed is drawn narrower. The packet prefers a plot with nothing in it (`packetPlot`). Empty rare beds are no longer drawn.
+- The daily reminders stay as they were. A plot that is ready shows on the Today board, and on the menu only until the first harvest. Nobody is ever asked to cut a meadow.
+- Four guests come for the four choices: red admiral, wood pigeon, marmalade hoverfly and slow worm.
+- A new job for the hands needs a line in `workActs` **and** colours in `showPops`, or the garden stops drawing the moment the job is done.
+
+Sources. Red admirals: Butterfly Conservation, Woodland Trust. Wood pigeons: BTO, RHS. Marmalade hoverflies: University of Exeter, Max Planck Institute of Animal Behavior. Slow worms: Natural History Museum, Woodland Trust.
+
 ## Phase 96 · Under the garden
 
 Reported: garden work felt unrewarding, with a few seconds of cutting and then a wait until the next day.

@@ -56,7 +56,7 @@ function digUnder(i){
  plotFound={i,n,at:T};if(n===digPlots.length-1&&!g.beds)g.eve=g.day;settleGarden();save();return true
 }
 // ---- In the garden. Loose soil sits in the middle of a plot, or at one side of it once a rare bed or the crows are there.
-const patchSide=i=>bedsOpen()&&bedPlots.includes(i)||crowsCome()&&crowPlot()===i;
+const patchSide=i=>!!bedAt(i)||packetSpot(i)||crowsCome()&&crowPlot()===i;
 function patchAt(i){let [x,y]=plotPoint(i),h=floor(yardArea().ph);return patchSide(i)?[x-19,y+floor(h/2)-9]:[x,y+3]}
 function patchArt(i){
  let [x,y]=patchAt(i),w=patchSide(i)?10:17,h=patchSide(i)?5:8,r=rng(i*41+3);
@@ -72,7 +72,7 @@ function clumpArt(i,j,grow=1){
  if(on){if(s===0){bloom(a,b-z,'g');dot(a,b-z,'e')}else if(s===2){rect(a-1,b-z-2,3,3,'F');dot(a,b-z+1,'G');rect(a+2,b-z,2,2,'G')}else{rect(a-1,b-z,3,3,'w');dot(a,b-z+2,'m');rect(a+3,b-z+2,2,2,'w')}}
  else if(s<2&&j%2===0)bloom(a,b-z,[['w','F','I'],['r','g','I']][s][(i+j)%3]);else if(s===2&&j%3===0)bloom(a,b-z,['f','o'][j%2])
 }
-function plotClumps(i){if(!dugOver(i)||plotFound?.i===i)return;for(let j=0;j<clumpSpots.length;j++)if(!(patchSide(i)&&crowsCome()&&crowPlot()===i&&j%3===2))clumpArt(i,j)}
+function plotClumps(i){if(!dugOver(i)||plotFound?.i===i)return;for(let j=0;j<clumpSpots.length;j++)if((!plantedAt(i)||bulbSeason(i)===seasonOf()&&[0,1,5].includes(j))&&!(patchSide(i)&&crowsCome()&&crowPlot()===i&&j%3===2))clumpArt(i,j)}
 function underWork(i){
  let [x,y]=patchAt(i),a=yardArea(),side=patchSide(i),w=side?30:44,h=side?22:30;
  return {key:'under'+i,act:'dig',need:side?70:90,box:[x-w/2,y-h/2,w,h],ready:()=>true,done:()=>digUnder(i),paint(){let g=state.yard,was=plotFound;(g.dug??=[]).push(i);plotFound=null;try{paintYard()}finally{g.dug.pop();if(!g.dug.length)delete g.dug;plotFound=was}}}
