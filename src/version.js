@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.0';
+const VERSION='0.95.1';
 const CHANGES=[
+ ['0.95.1','Clues you can tap',[
+  'Not sure what to tell a visitor? Tap the clue to open the page with the answer.',
+  'The back arrow takes you straight back to your visitor.',
+  'The clue about where a critter likes to sleep now leads to the right page.',
+  'Catching live bait has no countdown any more. Just wait and see what turns up.']],
  ['0.95.0','The help book',[
   'You can now look up how every part of the game works, in 14 short chapters.',
   'Find it in the Field book under Guide, in Settings, or from the Today board.',

@@ -62,7 +62,7 @@ function run(){
  for(let kind of kinds)for(let seed=0;seed<24;seed++){
  let t=resident(kind,{seed:seed*137+kinds.indexOf(kind)*1009+seed,stats:[1+seed%8,4,7,1+seed%5,3]}),p=t.pet,own=Object.values(diets[kind]);
  for(let id of [0,3])for(let n=0;n<(id?3:2);n++){
- let q=visit(id,t,n,id+6*seed);assert.deepEqual(copy(jobFor(id,t)),copy(q));assert.equal(new Set(q.options).size,q.options.length);assert.equal(q.options.filter(a=>a===q.answer).length,1);assert.equal(q.bonus,3);assert(q.clue);
+ let q=visit(id,t,n,id+6*seed);assert.deepEqual(copy(jobFor(id,t)),copy(q));assert.equal(new Set(q.options).size,q.options.length);assert.equal(q.options.filter(a=>a===q.answer).length,1);assert.equal(q.bonus,3);assert(cluePages[q.look]);
  let topic=id?['wake','status','trait'][n]:['food','bed'][n];assert.equal(q.options.length,topic==='wake'?2:3,kind+topic+q.options);(topics[topic]??=[]).push(q.options.indexOf(q.answer));
  if(topic==='food'){assert.equal(q.answer,favouriteFood(p));if(new Set(own).size>1)assert(q.options.some(a=>a!==q.answer&&own.includes(a)),kind+' has a real alternative')}
  if(topic==='bed'){assert.equal(q.answer,shortItem(preferences(p).bed));assert(lessons(t,p)[0].toLowerCase().includes(q.answer.toLowerCase()))}
@@ -77,7 +77,7 @@ function run(){
  // ---- The bonus is for the first answer only. Mistakes cost nothing else.
  for(let id of [0,3]){
  let t=resident('Cricket',{stats:[8,2,3,4,5]}),q=visit(id,t),c=state.coins,rep0=state.rep||0;assert(sees('Right first time  +16 coins'));tap(q.answer);assert.equal(state.coins,c+16,'8 and a welcome tip');assert(sees('Right first time!')&&sees('+16 coins'));assert.equal(shopData().served,1);ok();
- q=visit(id,t,1,id+6);c=state.coins;let wrong=q.options.find(a=>a!==q.answer);tap(wrong);assert.equal(state.coins,c);assert.equal(shopData().served,0);assert.equal(caller(),id);assert.equal(toast,q.clue);assert(sees('Not quite. Still  +7 coins'));
+ q=visit(id,t,1,id+6);c=state.coins;let wrong=q.options.find(a=>a!==q.answer);tap(wrong);assert.equal(state.coins,c);assert.equal(shopData().served,0);assert.equal(caller(),id);assert.equal(toast,NOTQUITE);assert(sees('Not quite. Still  +7 coins'));
  tap(wrong);assert.equal(state.coins,c);serve(id,t,id+6,'Nonsense');assert.equal(state.coins,c);
  // Closing the visit, or the game, does not bring the bonus back.
  dismiss();state=restoreWorld(copy(state));assert(valid(copy(state)));t=tank();meetCustomer();assert.equal(jobFor(id,t).bonus,0);tap(q.answer);assert.equal(state.coins,c+7);assert(!sees('Right first time!'));

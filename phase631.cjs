@@ -59,8 +59,22 @@ function run(){
   state.coins=150;assert(!/ready/.test(nextGoal().s),'150 coins would leave no money for the tank');assert.equal(nextGoal().of,170);state.slots=2;assert.equal(roomHint(),null)}
  // ---- The first few questions say where to look. Later ones leave it to a wrong guess.
  {let t=resident('Snail');t.pet.name='Fern';t.pet.name='Pip';quiet();let seen=0;
-  for(let turn=0;turn<30;turn++){Object.assign(shopData(),{turn,served:0,next:0,regulars:[0,0,0,0,0,0]});visitResult=null;show('visitor');if(caller()<0||!sees('Not sure?'))continue;seen++;every(layout);let j=jobFor(caller(),t);assert(j.where||j.clue);assert(!has('Shop rank'));shopData().regulars=[3,0,0,0,0,0];assert(!sees('Not sure?'));if(panel==='visitor')assert(has('Shop rank'))}
+  for(let turn=0;turn<30;turn++){Object.assign(shopData(),{turn,served:0,next:0,regulars:[0,0,0,0,0,0]});visitResult=null;show('visitor');if(caller()<0||!sees('Not sure?'))continue;seen++;every(layout);assert(has('Find a clue'));assert(!has('Shop rank'));shopData().regulars=[3,0,0,0,0,0];assert(!sees('Not sure?'));if(panel==='visitor')assert(has('Shop rank'))}
   assert(seen>4,'clues seen '+seen)}
+ // ---- The clue opens the page that holds the answer, and going back returns to the same question at the counter.
+ {let seen=new Set;const pages=['Snail','Frog','Hedgehog','Sand lizard'];
+  for(let kind of pages)for(let turn=0;turn<30;turn++)for(let old of [0,1]){
+   let t=resident(kind);t.pet.name='Fern';delete t.pet.breed;t.pet.stats=[9,3,4,2,5];discover(kind);entry(t.pet);quiet();if(state.cards)state.cards.news=[];visitCounter();Object.assign(shopData(),{turn,served:0,next:0,regulars:old?[1+floor(turn/6)%2,1,1,1+floor(turn/6)%3,1,1]:[0,0,0,0,0,0]});if(![0,3].includes(caller()))continue;
+   meetCustomer();let id=caller(),job=jobFor(id,t),wealth=[state.coins,state.xp,state.street.served].join();seen.add(job.look);assert.equal(sees('Not sure?'),!old);assert.equal(has('Shop rank'),!!old);
+   draw();hits.findLast(h=>h.label==='Find a clue').fn();if(turn<6)every(layout);let page=look();
+   if(job.look==='clock')assert(page.includes(profileOf(kind).nocturnal?'21:00':'09:00'),page);else if(job.look==='traits')assert(page.includes(job.answer));else assert(page.includes(job.answer),kind+' '+job.goal+' '+job.answer+' not on '+panel);
+   assert.equal(scene,'home');assert(hasBack());goBack();assert.equal(panel,'visitor');assert.equal(scene,'room');assert.deepEqual(copy(jobFor(id,t)),copy(job),'the same question');assert.equal([state.coins,state.xp,state.street.served].join(),wealth)}
+  assert.equal([...seen].sort().join(),'clock,habits,likes,status,traits');
+  // Closing the page leaves the player with the critter. Once the visitor has been helped there is nothing to go back to.
+  let t=resident('Snail');t.pet.name='Fern';quiet();visitCounter();Object.assign(shopData(),{turn:0,served:0,next:0,regulars:[0,0,0,0,0,0]});meetCustomer();draw();hits.findLast(h=>h.label==='Find a clue').fn();dismiss();assert.equal(scene,'home');assert.equal(panel,'');visitResult=null;
+  // A visitor met on the shop floor is still there, in the same room, whichever way the player comes back.
+  for(let seat of [{},{answered:1}]){openFloor();dismiss();meetCustomer();let room=roomID;draw();let people=folk;hits.findLast(h=>h.label==='Find a clue').fn();assert.equal(scene,'home');goBack();assert.equal(panel,'visitor');assert.equal(scene,'floor');assert.equal(roomID,room);assert.equal(folk,people);assert.equal(cameFrom,null);
+   if(seat.answered){tap(jobFor(0,tank()).answer);assert.equal(shopData().served,1);assert.equal(scene,'floor');dismiss();assert.equal(scene,'floor')}else{draw();hits.findLast(h=>h.label==='Find a clue').fn();dismiss();assert.equal(scene,'home');assert.equal(cameFrom.room,room);backToFloor();assert.equal(scene,'floor')}}visitResult=null}
  // ---- The counter says when somebody is coming, and a shut drawer wears a padlock.
  {let t=resident('Snail');t.pet.name='Fern';quiet();scene='room';shopData().next=clock+9*6e4;assert(sees('Next visit in 9:00'));every(layout);shopData().served=6;assert(sees('Back tomorrow'));shopData().served=0;shopData().next=0;draw();assert(!sees('Next visit'));
   let locks=0,print1=spr;spr=(k,...a)=>{if(k==='lock')locks++;return print1(k,...a)};state.menus={open:Object.keys(menuInfo).filter(k=>k!=='Decor'),fresh:[],news:[],at:clock};draw();let shut=locks;locks=0;state.menus.open.push('Decor');draw();assert.equal(shut-locks,1,'One padlock on the Decor drawer');spr=print1}

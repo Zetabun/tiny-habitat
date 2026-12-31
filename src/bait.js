@@ -252,6 +252,8 @@ function baitShopView(){
  btn('Supplies',X-85,y+266,83,29,()=>show('outfit'),'gold');
  btn('Bait tanks',X+2,y+266,83,29,openBaitRack)
 }
+// Between bugs there is no countdown, only a word or two that changes from one wait to the next.
+const waitLines=['Let\'s wait and see what we find.','Shh. Keep still and watch closely.','Something may be about to stir.'];
 function huntView(){
  let y=modalBox(350,'Catch live bait'),a=insectary(),k=baitIndex,q=baitKinds[k],n=now();
  baitChoice(y,k,i=>baitIndex=i);
@@ -274,8 +276,7 @@ function huntView(){
  if(!catchYoung(k,target.slot))notify('Try the next one')
  })
  }
- let wait=Math.ceil((spawnPeriod-(n+2700*k)%spawnPeriod)/1000);
- txt(!a.gear[k]?'Get the '+q.tool.toLowerCase()+' below':target?'Tap the '+q.young.toLowerCase()+' to catch it':'Next sighting in '+wait+'s',X,y+150,'j');
+ txt(!a.gear[k]?'Get the '+q.tool.toLowerCase()+' below':target?'Tap the '+q.young.toLowerCase()+' to catch it':waitLines[floor((n+2700*k)/spawnPeriod)%waitLines.length],X,y+150,'j');
  let start=newToBait(a)&&a.gear[k],two=start&&a.caught[k]>1;
  txt(two?'That is enough to start a tank!':start&&a.caught[k]?'One more, and you can start a tank.':q.hint,X,y+165,start&&a.caught[k]?'r':'c');
  frame(X-85,y+183,170,42,'w','d','g');

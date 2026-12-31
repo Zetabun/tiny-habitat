@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 95.1 · Clues that open
+
+Asked for: the tip under a visitor's question should open the page it talks about, and bug catching should not count down to the next bug.
+
+- `quizFor` gives `look`, a key of `cluePages`, in place of words. `openClue` shows that page for the critter in question. The first three visits show the wide tip, and later ones a Find a clue button.
+- **Every clue page must hold the answer.** `phase631` opens each one and reads it. The question about a favourite bed used to send players to Habits, which says where somebody sleeps now and could be a wrong answer. It opens Personal likes instead.
+- The page opens over the critter's own tank, so everything on it works. Going back returns to the visitor through `backToVisitor`, at the counter or in the same room of the shop floor. There is no way back once the visitor has been helped.
+- `waitLines` stand between bugs in `huntView`. Bugs still come exactly as often. Do not bring the seconds back.
+
 ## Phase 95 · The help book
 
 Asked for: a check that everything is explained to the player, with no gaps.

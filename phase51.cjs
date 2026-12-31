@@ -28,6 +28,7 @@ function run(){
  assert(buyKit(k));assert(!buyKit(k));assert.equal(state.coins,c-q.cost);
  assert(!catchYoung(other,sighting(other).slot));
  assert(catchYoung(k,target.slot));assert(!catchYoung(k,target.slot));assert(!sighting(k));
+ {let was=[],ot=txt,seen=new Set;txt=(s,...a)=>{was.push(String(s));return ot(s,...a)};let at=clock;for(let i=0;i<60;i++){clock=at+i*900;was=[];openHunt(k);if(sighting(k))continue;draw();assert(!was.some(s=>/\d+s\b|sighting/i.test(s)),'no countdown');let l=was.find(s=>waitLines.includes(s));assert(l&&tw(l)<=170,'a word while waiting');seen.add(l)}assert(seen.size>1);clock=at;txt=ot;dismiss()}
  setUp(1,k);assert(!stockBed(1,k));assert.equal(a.caught[k],1);
  assert(!sighting(k,n+6700-k*2700));clock+=8500;
  assert(!catchYoung(k,target.slot));assert(catchYoung(k,sighting(k).slot));assert.equal(a.caught[k],2);
