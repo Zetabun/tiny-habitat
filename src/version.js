@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.93.0';
+const VERSION='0.94.0';
 const CHANGES=[
+ ['0.94.0','The Today board',[
+  'Not sure what to do next? Tap your keeper for a short list of good ideas.',
+  'It looks at every tank, the garden, your traps and more. Tap a line to go there.',
+  'It also shows what opens next, and how to get there.',
+  'It is only a guide. There is nothing to collect and nothing to miss.']],
  ['0.93.0','Company in the garden',[
   'Six more wild guests come to the far end, each for something you have put out.',
   'Try a hedge, some lavender, an apple tree, a log pile, a compost heap or a nest box.',

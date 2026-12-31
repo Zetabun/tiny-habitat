@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 94 · The Today board
+
+Asked for: one place that says what is worth doing now. Testers had mostly had trouble finding things, and hints come one at a time.
+
+- `today.js`. `boardRows` lists everything there is to say, from readings the game already had (`bayAlert`, `eggCall`, `caller`, `nextGoal` and so on). `boardPick` keeps five at most, with a share for each group, so chores never hide good news. Each line opens the right place by itself.
+- **It pays nothing, counts nothing and keeps no streak.** That was agreed with the user, who does not want a list of daily chores. Nothing is saved but when it was introduced (`state.intro.today`).
+- Only open menus are mentioned. A trap shows how long it has been out, never how long is left, and never who is in it. The garden line says that someone new may be about, not who.
+- When nothing needs the player or is ready for them, it says so, and offers a tank to sit and watch.
+- `nextDoor` is the line at the bottom: the next shut menu in `menuInfo` order and what opens it, then the next map area.
+- It opens from the keeper's picture under the tank, from More, and from the welcome back page. The words beside the keeper still do what they say. It is introduced after the first visitor and the second species.
+
 ## Phase 93 · Company in the garden
 
 Asked for: more life in the garden, with guests that use what the player puts out. The last of three parts.

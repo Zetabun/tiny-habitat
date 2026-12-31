@@ -339,5 +339,5 @@ function awayView(){
  let v=y+34+j*25;frame(X-85,v,170,24,'w','d','h');spr(icon,X-73,v+11);txt(s,X-60,v+8,'b','left')
  });
  if(absence.pages.length>1)btn('Next page   '+(awayPage+1)+'/'+absence.pages.length,X-83,y+215,166,24,()=>awayPage=(awayPage+1)%absence.pages.length,'gold');
- btn('Continue',X-83,y+245,166,30,dismiss)
+ let more=introOpen('today')&&!practice;if(more)btn('Today',X-83,y+245,82,30,()=>{dismiss();if(!panel)openToday()},'gold','goalList');btn('Continue',more?X+1:X-83,y+245,more?82:166,30,dismiss)
 }

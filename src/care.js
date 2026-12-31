@@ -173,7 +173,9 @@ function controls(t,c){
  let [msg,go]=guideStep(t,c);
  if(!state.guide&&!t.pet&&!t.plan&&!t.note&&!carried().length)[msg,go]=['Tap Tank status for details. Tap Buy to build.',()=>show('stats')];
  dialogue(msg,y,h,true);
- hit('Hint',X-91,y,182,h,go)
+ hit('Hint',X-91,y,182,h,go);
+ // Tapping the keeper asks what else there is to do.
+ if(introOpen('today')&&!practice){let v=y+floor(h/2);todayPlate(X-86,v+9,35);hit('Today',X-88,y,41,h,openToday)}
  }else{
  frame(X-92,y,184,h,'h','c','w');
  let packMode=tool==='pack',chore=tool==='brush'&&activeJob(t)?chores[task.name]:null,id=chore?chore[4]:careTool?(tool==='drink'?'drop':tool):packMode?'crate':tool;
