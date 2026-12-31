@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.91.0';
+const VERSION='0.92.0';
 const CHANGES=[
+ ['0.92.0','Things that help',[
+  'The garden shop has a Useful page: a log pile, compost, a cold frame and more.',
+  'Turn spare grass and leaves into compost, and a potted plant is ready a day sooner.',
+  'A weather vane looks three days past the map. A nest box may bring blue tits in spring.',
+  'And there is a gnome. He never moves. Not while you are looking.']],
  ['0.91.0','A garden of your own',[
   'Finish a project, then tap Arrange at the far end to move everything about.',
   'The garden shop has 18 pieces, such as a swing seat, an apple tree and a windmill.',

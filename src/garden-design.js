@@ -78,7 +78,7 @@ function pieceOut(k,x,y,f=false,seed=1){
  let vines=[];for(let q=0;q<78;q++){let e=Math.PI*(q%39)/38,over=q<39,u=over?round(cos(e)*20):q%2?20:-20,v=over?46+round(sin(e)*17):floor((q-39)*1.2);vines.push([u+r(5)-2,v+r(3)-1])}
  for(let [u,v] of vines)if(s<3)oval(x+u,y-v+1,4,3,'a');for(let [u,v] of vines)if(s<3)oval(x+u,y-v,3,2,r(3)?'j':'l');else line(x+u-2,y-v+2,x+u+2,y-v-2,'c');
  if(s<3)vines.forEach(([u,v],q)=>{if(q%5===2){oval(x+u,y-v,3,3,'k');oval(x+u,y-v,2,2,['F','G','w'][q%3]);dot(x+u,y-v-1,q%3===2?'h':'i')}else if(q%3===0)rect(x+u-1,y-v-2,3,1,'m')})}
- if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
+ if(onlyOne(k))usefulArt(k,x,y,r);if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
  if(k==='chimes'){rect(x-8,y-41,3,42,'k');rect(x-7,y-40,1,40,'e');rect(x-8,y-42,15,3,'k');rect(x-7,y-41,13,1,'f');line(x-6,y-32,x,y-40,'k')}
  if(k==='windmill'){for(let j=0;j<27;j++){let w=3+floor(j/6);rect(x-w-1,y-27+j,2*w+3,1,'k');rect(x-w,y-27+j,2*w+1,1,j%9===8?'D':'w');rect(x+w-1,y-27+j,2,1,'D')}oval(x,y-28,6,5,'k');oval(x,y-28,5,4,'r');rect(x-3,y-31,5,1,'i');rect(x-2,y-7,5,8,'k');rect(x-1,y-6,3,7,'c');rect(x-1,y-19,3,3,'k');dot(x,y-18,'q')}
 }
@@ -86,7 +86,7 @@ const movingPieces=['swing','chimes','windmill'];
 function pieceMoves(k,x,y,sat=false){
  let still=calmOn(),wind=weatherAt()==='wind';
  if(k==='swing'){let q=swayOf(sat);line(x-18,y-57,x-17+q,y-19,'k');line(x+18,y-57,x+17+q,y-19,'k');rect(x-18+q,y-23,37,9,'k');rect(x-17+q,y-22,35,7,'j');for(let i=0;i<5;i++)rect(x-15+q+i*7,y-22,3,7,'l');rect(x-19+q,y-13,39,5,'k');rect(x-18+q,y-12,37,3,'m');rect(x-18+q,y-10,37,1,'l')}
- if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
+ if(onlyOne(k))usefulMoves(k,x,y);if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
  if(k==='windmill'){let a=still?.5:T*(wind?3.2:.9),v=y-28;for(let i=0;i<4;i++){let e=a+i*Math.PI/2,c=cos(e),z=sin(e);line(x,v,x+round(c*17),v+round(z*17),'k',3);for(let q=6;q<17;q+=2)rect(x+round(c*q-z*3)-1,v+round(z*q+c*3)-1,3,3,q%4?'w':'x');line(x,v,x+round(c*17),v+round(z*17),'d')}oval(x,v,3,3,'k');oval(x,v,2,2,'g')}
 }
 const swayOf=sat=>calmOn()?0:round(sin(T*1.5)*(sat?4:1.4));
@@ -100,7 +100,7 @@ function thingArt(k,x,y,f,seed){
 }
 function farThings(){
  let list=movable.map(k=>{let [x,y]=farSpot(k);return {id:k,k,x,y,draw:()=>thingArt(k,x,y)}});
- layItems().forEach((a,i)=>{let [x,y]=layPoint(a);list.push({id:i,k:a.k,x,y,f:a.f,draw:()=>pieceOut(a.k,x,y,a.f,i+1)})});
+ layItems().forEach((a,i)=>{let [x,y]=layPoint(a.k==='gnome'&&gnomeAt&&!arranging?gnomeAt:a);list.push({id:i,k:a.k,x,y,f:a.f,draw:()=>pieceOut(a.k,x,y,a.f,i+1)})});
  if(project('lights').n)lampSpots().forEach(([x,y],i)=>list.push({id:'lamp'+i,k:'lamp',x,y,draw:()=>oneLight(i)}));
  // Water lies flat, so it goes under all the rest.
  return list.filter(a=>a.id!==layHide).sort((a,b)=>(b.k==='pond')-(a.k==='pond')||a.y-b.y)
@@ -129,7 +129,7 @@ function openDesign(){
 function startLay(){farOn=true;scene='yard';dismiss();walker=null;yardPops=[];workLeft=null;arranging={far:true,pick:null,at:null,undo:[]};layHide=null;fx('tap')}
 function endLay(){arranging=null;layHide=null;walker=null;fx('tap')}
 function moveThing(id,x,y){
- let a=layThing(id);if(!a)return false;if(a.k==='arch')x=pathX((y-farTop())/(farBase()-farTop()));if(!layFits(a.k,x,y,id)){notify('No room there');return false}
+ let a=layThing(id);if(!a)return false;if(stuckHere(a.k)){notify(stuckHere(a.k));return false}if(a.k==='arch')x=pathX((y-farTop())/(farBase()-farTop()));if(!layFits(a.k,x,y,id)){notify('No room there');return false}
  rememberLay();let d=layBook(),at=[clamp(round(x-X),-92,92),layV(y)];if(typeof id==='string')d.at[id]=at;else{d.items[id].x=at[0];d.items[id].v=at[1]}
  chime(560);save();return true
 }
@@ -139,7 +139,7 @@ function layDrag(d,x,y){
 }
 function layDrop(d){let at=arranging?.at;layHide=null;if(!at)return;arranging.at=null;moveThing(d.thing,...at)}
 function layTurn(){let a=layItems()[arranging.pick];if(!a)return;if(!yardPieces[a.k][8])return notify('It looks the same turned');rememberLay();if(a.f)delete a.f;else a.f=true;chime(620);save()}
-function layStore(){let a=layItems()[arranging.pick];if(!a)return;rememberLay();layBook().items.splice(arranging.pick,1);arranging.pick=null;fx('tap');notify(yardPieces[a.k][0]+' put in the shed');save()}
+function layStore(){let a=layItems()[arranging.pick];if(!a)return;if(stuckOut(a.k))return notify(stuckOut(a.k));rememberLay();layBook().items.splice(arranging.pick,1);arranging.pick=null;fx('tap');notify(yardPieces[a.k][0]+' put in the shed');save()}
 function layUndo(){let u=arranging.undo.pop();if(!u)return;[layBook().at,layBook().items]=JSON.parse(u);arranging.pick=null;chime(440);save()}
 // Tapping the lawn sends the chosen thing there.
 function layTap(x,y){if(x==null||arranging.pick==null)return arranging.pick=null;moveThing(arranging.pick,x,y)}
@@ -161,7 +161,7 @@ function placeOut(k){
 }
 function buyOut(k){
  let [name,cost,rank]=yardPieces[k],d=layBook();
- if(reputation()<rank)return notify('Opens at shop rank '+rank);if(state.coins<cost)return notify('Save '+(cost-state.coins)+' more coins');if((d.own[k]||0)>=99)return;
+ if(reputation()<rank)return notify('Opens at shop rank '+rank);if(state.coins<cost)return notify('Save '+(cost-state.coins)+' more coins');if((d.own[k]||0)>=(onlyOne(k)?1:99))return;
  state.coins-=cost;d.own[k]=(d.own[k]||0)+1;fx('win');if(!placeOut(k))notify(name+' is in the shed');save();return true
 }
 function takeTrim(g,k){
@@ -182,7 +182,7 @@ function layBar(){
  txt(pick==null?'Drag things about, or tap to choose':house?projects[pick].name:layItems()[pick]?yardPieces[layItems()[pick].k][0]:'',X,v+7,'w');frame(X-95,y-3,190,41,'d','b','e',3);
  if(house){btn('Change look',X-92,y,92,32,()=>openProject(pick),built(pick)?'green':'off')}
  else if(own){btn('Turn',X-92,y,45,32,layTurn,yardPieces[layItems()[pick]?.k]?.[8]?'gold':'off');btn('Store',X-46,y,46,32,layStore,'gold')}
- else{btn('Add',X-92,y,45,32,()=>openYardShop(yardTab>3?0:yardTab),'green','trolley');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
+ else{btn('Add',X-92,y,45,32,()=>openYardShop(usefulNew()?USEFUL:yardTab===4?0:yardTab),'green','trolley');if(usefulNew())callMark(X-55,y-6,'New');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
  btn('Undo',X+1,y,45,32,layUndo,arranging.undo.length?'gold':'off');btn('Done',X+47,y,45,32,endLay,'green')
 }
 // ---- The three looks.
@@ -255,7 +255,7 @@ function outsideLife(){
  for(let a of list.sort((a,b)=>a.y-b.y)){a.draw();inFront(a.y,a.box)}
 }
 function usePieceOut(a){
- fx('tap');if(outSeats.includes(a.k))return sendKeeper(a.x,a.y+8,a);
+ if(onlyOne(a.k))return useThing(a.k);fx('tap');if(outSeats.includes(a.k))return sendKeeper(a.x,a.y+8,a);
  if(a.k==='sundial')return notify(clockPhase()==='Day'?'The shadow says '+clockText():'No sun on it now. It is '+clockText());
  if(a.k==='chimes'){if(!state.muted&&audio?.state==='running')[0,7,4,12].forEach((n,i)=>blip(784*2**(n/12),784*2**(n/12),1.1,.03,i*.13,'sine'));return}
  if(yardPieces[a.k][6]===1||a.k==='hedge'||a.k==='arch'){fx('leaves');for(let i=0;i<3;i++)dust(a.x-6+i*6,a.y-12);return}
@@ -270,7 +270,8 @@ function barrelOutside(){
  hit('Rain barrel, '+(none?'not yours yet':state.barrel+' of '+capacity()),x-20,b-42,40,48,()=>show('barrel'))
 }
 // ---- Pages.
-function openYardShop(i=yardTab){yardTab=i;if(i<4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
+function openYardShop(i=yardTab){
+ yardTab=i;if(i===USEFUL&&usefulNew()){(state.yard.told??={}).useful=true;save();return show('newuse')}if(i!==4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
 function pieceTile(k,x,y,on){
  let [name,cost,rank,,,h]=yardPieces[k],own=state.yard?.lay?.own[k]||0,shut=!own&&reputation()<rank;frame(x,y,55,71,on?'y':'w',on?'j':'d',on?'m':'g');rect(x+3,y+3,49,53,'k');
  ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,47,51);ctx.clip();rect(x+4,y+4,47,51,'#5a9440');for(let i=0,r=rng(k.length*9);i<26;i++)rect(x+4+r(47),y+4+r(51),1,2,r(2)?'#6aa84c':'j');
@@ -287,8 +288,8 @@ function trimPicture(g,k,x,y,w,h){
  }finally{tryTrim=was}ctx.restore()
 }
 function yardShopView(){
- let y=modalBox(315,'For the garden'),x=X-85;
- yardTabs.forEach((s,i)=>btn(s,x+i*34,y,33,20,()=>openYardShop(i),yardTab===i?'green':'gold'));
+ let y=modalBox(336,'For the garden')+21,x=X-85;
+ [USEFUL,0,1,2,3,4].forEach((i,j)=>{btn(yardTabs[i],x+j%3*57,y-21+floor(j/3)*21,56,20,()=>openYardShop(i),yardTab===i?'green':'gold');if(i===USEFUL&&usefulNew())callMark(x+48,y-24,'New')});
  if(yardTab===4){
  let [g,k]=trimPick,[name,cost,rank]=trims[g][1][k],own=ownsTrim(g,k),on=(state.yard?.lay?.on[g]||0)===k,shut=!own&&reputation()<rank;
  trims.forEach(([title,list],i)=>{
@@ -298,10 +299,11 @@ function yardShopView(){
  btn(on?'In use':shut?'Opens at rank '+rank:own?'Use '+name.toLowerCase():'Buy '+name.toLowerCase(),x,y+211,170,28,()=>{if(!on)takeTrim(g,k)},on||shut||!own&&state.coins<cost?'off':'green','',own||shut?0:cost)
  }else{
  pieceIds.filter(k=>yardPieces[k][6]===yardTab).forEach((k,i)=>pieceTile(k,x+round(i%3*57.5),y+24+floor(i/3)*73,k===yardPick));
- let [name,cost,rank,,,,,about]=yardPieces[yardPick],shed=inShed(yardPick),out=putOut(yardPick),shut=!(state.yard?.lay?.own[yardPick])&&reputation()<rank;
- txt(name+(out?'  ('+out+' out)':''),X,y+173,'j');textBlock(about,X,y+186,166,'b');
+ let [name,cost,rank,,,,,about]=yardPieces[yardPick],shed=inShed(yardPick),out=putOut(yardPick),one=onlyOne(yardPick)&&shed+out>0,shut=!(state.yard?.lay?.own[yardPick])&&reputation()<rank;
+ txt(name+(out?one?'  (out)':'  ('+out+' out)':''),X,y+173,'j');textBlock(about,X,y+186,166,'b');
  let buy=(u,w,s)=>{btn(shut?'Opens at rank '+rank:s,u,y+211,w,28,()=>buyOut(yardPick),shut||state.coins<cost?'off':'green','',shut?0:cost);hits.at(-1).label='Buy the '+name.toLowerCase()};
- if(shed>0){btn('Put it out',x,y+211,84,28,()=>placeOut(yardPick),'green');buy(x+86,84,'Buy')}else buy(x,170,'Buy')
+ if(one)btn(out?'One is enough':'Put it out',x,y+211,170,28,()=>{if(!out)placeOut(yardPick)},out?'off':'green');
+ else if(shed>0){btn('Put it out',x,y+211,84,28,()=>placeOut(yardPick),'green');buy(x+86,84,'Buy')}else buy(x,170,'Buy')
  }
  btn('Done',x,y+243,170,26,()=>hasBack()?goBack():dismiss(),'gold')
 }

@@ -61,7 +61,7 @@ function buildStep(k,n=now()){
 }
 function openFar(){
  if(!farOpen())return notify('Clear '+FARPLOTS+' plots to reach the old gate');
- let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}save()
+ let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}visitNest();sendGnome();save()
 }
 // ---- Where things are. Everything is measured from the middle, so wide screens only show more hedge and lawn.
 const farTop=()=>76,farBase=()=>H-67,farY=v=>round(farTop()+(farBase()-farTop())*v),
@@ -236,7 +236,7 @@ function yardSign(){
  if(open&&!state.yard.far&&!panel)callMark(x+53,9)
 }
 function farEnd(){
- yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(arranging?.far?'':tidyNow(),state.yard.lay||'',layHide))].join();
+ yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(arranging?.far?'':tidyNow(),state.yard.lay||'',layHide,gnomeAt?.x,gnomeAt?.v))].join();
  if(farImg?.key!==key){let image=farImg?.image||document.createElement('canvas'),main=ctx;image.width=W;image.height=H;try{ctx=image.getContext('2d');paintFar()}finally{ctx=main}farImg={image,key}}
  ctx.drawImage(farImg.image,0,0);if(arranging?.far)return layScene();
  hit('Lawn',X-95,farTop(),190,farBase()-farTop(),(x,y)=>sendKeeper(x,y));stepKeeper();
@@ -257,7 +257,7 @@ function farEnd(){
  }
  let left=yardLeft(),v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');txt(left?left+(left===1?' job':' jobs'):'Rest',X+15,v+7,'w');
  btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+31,v+1,60,18,()=>{guestSide=null;show('guests')},'gold');
- if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew())callMark(X-43,31,'New')}
+ if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew()||usefulNew())callMark(X-43,31,'New')}
  gardenHelp('farhelp');yardSign();showPops();showTool();nav()
 }
 // ---- Pages.

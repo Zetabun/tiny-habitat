@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 92 · Things that help
+
+Asked for: garden objects that do something, and are not only for show. The second of three parts.
+
+- Six more pieces on a page called Useful, 265 coins in all, one of each. They live in `garden-use.js` and only work while they are out. **None pays coins, needs a visit or gets worse when left.**
+- **Compost** (`state.yard.heap`). Four spare handfuls of grass or leaves, two days, one lot, and no more than three lots kept. A lot takes one day off a growing pot, once for each plant (`rich`). It is **not** for the rare beds, though the first plan said so: many wildflowers need poor soil.
+- **Cold frame**: a third pot, `pots[2]`. A saved garden has two or three pots. It cannot go in the shed while something grows in it.
+- **Log pile**: `LOGLUCK` adds 8 in 100 to the daily chance of a hidden critter, before winter halves it.
+- **Weather vane**: starts where the map's own forecast stops, and shows three more days. Showing tomorrow again would have been no use.
+- **Nest box** (`state.yard.nest`): one family each spring, from the first visit after it goes up. Nest, eggs, chicks and flown take eleven days. The chicks wait to be seen before they go, so nobody misses them. While they nest, the box cannot be moved. That is the law for a nest in use too.
+- **Gnome**: `sendGnome` picks free ground each time the far end is opened. His own place is kept for arranging. Where he stands is never saved.
+- The water butt from the first plan was not needed. The rain barrel by the door does that.
+- **Sources.** Blue tits and wrens: British Trust for Ornithology. When to clean a box, and the law: RSPB and the Wildlife and Countryside Act 1981. Compost, log piles, cold frames and poor soil for wildflowers: RHS, Natural History Museum and Forest Research. All in our own words.
+
 ## Phase 91 · A garden of your own
 
 Asked for: say what the garden is missing and improve it, with customising like the shop floor has. Also: the rain barrel should stand outside, and be the same barrel as the one by the counter.

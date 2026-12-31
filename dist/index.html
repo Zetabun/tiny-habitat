@@ -1670,13 +1670,18 @@ const barMenus=['Shop','Care','Floor','Map','Book','Bays','More'],newMenus=()=>(
 const PACE=2*HR,paced=k=>(!barMenus.includes(k)||k==='Floor')&&!!menuInfo[k][1]&&!['Counter','Carrier','Eggs'].includes(k);
 const isFresh=k=>!!state.menus?.fresh.includes(k);
 // Once open, a menu never closes again.
-const menuPanels={yardshop:'Garden',newlay:'Garden',project:'Garden',projects:'Garden',newfar:'Garden',farhelp:'Garden',plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:'Counter',newbeds:'Garden',rareplot:'Garden',rareplants:'Garden',rareplant:'Garden',yardhelp:'Garden',yardfind:'Garden',potting:'Garden',crows:'Garden',crowgift:'Garden',treasures:'Garden',newyard:'Garden',gathered:'Garden',guests:'Garden',guest:'Garden',shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',roomsize:'Floor',sets:'Sets',tankset:'Sets',front:'My shop',decor:'Decor',furnish:'Floor',carrier:'Carrier',jars:'Bait',hunt:'Bait',rack:'Bait',bed:'Bait',baitShop:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',better:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status',sorts:'Kinds'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
+const menuPanels={yardshop:'Garden',heap:'Garden',vane:'Garden',nest:'Garden',newuse:'Garden',newlay:'Garden',project:'Garden',projects:'Garden',newfar:'Garden',farhelp:'Garden',plantstory:'Garden',town:'Garden',seedgift:'Counter',seednews:'Counter',newbeds:'Garden',rareplot:'Garden',rareplants:'Garden',rareplant:'Garden',yardhelp:'Garden',yardfind:'Garden',potting:'Garden',crows:'Garden',crowgift:'Garden',treasures:'Garden',newyard:'Garden',gathered:'Garden',guests:'Garden',guest:'Garden',shop:'Shop',crate:'Shop',care:'Care',feed:'Care',wild:'Map',menu:'More',goals:'Goals',clock:'Routine',regulars:'Visitors',roomsize:'Floor',sets:'Sets',tankset:'Sets',front:'My shop',decor:'Decor',furnish:'Floor',carrier:'Carrier',jars:'Bait',hunt:'Bait',rack:'Bait',bed:'Bait',baitShop:'Bait',helpers:'Helpers',incubator:'Eggs',reserve:'Reserve',better:'Reserve',trends:'Graphs',friends:'Friends',cards:'Cards',card:'Cards',cardhint:'Cards',moonalbum:'Moonlit',night:'Map',seasonwhy:'Map',tales:'Map',trail:'Map',finds:'Finds',status:'Status',sorts:'Kinds'},menuScenes={room:'Counter',floor:'Floor',bays:'Bays'};
 // A closed door says what opens it.
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.91.0';
+const VERSION='0.92.0';
 const CHANGES=[
+ ['0.92.0','Things that help',[
+  'The garden shop has a Useful page: a log pile, compost, a cold frame and more.',
+  'Turn spare grass and leaves into compost, and a potted plant is ready a day sooner.',
+  'A weather vane looks three days past the map. A nest box may bring blue tits in spring.',
+  'And there is a gnome. He never moves. Not while you are looking.']],
  ['0.91.0','A garden of your own',[
   'Finish a project, then tap Arrange at the far end to move everything about.',
   'The garden shop has 18 pieces, such as a swing seat, an apple tree and a windmill.',
@@ -4245,7 +4250,7 @@ function dust(x,y,ink='h'){for(let i=0;i<7;i++)particles.push({x,y,ink,u:Math.ra
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['burrow','shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['yardshop','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['yardshop','heap','vane','nest','newuse','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['belownews','digfind','yearnews','monthdone','xpnews','specialnews','seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho];
 function canReturn(v){return v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -13761,7 +13766,7 @@ const xpFor={
  home:[60,'Perfect home'],likes:[30,'Favourite things'],set:[50,'Tank set'],card:[40,'Achievement'],bay:[40,'New bay'],
  ribbon:[15,'Ribbon'],step:[25,'Nature Week'],stamp:[50,'Nature Week stamp'],visitor:[20,'Visitor helped'],goal:[15,'Goal'],
  survey:[15,'Survey'],snap:[20,'Photo challenge'],fair:[25,'Open day'],season:[25,'Season find'],treasure:[25,'Crow treasure'],buried:[25,'Buried find'],
- flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],build:[40,'Garden project'],month:[40,'A month in the wild'],
+ flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],build:[40,'Garden project'],brood:[25,'Chicks flown'],month:[40,'A month in the wild'],
  finds:[8,'New find',1],'catch':[6,'Good catch',1],care:[2,'Good care',1],jobs:[3,'All tidy',1],games:[4,'Good game',1],photos:[3,'Nice photo',1]
 };
 const SMALLCAP=40;
@@ -13877,7 +13882,7 @@ art('teasel','.....kk....... ....kIIk..kk.. ...kIeIek.kIk. ...keIeIkkIek. ...kIe
 art('foxglove','.....kk..... ....kiIk.... ....kIikk... ...kiIkIik.. ..kiIIkkIk.. ..kIwIkiIIk. ...kkkkIwIk. .kiIkjkkkk.. kiIIkjkiIk.. kIwIkjkIwIk. .kkkkjkkkk.. ..kkkjjkkkk. .kmmljjjmmlk kmlljjjjlljk .kkkjjjjkkk. ....kkkk....');
 art('plantPot','kkkkkkkkkkkkk kfeeeedddddck kkkkkkkkkkkkk .kfeedddddck. .kfeedddddck. .kfeddddddck. ..kfeddddck.. ..kkkkkkkkk..');
 // ---- Finds. More of the wild corner left alone means a better chance, and winter halves it.
-const findChance=()=>(.25+.1*wildFor(1))*(seasonOf()===3?.5:1);
+const findChance=()=>(.25+.1*wildFor(1)+(isOut('logpile')?LOGLUCK:0))*(seasonOf()===3?.5:1);
 function hideCritter(n=now(),rnd=Math.random){
  let g=state.yard,day=yardDay(n);if(!g||practice||g.look===day)return;
  let first=!g.look,open=g.plots.map((p,i)=>i).filter(i=>yardJob(i)),sure=!g.found&&g.done>0;g.look=day;g.find=null;
@@ -13920,10 +13925,10 @@ function yardFindView(){
 }
 // ---- Pots. One stands on each side of the door once there is a little open ground.
 const potsOpen=()=>!!state.yard&&(!!state.yard.pots||plotsClear()>=POTPLOTS),potAge=q=>clamp((now()-q.at)/POTTIME,0,1),potReady=i=>{let q=state.yard?.pots?.[i];return !!q&&potAge(q)>=1};
-const potCalls=()=>[...Array(POTS).keys()].filter(potReady).length;
+const potCalls=()=>potSpots().filter(potReady).length;
 let potID=0,potPick='moonDaisy';
 function potUp(i,k,n=now()){
- let g=state.yard;if(!potsOpen()||i>=POTS||!potPlants[k]||g.pots?.[i])return false;
+ let g=state.yard;if(!potsOpen()||!potSpots().includes(i)||!potPlants[k]||g.pots?.[i])return false;
  if(!wildPlots.some(j=>!g.plots[j].n)){notify('Let some of the wild corner grow back first');return false}
  (g.pots??=[null,null])[i]={k,at:floor(n)};fx('leaves');save();return true
 }
@@ -13949,9 +13954,10 @@ function pottingView(){
  let y=modalBox(257,potReady(potID)?'Ready!':'Growing'),a=potAge(q),left=Math.ceil((POTTIME-(now()-q.at))/HR);
  frame(x,y,170,82,'#8a5a3a','k','d');for(let j=0;j<5;j++)rect(x+2,y+8+j*16,166,1,'#6d4824');rect(x+2,y+66,166,14,'e');rect(x+2,y+66,166,1,'f');
  potArt(potID,X,y+70,3);
- txt(furnishings[q.k][0],X,y+90,'j');box(x+20,y+104,130,8,"k");rect(x+21,y+105,128,6,"p");rect(x+21,y+105,round(128*a),6,"l");rect(x+21,y+105,round(128*a),1,"m");txt(a>=1?'Ready to go in a tank':left>24?'About '+Math.ceil(left/24)+' days to go':left>1?'About '+left+' hours to go':'Nearly there',X,y+118,'c');
+ txt(furnishings[q.k][0],X,y+90,'j');box(x+20,y+104,130,8,"k");rect(x+21,y+105,128,6,"p");rect(x+21,y+105,round(128*a),6,"l");rect(x+21,y+105,round(128*a),1,"m");txt(a>=1?'Ready to go in a tank':(q.rich?'With compost: ':'')+(left>24?'About '+Math.ceil(left/24)+' days to go':left>1?'About '+left+' hours to go':'Nearly there'),X,y+118,'c');
  frame(x,y+132,170,45,'w','d','h');textBlock(potPlants[q.k],X,y+138,160,'b');
- if(a>=1)btn('Lift it out',x,y+184,170,29,()=>{let k=liftPot(potID);if(k){dismiss();notify(furnishings[k][0]+' +1. It is in your garden basket')}},'green','basketTrap');else btn('Done',x,y+184,170,29,dismiss);
+ if(a>=1)btn('Lift it out',x,y+184,170,29,()=>{let k=liftPot(potID);if(k){dismiss();notify(furnishings[k][0]+' +1. It is in your garden basket')}},'green','basketTrap');
+ else if(!q.rich&&heapNow().lots){btn('Add compost',x,y+184,84,29,()=>{if(feedPot(potID))notify('Ready a day sooner')},'green');btn('Done',x+86,y+184,84,29,dismiss,'gold')}else btn('Done',x,y+184,170,29,dismiss);
  return
  }
  let y=modalBox(300,'Pot something up');textBlock('Bring a little of the wild corner to the pots. It takes about 3 days to grow.',X,y+1,166,'c');
@@ -13961,7 +13967,7 @@ function pottingView(){
 }
 // ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
 // Someone who has already met a critter or used a pot is told nothing.
-const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket'],arrange:['','gem']};
+const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket'],arrange:['','gem'],useful:['','leaf']};
 const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':farOpen()&&!g.far?'far':bedsOpen()&&!g.beds?'beds':''};
 function seeYard(k){if(k==='far')return openFar();if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
@@ -13981,13 +13987,13 @@ function yardHelpView(){
  ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]]);
  if(canArrange()){btn('Garden style',x,y+262,84,28,()=>openYardShop(4),'gold');btn('Done',x+86,y+262,84,28,dismiss)}else btn('Done',x,y+262,170,28,dismiss)
 }
-const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',openYard]]:[];
+const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()}]]:[];
 function validGardenLife(s){
  const g=s.yard,nat=(x,most=1e6)=>Number.isSafeInteger(x)&&x>=0&&x<=most;if(g==null)return true;
- return validFar(g,nat)&&validLay(g)&&(g.look==null||typeof g.look==='string')&&(g.found==null||nat(g.found))&&(g.grown==null||nat(g.grown))&&
+ return validFar(g,nat)&&validLay(g)&&validUse(g,nat)&&(g.look==null||typeof g.look==='string')&&(g.found==null||nat(g.found))&&(g.grown==null||nat(g.grown))&&
  (g.told==null||typeof g.told==='object'&&Object.entries(g.told).every(([k,v])=>Object.hasOwn(yardNotes,k)&&v===true))&&
  (g.find==null||nat(g.find.plot,11)&&Object.hasOwn(yardDwellers,g.find.at)&&!!g.find.critter&&Object.hasOwn(dwellerFacts,g.find.critter.kind)&&validGenes(g.find.critter,true))&&
- (g.pots==null||Array.isArray(g.pots)&&g.pots.length===POTS&&g.pots.every(q=>q===null||q&&Object.hasOwn(potPlants,q.k)&&nat(q.at,1e14)))
+ (g.pots==null||Array.isArray(g.pots)&&[POTS,POTS+1].includes(g.pots.length)&&g.pots.every(q=>q===null||q&&Object.hasOwn(potPlants,q.k)&&nat(q.at,1e14)&&(q.rich==null||q.rich===true)))
 }
 // The far end of the Back Garden, through the old gate. Things to build, one step a day each, and the wild guests that come for them.
 // Saved in state.yard.far: one entry for each project, {n steps done, day of the last step, paid for the next step, look}.
@@ -14052,7 +14058,7 @@ function buildStep(k,n=now()){
 }
 function openFar(){
  if(!farOpen())return notify('Clear '+FARPLOTS+' plots to reach the old gate');
- let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}save()
+ let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}visitNest();sendGnome();save()
 }
 // ---- Where things are. Everything is measured from the middle, so wide screens only show more hedge and lawn.
 const farTop=()=>76,farBase=()=>H-67,farY=v=>round(farTop()+(farBase()-farTop())*v),
@@ -14227,7 +14233,7 @@ function yardSign(){
  if(open&&!state.yard.far&&!panel)callMark(x+53,9)
 }
 function farEnd(){
- yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(arranging?.far?'':tidyNow(),state.yard.lay||'',layHide))].join();
+ yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(arranging?.far?'':tidyNow(),state.yard.lay||'',layHide,gnomeAt?.x,gnomeAt?.v))].join();
  if(farImg?.key!==key){let image=farImg?.image||document.createElement('canvas'),main=ctx;image.width=W;image.height=H;try{ctx=image.getContext('2d');paintFar()}finally{ctx=main}farImg={image,key}}
  ctx.drawImage(farImg.image,0,0);if(arranging?.far)return layScene();
  hit('Lawn',X-95,farTop(),190,farBase()-farTop(),(x,y)=>sendKeeper(x,y));stepKeeper();
@@ -14248,7 +14254,7 @@ function farEnd(){
  }
  let left=yardLeft(),v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');txt(left?left+(left===1?' job':' jobs'):'Rest',X+15,v+7,'w');
  btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+31,v+1,60,18,()=>{guestSide=null;show('guests')},'gold');
- if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew())callMark(X-43,31,'New')}
+ if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew()||usefulNew())callMark(X-43,31,'New')}
  gardenHelp('farhelp');yardSign();showPops();showTool();nav()
 }
 // ---- Pages.
@@ -14387,7 +14393,7 @@ function pieceOut(k,x,y,f=false,seed=1){
  let vines=[];for(let q=0;q<78;q++){let e=Math.PI*(q%39)/38,over=q<39,u=over?round(cos(e)*20):q%2?20:-20,v=over?46+round(sin(e)*17):floor((q-39)*1.2);vines.push([u+r(5)-2,v+r(3)-1])}
  for(let [u,v] of vines)if(s<3)oval(x+u,y-v+1,4,3,'a');for(let [u,v] of vines)if(s<3)oval(x+u,y-v,3,2,r(3)?'j':'l');else line(x+u-2,y-v+2,x+u+2,y-v-2,'c');
  if(s<3)vines.forEach(([u,v],q)=>{if(q%5===2){oval(x+u,y-v,3,3,'k');oval(x+u,y-v,2,2,['F','G','w'][q%3]);dot(x+u,y-v-1,q%3===2?'h':'i')}else if(q%3===0)rect(x+u-1,y-v-2,3,1,'m')})}
- if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
+ if(onlyOne(k))usefulArt(k,x,y,r);if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
  if(k==='chimes'){rect(x-8,y-41,3,42,'k');rect(x-7,y-40,1,40,'e');rect(x-8,y-42,15,3,'k');rect(x-7,y-41,13,1,'f');line(x-6,y-32,x,y-40,'k')}
  if(k==='windmill'){for(let j=0;j<27;j++){let w=3+floor(j/6);rect(x-w-1,y-27+j,2*w+3,1,'k');rect(x-w,y-27+j,2*w+1,1,j%9===8?'D':'w');rect(x+w-1,y-27+j,2,1,'D')}oval(x,y-28,6,5,'k');oval(x,y-28,5,4,'r');rect(x-3,y-31,5,1,'i');rect(x-2,y-7,5,8,'k');rect(x-1,y-6,3,7,'c');rect(x-1,y-19,3,3,'k');dot(x,y-18,'q')}
 }
@@ -14395,7 +14401,7 @@ const movingPieces=['swing','chimes','windmill'];
 function pieceMoves(k,x,y,sat=false){
  let still=calmOn(),wind=weatherAt()==='wind';
  if(k==='swing'){let q=swayOf(sat);line(x-18,y-57,x-17+q,y-19,'k');line(x+18,y-57,x+17+q,y-19,'k');rect(x-18+q,y-23,37,9,'k');rect(x-17+q,y-22,35,7,'j');for(let i=0;i<5;i++)rect(x-15+q+i*7,y-22,3,7,'l');rect(x-19+q,y-13,39,5,'k');rect(x-18+q,y-12,37,3,'m');rect(x-18+q,y-10,37,1,'l')}
- if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
+ if(onlyOne(k))usefulMoves(k,x,y);if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
  if(k==='windmill'){let a=still?.5:T*(wind?3.2:.9),v=y-28;for(let i=0;i<4;i++){let e=a+i*Math.PI/2,c=cos(e),z=sin(e);line(x,v,x+round(c*17),v+round(z*17),'k',3);for(let q=6;q<17;q+=2)rect(x+round(c*q-z*3)-1,v+round(z*q+c*3)-1,3,3,q%4?'w':'x');line(x,v,x+round(c*17),v+round(z*17),'d')}oval(x,v,3,3,'k');oval(x,v,2,2,'g')}
 }
 const swayOf=sat=>calmOn()?0:round(sin(T*1.5)*(sat?4:1.4));
@@ -14409,7 +14415,7 @@ function thingArt(k,x,y,f,seed){
 }
 function farThings(){
  let list=movable.map(k=>{let [x,y]=farSpot(k);return {id:k,k,x,y,draw:()=>thingArt(k,x,y)}});
- layItems().forEach((a,i)=>{let [x,y]=layPoint(a);list.push({id:i,k:a.k,x,y,f:a.f,draw:()=>pieceOut(a.k,x,y,a.f,i+1)})});
+ layItems().forEach((a,i)=>{let [x,y]=layPoint(a.k==='gnome'&&gnomeAt&&!arranging?gnomeAt:a);list.push({id:i,k:a.k,x,y,f:a.f,draw:()=>pieceOut(a.k,x,y,a.f,i+1)})});
  if(project('lights').n)lampSpots().forEach(([x,y],i)=>list.push({id:'lamp'+i,k:'lamp',x,y,draw:()=>oneLight(i)}));
  // Water lies flat, so it goes under all the rest.
  return list.filter(a=>a.id!==layHide).sort((a,b)=>(b.k==='pond')-(a.k==='pond')||a.y-b.y)
@@ -14438,7 +14444,7 @@ function openDesign(){
 function startLay(){farOn=true;scene='yard';dismiss();walker=null;yardPops=[];workLeft=null;arranging={far:true,pick:null,at:null,undo:[]};layHide=null;fx('tap')}
 function endLay(){arranging=null;layHide=null;walker=null;fx('tap')}
 function moveThing(id,x,y){
- let a=layThing(id);if(!a)return false;if(a.k==='arch')x=pathX((y-farTop())/(farBase()-farTop()));if(!layFits(a.k,x,y,id)){notify('No room there');return false}
+ let a=layThing(id);if(!a)return false;if(stuckHere(a.k)){notify(stuckHere(a.k));return false}if(a.k==='arch')x=pathX((y-farTop())/(farBase()-farTop()));if(!layFits(a.k,x,y,id)){notify('No room there');return false}
  rememberLay();let d=layBook(),at=[clamp(round(x-X),-92,92),layV(y)];if(typeof id==='string')d.at[id]=at;else{d.items[id].x=at[0];d.items[id].v=at[1]}
  chime(560);save();return true
 }
@@ -14448,7 +14454,7 @@ function layDrag(d,x,y){
 }
 function layDrop(d){let at=arranging?.at;layHide=null;if(!at)return;arranging.at=null;moveThing(d.thing,...at)}
 function layTurn(){let a=layItems()[arranging.pick];if(!a)return;if(!yardPieces[a.k][8])return notify('It looks the same turned');rememberLay();if(a.f)delete a.f;else a.f=true;chime(620);save()}
-function layStore(){let a=layItems()[arranging.pick];if(!a)return;rememberLay();layBook().items.splice(arranging.pick,1);arranging.pick=null;fx('tap');notify(yardPieces[a.k][0]+' put in the shed');save()}
+function layStore(){let a=layItems()[arranging.pick];if(!a)return;if(stuckOut(a.k))return notify(stuckOut(a.k));rememberLay();layBook().items.splice(arranging.pick,1);arranging.pick=null;fx('tap');notify(yardPieces[a.k][0]+' put in the shed');save()}
 function layUndo(){let u=arranging.undo.pop();if(!u)return;[layBook().at,layBook().items]=JSON.parse(u);arranging.pick=null;chime(440);save()}
 // Tapping the lawn sends the chosen thing there.
 function layTap(x,y){if(x==null||arranging.pick==null)return arranging.pick=null;moveThing(arranging.pick,x,y)}
@@ -14470,7 +14476,7 @@ function placeOut(k){
 }
 function buyOut(k){
  let [name,cost,rank]=yardPieces[k],d=layBook();
- if(reputation()<rank)return notify('Opens at shop rank '+rank);if(state.coins<cost)return notify('Save '+(cost-state.coins)+' more coins');if((d.own[k]||0)>=99)return;
+ if(reputation()<rank)return notify('Opens at shop rank '+rank);if(state.coins<cost)return notify('Save '+(cost-state.coins)+' more coins');if((d.own[k]||0)>=(onlyOne(k)?1:99))return;
  state.coins-=cost;d.own[k]=(d.own[k]||0)+1;fx('win');if(!placeOut(k))notify(name+' is in the shed');save();return true
 }
 function takeTrim(g,k){
@@ -14491,7 +14497,7 @@ function layBar(){
  txt(pick==null?'Drag things about, or tap to choose':house?projects[pick].name:layItems()[pick]?yardPieces[layItems()[pick].k][0]:'',X,v+7,'w');frame(X-95,y-3,190,41,'d','b','e',3);
  if(house){btn('Change look',X-92,y,92,32,()=>openProject(pick),built(pick)?'green':'off')}
  else if(own){btn('Turn',X-92,y,45,32,layTurn,yardPieces[layItems()[pick]?.k]?.[8]?'gold':'off');btn('Store',X-46,y,46,32,layStore,'gold')}
- else{btn('Add',X-92,y,45,32,()=>openYardShop(yardTab>3?0:yardTab),'green','trolley');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
+ else{btn('Add',X-92,y,45,32,()=>openYardShop(usefulNew()?USEFUL:yardTab===4?0:yardTab),'green','trolley');if(usefulNew())callMark(X-55,y-6,'New');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
  btn('Undo',X+1,y,45,32,layUndo,arranging.undo.length?'gold':'off');btn('Done',X+47,y,45,32,endLay,'green')
 }
 // ---- The three looks.
@@ -14564,7 +14570,7 @@ function outsideLife(){
  for(let a of list.sort((a,b)=>a.y-b.y)){a.draw();inFront(a.y,a.box)}
 }
 function usePieceOut(a){
- fx('tap');if(outSeats.includes(a.k))return sendKeeper(a.x,a.y+8,a);
+ if(onlyOne(a.k))return useThing(a.k);fx('tap');if(outSeats.includes(a.k))return sendKeeper(a.x,a.y+8,a);
  if(a.k==='sundial')return notify(clockPhase()==='Day'?'The shadow says '+clockText():'No sun on it now. It is '+clockText());
  if(a.k==='chimes'){if(!state.muted&&audio?.state==='running')[0,7,4,12].forEach((n,i)=>blip(784*2**(n/12),784*2**(n/12),1.1,.03,i*.13,'sine'));return}
  if(yardPieces[a.k][6]===1||a.k==='hedge'||a.k==='arch'){fx('leaves');for(let i=0;i<3;i++)dust(a.x-6+i*6,a.y-12);return}
@@ -14579,7 +14585,8 @@ function barrelOutside(){
  hit('Rain barrel, '+(none?'not yours yet':state.barrel+' of '+capacity()),x-20,b-42,40,48,()=>show('barrel'))
 }
 // ---- Pages.
-function openYardShop(i=yardTab){yardTab=i;if(i<4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
+function openYardShop(i=yardTab){
+ yardTab=i;if(i===USEFUL&&usefulNew()){(state.yard.told??={}).useful=true;save();return show('newuse')}if(i!==4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
 function pieceTile(k,x,y,on){
  let [name,cost,rank,,,h]=yardPieces[k],own=state.yard?.lay?.own[k]||0,shut=!own&&reputation()<rank;frame(x,y,55,71,on?'y':'w',on?'j':'d',on?'m':'g');rect(x+3,y+3,49,53,'k');
  ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,47,51);ctx.clip();rect(x+4,y+4,47,51,'#5a9440');for(let i=0,r=rng(k.length*9);i<26;i++)rect(x+4+r(47),y+4+r(51),1,2,r(2)?'#6aa84c':'j');
@@ -14596,8 +14603,8 @@ function trimPicture(g,k,x,y,w,h){
  }finally{tryTrim=was}ctx.restore()
 }
 function yardShopView(){
- let y=modalBox(315,'For the garden'),x=X-85;
- yardTabs.forEach((s,i)=>btn(s,x+i*34,y,33,20,()=>openYardShop(i),yardTab===i?'green':'gold'));
+ let y=modalBox(336,'For the garden')+21,x=X-85;
+ [USEFUL,0,1,2,3,4].forEach((i,j)=>{btn(yardTabs[i],x+j%3*57,y-21+floor(j/3)*21,56,20,()=>openYardShop(i),yardTab===i?'green':'gold');if(i===USEFUL&&usefulNew())callMark(x+48,y-24,'New')});
  if(yardTab===4){
  let [g,k]=trimPick,[name,cost,rank]=trims[g][1][k],own=ownsTrim(g,k),on=(state.yard?.lay?.on[g]||0)===k,shut=!own&&reputation()<rank;
  trims.forEach(([title,list],i)=>{
@@ -14607,10 +14614,11 @@ function yardShopView(){
  btn(on?'In use':shut?'Opens at rank '+rank:own?'Use '+name.toLowerCase():'Buy '+name.toLowerCase(),x,y+211,170,28,()=>{if(!on)takeTrim(g,k)},on||shut||!own&&state.coins<cost?'off':'green','',own||shut?0:cost)
  }else{
  pieceIds.filter(k=>yardPieces[k][6]===yardTab).forEach((k,i)=>pieceTile(k,x+round(i%3*57.5),y+24+floor(i/3)*73,k===yardPick));
- let [name,cost,rank,,,,,about]=yardPieces[yardPick],shed=inShed(yardPick),out=putOut(yardPick),shut=!(state.yard?.lay?.own[yardPick])&&reputation()<rank;
- txt(name+(out?'  ('+out+' out)':''),X,y+173,'j');textBlock(about,X,y+186,166,'b');
+ let [name,cost,rank,,,,,about]=yardPieces[yardPick],shed=inShed(yardPick),out=putOut(yardPick),one=onlyOne(yardPick)&&shed+out>0,shut=!(state.yard?.lay?.own[yardPick])&&reputation()<rank;
+ txt(name+(out?one?'  (out)':'  ('+out+' out)':''),X,y+173,'j');textBlock(about,X,y+186,166,'b');
  let buy=(u,w,s)=>{btn(shut?'Opens at rank '+rank:s,u,y+211,w,28,()=>buyOut(yardPick),shut||state.coins<cost?'off':'green','',shut?0:cost);hits.at(-1).label='Buy the '+name.toLowerCase()};
- if(shed>0){btn('Put it out',x,y+211,84,28,()=>placeOut(yardPick),'green');buy(x+86,84,'Buy')}else buy(x,170,'Buy')
+ if(one)btn(out?'One is enough':'Put it out',x,y+211,170,28,()=>{if(!out)placeOut(yardPick)},out?'off':'green');
+ else if(shed>0){btn('Put it out',x,y+211,84,28,()=>placeOut(yardPick),'green');buy(x+86,84,'Buy')}else buy(x,170,'Buy')
  }
  btn('Done',x,y+243,170,26,()=>hasBack()?goBack():dismiss(),'gold')
 }
@@ -14618,6 +14626,153 @@ function newLayView(){
  let y=modalBox(292,'Make it yours'),x=X-85;
  helpRows(y,[['Snail','Move things','Tap Arrange, then drag the projects and pieces about.'],['trolley','Add pieces','Seats, flowers, fences and more, all for your coins.'],['gem','Change the style','Pick the edging, the fence and the lawn.'],['armchair','Go for a walk','Tap the lawn and '+keeperName()+' walks there. Tap a seat to sit.'],['heart','Just for fun','No guest or project needs any of it, so do as you like.']]);
  btn('Start arranging',x,y+220,170,28,startLay,'green')
+}
+// Garden pieces that do something: compost heap, cold frame, log pile, weather vane, nest box and the gnome.
+// They are ordinary pieces on page USEFUL of garden-design.js, one of each, and only work while they stand at the far end.
+// None of them pays coins, needs a visit, or gets worse when nobody comes. Compost and nests are saved in state.yard.heap and state.yard.nest.
+const USEFUL=5,HEAPFILL=4,HEAPTIME=2*DAY,HEAPMOST=3,heapStuff=['grass','leaves'],LOGLUCK=.08,FRAMEPOT=2;
+Object.assign(yardPieces,{
+ logpile:['Log pile',30,1,19,7,20,USEFUL,'Someone is a little more likely to be hiding in the garden.'],
+ compost:['Compost heap',35,1,16,7,23,USEFUL,'Turns spare grass and leaves into compost for your pots.'],
+ nestbox:['Nest box',40,1,8,4,46,USEFUL,'A pair of blue tits may move in when spring comes.'],
+ vane:['Weather vane',45,2,9,4,54,USEFUL,'It sees three days further than the sign on the map.'],
+ coldframe:['Cold frame',60,2,17,8,30,USEFUL,'A sheltered third pot, away from the door.'],
+ gnome:['Garden gnome',55,3,7,5,25,USEFUL,'He never moves. Not while you are looking.']
+});
+pieceIds.push(...keys(yardPieces).filter(k=>!pieceIds.includes(k)));yardTabs.push('Useful');movingPieces.push('compost','coldframe','vane','nestbox','gnome');
+art('gnomeMan','.....kk..... ....krrk.... ....krrk.... ...krrork... ...krrrrk... ..krrrrrdk.. ..krrrrrdk.. .krrrrrrrdk. .kkkkkkkkkk. ..kpkppkpk.. ..kpppHppk.. .kwwpppwwDk. .kwwwwwwwDk. .kwwwwwwwDk. .kzwwwwwDzk. kzskwwwDkszk kzsskwDkssnk kpzsskkkssnp kkkssbbgbbkk ..kssssssnk. ..ksskksnnk. ..kccckcccbk ..kkkkkkkkkk');
+art('blueTit','...kkkk.... ..ksssskk.. .kwwwwwwsk. .kzkzzzzwk. kkwwwwwzskk .kkgggggjssk ..kgghggjzsk ..kggggggzzk ...kggggkkzk ....kkkk..kk .....k.k....');
+art('titChick','..k.k.k.. ..kskskk. .kkssssk. .kwwwwsk. kkkkzzwk. kggokwwk. kgook.gk. kggokggk. .kkkkkk..');
+art('wrenBird','.......kk .......kdk ..kkk..kck .kdddkkdck kkdkddddck .khhdcdck. ..khhdddk. ...kkkkk.. ....k.k...');
+art('vaneCock','.kk......krk.. kfdk....krrrk. kgdkk...kddkk. kfkfdk.kdkdggk kgkgdkkkdddkk. .kkfddkddddrk. .kfkdddddddk.. ..kkddggddk... ...kkdffdk.... .....kkkk..... ......kk......');
+const onlyOne=k=>yardPieces[k][6]===USEFUL,usefulNew=()=>canArrange()&&!designNew()&&!state.yard.told?.useful,isOut=k=>putOut(k)>0;
+// ---- Compost. Four spare bits rest for two days and make one lot. One lot brings a growing pot on by a day, once for each plant.
+const heapBook=()=>yard().heap??={n:0,at:0,lots:0},heapNow=()=>state.yard?.heap||{n:0,at:0,lots:0},heapReady=()=>{let h=heapNow();return h.n===HEAPFILL&&now()-h.at>=HEAPTIME};
+function addHeap(k){
+ if(!isOut('compost')||!heapStuff.includes(k))return false;let h=heapNow();if(h.n>=HEAPFILL||!yardHas(k))return false;
+ h=heapBook();state.yard.basket[k]--;h.n++;if(h.n===HEAPFILL)h.at=floor(now());fx('leaves');save();return true
+}
+function takeHeap(){
+ let h=heapNow();if(!heapReady())return false;if(h.lots>=HEAPMOST){notify('Use some of your compost first');return false}
+ h.lots++;h.n=0;h.at=0;fx('win');save();return true
+}
+function feedPot(i){
+ let q=state.yard?.pots?.[i],h=heapNow();if(!q||q.rich||potReady(i)||h.lots<1)return false;
+ h.lots--;q.at=max(0,q.at-DAY);q.rich=true;fx('leaves');save();return true
+}
+// ---- Pots. The two by the door, and one more while the cold frame is out.
+const potSpots=()=>isOut('coldframe')?[0,1,FRAMEPOT]:[0,1];
+// What must stay where it is for now, and why.
+const stuckHere=k=>k==='nestbox'&&nestBusy()?'Shh! Leave the nest in peace':'',stuckOut=k=>stuckHere(k)||(k==='coldframe'&&state.yard?.pots?.[FRAMEPOT]?'Something is growing in it':'');
+// ---- The nest. A pair moves in once each spring, on the first visit after the box goes up. A real nest takes about seven weeks. This one takes eleven days.
+const nestSteps=[['build',0],['eggs',3],['chicks',6],['flown',11]];
+function nestStage(n=now()){let g=state.yard?.nest;if(!g||g.done===g.y)return '';let d=(n-g.at)/DAY;return nestSteps.findLast(a=>d>=a[1])?.[0]||'build'}
+const nestBusy=()=>['build','eggs','chicks'].includes(nestStage()),nestFresh=()=>{let s=nestStage();return !!s&&isOut('nestbox')&&state.yard.nest.seen!==s};
+function visitNest(n=now()){
+ let g=state.yard,y=new Date(n).getFullYear();if(!isOut('nestbox')||practice||seasonOf(n)||g.nest?.y===y||nestStage())return;
+ g.nest={at:floor(n),y,eggs:7+rng(y*31+7)(4),flown:g.nest?.flown||0}
+}
+// Looking is what finishes the story, so the chicks never leave unseen.
+function openNest(){
+ let g=state.yard.nest,s=nestStage();nestShown=s;if(s){g.seen=s;if(s==='flown'){g.done=g.y;g.flown+=g.eggs;fanfare('star');gain('brood')}else fx('tap');save()}else fx('tap');show('nest')
+}
+let nestShown='';
+// ---- The gnome. He changes places every time the garden is left, and is back where he was put while arranging.
+let gnomeAt=null;
+function sendGnome(){
+ gnomeAt=null;let i=layItems().findIndex(a=>a.k==='gnome');if(i<0||layItems()[i].at!=null)return;
+ for(let q=0;q<50;q++){let x=X-86+Math.random()*172,y=farY(.05+Math.random()*.92);if(layFits('gnome',x,y,i)){gnomeAt={x:round(x-X),v:layV(y),f:Math.random()<.5,does:floor(Math.random()*5)};return}}
+}
+const gnomeSays=()=>notify(gnomeAt?['Was he here before?','Not even a blink','He looks very pleased about something','That is not where you left him','He is good at this game'][floor(T/3)%5]:'He is keeping very still');
+// ---- Drawing. What never changes goes in the painted garden. What does is drawn on top.
+function usefulArt(k,x,y,r){
+ if(k==='logpile'){
+ for(let [j,n] of [[0,4],[1,3],[2,2]])for(let i=0;i<n;i++){let u=x-(n-1)*4.5+i*9,v=y-4-j*7;oval(u,v,5,4,'k');oval(u,v,4,3,'c');oval(u,v,3,2,['f','p','e'][(i+j)%3]);oval(u,v,1,1,'d');dot(u,v,'c')}
+ for(let q=0;q<9;q++)rect(x-17+r(32),y-1-r(3),3,1,q%2?'l':'j');for(let [u,v] of [[-9,-19],[-3,-20],[11,-12]]){rect(x+u,y+v,5,2,'j');rect(x+u,y+v,3,1,'m')}
+ rect(x+15,y-5,2,4,'D');oval(x+16,y-6,3,1,'o')
+ }
+ if(k==='compost'){for(let u of [-15,12]){rect(x+u,y-21,4,20,'k');rect(x+u+1,y-20,2,18,'c')}rect(x-13,y-18,26,14,'b')}
+ if(k==='coldframe'){rect(x-15,y-29,31,20,'k');rect(x-14,y-28,29,18,'e');rect(x-12,y-26,25,15,'#a1d8da');rect(x-12,y-26,25,1,'w');rect(x,y-26,1,15,'e');rect(x-12,y-19,25,1,'e');for(let [u,v] of [[-9,-24],[4,-17],[8,-24]])for(let q=0;q<4;q++)dot(x+u-q+3,y+v+q,'w');rect(x-17,y-12,35,5,'k');rect(x-16,y-11,33,4,'b')}
+ if(k==='vane'){rect(x-2,y-34,4,35,'k');rect(x-1,y-34,2,34,'B');rect(x-1,y-34,1,34,'D');rect(x-9,y-33,18,3,'k');rect(x-8,y-32,16,1,'C');for(let u of [-9,8])oval(x+u,y-32,2,2,'k'),oval(x+u,y-32,1,1,'g');rect(x-3,y-2,6,3,'k');rect(x-2,y-2,4,2,'A')}
+ if(k==='nestbox'){rect(x-2,y-24,4,25,'k');rect(x-1,y-24,2,24,'d');rect(x-1,y-24,1,24,'e');rect(x-7,y-41,15,19,'k');rect(x-6,y-40,13,17,'f');rect(x-6,y-40,2,17,'g');rect(x+4,y-40,3,17,'e');rect(x-9,y-45,19,5,'k');rect(x-8,y-44,17,3,'j');rect(x-8,y-44,17,1,'m');oval(x,y-34,3,3,'k');rect(x-3,y-27,7,1,'d')}
+}
+const vaneWay=()=>{let r=rng(weatherPart()*13+5);return r(4)<2?1:-1};
+function usefulMoves(k,x,y){
+ let still=calmOn(),bob=still?0:round(abs(sin(T*3))*2),glint=(u,v)=>{if(!panel)rect(u-2,v-bob,5,1,'g'),rect(u,v-2-bob,1,5,'g'),dot(u,v-bob,'w')};
+ if(k==='compost'){
+ let h=heapNow(),top=y-4-h.n*5,r=rng(23),done=heapReady(),inks=done?['c','d','#6b3a2c']:['l','m','e','#c8a552'];rect(x-13,y-19,27,17,'#3d2230');
+ if(h.n){rect(x-13,top,27,y-2-top,done?'b':'#6b5a2c');if(h.n===HEAPFILL)oval(x,top,12,4,done?'b':'#6b5a2c');for(let q=0;q<h.n*22;q++)rect(x-13+r(24),top+r(y-3-top),3,1,inks[r(4)%inks.length]);for(let q=0;q<9;q++)oval(x-11+q*2.8,top-(h.n===HEAPFILL?round(sin(q/8*Math.PI)*4):0),3,1,inks[q%inks.length])}
+ for(let j=0;j<3;j++){rect(x-16,y-17+j*7,33,3,'k');rect(x-15,y-17+j*7,31,2,'e');rect(x-15,y-17+j*7,31,1,'f')}for(let u of [-17,14]){rect(x+u,y-21,4,22,'k');rect(x+u+1,y-20,2,20,'e');rect(x+u+1,y-20,1,20,'f')}
+ if(h.n===HEAPFILL&&!done&&!still)for(let q=0;q<2;q++){let f=(T*.3+q/2)%1;alpha(.5*(1-f),()=>rect(x-4+q*7+round(sin(T+q)*2),top-7-round(f*10),2,2,'w'))}if(done)glint(x,top-12)
+ }
+ if(k==='coldframe'){if(state.yard?.pots?.[FRAMEPOT])potArt(FRAMEPOT,x,y-3);rect(x-17,y-8,35,9,'k');rect(x-16,y-7,33,7,'d');rect(x-16,y-7,33,1,'f');rect(x-16,y-4,33,1,'c');for(let u of [-13,13])dot(x+u,y-5,'b');if(potReady(FRAMEPOT))glint(x,y-34)}
+ if(k==='vane'){let m=vaneWay(),q=still?0:round(sin(T*(weatherAt()==='wind'?5:.7))*(weatherAt()==='wind'?2:1)),v=y-40;rect(x-1,y-39,2,6,'k');rect(x-13,v,27,3,'k');rect(x-12,v+1,25,1,'g');for(let j=0;j<3;j++){rect(x+m*(12-j)-1,v-j,3,3+2*j,'k')}for(let j=0;j<2;j++)rect(x+m*(12-j),v+1-j,1,1+2*j,'g');rect(x-m*13-2,v-2,5,7,'k');rect(x-m*13-1,v-1,3,5,'f');
+ spr('vaneCock',x,v-6-(q*q?1:0),1,m<0)}
+ if(k==='nestbox'){let s=nestStage(),night=clockPhase()==='Night',out=!still&&T%7;
+ if(s&&s!=='flown'&&!night){if(out<1.6&&s!=='eggs'||s==='eggs'&&out<3){oval(x,y-34,2,2,'s');dot(x-1,y-34,'k');rect(x-1,y-36,3,1,'w');dot(x+1,y-33,'g')}else if(s!=='eggs'&&out>4&&out<5.4)spr('blueTit',x+12-round((out-4)*3),y-47,1,true)}
+ if(!s&&seasonOf()===3&&night){oval(x,y-34,2,2,'d');dot(x-1,y-35,'k');dot(x+1,y-33,'h')}if(nestFresh())glint(x,y-52)}
+ if(k==='gnome'){let g=gnomeAt&&!arranging?gnomeAt:null,m=g?.f?-1:1,d=g?.does;spr('gnomeMan',x,y-11,1,m<0);
+ if(d===1){line(x+m*5,y-7,x+m*13,y-19,'k',1);line(x+m*13,y-19,x+m*13,y-3,'w');rect(x+m*13-1,y-3,2,2,'r')}
+ if(d===2){rect(x+m*8-2,y-10,5,7,'k');rect(x+m*8-1,y-9,3,5,'g');rect(x+m*8-1,y-12,3,2,'k')}
+ if(d===3)spr('Snail',x+m*12,y-4,.5,m<0);
+ if(d===4){rect(x+m*8,y-16,2,17,'k');rect(x+m*8,y-15,1,15,'f');rect(x+m*8-2,y-19,6,4,'k');rect(x+m*8-1,y-18,4,2,'C')}}
+}
+function useThing(k){
+ if(k==='compost'){fx('tap');show('heap')}else if(k==='coldframe'){potID=FRAMEPOT;fx('tap');show('potting')}else if(k==='vane'){fx('tap');show('vane')}else if(k==='nestbox')openNest();else if(k==='gnome'){fx('tap');gnomeSays()}
+ else{fx('leaves');notify(['Beetles are busy in there','It smells of damp wood','A woodlouse hurries off','Leave it be, and more will come'][floor(T/3)%4])}
+}
+// ---- Pages.
+function heapView(){
+ if(!isOut('compost'))return dismiss();
+ let h=heapNow(),y=modalBox(300,'Compost heap'),x=X-85,full=h.n===HEAPFILL,done=heapReady();
+ frame(x,y,170,58,'#4c7a3c','j','l');for(let i=0,r=rng(5);i<90;i++)rect(x+3+r(163),y+3+r(51),1,2,r(3)?'j':'l');pieceOut('compost',X,y+46);usefulMoves('compost',X,y+46);
+ txt(done?'Dark, crumbly and ready':full?'Rotting down. Ready in '+waitWords(HEAPTIME-(now()-h.at)):h.n+' of '+HEAPFILL+' handfuls in',X,y+65,done?'j':'c');
+ if(full)btn(done?'Take the compost':'Let it rest',x,y+79,170,31,()=>{if(takeHeap())notify('Compost +1')},done?'green':'off','leaf');
+ else heapStuff.forEach((k,i)=>btn('Add '+k+' ('+yardHas(k)+')',x+i*86,y+79,84,31,()=>{addHeap(k)||notify(k==='grass'?'No spare grass. Cut some first':'No spare leaves. Rake some up')},yardHas(k)?'green':'off'));
+ frame(x,y+117,170,46,'w','d','h');txt('Compost to use: '+h.lots+' of '+HEAPMOST,X,y+122,'j');textBlock('Tap a pot while its plant grows. Compost makes it ready a day sooner.',X,y+134,160,'b');
+ frame(x,y+167,170,48,'#dff0c0','j','w');textBlock('Worms, woodlice and beetles turn old leaves into soil. Hedgehogs and toads like to shelter in a heap too.',X,y+172,162,'b');
+ btn('Done',x,y+223,170,27,dismiss,'gold')
+}
+const VANEFROM=4,vaneDay=i=>weatherPart()-abs(weatherPart()%2)+VANEFROM+i*2;
+function vaneView(){
+ let y=modalBox(323,'Weather vane'),x=X-85;textBlock('The map shows two days. This looks past them, so you can plan a trap.',X,y,166,'c');
+ for(let i=0;i<3;i++){
+ let id=vaneDay(i),v=y+26+i*67,at=new Date(partStart(id));frame(x,v,170,64,'w','d','h');txt(at.toLocaleDateString('en-GB',{weekday:'long'}),X,v+4,'j');
+ for(let j=0;j<2;j++){
+ let u=x+4+j*82,w=id+j,s=skyName(w),likes=kinds.filter(k=>skyLikes[k]===weatherOf(w)&&met(k)).slice(0,5);box(u,v+15,79,45,j?'#dfe6ff':'#e3f5f8');weatherIcon(weatherOf(w),u+13,v+25,!!j);txt(s,u+25,v+21,'b','left');
+ likes.forEach((k,n)=>spr(k,u+11+n*14,v+48,.5,false,tints[k]||{}));if(!likes.length)txt('Nobody you know',u+39,v+44,'c')
+ }}
+ txt('Those shown are easier to catch then',X,y+231,'c');btn('Done',x,y+245,170,27,dismiss)
+}
+function nestView(){
+ let s=nestShown,g=state.yard?.nest,season=seasonOf(),y=modalBox(278,'Nest box'),x=X-85,v=y+82;
+ // A look inside, with the front of the box taken off.
+ frame(x,y,170,92,season===3?'#5a6a8a':'#7fb8d8','j','w');rect(X-50,y+8,100,78,'k');rect(X-49,y+9,98,76,'d');rect(X-46,y+14,92,71,'c');for(let q=0;q<4;q++)rect(X-46,y+28+q*15,92,1,'b');rect(X-56,y+3,112,8,'k');rect(X-55,y+4,110,6,'j');rect(X-55,y+4,110,1,'m');
+ let nest=(!!s||season===1)&&!(s==='build'&&now()-g.at<DAY*.5);
+ if(nest){oval(X,v-6,36,10,'k');oval(X,v-6,35,9,'l');for(let q=0,r=rng(3);q<60;q++){let a=r(63)/10,e=r(100)/100;rect(X+cos(a)*32*e-2,v-6+sin(a)*7*e,4,1,['j','m','l','D'][r(4)])}if(s&&s!=='build'){oval(X,v-9,23,5,'b');oval(X,v-9,22,4,'c')}}
+ else for(let q=0,r=rng(8);q<16;q++)rect(X-36+r(70),v-1-r(3),4,1,q%2?'l':'j');
+ let bob=q=>calmOn()?0:round(abs(sin(T*4+q*1.7))*2);
+ if(s==='build')spr('blueTit',X+8,v-24-bob(0),2);
+ if(s==='eggs'){for(let q=0;q<g.eggs;q++){let u=X-17+q%6*7+(q>5?4:0),z=v-10+(q>5?4:0);oval(u,z,3,3,'k');oval(u,z,2,2,'w');dot(u+1,z,'e');dot(u-1,z+1,'p')}spr('blueTit',X+15,v-19,2)}
+ if(s==='chicks'){for(let q=0;q<min(g.eggs,6);q++)spr('titChick',X-21+q*8,v-13-bob(q)+q%2*2,1);spr('blueTit',X+30,v-30-bob(9),2,true);rect(X+14,v-30-bob(9),5,2,'m')}
+ if(s==='flown'){for(let [q,a,b] of [[0,-72,-50],[1,-64,-26],[2,65,-56],[3,74,-30],[4,-20,-22]])spr('blueTit',X+a,v+b-bob(q),1,a>0)}
+ if(!s&&season===3){for(let q=0;q<8;q++)spr('wrenBird',X-32+q%4*20+(q>3?9:0),v-7-floor(q/4)*9,1,q%2);txt('z',X+38,v-32-bob(1),'w')}
+ let [head,say]={build:['A pair is moving in!','She builds the nest by herself, out of moss, grass, hair and feathers. It can take her two weeks.'],eggs:[g?.eggs+' eggs','She lays one each morning, then sits on them for about two weeks. He brings her food.'],
+ chicks:['They have hatched!','The parents bring caterpillars all day long. The chicks stay for about three weeks.'],flown:['They have flown!','All '+g?.eggs+' chicks have left the nest. Their parents will feed them for a little while yet.']}[s]||
+ [['Waiting for a pair','Blue tits look for a home in early spring. Put a box somewhere quiet, and leave them to it.'],['Empty for now','Blue tits raise one family a year. The old nest stays until autumn, when the box is cleaned.'],['Clean and ready','Autumn is the time to clear out an old nest. Birds may sleep in the box when it gets cold.'],['A warm place to sleep','Wrens squeeze in together on cold nights. More than sixty were once counted in one box.']][season];
+ txt(head,X,y+99,'j');frame(x,y+112,170,58,'w','d','h');textBlock(say,X,y+119,160,'b');
+ txt(nestBusy()?'Please do not move the box for now':g?.flown?g.flown+' chicks have flown from here':'Best left alone, and watched from afar',X,y+178,'c');btn('Done',x,y+193,170,30,dismiss)
+}
+function newUseView(){
+ let y=modalBox(335,'Things that help'),x=X-85;
+ helpRows(y,[['twigs','Log pile','A few more hidden critters turn up in the garden.'],['leaf','Compost heap','Put in spare grass and leaves to speed up a pot.'],['blueTit','Nest box','Watch a family grow up in spring.'],
+ ['wxwind','Weather vane','See the weather further ahead than on the map.'],['plantPot','Cold frame','One more pot for growing.'],['gnomeMan','Garden gnome','He is up to something.']]);
+ btn('Have a look',x,y+263,170,27,()=>openYardShop(USEFUL),'green')
+}
+function validUse(g,nat){
+ let h=g.heap,q=g.nest;
+ return (h==null||typeof h==='object'&&nat(h.n,HEAPFILL)&&nat(h.at,1e14)&&nat(h.lots,HEAPMOST))&&
+ (q==null||typeof q==='object'&&nat(q.at,1e14)&&nat(q.y,9999)&&nat(q.eggs,12)&&nat(q.flown)&&(q.done==null||nat(q.done,9999))&&(q.seen==null||nestSteps.some(a=>a[0]===q.seen)))
 }
 // Rare plants in the Back Garden. Eight beds for eight real wild plants that are disappearing from Britain.
 // Opens when all nine plots are clear. The ninth belongs to the crows. Saved in state.yard.beds: at is when the last packet was sown, plants is one entry for each plant.
@@ -16851,7 +17006,7 @@ const monthTint=['m','g','f','x'],monthShort='Jan Feb Mar Apr May Jun Jul Aug Se
 const critterMoments={met:['met','First of its species'],sort:['met','First of its kind'],moon:['moon','First Moonlit'],baby:['baby','Hatched here'],free:['free','Back to the wild']};
 // The rest come from things that earn XP, by the same names: [icon, words].
 const thingMoments={set:['ribbon','Tank set finished'],stamp:['leaf','Nature Week stamp'],flower:['lens','Rare flower grown'],fair:['ribbon','Open day held'],treasure:['gem','Crow treasure'],buried:['gem','Buried find'],
- season:['leaf','Season find'],notice:['leaf','Reserve notice done'],home:['heart','Perfect home'],guest:['paw','New garden guest'],build:['leaf','Garden project done'],bay:['bays','New bay'],line:['familyTree','Long family line'],rank:['xpStar','Shop rank']};
+ season:['leaf','Season find'],notice:['leaf','Reserve notice done'],home:['heart','Perfect home'],guest:['paw','New garden guest'],build:['leaf','Garden project done'],brood:['blueTit','Blue tits flew the nest'],bay:['bays','New bay'],line:['familyTree','Long family line'],rank:['xpStar','Shop rank']};
 const monthKey=(n=now())=>{let d=new Date(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')},monthDate=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1);
 const monthName=(k,year=true)=>monthDate(k).toLocaleDateString('en-GB',year?{month:'long',year:'numeric'}:{month:'long'}),dayName=n=>new Date(n).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
 const yearBook=(s=state)=>s.year??={m:{}},monthPage=(k,s=state)=>s.year?.m[k];
@@ -18603,7 +18758,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={yardshop:yardShopView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}

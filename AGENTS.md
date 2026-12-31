@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.91.0 · Phase 91 · 30 December 2026
+Game version 0.92.0 · Phase 92 · 31 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -37,7 +37,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `crowScene` | Phase 59 | phase590 |
-| The Back Garden: jobs, projects, guests, arranging (never coins) | back-garden yard-work far-garden garden-design | `yard` `workDrag` `buildStep` `tidyNow` `yardGuests` `farThings` `layFits` | Phase 91, Phase 89, Phase 88, Phase 58 | phase910 phase890 phase880 phase580 |
+| The Back Garden: jobs, projects, guests, arranging (never coins) | back-garden yard-work far-garden garden-design garden-use | `yard` `workDrag` `buildStep` `tidyNow` `yardGuests` `farThings` `layFits` | Phase 92, Phase 91, Phase 89, Phase 88, Phase 58 | phase920 phase910 phase890 phase880 phase580 |
 | Living terrariums | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `lifeParts` `agedArt` `livingView` `lookBackView` | Phase 57 | phase570 |
 | Shoals. For everyone use `residents(t)`, never `[t.pet,t.mate]` | shoal shelves pairs time water-tank | `canJoin` `leadShoal` `shoalView` `tankName` `openWho` | Phase 85, Phase 56 | phase560 phase850 |
 | Water plants, pond book, help pages, water toys, snails | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `helpRows` `helpHint` `toys` `waterCrew` | Phase 65, Phase 64, Phase 56 | phase651 phase650 phase640 phase560 |
