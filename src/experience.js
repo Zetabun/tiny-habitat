@@ -54,8 +54,8 @@ function xpShown(){
  if(v>q.to&&!panel&&!absence&&!zoom){let more=T-q.at<POP?q.add:0;Object.assign(q,{from:shown,add:more+v-q.to,to:v,at:T,why:more&&q.why!==xpWhy?'':xpWhy})}
  return shown
 }
-function xpStrip(x,y,w,v,label=true){
- let {r,n,of,top}=xpPart(v),name='Rank '+r,right=top?'Top rank':n+'/'+of+' XP',a=x+9+tw(name)+(label?5:0),b=x+w-9-tw(right)-5;
+function xpStrip(x,y,w,v,label=true,part=xpPart(v)){
+ let {r,n,of,top}=part,name='Rank '+r,right=top?'Top rank':n+'/'+of+' XP',a=x+9+tw(name)+(label?5:0),b=x+w-9-tw(right)-5;
  frame(x,y,w,13,'n','a','t',1);txt(name,x+7,y+3,'g','left');txt(right,x+w-7,y+3,'w','right');
  rect(a,y+3,b-a,7,'k');rect(a+1,y+4,b-a-2,5,'z');let f=round((b-a-2)*n/of);if(f>0){rect(a+1,y+4,f,5,'l');rect(a+1,y+4,f,2,'y')}
 }

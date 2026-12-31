@@ -91,14 +91,26 @@ function rankOpens(r){
  let looks=0;for(let g=0;g<7;g++)lookNames(g).forEach((_,k)=>{if(k&&!nightLook(g,k)&&lookRank(g,k)===r)looks++});
  return [...interiorRooms.filter((q,i)=>i&&q[2]===r).map(q=>q[0]),...(WIDEN.some(q=>q[1]===r)?['Wider rooms']:[]),...keys(shopPieces).filter(k=>shopPieces[k][2]===r).map(k=>shopPieces[k][0]),...keys(decor).filter(k=>decor[k][3]===r&&decor[k][1]&&decor[k][4]==null).map(k=>decor[k][0]),...(looks?[looks+(looks>1?' shop looks':' shop look')]:[])]
 }
-function openRank(r){rankPick=r;show('rankpage')}
+function openRank(r){rankPick=r;climbAt=null;show('rankpage')}
+// On the page for a new rank, the first tap pours in the XP that rank took. The bar fills, holds, then carries on into the new rank.
+// It is only a picture: the XP was saved as it was earned, so closing the page early loses nothing.
+const FILLTIME=1.2,FILLHOLD=.35,CARRY=.6;
+let climbAt=null;
+const climbTime=()=>climbAt==null?0:calmOn()?9:T-climbAt,climbDone=()=>climbTime()>=FILLTIME+FILLHOLD+CARRY;
+function rankClimb(r,x,y){
+ let a=ranks[r-2][1],b=ranks[r-1][1],of=b-a,on=climbTime(),k=min(1,on/FILLTIME),n=floor(of*k*(2-k)),u=(on-FILLTIME)/.7;
+ if(on<FILLTIME+FILLHOLD)xpStrip(x,y,170,a,true,{r:r-1,n,of});else xpStrip(x,y,170,b+floor(max(0,xpNow()-b)*min(1,(on-FILLTIME-FILLHOLD)/CARRY)));
+ if(u>0&&u<1&&!calmOn()){alpha(.7*(1-u),()=>rect(x+2,y+2,166,9,'w'));for(let i=0;i<7;i++)alpha(1-u,()=>spr('xpStar',x+13+i*24,y+4-round(u*(14+i*5%11))))}
+ txt(climbAt==null?of+' XP earned. Add it to your bar!':on<FILLTIME+FILLHOLD?'+'+n+' XP':nextLine(),X,y+18,on&&on<FILLTIME+FILLHOLD?'j':'c')
+}
 function openPieces(k){
  let ok=(t,q)=>t?.ever&&(t.water?aquatic.includes(q)&&!wrongWater(t,q):!waterOnly.includes(q)),i=k?[state.current,...state.tanks.keys()].find(j=>ok(state.tanks[j],k)):state.current;
  if(k&&i==null)return notify(waterOnly.includes(k)?'Set up a water tank first':'You need a dry tank for this');
  state.current=i;let t=tank();k??=showPieces.findLast(q=>!pieceShut(q)&&ok(t,q))||showPieces.find(q=>ok(t,q));changeView('home');openShop(k)
 }
+const nextLine=()=>reputation()<RANKS?nextRank():'The highest rank of all!';
 function rankPageView(){
- let r=rankPick,mine=reputation(),shut=r>mine,fresh=state.rankUp===r,[title,n,perk]=ranks[r-1],y=modalBox(320,fresh?'A new shop rank!':'Shop rank '+r),x=X-85;
+ let r=rankPick,mine=reputation(),shut=r>mine,fresh=state.rankUp===r,[title,n,perk]=ranks[r-1],y=modalBox(fresh?338:320,fresh?'A new shop rank!':'Shop rank '+r),x=X-85;
  frame(x,y,170,47,shut?'p':'y',shut?'d':'j','h');for(let d of [-1,1])spr(shut?'lock':'ribbon',X+d*68,y+23,2);
  txt('Rank '+r,X,y+6,shut?'c':'j','center',2);txt(title,X,y+31,'b');
  let more=rankOpens(r),rows=showPieces.filter(k=>showRank[k]===r).map(k=>[k,stock[k][0],(!aquatic.includes(k)?'For dry tanks.':waterOnly.includes(k)?'For water tanks.':'For any tank.')+' '+stock[k][1]+' coins, in Buy under Extras.']);
@@ -106,8 +118,9 @@ function rankPageView(){
  if(more.length)rows.push(['shop','For your shop',more.slice(0,3).join(', ')+(more.length>3?' and more.':'.')]);
  helpRows(y+53,rows);
  rows.forEach((q,i)=>{if(showRank[q[0]]&&!shut)hit(q[1],x,y+53+i*43,170,41,()=>{if(introOpen('special')){state.rankUp=null;openPieces(q[0])}else notify('In Buy very soon')})});
- txt(shut?xpLeft(r)+' more XP to go':mine<RANKS?nextRank():'The highest rank of all!',X,y+229,'c');
- if(fresh)btn('Lovely!',x,y+244,84,29,dismiss),btn('All ranks',X+1,y+244,84,29,()=>{dismiss();show('ranks')},'gold','ribbon');
+ if(fresh)rankClimb(r,x,y+229);else txt(shut?xpLeft(r)+' more XP to go':nextLine(),X,y+229,'c');
+ // The same button adds the XP, then moves on. A tap while the bar fills goes straight to the end.
+ if(fresh)btn(climbDone()?'Continue':'Lovely!',x,y+262,84,29,()=>{if(climbDone())return dismiss();if(climbAt==null){climbAt=T;fanfare('climb')}else climbAt=T-9},'green'),btn('All ranks',X+1,y+262,84,29,()=>{dismiss();show('ranks')},'gold','ribbon');
  else{if(r>1)btn('Rank '+(r-1),x,y+244,54,29,()=>{rankPick--},'gold');btn('Done',X-28,y+244,56,29,goBack);if(r<RANKS)btn('Rank '+(r+1),X+31,y+244,54,29,()=>{rankPick++},'gold')}
 }
 // The special pieces reach the shop once a shop has its second rank, in new games and in old ones.

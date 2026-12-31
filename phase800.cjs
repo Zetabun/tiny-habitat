@@ -59,6 +59,20 @@ function run(){
  {shop('Frog');delete state.intro;for(let k of ['sets','snaps','survey'])delete state.intro?.[k];delete state.menus;shopData().regulars=[0,0,0,0,0,0];state.xp=25;assert(!xpDue());shopData().regulars=[1,0,0,0,0,0];lull=clock+30000;assert(!xpDue(),'A calm minute first');lull=0;assert(xpDue());wait('xpnews');assert(sees('You are earning XP!')&&!sees('stars'));every(layout);tap('See the ranks');assert.equal(panel,'ranks');every(layout);tap('Earn XP');assert.equal(panel,'xphelp');every(layout);assert(sees('Find a new species')&&!sees('photo challenge'));{let k=state.known;state.known=['Frog'];state.menus=newMenus();assert(!sees('Moonlit')&&!sees('Survey'));state.known=k;delete state.menus}tap('Done');assert.equal(panel,'ranks');
  state.known=kinds.slice();state.reserve=newReserve(clock);state.intro={xp:clock,sets:clock,survey:clock,snaps:clock};state.weeks={theme:'gardens',end:clock+DAY,stamps:{},wild:[],help:[],counts:{},paid:[],day:'',seen:0};if(!weekThemes.gardens)state.weeks.theme=themeKeys[0];show('xphelp');every(layout);assert(sees('Finish a reserve notice')&&sees('Do a photo challenge'));
  // A rank with its page.
- shop('Frog');state.intro.xp=state.intro.special=clock;state.xp=rankAt(2)-1;gain('visitor');assert.equal(state.rankUp,2);wait('rankpage');every(layout);ok();console.log('Pages passed')}
+ shop('Frog');state.intro.xp=state.intro.special=clock;state.xp=rankAt(2)-1;gain('visitor');assert.equal(state.rankUp,2);wait('rankpage');every(layout);ok();
+  // The first tap pours the finished rank's XP into the bar, with its own tune, and the button then moves on. Nothing is earned or lost by it.
+  {const ofan=fanfare,played=[];for(let i=0;i<6;i++){T+=5;look()}panel='';state.rankUp=2;fanfare=n=>{played.push(n);return true};let xp=state.xp,coins=state.coins,span=ranks[1][1],bar=()=>{let was=[],ot=txt;txt=(s,...a)=>{was.push(String(s));return ot(s,...a)};draw();txt=ot;return was.findLast(s=>/^\d+\/\d+ XP$/.test(s))};
+   openRank(2);assert.equal(bar(),'0/'+span+' XP');assert(sees(span+' XP earned. Add it to your bar!'));assert(has('Lovely!')&&!has('Continue')&&has('All ranks'));tap('Lovely!');assert.equal(panel,'rankpage','still here');assert.deepEqual([...played],['climb']);
+   let seen=[],at=T;for(let i=0;i<=24;i++){T=at+i*.1;seen.push(bar());if(i%4===0)every(layout)}T=at+2.4;let first=seen.filter(s=>s.endsWith('/'+span+' XP')).map(s=>+s.split('/')[0]);
+   assert(first.length>9&&first.every((n,i)=>!i||n>=first[i-1]));assert.equal(first.at(-1),span,'it fills right up');let q=xpPart();assert.equal(q.r,2);assert.equal(seen.at(-1),q.n+'/'+q.of+' XP');assert(has('Continue')&&!has('Lovely!'));
+   assert.equal(state.xp,xp);assert.equal(state.coins,coins);assert.equal(state.rankUp,2);tap('Continue');assert.equal(panel,'');assert.equal(state.rankUp,null);assert.deepEqual([...played],['climb']);
+   // A second tap skips to the end, calm motion goes straight there, and closing early keeps everything.
+   state.rankUp=2;openRank(2);tap('Lovely!');T+=.2;draw();tap('Lovely!');draw();assert(has('Continue'));assert.equal(played.length,2);dismiss();
+   state.comfort={...state.comfort,calm:true};state.rankUp=2;openRank(2);tap('Lovely!');draw();assert(has('Continue'));assert.equal(bar(),q.n+'/'+q.of+' XP');dismiss();delete state.comfort.calm;
+   state.rankUp=2;openRank(2);tap('Lovely!');T+=.3;draw();dismiss();assert.equal(state.rankUp,null);assert.equal(state.xp,xp);
+   // Every rank, and a rank looked up later has no bar to fill.
+   let keep=state.xp;for(let r=2;r<=RANKS;r++){state.xp=ranks[r-1][1]+7;state.rankUp=r;openRank(r);every(layout);tap('Lovely!');T+=1.3;every(layout);T+=3;every(layout);assert(has('Continue'));dismiss();openRank(r);draw();assert(!has('Lovely!')&&!has('Continue')&&has('Done'));dismiss()}state.xp=keep;fanfare=ofan;
+   for(let n of fanfares.climb.notes)assert(n[0]>=0&&n[3]<=.8);assert(fanfares.climb.notes.filter(n=>n[0]<FILLTIME).length>9);ok()}
+  console.log('Pages passed')}
  console.log('XP passed');
 }

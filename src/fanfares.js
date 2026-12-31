@@ -16,6 +16,8 @@ const fanfares={
  fresh:{rank:3,notes:[[0,.14,7,.6,'pluck'],[.13,.14,12,.6,'pluck'],[.26,.16,16,.65,'pluck'],[.42,1.8,0,.7,'warm'],[.42,1.7,12,.6,'warm'],[.43,1.7,16,.6,'warm'],[.44,1.7,19,.7,'pluck'],[.455,1.9,24,.75,'bell'],[.47,1.6,28,.55,'bell'],[.8,.7,31,.35,'bell'],[.92,.7,36,.3,'bell'],[1.04,1,40,.22,'bell']]},
  // Home by way of the fourth chord, like the end of a hymn.
  grand:{rank:4,notes:[[0,.5,5,.55,'warm'],[0,.5,12,.6,'pluck'],[.01,.5,17,.6,'pluck'],[.02,.6,21,.6,'bell'],[.42,.45,7,.55,'warm'],[.42,.45,14,.6,'pluck'],[.43,.45,19,.6,'pluck'],[.44,.6,23,.6,'bell'],[.84,2,0,.7,'warm'],[.84,2,12,.6,'warm'],[.85,2,16,.55,'warm'],[.86,2,19,.65,'pluck'],[.875,2.2,24,.75,'bell'],[.89,2,28,.5,'bell'],[1.3,1,31,.3,'bell'],[1.45,1.2,36,.25,'bell']]},
+ // XP filling the bar on the page for a new rank: a run up the scale, then a bright chord as the bar fills. Its times match rankClimb.
+ climb:{rank:4,notes:[...[0,2,4,7,9,12,14,16,19,21,24,26].map((n,i)=>[i*.1,.16,n,.42+i*.02,'pluck']),[1.2,1.5,12,.6,'warm'],[1.2,1.4,24,.7,'bell'],[1.23,1.4,28,.6,'bell'],[1.26,1.4,31,.55,'bell'],[1.5,1.1,36,.35,'bell']]},
  // Moonlight: a deep soft chord, a long climb of bells, one held star, then glints that fade. Nothing else in the game sounds like it.
  moonlit:{rank:5,notes:[[0,3.6,0,.75,'glow'],[.1,3.5,7,.55,'glow'],[.2,3.4,11,.45,'glow'],[.3,3.3,16,.4,'glow'],
  [.15,1.1,12,.5,'bell'],[.32,1.1,19,.52,'bell'],[.49,1.1,23,.54,'bell'],[.66,1.1,26,.56,'bell'],[.83,1.1,28,.58,'bell'],[1,1.2,31,.6,'bell'],[1.17,1.2,35,.6,'bell'],[1.42,2.6,36,.75,'bell'],[1.44,2.4,28,.5,'bell'],[1.46,2.4,24,.45,'warm'],

@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 95.2 · Fill the bar
+
+Asked for: an XP bar on the page for a new rank that climbs, with a sound, when the player taps Lovely!, and then a button to move on.
+
+- `rankClimb` in `special-pieces.js` draws it. It starts empty at the rank just finished and pours in all the XP that rank took. The last gain alone would often be a pixel or two, as later ranks need thousands.
+- It fills, holds, then carries on into the new rank. The `climb` tune in `fanfares.js` is timed to it, so change both together.
+- It is only a picture. XP is saved as it is earned, so closing early, skipping or reloading loses nothing, and there is no new saved field.
+- Ranks opened later from the list look as they did.
+
 ## Phase 95.1 · Clues that open
 
 Asked for: the tip under a visitor's question should open the page it talks about, and bug catching should not count down to the next bug.

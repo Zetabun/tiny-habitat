@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.1';
+const VERSION='0.95.2';
 const CHANGES=[
+ ['0.95.2','Fill the bar',[
+  'A new shop rank now has an XP bar to fill. Tap Lovely! and watch it climb.',
+  'It has a rising tune of its own, then carries on into your new rank.',
+  'Tap again to skip ahead. With calm motion on, it fills at once.']],
  ['0.95.1','Clues you can tap',[
   'Not sure what to tell a visitor? Tap the clue to open the page with the answer.',
   'The back arrow takes you straight back to your visitor.',
