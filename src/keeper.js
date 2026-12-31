@@ -75,7 +75,7 @@ function keeperView(){
  [false,true].forEach((man,i)=>{
  let on=hiring.man===man,x=X-85+i*87,wave=on&&waving();
  frame(x,v,83,111,on?'y':'w',on?'j':'d',on?'m':'g');frame(x+5,v+5,73,84,'#7ea98a','j','m');
- ctx.save();ctx.beginPath();ctx.rect(x+8,v+8,67,78);ctx.clip();keeperBust(x+41,v+9,man,wave);rect(x+8,v+73,67,13,'e');rect(x+8,v+73,67,1,'f');rect(x+8,v+74,67,1,'g');rect(x+8,v+85,67,1,'d');keeperArms(x+41,v+9,wave);ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(x+8,v+8,67,78);ctx.clip();keeperBust(x+41,v+9,man,wave);rect(x+8,v+73,67,13,'e');rect(x+8,v+73,67,1,'f');rect(x+8,v+74,67,1,'g');rect(x+8,v+85,67,1,'d');keeperArms(x+41,v+9,man,wave);ctx.restore();
  txt(man?'Male':'Female',x+41,v+96,on?'j':'b');if(on){oval(x+71,v+13,7,7,'j');spr('tick',x+71,v+13)}
  hit(man?'Male shopkeeper':'Female shopkeeper',x,v,83,111,()=>{if(hiring.name===keeperNames[+hiring.man])hiring.name=keeperNames[+man];hiring.man=man;waveAt=T;fx('tap')})
  });

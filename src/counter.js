@@ -117,9 +117,9 @@ function coinJar(x,y){
 // waveAt is when they last waved. They wave when you arrive, when you pick them and after you help someone.
 let waveAt=-99,cheered=false;
 const waving=()=>T-waveAt<1.5;
-function plate(id,l,y,flip=false){
+function plate(id,l,y,flip=false,swap={}){
  let rows=sprites[id],w=rows[0].length;l=round(l);y=round(y);
- rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,c);i=n}})
+ rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,swap[c]||c);i=n}})
 }
 function keeperBust(x,y,man,wave=waving()){
  let id=man?'bigKeeperMan':'bigMabel',nod=sin(T*1.7)>.2?1:0,breath=sin(T*1.7-.6)>.2?1:0,v=y+nod,at=T%4.6,shut=at<.16||at>.36&&at<.48&&floor(T/4.6)%3===1,half=!shut&&at<.22;
@@ -133,9 +133,17 @@ function keeperBust(x,y,man,wave=waving()){
  else if(sin(T*.55)>.72){rect(l+1,t+1,2,2,'k');rect(l+2,t+1,2,1,'w');rect(l+3,t+2,1,1,'w')}
  }
 }
-function keeperArms(x,y,wave=waving()){
- plate('keeperArm',x-25,y+63);
- if(wave)plate('keeperWave'+floor((T-waveAt)*6)%2,x+13,y+31);else plate('keeperArm',x,y+63,true)
+// A forearm carries straight on from the sleeve above it, so each one takes the colours of its own side: lit, sleeve, shade and top edge.
+const sleeveInk={1:'l',2:'j',3:'a',4:'l'},farSleeve={1:'a',2:'a',3:'n',4:'j'};
+// The upper arm comes down over the back edge of the worktop to meet it, or that edge would show as a line across the sleeve.
+function sleeveDown(x,y,man,far){
+ let rows=sprites[(man?'bigKeeperMan':'bigMabel')+'Body'],[a,b]=far?[42,man?50:48]:[man?5:7,14];
+ for(let j=19;j<23;j++)for(let i=a;i<=b;i++)rect(x-28+i,y+44+j,1,1,rows[j][i])
+}
+function keeperArms(x,y,man,wave=waving()){
+ x=round(x);y=round(y);sleeveDown(x,y,man,false);if(!wave)sleeveDown(x,y,man,true);
+ let id=man?'keeperManArm':'keeperArm';plate(id,x-25,y+63,false,sleeveInk);
+ if(wave)plate('keeperWave'+floor((T-waveAt)*6)%2,x+13,y+31);else plate(id,x,y+63,true,farSleeve)
 }
 // Seen from the front: a sunlit worktop, a thick edge and a painted front with panels.
 function counterTop(y){
@@ -182,7 +190,7 @@ function room(){
  keeperBust(X-1,desk-81,keeperOf().man);
  let face=desk+28,floorY=h-24,ground=floorY-24;
  counterFront(desk+5,ground);counterTop(desk-15);
- keeperArms(X-1,desk-81);
+ keeperArms(X-1,desk-81,keeperOf().man);
  coinJar(X-55,desk-3);if(state.heart)spr('heart',X-83,desk-10,2,false,{r:'g',o:'f',i:'h'});
  oval(X+53,desk-3,20,3,'#24152f66');drawing('bigBook',X+53,desk-22);if(fitted('crystal'))spr('gem',X+81,desk-9,2);
  function label(s,x,v,w,fn,height=19){

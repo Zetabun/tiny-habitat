@@ -75,7 +75,7 @@ function run(){
  console.log('No starter rug passed');
  // ---- People. Every part exists, is made of known colours, and stands level.
  {let codes='123456789',parts=looks.flatMap(q=>[q.id+'Head',q.id+'Body']).concat(['arm0','arm1','arm2','legsStand','legsA','legsB','legsPass','legsSit']);assert.equal(looks.length,locals.length+2);
- for(let id of parts.concat(['keeper','keeperMan','bigMabel','bigKeeperMan','bigMabelBody','bigKeeperManBody','keeperArm','keeperWave0','keeperWave1'])){let r=sprites[id];assert(r?.length>5,id);assert.equal(new Set(r.map(q=>q.length)).size,1,id+' has ragged rows');for(let q of r)for(let c of q)assert(c==='.'||P[c]||parts.includes(id)&&codes.includes(c),id+' '+c)}
+ for(let id of parts.concat(['keeper','keeperMan','bigMabel','bigKeeperMan','bigMabelBody','bigKeeperManBody','keeperArm','keeperManArm','keeperWave0','keeperWave1'])){let r=sprites[id];assert(r?.length>5,id);assert.equal(new Set(r.map(q=>q.length)).size,1,id+' has ragged rows');for(let q of r)for(let c of q)assert(c==='.'||P[c]||parts.includes(id)&&codes.includes(c)||/Arm$/.test(id)&&P[sleeveInk[c]]&&P[farSleeve[c]],id+' '+c)}
  for(let k of [...codes])for(let q of looks)assert(/^#/.test(q.swap[k])||P[q.swap[k]],q.id+k);
  // Facing left is a mirror of facing right, for a still figure looking straight ahead.
  for(let i of [0,1,2,3,4,5,6,7]){state.keeper={name:'Jo',man:i===7};let id=min(i,6);for(T=1;sin(T*.7+id*2)>.55||blinking(id)||sin(T*1.8+id)>.3;T+=.05);

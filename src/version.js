@@ -1,7 +1,10 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.3';
+const VERSION='0.95.4';
 const CHANGES=[
+ ['0.95.4','Chins up',[
+  'Everyone in the shop has a neat, rounded chin now, and so does your shopkeeper.',
+  'Your shopkeeper\'s arms join up properly when they lean on the counter.']],
  ['0.95.3','While you wait',[
   'An empty tank no longer keeps sending you to a trap with nothing in it yet.',
   'It tells you how you will know, and suggests other things to do meanwhile.',

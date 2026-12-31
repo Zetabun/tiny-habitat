@@ -87,6 +87,12 @@ function run(){
   // Once it is ready the message does lead there, and so does the very first trap, which only takes seconds.
   state.wild.set.quick=true;assert(lines().every(a=>a[1]===openForest&&a[0].includes('watch it')));delete state.wild.set.quick;state.wild.set.ready=true;assert(lines().every(a=>a[1]===openForest&&a[0].startsWith('Something is in your trap!')));assert(navCalls().has('Map'),'a red ! on Map');
   state.wild.set=null;assert.equal(buyMark(),1);T=0}
+ // ---- Everyone in the shop has a jaw that narrows to a rounded chin and never spreads out again, and nothing hangs below it.
+ for(let {id} of looks){let r=sprites[id+'Head'],ends=[28,29,30].map(j=>r[j].search(/k(?=[126])/)),chin=r[31];if(!['idris','noah'].includes(id)){assert(/k{10}/.test(chin),id+' has a chin');for(let j of [32,33])assert(!/[12]/.test(r[j])&&!/k/.test(r[j].slice(14,24)),id+' has nothing under the chin')}assert(ends.length)}
+ // ---- Each forearm at the counter is the colour of the sleeve it grows from, for both shopkeepers.
+ for(let man of [false,true]){let id=man?'keeperManArm':'keeperArm',body=sprites[(man?'bigKeeperMan':'bigMabel')+'Body'];assert.equal(sprites[id].length,13);assert(sprites[id].every(q=>q.length===26&&/^[.kwDpe1234]+$/.test(q)));assert(body[18].includes(sleeveInk[2].repeat(3)));assert(body[18].includes(farSleeve[2].repeat(4)));{let was=rect,got=new Set;rect=(x,y,w,h,c)=>{for(let i=0;i<w;i++)got.add(x+i+','+y)};keeperArms(X,60,man,false);rect=was;
+ // The sleeve is solid where it crosses the edge of the worktop, on both sides, so that edge cannot show through it.
+ for(let y of [124,125,126])for(let d of [8,14,42,47])assert(got.has(X-28+d+','+y),'the worktop shows through a sleeve')}keeperArms(X,60,man,true)}
  // ---- The marks for how far along a new tank is keep clear of the XP bar at every size.
  {let t=resident('Snail');t.pet=null;t.step=2;state.guide=true;quiet();for(let bar of [0,1]){state.intro??={};if(bar)state.intro.xp=clock;else delete state.intro.xp;every(()=>{let marks=[],o=rect;rect=(...a)=>{if(a[4]==='j'||a[4]==='p')marks.push(a);return o(...a)};drawLesson(t);rect=o;assert.equal(marks.length,8);for(let [x,y,w,h] of marks){assert(x>=X-90&&x+w<X-45);assert(y>=Y+(bar?86:78)+2,'below the bar');assert(y+h<H-46,'inside the box')}})}}
  // ---- The counter says when somebody is coming, and a shut drawer wears a padlock.

@@ -2,6 +2,13 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 95.4 · Chins up
+
+Reported: chins looked as if they were melting, and the shopkeeper's forearms did not belong to the body.
+
+- **The jaws** in `scenery.js` narrowed and then spread out again along the bottom row, with a neck and a black arc drawn over the collar. Each one now ends in a rounded chin at row 31, with nothing below it. The two beards were fine. The two message box portraits in `sprites.js` had the same fault.
+- **The forearms** had an outline all the way round, and both were lit like the left arm. `keeperArm` and `keeperManArm` have no outline where they meet the sleeve. They are drawn with the digits 1 to 4, which `sleeveInk` and `farSleeve` turn into the colours of each side. `sleeveDown` brings the upper arm over the back edge of the worktop, which otherwise showed as a line across the sleeve.
+
 ## Phase 95.3 · While you wait
 
 Reported: an empty tank said to check the trap, the trap had nothing yet, and the tank said the same again.
