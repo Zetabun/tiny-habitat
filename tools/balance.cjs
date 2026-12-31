@@ -198,6 +198,7 @@ function play(){
  // The Sun shelf once there is someone to put on it, and the bigger rain barrel.
  if(sunRoomOpen()){mark('Sun shelf can be bought');let warm=()=>state.tanks.find(t=>t.pet&&!t.sun&&needsHeat(t.pet.kind)&&suitsMove(t,t.pet.kind,t.pet)),n=state.sunny?.n||0;if(warm()&&sunFree()<1&&n<3&&state.coins>=SUNSHELF[n]+250)track('Sun shelf',()=>{buySun();mark('Sun shelf bought')});let t=warm();if(t&&sunFree()>0&&moveSun(t,true))count['tanks moved to the sun']=(count['tanks moved to the sun']||0)+1}
  if(state.slots>1&&!state.bigBarrel&&state.coins>=BARREL+250)track('rain barrel',()=>{buyBarrel();mark('bigger barrel')});
+ if(typeof buyCam==='function'&&!state.cam&&camReady()&&state.coins>=CAM+150)track('critter cam',()=>{buyCam();mark('critter cam')});
  for(let g=0;g<2&&state.coins>400;g++){let d=interiorData(),room=interiorRooms[d.rooms.length],was=state.coins;if(room&&reputation()>=room[2]&&state.coins>=room[1]+250){roomID=d.rooms.length;track('shop extras',openRoom);roomID=0}
  else{let k=keys(shopPieces).filter(k=>!d.owned[k]&&reputation()>=shopPieces[k][2]).sort((a,b)=>shopPieces[a][1]-shopPieces[b][1])[0];if(!k)break;track('shop extras',()=>{for(roomID=0;roomID<d.rooms.length-1&&!freeSpot(d.rooms[roomID],k);roomID++);buyPiece(k);arranging=null;roomID=0});if(!keys(shopPieces).some(k=>!d.owned[k]))mark('every shop piece')}count['coins spent on extras']+=was-state.coins}
  count['cosy hearts']=cosyLevel();count['Moonlit species']=moonCount()

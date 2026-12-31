@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 98 · Critter Cam
+
+Asked for: an upgrade that shows what each critter got up to since the last visit, sped up, with the big moments in real time.
+
+- **One purchase of 180 coins films every bay for good** (`state.cam`). It is only for watching. A recap pays nothing, counts towards nothing and is never needed.
+- **It shows what really happened.** `resumeWorld` calls `startCam` and `stopCam` round the usual `tick`, and `advance` calls `camFilm` after each step. A film is about fourteen stills of the tank, one more for each moment, and up to eight moments. The suite proves that the same absence ends the same with and without the cam, so **filming code must never change a tank or use a random number**.
+- Moments come from the diary: anything that calls `historyEvent` while time away is worked out can appear. What makes one big is what changed in the tank (`camSign`): an egg, a baby, somebody arriving, leaving or growing up. Something new that happens while away needs only its `historyEvent`.
+- A baby hatches in the incubator after its parents' tank has moved on, so it is kept apart (`joined`) and added to the stills from its own time.
+- **Playing.** `camLine` gives each moment two to four seconds at real speed, and shares 6 to 16 seconds between the rest, sleep nearly three times as fast as waking. Past four days the light would flicker, so each day is shown at one hour.
+- `camBack` draws an earlier moment: it sets `nowIs`, which `now()` reads, swaps that one tank in, and always puts everything back. **Only draw inside it.** If a still cannot be drawn, that bay's film is dropped.
+- Films are too big for the save. They are kept beside the photos on the device under `recaps`, and only used with the save they belong to. A break of under half an hour keeps the last ones.
+- A part of a recap goes on a card like any other picture (`kind:'cam'` in `pictures.js`), for a photo or a GIF of 3 or 5 seconds.
+- It is introduced once there are two bays and four species. Without it, the page after a break has one quiet line about it, when there is room.
+
 ## Phase 97 · What shall grow here?
 
 Second half of the garden work from Phase 96. Clearing and digging ended with nine tidy plots and nothing to do in them.

@@ -99,6 +99,7 @@ const helpBook=[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],
   ['camera','Pictures to keep','Save a photo or a moving picture from a profile.'],
+  ['critterCam','The Critter Cam','Films every bay while you are away. Watch it from Explore.',introShut('cam','Opens with a few critters and two tanks'),()=>show('cam')],
   ['camera','Photo challenges','Moments to look out for. The camera says when one counts.',menuShut('Photos')],
   ['ribbon','Open days','Show off three tanks to win coins and rosettes.',menuShut('Events')],
   ['ribbon','Tank sets','Matching pieces earn a plaque and coins. Extras do no harm.',menuShut('Sets')],

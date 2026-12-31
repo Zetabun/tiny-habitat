@@ -12,7 +12,7 @@ function withPen(pen,size,at,fn){
  let was=[ctx,watching,tool,grain,eye,lens,T,picturing];
  try{ctx=pen;watching=true;tool='';grain=size;eye=lens=null;T=at;picturing=true;return fn()}finally{[ctx,watching,tool,grain,eye,lens,T,picturing]=was}
 }
-function clipTo(x,y,w,h,fn){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();fn();ctx.restore()}
+function clipTo(x,y,w,h,fn){ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();try{fn()}finally{ctx.restore()}}
 // ---- The scenes, each in the window from 8,8 to 168,136.
 const cardFolk=()=>onCard.kind==='critter'?onCard.p:null;
 function meadow(wet,seed=3){
@@ -67,6 +67,7 @@ function monthScene(){let k=onCard.key,q=onCard.pic||monthPhoto(k);rect(8,8,160,
 // The words below the window: a name, the game's own name, then what and when.
 function cardWords(){
  let day=n=>new Date(n).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),{kind,p,key,pic}=onCard;
+ if(kind==='cam')return camWords();
  if(kind==='critter')return [p.name||kindOf(p),(p.moonlit?'Moonlit ':'')+kindOf(p),day(now())];
  if(kind==='family'){let r=recordOf(onCard.id);return [recordName(r)+"'s family",kindOf(r),'Generation '+((r.gen||0)+1)]}
  if(kind==='photo')return [pic.name,callKind(onCard.sort),day(pic.when)];
@@ -75,11 +76,11 @@ function cardWords(){
 }
 function paintCard(){
  rect(0,0,CARD,CARD,'b');rect(1,1,CARD-2,CARD-2,'e');rect(2,2,CARD-4,CARD-4,'w');rect(7,7,162,130,'b');
- clipTo(8,8,160,128,onCard.kind==='critter'?critterScene:onCard.kind==='family'?familyScene:monthScene);
+ clipTo(8,8,160,128,onCard.kind==='critter'?critterScene:onCard.kind==='cam'?camCard:onCard.kind==='family'?familyScene:monthScene);
  let [name,line,when]=cardWords();txt(cut(name,94),9,143,'j','left');spr('leaf',105,147);txt('Tiny Habitat',167,143,'t','right');
  rect(9,154,158,1,'p');txt(when,167,159,'c','right');txt(cut(line,when?152-tw(when):158),9,159,'c','left')
 }
-const cardReady=()=>onCard.kind==='critter'||onCard.kind==='family'||(()=>{let q=onCard.pic||monthPhoto(onCard.key);if(!q)return onCard.kind==='month';let img=q.data&&prints.get(q.data);return !!img&&img.complete&&!!img.naturalWidth})();
+const cardReady=()=>['critter','cam'].includes(onCard.kind)||onCard.kind==='family'||(()=>{let q=onCard.pic||monthPhoto(onCard.key);if(!q)return onCard.kind==='month';let img=q.data&&prints.get(q.data);return !!img&&img.complete&&!!img.naturalWidth})();
 // ---- Making the files.
 function cardCanvas(size,at){
  let a=document.createElement('canvas');a.width=a.height=CARD*size;let pen=a.getContext('2d',{willReadFrequently:size===GIFSIZE});pen.imageSmoothingEnabled=false;pen.save();pen.scale?.(size,size);
@@ -99,7 +100,7 @@ function savePicture(){
  catch{notify('This device could not make the picture')}
 }
 // A GIF takes a second or two, so each frame of the game does a small part of it.
-function startGif(){let n=round(GIFTIME/GIFSTEP);onCard.from??=T;gifJob={n,i:0,from:onCard.from,maker:gifMaker(CARD*GIFSIZE,CARD*GIFSIZE,round(GIFSTEP*100)),file:null}}
+function startGif(){let n=round((onCard.len||GIFTIME)/GIFSTEP);onCard.from??=T;gifJob={n,i:0,from:onCard.from,maker:gifMaker(CARD*GIFSIZE,CARD*GIFSIZE,round(GIFSTEP*100)),file:null}}
 function workGif(){
  let g=gifJob;if(!g||g.file||g.bad)return;
  try{
@@ -153,14 +154,16 @@ function gifMaker(w,h,delay){
  }
 }
 // ---- The page.
-const canMove=()=>['critter','family'].includes(onCard.kind);
+const canMove=()=>['critter','family','cam'].includes(onCard.kind);
 function pictureView(){
  if(!onCard||onCard.kind==='family'&&!recordOf(onCard.id)||onCard.kind==='photo'&&!onCard.pic)return hasBack()?goBack():dismiss();
- let looks=onCard.kind==='critter'&&onCard.t,y=modalBox(looks?303:275,'Picture to keep'),x=X-85;workGif();
- let still_=calmOn(),from=onCard.from??=T,at=still_?from:from+(T-from)%GIFTIME;
- ctx.save();ctx.translate?.(X-88,y-2);let g=grain;withPen(ctx,g,at,paintCard);ctx.restore();
+ let looks=onCard.kind==='critter'&&onCard.t,cam=onCard.kind==='cam',y=modalBox(cam?322:looks?303:275,'Picture to keep'),x=X-85;workGif();
+ let still_=calmOn(),from=onCard.from??=T,at=still_?from:from+(T-from)%(onCard.len||GIFTIME);
+ ctx.save();ctx.translate?.(X-88,y-2);let g=grain;
+ try{withPen(ctx,g,at,paintCard)}catch(e){if(!cam)throw e;if(camRolls)camRolls[onCard.c.j]=null;onCard=null;notify('This recap could not be shown');return camShut()}finally{ctx.restore()}
  y+=179;
  if(looks){cardLooks.forEach((s,i)=>btn(s,x+[0,58,117][i],y,[57,58,53][i],25,()=>{if(cardLook===i)return;cardLook=i;gifJob=null;delete onCard.stroll;onCard.from=T},cardLook===i?'green':'gold'));y+=28}
+ if(cam){camCut(y);y+=47}
  btn('Picture',x,y,84,28,savePicture,cardReady()?'green':'off','camera');hits.at(-1).label='Save picture';
  let j=gifJob;
  if(!canMove())btn('Done',X+1,y,84,28,()=>hasBack()?goBack():dismiss(),'gold');

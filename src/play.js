@@ -65,7 +65,7 @@ const activities=[
  ['Forage','rock','search'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
 ];
 function explore(){
- let t=tank(),p=t.pet,y=modalBox(286,'Explore');
+ let t=tank(),p=t.pet,cam=camOpen(),y=modalBox(cam?310:286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
  txt(p?.name?profileOf(p.kind).game+'  /  '+(playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
@@ -76,8 +76,9 @@ function explore(){
  });
  txt('Live bait  ×'+(state.insects?.jar||[]).reduce((a,b)=>a+b,0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  Trap out '+trapClock(z):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+202,170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
- if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+198);
+ btn(out?'Map  /  Trap out '+trapClock(z):trapReady()?'Check your trap':firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+(cam?230:202),170,35,()=>show('wild'),trapReady()?'dark':'green',z?trapTypes[z.trap][1]:'basketTrap');
+ if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+(cam?226:198));
+ if(cam){btn('Critter Cam',X-85,y+200,170,26,()=>show('cam'),'gold','critterCam')}
  doorBtn('Goals','Goals',X-85,y+164,48,32,()=>show('goals'));
  doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'

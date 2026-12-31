@@ -201,6 +201,7 @@ function advance(t,n){
  }
  if(changed&&!t.note)recheck(t);
  if(!t.pet&&t.plan&&t.plan.due<=end)t.plan.back&&t.gone?comeHome(t,end):arrive(t,end);
+ if(camTape)camFilm(t,end);
  at=end
  }
  t.last=n
@@ -276,7 +277,7 @@ function resumeWorld(n=now()){
  let d=shopData(),visits=d.visits,tips=d.tips,mem=d.pages?.length||0;
  let news=s.reserve?.news.length||0,beforeBait=s.insects?.beds.map(b=>[adultCount(b),b.wet>b.last]);
  let old=s.tanks.map(snapshot),nests=s.tanks.map(t=>!!t.brood),babies=freshBabies(),flown=carried().filter(p=>p.flown).length,friends=s.friends?.[0],coins=s.coins,barrel=s.barrel,found=(s.finds||[]).length;
- tick(n);
+ startCam(from,n);try{tick(n);stopCam(n)}finally{camTape=null}
  let pages=s.tanks.map((t,j)=>{
  let b=old[j],a=snapshot(t),rows=[],urgent=[];
  if(t.pet&&t.pet===b.pet&&returnGreeting(t,n,elapsed))rows.push(['heart','I knew your footsteps!']);
@@ -338,6 +339,7 @@ function awayView(){
  a.rows.forEach(([icon,s],j)=>{
  let v=y+34+j*25;frame(X-85,v,170,24,'w','d','h');spr(icon,X-73,v+11);txt(s,X-60,v+8,'b','left')
  });
- if(absence.pages.length>1)btn('Next page   '+(awayPage+1)+'/'+absence.pages.length,X-83,y+215,166,24,()=>awayPage=(awayPage+1)%absence.pages.length,'gold');
+ let film=camAway(a,y),many=absence.pages.length>1;if(film){btn('Watch recap',many?X+1:X-83,y+215,many?82:166,24,()=>openRecap(a.j),'green')}
+ if(many)btn((film?'Next  ':'Next page   ')+(awayPage+1)+'/'+absence.pages.length,X-83,y+215,film?82:166,24,()=>awayPage=(awayPage+1)%absence.pages.length,'gold');
  let more=introOpen('today')&&!practice;if(more)btn('Today',X-83,y+245,82,30,()=>{dismiss();if(!panel)openToday()},'gold','goalList');btn('Continue',more?X+1:X-83,y+245,more?82:166,30,dismiss)
 }

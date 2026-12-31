@@ -79,6 +79,7 @@ function updateDrag(x,y){
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
  if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='lay'&&arranging?.far)layDrag(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
+ if(d.drag==='reel')return camDrag(x);
  if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
  if(d.drag==='tile'&&d.moved)layGround(d)
 }
@@ -92,6 +93,7 @@ canvas.onpointerup=e=>{
  let [x,y]=point(e);updateDrag(x,y);let d=down;down=null;
  if(d.spent){hover=-1;draw();return}
  if(d.work){workEnd(d);draw();return}
+ if(d.drag==='reel'){camDrop();draw();return}
  if(flicked(d,x,y)&&(nextTank(x<d.sx?1:-1)||d.drag!=='job')){draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='lay'&&d.moved&&arranging?.far){layDrop(d);save();draw();return}
@@ -110,7 +112,7 @@ window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)fore
 // This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.
 // A tab opened in the background waits until it is looked at.
 if(WEB&&!document.hidden)claim();
-loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();findSpare();if(hadSave)keepStorage();
+loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();loadCam();findSpare();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
  window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}if(e.key===KEY)lateSave(e.newValue)});
