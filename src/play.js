@@ -37,11 +37,14 @@ function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;
  let c=stats(t);return t.pet?t.pet.name?t.pet.feeds?t.step>=7?8:7:6:5:guestFor(t)&&eggFits(t,guestFor(t).kind)?5:c.soil||c.sand?c.sand||c.wet||c.cover?4:3:2
 }
+// Nobody knows what to buy for a tank until they know who is coming.
+const waitsForTrap=t=>!!state.known.length&&!!state.wild?.set&&!t.pet&&!guestFor(t);
 function drawLesson(t){
  let s=starPoints(t);if(!s||scene!=='home')return;
- let y=Y+78;
- for(let j=0;j<8;j++){rect(X-84+j*4,y+4,3,2,j<s?'j':'p')}
- let index=s===8?4:s===6?1:s<5&&!tool&&!(s===2&&(t.bag.soil||t.bag.sand))?0:-1;
+ // How far along a new tank is, in the top corner of the keeper's box, or up its left side where the picture leaves no room above.
+ let y=Y+(xpOn()?86:78),h=H-49-y,tall=h>=95?57:h;
+ for(let j=0;j<8;j++)tall>=54?rect(X-84+j*4,y+4,3,2,j<s?'j':'p'):rect(X-89,y+floor(tall/2)+13-j*4,2,3,j<s?'j':'p');
+ let index=s===8?4:s===6?1:s<5&&!tool&&!(s===2&&(t.bag.soil||t.bag.sand))&&!waitsForTrap(t)?0:-1;
  if(index>=0){let x=X-66+index*30;oval(x,H-37,4,4,'k');oval(x,H-37,3,3,'r');txt('!',x,H-41,'w')}
 }
 function plantInfo(t,y,h){

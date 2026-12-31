@@ -44,6 +44,16 @@ function menuNudge(){
  let n=helped(),here=caller()>=0;
  return n<VISITS&&here?['Help '+(VISITS-n)+' more visitor'+(VISITS-n>1?'s':'')+' and you can walk around inside your shop.',visitCounter]:null
 }
+// An empty tank while a trap is out. There is nothing to see at the trap yet, so it never sends anybody there. It says how they will hear,
+// and between times points to something else to do. A line with nothing to open has no arrow and cannot be tapped.
+function whileOut(){
+ let beat=floor(T/10),more=[];
+ if(caller()>=0&&!menuShut('Counter'))more.push(['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]);
+ let i=state.tanks.findIndex(t=>t.pet?.name);if(i>=0)more.push([within(state.tanks[i].pet.name,'Somebody',90)+' is at home in '+bayName(i)+'. Tap here to visit while you wait.',()=>changeView('home',i)]);
+ if(introOpen('today')&&!practice)more.push(['There is more to do while you wait. Tap here for some ideas.',openToday]);
+ if(beat%2&&more.length)return more[(beat>>1)%more.length];
+ return ['Your trap keeps working, even while the game is closed. '+(menuShut('Map')?'I will tell you when it is ready.':'A red ! on Map means it is ready.'),null]
+}
 function guideStep(t,c){
  if(state.noBarrel)return ['First, a rain barrel! Every home needs water. Tap here to get yours.',()=>show('barrel')];
  let p=t.pet,care=()=>show('care'),clean=()=>{task=t.chores[0];tool='brush'},get=k=>()=>{if(left(t,k))tool=k;else openShop(k)},bays=()=>changeView('bays');
@@ -109,7 +119,7 @@ function guideStep(t,c){
  let z=state.wild?.set,next=guestFor(t);
  if(next)return homeStep(t,c,next,get);
  if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
- if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
+ if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:z.quick?['Your trap is out in the wild. Tap here to watch it.',openForest]:whileOut();
  let fishy=fishStep(t);if(fishy)return fishy;
  return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
 }

@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.2';
+const VERSION='0.95.3';
 const CHANGES=[
+ ['0.95.3','While you wait',[
+  'An empty tank no longer keeps sending you to a trap with nothing in it yet.',
+  'It tells you how you will know, and suggests other things to do meanwhile.',
+  'The little marks for a new tank no longer hide behind the XP bar.']],
  ['0.95.2','Fill the bar',[
   'A new shop rank now has an XP bar to fill. Tap Lovely! and watch it climb.',
   'It has a rising tune of its own, then carries on into your new rank.',

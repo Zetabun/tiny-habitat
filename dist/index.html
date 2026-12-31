@@ -1676,8 +1676,12 @@ const menuPanels={today:'Today',yardshop:'Garden',heap:'Garden',vane:'Garden',ne
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.2';
+const VERSION='0.95.3';
 const CHANGES=[
+ ['0.95.3','While you wait',[
+  'An empty tank no longer keeps sending you to a trap with nothing in it yet.',
+  'It tells you how you will know, and suggests other things to do meanwhile.',
+  'The little marks for a new tank no longer hide behind the XP bar.']],
  ['0.95.2','Fill the bar',[
   'A new shop rank now has an XP bar to fill. Tap Lovely! and watch it climb.',
   'It has a rising tune of its own, then carries on into your new rank.',
@@ -4694,6 +4698,16 @@ function menuNudge(){
  let n=helped(),here=caller()>=0;
  return n<VISITS&&here?['Help '+(VISITS-n)+' more visitor'+(VISITS-n>1?'s':'')+' and you can walk around inside your shop.',visitCounter]:null
 }
+// An empty tank while a trap is out. There is nothing to see at the trap yet, so it never sends anybody there. It says how they will hear,
+// and between times points to something else to do. A line with nothing to open has no arrow and cannot be tapped.
+function whileOut(){
+ let beat=floor(T/10),more=[];
+ if(caller()>=0&&!menuShut('Counter'))more.push(['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]);
+ let i=state.tanks.findIndex(t=>t.pet?.name);if(i>=0)more.push([within(state.tanks[i].pet.name,'Somebody',90)+' is at home in '+bayName(i)+'. Tap here to visit while you wait.',()=>changeView('home',i)]);
+ if(introOpen('today')&&!practice)more.push(['There is more to do while you wait. Tap here for some ideas.',openToday]);
+ if(beat%2&&more.length)return more[(beat>>1)%more.length];
+ return ['Your trap keeps working, even while the game is closed. '+(menuShut('Map')?'I will tell you when it is ready.':'A red ! on Map means it is ready.'),null]
+}
 function guideStep(t,c){
  if(state.noBarrel)return ['First, a rain barrel! Every home needs water. Tap here to get yours.',()=>show('barrel')];
  let p=t.pet,care=()=>show('care'),clean=()=>{task=t.chores[0];tool='brush'},get=k=>()=>{if(left(t,k))tool=k;else openShop(k)},bays=()=>changeView('bays');
@@ -4759,7 +4773,7 @@ function guideStep(t,c){
  let z=state.wild?.set,next=guestFor(t);
  if(next)return homeStep(t,c,next,get);
  if(trailOut())return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
- if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:['Your trap is out in the wild. Tap here to check on it.',openForest];
+ if(z)return z.ready?[(z.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest]:z.quick?['Your trap is out in the wild. Tap here to watch it.',openForest]:whileOut();
  let fishy=fishStep(t);if(fishy)return fishy;
  return ['This home is empty. Tap here to catch a critter for it.',()=>firstTrip()&&!state.known.length?startTrip():show('wild')]
 }
@@ -5193,8 +5207,8 @@ function controls(t,c){
  if(!tool){
  let [msg,go]=guideStep(t,c);
  if(!state.guide&&!t.pet&&!t.plan&&!t.note&&!carried().length)[msg,go]=['Tap Tank status for details. Tap Buy to build.',()=>show('stats')];
- dialogue(msg,y,h,true);
- hit('Hint',X-91,y,182,h,go);
+ dialogue(msg,y,h,!!go);
+ if(go)hit('Hint',X-91,y,182,h,go);
  // Tapping the keeper asks what else there is to do.
  if(introOpen('today')&&!practice){let v=y+floor(h/2);todayPlate(X-86,v+9,35);hit('Today',X-88,y,41,h,openToday)}
  }else{
@@ -8917,11 +8931,14 @@ function starPoints(t){
  if(!t||!state.guide||t.step>=8)return 0;
  let c=stats(t);return t.pet?t.pet.name?t.pet.feeds?t.step>=7?8:7:6:5:guestFor(t)&&eggFits(t,guestFor(t).kind)?5:c.soil||c.sand?c.sand||c.wet||c.cover?4:3:2
 }
+// Nobody knows what to buy for a tank until they know who is coming.
+const waitsForTrap=t=>!!state.known.length&&!!state.wild?.set&&!t.pet&&!guestFor(t);
 function drawLesson(t){
  let s=starPoints(t);if(!s||scene!=='home')return;
- let y=Y+78;
- for(let j=0;j<8;j++){rect(X-84+j*4,y+4,3,2,j<s?'j':'p')}
- let index=s===8?4:s===6?1:s<5&&!tool&&!(s===2&&(t.bag.soil||t.bag.sand))?0:-1;
+ // How far along a new tank is, in the top corner of the keeper's box, or up its left side where the picture leaves no room above.
+ let y=Y+(xpOn()?86:78),h=H-49-y,tall=h>=95?57:h;
+ for(let j=0;j<8;j++)tall>=54?rect(X-84+j*4,y+4,3,2,j<s?'j':'p'):rect(X-89,y+floor(tall/2)+13-j*4,2,3,j<s?'j':'p');
+ let index=s===8?4:s===6?1:s<5&&!tool&&!(s===2&&(t.bag.soil||t.bag.sand))&&!waitsForTrap(t)?0:-1;
  if(index>=0){let x=X-66+index*30;oval(x,H-37,4,4,'k');oval(x,H-37,3,3,'r');txt('!',x,H-41,'w')}
 }
 function plantInfo(t,y,h){

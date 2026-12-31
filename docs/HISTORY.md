@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 95.3 · While you wait
+
+Reported: an empty tank said to check the trap, the trap had nothing yet, and the tank said the same again.
+
+- `whileOut` in `hints.js` speaks for an empty tank while a trap is out. It says how a ready trap shows, and in between offers the counter, a resident or the Today board. **A hint must not send anybody to a page with nothing new on it.**
+- A hint whose second part is null has no arrow and cannot be tapped.
+- The very first trap takes seconds, so that one still leads to the forest. A ready trap leads there from every tank, as before.
+- `waitsForTrap` takes the red mark off Buy until it is known who is coming.
+- The eight setup marks were drawn where the XP bar now sits. They moved into the keeper's box, or up its side on short screens.
+
 ## Phase 95.2 · Fill the bar
 
 Asked for: an XP bar on the page for a new rank that climbs, with a sound, when the player taps Lovely!, and then a button to move on.
