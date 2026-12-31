@@ -1,6 +1,6 @@
-// The far end of the Back Garden, through the old gate. Things to build, one step a day each, and the wild guests that come for them.
+// The far end of the Back Garden, through the old gate. Things to build, a step at a time, and the wild guests that come for them.
 // Saved in state.yard.far: one entry for each project, {n steps done, day of the last step, paid for the next step, look}.
-// A step is one of the day's garden jobs, done by hand as in yard-work.js. Projects cost coins and basket things. They never pay coins. Keep it that way.
+// A step is done by hand, as in yard-work.js, and there is no limit to how many are done in a day. Projects cost coins and basket things. They never pay coins. Keep it that way.
 // Nothing here falls apart while the player is away. At most one small thing waits to be tidied, and leaving it costs nothing.
 const FARPLOTS=5,projects={
  // Name, icon, what it brings, a tip for a real garden, looks, then the steps: what to do, how, coins, basket things.
@@ -42,26 +42,26 @@ const farOpen=()=>!!state.yard&&(!!state.yard.far||plotsClear()>=FARPLOTS),farBo
 project=k=>state.yard?.far?.[k]||{n:0},built=k=>project(k).n>=projects[k].steps.length,buildsDone=()=>projectIds.filter(built).length,
 guestsHere=(far=farOn)=>keys(yardGuests).filter(k=>!!yardGuests[k][4]===far),guestsMet=far=>guestsHere(far).filter(k=>state.yard?.seen[k]).length,
 stepNow=k=>projects[k].steps[project(k).n],stepCost=k=>{let [,,coins=0,things={}]=stepNow(k)||[];return {coins,things,free:!coins&&!keys(things).length}},
-builtToday=(k,n=now())=>project(k).day===jobDay(n),stepPaid=k=>stepCost(k).free||!!project(k).paid,
+stepPaid=k=>stepCost(k).free||!!project(k).paid,
 canPay=k=>{let c=stepCost(k);return state.coins>=c.coins&&keys(c.things).every(t=>yardHas(t)>=c.things[t])},
-// Something to do here right now: not already worked on today, with a job to spare.
+// Something to do here right now.
 farShut=k=>!!projects[k].needs&&!built(projects[k].needs),firstLay=k=>projects[k].steps.findIndex(a=>a[1]==='lay'),
-canWork=k=>!built(k)&&!farShut(k)&&!builtToday(k)&&yardLeft()>0;
+canWork=k=>!built(k)&&!farShut(k);
 let farOn=false,farImg=null,projectID='path';
 function payStep(k){
  if(built(k)||farShut(k)||stepPaid(k)||!canPay(k))return false;
  let c=stepCost(k),q=farBook()[k]??={n:0};state.coins-=c.coins;for(let t in c.things)yard().basket[t]-=c.things[t];q.paid=true;save();return true
 }
 function buildStep(k,n=now()){
- if(built(k)||farShut(k)||builtToday(k,n)||!stepPaid(k)||!yardLeft())return false;
+ if(built(k)||farShut(k)||!stepPaid(k))return false;
  let q=farBook()[k]??={n:0},[,act]=stepNow(k),[x,y]=farSpot(k);useJob(n);q.n++;q.day=jobDay(n);delete q.paid;
  if(act==='fill')q.look??=0;yardPop(act,x,y+(k==='path'||k==='lights'?-20:0),q.n*7);
- if(built(k)){gain('build');fanfare('grand');notify(projects[k].done)}else notify('Good work. More here from 5 am');
- save();return true
+ if(built(k)){gain('build');fanfare('grand');notify(projects[k].done)}else notify('Next: '+stepNow(k)[0].toLowerCase());
+ settleGarden();save();return true
 }
 function openFar(){
  if(!farOpen())return notify('Clear '+FARPLOTS+' plots to reach the old gate');
- let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}visitNest();sendGnome();save()
+ let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;settleGarden();if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}visitNest();sendGnome();save()
 }
 // ---- Where things are. Everything is measured from the middle, so wide screens only show more hedge and lawn.
 const farTop=()=>76,farBase=()=>H-67,farY=v=>round(farTop()+(farBase()-farTop())*v),
@@ -162,7 +162,7 @@ function paintTidy(k){
  if(k==='water'){oval(x,y,15,3,'B');oval(x,y+1,9,2,'s');rect(x-5,y+1,6,1,'q');for(let [u,v,c] of [[-9,-1,'e'],[6,0,'l'],[1,2,'f']])rect(x+u,y+v,4,2,c)}
 }
 function finishTidy(k){
- let [,act,,gives]=tidyKinds[k],g=yard(),[x,y]=tidySpot(k),room=gives&&yardHas(gives)<BASKET;if(tidyNow()!==k)return false;
+ let [,act,,gives]=tidyKinds[k],g=yard(),[x,y]=tidySpot(k),room=gives&&yardHas(gives)<basketMost();if(tidyNow()!==k)return false;
  g.tidy=jobDay();if(room)g.basket[gives]=yardHas(gives)+1;gain('jobs');yardPop(act,x,y,9);notify(room?'All tidy. '+thingNames[gives]+' +1':'All tidy');save();return true
 }
 function tidyWork(k){
@@ -191,7 +191,6 @@ function farWork(k){
  let q=project(k),[,act]=stepNow(k);
  return {key:'far '+k+q.n,act,need:act==='fill'?0:k==='path'||k==='lights'?170:k==='pond'?150:120,box:act==='fill'?(([x,y])=>k==='bath'?[x-20,y-33,40,18]:[x-38,y-17,76,42])(farSpot(k)):farBox(k),
  ready(){
- if(builtToday(k)){notify('More to do here from 5 am');return false}if(!jobsReady())return false;
  if(!stepPaid(k)){projectID=k;show('project');return false}return true
  },done:()=>buildStep(k),
  paint(){let g=farBook(),was=g[k];g[k]={...q,n:q.n+1};try{paintFar()}finally{if(was)g[k]=was;else delete g[k]}}}
@@ -251,14 +250,13 @@ function farEnd(){
  if(tidy&&!panel&&workNow()?.work.key!=='tidy '+tidy){let [x,y]=tidySpot(tidy),v=y+(tidy==='water'?-19:-20)+round(sin(T*3+x));box(x-7,v-7,14,14,'k');box(x-6,v-6,12,12,'m');spr(tidy==='water'?'drop':'rakeTool',x,v)}
  for(let k of projectIds){
  if(built(k)||farShut(k)||panel||workNow()?.work.key==='far '+k+project(k).n)continue;
- let [x,y]=farSpot(k),ready=canWork(k),u=k==='path'?pathX(.9):k==='lights'?pathX(.28):x,v=k==='path'?farY(.9):k==='lights'?farY(.28):y+(k==='pond'?26:k==='bath'?20:14);
- if(!ready){if(builtToday(k)){box(u-8,v-8,16,16,'k');box(u-7,v-7,14,14,'p');spr('clockIcon',u,v)}continue}
+ let [x,y]=farSpot(k),u=k==='path'?pathX(.9):k==='lights'?pathX(.28):x,v=k==='path'?farY(.9):k==='lights'?farY(.28):y+(k==='pond'?26:k==='bath'?20:14);
  v+=round(sin(T*3+x));box(u-9,v-9,18,18,'k');box(u-8,v-8,16,16,stepPaid(k)?'h':'g');spr(stepPaid(k)?stepIcon(k):'basketTrap',u,v)
  }
- let left=yardLeft(),v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');txt(left?left+(left===1?' job':' jobs'):'Rest',X+15,v+7,'w');
+ let v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');gardenBar(X+3,X+27,v);
  btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+30,v+1,62,18,()=>{guestSide=null;if(callersNew()){(state.yard.told??={}).callers=true;save();return show('callers')}show('guests')},'gold');if(callersNew())callMark(X+84,v-7,'New');
  if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew()||usefulNew())callMark(X-43,31,'New')}
- gardenHelp('farhelp');yardSign();showPops();showTool();nav()
+ gardenHelp('farhelp');yardSign();showPops();showTool();tierCheck();nav()
 }
 // ---- Pages.
 function openProject(k){projectID=k;show('project')}
@@ -286,33 +284,33 @@ function projectView(){
  if(c.free)txt('This step is free. Do it by hand.',X,v+3,'b'),v+=20;
  else{let a=c.coins?[['coin',state.coins,c.coins]]:[];for(let t in c.things)a.push([t,yardHas(t),c.things[t]]);let w=floor((170-(need-1)*2)/need);
  a.forEach(([icon,have,want],i)=>{let u=x+i*(w+2),ok=have>=want||q.paid;frame(u,v,w,30,ok?'w':'p','d','h');spr(icon,u+15,v+15);txt(icon==='coin'?want+' coins':thingNames[icon]+' x'+want,u+29,v+5,'b','left');txt(q.paid?'Ready':'Have '+have,u+29,v+17,ok?'j':'r','left')});v+=38}
- let today=builtToday(k),jobs=yardLeft(),pay=!stepPaid(k);
- if(pay&&!today&&jobs&&canPay(k))btn('Get it ready',x,v,170,27,()=>{if(payStep(k)){farOn=true;dismiss();notify(workActs[step[1]][1])}},'green',p.icon);
- else if(!pay&&!today&&jobs)btn('Do it by hand',x,v,170,27,()=>{farOn=true;scene='yard';dismiss();notify(workActs[step[1]][1])},'green',stepIcon(k));
- else textBlock(today?'That was enough here for one day. Come back from 5 am.':!jobs?'All of today\'s garden jobs are done. Come back from 5 am.':c.coins>state.coins?'You need a few more coins for this.':'Clear plots in the garden to fill your basket.',X,v+4,160,'c');
+ let pay=!stepPaid(k);
+ if(pay&&canPay(k))btn('Get it ready',x,v,170,27,()=>{if(payStep(k)){farOn=true;dismiss();notify(workActs[step[1]][1])}},'green',p.icon);
+ else if(!pay)btn('Do it by hand',x,v,170,27,()=>{farOn=true;scene='yard';dismiss();notify(workActs[step[1]][1])},'green',stepIcon(k));
+ else textBlock(c.coins>state.coins?'You need a few more coins for this.':toClear()?'Clear plots in the garden to fill your basket.':'The wild corner by the shop grows more every two days.',X,v+4,160,'c');
  btn('Done',x,v+31,170,24,dismiss,'gold')
 }
 function projectsView(){
- let y=modalBox(327,'Garden projects'),x=X-85;textBlock('Build them in any order. Each takes one garden job a day.',X,y,166,'c');
+ let y=modalBox(327,'Garden projects'),x=X-85;textBlock('Build them in any order, and take as long as you like.',X,y,166,'c');
  projectIds.forEach((k,i)=>{
  let p=projects[k],n=project(k).n,all=p.steps.length,v=y+25+i*38,over=built(k),shut=farShut(k);frame(x,v,170,36,over?'#e4efbf':shut?'p':'w','d','h');spr(shut?'lock':p.icon,x+15,v+18);txt(p.name,x+30,v+6,shut?'c':'j','left');
  if(!shut)for(let q=0;q<all;q++){let u=x+164-(all-q)*9;rect(u,v+7,8,6,'k');rect(u+1,v+8,6,4,q<n?'m':'p')}
- txt(shut?'Finish the '+projects[p.needs].name.toLowerCase()+' first':over?'Finished. Tap to change its look':(builtToday(k)?'From 5 am: ':'Next: ')+stepNow(k)[0].toLowerCase(),x+30,v+21,'b','left');
+ txt(shut?'Finish the '+projects[p.needs].name.toLowerCase()+' first':over?'Finished. Tap to change its look':'Next: '+stepNow(k)[0].toLowerCase(),x+30,v+21,'b','left');
  hit(p.name,x,v,170,36,()=>openProject(k))});
  btn('Done',x,y+257,170,27,dismiss)
 }
 function newFarView(){
  let y=modalBox(312,'The far end'),x=X-85;frame(x,y,170,60,'#4c7a3c','j','l');yardGrass(X-56,y+36,54,36,44,true);yardGrass(X+58,y+36,50,36,45,true);spr('blackBird',X-12,y+26,2);spr('hawkerFly',X+24,y+30,1);
- [['rakeTool','Beyond the plots is a corner that nobody has looked after. There is room here to build.'],['rock','Pick a project, such as a path, a pond or a bug hotel. Do a step a day on each, by hand.'],['basketTrap','Some steps use coins and things from your garden basket.'],['blackBird','Each one you finish brings new wild guests.']].forEach(([k,s],i)=>{let v=y+66+i*42;frame(x,v,170,39,'w','d','h');spr(k,x+16,v+19);textBlock(s,x+32,v+4,134,'b','left',10)});
+ [['rakeTool','Beyond the plots is a corner that nobody has looked after. There is room here to build.'],['rock','Pick a project, such as a path, a pond or a bug hotel. Do each step by hand.'],['basketTrap','Some steps use coins and things from your garden basket.'],['blackBird','Each one you finish brings new wild guests.']].forEach(([k,s],i)=>{let v=y+66+i*42;frame(x,v,170,39,'w','d','h');spr(k,x+16,v+19);textBlock(s,x+32,v+4,134,'b','left',10)});
  btn('Take a look',x,y+239,170,29,dismiss,'green','leaf')
 }
 function farHelpView(){
  let y=modalBox(335,'Far end help'),own=canArrange();
- helpRows(y,[['rakeTool','Working','Rub, swipe or hold on a marked place to do its step.'],['clockIcon','One step a day','Each project can be worked on again from 5 am.'],['basketTrap','What you need','A basket marker means that a step needs coins or things.'],['robinBird','Guests','Finish a project and look out for who comes.'],['heart','No hurry','There may be one small thing to tidy. It can always wait.'],['gem','Arrange',own?'Move things about, add pieces, and change the style.':'Finish a project, and you can make this end your own.',!own]]);
+ helpRows(y,[['rakeTool','Working','Rub, swipe or hold on a marked place to do its step.'],['leaf','The bar','Each step fills it. It brings a gift at every stage.'],['basketTrap','What you need','A basket marker means that a step needs coins or things.'],['robinBird','Guests','Finish a project and look out for who comes.'],['heart','No hurry','There may be one small thing to tidy. It can always wait.'],['gem','Arrange',own?'Move things about, add pieces, and change the style.':'Finish a project, and you can make this end your own.',!own]]);
  btn('Done',X-85,y+263,170,27,dismiss)
 }
-// Once each day a project can go on, while there is something ready to do it with.
-const farCalls=()=>farOpen()&&state.yard.far?projectIds.filter(k=>canWork(k)&&project(k).n&&(stepPaid(k)||canPay(k))).length:0;
+// Projects that have been started and can go on. They stop asking once any work has been done outside that day.
+const farCalls=()=>farOpen()&&state.yard.far&&state.yard.day!==jobDay()?projectIds.filter(k=>canWork(k)&&project(k).n&&(stepPaid(k)||canPay(k))).length:0;
 function validFar(g,nat){
  return (g.tidy==null||typeof g.tidy==='string')&&(g.far==null||typeof g.far==='object'&&Object.entries(g.far).every(([k,q])=>Object.hasOwn(projects,k)&&q&&nat(q.n,projects[k].steps.length)&&(q.day==null||typeof q.day==='string')&&(q.paid==null||q.paid===true)&&(q.off==null||q.off===true&&k==='lights')&&(q.look==null||nat(q.look,projects[k].looks.length-1))))
 }

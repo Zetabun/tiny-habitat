@@ -33,11 +33,13 @@ art('plantPot','kkkkkkkkkkkkk kfeeeedddddck kkkkkkkkkkkkk .kfeedddddck. .kfeeddd
 const findChance=()=>(.25+.1*wildFor(1)+(isOut('logpile')?LOGLUCK:0))*(seasonOf()===3?.5:1);
 function hideCritter(n=now(),rnd=Math.random){
  let g=state.yard,day=yardDay(n);if(!g||practice||g.look===day)return;
- let first=!g.look,open=g.plots.map((p,i)=>i).filter(i=>yardJob(i)),sure=!g.found&&g.done>0;g.look=day;g.find=null;
+ let first=!g.look,rough=g.plots.map((p,i)=>i).filter(i=>yardJob(i)),sure=!g.found&&g.done>0;g.look=day;g.find=null;
+ // Once every plot is clear, the flowers in them are somewhere to hide as well.
+ let open=toClear()?rough:[...rough,...dugPlots().filter(i=>!bedAt(i)&&i!==crowPlot())];
  // Nobody hides on the first visit, which has plenty to show already. The first find after that is certain.
  if(first||!open.length||!sure&&rnd()>=findChance())return;
- let wild=open.filter(i=>wildPlots.includes(i)),from=wild.length&&rnd()<.6?wild:open,plot=from[floor(rnd()*from.length)],list=yardDwellers[yardJob(plot)];
- g.find={plot,at:yardJob(plot),critter:rollCritter(list[floor(rnd()*list.length)],moonChance())}
+ let wild=open.filter(i=>wildPlots.includes(i)),from=wild.length&&rnd()<.6?wild:open,plot=from[floor(rnd()*from.length)],at=yardJob(plot)||'cut',list=yardDwellers[at];
+ g.find={plot,at,critter:rollCritter(list[floor(rnd()*list.length)],moonChance())}
 }
 let foundPet=null,foundFor=null;
 function yardFind(){let f=state.yard?.find;if(!f)return null;if(foundFor!==f){foundFor=f;foundPet=makePet(f.critter,now())}return foundPet}
@@ -81,7 +83,7 @@ function potUp(i,k,n=now()){
  (g.pots??=[null,null])[i]={k,at:floor(n)};fx('leaves');save();return true
 }
 function liftPot(i){
- let g=state.yard;if(!potReady(i))return false;let k=g.pots[i].k;if(yardHas(k)>=BASKET){notify('Your basket has enough of those');return false}
+ let g=state.yard;if(!potReady(i))return false;let k=g.pots[i].k;if(yardHas(k)>=basketMost()){notify('Your basket has enough of those');return false}
  g.pots[i]=null;returnGathered(k);g.grown=(g.grown||0)+1;fanfare('star');save();return k
 }
 // z is the drawing size: 1 beside the door, 3 on its page.
@@ -115,7 +117,7 @@ function pottingView(){
 }
 // ---- Help. Two messages, each shown until it is answered once, then never again. A critter comes before the pots, so they never pile up.
 // Someone who has already met a critter or used a pot is told nothing.
-const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is clear, and rare seeds have come. Tap to see.','seedPacket'],arrange:['','gem'],useful:['','leaf'],callers:['','leaf']};
+const yardNotes={find:['Something is rustling. Tap it to see who is there.','Snail'],pots:['The pots by the door are ready. Tap one to grow a plant.','plantPot'],far:['There is an old gate behind the plots. Tap to see what is there.','rakeTool'],beds:['Every plot is ready, and rare seeds have come. Tap to see.','seedPacket'],arrange:['','gem'],useful:['','leaf'],callers:['','leaf'],free:['','leaf']};
 const yardNote=()=>{let g=state.yard;return !g?'':g.find&&!g.found&&!g.told?.find?'find':potsOpen()&&!g.pots&&!g.told?.pots?'pots':farOpen()&&!g.far?'far':bedsOpen()&&!g.beds?'beds':''};
 function seeYard(k){if(k==='far')return openFar();if(k==='beds')return openRarePlot(bedPlots[0]);(state.yard.told??={})[k]=true;save();if(k==='find'){let p=yardFind();if(p)revealSound(p,true,!state.known.includes(p.kind))}show(k==='find'?'yardfind':'potting')}
 function noteStrip(){
@@ -127,12 +129,12 @@ function noteStrip(){
 }
 function yardHelpView(){
  let y=modalBox(334,'Garden help'),pots=potsOpen(),crows=crowsCome(),beds=bedsOpen(),x=X-85;
- helpRows(y,[['snip','Jobs','Clear plots by hand. You get '+YARDJOBS+' new jobs at 5 am.'],
+ helpRows(y,[['snip','Jobs','Clear plots by hand, then dig them over. See what is there.'],
  ['basketTrap','Basket','Free to use in your tanks, but never sold.'],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
  ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
- ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
- ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':'Clear all nine plots for the first seeds.',!beds]]);
+ ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':plotsClear()>=CROWPLOTS?'Something watched you work. Look again tomorrow.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
+ ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':byMorning()&&!looseCount()&&plotsClear()>=BEDPLOTS?'Every plot is ready. The first seeds come tomorrow.':'Clear and dig all nine plots for the first seeds.',!beds]]);
  if(canArrange()){btn('Garden style',x,y+262,84,28,()=>openYardShop(4),'gold');btn('Done',x+86,y+262,84,28,dismiss)}else btn('Done',x,y+262,170,28,dismiss)
 }
 const potTip=()=>!menuShut('Garden')&&potCalls()?[['A plant in the garden is ready to lift out of its pot. Tap here to go outside.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()}]]:[];

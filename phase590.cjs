@@ -24,7 +24,7 @@ function run(){
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  const all=(n,k)=>[...Array(n).keys()].map(k||(i=>i));
- function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0)p.n=3});return t}
+ function outside(n=9){let t=resident('Snail');t.pet=null;state.coins=500;openYard();dismiss();state.yard.plots.forEach((p,i)=>{if(!wildPlots.includes(i)&&n-->0){p.n=3;(state.yard.dug??=[]).push(i)}});state.yard.tier=state.yard.tierSeen=gardenTier();return t}
  const same=x=>()=>x;
  // They wait until there is open ground, say so once, and a first visit explains them.
  {outside(CROWPLOTS-1);assert(!crowsCome());assert.equal(crowTip().length,0);assert(!has('Meet the crows'));outside(CROWPLOTS);assert(crowsCome());assert.equal(crowTip().length,1);crowTip()[0][1]();assert.equal(scene,'yard');assert.equal(panel,'crows');assert.equal(crowTip().length,0);every(layout);assert(sees('Wary'));assert(sees('mealworms once a day'));dismiss();tap('Meet the crows');assert.equal(panel,'crows');ok();console.log('Arrival passed')}
@@ -38,7 +38,7 @@ function run(){
  clock+=DAY;feedCrows(clock,same(0));let due=q.due;clock+=1000;q.day='';feedCrows(clock,same(0));assert.equal(q.due,due);ok();console.log('Finds passed')}
  // Each kind of find gives what it says.
  {for(let g of [{t:'coins',n:7},{t:'coins',n:25},{t:'twig',id:'twigs'},...Object.keys(crowGifts).map(id=>({t:'tank',id})),...trinkets.map(a=>({t:'treasure',id:a[0]}))]){let t=outside();crowBook();state.crows.wait=copy(g);state.crows.due=clock;state.yard.basket={};let c=state.coins;ok();tap('See what the crows left');assert.equal(state.coins-c,g.n||0);if(g.id&&g.t!=='treasure')assert.equal(yardHas(g.id),1);every(layout);ok();tap('Thank you!')}
- {outside();state.yard.basket={twigs:BASKET};crowBook().wait={t:'twig',id:'twigs'};state.crows.due=1;takeGift();assert.equal(yardHas('twigs'),BASKET)}console.log('Every find passed')}
+ {outside();state.yard.basket={twigs:basketMost()};crowBook().wait={t:'twig',id:'twigs'};state.crows.due=1;takeGift();assert.equal(yardHas('twigs'),basketMost())}console.log('Every find passed')}
  // Tank gifts are placed for free, go back to the basket, and are never for sale in either direction.
  {let t=outside();build(t,'soil',...all(20));for(let k of Object.keys(crowGifts)){state.yard.basket[k]=1;let c=state.coins;assert(!buy(t,k));assert(!aisleItems(3).includes(k),k+' is not in the shop');assert(ownedItems(t).includes(k));scene='home';openSupplies(k);every(layout);assert(!hits.some(h=>h.label.startsWith('Sell')));assert(place(t,k,9,clock),k);assert(t.cells[9].picked);assert(tw(stock[k][0])<=40,k);let s=stats(t);for(let [e,n] of Object.entries(furnishings[k][2]))assert(s[e]>=n);place(t,'pack',9,clock);assert.equal(yardHas(k),1);assert.equal(t.bag[k],0);assert.equal(state.coins,c);ok()}
  show('gathered');every(layout);assert(sees('from the crows'));dismiss();

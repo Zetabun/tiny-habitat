@@ -26,7 +26,7 @@ function run(){
  const ev=(x,y)=>({pointerId:1,button:0,buttons:1,pointerType:'touch',preventDefault(){},clientX:(x+.5)*390/W,clientY:(y+.5)*844/H});
  // A finger down, along a path, and up unless it is held.
  const finger=(path,hold)=>{draw();canvas.onpointerdown(ev(...path[0]));for(let i=1;i<path.length;i++)for(let q=1;q<=6;q++)canvas.onpointermove(ev(...path[i].map((v,j)=>path[i-1][j]+(v-path[i-1][j])*q/6)));if(!hold)lift(path.at(-1));draw()},lift=p=>canvas.onpointerup(ev(...p));
- const first=['path','bath','pond'],garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true}},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
+ const first=['path','bath','pond'],garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});let dug=digPlots.filter(i=>state.yard.plots[i].n>2);Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true,free:true},...dug.length?{dug}:{},done:1,tier:5,tierSeen:5},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
  const jobAt=(job,g)=>{let i=yardPlan.findIndex((a,j)=>a.includes(job)&&!wildPlots.includes(j)&&j>2&&j<9);g.plots[i].n=yardPlan[i].indexOf(job);return i};
  const strokes={cut:[[-24,-4],[0,4],[24,-4],[-8,0]],rake:[[-24,-4],[0,4],[24,-4],[-8,0]],pick:[[0,0],[26,-6]],lift:[[0,6],[0,-26]]};
  const ok1=()=>assert(valid(copy(state)),'state is valid');
@@ -35,20 +35,20 @@ function run(){
  move.lay=[[-18,4],[18,-18],[-18,4],[18,-18],[-18,4],[18,-18]];move.heap=[[-18,0],[18,2],[-18,4],[18,0],[-18,2],[18,4]];
  const later=['hotel','house','lights'],ids=copy(projectIds);let paid=[];{const og=gain;gain=(...a)=>{let v=og(...a);if(v)paid.push(a[0]);return v}}
  assert.deepEqual(ids,[...first,...later]);
- // ---- Building, by hand, a step a day.
+ // ---- Building, by hand.
  const base={path:{n:4,look:0}};
  for(let k of later){
-  let g=far(copy(base)),steps=projects[k].steps,day=0,spent=0;state.coins=500;g.basket={grass:6,leaves:6,twigs:6,moss:6};paid=[];
+  let g=far(copy(base)),steps=projects[k].steps,spent=0;state.coins=500;g.basket={grass:6,leaves:6,twigs:6,moss:6};paid=[];
   for(let [name,act,coins=0,things={}] of steps){
    g.tidy=jobDay();let [x,y]=farSpot(k),n=project(k).n;quiet();scene='yard';farOn=true;
    if(coins||keys(things).length){finger([[x,y]]);assert.equal(panel,'project',k+' '+name);every(layout);assert.equal(has(projects[k].looks[1]),n===firstLay(k),'The look is picked once');let had=state.coins,bag=copy(g.basket);tap('Get it ready');assert.equal(had-state.coins,coins);for(let t in things)assert.equal(bag[t]-g.basket[t],things[t]);assert(!payStep(k));spent+=coins;until=0;ok1()}
-   let used=yardLeft();finger(move[act].map(([u,v])=>[x+u,y+v]));assert.equal(project(k).n,n+1,k+': '+name);assert.equal(yardLeft(),used-1);T+=.3;every(layout);T+=2;assert(!buildStep(k));day++;clock=noon+day*DAY;ok1()
+   finger(move[act].map(([u,v])=>[x+u,y+v]));assert.equal(project(k).n,n+1,k+': '+name);T+=.3;every(layout);T+=2;ok1()
   }
   assert(built(k));assert.equal(spent,{hotel:20,house:30,lights:40}[k]);assert.equal(state.coins,500-spent);assert.deepEqual(paid.filter(a=>a==='build'),['build']);
   openProject(k);for(let s of projects[k].looks){tap(s);every(layout);ok1()}assert.equal(farLook(k),2);dismiss()
  }
  // ---- The lights wait for the path, and every page says so.
- {let g=far({path:{n:3}});g.basket={moss:3};assert(farShut('lights'));assert(!canWork('lights'));assert(!payStep('lights'));assert(!buildStep('lights'));look();assert(!hits.some(h=>h.label.startsWith('Garden lights')));show('projects');assert(sees('Finish the garden path first'));every(layout);tap('Garden lights');assert(sees('Finish the garden path first'));assert(!has('Do it by hand')&&!has('Get it ready'));every(layout);assert.equal(farCalls(),1,'Only the path');g.far.path.n=4;assert(!farShut('lights'));assert(canWork('lights'));tap('Do it by hand')}
+ {let g=far({path:{n:3}});g.basket={moss:3};assert(farShut('lights'));assert(!canWork('lights'));assert(!payStep('lights'));assert(!buildStep('lights'));look();assert(!hits.some(h=>h.label.startsWith('Garden lights')));show('projects');assert(sees('Finish the garden path first'));every(layout);tap('Garden lights');assert(sees('Finish the garden path first'));assert(!has('Do it by hand')&&!has('Get it ready'));every(layout);assert.equal(farCalls(),1,'Only the path');g.far.path.n=4;assert(!farShut('lights'));assert(canWork('lights'));assert(stepPaid('lights'));tap('Do it by hand')}
  // On after sunset, off by a touch, kept in the save, and moths only come to the dark.
  {const night=new Date(2026,5,14,23,30).getTime(),lit={path:{n:4},lights:{n:3}};far(copy(lit));state.yard.tidy=jobDay(night);clock=night;state.yard.tidy=jobDay();assert(lightsOn());assert(!guestsHere(true).filter(k=>yardGuests[k][1]()).includes('Elephant hawk-moth'));every(layout);until=0;tap('Garden lights');assert(!lightsOn());assert.equal(project('lights').off,true);assert.equal(toast,'Lights off');ok1();every(layout);assert(guestsHere(true).filter(k=>yardGuests[k][1]()).includes('Elephant hawk-moth'));
  openProject('lights');assert(sees('Lights are off'));every(layout);tap('Garden lights switch');assert(lightsOn());assert.equal(project('lights').off,undefined);assert(sees('Lights are on'));every(layout);dismiss();clock=noon;tap('Garden lights');until=0;tap('Garden lights');assert.equal(toast,'Lights on after sunset');
@@ -59,15 +59,15 @@ function run(){
  for(let [k,m,h] of [['Red mason bee',3,13],['Seven-spot ladybird',9,13],['Hedgehog',6,23],['Elephant hawk-moth',6,23]]){who(m,h);for(let q of guestsHere(true))if(q!==k)state.yard.seen[q]=clock;paid=[];T=22*9+.5;for(let q=0;q<9;q++){T+=1.37;every(layout)}tap('Look at the '+k.toLowerCase());assert.equal(panel,'guest');assert(sees(k));every(layout);meetGuest(k);assert.deepEqual(paid.filter(a=>a==='guest'),['guest']);tap('Garden guests');tap('More guests');assert(has(k)||(tap('More guests'),has(k)),k);every(layout);tap('By the shop');assert(!has('More guests'));every(layout);ok1()}}
  // No hint gives a name away, and every hint and fact stays in its box.
  {far(copy(base));guestSide=true;guestPage=0;show('guests');for(let q=0;q<3;q++){every(layout);let s=look();for(let k of guestsHere(true))assert(!s.includes(k),k);tap('More guests')}for(let k of guestsHere(true)){assert(wrap(yardGuests[k][2],134).length<3,k+' hint');assert(wrap(yardGuests[k][3],164).length<5,k+' fact')}}
- // ---- One small thing to tidy. Nothing until something is built, one a day, no job used, no coins, and no harm in leaving it.
+ // ---- One small thing to tidy. Nothing until something is built, one a day, no coins, and no harm in leaving it.
  {let g=far({});assert.equal(tidyNow(),'');g.far={path:{n:3},pond:{n:4}};assert.equal(tidyNow(),'');
  for(let k of keys(tidyKinds)){
-  let [need,act,label,gives]=tidyKinds[k];g=far({[need]:{n:projects[need].steps.length}});g.tidy='';g.basket={};delete g.crow;assert.equal(tidyNow(),k);every(layout);for(let q of guestsHere(true))g.seen[q]=clock;T=22*4+2;let [x,y]=tidySpot(k),c=state.coins,left=yardLeft();paid=[];draw();assert(has(label));
+  let [need,act,label,gives]=tidyKinds[k];g=far({[need]:{n:projects[need].steps.length}});g.tidy='';g.basket={};delete g.crow;assert.equal(tidyNow(),k);every(layout);for(let q of guestsHere(true))g.seen[q]=clock;T=22*4+2;let [x,y]=tidySpot(k),c=state.coins;paid=[];draw();assert(has(label));
   if(act==='fill'){finger([[x,y]],true);updateDrag(x,y);clock+=1300;updateDrag(x,y);lift([x,y])}else finger([[x-22,y],[x+22,y+2],[x-22,y+4],[x+22,y],[x-22,y+3],[x+22,y]]);
-  assert.equal(g.tidy,jobDay(),k);assert.equal(tidyNow(),'');assert.equal(state.coins,c);assert.equal(yardLeft(),left);assert.equal(gives?yardHas(gives):0,gives?1:0);assert.deepEqual(paid.filter(a=>a!=='card'),['jobs']);assert(!has(label));assert(!finishTidy(k));ok1();every(layout);
+  assert.equal(g.tidy,jobDay(),k);assert.equal(tidyNow(),'');assert.equal(state.coins,c);assert.equal(gives?yardHas(gives):0,gives?1:0);assert.deepEqual(paid.filter(a=>a!=='card'),['jobs']);assert(!has(label));assert(!finishTidy(k));ok1();every(layout);
   clock=new Date(2026,6,9,4,50).getTime();assert.equal(tidyNow(),'');clock=new Date(2026,6,9,5,5).getTime();assert.equal(tidyNow(),k);clock+=60*DAY;let was=JSON.stringify(g.far);every(layout);assert(tidyNow());assert.equal(JSON.stringify(g.far),was,'Time away changes nothing built');
   // A full basket still lets it be tidied.
-  if(gives){g.basket[gives]=BASKET;assert(finishTidy(tidyNow()));assert.equal(yardHas(gives),BASKET);assert.equal(toast,'All tidy')}clock=noon
+  if(gives){g.basket[gives]=basketMost();assert(finishTidy(tidyNow()));assert.equal(yardHas(gives),basketMost());assert.equal(toast,'All tidy')}clock=noon
  }
  // A bird that is new comes before topping up its bath, and one already met does not get in the way.
  {far({bath:{n:4}});T=22*4+2;let top=()=>{draw();let [x,y]=tidySpot('water');return hits.findLast(h=>x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h).label};assert.equal(top(),'Look at the blackbird');state.yard.seen.Blackbird=clock;assert.equal(top(),'Top up the bird bath')}

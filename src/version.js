@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.95.4';
+const VERSION='0.96.0';
 const CHANGES=[
+ ['0.96.0','Under the garden',[
+  'No more daily limit in the Back Garden. Clear and build for as long as you like.',
+  'Something is hidden under every plot. Dig over the loose soil to find it.',
+  'A new garden bar fills up as you work, with a gift at each of its five stages.',
+  'The garden comes to life as you go. Gardens already under way get their gifts now.']],
  ['0.95.4','Chins up',[
   'Everyone in the shop has a neat, rounded chin now, and so does your shopkeeper.',
   'Your shopkeeper\'s arms join up properly when they lean on the counter.']],

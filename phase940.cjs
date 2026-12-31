@@ -26,7 +26,7 @@ function run(){
  const rows=()=>boardRows().map(a=>a[2]),row=s=>boardRows().find(a=>a[2].includes(s)),nap=()=>{state.intro.today=clock;quiet();draw();quiet();return state.tanks[0]};
  const ready=(...k)=>{if(watching)watchMode(false);shop(...k);return nap()},wealth=()=>[state.coins,state.xp??0,state.rep].join();
  // [name, set it up, words on the board, group, what is open afterwards]. The board must say it, and the tap must get there.
- const far={path:{n:4},bath:{n:4},pond:{n:5}},yardOut=(n=3,o={})=>{yard();state.yard.plots.forEach(p=>{p.n=n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true,arrange:true,useful:true,callers:true},tidy:jobDay()},o);return state.yard};
+ const far={path:{n:4},bath:{n:4},pond:{n:5}},yardOut=(n=3,o={})=>{yard();state.yard.plots.forEach(p=>{p.n=n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true,arrange:true,useful:true,callers:true,free:true},tidy:jobDay(),dug:n>2?copy(digPlots):[],tier:5,tierSeen:5},o);return state.yard};
  const snare=(o={})=>{let w=wildStock();w.set=null;w.traps[0]=true;w.bait[0]=3;assert(setTrap(0,0,0,clock,()=>.3));let p=w.set;p.start=clock-HR;p.due=clock+HR;delete p.dawn;delete p.short;delete p.quick;return Object.assign(p,o)};
  const pal=o=>caughtOne('Frog',o),cases=[
   ['hungry',t=>t.pet.food=10,'Moss is hungry.','need',()=>panel==='care'],
@@ -44,7 +44,8 @@ function run(){
   ['carrier',()=>{pal()},'A frog in your carrier can move in.','wait',()=>panel==='carrier'],
   ['crows',()=>{yardOut();crowBook();state.crows.wait={t:'coins',n:5};state.crows.due=clock-1},'The crows have left you something.','wait',()=>scene==='yard'&&!farOn],
   ['compost',()=>{let g=yardOut(3,{far:copy(far)});g.lay={at:{},items:[{k:'compost',x:62,v:470}],own:{compost:1},on:[0,0,0],has:[]};g.heap={n:HEAPFILL,at:clock-HEAPTIME-1,lots:0}},'The compost is ready.','wait',()=>farOn&&panel==='heap'],
-  ['garden jobs',()=>yardOut(0),' garden jobs left for today.','try',()=>scene==='yard'&&!farOn],
+  ['loose soil',()=>yardOut(3,{dug:[0]}),'Something is under the loose soil in the garden.','try',()=>scene==='yard'&&!farOn],
+  ['garden jobs',()=>yardOut(0),'Clear a plot in the garden.','try',()=>scene==='yard'&&!farOn],
   ['goals',()=>0,'Today\'s goals: 0 of 3.','try',()=>panel==='goals'],
   ['goal done',()=>{let [id,,n]=openGoals()[0];ledger().counts[id]=n},'You have finished a goal. Collect your reward!','wait',()=>panel==='goals'],
   ['watch',()=>0,'Sit and watch Moss.','try',()=>watching],

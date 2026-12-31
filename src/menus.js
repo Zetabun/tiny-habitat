@@ -70,7 +70,7 @@ const credits=[
  ['British lists',['We checked these against the GB Red List data of June 2026, used under the Open Government Licence v3.','Contains JNCC/NE/NRW/NatureScot data © copyright and database right 2026.','The lists are the work of Amphibian and Reptile Conservation, British Arachnological Society, British Myriapod and Isopod Group, Butterfly Conservation and the Mammal Society.']],
  ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon and INPN in France.']],
  ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL and ZSL.','For the Back Garden: Barn Owl Trust, British Dragonfly Society, British Hedgehog Preservation Society, Buglife, GWCT, Plantlife, RHS, Scottish Wildlife Trust, UKMoths, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC, BSBI, Garden Organic, Oxford University and RHS.']],
- ['Crows, burrows, finds',['For the crows: Audubon, the National Wildlife Federation and the University of Washington.','For the burrows: Mammal Society, Orthoptera Recording Scheme, University of Lancashire and USDA.','For the finds: British Geological Survey, Natural History Museum, Florida Museum and Portable Antiquities Scheme.']],
+ ['Crows, burrows, finds',['For the crows: Audubon, the National Wildlife Federation and the University of Washington.','For the burrows: Mammal Society, Orthoptera Recording Scheme, University of Lancashire and USDA.','For the finds: British Geological Survey, Natural History Museum, Florida Museum, Portable Antiquities Scheme, Museum of Gloucester and Science Museum Group.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and your wild patches are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
 function creditsView(){
@@ -95,7 +95,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(crowGift()||potCalls()||yardLeft()&&bedCalls()||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(crowGift()||potCalls()||bedCalls()||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
  if(!helped()&&caller()>=0)out.add('Counter');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
@@ -204,7 +204,7 @@ function nextGoal(){
  if(state.reserve){
  let q=followed(),a=q&&candidate(q);
  if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:pins.filter(b=>met(b.kind)).length,of:pins.length,icon:'leaf',go:()=>show('wild')};
- if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more healthy '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
+ if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
  }
  let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishTrap',go:book});
  if(wetNext(5))return water(5);

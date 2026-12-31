@@ -26,7 +26,7 @@ function run(){
  const ev=(x,y)=>({pointerId:1,button:0,buttons:1,pointerType:'touch',preventDefault(){},clientX:(x+.5)*390/W,clientY:(y+.5)*844/H});
  // A finger down, along a path, and up unless it is held.
  const finger=(path,hold)=>{draw();canvas.onpointerdown(ev(...path[0]));for(let i=1;i<path.length;i++)for(let q=1;q<=6;q++)canvas.onpointermove(ev(...path[i].map((v,j)=>path[i-1][j]+(v-path[i-1][j])*q/6)));if(!hold)lift(path.at(-1));draw()},lift=p=>canvas.onpointerup(ev(...p));
- const first=['path','bath','pond'],garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true}},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
+ const first=['path','bath','pond'],garden=(n=0,o={})=>{shop('Snail');yard();state.yard.plots.forEach((p,i)=>{p.n=typeof n==='function'?n(i):n;p.at=clock});let dug=digPlots.filter(i=>state.yard.plots[i].n>2);Object.assign(state.yard,{look:yardDay(),told:{find:true,pots:true,far:true,free:true},...dug.length?{dug}:{},done:1,tier:5,tierSeen:5},o);openYard();state.yard.find=null;panel='';until=0;return state.yard},plot=i=>plotPoint(i);
  const jobAt=(job,g)=>{let i=yardPlan.findIndex((a,j)=>a.includes(job)&&!wildPlots.includes(j)&&j>2&&j<9);g.plots[i].n=yardPlan[i].indexOf(job);return i};
  const strokes={cut:[[-24,-4],[0,4],[24,-4],[-8,0]],rake:[[-24,-4],[0,4],[24,-4],[-8,0]],pick:[[0,0],[26,-6]],lift:[[0,6],[0,-26]]};
  const ok1=()=>assert(valid(copy(state)),'state is valid');
@@ -44,9 +44,8 @@ function run(){
  {let g=garden(),i=jobAt('lift',g),n=g.plots[i].n,[x,y]=plot(i);finger([[x,y-4],[x,y+30]]);assert.equal(g.plots[i].n,n)}
  // One finger does one job, however far it goes.
  {let g=garden(),i=jobAt('cut',g),[x,y]=plot(i);finger([[x-24,y],[x+24,y],[x-24,y],[x+24,y],[x-24,y]]);assert.equal(g.used,1)}
- // Six a day, back at 5 in the morning. The seventh says when.
- assert.equal(YARDJOBS,6);
- {let g=garden();for(let q=0;q<6;q++)assert(workPlot(q));assert(!workPlot(7));let i=jobAt('cut',g),n=g.plots[i].n,[x,y]=plot(i);finger(strokes.cut.map(([u,v])=>[x+u,y+v]));assert.equal(g.plots[i].n,n);assert.equal(toast,RESTED);clock=new Date(2026,6,9,4,50).getTime();assert.equal(yardLeft(),0);clock=new Date(2026,6,9,5,5).getTime();assert.equal(yardLeft(),6)}
+ // As many as anybody likes in a day.
+ {let g=garden();for(let q=0;q<12;q++)assert(workPlot(q));let i=jobAt('cut',g),n=g.plots[i].n,[x,y]=plot(i);finger(strokes.cut.map(([u,v])=>[x+u,y+v]));assert.equal(g.plots[i].n,n+1)}
  // Every moment of every job draws at every size, with calm motion too.
  every(()=>{for(let calm of [false,true])for(let [job,path] of Object.entries(strokes)){let g=garden();state.comfort={calm};let i=jobAt(job,g),[x,y]=plot(i),half=path.length>2?path.slice(0,2):[path[0],path[0].map((v,j)=>v+(path[1][j]-v)*.4)];finger(half.map(([u,v])=>[x+u,y+v]),true);assert(down?.progress>0&&!down.spent,job);assert(workNow());layout();lift([x,y]);finger(path.map(([u,v])=>[x+u,y+v]));for(let q=0;q<9;q++){T+=.13;layout()}}delete state.comfort});
 
@@ -56,30 +55,28 @@ function run(){
  seeYard('far');assert(farOn);assert.equal(panel,'newfar');every(layout);assert(g.told.far);tap('Take a look');assert.equal(yardNote()==='far',false);assert(sees('Projects'));tap('Garden help');assert.equal(panel,'farhelp');every(layout);dismiss();tap('Back to the garden');assert(!farOn);tap('The far end');assert(farOn);assert.equal(panel,'');ok1();
  // It stays open if a plot is lost to an older save, and leaving by any door starts by the shop next time.
  g.plots.forEach(p=>p.n=0);assert(farOpen());openYard();assert(!farOn)}
- // ---- Building. One step a day for each, one garden job a step, paid for once, and never a coin back.
+ // ---- Building. Step after step, with no waiting, paid for once, and never a coin back.
  const far=(o={})=>{let g=garden(3,{far:o});farOn=true;return g},move={weed:[[-15,0],[15,2],[-15,4],[15,0],[-15,2],[15,4],[-15,0]],level:[[0,24],[0,-24],[4,24],[2,-24],[0,24]],dig:[[-24,0],[24,2],[-24,4],[24,0],[-24,2],[24,3]],lay:[[-20,20],[8,-20],[-6,20],[8,-20],[-6,20],[8,-20]]};
  let paid=[];{const og=gain;gain=(...a)=>{let v=og(...a);if(v)paid.push(a[0]);return v}}
  for(let k of first){
-  let g=far(),steps=projects[k].steps,day=0,spent=0;state.coins=500;g.basket={grass:6,leaves:6,twigs:6,moss:6};paid=[];
+  let g=far(),steps=projects[k].steps,spent=0;state.coins=500;g.basket={grass:6,leaves:6,twigs:6,moss:6};paid=[];
   for(let [name,act,coins=0,things={}] of steps){
    let [x,y]=farSpot(k),n=project(k).n,label=projects[k].name+': '+name;quiet();scene='yard';farOn=true;
    if(coins||Object.keys(things).length){
     // Touching the spot opens its page, which takes payment once.
     finger([[x,y]]);assert.equal(panel,'project');assert.equal(project(k).n,n);every(layout);let had=state.coins,bag=copy(g.basket);tap('Get it ready');assert.equal(had-state.coins,coins);for(let t in things)assert.equal(bag[t]-g.basket[t],things[t]);assert(!payStep(k));assert.equal(had-state.coins,coins);spent+=coins;until=0;ok1()
    }
-   let used=yardLeft();
    if(act==='fill'){finger([[x,k==='bath'?y-22:y+4]],true);assert(workNow());clock+=700;updateDrag(x,k==='bath'?y-22:y+4);layout();assert.equal(project(k).n,n);clock+=700;updateDrag(x,k==='bath'?y-22:y+4);lift([x,y])}
    else finger(move[act].map(([u,v])=>[x+u,y+v]));
-   assert.equal(project(k).n,n+1,label);assert.equal(yardLeft(),used-1);assert(!project(k).paid);T+=.3;every(layout);T+=2;
-   // No more here today, by hand or by any button.
-   assert(!buildStep(k));if(!built(k)){until=0;finger([[x,k==='path'?y:y+4]]);assert.equal(toast,'More to do here from 5 am');openProject(k);every(layout);assert(!has('Do it by hand')&&!has('Get it ready'))}
-   day++;clock=noon+day*DAY;ok1()
+   assert.equal(project(k).n,n+1,label);assert(!project(k).paid);T+=.3;every(layout);T+=2;
+   // The next step is ready at once, by hand or from its page.
+   if(!built(k)){openProject(k);every(layout);assert(has(stepPaid(k)?'Do it by hand':'Get it ready'));if(!stepPaid(k))assert(!buildStep(k))}else assert(!buildStep(k));ok1()
   }
   assert(built(k));assert.equal(state.coins,500-spent);assert.equal(spent,{path:25,bath:30,pond:45}[k]);assert.deepEqual(paid.filter(a=>a==='build'),['build']);assert(state.year.m['2026-07'].list.some(a=>a.t==='build'));
   dismiss();until=0;k==='path'?openProject('path'):tap(projects[k].name);assert.equal(panel,'project');for(let s of projects[k].looks){tap(s);every(layout);ok1()}assert.equal(farLook(k),2);dismiss()
  }
- // Not enough, and no jobs left, both say so. Paid steps keep.
- {let g=far({bath:{n:2}});state.coins=10;openProject('bath');assert(sees('You need a few more coins'));state.coins=50;assert(sees('Clear plots in the garden'));g.basket={grass:1};assert(payStep('bath'));assert.equal(state.coins,20);for(let i=0;i<6;i++)useJob();openProject('bath');assert(sees("All of today's garden jobs"));assert(!buildStep('bath'));assert(project('bath').paid);clock+=DAY;assert(buildStep('bath'));ok1()}
+ // Not enough says so, and so does an empty basket with nothing left to clear. Paid steps keep.
+ {let g=far({bath:{n:2}});state.coins=10;openProject('bath');assert(sees('You need a few more coins'));state.coins=50;assert(sees('The wild corner by the shop'));g.plots[0].n=1;assert(sees('Clear plots in the garden'));g.plots[0].n=3;g.basket={grass:1};assert(payStep('bath'));assert.equal(state.coins,20);assert(project('bath').paid);clock+=DAY;assert(buildStep('bath'));ok1()}
  // The page with all three, in every state.
  for(let n of [0,1,3,5]){far({path:{n:min(n,4)},bath:{n:min(n,4)},pond:{n}});show('projects');every(layout);for(let k of first){show('projects');tap(projects[k].name);assert.equal(projectID,k);every(layout)}}
  // Day, dusk, night and every season draw.
@@ -95,7 +92,7 @@ function run(){
  // Before the gate opens, the page is as it was.
  {garden();show('guests');assert(!has('By the shop'));every(layout)}
  // The garden calls once there is something ready to do, and not before anything is started.
- {let g=far({});assert.equal(farCalls(),0);g.far.path={n:1};assert.equal(farCalls(),1);g.far.path={n:2};state.coins=0;assert.equal(farCalls(),0);state.coins=90;assert.equal(farCalls(),1);g.far.path.day=jobDay();assert.equal(farCalls(),0)}
+ {let g=far({});assert.equal(farCalls(),0);g.far.path={n:1};assert.equal(farCalls(),1);g.far.path={n:2};state.coins=0;assert.equal(farCalls(),0);state.coins=90;assert.equal(farCalls(),1);g.day=jobDay();assert.equal(farCalls(),0,'Not after some work that day')}
  // ---- Saves. No far end is fine, and nonsense is not.
  {let g=far({pond:{n:2,day:'x',paid:true,look:1}});ok1();delete g.far;ok1();for(let bad of [{hut:{n:1}},{path:{n:5}},{path:{n:-1}},{path:{n:1.5}},{pond:{n:1,look:3}},{pond:{n:1,paid:1}},{pond:null},3]){g.far=bad;assert(!valid(copy(state)),JSON.stringify(bad))}}
 

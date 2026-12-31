@@ -72,7 +72,7 @@ const helpBook=[
   ['moss','Spreading','Grass, moss, clover and ferns creep over damp soil.'],
   ['feedplant','Compost','Three scraps make plant food in four hours. Find it in Care.'],
   ['snip','Cuttings','Take one from a grown pond plant, and plant it for free.',pondSeen()?'':'Fill a water tank first'],
-  ['seedPacket','Rare plants','Grow wild plants in trouble, and share their seed.',bedsOpen()?'':state.yard?'Clear all nine garden plots first':'Opens later, in your garden',()=>show('rareplants')]]],
+  ['seedPacket','Rare plants','Grow wild plants in trouble, and share their seed.',bedsOpen()?'':state.yard?'Clear and dig all nine plots first':'Opens later, in your garden',()=>show('rareplants')]]],
  ['Coins','coin',()=>[
   ['caller','Visitors','Help them for coins. Regulars have a story to follow too.',menuShut('Counter')],
   ['coin','Tips','Happy critters earn tips. High Charm earns more.',menuShut('Counter')],
@@ -88,11 +88,11 @@ const helpBook=[
   ['notepad','Surveys','Measure a wild catch, then let it go for coins.',menuShut('Surveys')],
   ['ribbon','Nature Weeks','A new theme every Monday, with three small steps.',state.weeks?.intro?'':state.known.length>4?SOON:'Find 5 species first']]],
  ['Garden','snip',()=>{let shut=menuShut('Garden'),yard=shut||(state.yard?'':'Visit your garden first');return [
-  ['snip','Clearing it up','Cut, rake and pull by hand. New jobs come at 5 am.',yard,()=>show('yardhelp')],
+  ['snip','Clearing it up','Cut, rake and pull by hand. Then dig for what is under it.',yard,()=>show('yardhelp')],
   ['trolley','What you gather','Free to use in your tanks, but never to sell.',yard],
   ['drop','The rain barrel','The one outside and the one by your counter are the same.',yard],
   ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()>=CROWPLOTS?'':'Clear some plots first')],
-  ['log','The far end','Build a pond, a bug hotel and more, one step a day.',yard||(farOpen()?'':'Clear more plots first'),()=>show('farhelp')],
+  ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':'Clear more plots first'),()=>show('farhelp')],
   ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':'Clear more plots first')]]}],
  ['Collecting','cardIcon',()=>[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],

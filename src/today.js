@@ -32,7 +32,7 @@ function boardRows(){
  if(crowGift())add('wait','crowStand','The crows have left you something.',openYard);
  if(potCalls())add('wait','plantPot','A plant is ready to lift from its pot.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()});
  if(isOut('compost')&&heapReady())add('wait','leaf','The compost is ready.',()=>{openYard();openFar();show('heap')});
- if(yardLeft()&&bedCalls())add('wait','snip','Rare plants need a visit.',openYard)
+ if(bedCalls())add('wait','snip','Rare plants need a visit.',openYard)
  }
  let dug=first(a=>digWaits(a.t)&&a.t.pet?.name);if(dug)add('wait','twigs',petName(dug.t.pet)+' has dug up something old.',atTank(dug.i,()=>goBelow(dug.t)));
  if(open('Goals')){
@@ -50,9 +50,10 @@ function boardRows(){
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
  let home=homeGoal();if(home)add('try',home.icon,home.s,home.go);
  if(open('Garden')&&state.yard){
- let fresh=[false,true].find(far=>(!far||farOpen()&&state.yard.far)&&guestsHere(far).some(k=>!state.yard.seen[k]&&yardGuests[k][1]())),left=yardLeft();
+ let fresh=[false,true].find(far=>(!far||farOpen()&&state.yard.far)&&guestsHere(far).some(k=>!state.yard.seen[k]&&yardGuests[k][1]()));
  if(fresh!=null)add('try','robinBird','Someone new may be about in the garden.',()=>{openYard();if(fresh)openFar()});
- if(left&&(farCalls()||state.yard.plots.some((p,i)=>p.n<3&&!wildPlots.includes(i))))add('try','snip',left+(left>1?' garden jobs':' garden job')+' left for today.',()=>{let far=farCalls()&&!state.yard.plots.some((p,i)=>p.n<3&&!wildPlots.includes(i));openYard();if(far)openFar()})
+ if(looseCount())add('try','trowel','Something is under the loose soil in the garden.',openYard);
+ else if(toClear())add('try','snip','Clear a plot in the garden.',openYard);else if(farCalls())add('try','rakeTool','A garden project can go on.',()=>{openYard();openFar()})
  }
  if(open('Map')&&weekOn()&&visitorsOut().length)add('try','paw','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
  if(open('Photos')&&introOpen('snaps')&&snapCount()<ROLL){let a=first(a=>a.t.pet?.name&&!napping(a.t.pet)&&snapNow(a.t).some(k=>k!=='act'&&k!=='toy'));if(a){let k=snapNow(a.t).find(k=>k!=='act'&&k!=='toy');add('try','camera','Photo challenge: "'+snaps[k][0]+'", with '+petName(a.t.pet)+'.',atTank(a.i,()=>startGame('photo')))}}

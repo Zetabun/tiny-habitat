@@ -35,7 +35,7 @@ art('ladysSlipper','.....kkk....... ....kbrbk...... ....kbrrk...... .kk.kbrbk.kk
 art('rareLeaves','......kk....... .....kmlk...... .kkk.kmljk.kkk. kmmlkkmlkkkmmlk .kmmlkmjkkmmljk ..kmljjjjjmljk. .kkkkjjjjjkkkk. kmmmlljjjllmmlk .kllljkkkjllljk ..kkkk...kkkk..');
 art('trowel','..........kk. .........kdek .........kedk ........kdek. .......kCkk.. ....kkkCk.... ...kDCCk..... ..kDCCBk..... .kDCCBBk..... kDCCBBk...... kCCBBk....... kCBkk........ .kk..........');
 art('seedPacket','.kkkkkkkkk. .kwwwwwwwk. .kkkkkkkkk. .khhhhhhhk. .khhFFhhhk. .khFgFhhhk. .khhFFhhhk. .khhhjhhhk. .khljjlhhk. .khhljhhhk. .khhhhhhhk. .kddddddDk. .kkkkkkkkk.');
-const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS),bedBook=()=>state.yard.beds??={at:0,plants:{}},
+const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&!byMorning()),bedBook=()=>state.yard.beds??={at:0,plants:{}},
 bedPlants=()=>state.yard?.beds?.plants||{},nextRare=()=>rareIds.find(k=>!bedPlants()[k]),bedAt=i=>keys(bedPlants()).find(k=>bedPlants()[k].plot===i),
 bedTime=k=>rarePlants[k][3]*DAY,packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
 seedRipe=k=>{let q=bedPlants()[k];return !!q&&q.s>2&&q.sent<PATCHES&&now()-q.at>=RIPEN},bedNeeds=k=>{let q=bedPlants()[k];return !!q&&q.s<3&&!q.fed},rareSafe=()=>keys(bedPlants()).filter(k=>bedPlants()[k].sent>=PATCHES).length;
@@ -49,15 +49,14 @@ function sowRare(i,n=now()){
  let k=nextRare();if(!packetIn()||!bedPlots.includes(i)||bedAt(i))return false;
  let g=bedBook();g.plants[k]={plot:i,s:0,at:floor(n),fed:false,met:false,sent:0};g.at=floor(n);fx('leaves');save();return k
 }
-// A wrong choice costs nothing. The right one is one of the day's garden jobs.
+// A wrong choice costs nothing.
 function tendRare(k,job,n=now()){
- if(!bedNeeds(k))return false;let q=bedPlants()[k],g=state.yard;
+ if(!bedNeeds(k))return false;let q=bedPlants()[k];
  if(rarePlants[k][7][q.s][0]!==job){notify('Not quite. Try the clue again');return false}
- if(!yardLeft()){notify(RESTED);return false}
- if(g.day!==jobDay(n)){g.day=jobDay(n);g.used=0}g.used++;q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
+ useJob(n);q.fed=true;q.at=floor(n);fx({water:'drink',trim:'snip',bare:'leaves'}[job]||'tap');save();return true
 }
 function sendRare(k,n=now()){
- if(!seedRipe(k))return false;let q=bedPlants()[k];q.sends=[...plantSends(k),floor(n)];q.sent++;q.at=floor(n);fanfare(q.sent<PATCHES?'goodbye':'grand');save();return true
+ if(!seedRipe(k))return false;let q=bedPlants()[k];q.sends=[...plantSends(k),floor(n)];q.sent++;q.at=floor(n);fanfare(q.sent<PATCHES?'goodbye':'grand');settleGarden();save();return true
 }
 // ---- Drawing. z is the size: 1 in the garden, more on a page. y is the ground.
 function rareArt(k,s,x,y,z=1,moon=false){
@@ -125,7 +124,7 @@ function rarePlotView(){
  }
  let y=modalBox(300,p[0]),clue=p[7][q.s][1];bedPicture(k,q.s,y,66);txt(bedSteps[q.s]+'. What does it need?',X,y+74,'j');frame(x,y+87,170,46,'w','d','h');textBlock(clue,X,y+(wrap(clue,158).length>2?93:99),158,'b');
  keys(bedJobs).forEach((job,i)=>{let [s,icon]=bedJobs[job];btn(s,x+i%2*86,y+139+floor(i/2)*37,84,34,()=>{if(tendRare(k,job))notify('Just right!')},'gold',icon)});
- let left=yardLeft();txt(left?'Uses one job. '+left+(left===1?' job':' jobs')+' left today':'More garden jobs from 5 am',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
+ txt('You can try as often as you like.',X,y+217,'c');btn('Done',x,y+231,170,26,dismiss,'gold')
 }
 function rarePlantsView(){
  let y=modalBox(336,'Rare plants');growBeds();
@@ -148,8 +147,8 @@ function rarePlantView(){
 }
 // At most one message at a time, and only when there is something to do.
 function rareTip(){
- if(menuShut('Garden')||!bedsOpen())return [];growBeds();if(!state.yard.beds)return [['All nine garden plots are clear, and a packet of seeds has come. Tap here to see.',openYard]];
- return keys(bedPlants()).some(freshGlow)?[['Something is glowing in the rare beds! Tap here to see.',openYard]]:packetIn()?[['A packet of rare seeds has come. Tap here to sow it in the garden.',openYard]]:keys(bedPlants()).some(seedRipe)?[['A rare plant has ripe seed. Tap here to send it to a wild place.',openYard]]:keys(bedPlants()).some(bedNeeds)&&yardLeft()?[['A rare plant in the garden needs a little care. Tap here to help it.',openYard]]:[]
+ if(menuShut('Garden')||!bedsOpen())return [];growBeds();if(!state.yard.beds)return [['All nine garden plots are ready, and a packet of seeds has come. Tap here to see.',openYard]];
+ return keys(bedPlants()).some(freshGlow)?[['Something is glowing in the rare beds! Tap here to see.',openYard]]:packetIn()?[['A packet of rare seeds has come. Tap here to sow it in the garden.',openYard]]:keys(bedPlants()).some(seedRipe)?[['A rare plant has ripe seed. Tap here to send it to a wild place.',openYard]]:keys(bedPlants()).some(bedNeeds)?[['A rare plant in the garden needs a little care. Tap here to help it.',openYard]]:[]
 }
 function validBeds(s){
  const g=s.yard?.beds,time=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14;if(g==null)return validTown(s);if(typeof g!=='object'||!time(g.at)||!g.plants||typeof g.plants!=='object')return false;

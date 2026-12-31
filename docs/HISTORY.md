@@ -2,6 +2,24 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 96 · Under the garden
+
+Reported: garden work felt unrewarding, with a few seconds of cutting and then a wait until the next day.
+
+- **There is no daily limit.** `YARDJOBS` and everything that read it are gone. `useJob` still counts the day's work in `yard.used`, only so that reminders stop once some work has been done that day. Crows, the small job to tidy and the wild corner keep their own times.
+- **Every plot but the wild corner has something under it.** Once a plot is clear, its loose soil can be dug by rubbing. `plotFinds` in `plot-finds.js` holds nine finds, given in that order whichever plot is dug, so the last is always the tin box. `yard.dug` keeps the plots in the order they were dug, so **never reorder the table**. Bulbs flower in their plot, in their own season.
+- The page for a find waits until no other page is open.
+- **Rare plants open once all nine plots are clear and dug.** Gardens that already have beds keep them. Their loose soil is off to one side, so that the bed can still be tapped.
+- **The garden bar** (`gardenPoints`) is worked out from what is saved: 27 clearing jobs, 2 for each plot dug, every project step, and 2 for each rare plant that has seeded three patches. The wild corner grows back, so it does not count. **If something new adds points, raise the last number in `gardenTiers` too**, or change what the last stage means. The suite checks it.
+- **Crows and the first rare seeds come the morning after** the work that brings them (`yard.eve`, `byMorning`). Without a daily limit, everything the garden has could otherwise be introduced within ten minutes.
+- Once every plot is clear, critters also hide in the plots that have been dug, and digging brings the robin. Without that a finished garden had much less to meet.
+- `settleGarden` gives the gift for each stage and runs from the work itself, never from drawing. `yard.tier` is the last stage given and `yard.tierSeen` the last one shown. An older garden gets all it has earned on its first visit, on one page.
+- Gifts are a bigger basket, plants, a bench, a sundial and a swing. None are coins, and none can be sold. Each find pays 15 XP and each stage 30.
+- `patchSide` and `patchArt` draw the soil, `gardenLife` the butterflies and flowers that come with each stage.
+- `draw.js` had no letter for a double quotation mark, so one showed as a question mark. It has now.
+
+Sources. Marbles in bottles: Museum of Gloucester, Science Museum Group, Victorian Collections. Clay pipes: Colonial Williamsburg. Daffodils: RHS. Cyclamen: RHS, Cambridge University Botanic Garden. Snowdrops: The Wildlife Trusts. Moles: The Wildlife Trusts, Mammal Society. Toads: Woodland Trust, Bromley biodiversity plan. The initials R.B. and the drawing are made up.
+
 ## Phase 95.4 · Chins up
 
 Reported: chins looked as if they were melting, and the shopkeeper's forearms did not belong to the body.

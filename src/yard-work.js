@@ -66,10 +66,10 @@ function showPops(){
  }
 }
 // ---- The twelve plots.
-const plotActs={cut:'cut',rake:'rake',pick:'pull',lift:'lift'},jobsReady=()=>{if(yardLeft())return true;notify(RESTED);return false};
+const plotActs={cut:'cut',rake:'rake',pick:'pull',lift:'lift'};
 function plotWork(i){
  let a=yardArea(),[x,y]=plotPoint(i),p=state.yard.plots[i],job=yardJob(i),act=plotActs[job];
- return {key:'plot'+i+':'+p.n,act,box:[x-a.pw/2-5,y-a.ph/2-26,a.pw+10,a.ph+32],ready:jobsReady,done:()=>workPlot(i),
+ return {key:'plot'+i+':'+p.n,act,box:[x-a.pw/2-5,y-a.ph/2-26,a.pw+10,a.ph+32],ready:()=>true,done:()=>workPlot(i),
  paint(){p.n++;try{paintYard()}finally{p.n--}},
  loose:act==='pull'?d=>{let f=d.progress||0,s=f>.3&&!calmOn()?round(sin(T*46)*f):0;yardTwigs(x+round((d.px-d.sx)*.7)+s,y+round((d.py-d.sy)*.7),a.pw,floor(a.ph),i*131+(yardPlan[i].length-p.n-1)*17+3)}:
  act==='lift'?d=>{
