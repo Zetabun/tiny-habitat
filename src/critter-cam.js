@@ -25,7 +25,7 @@ function camHear(t,at,icon,s,key){let r=camTape.get(t);if(r&&!['feeder','mister'
 function camFilm(t,end){
  let r=camTape.get(t);if(!r)return;
  let a=r.sign,b=camSign(t,end),big=b.young&&b.young!==a.young||b.egg&&!a.egg||b.out!==a.out||b.pet&&b.pet!==a.pet||b.mate&&b.mate!==a.mate,list=r.heard;
- for(let q of list)q.big=!!big||/^life/.test(q.key)||/ are .* now\.$/.test(q.s)||/perfect home/.test(q.s);
+ for(let q of list)q.big=!!big||/^life/.test(q.key)||/ are .* now\.$/.test(q.s)||/perfect home/.test(q.s)||q.key==='wish';
  for(let [p,age] of b.ages){let was=a.ages.find(q=>q[0]===p);if(was&&was[1]!==age)list.push({at:end,icon:'heart',s:(p.name||oneKind(p.kind).replace('a','A'))+(age==='Adult'?' is all grown up!':' is growing up!'),big:age==='Adult'})}
  r.sign=b;
  if(list.length){camStill(t,r,end);let f=r.frames.length-1;for(let q of list){let at=max(r.from,min(end,q.at));r.bits.push({at,icon:q.icon,s:q.s,big:!!q.big,...(r.frames[f][0]-at<=HR/4&&{f})})}r.heard=[]}else if(end>=r.next)camStill(t,r,end)

@@ -36,7 +36,7 @@ function youngArt(t,k){
 }
 function motion(t,close=true){
  let m=roam(t,close),q=swimmer(t.pet)&&poolOf(t);
- return tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m))
+ m=wishMotion(t,m);return tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m))
 }
 function depth(){
  let z=clamp(12+floor((H-354)*.28),12,34);
@@ -95,6 +95,7 @@ function board(t){
  if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
  if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>m1.under&&!tool?goBelow(t):interact(t),tool?'':'pet');
+ if(!build){if(u)wishMark(t,t.mate,u[0],u[1],m2);wishMark(t,p,x,y,m1)}
  if(kid&&!build&&!kid.under)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
  }
 
@@ -270,7 +271,7 @@ function animal(t){
  if(active)spr(petAction,x,z-18+sin(T*6));
  else if(sleep){txt('z',x+6,z-17+sin(T),'w');txt('z',x+13,z-24+sin(T),'w')}
  else{
- let icon=leaving(p)?'alert':p.food<25?'food':p.drink<25?'drop':sulking(p)?'sulk':p.fun<25?'heart':!p.name?'leaf':p.health<40?'care':p.awards.includes('Best friend')||T%16<1.6?'heart':'';if(m.duo&&icon==='heart')icon='';
+ let icon=leaving(p)?'alert':p.food<25?'food':p.drink<25?'drop':sulking(p)?'sulk':p.fun<25?'heart':!p.name?'leaf':p.health<40?'care':p.awards.includes('Best friend')||T%16<1.6?'heart':'';if((m.duo||p.wish)&&icon==='heart')icon='';
  if(icon&&(['alert','sulk'].includes(icon)||!m.greeting&&!m.visit&&m.role==null)){frame(x-9,z-32,18,17,'w');spr(icon,x,z-24)}
  }
  return [x,z]

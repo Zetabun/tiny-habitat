@@ -17,5 +17,5 @@ assert.deepEqual(missing,[],'AGENTS.md is out of date');
 assert.equal(Buffer.from(require('./tools/build.cjs').build().html).equals(fs.readFileSync(path.join(__dirname,'dist/index.html'))),true,'dist/index.html was not built from src. Run node tools/build.cjs');
 assert(guide.split('\n').length<=130&&guide.length<16000,'AGENTS.md must stay short. Put details in docs/HISTORY.md.');
 assert(guide.includes('Game version '+version+' ·'));assert(readme.startsWith('# Tiny Habitat '+version+'\n'));assert.equal(JSON.parse(read('dist/version.json')).version,version);
-assert(sections.some(s=>s.startsWith('Phase '+version.replace(/^0\./,'').replace(/\.0$/,'')+' ·')),'docs/HISTORY.md needs a section for '+version);
+assert(sections.some(s=>s.startsWith('Phase '+(+version.split('.')[0]*100+ +version.split('.')[1])+(version.endsWith('.0')?'':'.'+version.split('.')[2])+' ·')),'docs/HISTORY.md needs a section for '+version);
 console.log('Guide passed: '+rows.length+' tasks, '+listed.size+' suites');

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.99.0';
+const VERSION='1.0.0';
 const CHANGES=[
+ ['1.0.0','Little wishes',[
+  'Now and then a critter wishes for one small thing. Look for a thought bubble.',
+  'Guess what it wants, or ask for a hint. A wish never runs out.',
+  'When it comes true you get XP, a closer friendship and a scrapbook page.',
+  'See every wish that came true under Mind in its profile.']],
  ['0.99.0','A calmer first day',[
   'In a new game, the garden opens with your second bay.',
   'Its bigger parts then come one at a time. Garden work still has no limit.',

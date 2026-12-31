@@ -58,6 +58,7 @@ function boardRows(){
  }
  if(open('Map')&&weekOn()&&visitorsOut().length)add('try','paw','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
  if(open('Photos')&&introOpen('snaps')&&snapCount()<ROLL){let a=first(a=>a.t.pet?.name&&!napping(a.t.pet)&&snapNow(a.t).some(k=>k!=='act'&&k!=='toy'));if(a){let k=snapNow(a.t).find(k=>k!=='act'&&k!=='toy');add('try','camera','Photo challenge: "'+snaps[k][0]+'", with '+petName(a.t.pet)+'.',atTank(a.i,()=>startGame('photo')))}}
+ let want=wishNow();if(want&&!napping(want[1]))add('try','heart',petName(want[1])+' has a little wish.',openWish);
  let calmTank=first(a=>a.t.pet?.name&&!napping(a.t.pet))||first(a=>a.t.pet?.name);if(calmTank)add('try','heart','Sit and watch '+petName(calmTank.t.pet)+'.',atTank(calmTank.i,()=>watchMode(true)));
  // Nothing to do about these but look forward to them. A trap says how long it has been out, never how long is left.
  if(w?.set&&!w.set.ready&&open('Map'))add('way','basketTrap','Trap out for '+elapsedText(max(60000,trapOut(w.set)))+'.',openForest);

@@ -177,9 +177,9 @@ function advance(t,n){
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}
- serveMeal(t,end,wake);thrive(t,p,c,end,h,wake);
+ serveMeal(t,end,wake);thrive(t,p,c,end,h,wake);if(p.wish)wishSee(t,p,end);
  let m=t.mate;
- if(m){drain(m,wake,joyOf(t,m));forage(t,m,end,wake);m.energy=clamp(m.energy+(sleep?h*12:-h*8),0,100);thrive(t,m,c,end,h,wake);befriend(t,end,h);courtship(t,c,end,h)}
+ if(m){drain(m,wake,joyOf(t,m));forage(t,m,end,wake);m.energy=clamp(m.energy+(sleep?h*12:-h*8),0,100);thrive(t,m,c,end,h,wake);if(m.wish)wishSee(t,m,end);befriend(t,end,h);courtship(t,c,end,h)}
  for(let a of t.shoal||[]){drain(a,wake,joyOf(t,a));forage(t,a,end,wake);a.energy=clamp(a.energy+(sleep?h*12:-h*8),0,100);thrive(t,a,c,end,h,wake)}
  toyTime(t,end,wake);
  if(t.young)raise(t,c,end,h);
@@ -292,6 +292,7 @@ function resumeWorld(n=now()){
  if(t.brood&&!nests[j])rows.push(['shellEgg','An egg in the nest!']);
  else if(t.mate&&t.missed>=from)rows.push(['heart','No egg yet. Trying again']);
  if(t.mate&&t.closer>=from)rows.push(['heart','The pair are '+palNames[palLevel(t.pet,t.mate)].toLowerCase()+' now']);
+ if(t.garden?.events.some(a=>a.key==='wish'&&a.at>=from))rows.push(['heart','A little wish came true!']);
  if(residents(t).some(p=>p.farewell>=from))rows.push(['leaf','Ready to say goodbye']);
  for(let [id,icon,title] of [['ate','food','Meals found'],['drank','drop','Drinks taken'],['ripe','grass','Food sources matured'],['tended','leaf','Habitat tasks']]){
  let d=(a.totals[id]||0)-(b.totals[id]||0);if(d)rows.push([icon,title+'  ×'+d])

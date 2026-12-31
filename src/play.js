@@ -122,9 +122,9 @@ function winGame(g){
  let at=tileAt(X,Y+12);
  if(g.meal.id==='snack'){mealAt(t,p,at);t.snacks--;p.food=min(100,p.food+35);kindCare(p,now());recordMeal(t,p);thought(p,now(),'A snack from your hand!','food');msg='Snack shared'}
  else if(!giveMeal(t,g.meal.id,at)){g.done=false;leaveGame();return}else msg=g.meal.bait?g.meal.name+' eaten!':'A meal from your hand!';
- p.fun=min(100,p.fun+10);bondGain(p,3)
+ p.fun=min(100,p.fun+10);bondGain(p,3);wishAct('meal',p,t)
  }else{
- care(t,'play');let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n}msg=n?'Great play!  +'+n+' coins':'Great play! That was just for fun.';progress('games')
+ care(t,'play');let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n}msg=n?'Great play!  +'+n+' coins':'Great play! That was just for fun.';progress('games');wishAct('play',p,t)
  }
  if(kind==='search')progress('finds');
  g.result=msg;until=0;fx('win');save()

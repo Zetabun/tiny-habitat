@@ -131,8 +131,8 @@ function mindTab(t,p,y){
  txt(meal,X+79,y+198,'j','right');rect(X+79-tw(meal),y+207,tw(meal),1,'j');
  hit('About memories',X-81,y+194,162,18,()=>show('memories'));
  let rest=m.lastHello?m.lastHello+300000-n:0,asleep=sleepAt(p,n);
- btn(asleep?'Asleep':rest>0?'Rest '+shortWait(rest):temperaments[p.trait][1],X-84,y+214,95,26,()=>greet(t),asleep||rest>0?'off':'green');
- btn('Routine',X+14,y+214,70,26,()=>openClock(),'gold')
+ btn(asleep?'Asleep':rest>0?'Rest '+shortWait(rest):temperaments[p.trait][1],X-84,y+214,90,26,()=>greet(t),asleep||rest>0?'off':'green');
+ btn('',X+9,y+214,25,26,()=>show('wished'),'gold','heart');hits.at(-1).label='Wishes that came true';btn('Routine',X+37,y+214,47,26,()=>openClock(),'gold')
 }
 function markPlace(p,i){
  marker={p,index:i,key:'Favourite',start:T};tool='';dismiss()

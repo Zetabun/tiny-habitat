@@ -51,7 +51,8 @@ const helpBook=[
   ['heart','Friendship','Care and greetings build trust. Look under Mind in its profile.','',withPet(()=>show('memories'))],
   ['book','Watching','Tap Watch above the tank to see what each kind can do.'],
   ['paw','Colours and kinds','No two look the same. Some come in four real kinds.'],
-  ['leaf','Growing old','In old age it asks to return to the wild, and leaves a gift.']]],
+  ['leaf','Growing old','In old age it asks to return to the wild, and leaves a gift.'],
+  ['heart','Little wishes','Tap a thought bubble, and see if you can guess.',introShut('wish','Opens once your shop settles in'),()=>wishNow()?openWish():show(tank()?.pet?'wished':'helpbook')]]],
  ['Families','shellEgg',()=>[
   ['heart','Pairs','A male and a female of the same kind can share a tank.','',()=>openBreeding('helpbook')],
   ['shellEgg','Eggs','The next egg waits until the last baby has moved out.'],

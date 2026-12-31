@@ -218,6 +218,11 @@ function memory(t,id,n,story,place=-1){
  thought(p,n,memoryTitles[id]+'! See our scrapbook.','book');
  if(!watching&&!panel&&!game&&n>=now()-1500)notify('Scrapbook - '+memoryTitles[id])
 }
+// A page about a wish. Each sort of wish has one, the first time it comes true for anybody.
+function wishPage(p,n,story,k){
+ let s=shopData(),pages=s.pages??=[],card={id:12,n,story,name:p.name,kind:p.kind,...(p.breed&&{breed:p.breed}),coat:p.coat,...(p.look&&{look:[...p.look],seed:p.seed||0}),art:k||''};
+ let i=pages.findIndex(q=>q.n<n);pages.splice(i<0?pages.length:i,0,card);s.unread=(s.unread||0)+1
+}
 function littleMoments(t,p,end,sleep){
  if(!p.name||practice)return;
  if(sleep&&!p.asleep&&isTile(p.nest)){
@@ -268,7 +273,7 @@ function validStreet(s){
  if(y!=null&&!(typeof y==='object'&&arr(y.n,6,a=>nat(a)&&a<=4)&&arr(y.at,6,nat)&&arr(y.r,6,Array.isArray)&&y.r.every((a,i)=>a.length===y.n[i]&&a.every(b=>b===0||b===1))&&Array.isArray(y.ok)&&new Set(y.ok).size===y.ok.length&&y.ok.every(a=>nat(a)&&a<6)))return false;
  if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,nat)&&d.styles.every((x,g)=>x<(g===1||g===2?7:4))&&arr(d.regulars,6,nat)&&typeof d.day==='string'&&
  [d.served,d.turn,d.next,d.tips,d.visits,d.passed,d.unread??0,d.miss??0].every(nat)&&d.served<=6&&
- (d.pages==null||Array.isArray(d.pages)&&d.pages.every(a=>a&&nat(a.id)&&a.id<12&&nat(a.n)&&kinds.includes(a.kind)&&nat(a.coat)&&a.coat<6&&validLook(a.look)&&(a.seed==null||nat(a.seed))&&
+ (d.pages==null||Array.isArray(d.pages)&&d.pages.every(a=>a&&nat(a.id)&&a.id<13&&nat(a.n)&&kinds.includes(a.kind)&&nat(a.coat)&&a.coat<6&&validLook(a.look)&&(a.seed==null||nat(a.seed))&&
  typeof a.story==='string'&&a.story.length<220&&typeof a.name==='string'&&a.name.length<=12&&(!a.art||materials.includes(a.art))))))return false;
  return s.tanks.every(t=>{
  let p=t.pet;

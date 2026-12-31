@@ -50,7 +50,7 @@ function capture(t,g){
  yearPhoto(e.pics[0],p.kind);
  let bonus=first&&!(e.paid||[]).includes(mark);
  if(bonus){(e.paid??=[]).push(mark);state.coins+=5}
- progress('photos');g.done=true;g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
+ progress('photos');g.done=true;wishAct('photo',p,t);g.result=bonus?'Rare moment!  +5 coins':'Photo saved';
  if(duo!=null&&!(e.duoPaid??=[]).includes(duo)){e.duoPaid.push(duo);state.coins+=10;g.result='Together!  +10 coins'}
  else if(pose.toy!=null&&!isFish(p.kind)){e.toyPic=true;if(!bonus)g.result='Playtime!'}
  else if(pose.toy!=null&&!e.toyPic){e.toyPic=true;state.coins+=10;g.result='Playtime!  +10 coins'}
@@ -70,6 +70,11 @@ function bondGain(p,points){
  if(p.bondDay!==dateKey(n)){p.bondDay=dateKey(n);p.bondToday=0}
  points=min(points,8-p.bondToday);if(!points)return;
  p.bond=min(100,(p.bond||0)+points);p.bondToday+=points;p.bondAt=n;entry(p);
+ bondMark(p,n)
+}
+// Friendship that comes on top of the daily amount, for something rare.
+function bondUp(p,points){p.bond=min(100,(p.bond||0)+points);entry(p);bondMark(p,now())}
+function bondMark(p,n){
  if(p.bond>=100&&!p.companionGift){
  p.companionGift=true;let e=entry(p);e.relics.push({name:p.name,at:n,gift:'Golden heart'});state.heart=true;
  notify('Golden heart at the counter!')

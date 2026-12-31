@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 100 · Little wishes
+
+Homes were built once and then only looked after. A wish gives a reason to look at one critter again, and to change something small for it.
+
+- **One wish at a time in the whole shop**, `WISHGAP` (8 hours) apart. It never runs out, "Another day" puts it off, and ignoring it does nothing. It must never become a chore, so it has no mark on the Bays button and comes last among the ideas on the Today board.
+- `wishes` in `wishes.js` has 15 rows. Some belong to a kind of animal (shade, leaves, flowers, moss, climbing, weed, dens), some to a personality (a corner, something new, a game, a photo, a meal by hand, a finger on the glass, quiet company), and one is a dream about its favourite toy.
+- A row has `true(t,p)`, the tile that makes it come true, or `act`, for things done together, which `wishAct` reports. A wish is only offered if it can be done, is for sale, and is not already so.
+- **A critter only notices while it is awake.** `wishSee` runs inside `advance`, so a wish can come true during time away, dated to the hour it woke. The Critter Cam shows it at real speed, and the away page mentions it.
+- The puzzle comes first: two pictures in a bubble, what it thinks, and where it goes and looks. The hint is always there, is free, and says it plainly.
+- It pays 15 XP and 5 friendship on top of the daily amount (`bondUp`), and **never coins**. The first of each sort makes a page in the scrapbook, `p.wished` keeps the last 12 of each critter, and `p.dream` is what it likes to go back to.
+- The introduction waits for two bays, three species and a critter that is awake and could have a wish, in the usual queue.
+
 ## Phase 99 · A calmer first day
 
 With no daily limit, a new player could clear the whole garden, and meet planting, pots, the far end and the crows, within minutes of the first visitor. In the two-week check the garden brought in about half of the XP of day one.

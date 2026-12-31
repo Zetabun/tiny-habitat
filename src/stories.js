@@ -213,6 +213,6 @@ function giftArt(k,x,y,dir=1){
 }
 
 // Scrapbook entries are snapshots. They survive renaming and releasing an individual.
-const memoryTitles=['A familiar face','A favourite table','A little gardener','A bed of my own','The first harvest','An unexpected bloom','A trusted friend','A regular admirer','My first sketch','A twilight visitor','My favourite place','Our little greeting'];
-const memoryIcons=['heart','food','grass','leaf','bug','flower','heart','coin','book','lily','leaf','heart'];
+const memoryTitles=['A familiar face','A favourite table','A little gardener','A bed of my own','The first harvest','An unexpected bloom','A trusted friend','A regular admirer','My first sketch','A twilight visitor','My favourite place','Our little greeting','A wish come true'];
+const memoryIcons=['heart','food','grass','leaf','bug','flower','heart','coin','book','lily','leaf','heart','heart'];
 let scrapbookIndex=0;
