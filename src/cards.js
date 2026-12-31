@@ -42,9 +42,9 @@ function cardBanner(){
  let c=state.cards;if(!c?.news.length||T-bannerAt>6||T<bannerAt)return;
  // It waits its turn behind anything already on the screen.
  if(panel||game||tool||down||arranging||zoom||until>now()){bannerAt=T;return}
- let n=c.news.length,s=n>1?'You earned '+n+' cards!':'New card!  '+cardInfo(c.news[0]).title,w=min(182,tw(s)+42),y=33-round(max(0,1-(T-bannerAt)*5)*30);
+ let n=c.news.length,s=n>1?'You earned '+n+' cards!':'New card!  '+cardInfo(c.news[0]).title,w=min(182,tw(s)+42),top=scene==='yard'&&farOn&&canArrange()?60:33,y=top-round(max(0,1-(T-bannerAt)*5)*30);
  frame(X-w/2,y,w,27,'y','j','w');miniCard(c.news[0],X-w/2+6,y+4,13,18);txt(s,X-w/2+25,y+9,'b','left');spr('goto',X+w/2-9,y+13);
- hit('New cards',X-w/2,33,w,27,()=>n>1?openFolder():openCard(c.news[0]))
+ hit('New cards',X-w/2,top,w,27,()=>n>1?openFolder():openCard(c.news[0]))
 }
 // ---- Drawing. Small cards use half-size pictures made from the ordinary sprites.
 const tinyArt={};

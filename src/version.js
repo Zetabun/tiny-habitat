@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.90.0';
+const VERSION='0.91.0';
 const CHANGES=[
+ ['0.91.0','A garden of your own',[
+  'Finish a project, then tap Arrange at the far end to move everything about.',
+  'The garden shop has 18 pieces, such as a swing seat, an apple tree and a windmill.',
+  'Pick the edging, the fence and the lawn. Open lawn does away with the little squares.',
+  'You can walk about out there now, and your rain barrel stands by the garden door.']],
  ['0.90.0','Fresh pictures, clearer letters',[
   'Sixty small pictures are drawn afresh: shop items, homes, plants, tools and bait.',
   'The letters are redrawn and easier to read. The small f now looks like a small f.',

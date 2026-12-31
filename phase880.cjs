@@ -76,7 +76,7 @@ function run(){
    day++;clock=noon+day*DAY;ok1()
   }
   assert(built(k));assert.equal(state.coins,500-spent);assert.equal(spent,{path:25,bath:30,pond:45}[k]);assert.deepEqual(paid.filter(a=>a==='build'),['build']);assert(state.year.m['2026-07'].list.some(a=>a.t==='build'));
-  dismiss();until=0;tap(k==='path'?'Garden path':projects[k].name);assert.equal(panel,'project');for(let s of projects[k].looks){tap(s);every(layout);ok1()}assert.equal(farLook(k),2);dismiss()
+  dismiss();until=0;k==='path'?openProject('path'):tap(projects[k].name);assert.equal(panel,'project');for(let s of projects[k].looks){tap(s);every(layout);ok1()}assert.equal(farLook(k),2);dismiss()
  }
  // Not enough, and no jobs left, both say so. Paid steps keep.
  {let g=far({bath:{n:2}});state.coins=10;openProject('bath');assert(sees('You need a few more coins'));state.coins=50;assert(sees('Clear plots in the garden'));g.basket={grass:1};assert(payStep('bath'));assert.equal(state.coins,20);for(let i=0;i<6;i++)useJob();openProject('bath');assert(sees("All of today's garden jobs"));assert(!buildStep('bath'));assert(project('bath').paid);clock+=DAY;assert(buildStep('bath'));ok1()}

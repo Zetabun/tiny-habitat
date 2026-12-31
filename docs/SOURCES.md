@@ -35,5 +35,5 @@ Tiny Habitat is meant to be sold. Everything in it must be ours, or free to use 
 
 - Look up the worldwide and European ratings by hand on iucnredlist.org. The list is in `docs/HISTORY.md`, Phase 61.
 - Optional: tell IUCN how the status words are used.
-- Confirm who made version 0.5.1, and with what tools. Its small pictures and lettering were redrawn in 0.90.0 (Phase 90). The Frog, the scenery drawn by code and the first code itself still build on it.
+- Settled: the owner made version 0.5.1 with ChatGPT, and nobody else worked on it, so nobody else has to agree. Some shops ask for games made with AI to say so.
 - Check that the name Tiny Habitat is free to use in the places where the game will be sold.

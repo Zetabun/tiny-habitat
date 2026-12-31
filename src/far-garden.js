@@ -61,11 +61,11 @@ function buildStep(k,n=now()){
 }
 function openFar(){
  if(!farOpen())return notify('Clear '+FARPLOTS+' plots to reach the old gate');
- let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}save()
+ let first=!state.yard.far;farOn=true;farBook();yardPops=[];workLeft=null;dismiss();walker=null;if(first){(state.yard.told??={}).far=true;fanfare('fresh');show('newfar')}save()
 }
 // ---- Where things are. Everything is measured from the middle, so wide screens only show more hedge and lawn.
 const farTop=()=>76,farBase=()=>H-67,farY=v=>round(farTop()+(farBase()-farTop())*v),
-pathX=v=>round(X+sin(v*5+.4)*17),farSpot=k=>({path:[pathX(.8),farY(.8)],bath:[X-55,farY(.3)],pond:[X+48,farY(.63)],hotel:[X+60,farY(.25)],house:[X-63,farY(.82)],lights:[pathX(.5),farY(.5)]})[k];
+pathX=v=>round(X+sin(v*5+.4)*17),farSpot=k=>state.yard?.lay?.at[k]?[X+state.yard.lay.at[k][0],farY(state.yard.lay.at[k][1]/1000)]:({path:[pathX(.8),farY(.8)],bath:[X-55,farY(.3)],pond:[X+48,farY(.63)],hotel:[X+60,farY(.25)],house:[X-63,farY(.82)],lights:[pathX(.5),farY(.5)]})[k];
 const farBox=k=>{let [x,y]=farSpot(k);return k==='path'||k==='lights'?[X-36,farTop()-4,72,farBase()-farTop()+4]:k==='bath'?[x-36,y-44,72,66]:k==='pond'?[x-48,y-34,96,66]:k==='hotel'?[x-29,y-48,58,58]:[x-30,y-32,60,46]};
 // ---- Drawing. n is how many steps are done. The same art is used in the garden and on the project's page.
 const slabInks=[['C','D','B'],['e','f','d'],['d','p','c']];
@@ -144,7 +144,7 @@ function postArt(look,x,y){
  if(look===1){oval(x,y-14,6,6,'k');oval(x,y-14,5,5,glass);rect(x-3,y-17,2,2,'w');rect(x-3,y-9,7,2,'k');return}
  rect(x-5,y-20,11,12,'k');rect(x-4,y-18,9,9,glass);rect(x-4,y-19,9,1,'A');rect(x,y-18,1,9,'k');rect(x-3,y-17,2,3,'w');rect(x-3,y-22,7,2,'k');dot(x,y-23,'k')
 }
-function lightsArt(n,look){lampSpots().forEach(([x,y],i)=>{if(!n)return;if(n===1||n===2&&i%4>1){oval(x,y,5,3,'k');oval(x,y,4,2,'b');oval(x+7,y+1,3,1,'c')}else postArt(look,x,y)})}
+function oneLight(i){let [x,y]=lampSpots()[i],n=project('lights').n;if(n===1||n===2&&i>1){oval(x,y,5,3,'k');oval(x,y,4,2,'b');oval(x+7,y+1,3,1,'c')}else postArt(farLook('lights'),x,y)}
 // ---- One small thing to tidy each day, once something is built. It costs no job, waits its turn, and is never more than one. Leaving it does no harm.
 const tidyKinds={leaves:['path','rake','Rake the leaves off the path','leaves'],water:['bath','fill','Top up the bird bath',''],twigs:['house','rake','Rake up the fallen twigs','twigs'],grass:['pond','weed','Tidy the grass by the pond','grass']};
 let tidyHide=false;
@@ -152,7 +152,8 @@ function tidyNow(n=now()){
  if(!state.yard?.far||state.yard.tidy===jobDay(n))return '';let list=keys(tidyKinds).filter(k=>built(tidyKinds[k][0]));if(!list.length)return '';
  if(seasonOf(n)===2&&list.includes('leaves'))list.push('leaves','leaves');return list[rng([...jobDay(n)].reduce((a,c)=>a*7+c.charCodeAt()&65535,11))(list.length)]
 }
-const tidySpot=k=>k==='water'?[farSpot('bath')[0],farSpot('bath')[1]-23]:({leaves:[pathX(.52),farY(.52)],twigs:[X-66,farY(.55)],grass:[X+40,farY(.93)]})[k];
+const tidySpot=k=>k==='water'?[farSpot('bath')[0],farSpot('bath')[1]-23]:({leaves:[pathX(.52),farY(.52)],twigs:nextToo('house',-3,-.27),grass:nextToo('pond',-8,.3)})[k],
+nextToo=(k,u,v)=>{let [x,y]=farSpot(k);return [clamp(x+u,X-68,X+68),clamp(y+(farBase()-farTop())*v,farTop()+16,farY(.93))]};
 function paintTidy(k){
  let [x,y]=tidySpot(k),r=rng(63);
  if(k==='leaves')for(let q=0;q<34;q++){let a=r(63)/10,d=r(100)/100,u=x+cos(a)*24*d,v=y+sin(a)*13*d;rect(u,v+1,4,2,'b');rect(u,v,4,2,(seasonOf()===2?['r','f','g','e']:['l','m','e','j'])[r(4)])}
@@ -173,23 +174,17 @@ function paintFar(){
  let s=seasonOf(),top=farTop(),r=rng(51),snowy=s===3,lawn=snowy?'#6b8a63':'#4c7a3c';
  for(let x=-6;x<W+16;x+=19)grove(x,top-23,17,x+88,['n','n','a','j','j']);for(let x=4;x<W+16;x+=17)grove(x,top-10,12,x+31);
  rect(0,top-7,W,H-top+7,lawn);
- // The old fence, with a gap where the gate stands at the end of the path.
- let gate=pathX(0);for(let u=(gate-24)%9-9;u<W+9;u+=9){if(abs(u-gate)<19)continue;rect(u,top-20,6,16,'k');rect(u+1,top-19,4,14,'e');rect(u+1,top-19,1,14,'f');rect(u+4,top-19,1,14,'d')}for(let v of [top-16,top-9]){rect(0,v,gate-18,3,'k');rect(0,v,gate-18,2,'d');rect(gate+18,v,W,3,'k');rect(gate+18,v,W,2,'d')}
- for(let u of [gate-18,gate+15]){rect(u,top-27,6,24,'k');rect(u+1,top-26,4,22,'d');rect(u+1,top-26,1,22,'f');rect(u-1,top-28,8,3,'k');rect(u,top-28,6,2,'e')}
- for(let q=0;q<5;q++){let u=gate-11+q*5;rect(u,top-21,4,16,'k');rect(u+1,top-20,2,14,'e');rect(u+1,top-20,1,14,'f')}rect(gate-12,top-17,26,3,'k');rect(gate-12,top-17,26,2,'d');rect(gate-12,top-10,26,3,'k');rect(gate-12,top-10,26,2,'d');
+ // The fence, with a gap where the gate stands at the end of the path.
+ paintFence(top,pathX(0));farLawn(top);
  // Lawn, with longer grass and wild flowers along the sides.
  for(let q=0;q<W*2.4;q++){let u=r(W),v=top-4+r(H-top);rect(u,v,1,2+r(2),r(3)?'j':snowy?'#8aa67e':'l')}
  for(let q=0;q<W/5;q++){let u=r(W),v=top+8+r(farBase()-top-10);rect(u,v,2,1,'m');if(s<3&&!r(3))bloom(u,v-2,['w','g','I','i'][r(4)])}
  if(s===2)for(let q=0;q<W/5;q++)rect(r(W),top+r(farBase()-top),3,2,['r','f','g'][r(3)]);
  let P1=project('path').n,mid=v=>pathX((v-top)/(farBase()-top));pathArt(P1,farLook('path'),top-4,farBase()+3,mid);
  if(!P1)for(let v=.08;v<1;v+=.135)yardGrass(pathX(v),farY(v),40,24,round(v*900),v*100%3>1);
- let [bx,by]=farSpot('bath'),[px,py]=farSpot('pond'),nb=project('bath').n,np=project('pond').n;
- bathArt(nb,farLook('bath'),bx,by);if(!nb)yardGrass(bx,by-1,62,34,301,false);
- pondArt(np,farLook('pond'),px,py);if(!np)yardGrass(px,py+2,78,36,407,true);
- let [tx,ty]=farSpot('hotel'),[ux,uy]=farSpot('house'),nt=project('hotel').n,nu=project('house').n;
- hotelArt(nt,farLook('hotel'),tx,ty);if(!nt)yardGrass(tx,ty+2,52,34,501,false);houseArt(nu,farLook('house'),ux,uy);if(!nu)yardGrass(ux,uy+2,54,30,607,true);lightsArt(project('lights').n,farLook('lights'));
- let tidy=tidyHide?'':tidyNow();if(tidy)paintTidy(tidy);
- for(let [x,v,h] of [[X-90,.56,50],[X+92,.42,40],[X+86,.96,24]])yardGrass(x,farY(v),30,h,round(v*700)+x%7,true);
+ for(let a of farThings())a.draw();
+ let tidy=tidyHide||arranging?.far?'':tidyNow();if(tidy)paintTidy(tidy);
+ for(let [x,v,h] of [[X-90,.56,50],[X+92,.42,40],[X+86,.96,24]])if(!layTaken(x,farY(v),h))yardGrass(x,farY(v),30,h,round(v*700)+x%7,true);
  if(W>230)for(let x of [X-108,X+108])for(let v=.1;v<1;v+=.16)yardGrass(x+(x<X?-1:1)*(W/2-118)/2,farY(v),W/2-96,36,round(v*500)+x,true)
 }
 function farWork(k){
@@ -241,15 +236,18 @@ function yardSign(){
  if(open&&!state.yard.far&&!panel)callMark(x+53,9)
 }
 function farEnd(){
- yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(tidyNow()))].join();
+ yard();growYard();let key=[W,H,seasonOf(),JSON.stringify(projectIds.map(k=>[project(k).n,farLook(k),project(k).off]).concat(arranging?.far?'':tidyNow(),state.yard.lay||'',layHide))].join();
  if(farImg?.key!==key){let image=farImg?.image||document.createElement('canvas'),main=ctx;image.width=W;image.height=H;try{ctx=image.getContext('2d');paintFar()}finally{ctx=main}farImg={image,key}}
- ctx.drawImage(farImg.image,0,0);let tidy=tidyNow(),works=projectIds.filter(k=>!built(k)&&!farShut(k)).map(farWork);if(tidy)works.push(tidyWork(tidy));showWork(works);
- if(built('path')||project('path').n>2)hit('Garden path',X-24,farTop(),48,farBase()-farTop(),()=>openProject('path'));
+ ctx.drawImage(farImg.image,0,0);if(arranging?.far)return layScene();
+ hit('Lawn',X-95,farTop(),190,farBase()-farTop(),(x,y)=>sendKeeper(x,y));stepKeeper();
+ let tidy=tidyNow(),works=projectIds.filter(k=>!built(k)&&!farShut(k)).map(farWork);if(tidy)works.push(tidyWork(tidy));showWork(works);
+ {let w=walker,x=round(X+w.x),y=round(w.y);hit(keeperName(),x-12,y-56,24,56,()=>notify(outsideSays()))}
+ for(let a of farThings())if(yardPieces[a.k])hit(yardPieces[a.k][0],...thingBox(a),()=>usePieceOut(a));
  for(let k of projectIds){if(farShut(k)||k==='lights'&&built(k))continue;let [l,v,w,h]=farBox(k);if(built(k)){if(k!=='path')hit(projects[k].name,l,v,w,h,()=>openProject(k))}else workHit(projects[k].name+': '+stepNow(k)[0],l,v,w,h,works.find(a=>a.key==='far '+k+project(k).n))}
  if(built('lights'))for(let [x,y] of lampSpots())hit('Garden lights',x-11,y-24,22,28,flipLights);
  // A guest nobody has met yet is touched first. After that the tidying is, or a bird in the bath would be in the way.
  let who=yardGuest(true),shy=who&&!state.yard.seen[who],tidyHit=()=>{if(tidy){let w=works.at(-1);workHit(tidyKinds[tidy][2],...w.box,w)}};
- if(shy)tidyHit();farLife();if(!shy)tidyHit();yardSky(36);lampGlows();
+ if(shy)tidyHit();outsideLife();farLife();if(!shy)tidyHit();yardSky(36);lampGlows();
  if(tidy&&!panel&&workNow()?.work.key!=='tidy '+tidy){let [x,y]=tidySpot(tidy),v=y+(tidy==='water'?-19:-20)+round(sin(T*3+x));box(x-7,v-7,14,14,'k');box(x-6,v-6,12,12,'m');spr(tidy==='water'?'drop':'rakeTool',x,v)}
  for(let k of projectIds){
  if(built(k)||farShut(k)||panel||workNow()?.work.key==='far '+k+project(k).n)continue;
@@ -259,6 +257,7 @@ function farEnd(){
  }
  let left=yardLeft(),v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');txt(left?left+(left===1?' job':' jobs'):'Rest',X+15,v+7,'w');
  btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+31,v+1,60,18,()=>{guestSide=null;show('guests')},'gold');
+ if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew())callMark(X-43,31,'New')}
  gardenHelp('farhelp');yardSign();showPops();showTool();nav()
 }
 // ---- Pages.
@@ -308,9 +307,9 @@ function newFarView(){
  btn('Take a look',x,y+239,170,29,dismiss,'green','leaf')
 }
 function farHelpView(){
- let y=modalBox(292,'Far end help');
- helpRows(y,[['rakeTool','Working','Rub, swipe or hold on a marked place to do its step.'],['clockIcon','One step a day','Each project can be worked on again from 5 am.'],['basketTrap','What you need','A basket marker means that a step needs coins or things.'],['robinBird','Guests','Finish a project and look out for who comes.'],['heart','No hurry','There may be one small thing to tidy. It can always wait.']]);
- btn('Done',X-85,y+220,170,27,dismiss)
+ let y=modalBox(335,'Far end help'),own=canArrange();
+ helpRows(y,[['rakeTool','Working','Rub, swipe or hold on a marked place to do its step.'],['clockIcon','One step a day','Each project can be worked on again from 5 am.'],['basketTrap','What you need','A basket marker means that a step needs coins or things.'],['robinBird','Guests','Finish a project and look out for who comes.'],['heart','No hurry','There may be one small thing to tidy. It can always wait.'],['gem','Arrange',own?'Move things about, add pieces, and change the style.':'Finish a project, and you can make this end your own.',!own]]);
+ btn('Done',X-85,y+263,170,27,dismiss)
 }
 // Once each day a project can go on, while there is something ready to do it with.
 const farCalls=()=>farOpen()&&state.yard.far?projectIds.filter(k=>canWork(k)&&project(k).n&&(stepPaid(k)||canPay(k))).length:0;

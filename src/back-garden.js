@@ -101,13 +101,9 @@ function yardLog(x,y){oval(x,y+9,22,4,'#24152f66');spr('log',x,y,2);for(let q=0;
 function plotLawn(i,p){
  let a=yardArea(),[x,y]=plotPoint(i),w=a.pw,h=floor(a.ph),r=rng(i*97+5),s=seasonOf(),clear=p.n>2;
  rect(x-w/2,y-h/2,w,h+1,clear?['l','l','#8fb04a','#8fae84'][s]:['#4c7a3c','#4c7a3c','#5f7a38','#5b7a55'][s]);
- if(clear)for(let q=0;q<w;q+=12)rect(x-w/2+q,y-h/2,6,h+1,['#6fb047','#6fb047','#9cba52','#9dba90'][s]);
+ if(clear)plotMown(x-w/2,y-h/2,w,h+1,['#6fb047','#6fb047','#9cba52','#9dba90'][s]);
  for(let q=0;q<34;q++){let u=x-w/2+r(w),v=y-h/2+r(h);rect(u,v,1,2,clear?'#5a9a3c':'j');if(!r(4))dot(u,v-1,'m')}
- if(clear)for(let q=0;q<3;q++){let u=x-w/2+8+r(w-16),v=y-h/2+8+r(h-14);if(s<2)bloom(u,v,'w');else if(s===2){rect(u,v,3,2,'f');dot(u+1,v-1,'e')}else dot(u,v,'w')}
-}
-function plotEdge(i,plots){
- if(plots[i].n<3)return;let a=yardArea(),x=round(a.l+a.pw*(i%3)),y=round(a.top+a.ph*floor(i/3)),w=a.pw,h=round(a.ph),stone=(u,v,q)=>{oval(u,v+1,3,2,'k');oval(u,v,2,1,q%3?'C':'D');dot(u-1,v-1,'w')};
- for(let q=0;q<=w;q+=6){stone(x+q,y,q/6);stone(x+q,y+h,q/6+1)}for(let q=6;q<h;q+=6){stone(x,y+q,q/6);stone(x+w,y+q,q/6+1)}
+ if(clear)for(let q=0;q<(trimNow(2)===3?11:3);q++){let u=x-w/2+8+r(w-16),v=y-h/2+8+r(h-14);if(s<2)bloom(u,v,'w');else if(s===2){rect(u,v,3,2,'f');dot(u+1,v-1,'e')}else dot(u,v,'w')}
 }
 function plotPlants(i,p){
  let a=yardArea(),[x,y]=plotPoint(i),w=a.pw,h=floor(a.ph),s=seasonOf(),todo=yardPlan[i].slice(p.n);
@@ -124,7 +120,8 @@ function paintYard(){
  let b=top-8;rect(0,36,W,b-36,'k');rect(0,37,W,b-38,sw[1]);for(let v=37;v<b-1;v+=8){rect(0,v,W,1,sw[2]);rect(0,v+7,W,1,sw[3])}for(let q=0;q<W/9;q++)rect(r(W),40+r(b-44),4+r(9),1,sw[3]);
  rect(0,b-5,W,5,'B');rect(0,b-5,W,1,'D');for(let u=0;u<W;u+=13)rect(u,b-5,1,5,'A');
  canopy(X-94,31,188);
- for(let [u,k] of [[X-62,0],[X+62,1]]){box(u-22,b-38,44,29,'k');rect(u-20,b-36,40,25,'w');rect(u-18,b-34,36,21,'#8a5a3a');rect(u-18,b-34,36,21,'#ffd67466');for(let q=0;q<3;q++)spr(['fern','jarIcon','flower'][q]in sprites?['fern','jarIcon','flower'][q]:'flower',u-11+q*11,b-20);rect(u-1,b-34,2,21,'w');rect(u-24,b-12,48,5,'k');rect(u-23,b-11,46,3,'e');for(let q=0;q<6;q++){oval(u-19+q*8,b-13,4,3,q%2?'j':'l');if(s<3)bloom(u-19+q*8,b-15,['r','w','g'][(q+k)%3])}}
+ // The window on the right is half as wide, to leave room for the rain barrel.
+ for(let [u,k,j] of [[X-62,0,22],[X+48,1,11]]){box(u-j,b-38,2*j,29,'k');rect(u-j+2,b-36,2*j-4,25,'w');rect(u-j+4,b-34,2*j-8,21,'#8a5a3a');rect(u-j+4,b-34,2*j-8,21,'#ffd67466');for(let q=k;q<3-k;q++)spr(['fern','jarIcon','flower'][q]in sprites?['fern','jarIcon','flower'][q]:'flower',u-11+q*11,b-20);if(!k)rect(u-1,b-34,2,21,'w');rect(u-j-2,b-12,2*j+4,5,'k');rect(u-j-1,b-11,2*j+2,3,'e');for(let q=k?2:0;q<(k?4:6);q++){oval(u-19+q*8,b-13,4,3,q%2?'j':'l');if(s<3)bloom(u-19+q*8,b-15,['r','w','g'][(q+k)%3])}}
  for(let q=0;q<46;q++){let u=q%2?X-96+r(12):X+84+r(12),v=38+r(b-44);oval(u,v,3,2,['a','j','l'][r(3)])}
  let hedge=(x0,x1)=>{for(let q=0;q<(x1-x0)*(H-top)/42;q++){let u=x0+r(x1-x0),v=top-8+r(H-top);oval(u,v,6,4,'a');oval(u-1,v-1,5,3,s===2&&!r(3)?'e':'j');rect(u-3,v-3,3,1,s===3?'D':'l');if(!r(9)&&s<2)bloom(u,v,'i')}};
  if(l>4)hedge(-4,l-3);if(W-l-w>4)hedge(l+w+4,W+5);
@@ -141,7 +138,7 @@ const guestSpot=k=>({Robin:3,'Song thrush':g=>g,'Field vole':2,Goldfinch:5,Bumbl
 function garden(){
  if(farOn&&farOpen())return farEnd();farOn=false;
  let a=yardArea(),{l,top,w,h}=a,g=yard(),s=seasonOf();growYard();
- let key=[W,H,s,pick(0),pick(5),g.plots.map(p=>p.n).join('')].join();
+ let key=[W,H,s,pick(0),pick(5),trimNow(0),trimNow(2),g.plots.map(p=>p.n).join('')].join();
  if(yardArt?.key!==key){
  let image=yardArt?.image||document.createElement('canvas'),main=ctx;image.width=W;image.height=H;
  try{ctx=image.getContext('2d');paintYard()}finally{ctx=main}yardArt={image,key}
@@ -151,13 +148,13 @@ function garden(){
  // The door is part of the shop, so it is drawn here to show that it opens.
  box(X-17,b-47,34,48,'k');rect(X-15,b-45,30,45,'h');rect(X-13,b-43,26,43,'#6d4824');rect(X-13,b-43,26,43,'#ffd67455');spr('till',X,b-17);rect(X-13,b-43,7,43,'c');rect(X-12,b-41,5,16,'x');dot(X-7,b-20,'g');hit('Back to the shop',X-20,b-50,40,54,visitCounter);
  yardSky(36);let phase=clockPhase();
- if(phase==='Night'||phase==='Dusk')for(let u of [X-62,X+62,X]){let door=u===X;alpha(.5,()=>rect(u-(door?6:18),b-(door?43:34),door?19:36,door?43:21,'g'));alpha(.16,()=>{oval(u,door?b+10:b+4,door?22:28,door?14:10,'g')})}
+ if(phase==='Night'||phase==='Dusk')for(let u of [X-62,X+48,X]){let door=u===X,slim=u>X;alpha(.5,()=>rect(u-(door?6:slim?7:18),b-(door?43:34),door?19:slim?14:36,door?43:21,'g'));alpha(.16,()=>{oval(u,door?b+10:b+4,door?22:slim?16:28,door?14:10,'g')})}
  let left=yardLeft();
  g.plots.forEach((p,i)=>{
  let [x,y]=plotPoint(i),job=yardJob(i);if(job)workHit(yardWork[job][0]+', plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),plotWork(i));else hit('Cleared plot '+(i+1),x-a.pw/2,y-a.ph/2,a.pw,floor(a.ph),()=>notify(bedsOpen()?'All clear':'All clear. Clear all nine for something special'));
  if(job&&left&&!panel&&g.find?.plot!==i&&workNow()?.work.key!=='plot'+i+':'+p.n){let v=round(y+a.ph/2-10);alpha(.92,()=>box(x-8,v-8,16,16,'k'));box(x-7,v-7,14,14,'h');spr({cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]in sprites?{cut:'snip',rake:'leaves',pick:'twigs',lift:'bigLens'}[job]:'log',x,v)}
  });
- potScene();bedScene();crowScene();rustle();
+ barrelOutside();potScene();bedScene();crowScene();rustle();
  // Someone comes by if the garden suits them.
  let k=yardGuest();
  if(k){let i=k==='Song thrush'?g.plots.findIndex(p=>p.n>2):k==='Robin'?max(0,g.plots.findIndex((p,j)=>p.n&&yardPlan[j][p.n-1]==='lift')):guestSpot(k),[x,y]=plotPoint(i),fly=['Bumblebee','Ringlet'].includes(k),u=x+(fly?round(sin(T*1.3)*17):-13),v=y-6+(fly?round(cos(T*2.1)*6)-6:abs(sin(T*4))>.93?-2:0);

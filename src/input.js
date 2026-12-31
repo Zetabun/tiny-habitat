@@ -14,6 +14,7 @@ function toastArt(){if(until>now()){let w=tw(toast)+14;if(w<=min(W-4,196)){frame
 function draw(){
  if(panel!=='pet'&&canvas.getAttribute?.('aria-label')!=='Tiny Habitat, a pixel art terrarium game')canvas.setAttribute?.('aria-label','Tiny Habitat, a pixel art terrarium game');
  if((tool||game)&&!panel&&!watching&&scene!=='home'){scene='home';arranging=null;zoom=null}
+ if(arranging?.far&&!(scene==='yard'&&farOn)){arranging=null;layHide=null}
  setGrain(max(state.comfort?.bold?2:1,scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:scene==='floor'?2:1));
  if(elsewhere){scenery();elsewhereView();return syncUI()}
  if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
@@ -76,7 +77,7 @@ function updateDrag(x,y){
  if(d.job){choreDrag(d,x,y);if(tank()&&jobRipe(d,x,y)){finishJob(tank(),d);d.spent=true;save()}return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
- if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
+ if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='lay'&&arranging?.far)layDrag(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
  if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
  if(d.drag==='tile'&&d.moved)layGround(d)
@@ -93,6 +94,7 @@ canvas.onpointerup=e=>{
  if(d.work){workEnd(d);draw();return}
  if(flicked(d,x,y)&&(nextTank(x<d.sx?1:-1)||d.drag!=='job')){draw();return}
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
+ if(d.drag==='lay'&&d.moved&&arranging?.far){layDrop(d);save();draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
  if(d.drag==='floor'&&d.moved&&abs(x-d.sx)>5&&camMax()&&(arranging||camX!==d.cam)){hover=-1;draw();return}
  if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
@@ -101,8 +103,8 @@ canvas.onpointerup=e=>{
  }else if(!d.moved||x>=d.x&&x<d.x+d.w&&y>=d.y&&y<d.y+d.h)d.fn(x,y);
  hover=-1;save();draw()
 }
-canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if(arranging)arranging.at=null;down=null;hover=-1};
-window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='home'&&['ArrowLeft','ArrowRight'].includes(e.key)&&nextTank(e.key==='ArrowRight'?1:-1)){e.preventDefault?.();draw();return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
+canvas.onpointercancel=()=>{if(game){delete game.px;delete game.py;game.idx=0}if(arranging)arranging.at=null;layHide=null;down=null;hover=-1};
+window.onkeydown=e=>{if(elsewhere)return;if(panel==='naming'&&typing){if(nameKeyed(e)){e.preventDefault?.();draw()}return}if(scene==='home'&&['ArrowLeft','ArrowRight'].includes(e.key)&&nextTank(e.key==='ArrowRight'?1:-1)){e.preventDefault?.();draw();return}if(scene==='floor'&&!panel&&!watching&&floorKey(e.key)){e.preventDefault?.();draw();return}if(scene==='yard'&&farOn&&!panel&&yardKey(e.key)){e.preventDefault?.();draw();return}if(e.key==='Escape'){if(watching)return watchMode(false);if(panel)dismiss();else if(game)leaveGame();else{tool='';scene='home'}draw()}};
 document.onvisibilitychange=()=>document.hidden?background():foreground();
 window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)foreground()};window.onresize=resize;
 // This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.

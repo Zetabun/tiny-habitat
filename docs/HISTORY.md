@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 91 · A garden of your own
+
+Asked for: say what the garden is missing and improve it, with customising like the shop floor has. Also: the rain barrel should stand outside, and be the same barrel as the one by the counter.
+
+- **What was missing.** Every project had a fixed place, all six could be done in about ten days, the keeper was never outside, and cleared plots made a grid of the same stone squares. This is the first of three parts. Next come pieces that do something, then guests that use what is there.
+- **`state.yard.lay`** holds all of it and is absent until something changes, so older gardens look as they did. x is counted from the middle and v is thousandths of the way down, so one garden fits every screen. `layFits` is only asked when something is moved, never when a save opens: a shorter screen may bring two things a little closer.
+- `farSpot` asks for the moved place first, so jobs, tidying and guests go along with a project. The path and the lamps stay where they are.
+- Everything standing at the far end comes from `farThings`, back to front. The painted garden is kept as one picture. Someone walking is drawn on top, then `inFront` draws again whatever stands before them.
+- Arranging shares the shop's `arranging` flag, with `far` set, so that no news page opens in the middle. It ends by itself when the far end is left.
+- **18 pieces, 993 coins in all, and ten looks to buy, 525 coins.** Nothing is sold back, nothing pays, no guest needs any of it. It gives coins somewhere to go late in the game. The free Open lawn is for anyone who does not like the squares.
+- The path used to open its project page when touched. Now the keeper walks there. Its look is under Projects.
+- **The barrel** is `state.barrel` in both places. The right-hand window is narrower to make room for it. A water butt as a separate thing is not planned any more.
+- Version 0.5.1 was made by the owner with ChatGPT, and nobody else worked on it. `docs/SOURCES.md` says so now.
+
 ## Phase 90 · Fresh pictures, clearer letters
 
 Asked for: check where the early pictures and the lettering came from, and redraw them before the game is sold.
