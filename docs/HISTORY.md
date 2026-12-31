@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 93 · Company in the garden
+
+Asked for: more life in the garden, with guests that use what the player puts out. The last of three parts.
+
+- Six more far end guests in `garden-callers.js`, nine to fifteen. Each needs one piece to be **out**, not in the shed, and its own time: house sparrow (hedge or picket fence, by day), peacock butterfly (lavender, summer days), fieldfare (apple tree, winter), common toad (compost heap, after dark except in winter), stag beetle (log pile, dusk from May to July) and wren (nest box, winter nights with no family in it).
+- They are ordinary guests: 15 XP the first time, a page to read, **no coins and nothing brought**. New faces come first, as before. `callerSpot` puts each one on the thing it came for, wherever that stands.
+- **Old friends** (`friendNow`): five guests from the near end, once met, may sit on a bench, fence, arch or flowers here by day. They come beside the main guest and never on its piece. They pay nothing at all.
+- Nobody comes while the garden is being arranged. A page called Made for guests is shown once, from a New mark on the Guests button.
+- **Sources.** Natural History Museum and Discover Wildlife (sparrows), Woodland Trust (peacock, fieldfare, toad), RSPB and British Trust for Ornithology (fieldfare, wrens), Froglife (toads and compost), People's Trust for Endangered Species and Buglife (stag beetle). All in our own words.
+
 ## Phase 92 · Things that help
 
 Asked for: garden objects that do something, and are not only for show. The second of three parts.

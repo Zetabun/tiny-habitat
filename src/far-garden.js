@@ -203,7 +203,7 @@ function farLife(){
  if(project('pond').n>3){let [x,y]=farSpot('pond');if(!still)for(let q=0;q<3;q++){let f=(T*.35+q/3)%1;alpha((1-f)*.5,()=>{let w=round(3+f*11);rect(x-16+q*14-w,y+2+q*4,2*w,1,'w')})}}
  if(project('bath').n>3&&!still){let [x,y]=farSpot('bath'),f=(T*.4)%1;rect(x-8+round(f*12),y-23,3,1,'w')}
  if(built('house')&&seasonOf()===3&&!still){let [x,y]=farSpot('house');for(let q=0;q<2;q++){let f=(T*.25+q/2)%1;alpha(sin(f*Math.PI),()=>txt('z',x-6+round(f*7)+q*3,y-14-round(f*13),'w'))}}
- let k=yardGuest(true);if(!k)return;let t=still?0:T,x,y,flip=false,z=1;
+ friendArt();let k=yardGuest(true);if(!k)return;let t=still?0:T,x,y,flip=false,z=1,stands=false;if(callers[k])[x,y,flip,stands]=callerSpot(k,t);
  if(k==='Pied wagtail'){let f=(t*.09)%2,a=f<1?f:2-f,run=sin(t*1.7)>-.3;x=pathX(.52+a*.36)+2;y=farY(.52+a*.36)-3-(run?floor(t*9)%2:0);flip=sin(t*.6)>0;if(!run&&floor(t*7)%2)y--}
  if(k==='Blackbird'){[x,y]=farSpot('bath');y-=29;let wash=!still&&sin(t*1.1)>.1;if(wash){x+=round(sin(t*25));for(let q=0;q<7;q++){let f=(t*1.8+q/7)%1;rect(x+round((q-3)*5*f),y+4-round(sin(f*Math.PI)*11),1,2,q%2?'x':'w')}}flip=sin(t*.35)>0}
  if(k==='Common frog'){[x,y]=farSpot('pond');x-=12;y+=3;if(!still&&sin(t*2)>.96)y--}
@@ -213,7 +213,7 @@ function farLife(){
  if(k==='Seven-spot ladybird'){let [u,v]=farSpot('hotel'),f=(t*.05)%2,a=f<1?f:2-f;x=u-15+round(a*30);y=v-14-(floor(t*5)%2?0:0);flip=f>1}
  if(k==='Hedgehog'){let [u,v]=farSpot('house'),f=(t*.06)%2,a=f<1?f:2-f;x=u+2+round(a*24);y=v+12-(floor(t*7)%2);flip=f>1}
  if(k==='Elephant hawk-moth'){let [u,v]=lampSpots()[1];x=u+12+round(sin(t*.8)*9);y=v-12+round(sin(t*1.9)*6)}
- let g=state.yard,[icon]=yardGuests[k];if(z>1){oval(x,y+16,10,3,'#24152f55')}else if(!['Southern hawker','Blackbird','Red mason bee','Seven-spot ladybird','Elephant hawk-moth'].includes(k))oval(x,y+6,6,2,'#24152f55');
+ let g=state.yard,[icon]=yardGuests[k];if(z>1){oval(x,y+16,10,3,'#24152f55')}else if(callers[k]?stands:!['Southern hawker','Blackbird','Red mason bee','Seven-spot ladybird','Elephant hawk-moth'].includes(k))oval(x,y+6,6,2,'#24152f55');
  spr(icon,x,y-(z>1?3:0),z,flip);if(k==='Southern hawker'&&!still&&floor(T*20)%2)alpha(.5,()=>{rect(x-8,y-3,5,1,'w');rect(x+4,y-3,5,1,'w')});
  if(!g.seen[k]){let q=1+round(abs(sin(T*4))),v=y-(z>1?25:14);rect(x-q,v,2*q+1,1,'g');rect(x,v-q,1,2*q+1,'g');dot(x,v,'w')}
  hit('Look at the '+k.toLowerCase(),x-13*z,y-13*z,26*z,26*z,()=>meetGuest(k))
@@ -256,7 +256,7 @@ function farEnd(){
  v+=round(sin(T*3+x));box(u-9,v-9,18,18,'k');box(u-8,v-8,16,16,stepPaid(k)?'h':'g');spr(stepPaid(k)?stepIcon(k):'basketTrap',u,v)
  }
  let left=yardLeft(),v=H-65;frame(X-93,v,186,21,'c','b','e');btn('Basket',X-91,v+1,42,18,()=>show('gathered'),'gold');btn('Projects',X-48,v+1,48,18,()=>show('projects'),'gold');txt(left?left+(left===1?' job':' jobs'):'Rest',X+15,v+7,'w');
- btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+31,v+1,60,18,()=>{guestSide=null;show('guests')},'gold');
+ btn('Guests '+guestsMet(true)+'/'+guestsHere(true).length,X+30,v+1,62,18,()=>{guestSide=null;if(callersNew()){(state.yard.told??={}).callers=true;save();return show('callers')}show('guests')},'gold');if(callersNew())callMark(X+84,v-7,'New');
  if(canArrange()){btn('Arrange',X-93,36,52,19,openDesign,'green');if(designNew()||usefulNew())callMark(X-43,31,'New')}
  gardenHelp('farhelp');yardSign();showPops();showTool();nav()
 }

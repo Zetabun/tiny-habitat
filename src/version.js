@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.92.0';
+const VERSION='0.93.0';
 const CHANGES=[
+ ['0.93.0','Company in the garden',[
+  'Six more wild guests come to the far end, each for something you have put out.',
+  'Try a hedge, some lavender, an apple tree, a log pile, a compost heap or a nest box.',
+  'Birds you have already met come to sit on your benches, fences and arches.',
+  'The Guests page says what each one likes, and when to look out for it.']],
  ['0.92.0','Things that help',[
   'The garden shop has a Useful page: a log pile, compost, a cold frame and more.',
   'Turn spare grass and leaves into compost, and a potted plant is ready a day sooner.',
