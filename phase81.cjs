@@ -67,7 +67,7 @@ function run(){
  for(let bad of [s=>s.tanks[0].missed=-1,s=>s.tanks[0].introduce='yes']){pairHome();let s=copy(state);assert(valid(s));bad(s);assert(!valid(s))}
  console.log('Missed eggs, laid eggs, away reports and saves passed');
  // The Field book page, and every new panel at every size with long names.
- {fresh();show('book');tab=2;tap('Breeding');assert(sees('Raising a family')&&sees('in about 5 good days'));tap('Back');assert.equal(panel,'book');assert(has('Milestones'));dismiss()}
+ {fresh();show('book');tab=2;tap('Families help');tap('More about pairs');assert(sees('Raising a family')&&sees('in about 5 good days'));tap('Back');assert.equal(panel,'helpbook');tap('Chapters');assert.equal(panel,'book');assert(has('Milestones'));dismiss()}
  for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){
  innerWidth=w;innerHeight=h;resize();fresh();show('book');tab=2;layout();openBreeding('book');layout();dismiss();
  for(let [,,change] of [[0,0,()=>{}],...reasons]){let t=pairHome();for(let p of [t.pet,t.mate])p.name='Wwwwwwwwwwww';spoil(t);change(t);t.introduce=true;layout();let line=guide(t,stats(t));assert(wrap(line,127).length<=4,line);meetPair(t);layout();show('pair');layout();

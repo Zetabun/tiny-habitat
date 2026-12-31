@@ -63,7 +63,7 @@ function run(){
  back('odds',()=>{spotID=0;show('odds')});
  let c=caughtOne('Frog',{moonlit:true});back('critter',()=>openCritter(c,0));
  back('catch',()=>{caught=c;caughtNew=false;revealAt=-99;show('catch')});
- tab=2;show('book');tap('Moonlit');assert.equal(panel,'moonlit');assert(sees('You have found 2 of '+kinds.length));tap('Back');assert.equal(panel,'book');tab=0;
+ tab=2;show('book');tap('Catching help');tap('Page 1/2');tap('More about moonlit critters');assert.equal(panel,'moonlit');assert(sees('You have found 2 of '+kinds.length));tap("Back");assert.equal(panel,"helpbook");dismiss();tab=0;
  openMoon('');draw();assert(has('Done'));tap('Done');assert.equal(panel,'');
  state.log={};openMoon('');assert(sees('not found one yet'));dismiss();
  c.moonlit=false;caught=c;show('catch');assert(!has('About Moonlit'));openCritter(c,0);assert(!has('About Moonlit'));dismiss()

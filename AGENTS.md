@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 0.94.0 · Phase 94 · 31 December 2026
+Game version 0.95.0 · Phase 95 · 31 December 2026
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -13,7 +13,6 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - `node tools/build.cjs --where rainBarrel` finds a function or constant. It also takes a line number from a test error.
 - Print one function: `awk '/^(async )?function rainBarrel\(/{p=1} p{print FNR": "$0} p&&/^}/{exit}' src/water.js`
 - Notes are in `docs/HISTORY.md`, newest first. Read one section: `awk '/^## /{p=/^## Phase 34 /} p' docs/HISTORY.md`
-- Newer notes win over older ones, and the code over both.
 
 | Task | Files in `src` | Start at | Notes | Suites |
 | --- | --- | --- | --- | --- |
@@ -44,6 +43,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Photo challenges, open days, year album, pictures | photo-challenges open-days wild-year pictures photos | `snaps` `snapPhoto` `fairThemes` `holdFair` `yearGain` `monthDue` `openPicture` | Phase 83, Phase 81, Phase 71, Phase 70 | phase830 phase810 phase700 phase710 |
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
 | Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77, Phase 78 | phase770 phase780 |
+| Help book | help-book | `helpBook` `openChapter` `bookTips` | Phase 95 | phase950 |
 | Toys on land, pages that introduce a part | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
 | Map areas, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24, Phase 18, Phase 16 | phase490 phase7 phase11 phase16 phase18 phase24 |
@@ -91,7 +91,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew stays out.
 - XP is never lost, never bought and never earned by just waiting. A rank pays no coins.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
-- New menus open one at a time, each with a short introduction.
+- New menus open one at a time, each with a short introduction. Anything new also needs a line in `helpBook`.
 
 **Code and saves**
 - Players get one self-contained page that works offline and loads nothing. A save lives on one device, never in a cloud.
@@ -114,7 +114,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## Tests
 
-- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those. While working, run those in the table.
+- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups). Anything only a browser can do is checked there.
 - It also stops on text that leaves its box, or under 7 units below a page's last button.
 - **No test may depend on today's date.** Set `Date.now`
@@ -123,7 +123,6 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## More detail
 
 - `docs/GAME.md`: how the game plays today, the save format, what the older suites cover and later work.
-- `docs/HISTORY.md`: what changed and why.
 - `docs/NEW-CRITTER.md`: everything a new critter needs.
 - `docs/SOURCES.md`: what a commercial game may use.
 - `Tiny Habitat Game Design Document.pdf`: the original long plan.

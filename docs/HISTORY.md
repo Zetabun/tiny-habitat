@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 95 · The help book
+
+Asked for: a check that everything is explained to the player, with no gaps.
+
+- **What the check found.** Every feature had a first-time page, a tip or a clear label, but most of those pages could never be read again. The Guide tab still described the first ten minutes. Nothing said outright what a missed meal does, when somebody leaves and how to call it back, what the five traits are for, that critters grow old, or how trap odds climb.
+- `help-book.js`. `helpBook` holds 14 chapters of short rows: picture, title, up to two lines, why it is still shut, and a page with more. It is one place for all of it, so **anything new in the game needs a row**, and `phase950` fails if a menu or a one-time page has none.
+- Rows are built when they are read, so numbers come from the rules and locks from the menus. A shut row says what opens it. A chapter is shut only when all its rows are.
+- It opens from the Guide tab, Settings and the Today board. The Guide's old buttons (Breeding, Moonlit, Earn XP, Fish, Plants, Garden, Bait) are now links in their chapters.
+- `healthHint` comes ahead of other tips, once, when somebody is unwell or has gone hungry for eight hours. `bookTips` (an elder, and the book itself) take turns with the rest. A first try gave the book every second turn until it was tapped, which crowded out the others.
+- Rock pools count as open to anyone who has met a shore animal, as their one-time page never comes to somebody who caught one first.
+
 ## Phase 94 · The Today board
 
 Asked for: one place that says what is worth doing now. Testers had mostly had trouble finding things, and hints come one at a time.

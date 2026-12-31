@@ -24,7 +24,7 @@ function run(){
  show('outfit');tap('Tools');assert.equal(panel,'outfit');assert.equal(toast,'Help a visitor first');every(()=>{show('outfit');layout()});
  spotID=0;openForest();assert(!has('Catch bait'));dismiss();
  changeView('bays');quiet();tap('Bait tank 1');assert.equal(panel,'');assert.equal(toast,'Help a visitor first');
- tab=2;show('book');tap('Bait');assert.equal(panel,'book');assert.equal(toast,'Help a visitor first');dismiss();
+ tab=2;show('book');tap('Catching help');tap('Page 1/2');assert(!has('More about live bait')&&sees('Help a visitor first'));dismiss();
  assert(!state.insects?.gear.some(Boolean),'No tool yet');assert.deepEqual([...baitTip(tank())],[])}
 
  // ---- The guest leaves a trowel, and the page about bait opens by itself. The other places wait.
@@ -55,7 +55,7 @@ function run(){
  {player();let more=kinds.filter(k=>k!=='Snail');discover(more[0]);assert(menuShut('Bait'));discover(more[1]);delete state.menus.guest;quiet();draw();assert(!menuShut('Bait'));assert.equal(panel,'firstguest','A waiting visitor comes first');tap('Later');quiet();draw();assert.equal(panel,'baitnews');assert(sees('I found my old trowel'));dismiss()}
  {player();insectary().gear[2]=true;quiet();draw();assert(!menuShut('Bait'));assert.equal(panel,'baitnews');assert(!sees('trowel')&&sees('Live bugs make a full meal'));assert.deepEqual([...insectary().gear],[false,false,true],'No second tool');tap('Catch my first bug');assert.equal(baitIndex,2);dismiss()}
  // Saves without paced menus have everything open and never see the page by surprise.
- {player('Snail',{pace:false});assert.equal(menuShut('Bait'),'');help();assert.notEqual(panel,'baitnews');show('wild');assert(sees('Catch bait'));tab=2;show('book');tap('Bait');assert.equal(panel,'baitnews');every(layout);assert(has('Catch bait')&&has('Done'));tap('Go back');assert.equal(panel,'book');dismiss()}
+ {player('Snail',{pace:false});assert.equal(menuShut('Bait'),'');help();assert.notEqual(panel,'baitnews');show('wild');assert(sees('Catch bait'));tab=2;show('book');tap('Catching help');tap('Page 1/2');tap('More about live bait');assert.equal(panel,'baitnews');every(layout);assert(has('Catch bait')&&has('Done'));tap('Go back');assert.equal(panel,'helpbook');tap('Chapters');assert.equal(panel,'book');dismiss()}
  console.log('Live bait waits for the first guest: passed');
 
  // ---- The game says that traps keep working while it is closed, where a player waits for one.

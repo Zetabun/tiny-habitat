@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='0.94.0';
+const VERSION='0.95.0';
 const CHANGES=[
+ ['0.95.0','The help book',[
+  'You can now look up how every part of the game works, in 14 short chapters.',
+  'Find it in the Field book under Guide, in Settings, or from the Today board.',
+  'It covers what was never spelled out, such as missed meals, traits and growing old.',
+  'Anything still locked says what opens it. Tap a green arrow to read more.']],
  ['0.94.0','The Today board',[
   'Not sure what to do next? Tap your keeper for a short list of good ideas.',
   'It looks at every tank, the garden, your traps and more. Tap a line to go there.',

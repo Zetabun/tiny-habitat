@@ -28,7 +28,7 @@ function takeCutting(t,i){
 }
 function validPond(s){
  const p=s.pond,nat=(x,most)=>Number.isSafeInteger(x)&&x>=0&&x<=most,each=(o,most)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,n])=>pondIds.includes(k)&&nat(n,most));
- return p==null||typeof p==='object'&&each(p.got,1e14)&&each(p.at,1e14)&&each(p.cuts,1e6)&&(p.told==null||typeof p.told==='object'&&Object.entries(p.told).every(([k,v])=>['fish','plants','sea'].includes(k)&&v===true))
+ return p==null||typeof p==='object'&&each(p.got,1e14)&&each(p.at,1e14)&&each(p.cuts,1e6)&&(p.told==null||typeof p.told==='object'&&Object.entries(p.told).every(([k,v])=>['fish','plants','sea','book','health','age'].includes(k)&&v===true))
 }
 // ---- A stretch of pond with the plant at its full size, for its page and its card.
 function pondScene(k,x,y,w,h){
@@ -105,7 +105,7 @@ function helpHint(t){
  if(t.water&&t.salt&&!told.sea)return ['A rock pool works a little differently. Tap here to see how.',()=>openHelp('sea')];
  if(t.water&&!t.salt&&!told.fish)return ['Fish live a little differently. Tap here to see how.',()=>openHelp('fish')];
  if(!told.plants&&settledIn()&&t.cells.some(a=>a.yieldPct>=100&&leafy(a)&&a.o!=='leaves'))return ['One of your plants is fully grown! Tap here to see what plants can do.',()=>openHelp('plants')];
- return null
+ return healthHint(t)
 }
 // An empty water tank asks for a fish, step by step.
 function fishStep(t){

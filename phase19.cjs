@@ -70,7 +70,7 @@ function run(){
  // ---- Back goes to the screen before, on the page it was left at. Closing always closes.
  {meet('Snail');firstHome();let t=tank();state.known=kinds.slice();delete state.menus;wildStock().traps=[true,true,true];panel='';quiet();
  tab=0;show('book');bookPage=1;assert(!has('Go back'));detail='Toad';show('detail');tap('Status');assert.equal(panel,'redcard');tap('Go back');assert.equal(panel,'detail');assert.equal(detail,'Toad');tap('Go back');assert.equal(panel,'book');assert.equal(bookPage,1);assert(!has('Go back'));
- tab=2;tap('Breeding');tap('Go back');assert.equal(panel,'book');assert.equal(tab,2);dismiss();
+ tab=2;tap('Families help');tap('More about pairs');tap('Go back');assert.equal(panel,'helpbook');tap('Chapters');assert.equal(panel,'book');assert.equal(tab,2);dismiss();
  openMenu();tap('Rank');tap('Goals tab');tap('Go back');assert.equal(panel,'menu');tap('Rank');tap('×');assert.equal(panel,'');assert.equal(trail.length,0);
  show('wild');openForest();show('outfit');assert.equal(trail.length,2);tap('Go back');assert.equal(panel,'forest');show('wild');assert.equal(trail.length,0,'Returning by a button shortens the way back');dismiss();
  buyFirstBarrel();openShop('twigs');tap('Wildlife supplies');tap('Go back');assert.equal(panel,'shop');assert.equal(selected,'twigs');show('crate');assert.equal(trail.length,0,'Shop and crate are one place');everywhere();dismiss();

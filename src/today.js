@@ -94,7 +94,7 @@ function todayView(){
  txt(name,x+36,v+6,ink,'left');textBlock(s,x+36,v+17,124,'b','left');spr('goto',X+79,mid);hit(s,x,v,170,h,()=>boardGo(go));v+=h+3
  });
  if(next){frame(x,v+2,170,34,'p','d','i');menuLock(next[0],x+17,v+20);txt('Opens next: '+next[1],x+36,v+8,'c','left');txt(next[2],x+36,v+20,'b','left');v+=39}
- btn('Done',x,v+2,170,27,dismiss,'gold')
+ btn('Help book',x,v+2,84,27,()=>show('help'),'gold','book');btn('Done',X+1,v+2,84,27,dismiss,'gold')
 }
 // Shown once, a while after the first visitor, in new games and in old ones.
 function todayNewsView(){
