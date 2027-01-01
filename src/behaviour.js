@@ -147,12 +147,13 @@ function roam(t,close=true){
 // Per-resident memories use tile indices, independent of window size and tank position.
 const isTile=i=>Number.isInteger(i)&&i>=0&&i<LARGE;
 function den(t,p){
- let pr=profileOf(p.kind),choices=[...dens,'log','leaves','twigs','grass','moss','rock',...pr.home];
+ let pr=profileOf(p.kind),choices=[...dens.filter(k=>!homeList.includes(k)),'log','leaves','twigs','grass','moss','rock',...pr.home];
  let spots=[],bed=preferences(p).bed;
  for(let [i,a] of t.cells.entries()){
  let k=a.o||a.g;
- if(!choices.includes(k)||a.ref!=null)continue;
- let score=(k===bed?50:dens.includes(k)?18:0)+(choices.length-choices.indexOf(k))+(pr.home.includes(k)?7:0)+((i+11)*(p.seed+9)%17)*.35;
+ // Castles and the like come last. A longer list here would change where critters already sleep.
+ if(!choices.includes(k)&&!homeList.includes(k)||a.ref!=null)continue;
+ let score=(k===bed?200:dens.includes(k)?18:0)+(choices.includes(k)?choices.length-choices.indexOf(k):1)+(pr.home.includes(k)?7:0)+((i+11)*(p.seed+9)%17)*.35;
  spots.push({i,score})
  }
  if(spots.some(s=>s.i===p.nest)&&(t.cells[p.nest]?.o===bed||!spots.some(s=>s.score>=50)))return p.nest;

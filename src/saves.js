@@ -58,7 +58,7 @@ function mended(s){
  if(s?.sunny&&Array.isArray(s.tanks)){let plain=s.tanks.filter(t=>t&&!t.sun&&!(s.rack&&large(t))),free=s.sunny.n-s.tanks.filter(t=>t?.sun).length;for(let t of plain.reverse())if(plain.length>s.slots&&free>0&&!t.ever&&!large(t)){t.sun=true;free--;plain=plain.filter(a=>a!==t)}}
  return s
 }
-function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)&&validLamps(s)&&validWater(s)&&validHomes(s)}
+function valid(s){return validCore(s)&&validGone(s)&&validCritters(s)&&validHelpers(s)&&validReserve(s)&&validTales(s)&&validClimate(s)&&validLamps(s)&&validWater(s)&&validHomes(s)&&validPrizes(s)}
 function validCore(s){
  const num=x=>Number.isFinite(x)&&x>=0;
  return s&&s.v===1&&(s.start==null||Object.hasOwn(firstStarts,s.start))&&(s.wet==null||Number.isSafeInteger(s.wet)&&s.wet>=0)&&validKeeper(s.keeper)&&validCards(s)&&validSorts(s)&&validTree(s)&&validMoon(s)&&validGarden(s)&&validExtras(s,num)&&validStreet(s)&&validSeason(s)&&validMind(s)&&validGardenBook(s)&&validWild(s)&&validInsects(s)&&validInterior(s)&&validYard(s)&&validPond(s)&&validCrows(s)&&validGardenLife(s)&&validBeds(s)&&num(s.coins)&&[1,2,3,4,5,6].includes(s.slots)&&Number.isInteger(s.current)&&s.current>=0&&s.current<s.slots+(s.rack?.n||0)+(s.sunny?.n||0)&&(s.sunny==null||[1,2,3].includes(s.sunny.n))&&(s.bigBarrel==null||s.bigBarrel===true)&&(s.pour==null||s.pour==='barrel'||s.pour==='jug')&&(s.noBarrel==null||s.noBarrel===true)&&(s.rack==null||Number.isInteger(s.rack.n)&&s.rack.n>0&&s.rack.n<7)&&num(s.rain)&&num(s.barrel)&&

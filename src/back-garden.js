@@ -26,7 +26,7 @@ art('bumbleBee','...kk.kk. ..kwwkwwk ..kwxkwxk .kkgkkgk. kbkggbbggk kkkbgbbwwk .
 art('ringletFly','.kk.....kk. kddk...kddk kdgdk.kdgdk kdddkkkdddk .kdddkdddk. ..kkdkdkk.. .kdgdkdgdk. .kdddkdddk. ..kkk.kkk..');
 const yardSeen=()=>keys(yardGuests).filter(k=>state.yard?.seen[k]).length;
 function yard(){return state.yard??={plots:yardPlan.map(()=>({n:0,at:floor(now())})),basket:{},day:'',used:0,done:0,last:'',seen:{}}}
-const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:keepsakeList[k]?state.post?.own?.[k]:state.yard?.basket[k])||0,fromGarden=k=>!pondIds.includes(k)&&!keepsakeList[k];
+const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:keepsakeList[k]?state.post?.own?.[k]:decorPrizes[k]?state.prizes?.own[k]:state.yard?.basket[k])||0,fromGarden=k=>!pondIds.includes(k)&&!keepsakeList[k]&&!decorPrizes[k];
 // A day in the garden starts at 5 in the morning, so jobs done after midnight belong to the evening before. The crows, hidden critters
 // and seeds for visitors keep the same day. The word in front of a day of jobs tells it from the midnight days saved before 0.87.1.
 function yardDay(n=now()){return dateKey(n-5*HR)}
@@ -51,8 +51,8 @@ function workPlot(i){
 }
 // ---- Used by building.js. Garden things are used before bought ones.
 // Cuttings of pond plants keep to their own place, state.pond.cuts, as a tank can have them before there is a garden. So do keepsakes from old friends, in state.post.own.
-function takeGathered(k){let b=pondIds.includes(k)?state.pond?.cuts:keepsakeList[k]?state.post?.own:state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
-function returnGathered(k,n=1){let b=pondIds.includes(k)?pondBook().cuts:keepsakeList[k]?newsPost().own??={}:yard().basket;b[k]=(b[k]||0)+n}
+function takeGathered(k){let b=pondIds.includes(k)?state.pond?.cuts:keepsakeList[k]?state.post?.own:decorPrizes[k]?state.prizes?.own:state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
+function returnGathered(k,n=1){let b=pondIds.includes(k)?pondBook().cuts:keepsakeList[k]?newsPost().own??={}:decorPrizes[k]?prizeBook().own:yard().basket;b[k]=(b[k]||0)+n}
 const pickedIn=cells=>{let c={};for(let a of cells)if(a.picked&&gathered.includes(a.o))c[a.o]=(c[a.o]||0)+1;return c};
 // Undo swaps a tank's tiles for older ones, so the basket takes up the difference. It says no if those things are in use elsewhere.
 function squareBasket(from,to){

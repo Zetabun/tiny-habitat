@@ -34,7 +34,7 @@ function run(){
  {const oh=helpRows;helpRows=(y,rows)=>{for(let [,,s] of rows)assert(wrap(s,130).length<3,'Too long: '+s);return oh(y,rows)}}
  const fresh=()=>{shop('Snail');state.slots=1;state.known=['Snail'];state.menus=newMenus();delete state.dayBook;ledger().plays=1;delete state.yard;delete state.crows;return state.tanks[0]};
  const begin=()=>{fresh();delete state.menus;state.slots=2;openYard();assert.equal(panel,'newyard');dismiss();state.yard.find=null;lull=0;return state.yard};
- const clearAll=()=>{for(let i of digPlots)while(yardJob(i))assert(workPlot(i));yardPops=[]},digAll=()=>{for(let i of digPlots)if(looseSoil(i)){assert(digUnder(i));plotFound=null}},later=h=>{clock+=h*HR;tick(clock);until=0;state.yard.find=null;state.tanks[0].chores=[]},calmly=()=>{state.yard.tierSeen=state.yard.tier;state.ribbons=[];panel=''};
+ const clearAll=()=>{for(let i of digPlots)while(yardJob(i))assert(workPlot(i));yardPops=[]},digAll=()=>{for(let i of digPlots)if(looseSoil(i)){assert(digUnder(i));plotFound=null}},later=h=>{clock+=h*HR;tick(clock);until=0;state.yard.find=null;state.tanks[0].chores=[]},calmly=()=>{if(state.prizes)state.prizes.news=[];state.yard.tierSeen=state.yard.tier;state.ribbons=[];panel=''};
 
  // ---- The garden opens with the second bay, or a third species. It used to come right after the first visitor.
  fresh();assert(helped()>0);assert.equal(menuShut('Garden'),'Open your second bay first');assert.equal(yardTip().length,0);every(()=>{openMenu();layout();dismiss()});

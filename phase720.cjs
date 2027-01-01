@@ -41,15 +41,15 @@ function run(){
  console.log('Three parts of one shop passed');
  // ---- Every page and every look, at every size. Looking never buys, saves or changes anything.
  {shopper(4,400);design();const had=()=>JSON.stringify([state.coins,state.looks,state.decor,shopData().styles,state.interior]),keep=had();every(()=>{for(let i=0;i<5;i++){openCounterShop();counterTab=i;let gs=counterTabs[i].slice(1);if(!gs.length)for(let k of keys(decor)){openCounterShop(k);layout()}for(let g of gs)lookNames(g).forEach((q,k)=>{lookPick=[g,k];layout()})}
- for(let i=0;i<8;i++){openFloorShop(i);layout();if(has('More items')){tap('More items');layout();tap('More items')}}openShop('soil');tap('Views');for(let k=0;k<4;k++){lookPick=[4,k];layout()}});
+ for(let i=0;i<8;i++){openFloorShop(i);layout();if(has('More items')){tap('More items');layout();tap('More items')}}openShop('toadstools');tap('Views');for(let k=0;k<4;k++){lookPick=[4,k];layout()}});
  assert.equal(tryLook,null);assert.equal(tryDecor,'');assert.equal(had(),keep,'Trying on is free');counterTab=0}
  // ---- Buying from each page, and Undo is never needed: a look can always be put back.
  {let s=shopper(4,300);openCounterShop();tap('Trim');tap('Marine');tap('Buy look');let k=s.styles[5];assert.equal(k,1);assert.equal(state.coins,280);assert(has('In use'));tap('Moss');assert(has('Use look'));tap('Use look');assert.equal(s.styles[5],0);assert.equal(state.coins,280);
- openShop('soil');tap('Views');tap(lookNames(4)[2]);tap('Buy look');assert.equal(s.styles[4],2);assert.equal(state.coins,240);
+ openShop('toadstools');tap('Views');tap(lookNames(4)[2]);tap('Buy look');assert.equal(s.styles[4],2);assert.equal(state.coins,240);
  openFloorShop(6);tap(wallpapers[4]);tap('Buy look');assert.equal(roomNow().paper,4);assert.equal(state.coins,200);openCounterShop();tap('Walls');tap(wallpapers[4]);tap('Use look');assert.equal(s.styles[1],4);assert.equal(state.coins,200);every(()=>{panel='';scene='room';layout();scene='home';layout();scene='bays';layout()});scene='room';
  openCounterShop('bunting');tap('Buy');assert(fitted('bunting'));tap('Store');assert(!fitted('bunting'));tap('Place');assert(fitted('bunting'));assert(valid(copy(state)));
  // A water tank has its own backdrops.
- tank().water=1;openShop('sand');tap('Views');assert.equal(panel,'scenes');dismiss();delete tank().water;
+ tank().water=1;openShop('fishsign');tap('Backdrops');assert.equal(panel,'scenes');dismiss();delete tank().water;
  // Furniture bought here is placed on the shop floor.
  openShop('soil');tap('For the shop floor');tap('More kinds');tap('Seats');tap('Stool');tap('Buy');assert.equal(scene,'floor');assert(arranging);assert(valid(copy(state)));
  openCounterShop();tap('For the tank');assert.equal(scene,'home');assert.equal(arranging,null)}

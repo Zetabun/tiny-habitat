@@ -15,10 +15,18 @@ let storePage=0;
 const wetWords={sand:'A soft bed for many fish. Covers six tiles.',gravel:'A clean, stony bed. Covers six tiles.',water:'Each pour freshens a cloudy tank. Use it in Care.',rock:'Adds 1 cover. Algae and grubs gather on it.',slab:'A flat stone for the river bed. Adds a place to rest.',driftwood:'Wood smoothed by the water. Perch love it.',cobbles:'Round stones from a cold lake. Arctic char love them.',kelp:'A tall seaweed that sways with the tide. Adds 2 greenery.',coral:'A bright branch from a warm sea. Only for looks.',duckweed:'Tiny floating leaves that give shade.'};
 const aboutItem=(t,k)=>toys[k]?toyAbout(k):keepsakeList[k]?newsAbout(k):t?.water&&wetWords[k]||stock[k][3];
 // A water tank only sells what can go in it, and a dry one keeps river things off the shelf.
-const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(!showRank[k]||introOpen('special')||left(t,k)>0)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!wrongWater(t,k)&&!landToys[k]&&(t.salt||!arrivals[k]||fishOpen()||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):arrived(k)||k===selected||likedHere(k))));
+const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(!lateItem(k)||left(t,k)>0||!!t?.ever||state.tanks.some(t=>t.ever))&&(!openRankOf(k)&&!locked(k)||locksShown()||left(t,k)>0)&&(left(t,k)>0||(t?.water?aquatic.includes(k)&&!wrongWater(t,k)&&!landToys[k]&&(t.salt||!arrivals[k]||fishOpen()||likedHere(k)):landToys[k]?introOpen('toys'):!waterOnly.includes(k)&&(k==='lily'?state.awards.includes('First week'):arrived(k)||k===selected||likedHere(k))));
 // Whatever one of your critters likes best is always on the shelf.
 const likedHere=k=>[...carried(),...state.tanks.flatMap(residents)].some(p=>p?.breed&&kindLikes[idOf(p)]===k);
-const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
+const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)).map((k,i)=>[lockOrder(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
+// The Decor aisle begins with doors to other pages: what can be earned, and the views behind a tank.
+const aisleDoors=(i,t=tank())=>aisleNames[i]!=='Decor'||!t||firstBuild(t)?[]:[...(prizesOpen()?['*prizes']:[]),...(t.water||partsOpen()?['*views']:[])];
+function aisleDoor(k,x,y){
+ if(k==='*prizes'){let n=prizesWon();frame(x,y,41,43,'#dff0f2','s','w');spr('ribbon',x+20,y+12);txt('Rewards',x+20,y+22);txt(n+'/'+prizePieces.length,x+20,y+32,'j');hit('Rewards',x,y,41,43,()=>{prizePage=0;show('rewards')});return}
+ let wet=!!tank().water;frame(x,y,41,43,'#dff0f2','s','w');if(wet)scenePicture('deep',x+4,y+4,33,16);else{ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,33,16);ctx.clip();lookArt(4,pick(4),x+4,y+4,33,16);ctx.restore()}
+ txt(wet?'Scenes':'Views',x+20,y+21);txt('See',x+20,y+31,'j');hit(wet?'Backdrops':'Views',x,y,41,43,()=>{if(wet)return openScenes();tab=VIEWTAB;lookPick=[4,pick(4)]})
+}
+const VIEWTAB=5;
 // One page of a long list. The last space becomes a More tile when it does not all fit.
 function shelfPage(list,size,page){
  if(list.length<=size)return {items:list,page:0,pages:1};
@@ -28,7 +36,7 @@ function moreTile(x,y,w,h,q,fn,mark){
  frame(x,y,w,h,'c','b','e');let c=x+floor(w/2),v=y+floor(h/2)-9;txt('More',c,v-4,'w');for(let j=0;j<5;j++)rect(c-2+j,v+8-0+j-0,2,2,'g'),rect(c-2+j,v+16-j,2,2,'g');txt((q.page+1)+'/'+q.pages,c,v+20,'h');
  hit('More items',x,y,w,h,fn);if(mark)callMark(x+w-6,y-3)
 }
-function pickItem(k,own=panel==='crate'){selected=k;tab=aisleOf(k);storePage=max(0,floor((own?ownedItems():aisleItems(tab)).indexOf(k)/7))}
+function pickItem(k,own=panel==='crate'){selected=k;tab=aisleOf(k);storePage=max(0,floor((own?ownedItems():[...aisleDoors(tab),...aisleItems(tab)]).indexOf(k)/7))}
 // Nothing can be built before there is water for it.
 // While the first home is built, a finished home leads to Move in, because there is nothing left to buy.
 const homeReady=t=>firstBuild(t)&&!state.noBarrel&&eggFits(t,moving(t).kind);
@@ -37,35 +45,34 @@ function openSupplies(k){let t=tank(),own=ownedItems(t);pickItem(k&&left(t,k)?k:
 function store(){
  let t=tank(),shop=panel==='shop',full=openedUp()&&!menuShut('Map'),parts=shop&&t&&partsOpen(),y=modalBox(parts?350:full?335:305,'');
  if(!t)return;
- if(!parts&&tab>3)tab=0;let views=parts&&tab===4;storeTabs(y);if(parts){partBar(y);y+=15}
+ if(tab>(firstBuild(t)?3:4)&&!(parts&&tab===VIEWTAB))tab=0;let views=parts&&tab===VIEWTAB;if(views&&t.water){views=false;tab=4}storeTabs(y);if(parts){partBar(y);y+=15}
  if(parts){ctx.save();ctx.beginPath();ctx.rect(X-88,y+8,40,33);ctx.clip();keeperArt(X-69,y+47);ctx.restore()}
  else{shop?keeperArt(X-69,y+40):spr('crate',X-69,y+17,2);spr('coin',X+48,y+7);txt(state.coins,X+57,y+4,'b','left');txt(shop?keeperName():'My supplies',X-48,y+4,'c','left')}
  let guest=moving(t),wants=guest?wanted(t,guest):[],first=shop&&firstBuild(t),shut=k=>first&&!wants.includes(k);
  textBlock(first?wants.length?'Buy the marked items for your '+guest.kind.toLowerCase()+'. The rest can wait.':'You have all you need for now. Place it in the tank.':shop?(wants.length?'The marks show what your '+guest.kind.toLowerCase()+' needs next.':t.ever?'Pack items to sell for half price.':'Full refunds until a critter moves in.'):'Things you own for '+bayName().toLowerCase()+', ready to place in its tank.',X-48,y+16,130,'b','left');
- let list=shop?aisleItems(tab):ownedItems(t),page=shelfPage(list,8,storePage),there=i=>aisles[aisleNames[i]].filter(k=>wants.includes(k));
- if(parts){[...aisleNames,'Views'].forEach((s,i)=>{let x=X-85+i*34;btn(s,x,y+42,i>3?34:33,22,()=>{if(i<4)return pickItem(there(i)[0]||aisleItems(i)[0],false);if(t.water)return openScenes();tab=4;lookPick=[4,pick(4)]},tab===i?'green':'gold');if(i<4&&tab!==i&&there(i).length)callMark(x+28,y+37)})}
- else if(shop)aisleNames.forEach((s,i)=>{btn(s,X-85+[0,43,86,129][i],y+42,41,22,()=>pickItem(there(i)[0]||aisleItems(i)[0],false),tab===i?'green':'gold');if(tab!==i&&there(i).length)callMark(X-85+[0,43,86,129][i]+36,y+37)});
+ let list=shop?[...aisleDoors(tab,t),...aisleItems(tab)]:ownedItems(t),page=shelfPage(list,8,storePage),there=i=>aisles[aisleNames[i]].filter(k=>wants.includes(k));
+ if(shop)aisleNames.slice(0,firstBuild(t)?4:5).forEach((s,i,all)=>{let few=all.length<5,x=X-85+(few?[0,43,86,129][i]:i*34),w=few?41:i>3?34:33;btn(s,x,y+42,w,22,()=>pickItem(there(i)[0]||aisleItems(i)[0],false),tab===i||views&&i===4?'green':'gold');if(tab!==i&&there(i).length)callMark(x+w-5,y+37)});
  else{frame(X-85,y+42,170,20,'#dff1fb','s','w',1);spr('drop',X-75,y+52);txt('Free rainwater  '+state.barrel+'/'+capacity(),X+2,y+48,'b')}
  if(full){btn(shop?'Wildlife':'Traps',X-85,y+266,84,27,()=>show(shop?'outfit':'wild'),'dark','basketTrap');hits.at(-1).label=shop?'Wildlife supplies':'Traps and map';doorBtn('Helpers','Helpers',X+1,y+266,84,27,()=>show('helpers'),'dark','crew')}
  if(views)lookNames(4).forEach((q,k)=>lookTile(4,k,X-85+k%2*86,y+67+floor(k/2)*45,84,43,lookPick[1]===k,null,()=>{lookPick=[4,k];chime(560)}));
- if(page.pages>1&&!views)moreTile(X+44,y+112,41,43,page,()=>{let next=shelfPage(list,8,page.page+1);pickItem(next.items.find(k=>wants.includes(k))||next.items[0])},shop&&list.some(k=>wants.includes(k)&&!page.items.includes(k)));
- if(shop&&!parts&&t.water&&tab===3&&page.items.length<(page.pages>1?7:8)){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'#dff0f2','s','w');scenePicture('deep',x+4,v+4,33,16);txt('Scenes',x+20,v+21);txt('View',x+20,v+31,'j');hit('Backdrops',x,v,41,43,openScenes)}
+ if(page.pages>1&&!views)moreTile(X+44,y+112,41,43,page,()=>{let next=shelfPage(list,8,page.page+1);pickItem(next.items.find(k=>wants.includes(k))||next.items.find(k=>stock[k]))},shop&&list.some(k=>wants.includes(k)&&!page.items.includes(k)));
  if(shop&&!t.water&&tab===3&&!introOpen('toys')&&page.items.length<(page.pages>1?7:8)&&!first){let i=page.items.length,x=X-85+i%4*43,v=y+67+floor(i/4)*45;frame(x,v,41,43,'p','d','g');menuLock('ball',x+20,v+14);txt('Toys',x+20,v+27,'c');hit('Toys',x,v,41,43,()=>notify(TOYLOCK))}
  if(!list.length)textBlock('Nothing here yet. Anything you buy or pack up waits here until you place it.',X,y+90,150,'c');
  if(!views)page.items.forEach((k,i)=>{
- let x=X-85+i%4*43,v=y+67+floor(i/4)*45,active=selected===k,count=left(t,k),[name,price]=stock[k];
+ let x=X-85+i%4*43,v=y+67+floor(i/4)*45;if(!stock[k])return aisleDoor(k,x,v);
+ let active=selected===k,count=left(t,k),[name,price]=stock[k];
  frame(x,v,41,43,active?'y':shut(k)?'p':'w',active?'j':'d',active?'m':'g');
- let closed=shop&&pieceShut(k);if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);if(closed)spr('lock',x+34,v+8);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',wrack:'Wrack',sealettuce:'Lettuce',mussels:'Mussels',barnacles:'Barnacle',seashelf:'Shelf',coralweed:'Pinkweed',rope:'Rope',lobsterPot:'Pot',chest:'Chest',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel',honeysuckle:'Climber',bluebell:'Bluebell',tinsheet:'Tin',...pieceNames}[k]||name.split(' ')[0],x+20,v+21);
- if(closed)txt('Rank '+showRank[k],x+20,v+31,'r');else if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
+ let closed=shop&&locked(k)&&!count;if(shut(k))menuLock(k,x+20,v+12);else spr(k,x+20,v+12);if(closed)spr('lock',x+34,v+8);txt({dish:'Dish',water:'Jug',pondweed:'Weed',crowfoot:'Blooms',duckweed:'Floats',hornwort:'Plume',wrack:'Wrack',sealettuce:'Lettuce',mussels:'Mussels',barnacles:'Barnacle',seashelf:'Shelf',coralweed:'Pinkweed',rope:'Rope',lobsterPot:'Pot',chest:'Chest',waterlily:'Lily',bigLog:'Log',bigRoots:'Roots',oldJar:'Jar',airstone:'Bubbles',claypipe:'Pipe',paddle:'Wheel',leafpile:'Leaves',pinwheel:'Spinner',runwheel:'Wheel',honeysuckle:'Climber',bluebell:'Bluebell',tinsheet:'Tin',...pieceNames}[k]||name.split(' ')[0],x+20,v+21);
+ if(closed)txt(lockWord(k),x+20,v+31,'r');else if(shop){spr('coin',x+14,v+35);txt(price,x+22,v+31,'b','left')}else txt('×'+count,x+20,v+31,count?'j':'c');
  if(wants.includes(k))ringMark(x,v,41,43);
  hit(name,x,v,41,43,()=>{if(active&&!shop&&count){tool=k;dismiss()}else selected=k},!shop&&count?'item-'+k:'')
  });
  let [name,cost,n]=stock[selected];frame(X-85,y+159,170,51,'w','d','g');
- if(views){txt(lookNames(4)[lookPick[1]],X,y+164,'c');textBlock(lookAbout[4],X,y+176,157)}else {txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)&&pondIds.includes(selected)?'You have '+yardHas(selected)+(yardHas(selected)>1?' cuttings, ':' cutting, ')+(shop?'free to place from My supplies.':'free to plant but not to sell.'):yardHas(selected)&&fromGarden(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':aboutItem(t,selected),X,y+176,157);}
+ if(views){txt(lookNames(4)[lookPick[1]],X,y+164,'c');textBlock(lookAbout[4],X,y+176,157)}else {txt(name+(n>1?'   ×'+n:''),X,y+164,'c');textBlock(yardHas(selected)&&pondIds.includes(selected)?'You have '+yardHas(selected)+(yardHas(selected)>1?' cuttings, ':' cutting, ')+(shop?'free to place from My supplies.':'free to plant but not to sell.'):yardHas(selected)&&fromGarden(selected)?shop?'You have '+yardHas(selected)+' from the garden, free to place from My supplies.':yardHas(selected)+' from your garden, to use but not to sell.':shop&&decorPrizes[selected]&&locked(selected)?lockAbout(selected):aboutItem(t,selected),X,y+176,157);}
  if(views)lookButton(4,lookPick[1],null,X-85,y+214,170,24);
  else if(first&&!wants.length)btn(nextSupply(t)?'Back to the tank':'See what is next',X-85,y+214,170,24,()=>{let k=nextSupply(t);dismiss();if(k&&left(t,k))tool=k},'green','tankIcon');
  else if(shut(selected))btn('Not needed yet',X-85,y+214,170,24,()=>{pickItem(wants[0],false);notify('Pick a marked item for now')},'off','lock');
- else if(shop&&pieceShut(selected))btn('Opens at shop rank '+showRank[selected],X-85,y+214,170,24,()=>openRank(showRank[selected]),'off','lock');
+ else if(shop&&locked(selected)&&!left(t,selected))lockButton(selected,X-85,y+214,170,24);
  else if(shop||!left(t,selected))btn(shop?'Buy & place':'View in shop',X-85,y+214,170,24,()=>{if(!shop)return openShop(selected);if(buy(t,selected)){tool=selected;dismiss();chime(830);save()}},shop&&cost>state.coins?'off':'green','',cost);
  else if(!t.bag[selected]&&yardHas(selected))btn('Place',X-85,y+214,170,24,()=>{tool=selected;dismiss()});
  else{

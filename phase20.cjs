@@ -81,7 +81,7 @@ function run(){
  assert.equal(redList[axo][0],'CR');discover(axo);state.ribbons=[];openRed(axo,'status');layout();assert(sees('Critically endangered'));dismiss()}
  console.log('Large ponds and the axolotl passed');
  // ---- Everything drawn in a large tank, day and night, at every size.
- {let t=resident('Snail');grow(t);t.cells.forEach((a,i)=>{if(i%3)build(t,i%5?'soil':'sand',i)});state.coins=9999;filled(t,18);for(let k of materials.filter(k=>!['soil','sand','water','pond',...waterOnly].includes(k))){t.bag[k]=(t.bag[k]||0)+1;let i=t.cells.findLastIndex((a,i)=>!a.o&&!canPlace(t,k,i));assert(i>=0,k);assert(place(t,k,i,clock),k)}t.soiling=60;
+ {let t=resident('Snail');grow(t);t.cells.forEach((a,i)=>{if(i%3)build(t,i%5?'soil':'sand',i)});state.coins=9999;filled(t,18);for(let k of materials.filter(k=>!['soil','sand','water','pond',...waterOnly].includes(k)&&!decorPieces[k])){t.bag[k]=(t.bag[k]||0)+1;let i=t.cells.findLastIndex((a,i)=>!a.o&&!canPlace(t,k,i));assert(i>=0,k);assert(place(t,k,i,clock),k)}t.soiling=60;
  for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();for(let at of [noon,night]){clock=at;t.last=at;closeUp=!closeUp;quiet();layout();T+=2;layout();watchMode(true);draw();watchMode(false);quiet();for(let v of ['bays','shop','room']){scene=v;zoom=null;draw()}scene='home';for(let g of ['photo','search','feed']){t.snacks=9;startGame(g);draw();if(game)leaveGame()}quiet()}}ok()}
  console.log('A full large tank in every scene passed');
  // ---- The lists have room for every species, and for the three still to come.

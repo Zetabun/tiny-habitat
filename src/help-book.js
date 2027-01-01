@@ -33,6 +33,7 @@ const helpBook=[
   ['tankIcon','A large tank','More room for a pair or a pond. Look under Tank status.'],
   ['moss','A living tank','Plants spread, wood ages and tiny life moves in.','',withPet(openLiving)],
   ['burrow','Underground','Some critters dig a burrow. Tap its door to look inside.',introShut('below','Opens when a digger first beds down')],
+  ['ribbon','Decorations','All for fun. Some open by rank, and some you earn.',prizesOpen()?'':'Settle your first critter in first',()=>{prizePage=0;show('rewards')}],
   ['moonlamp','Moonlight lamp','See who is up at night. Nobody minds the soft blue light.']]],
  ['Catching','basketTrap',()=>[
   ['paw','Spot, trap and bait','Every kind has its own. Tap the odds to see who is there.'],

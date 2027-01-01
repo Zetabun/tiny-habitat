@@ -26,6 +26,7 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.sets?.news.length&&until<now()&&!zoom){show('setwon');fanfare('grand')}
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&!absence&&prizeDue()&&until<now()&&calm()&&!zoom){show('prize');fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.rankUp&&until<now()&&calm()&&!zoom){openRank(state.rankUp);fanfare('grand')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&!zoom&&xpDue())openXP();
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&calm()&&!zoom&&monthDue()){show('monthdone');fanfare('grand')}

@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 106 · Castles and decorations
+
+Players asked for more things to put in a tank, for some of them to be earned, and for castles that fish can sleep in (`decorations.js`).
+
+- **Three ways to get one.** Of the 36 new pieces, 13 are on sale once any tank has had a resident, 11 open with a shop rank, and 12 are rewards. Every start gets the same number of land pieces, and fewer but suitable ones for a shop with only fish.
+- **Nothing needs them.** No species asks for one, no set uses one and no favourite is one of them. A few add a little light, cover or greenery, and the words in the shop name the same amount.
+- **Rewards.** `decorPrizes` has the deed, how many, and a count that reads what the save already knows. `checkPrizes` runs with the clock. Each is earned once. The first piece is free, lives in `state.prizes.own` and can never be sold, and more can be bought after that. They pay no coins and no XP.
+- **Older saves.** `state.prizes` is optional. The first time the clock runs, everything already earned comes at once, on one page.
+- **Locks in Buy.** Once the shop has settled in, locked pieces stay on the shelf, after the open ones, in the order they open. `locked`, `lockWord`, `lockAbout` and `lockButton` say what opens each. Before that they are hidden, so a first shop stays simple.
+- **Fish homes.** `fishHomes` adds to `hideouts`: the picture is drawn behind the fish and again in front, without its dark inside. A new one needs an opening with at least 3 dark pixels each way round its `dx`, `dy`.
+- **Beds.** `den` scores a place to sleep by its position in `dens`, so a longer list used to push a burrow above a critter's favourite bed. The favourite bed now always wins, and fish homes score last.
+- **The Decor aisle** is the fifth tab. Pebbles, lanterns, special pieces and news keepsakes moved there from Extras. Six tabs do not fit, so the views behind a tank are a tile in it (`aisleDoors`).
+
 ## Phase 105 · Choose your start
 
 A new player picks who to meet first, and the first hour follows that choice. Everything else stays open to everybody (`first-start.js`).

@@ -71,7 +71,7 @@ art('beaverstick','.............kk ...........kkhk .........kkhwk. .......kkghgk
 art('wildPic','kkkkkkkkkkkk kwwwwwwwwwwk kwqqqqqqqqwk kwqqqgqqqqwk kwqqqqqqqqwk kwmqqqqmmqwk kwmmlmmmmmwk kwlllllllmwk kwwwwwwwwwwk kwwwwwwwwwwk kkkkkkkkkkkk');
 {
  let ks=keys(keepsakeList),wet=ks.filter(k=>keepsakeList[k][1]!=='land');for(let k of ks){let [name,,about]=keepsakeList[k];furnishings[k]=[name,0,{},about];stock[k]=[name,0,1,about]}
- materials.push(...ks);aquatic.push(...wet);gathered.push(...ks);giftOnly.push(...ks);aisles.Extras.push(...ks)
+ materials.push(...ks);aquatic.push(...wet);gathered.push(...ks);giftOnly.push(...ks);aisles.Decor.push(...ks)
 }
 // ---- What comes, and when.
 const newsPost=(n=now())=>state.post??={next:floor(n)+NEWSFIRST,got:[]},newsWaiting=()=>(state.post?.got||[]).filter(q=>q.new),newsOf=f=>(state.post?.got||[]).filter(q=>q.k===f.at&&q.f.name===f.name&&q.f.kind===f.kind),

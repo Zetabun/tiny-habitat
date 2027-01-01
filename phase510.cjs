@@ -32,11 +32,11 @@ function run(){
  const laid=(t)=>{t.brood={ms:0,at:clock,child:{...childOf(t.pet,t.mate),kin:kinFor(t.pet,t.mate,clock)}};state.incubator??=newIncubator(clock);return t.brood};
  const world=n=>{fresh();state.known=kinds.slice(0,n);state.awards=['Settled in'];state.wild=null;let w=wildStock(),o=openAreas();for(let i=1;i<o;i++)w[areas[i].key]=true;w.trips=9;state.coins=900;delete state.menus;mapSide=0;spotID=0;dismiss();return state};
  const deep=()=>{let t=fresh();t.water=1;t.step=8;state.coins=5000;state.known=kinds.slice();state.guide=false;return t};
- const put=(t,k,i)=>{if(!left(t,k))assert(buy(t,k),k);return place(t,k,i,clock)};
+ const put=(t,k,i)=>{if(!left(t,k)){if(locked(k))t.bag[k]=(t.bag[k]||0)+1;else assert(buy(t,k),k)}return place(t,k,i,clock)};
  const refs=t=>t.cells.flatMap((a,i)=>a.ref!=null?[i+'>'+a.ref]:[]);
  // ---- The pictures: whole, wide enough, and open where the fish looks out.
  for(let k of bigHomes){let h=hideouts[k],a=sprites[k+' big'],f=sprites[k+' front'];assert(h&&a&&f&&sprites[k],k);assert(a.every(r=>r.length===a[0].length));assert(a[0].length<=h.w*20+2&&a[0].length>=h.w*20-4,k+' fills its tiles');assert.equal(a.at(-1).includes('k'),true);
- let u=floor(a[0].length/2)+h.dx,v=a.length+h.dy;for(let [x,y] of [[0,0],[3,0],[-3,0],[0,-2],[0,2]])assert.equal(a[v+y][u+x],'n',k+' is open at '+x+', '+y);assert.equal(f[v][u],'.');assert(!f.join('').includes('n'));assert(waterOnly.includes(k)&&aquatic.includes(k)&&dens.includes(k)&&furnishings[k][2].cover>=3);assert(sprites[k][0].length<=22&&sprites[k].length<=15)}
+ let u=floor(a[0].length/2)+h.dx,v=a.length+h.dy;for(let [x,y] of [[0,0],[3,0],[-3,0],[0,-2],[0,2]])assert.equal(a[v+y][u+x],'n',k+' is open at '+x+', '+y);assert.equal(f[v][u],'.');assert(!f.join('').includes('n'));assert(waterOnly.includes(k)&&aquatic.includes(k)&&dens.includes(k)&&furnishings[k][2].cover>=3);assert(sprites[k][0].length<=22&&sprites[k].length<=19)}
  console.log('Pictures passed');
  // ---- Placing, moving and packing. All the tiles are taken, and all of them are given back.
  for(let k of bigHomes){let w=hideouts[k].w,t=deep();if(seaOnly.includes(k))t.salt=true;assert.equal(put(t,k,20),false,'Not in open water');assert.equal(put(t,k,48-w+1),false,'Not off the edge');assert.equal(refs(t).length,0);assert(put(t,k,42),k);assert.equal(refs(t).length,w-1);
@@ -61,7 +61,7 @@ function run(){
  // ---- Backdrops: bought once, for every water tank, and nothing changes but the looks.
  {let t=deep(),names=sceneFor({}),before=JSON.stringify(stats(t));assert.equal(names.length,8);show('watercare');tap('Backdrops');assert.equal(panel,'scenes');every(layout);assert(sees('Only for looks.'));
  for(let k of names.slice(1)){let q=scenes[k],c=state.coins;assert.equal(new Set(q.ink).size,6);tap(q.name);every(layout);assert(sees(q.about.split(' ')[0]));state.coins=q.cost-1;tap('Buy backdrop');assert(!ownScene(k)&&!t.scene===!t.scene&&t.scene!==k);state.coins=c;tap('Buy backdrop');assert(ownScene(k)&&t.scene===k);assert.equal(state.coins,c-q.cost);tap('Use backdrop');assert.equal(state.coins,c-q.cost);ok();for(let h of [3,12]){clock=new Date(2027,3,14,h).getTime();T+=3;let on=panel;panel='';every(layout);panel=on}}
- assert.equal(JSON.stringify(stats(t)),before);tap('Clear river');let c=state.coins;tap('Use backdrop');assert.equal(t.scene,undefined);assert.equal(state.coins,c);dismiss();openShop('prism');tab=3;every(layout);tap('Views');assert.equal(panel,'scenes','A water tank has its own backdrops');dismiss();
+ assert.equal(JSON.stringify(stats(t)),before);tap('Clear river');let c=state.coins;tap('Use backdrop');assert.equal(t.scene,undefined);assert.equal(state.coins,c);dismiss();openShop('fishsign');every(layout);tap('Backdrops');assert.equal(panel,'scenes','A water tank has its own backdrops');dismiss();
  changeView?.('bays');every(layout);scene='home';t.scene='nope';assert(!valid(state));t.scene='deep';state.scenes=['deep','deep'];assert(!valid(state));state.scenes=['deep'];assert(valid(state));delete state.scenes;delete t.scene;assert(valid(state));
  // The still part never uses the clock, and works at any size.
  for(let k of names){let logs=[];for(let at of [3,777]){T=at;let list=[],was=rect;rect=(...a)=>list.push(a.join());for(let [w,h] of [[160,96],[76,28],[33,13]])scenes[k].far(10,10,w,10+h);rect=was;logs.push(list.join('|'))}assert.equal(logs[0],logs[1],k)}

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const CHANGES=[
+ ['1.6.0','Castles and decorations',[
+  'Over 30 new decorations for your tanks, from a tiny gnome to a toy submarine.',
+  'Castles, a diving bell and a galleon. Fish swim right inside, and sleep there too.',
+  'Some open with your shop rank, and 12 are gifts for things you do. Look for the lock.',
+  'They are in the new Decor part of Buy. Rewards you already earned are waiting for you.']],
  ['1.5.0','Choose your start',[
   'New games now ask who you would love to meet first: woodland, meadow or stream.',
   'Each start has its own first trap, home and tips. Everybody else can still be met later.',

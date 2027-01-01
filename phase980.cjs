@@ -32,7 +32,7 @@ function run(){
  // A shop with a camera, left alone for some hours. The pair can have an egg.
  const owned=(...list)=>{shop(...list);state.tanks.forEach(t=>{t.last=clock;t.tipDue=clock+DAY});state.seenAt=clock;state.cam={at:clock-DAY};camRolls=camPlay=absence=null;paid=[];return state.tanks[0]};
  const leave=h=>{clock+=h*HR;resumeWorld()};
- const partner=(t,name='Moss')=>{let p=makePet({...rollCritter(t.pet.kind),grown:true,seed:22,moonlit:false},clock-9*DAY);p.name=name;p.feeds=4;p.food=p.drink=p.fun=90;p.gender=t.pet.gender==='male'?'female':'male';initLife(p);t.mate=p;return p};
+ const partner=(t,name='Moss')=>{let p=makePet({...rollCritter(t.pet.kind),grown:true,seed:22,moonlit:false},clock-9*DAY);p.name=name;p.feeds=4;p.food=p.drink=p.fun=90;p.gender=t.pet.gender==='Male'?'Female':'Male';delete p.breed;if(t.pet.breed)p.breed=t.pet.breed;p.look=t.pet.look;initLife(p);t.mate=p;return p};
  const bits=j=>camRolls[j].bits.map(q=>q.s),at=k=>camPlay.parts.find(p=>p.q&&k.test(p.q.s)),put0=sec=>{camPlay.on=false;camPlay.sec=sec;panel='recap'};
  // ---- When it films: only once bought, and only after half an hour.
  {let t=owned('Snail','Frog');delete state.cam;leave(9);assert.equal(camRolls,null);assert.equal(camTape,null);assert(!has('Watch recap'));
@@ -113,6 +113,10 @@ function run(){
  {let box={},w=photoWork,r=readPhotos;indexedDB={};photoWork=(m,fn)=>{fn({put:(v,k)=>box[k]=v});return Promise.resolve([])};readPhotos=ids=>Promise.resolve(ids.map(k=>box[k]?.data));
  owned('Snail');leave(9);assert(box.recaps);let n=state.cam.roll,mine=state;camRolls=null;
  later.push(async()=>{state=mine;await loadCam();assert.equal(camRolls.length,1);assert(camRoll(0));camRolls=null;state.cam.roll=n-5;await loadCam();assert.equal(camRolls,null);state.cam.roll=n;box.recaps.data='{oops';await loadCam();assert.equal(camRolls,null);delete state.cam;await loadCam();photoWork=w;readPhotos=r;indexedDB=undefined;console.log('Keeping films passed')})}
+ // ---- Water tanks are filmed like any other, fresh and salt, one fish or two, and the close-up finds the fish.
+ {let t=owned('Perch','Shore crab','Minnow','Seahorse');partner(state.tanks[2]);ok1();leave(14);ok1();state.tanks.slice(0,4).forEach((t,j)=>{
+  assert(camRoll(j),'No film in '+j);openRecap(j);assert.equal(panel,'recap');let film=camTank(camPlay,camAt(camPlay,1));assert.equal(film.water,1);assert.equal(film.pet.kind,t.pet.kind);assert.equal(!!film.mate,!!t.mate);let [x,y]=camSpot(film),A=area(film);assert(x>A.l&&x<A.l+A.w&&y>A.top&&y<A.top+A.h,t.pet.kind);
+  for(let s=0;s<camPlay.len;s+=.7){camSeek(s);draw();assert.equal(panel,'recap')}ok1()});camShut();console.log('Water tanks passed')}
  // ---- Saves from before the cam are fine, and nonsense is not.
  {owned('Snail');ok1();let s=copy(state);delete s.cam;assert(valid(s));for(let bad of [{at:-1},{at:'now'},[],3,{at:5,roll:'x'},{}]){let s=copy(state);s.cam=bad;assert(!valid(s),JSON.stringify(bad))}
  // A new game starts without films from the last one.

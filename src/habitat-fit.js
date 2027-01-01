@@ -387,10 +387,10 @@ function visitArt(t,m,x,z,s){
  if(r<.65)return;
  if(['Nestling','Hiding','Cooling off'].includes(act)){
  let [u,v]=residentPoint(t,i);
- if(t.water){let [a,b]=tilePoint(i);if(k&&leafy(t.cells[i])&&!surfaceTile(i))wetPlant(t,i,t.cells[i],a,b);else if(k&&!surfaceTile(i))spr(k,a,b-2,1,i%2);return}
+ if(t.water){let [a,b]=tilePoint(i);if(k&&leafy(t.cells[i])&&!surfaceTile(i))wetPlant(t,i,t.cells[i],a,b);else if(k&&!surfaceTile(i)&&!hideouts[k])newPieces[k]?pieceArt(k,a,b,i,t):spr(k,a,b-2,1,i%2);return}
  ctx.save();ctx.beginPath();ctx.rect(u-15,z+1,30,18);ctx.clip();
  if(k==='grass'||k==='moss')plant(t,i,t.cells[i],u,v);
- else if(dens.includes(k))propArt(k,u,v,i);else if(k)spr(k,u,v,s);
+ else if(newPieces[k])pieceArt(k,u,v,i,t);else if(dens.includes(k))propArt(k,u,v,i);else if(k)spr(k,u,v,s);
  ctx.restore()
  }else if(act==='Showing off'){
  for(let d of [-1,1]){let u=x+11*d,v=z-7+sin(T*4+d)*3;rect(u-2,v,5,1,'g');rect(u,v-2,1,5,'w')}
