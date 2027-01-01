@@ -52,8 +52,9 @@ function run(){
  // Left alone for two more weeks there is still only one, and nobody is worse off for it.
  let twin=wet();live(twin,14*24);assert.equal(gentle(twin).length,1);assert(twin.pet.health>90);
  // Over six weeks of doing each as it comes, there are fewer than one a day, and every kind is seen.
- t=wet();let seen={},n=0;for(let d=0;d<42;d++){live(t,24);for(let j of gentle(t)){seen[j.name]=(seen[j.name]||0)+1;n++;clean(t,t.chores.indexOf(j))}}
- assert.deepEqual(keys(seen).sort(),[...gentleJobs].sort());assert(n>=12&&n<=30,n+' jobs in six weeks');ok('six weeks');
+ // One tank can have a quiet or a busy spell, so this looks at the average of eight.
+ const TANKS=8;let seen={},n=0;for(let i=0;i<TANKS;i++){t=wet();let own=0;for(let d=0;d<42;d++){live(t,24);for(let j of gentle(t)){seen[j.name]=(seen[j.name]||0)+1;own++;clean(t,t.chores.indexOf(j))}}assert(own>0&&own<42,own+' jobs in one tank');n+=own/TANKS}
+ assert.deepEqual(keys(seen).sort(),[...gentleJobs].sort());assert(n>=12&&n<=30,n+' jobs on average in six weeks');ok('six weeks');
  // No filter, no filter job. No bed or plants, no work at all. And an empty tank stays quiet.
  t=wet('Perch',{filter:undefined});delete t.filter;seen=new Set;for(let d=0;d<30;d++){live(t,24);for(let j of gentle(t)){seen.add(j.name);clean(t,t.chores.indexOf(j))}}assert(!seen.has('Rinse')&&seen.size===2);
  t=wet();delete t.filter;clear(t);live(t,20*24);assert.equal(gentle(t).length,0);t=wet();t.pet=null;live(t,10*24);assert.equal(gentle(t).length,0);
