@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.0';
+const VERSION='1.12.1';
 const CHANGES=[
+ ['1.12.1','More tanks, sooner',[
+  'Bay 4 opens once you have found 7 species. There is no more 10 day wait.',
+  'Two kinds of fish or a Best friend still open it too.',
+  'Bay 3 now costs 300 coins, down from 400.']],
  ['1.12.0','Leave Watch on',[
   'Watch now keeps your screen on, fades to a small clock and visits every tank.',
   '18 rare moments happen only in Watch. An owl may look in, or a rainbow appear.',

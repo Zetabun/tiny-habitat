@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 112.1 · More tanks, sooner
+
+Testers felt that the next tank took ten days. Until fishing opened, the bay 4 card only said to play with one critter on ten days.
+
+- **No bay waits on the calendar.** From bay 3, `BAYNEED` is the number of species in the field book: 5, 7, 10 and 15. Keep it that way.
+- Two kinds of fish or a Best friend still open bay 4 without the seven species, so nobody lost progress. The card mentions fish only once they can be kept.
+- Bay 3 costs 300 coins, not 400. Simulated players who visit once a day had the species days before they had the coins.
+- A Best friend still takes ten days and keeps its award.
+
 ## Phase 112 · Leave Watch on
 
 Watch can stay open for hours, as a kind of screensaver.

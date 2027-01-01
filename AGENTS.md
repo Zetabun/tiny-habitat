@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.12.0 · Phase 112 · 1 January 2027
+Game version 1.12.1 · Phase 112.1 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 

@@ -150,7 +150,7 @@ function watchStill(t){
  if(!watchRests()){timeStrip(t,true);observation(t)}restCover()
 }
 // The cabinet is drawn as a continuous wooden fixture. Each shelf has a pair of lights.
-const bayCosts=[0,150,400,700,1100,1600];
+const bayCosts=[0,150,300,700,1100,1600];
 // What a kind says when the words of its group would not be true of it. Sources are in docs/HISTORY.md, Phase 108.
 const kindSays={
  Ruffe:['The two fins on my back are joined into one, with sharp spines.','I look for insects along the bottom.'],

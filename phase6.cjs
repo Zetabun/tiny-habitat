@@ -80,10 +80,10 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  state.coins=620;openBay(1);tap('Unlock bay');assert.equal(state.slots,2);assert.equal(state.coins,470);
  state.known=kinds.slice(0,4);assert(!bayReady(2));openBay(2);draw();assert(!hits.some(b=>b.label==='Unlock bay'));dismiss();
  state.known.push(kinds[4]);assert(bayReady(2));openBay(2);draw();let unlock=hits.find(b=>b.label==='Unlock bay').fn;
- unlock();unlock();assert.equal(state.slots,3);assert.equal(state.coins,70);assert(!bayReady(3));assert(valid(copy(state)));
+ unlock();unlock();assert.equal(state.slots,3);assert.equal(state.coins,170);assert(!bayReady(3));assert(valid(copy(state)));
  // Tapping bay three before bay two has a tank leads to bay two.
  scene='bays';openBay(2);assert.equal(panel,'newtank');assert.equal(bayID,1);zoom=null;draw();tap('Buy tank');assert.equal(state.current,1);assert.equal(state.tanks.length,2);
- state.current=2;scene='home';startTank();assert.equal(state.tanks.length,3);assert.equal(state.coins,30);assert(valid(copy(state)));
+ state.current=2;scene='home';startTank();assert.equal(state.tanks.length,3);assert.equal(state.coins,130);assert(valid(copy(state)));
  state.tanks.forEach((a,i)=>{a.egg={kind:['Frog','Butterfly','Hedgehog'][i],ms:0};a.nursery=true;hatchEgg(a,clock);a.pet.name=['Basil','Petal','Bramble'][i]});
  let cells=state.tanks.map(a=>copy(a.cells));state.current=2;build(tank(),'soil',7);
  assert.deepEqual(copy(state.tanks[0].cells),cells[0]);assert.deepEqual(copy(state.tanks[1].cells),cells[1]);

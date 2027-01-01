@@ -28,14 +28,14 @@ function run(){
  const strokes=[[-20,2],[20,4],[-20,4],[20,2],[-20,3],[20,4],[-20,2],[20,4]],ok1=()=>assert(valid(copy(state)),'state is valid');
  let paid=[];{const og=gain;gain=(...a)=>{let v=og(...a);if(v)paid.push(a[0]);return v}}
  const carry=(...k)=>{state.wild.carrier=[];return k.map(a=>{let p=caughtOne(a);p.name='';return p})},word=()=>fishTip()[0]?.[0]||'';
- // ---- Bay 4: two kinds of fish, or a Best friend as before. It costs the same.
- shop('Snail','Frog','Toad');state.slots=3;state.awards=[];state.known=['Snail','Frog','Hedgehog','Cricket','Gecko','Toad','Newt','Spider'];state.coins=5000;
- assert(fishOpen()&&!bayReady(3));assert.equal(nextGoal().s,'Find two kinds of fish to unlock bay 4.');nextGoal().go();assert.equal(panel,'fishnews');openBay(3);assert(sees('Find two kinds of fish (0/2)')&&sees('Best friend'));
+ // ---- Bay 4: two kinds of fish, or a Best friend as before, without seven species. It costs the same.
+ shop('Snail','Frog','Toad');state.slots=3;state.awards=[];state.known=['Snail','Frog','Hedgehog','Cricket'];state.start='stream';state.coins=5000;
+ assert(fishOpen()&&!bayReady(3));openBay(3);every(layout);assert(sees('Discover 7 species')&&sees('4/7')&&sees('(0/2)')&&!sees('Best friend'));
  state.known.push('Minnow');assert(!bayReady(3));openBay(3);assert(sees('(1/2)'));state.known.push('Perch');assert(bayReady(3));openBay(3);assert(sees('You have found two kinds of fish!'));every(layout);
  tap('Unlock bay');assert.equal(state.slots,4);assert.equal(state.coins,4300);assert.equal(panel,'newtank');ok();
  state.slots=3;state.known=['Snail'];assert(!bayReady(3));state.awards=['Best friend'];assert(bayReady(3),'the old way still works');openBay(3);assert(sees('You raised a Best friend!'));state.awards=[];
  // Before fish can be kept, nobody is told about them.
- state.known=['Snail','Frog'];for(let t of state.tanks)delete t.water;openBay(3);assert(!sees('fish')&&sees('Raise a Best friend'));
+ delete state.start;state.known=['Snail','Frog'];for(let t of state.tanks)delete t.water;openBay(3);assert(!sees('fish')&&sees('Discover 7 species'));
 
  // ---- A new bay offers a water tank, but only when a fish waits and there is no water tank yet.
  shop('Snail','Frog');state.slots=3;state.coins=300;carry('Toad');bayID=2;show('newtank');assert(!has('Buy a water tank'));assert(sees('toad'));

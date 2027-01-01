@@ -68,7 +68,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  toast='';hits.find(h=>h.label==='Need 12 more coins').fn();assert.equal(state.tanks.length,1);assert.equal(panel,'earn');tap('Go back');assert.equal(panel,'newtank');tap('See ways to earn');assert.equal(panel,'earn');tap('Goals');assert.equal(panel,'goals');tap('Go back');assert.equal(panel,'earn');tap('Go back');assert.equal(panel,'newtank');dismiss();assert.equal(scene,'bays');
  state.coins=19;openBay(1);assert(sees('Need 1 more coin')&&!sees('Need 1 more coins'));dismiss();state.coins=20;openBay(1);every(layout);let go=(draw(),hits.find(h=>h.label==='Buy tank').fn);go();go();assert.equal(state.tanks.length,2);assert.equal(state.coins,0);assert.equal(state.current,1);assert.equal(scene,'home');assert(tank());ok();
  // Opening a bay leads straight to its tank.
- state.known=kinds.slice(0,8);state.coins=405;openBay(2);tap('Unlock bay');assert.equal(state.slots,3);assert.equal(panel,'newtank');assert(sees('Bay 3')&&sees('Need 15 more coins'));dismiss();
+ state.known=kinds.slice(0,8);state.coins=305;openBay(2);tap('Unlock bay');assert.equal(state.slots,3);assert.equal(panel,'newtank');assert(sees('Bay 3')&&sees('Need 15 more coins'));dismiss();
  // A critter waiting for a home is named, and its Home tab does not leave you on an empty bay.
  let p=caughtOne('Snail');openBay(2);assert(sees('home for your'));every(layout);dismiss();state.coins=5;changeView('home',0);dismiss();zoom=null;openCritter(p,1);homeBay=2;toast='';tap('Buy tank');assert(toast.includes('15 more coins'));assert.equal(state.current,0);dismiss();ok();
  // A save left on an empty bay opens on the shelf.

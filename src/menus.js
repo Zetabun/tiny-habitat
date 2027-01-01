@@ -194,10 +194,11 @@ function nextGoal(){
  if(up>2&&bayReady(up))return {s:state.coins>=cost?'Bay '+(up+1)+' is ready! Open it on the Bays shelf.':'Save '+cost+' coins to open bay '+(up+1)+'.',n:min(state.coins,cost),of:cost,icon:'coin',go:bays};
  if(openAreas()<=1)return {s:'Find '+areas[1].need+' species to open the Wetland.',n:found,of:areas[1].need,icon:'leaf',go:book};
  if(state.slots===2){
- if(found<5)return {s:'Find 5 species to unlock bay 3.',n:found,of:5,icon:'leaf',go:book};
+ if(found<BAYNEED[2])return {s:'Find '+BAYNEED[2]+' species to unlock bay 3.',n:found,of:BAYNEED[2],icon:'leaf',go:book};
  return {s:state.coins>=bayCosts[2]?'Bay 3 is ready! Open it on the Bays shelf.':'Save '+bayCosts[2]+' coins to open bay 3.',n:min(state.coins,bayCosts[2]),of:bayCosts[2],icon:'coin',go:bays}
  }
  if(openAreas()<=2)return {s:'Find '+areas[2].need+' species to open the Orchard.',n:found,of:areas[2].need,icon:'leaf',go:book};
+ if(state.slots===3&&!bayGoal(3))return {s:'Find '+BAYNEED[3]+' species to unlock bay 4.',n:found,of:BAYNEED[3],icon:'leaf',go:book};
  if(state.reserve){
  let q=followed(),a=q&&candidate(q);
  if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:pins.filter(b=>met(b.kind)).length,of:pins.length,icon:'leaf',go:()=>show('wild')};
@@ -205,7 +206,6 @@ function nextGoal(){
  }
  let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishingRod',go:book});
  if(wetNext(5))return water(5);
- if(state.slots===3&&fishOpen()&&!bayGoal(3))return {s:'Find two kinds of fish to unlock bay 4.',n:fishMet(),of:2,icon:'fishingRod',go:()=>state.wild?.traps[FISHTRAP]?toFish():openFishNews()};
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
  if(!state.sunny&&sunRoomOpen()&&state.tanks.some(t=>t.pet&&!large(t)&&needsHeat(t.pet.kind)))return {s:state.coins>=SUNSHELF[0]?'The Sun shelf is ready to buy! It keeps tanks warm.':'Save '+SUNSHELF[0]+' coins for a warm Sun shelf.',n:min(state.coins,SUNSHELF[0]),of:SUNSHELF[0],icon:'sun',go:openSun};
