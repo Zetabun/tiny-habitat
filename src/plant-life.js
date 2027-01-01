@@ -71,7 +71,7 @@ art('cowslip','...kkkkk... ..kmmmmmk.. .kkmkmkmkk. kyfkkyfkyfk kyffkyffyfk .kkk.
 art('campion','..kkk.kkk.. .kFEFkFEFk. ..kFEFEFk.. .kkEwFwEkk. kFEFwgwFEFk .kkEFwFEkk. ..kFEkEFk.. ...kkbkk... .kk.kjk.kk. kmlkkjkkmlk .kmlljjllk. ..kkkjjkk.. .....kk....');
 art('meadowsweet','...kkk.kkk. ..khwhkhwhk .khwhwhwhhk khwhhwhhwhk khhwhhwhhhk .kkhkjhkkk. ...kkjk.... .kkkkjkkk.. kmmlkjkmmlk .kkkkjkkkk. .kmmljjmmlk ..kkkjjkkk. .....kk....');
 art('trefoil','...kk..kk.. ..kyykkyok. .kygfyyfgok .kffokkfook ..kkk.kkkk. .kk.kjk.kk. kyokkjkkyok kgfokjkgfok .kkjkjkjkk. .kmljjjllk. kmmlkjkmllk .kkkkkkkkk.');
-const TOWNGROW=5*DAY,townFlowers={
+const TOWNGROW=3*DAY,townFlowers={
  townPoppy:['Common poppy','Bare soil in the sun','Its seeds can sleep in the soil for years.'],oxeye:['Oxeye daisy','Long, sunny grass','Look for it on road verges and in old hay meadows.'],
  cowslip:['Cowslip','Open grass, for April','It grows in meadows, woods and hedgerows.'],campion:['Red campion','Dappled shade','Male and female flowers grow on separate plants.'],
  meadowsweet:['Meadowsweet','Damp ground','It grows by rivers and ditches, and smells sweet.'],trefoil:["Bird's-foot trefoil",'Short, sunny lawns','Common blue caterpillars eat its leaves.']
@@ -109,7 +109,7 @@ function seedGiftView(){
  let i=townSpot,[id,want,ask]=townSpots[i],name=locals[id][0];
  if(townGiven||townAt(i)){
  let y=modalBox(262,'Thank you!'),q=townFlowers[want];frame(X-85,y,170,66,'#cfe6a8','j','w');for(let j=0;j<27;j++)line(X-81+j*6,y+62,X-80+j*6+j%3-1,y+53-j*5%8,j%2?'l':'m');spr(want,X-46,y+36,2);spr(want,X,y+34,3);spr(want,X+46,y+36,2,true);
- txt(q[0],X,y+74,'j');textBlock(q[2],X,y+88,156,'b');frame(X-85,y+116,170,46,'w','d','h');textBlock(name+' will sow them today. Expect news in about 5 days.',X,y+(wrap(name+' will sow them today. Expect news in about 5 days.',156).length>2?121:127),156,'b');
+ txt(q[0],X,y+74,'j');textBlock(q[2],X,y+88,156,'b');frame(X-85,y+116,170,46,'w','d','h');textBlock(name+' will sow them today. Expect news in about 3 days.',X,y+(wrap(name+' will sow them today. Expect news in about 3 days.',156).length>2?121:127),156,'b');
  txt('This counts as a visit from '+name,X,y+169,'c');btn('Town flowers',X-85,y+186,84,30,()=>show('town'),'gold');btn('Done',X+1,y+186,84,30,dismiss);return
  }
  let y=modalBox(294,name+' asks');townFolk(id,y,ask);txt('Which seed would you share? It is free.',X,y+66,'j');

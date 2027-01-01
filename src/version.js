@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.1';
+const VERSION='1.12.2';
 const CHANGES=[
+ ['1.12.2','Less waiting',[
+  'Adults can be released after 3 days, and babies move out after a day and a half.',
+  'Flower beds, herbs, meadows and pots take 2 days. Compost is ready in 1.',
+  'Water plant cuttings and rare garden plants are quicker too.',
+  'Open days can be held every 2 days, and news of your seeds comes in 3.']],
  ['1.12.1','More tanks, sooner',[
   'Bay 4 opens once you have found 7 species. There is no more 10 day wait.',
   'Two kinds of fish or a Best friend still open it too.',

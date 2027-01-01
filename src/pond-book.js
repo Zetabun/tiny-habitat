@@ -2,7 +2,7 @@
 // Saved in state.pond: got is when each plant first grew fully, cuts the cuttings waiting, at when each kind was last cut, told which help has been read.
 // A cutting is like a garden thing: to use, never to sell. It counts through yardHas, and a placed one is marked a.picked, so packing gives it back as a cutting.
 // How each one really grows from a piece. Sources: docs/HISTORY.md, Phase 65.
-const CUTWAIT=3*DAY,CUTS=3,pondSpread={
+const CUTWAIT=2*DAY,CUTS=3,pondSpread={
  pondweed:'Gardeners plant pieces of its stem in spring, and they take root.',crowfoot:'Roots sprout from the joints of its stem, so a young shoot will grow.',
  duckweed:'New leaves bud from the old ones, then drift away to start again.',hornwort:'It snaps easily. Any piece that floats off can become a new plant.',
  milfoil:'Its stems break up after flowering, and the pieces grow roots.',waterlily:'It creeps on thick stems in the mud. A piece with a bud will grow.',

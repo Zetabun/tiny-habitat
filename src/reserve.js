@@ -60,7 +60,7 @@ function retire(t,p,n){
 // ---------- The nature reserve. It opens with the first release. A notice counts a healthy adult that leaves from the right habitat.
 const popOf=q=>(q.free?state.reserve?.homes[q.kind]:state.reserve?.pop[q.id])||0,noticeDone=q=>popOf(q)>=q.need;
 function levelFor(q,n){return !n?0:n>=q.need?3:n*2>=q.need?2:1}
-function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=5*DAY)}
+function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=STAY)}
 function releaseRows(q,t,p){return [...q.rows(stats(t),t),['Health',floor(p?.health??0),70]]}
 const rowMet=([,n,goal,low])=>low?n<=goal:n>=goal;
 function countsFor(t,p){let q=noticeFor(p.kind);return q&&!noticeDone(q)&&releaseRows(q,t,p).every(rowMet)?q:null}

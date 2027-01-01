@@ -9,7 +9,7 @@ const fairThemes=[
  ['family','Family day','shellEgg','Pairs, shoals and little ones.',t=>t.young||residents(t).length>2?2:t.mate?1:0,'Show a pair, a shoal or a baby.',['What a sweet family!','They look after each other!']],
  ['rare','Rare and precious','gem','Rare colours, species at risk.',t=>{let p=t.pet,n=(p.coat>0)+(p.coat>2)+2*!!p.moonlit+['VU','EN','CR'].includes(redList[idOf(p)][0]);return min(2,n)},'Show a rare colour or a species at risk.',['I have never seen one!','We must protect them!']]
 ];
-const FAIRTANKS=3,FAIRREST=3*DAY,FAIRMAX=5*FAIRTANKS,FAIRBASE=10,FAIRGOLD=15,FAIRSTOP=4.2;
+const FAIRTANKS=3,FAIRREST=2*DAY,FAIRMAX=5*FAIRTANKS,FAIRBASE=10,FAIRGOLD=15,FAIRSTOP=4.2;
 // Hearts needed for a bronze, a silver and a gold rosette.
 const fairMedals=[[6,'Bronze'],[10,'Silver'],[13,'Gold']];
 const fairMedal=n=>fairMedals.filter(a=>n>=a[0]).length;
@@ -108,7 +108,7 @@ function fairEnd(s){
 function fairNewsView(){
  let y=modalBox(323,'Hold an open day!'),x=X-85,isNew=!hasBack();
  frame(x,y,170,62,'#efe0ba','j','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();rect(x+2,y+48,166,12,'#b26f45');for(let j=0;j<12;j++)for(let k=0;k<8;k++)rect(x+3+j*14+k/2,y+2+k,11-k,1,['r','g','t','w'][j%4]);[0,3,1,4].forEach((id,j)=>customerArt(id,x+26+j*40,y+57,0,j<2?1:-1));ctx.restore();
- helpRows(y+68,[['ribbon','Show off 3 tanks','Pick your best, and visitors come to admire them.'],['leaf','A theme each time','It is shown in advance, so you can prepare.'],['coin','Every 3 days','Hearts earn coins and rosettes. No rush!']]);
+ helpRows(y+68,[['ribbon','Show off 3 tanks','Pick your best, and visitors come to admire them.'],['leaf','A theme each time','It is shown in advance, so you can prepare.'],['coin','Every 2 days','Hearts earn coins and rosettes. No rush!']]);
  textBlock('Find it under More, in Events.',X,y+203,166,'c');
  btn(isNew?'See the first theme':'See the next theme',x,y+217,170,31,()=>openFair(),'green','ribbon');btn(isNew?'Later':'Done',x,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }

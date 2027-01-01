@@ -126,6 +126,8 @@ function savingView(){
  btn('Keep playing',X+2,y+162,80,26,dismiss,'gold')
 }
 function restoreWorld(s){
+ // Babies stayed with their parents for two days until 1.12.2.
+ for(let t of s.tanks)if(t.young?.raise>FAMILY)t.young.raise=FAMILY;
  // Tanks enlarged before the rack existed get their spaces on it for free.
  {let n=s.tanks.filter(large).length;if(n&&(s.rack?.n||0)<n)s.rack={n}}
  for(let p of s.wild?.carrier||[])giveStats(p,p.held);

@@ -183,7 +183,7 @@ function familyView(){
  let y=modalBox(332,'A little family!'),x=X-85;pairScene(t.pet,t.mate||b,y,true);
  if(t.mate)fine(grain,()=>petSprite(b,X,y+52-abs(round(sin(T*3)*2)),1));
  [['paw','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
- ['carrier','After 2 days it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
+ ['carrier','After a day and a half it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
   let v=y+76+i*41;frame(x,v,170,39,'w','d','g');spr(icon,x+16,v+19,icon==='carrier'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+20-n*5,132,'b','left',10)
  });
  btn('How sweet!',x,y+246,84,30,dismiss,'green','heart');btn('See the baby',X+1,y+246,84,30,()=>show('young'),'gold');

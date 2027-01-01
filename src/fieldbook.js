@@ -154,7 +154,7 @@ function diary(p){
  txt(bondLevel(p.bond)+'  '+p.bond+'/100',X,y+91,'c');
  rect(X-69,y+105,138,8,'c');rect(X-68,y+106,1+floor(1.35*p.bond),6,'l');
  let ready=canLeave(p);
- textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':'Release opens after 5 days of good care. '+floor((p.healthy||0)/24)+'/5 days.',X,y+123,148);
+ textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':stage(p)==='Adult'?'It can go once it has lived here for 3 days. This is day '+(1+floor(max(0,now()-p.born)/DAY))+'.':'It has to grow up first. '+floor((p.healthy||0)/24)+' of 5 days of good care.',X,y+123,148);
  btn('Journal',X-79,y+163,158,25,()=>{leafPage=photoIndex=0;detail=idOf(p);show('detail');leafWho=p},'gold','book');
  btn(ready?'Release into the wild':'Release locked',X-79,y+195,158,25,()=>{
  if(!ready)return notify('Raise a healthy adult first');

@@ -270,7 +270,7 @@ function reserveView(){
  reserveScene(y);
  if(!r){
  txt('A quiet place that needs help',X,y+113,'j');
- textBlock('Raise a critter to a healthy adult and look after it for 5 days. Then open its profile and tap Bond and release.',X,y+130,158,'b');
+ textBlock('Raise a critter to a healthy adult and look after it for 3 days. Then open its profile and tap Bond and release.',X,y+130,158,'b');
  frame(X-85,y+182,170,54,'w','d','g');textBlock('Your first release opens the reserve. The warden will then pin nine notices for species that need a hand.',X,y+190,154,'c')
  }else{
  txt(total+(total===1?' critter lives':' critters live')+' here  /  '+pins.filter(noticeDone).length+' of '+pins.length+' thriving',X,y+110,'c');
@@ -296,7 +296,7 @@ function noticeView(){
  if(q.own){
  frame(X-85,y+92,170,95,known?'#e1f3bc':'w',known?'j':'d','m');
  textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+lowName(baseOf(q.kind))+'. '+(met(baseOf(q.kind))?'Your next catch may be one.':'Find your first '+lowName(baseOf(q.kind))+' and your traps may bring one.'),X,y+100,156,'j');
- if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 5 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
+ if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 3 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
  }else{
  txt(done?'It left from a home like this':a?petName(a.p)+' in '+bayName(a.i).toLowerCase():'The home it must leave from',X,y+93,'c');
  let rows=a?releaseRows(q,a.t,a.p):[...q.rows(stats(newTank(now())),{chores:[]}).map(([s,,g,l])=>[s,null,g,l]),['Health',null,70]];

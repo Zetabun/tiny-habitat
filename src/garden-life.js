@@ -2,7 +2,7 @@
 // A find is at most one a day, saved in state.yard.find until it is taken or let go. It is chosen when the garden is first opened that day.
 // It is an ordinary critter with p.yard set, and setFree pays nothing for one, so the garden can never be farmed for coins.
 // Pots are state.yard.pots. What grows in them is gift only: it goes in the garden basket, and no shop buys or sells it.
-const yardDwellers={lift:['Woodlouse','Snail'],pick:['Woodlouse','Snail'],cut:['Cricket','Ladybird'],rake:['Ladybird','Woodlouse']},POTPLOTS=3,POTTIME=3*DAY,POTS=2,
+const yardDwellers={lift:['Woodlouse','Snail'],pick:['Woodlouse','Snail'],cut:['Cricket','Ladybird'],rake:['Ladybird','Woodlouse']},POTPLOTS=3,POTTIME=2*DAY,POTS=2,
 yardPlaces={lift:'under the log',pick:'among the twigs',cut:'in the long grass',rake:'in the fallen leaves'},
 dwellerFacts={
  Woodlouse:'Woodlice shelter in the gaps of a log pile. So do snails and wood mice.',Snail:'Snails tuck themselves into damp gaps between logs and under loose bark.',
@@ -110,7 +110,7 @@ function pottingView(){
  else if(!q.rich&&heapNow().lots){btn('Add compost',x,y+184,84,29,()=>{if(feedPot(potID))notify('Ready a day sooner')},'green');btn('Done',x+86,y+184,84,29,dismiss,'gold')}else btn('Done',x,y+184,170,29,dismiss);
  return
  }
- let y=modalBox(300,'Pot something up');textBlock('Bring a little of the wild corner to the pots. It takes about 3 days to grow.',X,y+1,166,'c');
+ let y=modalBox(300,'Pot something up');textBlock('Bring a little of the wild corner to the pots. It takes about 2 days to grow.',X,y+1,166,'c');
  keys(potPlants).forEach((k,i)=>{let u=x+i%2*86,v=y+28+floor(i/2)*49,on=potPick===k;frame(u,v,84,46,on?'m':'w',on?'j':'d',on?'l':'h');spr(k,u+16,v+23);txt(furnishings[k][0],u+31,v+11,'b','left');txt('Have '+yardHas(k),u+31,v+26,'c','left');hit(furnishings[k][0],u,v,84,46,()=>{potPick=k})});
  frame(x,y+129,170,45,'w','d','h');textBlock(potPlants[potPick],X,y+135,160,'b');txt('To use in your tanks, never to sell',X,y+180,'c');
  btn('Pot it up',x,y+193,170,29,()=>{if(potUp(potID,potPick))dismiss()},'green','leaf');btn('Done',x,y+226,170,26,dismiss,'gold')
@@ -132,7 +132,7 @@ function yardHelpView(){
  helpRows(y,[['snip','Jobs','Clear plots by hand, then dig them over. See what is there.'],
  ['flower','Growing',partOpen('grow')?'Choose what each dug plot grows, then pick it by hand.':'Dig over a plot. Once the soil settles, you can plant.',!partOpen('grow')],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
- ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':plotsClear()>=POTPLOTS?'Two pots will be put out by the door soon.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
+ ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 2 days.':plotsClear()>=POTPLOTS?'Two pots will be put out by the door soon.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
  ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':plotsClear()>=CROWPLOTS?'Something watched you work. Look again later.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
  ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':!looseCount()&&plotsClear()>=BEDPLOTS?'Every plot is ready. The first seeds come soon.':'Clear and dig all nine plots for the first seeds.',!beds]]);
  if(canArrange()){btn('Garden style',x,y+262,84,28,()=>openYardShop(4),'gold');btn('Done',x+86,y+262,84,28,dismiss)}else btn('Done',x,y+262,170,28,dismiss)

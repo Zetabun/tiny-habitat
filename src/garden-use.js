@@ -1,7 +1,7 @@
 // Garden pieces that do something: compost heap, cold frame, log pile, weather vane, nest box and the gnome.
 // They are ordinary pieces on page USEFUL of garden-design.js, one of each, and only work while they stand at the far end.
 // None of them pays coins, needs a visit, or gets worse when nobody comes. Compost and nests are saved in state.yard.heap and state.yard.nest.
-const USEFUL=5,HEAPFILL=4,HEAPTIME=2*DAY,HEAPMOST=3,heapStuff=['grass','leaves'],LOGLUCK=.08,FRAMEPOT=2;
+const USEFUL=5,HEAPFILL=4,HEAPTIME=DAY,HEAPMOST=3,heapStuff=['grass','leaves'],LOGLUCK=.08,FRAMEPOT=2;
 Object.assign(yardPieces,{
  logpile:['Log pile',30,1,19,7,20,USEFUL,'Someone is a little more likely to be hiding in the garden.'],
  compost:['Compost heap',35,1,16,7,23,USEFUL,'Turns spare grass and leaves into compost for your pots.'],
@@ -17,7 +17,7 @@ art('titChick','..k.k.k.. ..kskskk. .kkssssk. .kwwwwsk. kkkkzzwk. kggokwwk. kgoo
 art('wrenBird','.......kk .......kdk ..kkk..kck .kdddkkdck kkdkddddck .khhdcdck. ..khhdddk. ...kkkkk.. ....k.k...');
 art('vaneCock','.kk......krk.. kfdk....krrrk. kgdkk...kddkk. kfkfdk.kdkdggk kgkgdkkkdddkk. .kkfddkddddrk. .kfkdddddddk.. ..kkddggddk... ...kkdffdk.... .....kkkk..... ......kk......');
 const onlyOne=k=>yardPieces[k][6]===USEFUL,usefulNew=()=>canArrange()&&!designNew()&&!state.yard.told?.useful,isOut=k=>putOut(k)>0;
-// ---- Compost. Four spare bits rest for two days and make one lot. One lot brings a growing pot on by a day, once for each plant.
+// ---- Compost. Four spare bits rest for a day and make one lot. One lot brings a growing pot on by a day, once for each plant.
 const heapBook=()=>yard().heap??={n:0,at:0,lots:0},heapNow=()=>state.yard?.heap||{n:0,at:0,lots:0},heapReady=()=>{let h=heapNow();return h.n===HEAPFILL&&now()-h.at>=HEAPTIME};
 function addHeap(k){
  if(!isOut('compost')||!heapStuff.includes(k))return false;let h=heapNow();if(h.n>=HEAPFILL||!yardHas(k))return false;

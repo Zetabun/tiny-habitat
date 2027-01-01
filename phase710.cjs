@@ -35,8 +35,8 @@ function run(){
  state.tanks[2].pet=null;every(()=>{openFair();layout()});tap('Not ready yet');assert(toast.includes('3 tanks'));assert(!fairCall()&&!holdFair())}
  // ---- Opening the doors pays once, at once, and remembers the best result.
  {shopful();let c=state.coins;openFair();draw();let n=fairPicks.reduce((a,i)=>a+fairMarks(state.tanks[i]).n,0);tap('Open the doors!');assert.equal(panel,'fairshow');assert.equal(state.coins,c+FAIRBASE+2*n+(n>=13?FAIRGOLD:0));assert.equal(state.fair.n,1);assert.equal(state.fair.best.homes,n);assert(valid(copy(state)));assert(!holdFair(),'Not twice');
- // Three days' rest, and the page says how long is left and what comes next.
- let d=state.coins;for(let i=0;i<400;i++){T+=.05;draw();assert.equal(state.coins,d)}quiet();fairShow=null;openFair();assert(sees('Next:  Green and leafy'));assert(sees('Again in 3 days'));tap('Again in 3 days');assert.equal(state.coins,d);clock+=2*DAY+HR;state.tanks.forEach(t=>t.last=clock);openFair();assert(sees('Again in 23 hours'));assert(!fairCall());clock+=DAY;state.tanks.forEach(t=>t.last=clock);assert(fairCall());assert(navCalls().has('Events'));
+ // Two days' rest, and the page says how long is left and what comes next.
+ let d=state.coins;for(let i=0;i<400;i++){T+=.05;draw();assert.equal(state.coins,d)}quiet();fairShow=null;openFair();assert(sees('Next:  Green and leafy'));assert(sees('Again in 2 days'));tap('Again in 2 days');assert.equal(state.coins,d);clock+=DAY+HR;state.tanks.forEach(t=>t.last=clock);openFair();assert(sees('Again in 23 hours'));assert(!fairCall());clock+=DAY;state.tanks.forEach(t=>t.last=clock);assert(fairCall());assert(navCalls().has('Events'));
  // A clock set back never locks it for longer than the usual wait.
  clock-=30*DAY;assert(fairWait()<=FAIRREST);assert(fairCall())}
  // The most one can pay, and a first gold pays once for a theme.

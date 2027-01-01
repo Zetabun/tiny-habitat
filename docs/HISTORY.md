@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 112.2 · Less waiting
+
+Testers disliked long waits, so every timer in the game was read through. Waits of hours and the traps were left alone.
+
+- `STAY` is 3 days (it was 5) before an adult can be released. `FAMILY` is 36 hours (48). Growing up still takes 5 good days.
+- Pots, flower beds, herbs and mini meadows take 2 days (3), `HEAPTIME` 1 (2), `CUTWAIT` 2 (3), `TOWNGROW` 3 (5), `FAIRREST` 2 (3).
+- Rare plants: a packet each day (2), a step in 36 hours or 2 days (2 or 3), seed in 2 days (3). All eight take about three weeks.
+- A save may hold a baby that has been with its parents for up to two days. The check in `traits.js` still accepts that, and `restoreWorld` cuts it to `FAMILY`.
+- Fourteen simulated days for each start: first releases come up to four days sooner, and coins and ranks stay much as they were.
+
 ## Phase 112.1 · More tanks, sooner
 
 Testers felt that the next tank took ten days. Until fishing opened, the bay 4 card only said to play with one critter on ten days.

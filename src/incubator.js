@@ -11,7 +11,7 @@ function advanceIncubator(n){
  e.wet=max(0,e.wet-d);if(e.ms>=INCUBATE)hatchCup(i,n,live)
  })
 }
-// ---- Families. A baby lives with its parents for its first two days. It needs nothing and cannot come to harm.
+// ---- Families. A baby lives with its parents for its first day and a half. It needs nothing and cannot come to harm.
 // `folk` holds the parents' seeds. Eggs from before 0.32.0 only know their names.
 function nestFor(c){
  return state.tanks.find(t=>{let a=t.pet,b=t.mate;if(!a||!b||t.young||a.kind!==c.kind)return false;

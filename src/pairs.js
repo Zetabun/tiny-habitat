@@ -232,7 +232,7 @@ function breedingView(){
  ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
  let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });
- txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 2 with their parents.',X,y+256,'c');
+ txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 36 hours with their parents.',X,y+256,'c');
  btn('Back',x,y+271,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
 }
 function moveOut(t,p){

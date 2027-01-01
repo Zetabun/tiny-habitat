@@ -60,7 +60,7 @@ const helpBook=[
   ['heart','Pairs','A male and a female of the same kind can share a tank.','',()=>openBreeding('helpbook')],
   ['shellEgg','Eggs','The next egg waits until the last baby has moved out.'],
   ['incubator','The incubator','Keep eggs warm and damp, and turn them now and then.',menuShut('Eggs')],
-  ['paw','Babies','Two days with their parents, then they need a home.'],
+  ['paw','Babies','36 hours with their parents, then they need a home.'],
   ['xpStar','What they inherit','Young take after both of their parents.'],
   ['book','Family trees','Each new generation you reach pays a few coins.']]],
  ['Fish','fishingRod',()=>{let why=pondSeen()?'':'Fill a water tank first';return [
@@ -87,7 +87,7 @@ const helpBook=[
   ['shop','Your shop floor','Tap to walk about. Tap Arrange to furnish or widen it.',menuShut('Floor')],
   ['heart','A cosy shop','Different pieces on show earn you bigger thank-yous.',menuShut('Floor'),()=>show('cosy')]]],
  ['Reserve','badgeIcon',()=>[
-  ['leaf','Letting go','An adult can be released after 5 days with you.',menuShut('Reserve')],
+  ['leaf','Letting go','An adult can be released after 3 days with you.',menuShut('Reserve')],
   ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],

@@ -3,7 +3,7 @@
 // A plant is {plot, s, at, fed, met, sent}. s is 0 seed, 1 seedling, 2 leaves, 3 flowering. Each step needs one right job, then time.
 // Since 0.63.0 it may also have f (first flowered), sends (the date of each patch) and glow (its Moonlit bloom has been seen). See plant-life.js.
 // There is nothing to buy, sell or take away, and nothing here pays coins. Keep it that way.
-const BEDPLOTS=9,PACKET=2*DAY,RIPEN=3*DAY,PATCHES=3,bedPlots=yardPlan.map((_,i)=>i).filter(i=>i<11&&!wildPlots.includes(i)),
+const BEDPLOTS=9,PACKET=DAY,RIPEN=2*DAY,PATCHES=3,bedPlots=yardPlan.map((_,i)=>i).filter(i=>i<11&&!wildPlots.includes(i)),
 bedJobs={water:['Keep it wet','drop'],bare:['Clear soil','trowel'],trim:['Trim grass','snip'],wait:['Leave it be','clockIcon']},
 // Name, Latin name, category in Britain in 2025, days for each step, when it flowers, a true thing about it, how to help, then three jobs with a clue for each.
 rarePlants={
@@ -37,7 +37,7 @@ art('trowel','..........kk. .........kdek .........kedk ........kdek. .......kCk
 art('seedPacket','.kkkkkkkkk. .kwwwwwwwk. .kkkkkkkkk. .khhhhhhhk. .khhFFhhhk. .khFgFhhhk. .khhFFhhhk. .khhhjhhhk. .khljjlhhk. .khhljhhhk. .khhhhhhhk. .kddddddDk. .kkkkkkkkk.');
 const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&(state.yard.pace?partOpen('beds'):!byMorning())),bedBook=()=>state.yard.beds??={at:0,plants:{}},
 bedPlants=()=>state.yard?.beds?.plants||{},nextRare=()=>rareIds.find(k=>!bedPlants()[k]),bedAt=i=>keys(bedPlants()).find(k=>bedPlants()[k].plot===i),
-bedTime=k=>rarePlants[k][3]*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
+bedTime=k=>(rarePlants[k][3]>2?2:1.5)*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
 seedRipe=k=>{let q=bedPlants()[k];return !!q&&q.s>2&&q.sent<PATCHES&&now()-q.at>=RIPEN},bedNeeds=k=>{let q=bedPlants()[k];return !!q&&q.s<3&&!q.fed},rareSafe=()=>keys(bedPlants()).filter(k=>bedPlants()[k].sent>=PATCHES).length;
 // What wants doing: a packet to sow, a plant that needs a job, a first flower to see, or ripe seed.
 const bedCalls=()=>(packetIn()?1:0)+keys(bedPlants()).filter(k=>bedNeeds(k)||seedRipe(k)||freshGlow(k)||bedPlants()[k].s>2&&!bedPlants()[k].met).length;

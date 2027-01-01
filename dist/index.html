@@ -1689,7 +1689,7 @@ const moonlitNames='Luna Stardust Comet Nova Twilight Midnight Selene Eclipse Or
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
 const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75,Stickleback:32,Minnow:36,Bullhead:40,Perch:46,'Crucian carp':58,'Arctic char':54,Eel:90,'Shore crab':44,'Beadlet anemone':88,Shanny:42,Starfish:62,Lumpsucker:56,Seahorse:40,'Stag beetle':36,'Hazel dormouse':44,'Slow worm':50,'Leopard slug':34};
-const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,FAMILY=2*DAY,MOONLIT=.02;
+const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,FAMILY=36*HR,STAY=3*DAY,MOONLIT=.02;
 // The first family of a shop is quick and certain: a short courtship, a sure egg, and a last hour in the incubator. state.nested marks that the first egg has come. Older saves were given their incubator with it.
 const FIRSTCOURT=2*HR,FIRSTEGG=HR,firstPair=()=>!state.nested&&!state.incubator,courtTime=()=>firstPair()?FIRSTCOURT:COURT,eggChance=(a,b)=>firstPair()?1:eggOdds(a,b);
 // Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
@@ -2244,7 +2244,7 @@ function validGenes(c,wild=false){
  return !!c&&typeof c==='object'&&(!wild||kinds.includes(c.kind)&&['Timid','Curious','Lazy','Playful','Adventurous'].includes(c.trait)&&['Male','Female'].includes(c.gender)&&nat(c.seed)&&nat(c.coat)&&Array.isArray(c.stats))&&
  (c.coat==null||nat(c.coat)&&c.coat<6)&&(c.breed==null||[1,2,3].includes(c.breed)&&!!breeds[c.kind])&&validLook(c.look)&&(c.stats==null||Array.isArray(c.stats)&&c.stats.length===5&&c.stats.every(x=>nat(x)&&x>0&&x<=10))&&
  (c.life==null||nat(c.life)&&c.life>0&&c.life<400)&&['aged','gen','farewell','held','from','raise','learnt','meant','tid','sid'].every(k=>c[k]==null||nat(c[k]))&&
- (c.lift==null||nat(c.lift)&&c.lift<5)&&(c.learnt==null||c.learnt<5)&&(c.raise==null||c.raise<=FAMILY)&&(c.taught==null||typeof c.taught==='string'&&c.taught.length<=NAMEFIT)&&(c.folk==null||Array.isArray(c.folk)&&c.folk.length===2&&c.folk.every(nat))&&['moonlit','grown','fresh','flown','yard'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
+ (c.lift==null||nat(c.lift)&&c.lift<5)&&(c.learnt==null||c.learnt<5)&&(c.raise==null||c.raise<=2*DAY)&&(c.taught==null||typeof c.taught==='string'&&c.taught.length<=NAMEFIT)&&(c.folk==null||Array.isArray(c.folk)&&c.folk.length===2&&c.folk.every(nat))&&['moonlit','grown','fresh','flown','yard'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
  (c.parents==null||Array.isArray(c.parents)&&c.parents.length===2&&c.parents.every(a=>typeof a==='string'&&a.length<=NAMEFIT))&&
  (c.kin==null||Array.isArray(c.kin)&&c.kin.length===2&&c.kin.every(nat))&&(c.pals==null||Array.isArray(c.pals)&&c.pals.length<=4&&c.pals.every(q=>Array.isArray(q)&&q.length===2&&q.every(nat)))
 }
@@ -2342,8 +2342,13 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.1';
+const VERSION='1.12.2';
 const CHANGES=[
+ ['1.12.2','Less waiting',[
+  'Adults can be released after 3 days, and babies move out after a day and a half.',
+  'Flower beds, herbs, meadows and pots take 2 days. Compost is ready in 1.',
+  'Water plant cuttings and rare garden plants are quicker too.',
+  'Open days can be held every 2 days, and news of your seeds comes in 3.']],
  ['1.12.1','More tanks, sooner',[
   'Bay 4 opens once you have found 7 species. There is no more 10 day wait.',
   'Two kinds of fish or a Best friend still open it too.',
@@ -2973,6 +2978,8 @@ function savingView(){
  btn('Keep playing',X+2,y+162,80,26,dismiss,'gold')
 }
 function restoreWorld(s){
+ // Babies stayed with their parents for two days until 1.12.2.
+ for(let t of s.tanks)if(t.young?.raise>FAMILY)t.young.raise=FAMILY;
  // Tanks enlarged before the rack existed get their spaces on it for free.
  {let n=s.tanks.filter(large).length;if(n&&(s.rack?.n||0)<n)s.rack={n}}
  for(let p of s.wild?.carrier||[])giveStats(p,p.held);
@@ -3763,7 +3770,7 @@ function retire(t,p,n){
 // ---------- The nature reserve. It opens with the first release. A notice counts a healthy adult that leaves from the right habitat.
 const popOf=q=>(q.free?state.reserve?.homes[q.kind]:state.reserve?.pop[q.id])||0,noticeDone=q=>popOf(q)>=q.need;
 function levelFor(q,n){return !n?0:n>=q.need?3:n*2>=q.need?2:1}
-function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=5*DAY)}
+function canLeave(p,n=now()){return !!p&&(!!p.farewell||stage(p)==='Adult'&&n-p.born>=STAY)}
 function releaseRows(q,t,p){return [...q.rows(stats(t),t),['Health',floor(p?.health??0),70]]}
 const rowMet=([,n,goal,low])=>low?n<=goal:n>=goal;
 function countsFor(t,p){let q=noticeFor(p.kind);return q&&!noticeDone(q)&&releaseRows(q,t,p).every(rowMet)?q:null}
@@ -4069,7 +4076,7 @@ function breedingView(){
  ['star','The baby','It takes after both parents. Moonlit parents have more Moonlit young.']].forEach(([icon,name,line],i)=>{
  let v=y+i*48;frame(x,v,170,47,'w','d','g');spr(icon,x+16,v+23,icon==='incubator'?1:2);txt(name,x+32,v+4,'j','left');textBlock(line,x+32,v+15,133,'b','left',10)
  });
- txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 2 with their parents.',X,y+256,'c');
+ txt('Babies grow up in about 5 good days,',X,y+245,'c');txt('the first 36 hours with their parents.',X,y+256,'c');
  btn('Back',x,y+271,170,30,()=>{if(breedingBack==='book')tab=2;show(breedingBack)})
 }
 function moveOut(t,p){
@@ -4815,7 +4822,7 @@ function advanceIncubator(n){
  e.wet=max(0,e.wet-d);if(e.ms>=INCUBATE)hatchCup(i,n,live)
  })
 }
-// ---- Families. A baby lives with its parents for its first two days. It needs nothing and cannot come to harm.
+// ---- Families. A baby lives with its parents for its first day and a half. It needs nothing and cannot come to harm.
 // `folk` holds the parents' seeds. Eggs from before 0.32.0 only know their names.
 function nestFor(c){
  return state.tanks.find(t=>{let a=t.pet,b=t.mate;if(!a||!b||t.young||a.kind!==c.kind)return false;
@@ -9219,7 +9226,7 @@ function familyView(){
  let y=modalBox(332,'A little family!'),x=X-85;pairScene(t.pet,t.mate||b,y,true);
  if(t.mate)fine(grain,()=>petSprite(b,X,y+52-abs(round(sin(T*3)*2)),1));
  [['paw','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
- ['carrier','After 2 days it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
+ ['carrier','After a day and a half it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
   let v=y+76+i*41;frame(x,v,170,39,'w','d','g');spr(icon,x+16,v+19,icon==='carrier'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+20-n*5,132,'b','left',10)
  });
  btn('How sweet!',x,y+246,84,30,dismiss,'green','heart');btn('See the baby',X+1,y+246,84,30,()=>show('young'),'gold');
@@ -11269,7 +11276,7 @@ function diary(p){
  txt(bondLevel(p.bond)+'  '+p.bond+'/100',X,y+91,'c');
  rect(X-69,y+105,138,8,'c');rect(X-68,y+106,1+floor(1.35*p.bond),6,'l');
  let ready=canLeave(p);
- textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':'Release opens after 5 days of good care. '+floor((p.healthy||0)/24)+'/5 days.',X,y+123,148);
+ textBlock(ready?'Release this adult into the nature reserve for a keepsake and 60 coins.':stage(p)==='Adult'?'It can go once it has lived here for 3 days. This is day '+(1+floor(max(0,now()-p.born)/DAY))+'.':'It has to grow up first. '+floor((p.healthy||0)/24)+' of 5 days of good care.',X,y+123,148);
  btn('Journal',X-79,y+163,158,25,()=>{leafPage=photoIndex=0;detail=idOf(p);show('detail');leafWho=p},'gold','book');
  btn(ready?'Release into the wild':'Release locked',X-79,y+195,158,25,()=>{
  if(!ready)return notify('Raise a healthy adult first');
@@ -15347,7 +15354,7 @@ function xpHelpView(){
 // A find is at most one a day, saved in state.yard.find until it is taken or let go. It is chosen when the garden is first opened that day.
 // It is an ordinary critter with p.yard set, and setFree pays nothing for one, so the garden can never be farmed for coins.
 // Pots are state.yard.pots. What grows in them is gift only: it goes in the garden basket, and no shop buys or sells it.
-const yardDwellers={lift:['Woodlouse','Snail'],pick:['Woodlouse','Snail'],cut:['Cricket','Ladybird'],rake:['Ladybird','Woodlouse']},POTPLOTS=3,POTTIME=3*DAY,POTS=2,
+const yardDwellers={lift:['Woodlouse','Snail'],pick:['Woodlouse','Snail'],cut:['Cricket','Ladybird'],rake:['Ladybird','Woodlouse']},POTPLOTS=3,POTTIME=2*DAY,POTS=2,
 yardPlaces={lift:'under the log',pick:'among the twigs',cut:'in the long grass',rake:'in the fallen leaves'},
 dwellerFacts={
  Woodlouse:'Woodlice shelter in the gaps of a log pile. So do snails and wood mice.',Snail:'Snails tuck themselves into damp gaps between logs and under loose bark.',
@@ -15455,7 +15462,7 @@ function pottingView(){
  else if(!q.rich&&heapNow().lots){btn('Add compost',x,y+184,84,29,()=>{if(feedPot(potID))notify('Ready a day sooner')},'green');btn('Done',x+86,y+184,84,29,dismiss,'gold')}else btn('Done',x,y+184,170,29,dismiss);
  return
  }
- let y=modalBox(300,'Pot something up');textBlock('Bring a little of the wild corner to the pots. It takes about 3 days to grow.',X,y+1,166,'c');
+ let y=modalBox(300,'Pot something up');textBlock('Bring a little of the wild corner to the pots. It takes about 2 days to grow.',X,y+1,166,'c');
  keys(potPlants).forEach((k,i)=>{let u=x+i%2*86,v=y+28+floor(i/2)*49,on=potPick===k;frame(u,v,84,46,on?'m':'w',on?'j':'d',on?'l':'h');spr(k,u+16,v+23);txt(furnishings[k][0],u+31,v+11,'b','left');txt('Have '+yardHas(k),u+31,v+26,'c','left');hit(furnishings[k][0],u,v,84,46,()=>{potPick=k})});
  frame(x,y+129,170,45,'w','d','h');textBlock(potPlants[potPick],X,y+135,160,'b');txt('To use in your tanks, never to sell',X,y+180,'c');
  btn('Pot it up',x,y+193,170,29,()=>{if(potUp(potID,potPick))dismiss()},'green','leaf');btn('Done',x,y+226,170,26,dismiss,'gold')
@@ -15477,7 +15484,7 @@ function yardHelpView(){
  helpRows(y,[['snip','Jobs','Clear plots by hand, then dig them over. See what is there.'],
  ['flower','Growing',partOpen('grow')?'Choose what each dug plot grows, then pick it by hand.':'Dig over a plot. Once the soil settles, you can plant.',!partOpen('grow')],
  ['Snail','Critters','Tap rustling grass. A wild corner brings more visitors.'],
- ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 3 days.':plotsClear()>=POTPLOTS?'Two pots will be put out by the door soon.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
+ ['plantPot','Pots',pots?'Grow plants by the door. Each takes about 2 days.':plotsClear()>=POTPLOTS?'Two pots will be put out by the door soon.':'Clear '+POTPLOTS+' plots to use the two pots.',!pots],
  ['crowStand','Crows',crows?'Put out food once a day. They may leave you a find.':plotsClear()>=CROWPLOTS?'Something watched you work. Look again later.':'Clear '+CROWPLOTS+' plots and see who comes to look.',!crows],
  ['seedPacket','Rare plants',beds?'Grow plants that are in trouble, and share their seed.':!looseCount()&&plotsClear()>=BEDPLOTS?'Every plot is ready. The first seeds come soon.':'Clear and dig all nine plots for the first seeds.',!beds]]);
  if(canArrange()){btn('Garden style',x,y+262,84,28,()=>openYardShop(4),'gold');btn('Done',x+86,y+262,84,28,dismiss)}else btn('Done',x,y+262,170,28,dismiss)
@@ -16123,7 +16130,7 @@ function newLayView(){
 // Garden pieces that do something: compost heap, cold frame, log pile, weather vane, nest box and the gnome.
 // They are ordinary pieces on page USEFUL of garden-design.js, one of each, and only work while they stand at the far end.
 // None of them pays coins, needs a visit, or gets worse when nobody comes. Compost and nests are saved in state.yard.heap and state.yard.nest.
-const USEFUL=5,HEAPFILL=4,HEAPTIME=2*DAY,HEAPMOST=3,heapStuff=['grass','leaves'],LOGLUCK=.08,FRAMEPOT=2;
+const USEFUL=5,HEAPFILL=4,HEAPTIME=DAY,HEAPMOST=3,heapStuff=['grass','leaves'],LOGLUCK=.08,FRAMEPOT=2;
 Object.assign(yardPieces,{
  logpile:['Log pile',30,1,19,7,20,USEFUL,'Someone is a little more likely to be hiding in the garden.'],
  compost:['Compost heap',35,1,16,7,23,USEFUL,'Turns spare grass and leaves into compost for your pots.'],
@@ -16139,7 +16146,7 @@ art('titChick','..k.k.k.. ..kskskk. .kkssssk. .kwwwwsk. kkkkzzwk. kggokwwk. kgoo
 art('wrenBird','.......kk .......kdk ..kkk..kck .kdddkkdck kkdkddddck .khhdcdck. ..khhdddk. ...kkkkk.. ....k.k...');
 art('vaneCock','.kk......krk.. kfdk....krrrk. kgdkk...kddkk. kfkfdk.kdkdggk kgkgdkkkdddkk. .kkfddkddddrk. .kfkdddddddk.. ..kkddggddk... ...kkdffdk.... .....kkkk..... ......kk......');
 const onlyOne=k=>yardPieces[k][6]===USEFUL,usefulNew=()=>canArrange()&&!designNew()&&!state.yard.told?.useful,isOut=k=>putOut(k)>0;
-// ---- Compost. Four spare bits rest for two days and make one lot. One lot brings a growing pot on by a day, once for each plant.
+// ---- Compost. Four spare bits rest for a day and make one lot. One lot brings a growing pot on by a day, once for each plant.
 const heapBook=()=>yard().heap??={n:0,at:0,lots:0},heapNow=()=>state.yard?.heap||{n:0,at:0,lots:0},heapReady=()=>{let h=heapNow();return h.n===HEAPFILL&&now()-h.at>=HEAPTIME};
 function addHeap(k){
  if(!isOut('compost')||!heapStuff.includes(k))return false;let h=heapNow();if(h.n>=HEAPFILL||!yardHas(k))return false;
@@ -16509,10 +16516,10 @@ function validPlotFinds(g,nat){
 // A rare plant or the crows may live in the same plot. Then it keeps to the two sides. state.yard.veg counts the vegetables, which are only for meals.
 const growPlans={
  // Name, days to grow, icon, what it gives, the way it is picked, and a word for what is there.
- flowers:['Flower bed',3,'posy','Pick a pot of flowers for a tank. Red admirals visit.','reap','flowers'],
+ flowers:['Flower bed',2,'posy','Pick a pot of flowers for a tank. Red admirals visit.','reap','flowers'],
  veg:['Veg patch',2,'gvPumpkin','Two meals for critters that eat plants. Wood pigeons visit.','pluck','veg'],
- herbs:['Herb corner',3,'herbpot','Cut a pot of herbs for a tank. Hoverflies visit.','reap','herbs'],
- meadow:['Mini meadow',3,'gvMeadow','Critters hide in it, so you find more. Cut it for grass.','reap','the meadow']
+ herbs:['Herb corner',2,'herbpot','Cut a pot of herbs for a tank. Hoverflies visit.','reap','herbs'],
+ meadow:['Mini meadow',2,'gvMeadow','Critters hide in it, so you find more. Cut it for grass.','reap','the meadow']
 },growIds=keys(growPlans),VEGMOST=12,MEADOWLUCK=.05,
 // Who eats what the veg patch grows.
 vegFor={Snail:1,Woodlouse:1,Cricket:1,Earthworm:1,'Field mouse':1,'Hazel dormouse':1,'Leopard slug':1};
@@ -16673,7 +16680,7 @@ const growGuestAt=k=>max(0,growShows(growGuests[k]));
 // A plant is {plot, s, at, fed, met, sent}. s is 0 seed, 1 seedling, 2 leaves, 3 flowering. Each step needs one right job, then time.
 // Since 0.63.0 it may also have f (first flowered), sends (the date of each patch) and glow (its Moonlit bloom has been seen). See plant-life.js.
 // There is nothing to buy, sell or take away, and nothing here pays coins. Keep it that way.
-const BEDPLOTS=9,PACKET=2*DAY,RIPEN=3*DAY,PATCHES=3,bedPlots=yardPlan.map((_,i)=>i).filter(i=>i<11&&!wildPlots.includes(i)),
+const BEDPLOTS=9,PACKET=DAY,RIPEN=2*DAY,PATCHES=3,bedPlots=yardPlan.map((_,i)=>i).filter(i=>i<11&&!wildPlots.includes(i)),
 bedJobs={water:['Keep it wet','drop'],bare:['Clear soil','trowel'],trim:['Trim grass','snip'],wait:['Leave it be','clockIcon']},
 // Name, Latin name, category in Britain in 2025, days for each step, when it flowers, a true thing about it, how to help, then three jobs with a clue for each.
 rarePlants={
@@ -16707,7 +16714,7 @@ art('trowel','..........kk. .........kdek .........kedk ........kdek. .......kCk
 art('seedPacket','.kkkkkkkkk. .kwwwwwwwk. .kkkkkkkkk. .khhhhhhhk. .khhFFhhhk. .khFgFhhhk. .khhFFhhhk. .khhhjhhhk. .khljjlhhk. .khhljhhhk. .khhhhhhhk. .kddddddDk. .kkkkkkkkk.');
 const bedsOpen=()=>!!state.yard&&(!!state.yard.beds||plotsClear()>=BEDPLOTS&&!looseCount()&&(state.yard.pace?partOpen('beds'):!byMorning())),bedBook=()=>state.yard.beds??={at:0,plants:{}},
 bedPlants=()=>state.yard?.beds?.plants||{},nextRare=()=>rareIds.find(k=>!bedPlants()[k]),bedAt=i=>keys(bedPlants()).find(k=>bedPlants()[k].plot===i),
-bedTime=k=>rarePlants[k][3]*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
+bedTime=k=>(rarePlants[k][3]>2?2:1.5)*DAY,packetPlot=()=>packetIn()?bedPlots.find(i=>!bedAt(i)&&!plantedAt(i))??bedPlots.find(i=>!bedAt(i))??-1:-1,packetSpot=i=>i===packetPlot(),packetIn=()=>bedsOpen()&&!!nextRare()&&(!keys(bedPlants()).length||now()-state.yard.beds.at>=PACKET),
 seedRipe=k=>{let q=bedPlants()[k];return !!q&&q.s>2&&q.sent<PATCHES&&now()-q.at>=RIPEN},bedNeeds=k=>{let q=bedPlants()[k];return !!q&&q.s<3&&!q.fed},rareSafe=()=>keys(bedPlants()).filter(k=>bedPlants()[k].sent>=PATCHES).length;
 // What wants doing: a packet to sow, a plant that needs a job, a first flower to see, or ripe seed.
 const bedCalls=()=>(packetIn()?1:0)+keys(bedPlants()).filter(k=>bedNeeds(k)||seedRipe(k)||freshGlow(k)||bedPlants()[k].s>2&&!bedPlants()[k].met).length;
@@ -16897,7 +16904,7 @@ art('cowslip','...kkkkk... ..kmmmmmk.. .kkmkmkmkk. kyfkkyfkyfk kyffkyffyfk .kkk.
 art('campion','..kkk.kkk.. .kFEFkFEFk. ..kFEFEFk.. .kkEwFwEkk. kFEFwgwFEFk .kkEFwFEkk. ..kFEkEFk.. ...kkbkk... .kk.kjk.kk. kmlkkjkkmlk .kmlljjllk. ..kkkjjkk.. .....kk....');
 art('meadowsweet','...kkk.kkk. ..khwhkhwhk .khwhwhwhhk khwhhwhhwhk khhwhhwhhhk .kkhkjhkkk. ...kkjk.... .kkkkjkkk.. kmmlkjkmmlk .kkkkjkkkk. .kmmljjmmlk ..kkkjjkkk. .....kk....');
 art('trefoil','...kk..kk.. ..kyykkyok. .kygfyyfgok .kffokkfook ..kkk.kkkk. .kk.kjk.kk. kyokkjkkyok kgfokjkgfok .kkjkjkjkk. .kmljjjllk. kmmlkjkmllk .kkkkkkkkk.');
-const TOWNGROW=5*DAY,townFlowers={
+const TOWNGROW=3*DAY,townFlowers={
  townPoppy:['Common poppy','Bare soil in the sun','Its seeds can sleep in the soil for years.'],oxeye:['Oxeye daisy','Long, sunny grass','Look for it on road verges and in old hay meadows.'],
  cowslip:['Cowslip','Open grass, for April','It grows in meadows, woods and hedgerows.'],campion:['Red campion','Dappled shade','Male and female flowers grow on separate plants.'],
  meadowsweet:['Meadowsweet','Damp ground','It grows by rivers and ditches, and smells sweet.'],trefoil:["Bird's-foot trefoil",'Short, sunny lawns','Common blue caterpillars eat its leaves.']
@@ -16935,7 +16942,7 @@ function seedGiftView(){
  let i=townSpot,[id,want,ask]=townSpots[i],name=locals[id][0];
  if(townGiven||townAt(i)){
  let y=modalBox(262,'Thank you!'),q=townFlowers[want];frame(X-85,y,170,66,'#cfe6a8','j','w');for(let j=0;j<27;j++)line(X-81+j*6,y+62,X-80+j*6+j%3-1,y+53-j*5%8,j%2?'l':'m');spr(want,X-46,y+36,2);spr(want,X,y+34,3);spr(want,X+46,y+36,2,true);
- txt(q[0],X,y+74,'j');textBlock(q[2],X,y+88,156,'b');frame(X-85,y+116,170,46,'w','d','h');textBlock(name+' will sow them today. Expect news in about 5 days.',X,y+(wrap(name+' will sow them today. Expect news in about 5 days.',156).length>2?121:127),156,'b');
+ txt(q[0],X,y+74,'j');textBlock(q[2],X,y+88,156,'b');frame(X-85,y+116,170,46,'w','d','h');textBlock(name+' will sow them today. Expect news in about 3 days.',X,y+(wrap(name+' will sow them today. Expect news in about 3 days.',156).length>2?121:127),156,'b');
  txt('This counts as a visit from '+name,X,y+169,'c');btn('Town flowers',X-85,y+186,84,30,()=>show('town'),'gold');btn('Done',X+1,y+186,84,30,dismiss);return
  }
  let y=modalBox(294,name+' asks');townFolk(id,y,ask);txt('Which seed would you share? It is free.',X,y+66,'j');
@@ -16964,7 +16971,7 @@ function validTown(s){
 // Saved in state.pond: got is when each plant first grew fully, cuts the cuttings waiting, at when each kind was last cut, told which help has been read.
 // A cutting is like a garden thing: to use, never to sell. It counts through yardHas, and a placed one is marked a.picked, so packing gives it back as a cutting.
 // How each one really grows from a piece. Sources: docs/HISTORY.md, Phase 65.
-const CUTWAIT=3*DAY,CUTS=3,pondSpread={
+const CUTWAIT=2*DAY,CUTS=3,pondSpread={
  pondweed:'Gardeners plant pieces of its stem in spring, and they take root.',crowfoot:'Roots sprout from the joints of its stem, so a young shoot will grow.',
  duckweed:'New leaves bud from the old ones, then drift away to start again.',hornwort:'It snaps easily. Any piece that floats off can become a new plant.',
  milfoil:'Its stems break up after flowering, and the pieces grow roots.',waterlily:'It creeps on thick stems in the mud. A piece with a bud will grow.',
@@ -18691,7 +18698,7 @@ const fairThemes=[
  ['family','Family day','shellEgg','Pairs, shoals and little ones.',t=>t.young||residents(t).length>2?2:t.mate?1:0,'Show a pair, a shoal or a baby.',['What a sweet family!','They look after each other!']],
  ['rare','Rare and precious','gem','Rare colours, species at risk.',t=>{let p=t.pet,n=(p.coat>0)+(p.coat>2)+2*!!p.moonlit+['VU','EN','CR'].includes(redList[idOf(p)][0]);return min(2,n)},'Show a rare colour or a species at risk.',['I have never seen one!','We must protect them!']]
 ];
-const FAIRTANKS=3,FAIRREST=3*DAY,FAIRMAX=5*FAIRTANKS,FAIRBASE=10,FAIRGOLD=15,FAIRSTOP=4.2;
+const FAIRTANKS=3,FAIRREST=2*DAY,FAIRMAX=5*FAIRTANKS,FAIRBASE=10,FAIRGOLD=15,FAIRSTOP=4.2;
 // Hearts needed for a bronze, a silver and a gold rosette.
 const fairMedals=[[6,'Bronze'],[10,'Silver'],[13,'Gold']];
 const fairMedal=n=>fairMedals.filter(a=>n>=a[0]).length;
@@ -18790,7 +18797,7 @@ function fairEnd(s){
 function fairNewsView(){
  let y=modalBox(323,'Hold an open day!'),x=X-85,isNew=!hasBack();
  frame(x,y,170,62,'#efe0ba','j','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();rect(x+2,y+48,166,12,'#b26f45');for(let j=0;j<12;j++)for(let k=0;k<8;k++)rect(x+3+j*14+k/2,y+2+k,11-k,1,['r','g','t','w'][j%4]);[0,3,1,4].forEach((id,j)=>customerArt(id,x+26+j*40,y+57,0,j<2?1:-1));ctx.restore();
- helpRows(y+68,[['ribbon','Show off 3 tanks','Pick your best, and visitors come to admire them.'],['leaf','A theme each time','It is shown in advance, so you can prepare.'],['coin','Every 3 days','Hearts earn coins and rosettes. No rush!']]);
+ helpRows(y+68,[['ribbon','Show off 3 tanks','Pick your best, and visitors come to admire them.'],['leaf','A theme each time','It is shown in advance, so you can prepare.'],['coin','Every 2 days','Hearts earn coins and rosettes. No rush!']]);
  textBlock('Find it under More, in Events.',X,y+203,166,'c');
  btn(isNew?'See the first theme':'See the next theme',x,y+217,170,31,()=>openFair(),'green','ribbon');btn(isNew?'Later':'Done',x,y+252,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }
@@ -20063,7 +20070,7 @@ const helpBook=[
   ['heart','Pairs','A male and a female of the same kind can share a tank.','',()=>openBreeding('helpbook')],
   ['shellEgg','Eggs','The next egg waits until the last baby has moved out.'],
   ['incubator','The incubator','Keep eggs warm and damp, and turn them now and then.',menuShut('Eggs')],
-  ['paw','Babies','Two days with their parents, then they need a home.'],
+  ['paw','Babies','36 hours with their parents, then they need a home.'],
   ['xpStar','What they inherit','Young take after both of their parents.'],
   ['book','Family trees','Each new generation you reach pays a few coins.']]],
  ['Fish','fishingRod',()=>{let why=pondSeen()?'':'Fill a water tank first';return [
@@ -20090,7 +20097,7 @@ const helpBook=[
   ['shop','Your shop floor','Tap to walk about. Tap Arrange to furnish or widen it.',menuShut('Floor')],
   ['heart','A cosy shop','Different pieces on show earn you bigger thank-yous.',menuShut('Floor'),()=>show('cosy')]]],
  ['Reserve','badgeIcon',()=>[
-  ['leaf','Letting go','An adult can be released after 5 days with you.',menuShut('Reserve')],
+  ['leaf','Letting go','An adult can be released after 3 days with you.',menuShut('Reserve')],
   ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
@@ -21945,7 +21952,7 @@ function reserveView(){
  reserveScene(y);
  if(!r){
  txt('A quiet place that needs help',X,y+113,'j');
- textBlock('Raise a critter to a healthy adult and look after it for 5 days. Then open its profile and tap Bond and release.',X,y+130,158,'b');
+ textBlock('Raise a critter to a healthy adult and look after it for 3 days. Then open its profile and tap Bond and release.',X,y+130,158,'b');
  frame(X-85,y+182,170,54,'w','d','g');textBlock('Your first release opens the reserve. The warden will then pin nine notices for species that need a hand.',X,y+190,154,'c')
  }else{
  txt(total+(total===1?' critter lives':' critters live')+' here  /  '+pins.filter(noticeDone).length+' of '+pins.length+' thriving',X,y+110,'c');
@@ -21971,7 +21978,7 @@ function noticeView(){
  if(q.own){
  frame(X-85,y+92,170,95,known?'#e1f3bc':'w',known?'j':'d','m');
  textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+lowName(baseOf(q.kind))+'. '+(met(baseOf(q.kind))?'Your next catch may be one.':'Find your first '+lowName(baseOf(q.kind))+' and your traps may bring one.'),X,y+100,156,'j');
- if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 5 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
+ if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 3 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
  }else{
  txt(done?'It left from a home like this':a?petName(a.p)+' in '+bayName(a.i).toLowerCase():'The home it must leave from',X,y+93,'c');
  let rows=a?releaseRows(q,a.t,a.p):[...q.rows(stats(newTank(now())),{chores:[]}).map(([s,,g,l])=>[s,null,g,l]),['Health',null,70]];

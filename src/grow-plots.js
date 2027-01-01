@@ -4,10 +4,10 @@
 // A rare plant or the crows may live in the same plot. Then it keeps to the two sides. state.yard.veg counts the vegetables, which are only for meals.
 const growPlans={
  // Name, days to grow, icon, what it gives, the way it is picked, and a word for what is there.
- flowers:['Flower bed',3,'posy','Pick a pot of flowers for a tank. Red admirals visit.','reap','flowers'],
+ flowers:['Flower bed',2,'posy','Pick a pot of flowers for a tank. Red admirals visit.','reap','flowers'],
  veg:['Veg patch',2,'gvPumpkin','Two meals for critters that eat plants. Wood pigeons visit.','pluck','veg'],
- herbs:['Herb corner',3,'herbpot','Cut a pot of herbs for a tank. Hoverflies visit.','reap','herbs'],
- meadow:['Mini meadow',3,'gvMeadow','Critters hide in it, so you find more. Cut it for grass.','reap','the meadow']
+ herbs:['Herb corner',2,'herbpot','Cut a pot of herbs for a tank. Hoverflies visit.','reap','herbs'],
+ meadow:['Mini meadow',2,'gvMeadow','Critters hide in it, so you find more. Cut it for grass.','reap','the meadow']
 },growIds=keys(growPlans),VEGMOST=12,MEADOWLUCK=.05,
 // Who eats what the veg patch grows.
 vegFor={Snail:1,Woodlouse:1,Cricket:1,Earthworm:1,'Field mouse':1,'Hazel dormouse':1,'Leopard slug':1};

@@ -74,8 +74,8 @@ function run(){
  // The words match the rules: what a missed meal does, when somebody leaves, the first trap of a day, prizes and goodbyes.
  {
   assert.equal(WARN_HOURS,24);assert.equal(LEAVE_HOURS,72);assert(line('A missed meal')[3].includes('a day'));assert(line('Gone exploring')[3].includes('3 hungry days'));
-  assert.equal(DAWN_MS,120000);assert(line('First trap of the day')[3].includes('two minutes'));assert.equal(FAMILY,2*DAY);
-  let t=ready('Frog'),p=t.pet;p.born=clock-6*DAY;assert(canLeave(p)===(stage(p)==='Adult'));p.born=clock-4*DAY;assert(!canLeave(p));
+  assert.equal(DAWN_MS,120000);assert(line('First trap of the day')[3].includes('two minutes'));assert.equal(FAMILY,36*HR);
+  let t=ready('Frog'),p=t.pet;p.born=clock-6*DAY;assert(canLeave(p)===(stage(p)==='Adult'));p.born=clock-2*DAY;assert(!canLeave(p));
   assert(line('Habitat fit')[3].includes(homePrizes.home[1]+' coins')&&line('Personal likes')[3].includes(homePrizes.likes[1]+' coins'));
   state.known=['Frog'];delete state.intro;assert.equal(line('Toys')[4],'Find 4 species first');state.known=['Frog','Snail','Toad','Newt','Cricket'];assert.equal(line('Toys')[4],SOON);
   // Somebody who caught a shore animal before the page about rock pools came still finds it here.
