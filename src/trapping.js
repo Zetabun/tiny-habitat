@@ -6,7 +6,7 @@ function validWild(s){
  if(a!=null){
  if(a.sky!=null&&typeof a.sky!=='boolean'||!(Array.isArray(a.traps)&&[3,4].includes(a.traps.length)&&a.traps.every(n=>typeof n==='boolean'))||a.fish!=null&&typeof a.fish!=='boolean'||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
  let z=a.set;
- if(z!=null&&(z.pair!=null&&!num(z.pair)||z.marks!=null&&!num(z.marks)||z.quick!=null&&typeof z.quick!=='boolean'||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||!(num(z.trap)&&z.trap<a.traps.length&&num(z.bait)&&z.bait<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):dwellers(z.spot,z.trap).some(i=>kinds[i]===z.kind))))return false
+ if(z!=null&&(z.pair!=null&&!num(z.pair)||z.marks!=null&&!num(z.marks)||z.quick!=null&&typeof z.quick!=='boolean'||z.live!=null&&(!num(z.live)||z.live>2||z.trap!==FISHTRAP)||z.short!=null&&(z.short!==true||!z.kind||z.due>z.start+SOON_MS)||z.dawn!=null&&(z.dawn!==true||!z.kind||z.due>z.start+DAWN_MS)||z.critter!=null&&(z.critter.kind!==z.kind||!validGenes(z.critter,true))||!(num(z.trap)&&z.trap<a.traps.length&&num(z.bait)&&z.bait<3)||!num(z.spot)||z.spot>=sites.length||!a.traps[z.trap]||!num(z.start)||!num(z.due)||z.due<=z.start||z.due>z.start+WINDOW_MS||typeof z.ready!=='boolean'||!(z.kind===null?[WINDOW_MS,RATE_MS].includes(z.due-z.start):dwellers(z.spot,z.trap).some(i=>kinds[i]===z.kind))))return false
  }
  return s.tanks.every(t=>(t.nursery==null||typeof t.nursery==='boolean')&&(!t.nursery||!t.pet&&!t.plan)&&(!t.egg||!t.pet)&&
  (t.egg==null||t.nursery&&kinds.includes(t.egg.kind)&&num(t.egg.ms)&&t.egg.ms<=HATCH)&&
@@ -70,8 +70,8 @@ function tideTurns(n=now(),count=5){
 function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);return q.low?(short?'Low tide to ':'Low tide until ')+t:(short?'Low tide ':'Next low tide at ')+t}
 function chances(s,j,b,n=now()){
  let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
- let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+[20,10,0][site[2].indexOf(b)];
- let weights=pool.map(i=>foodBias[b][i]*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&tideKinds.includes(kinds[i])?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
+ let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+(isLive(b)?20:[20,10,0][site[2].indexOf(b)]);
+ let weights=pool.map(i=>(isLive(b)?3:foodBias[b][i])*liveWeight(kinds[i],b)*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&tideKinds.includes(kinds[i])?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
  return {rate,pool,weights,sum}
 }
 // A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
@@ -94,7 +94,7 @@ function oddsAt(s,j,b,n=now()){
 }
 function setTrap(s,j,b,n=now(),random=Math.random){
  let w=wildStock();
- if(w.set||!w.traps[j]||!w.bait[b]||!dwellers(s,j).length)return false;
+ if(w.set||!w.traps[j]||!lureLeft(b)||isLive(b)&&j!==FISHTRAP||!dwellers(s,j).length)return false;
  let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
  if(quick&&!state.known.length){weights=firstWeights(pool,weights);sum=weights.reduce((a,b)=>a+b)}
  if(quick||dawn||short||random()<chanceBy(base)){
@@ -103,8 +103,8 @@ function setTrap(s,j,b,n=now(),random=Math.random){
  while(!weights[i])i--;
  kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+catchTime(base,random())
  }
- w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:b,start:n,due,kind,ready:false};
- if(kind){let c=rollCritter(kind,moonChance());w.set.critter=quick||short?c:maybeKnown(c,n,w.set)}
+ let live=isLive(b);live?state.insects.jar[b-3]--:w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:live?2:b,start:n,due,kind,ready:false};if(live)w.set.live=b-3;
+ if(kind){let c=rollCritter(kind,moonChance(),live);w.set.critter=quick||short?c:maybeKnown(c,n,w.set)}
  // The very first critter is already grown up, so it can have a family soon.
  if(quick){w.set.quick=true;let c=w.set.critter;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}}
  if(short)w.set.short=true;if(dawn)w.set.dawn=true;w.dawn=dateKey(n);

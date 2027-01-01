@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.10.0 · Phase 110 · 1 January 2027
+Game version 1.11.0 · Phase 111 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -32,7 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
-| Fishing rod, rock pool net, reeling in | fishing trapping map | `kitAt` `saysAt` `drawRod` `reelTime` `biteCard` | Phase 110 | phase1100 |
+| Fishing rod, rock pool net, reeling in, live bait | fishing trapping map | `kitAt` `saysAt` `reelTime` `lureOf` `liveWeight` | Phase 110, Phase 111 | phase1100 phase1110 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |

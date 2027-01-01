@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.10.0';
+const VERSION='1.11.0';
 const CHANGES=[
+ ['1.11.0','Live bait for fishing',[
+  'Your rod and net can now use the bugs you catch and raise. One is used each time.',
+  'Worms suit perch, carp and eels. Flies suit char, and small fish like aphids.',
+  'Live bait brings kinds you have not found yet more often.',
+  'Bait from the shop still works just as well as before.']],
  ['1.10.0','The fishing rod',[
   'Catch fish with a rod! Cast a line, wait for a bite, then hold to reel it in.',
   'Let go when it pulls. It can never get away, and the game can reel it in for you.',

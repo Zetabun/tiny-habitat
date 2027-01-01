@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 111 · Live bait for fishing
+
+Bugs from the jars can be used with the rod and the net.
+
+- **In lists and in saves.** On the trap page live bait follows the three shop baits, so `lureID` 3 to 5 is worms, aphids and flies (`isLive`, `lureOf`, `lureLeft`). What is set keeps an ordinary `bait` (2) plus the optional `live` 0 to 2, because a save allows only three baits. `baitOf(z)` names what was used.
+- **Fishing only.** `fitLure` puts a basket back on shop bait, and `setTrap` and the save check both refuse live bait anywhere else.
+- **Balance.** The catch rate equals the best shop bait for that spot. Live bait only changes who comes: `LIVEFOND` for those who like it, `LIVENEW` for a species not met yet, and `rollBreed` doubles kinds not found yet. Nobody's share ever becomes nothing. The Moonlit chance is the same. Shop bait is as good as it was.
+- **Who likes what** comes from `eats` in `baitKinds`. Aphids had no fish there, so `liveFans` names the two smallest. Minnows also take insects that fall in from the land (Larraun River diet study; FishBase).
+- **Told once** by `livebaitnews`, when there is a rod, a fish has been met, a jar holds something and nothing is set.
+
 ## Phase 110 · The fishing rod
 
 Fish are caught with a rod, and shore animals with a net. Only the way of bringing them home is new: the timer, the odds and the bait are still the trap's.

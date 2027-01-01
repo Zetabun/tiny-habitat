@@ -7,18 +7,19 @@ const isElder=(p,n)=>lifeLeft(p,n)<=max(3,p.life*.15)*DAY;
 const rating=p=>clamp(round([0,1,2,3,4].reduce((n,i)=>n+statOf(p,i),0)/9),1,5);
 const any=list=>list[floor(Math.random()*list.length)];
 // The whole critter is decided when the trap is set, so reloading cannot change a catch.
-function rollCritter(kind,moonlit=MOONLIT){
- let grown=Math.random()<.45||kind==='Stag beetle',breed=rollBreed(kind);
+function rollCritter(kind,moonlit=MOONLIT,live=false){
+ let grown=Math.random()<.45||kind==='Stag beetle',breed=rollBreed(kind,live);
  return {kind,...(breed&&{breed}),gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),look:rollLook(kind),moonlit:Math.random()<moonlit,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
 }
 // Is somebody of this species, at home or in the carrier, still without a partner?
 const single=kind=>[...state.tanks.filter(t=>!t.mate).map(t=>t.pet),...state.tanks.flatMap(t=>t.shoal||[]),...carried()].some(p=>p?.kind===kind&&!isElder(p,now())&&!p.farewell);
 // Any trap that can bring one of the four can bring any of its kinds, once the first has been met. Kinds still to be found are likelier.
-function rollBreed(kind){
+// Live bait makes those still to be found twice as likely.
+function rollBreed(kind,live=false){
  if(!breeds[kind]||!state.known.includes(kind))return 0;
  // The first repeat of any species that has other kinds always brings one of them, so a new player soon learns that they exist.
  // That waits while somebody of the species is single, because only the same kind can pair.
- let w=[single(kind)||breedNames.some(k=>state.sorts?.[k])?45:0,...breeds[kind].map(k=>state.sorts?.[k]?13:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
+ let w=[single(kind)||breedNames.some(k=>state.sorts?.[k])?45:0,...breeds[kind].map(k=>state.sorts?.[k]?13:live?40:20)],r=Math.random()*w.reduce((a,b)=>a+b),i=0;while(i<3&&r>=w[i])r-=w[i++];return i
 }
 function makePet(c,n){
  let p={kind:c.kind,name:'',born:n,food:48,drink:80,fun:65,energy:100,health:100,feeds:0,play:0,low:0,good:0,awards:[],next:n+3.5*HR,

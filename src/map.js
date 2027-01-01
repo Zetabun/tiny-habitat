@@ -512,7 +512,7 @@ function openForest(){
  let w=wildStock();
  if(!w.set){
  if(!w.traps[trapID]&&w.traps.some(Boolean))trapID=w.traps.findIndex(Boolean);
- if(!w.bait[lureID]&&w.bait.some(Boolean))lureID=w.bait.findIndex(Boolean)
+ if(!lureLeft(lureID)&&w.bait.some(Boolean))lureID=w.bait.findIndex(Boolean)
  }
  // The first trip uses the trap on loan for it, even if the game was closed in between.
  if(!w.set&&canStart()&&state.start&&spotID===startPlan().spot&&w.traps[startPlan().trap])trapID=startPlan().trap;
@@ -552,9 +552,9 @@ function forestView(){
  if(!area&&!menuShut('Bait')&&!(state.menus&&(first||z?.quick)))btn('Catch bait',X+12,y+3,70,21,()=>openHunt(s),'dark','bug');
  if(z){
  if(z.quick&&!z.ready){
- frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt(saysAt(z).set,X+9,y+94,'w','center',2);txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
+ frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt(saysAt(z).set,X+9,y+94,'w','center',2);txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113,'y');txt(baitOf(z)[0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
- frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...',(z.spot===startPlan().spot?startPlan():firstStarts.wood).hush,'It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
+ frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...',(z.spot===startPlan().spot?startPlan():firstStarts.wood).hush,'It smells the '+baitOf(z)[0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
  textBlock('Somebody is already close by! Later catches can take a while longer.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){
@@ -562,7 +562,7 @@ function forestView(){
  frame(X-85,y+87,170,51,fresh?'l':'j','n',fresh?'y':'m');
  spr('tick',X-62,y+101,2);txt(saysAt(z).set,X+9,y+94,'w','center',2);
  txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113,'y');
- let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':lures[z.bait][0]+' used as bait',X,y+125,'w');
+ let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':baitOf(z)[0]+' used as bait',X,y+125,'w');
  frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
  txt(trapClock(z),X,y+158,'w','center',2);
  trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
@@ -582,7 +582,7 @@ function forestView(){
  return
  }
  // The rod needs water, so other spots go back to an ordinary trap.
- let wet=wetSpot(s),kits=fishOpen()&&fishPool(s).length?4:3;fitTrap(s);
+ let wet=wetSpot(s),kits=fishOpen()&&fishPool(s).length?4:3;fitTrap(s);fitLure();
  let soon=soonTrip(),{rate,pool,weights}=oddsAt(s,trapID,lureID),best=kinds[pool[weights.indexOf(max(...weights))]];
  function choice(row,title,icon,label,step,ok=true){
  let v=y+88+row*34;
@@ -597,21 +597,22 @@ function forestView(){
  choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=area*3+(s%3+d)%3);
  let kit=kitAt(trapID,s),fishy=trapID===FISHTRAP;
  choice(1,(fishy?shoreSpot(s)?'Net':'Rod':'Trap')+(w.traps[trapID]?' / owned':' / buy first'),kit[1],kit[0],d=>{if(wet)return notify('Only a rod works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,y+122);
- choice(2,'Bait / '+w.bait[lureID]+' left',lures[lureID][1],lures[lureID][0],d=>lureID=(lureID+d)%3,w.bait[lureID]>0);
+ let bugs=isLive(lureID),held=lureLeft(lureID),baits=lureCount(trapID),lure=lureOf(lureID);
+ choice(2,'Bait / '+(bugs&&!held?'jar empty':held+(bugs?' in the jar':' left')),lure[1],lure[0],d=>lureID=(lureID+(d===2?baits-1:1))%baits,held>0);if(bugs)hits.filter(h=>h.label.startsWith('Bait /')).at(-1).label='Live bait';
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
  txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 3 hours',X,y+203,'w');
  txt(first?'In less than ten seconds!':soon?'In about ten minutes':'Likely find   '+(known?best:'someone new'),X,y+219,'y');
  if(calm)txt('Who will it be?',X,y+232,'u');
  else{hit('See catch odds',X-85,y+195,170,48,()=>show('odds'));txt('Tap to see who lives here',X,y+232,'u')}
- let ready=w.traps[trapID]&&w.bait[lureID]>0,need=[!w.traps[trapID]&&kit[0],!w.bait[lureID]&&lures[lureID][0]].filter(Boolean);
- txt(ready?fishy?'Ready! Tap '+(shoreSpot(s)?'Lower net':'Cast')+' to begin':'Ready! Tap Set trap to begin':'Buy first / '+need.join(', '),X,y+250,ready?'j':'r');
+ let ready=w.traps[trapID]&&held>0,hunt=bugs&&!held&&w.traps[trapID],need=[!w.traps[trapID]&&kit[0],!held&&(bugs?lure[0].toLowerCase():lure[0])].filter(Boolean);
+ txt(ready?fishy?'Ready! Tap '+(shoreSpot(s)?'Lower net':'Cast')+' to begin':'Ready! Tap Set trap to begin':(hunt?'Catch first / ':'Buy first / ')+need.join(', '),X,y+250,ready?'j':'r');
  if(first&&state.menus)btn('Map',X-85,y+266,74,32,()=>show('wild'),'gold');else{
  let lone=seekers(),w=lone.length?30:38;btn('Buy',X-85,y+266,w,32,()=>show('outfit'),'gold');btn('Map',X-83+w,y+266,lone.length?28:34,32,()=>show('wild'),'gold');
  if(lone.length){btn('',X-23,y+266,26,32,()=>openSeek(lone.includes(tank())?tank():lone[0]),'gold');spr('heart',X-10,y+282);hits.at(-1).label='Find a partner'}
  }
- let wide=!(first&&state.menus)&&seekers().length?80:94;btn(ready?fishy?shoreSpot(s)?'Lower net':'Cast':'Set trap':'Get supplies',X+85-wide,y+266,wide,32,()=>{
- if(!ready)return show('outfit');
+ let wide=!(first&&state.menus)&&seekers().length?80:94;btn(ready?fishy?shoreSpot(s)?'Lower net':'Cast':'Set trap':hunt?'Catch some':'Get supplies',X+85-wide,y+266,wide,32,()=>{
+ if(hunt)return openHunt(lureID-3);if(!ready)return show('outfit');
  if(setTrap(spotID,trapID,lureID)){trapDrop=T;fx(fishy?'cast':'trap');show('forest')}
  },'green',ready?kit[1]:'basketTrap')
 }
@@ -742,9 +743,9 @@ function tidesView(){
  btn('Back',X-85,y+264,84,27,()=>show(tideFrom),'gold');btn('Rock pool',X+1,y+264,84,27,()=>{if(state.wild?.set)return show('wild');spotID=ROCKPOOL;openForest()},'green','shell')
 }
 function oddsView(){
- fitTrap(spotID);
+ fitTrap(spotID);fitLure();
  let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
- txt(kitAt(trapID,spotID)[0]+'  /  '+lures[lureID][0],X,y+3,'c');
+ txt(kitAt(trapID,spotID)[0]+'  /  '+lureOf(lureID)[0],X,y+3,'c');
  let used=0;
  pool.forEach((id,i)=>{
  let step=pool.length>4?30:pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;

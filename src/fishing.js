@@ -43,6 +43,24 @@ function drawRod(y,z){
 }
 art('bang','kkkkk kgggk kgggk kgggk kgggk kkgkk kkkkk kgggk kgggk kkkkk');
 function waterRing(x,y,f=1){for(let j=0;j<2;j++){let q=(T*.45*f+j/2)%1,w=round(5+q*13);alpha(.8*(1-q),()=>{rect(x-w,y,round(w*.7),1,'w');rect(x+w-round(w*.7),y,round(w*.7),1,'w');rect(x-round(w*.5),y+2,w,1,'x')})}}
+// ---- Live bait from the jars. Only the rod and the net take it. In the list of baits it follows the three from the shop, so lureID 3 is worms.
+// A save keeps it in `live` on what is set, 0 to 2 as in baitKinds, beside an ordinary `bait`. One is used for each cast.
+// It is as good as the best bait for the spot, draws those who like it, and brings somebody new more often. It never changes the Moonlit chance.
+const LIVEFOND=3,LIVENEW=2.5,liveFans=[baitKinds[0].eats,['Minnow','Stickleback'],baitKinds[2].eats];
+const isLive=b=>b>=lures.length,liveOpen=()=>!menuShut('Bait'),lureCount=j=>j===FISHTRAP&&liveOpen()?lures.length+baitKinds.length:lures.length;
+const lureOf=b=>isLive(b)?['Live '+baitKinds[b-3].name.toLowerCase(),baitKinds[b-3].icon]:lures[b],lureLeft=b=>isLive(b)?state.insects?.jar[b-3]||0:wildStock().bait[b];
+const baitOf=z=>lureOf(z.live!=null?z.live+3:z.bait);
+const liveWeight=(k,b)=>!isLive(b)?1:(liveFans[b-3].includes(k)?LIVEFOND:1)*(met(k)?1:LIVENEW);
+// Live bait stays on the rod. A trap goes back to what the shop sells.
+function fitLure(){if(isLive(lureID)&&trapID!==FISHTRAP)lureID=max(0,wildStock().bait.findIndex(Boolean))}
+const jarFull=()=>state.insects?.jar.some(Boolean),liveBaitReady=()=>liveOpen()&&!!state.wild?.traps[FISHTRAP]&&state.known.some(isFish)&&jarFull()&&!state.wild.set;
+function liveBaitView(){
+ let y=modalBox(306,'Live bait for fishing'),x=X-85;
+ textBlock('Your rod and your net can use the bugs you catch and raise.',X,y,164,'b','center',10);
+ [['worm','Worms','Perch, carp, eels and most shore animals love them.'],['aphid','Aphids','A tasty snack for small fish, such as minnows.'],['blueFly','Flies','Char, bullheads and sticklebacks go for these.'],['book','Somebody new','Kinds you have not found yet come more often.']].forEach(([k,t,s],i)=>{let v=y+25+i*43,n=i<3?state.insects?.jar[i]||0:null;frame(x,v,170,41,'w','d','h');spr(k,x+18,v+20,i<3?2:1);txt(t,x+37,v+5,'j','left');if(n!=null)txt('×'+n,X+79,v+5,'b','right');textBlock(s,x+37,v+16,129,'b','left',10)});
+ textBlock('Pick it in place of bait before you cast. One is used each time.',X,y+201,164,'b','center',10);
+ btn('Go fishing',x,y+229,84,30,()=>{if(state.wild?.set)return show('wild');let k=state.insects?.jar.findIndex(Boolean)??-1;mapSide=0;toFish();if(k>=0)lureID=k+3},'green','fishingRod');btn('Got it',X+1,y+229,84,30,()=>hasBack()?goBack():dismiss(),'gold')
+}
 // A rod or a net that is ready, on the page of its spot.
 function biteCard(y,z){
  let s=z.spot,says=saysAt(z),net=shoreSpot(s),who=z.pair!=null&&seekFor(z),full=z.kind&&carrierFull();
