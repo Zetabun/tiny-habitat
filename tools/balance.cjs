@@ -1,6 +1,7 @@
 // Plays the shipped game for several weeks as several kinds of player and reports the pace.
 // Run with: node tools/balance.cjs [days] [runs] [file]. It only reads the game. It is a tool, not a test.
 // Players follow the hint about a fish that waits for a water tank. Run with TIP=off for players who do not.
+// START=wood, meadow or stream plays a new game from that start, and goes back to its spot for the first few species, as the hints suggest.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFile}=require('node:child_process');
 const players={
  // Hours of the day they open the game, minutes they stay, pet games each time.
@@ -29,7 +30,7 @@ if(!who){
  const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0],out=[];
  for(let i=0;i<+runs;i++){
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
- const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',tip:process.env.TIP!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
+ const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',tip:process.env.TIP!=='off',start:process.env.START||'',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
  vm.runInNewContext(src+'\n('+play.toString()+')()',box)
  }
  console.log(JSON.stringify(out))
@@ -168,7 +169,8 @@ function play(){
  if(w.set||carried().length>4)return;
  // A partner first for the first pair, then for a species its notice still needs.
  if(typeof seekers==='function'){let t=seekers().find(t=>!state.incubator||wanted(t.pet.kind)>living(t.pet.kind)-1);if(t&&(!state.incubator||Math.random()<.4)&&setSeek(t,clock)){mark('first partner trip');count['partner trips']=(count['partner trips']||0)+1;return}}
- let best=null,zero=!state.known.length;
+ let best=null,zero=!state.known.length,lean=opt.start&&leanTrip();
+ if(lean){let b=max(0,w.bait.findIndex(Boolean));if(!w.bait[b])track('traps and bait',()=>buyGear(b,true));if(setTrap(lean.spot,lean.trap,b,clock))return}
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(spotShut(s,openAreas())||!dwellers(s,j).length||j===FISHTRAP&&!fishOpen())continue;let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
  if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)
  }
@@ -209,6 +211,8 @@ function play(){
  count['cosy hearts']=cosyLevel();count['Moonlit species']=moonCount()
  }
  // The first hour is played in one sitting.
+ // A real new game gets its first tank for nothing and a little extra for the barrel. Here that is paid for in coins, so the sums are the same.
+ if(opt.start){state.menus={open:keys(menuInfo),fresh:[],news:[]};state.coins+=TANK+FIRSTBARREL;startTrip(opt.start);setTrap(spotID,trapID,lureID,clock);clock+=10000;checkTrap(clock);track('discoveries',collectTrap);mark('first catch');carryID=0}
  track('bays',startTank);dismiss();
  {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];state.noBarrel=true;track('supplies',buyFirstBarrel);t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
  visit();

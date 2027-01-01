@@ -39,7 +39,7 @@ function barrelLesson(){
  let y=modalBox(301,'Your rain barrel'),x=X-85,cost=firstBarrel();
  frame(x,y,170,62,'#dff1fb','s','w');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,57);ctx.clip();keeperArt(X-66,y+60);ctx.restore();rainBarrel(X+59,y+54,3);
  textBlock('Every home needs water, and rain is free! Let\'s get a barrel.',X-47,y+8,84,'b','left',12);
- [['drop','It fills by itself','One free pour every four hours, up to three.'],['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
+ [['drop','It fills by itself','One free pour every four hours, up to three.'],tank()?.water?['waterTank','Keep a tank clear','Pour some in when the water turns cloudy.']:['soil','Pour it in the tank','Tap soil, a plant, a dish or a pond to water it.'],['water','If you run out','A jug costs 6 coins for 8 pours.']].forEach(([k,a,b],i)=>{
  let v=y+67+i*45;frame(x,v,170,43,'w','d','g');frame(x+4,v+5,28,31,'u','g','w');spr(k,x+18,v+21);txt(a,x+38,v+6,'j','left');textBlock(b,x+38,v+18,128,'b','left',10)
  });
  btn('Buy barrel',x,y+207,170,32,()=>{if(!buyFirstBarrel())return;fx('pour');chime(880);let build=moving(tank());dismiss();if(build)openBasics();notify('Your barrel came with '+state.barrel+' free pours!');save()},'green','drop',cost);

@@ -29,23 +29,18 @@ function endPractice(){
 }
 function firstHome(){
  if(!homeless())return;
- actionUntil=0;reaction=null;state.tanks.push(newTank(now()));state.current=carryID=0;tool=panel='';scene='home';state.noBarrel?show('barrel'):openBasics();chime(885);dust(X,Y);save()
+ actionUntil=0;reaction=null;state.tanks.push(firstTank());state.current=carryID=0;tool=panel='';scene='home';state.noBarrel?show('barrel'):openBasics();chime(885);dust(X,Y);save()
 }
 function startTank(){
  if(state.coins<20)return notify('A tank costs 20 coins');
- actionUntil=0;reaction=null;state.coins-=20;state.tanks.push(newTank(now()));tool='';scene='home';dismiss();chime(885);dust(X,Y);save()
-}
-// Mabel lends her basket for the first trip. Everything after that is bought in Wildlife supplies.
-function startTrip(){
- let w=wildStock();if(!w.trips&&!w.set){w.traps[0]=true;w.bait[0]=max(2,w.bait[0]);spotID=trapID=lureID=0}
- show('wild')
+ actionUntil=0;reaction=null;state.coins-=20;state.tanks.push(firstTank());tool='';scene='home';dismiss();chime(885);dust(X,Y);save()
 }
 function welcome(){
  let z=state.wild?.set,p=carriedOne(),none=!state.tanks.length;
  logo(X,round((Y-38)/2));displayTank();
  let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Start playing',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
- homeless()?['Your '+p.kind.toLowerCase()+' needs a home, and I have a spare tank. Let\'s fill it with things it loves.','Set up its home',firstHome,'leaf',0]:
- none&&!p&&!state.known.length?['Hello, I\'m '+keeperName()+'! Let\'s catch your first critter. Take my old basket and some berries.','Find a critter',startTrip,'basketTrap',0]:
+ homeless()?['Your '+p.kind.toLowerCase()+' needs a home, and I have a spare tank'+(isFish(p.kind)?', already full of water. Let\'s add':'. Let\'s fill it with')+' things it loves.','Set up its home',firstHome,'leaf',0]:
+ none&&!p&&!state.known.length?['Hello, I\'m '+keeperName()+'! Let\'s catch your first critter. I will lend you all you need.','Find a critter',openStart,'basketTrap',0]:
  [p&&none?'Your '+p.kind.toLowerCase()+' needs a home. Buy a tank and we will fill it with things it loves.':state.current?'Room for another home! Buy an empty tank for this bay.':'Every critter needs a home. Start with an empty tank.','Buy tank',startTank,'',20];
  dialogue(s,Y+75,51,false,unstaffed()?'Frog':'');
  if(unstaffed()){btn(label,X-91,Y+134,124,29,go,'green',icon,cost);btn('About',X+35,Y+134,56,29,()=>show('about'),'gold','leaf')}else btn(label,X-63,Y+134,126,29,go,'green',icon,cost);
@@ -87,7 +82,7 @@ art('trolley','.............. kkk........... .kdkkkkkkkkkk. ..kdfgffgffek. ..kdf
 // A tool or a game only makes sense at the tank, so draw() goes there if either starts somewhere else.
 let menuAt=-9;
 const needTank=fn=>()=>tank()?fn():notify('Buy a tank first');
-function openMap(){if(!state.tanks.length&&!state.known.length&&!wildStock().set)return startTrip();mapSide=+farSide(state.wild?.set?.spot??spotID);show('wild')}
+function openMap(){if(!state.tanks.length&&!state.known.length&&!wildStock().set)return openStart();mapSide=+farSide(state.wild?.set?.spot??spotID);show('wild')}
 function openMenu(){state.menu=true;menuSeen('More');menuAt=T;show('menu')}
 function backToTank(){if(scene==='home')dismiss();else changeView('home')}
 // What needs the player now, by button name.

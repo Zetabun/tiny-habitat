@@ -29,7 +29,7 @@ function newArea(){let open=openAreas();return max(0,areas.findIndex((a,i)=>i&&a
 let mapPeek=null;
 // A new player starts with one spot. The rest of the forest opens with the first catch.
 const oneSpot=()=>!!state.menus&&!state.known.length;
-const spotShut=(s,open=openAreas())=>!areaOpen(areaOf(s),open)||oneSpot()&&s>0;
+const spotShut=(s,open=openAreas())=>!areaOpen(areaOf(s),open)||oneSpot()&&s!==startPlan().spot;
 let spotID=0,trapID=0,lureID=0,eggID=0;
 // Water spots only take the fish trap, and most spots on land never do.
 function fitTrap(s){
@@ -96,7 +96,7 @@ function setTrap(s,j,b,n=now(),random=Math.random){
  let w=wildStock();
  if(w.set||!w.traps[j]||!w.bait[b]||!dwellers(s,j).length)return false;
  let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
- if(quick&&!state.known.length){weights=weights.map((v,i)=>starters.includes(kinds[pool[i]])?v:0);sum=weights.reduce((a,b)=>a+b)}
+ if(quick&&!state.known.length){weights=firstWeights(pool,weights);sum=weights.reduce((a,b)=>a+b)}
  if(quick||dawn||short||random()<chanceBy(base)){
  let v=random()*sum,i=0;
  while(i<pool.length-1&&v>=weights[i]){v-=weights[i];i++}

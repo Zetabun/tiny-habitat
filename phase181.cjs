@@ -33,7 +33,7 @@ introDue=()=>''; // Moonlit catches have their own buttons. phase243.cjs covers 
  function begin(){clock=noon;reset(blank(noon));state.keeper={name:'Mabel',man:false};state.muted=true;spotID=trapID=lureID=carryID=tab=0;T=5;quiet();draw()}
  begin();assert(state.menus);ok();
  assert.deepEqual([...hits.map(h=>h.label)],['Sound off','Settings','Find a critter']);everywhere();
- tap('Find a critter');assert.equal(panel,'wild');for(let l of ['Supplies','Catch bait','Carrier'])assert(!has(l),l+' waits');everywhere();
+ tap('Find a critter');tap('Woodland floor');assert.equal(panel,'wild');for(let l of ['Supplies','Catch bait','Carrier'])assert(!has(l),l+' waits');everywhere();
  tap('Wildlife supplies');assert.equal(panel,'wild');tap('Nature reserve');assert.equal(panel,'wild');assert(look().includes('Locked'));tap('Leaf litter');
  tap('Look in the leaf litter');assert(!has('Buy')&&!has('Catch bait')&&has('Map'));everywhere();tap('Set trap');clock+=10000;checkTrap(clock);tap('Open the trap');revealAt=T-9;draw();assert(!has('Back to map'));tap('Set up its home');tap('Buy barrel');assert.equal(panel,'basics');tap('Start building');quiet();
  // ---- The bar is all there, with only Shop open, and every closed button says why.

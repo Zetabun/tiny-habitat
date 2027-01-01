@@ -28,11 +28,13 @@ function shopData(s=state){
  return s.street??={name:'Mosswood',styles:[0,0,0,0,0,0,0],regulars:[0,0,0,0,0,0],day:'',served:0,turn:0,next:0,tips:0,visits:0,passed:0}
 }
 function nextRank(){let r=reputation();return r===ranks.length?'The highest rank of all':xpLeft(r+1)+' XP to rank '+(r+1)}
+// What Ada buys, which depends on what a tank's shelf can hold: [what it is, how many are spare].
+const spareOf=t=>{let k=!t.water?'twigs':t.salt?'wrack':'pondweed';return [k,t.bag[k]||0]};
 function bestBay(id){
  let best=-1,score=-1;
  state.tanks.forEach((t,i)=>{
  if(!t.pet?.name)return;
- let c=stats(t),v=[c.flower,c.green,t.pet.coat*4+t.pet.bond/10,t.pet.knowledge.length,c.twigs,c.wet,comfort(t,c)/20,t.pet.bond/20,-t.pet.coat/9][id]+comfort(t,c)/100;
+ let c=stats(t),v=[c.flower,c.green,t.pet.coat*4+t.pet.bond/10,t.pet.knowledge.length,spareOf(t)[1],t.water?c.clean/50:c.wet,comfort(t,c)/20,t.pet.bond/20,-t.pet.coat/9][id]+comfort(t,c)/100;
  if(v>score){best=i;score=v}
  });return best
 }
@@ -101,9 +103,9 @@ function jobFor(id,t){
  case 2:
  goal='Bring food, water and fun to 60% each. Keep health at 60% too.';ok=min(p.health,p.food,p.fun,p.drink)>=60;price=8;action='Pose for Mina';break;
  case 4:
- goal='Sell one spare set of twigs from My supplies. You have  '+t.bag.twigs+'.';ok=t.bag.twigs>0;price=11;action='Sell twigs';break;
+ {let [k,n]=spareOf(t);goal=(k==='twigs'?'Sell one spare set of twigs':'Sell one spare '+stock[k][0].toLowerCase())+' from My supplies. You have  '+n+'.';ok=n>0;price=11;action='Sell '+(k==='twigs'?'twigs':stock[k][0].toLowerCase())}break;
  case 5:
- goal='Provide a clean dish or pond with water for a thirsty resident.';ok=t.cells.some((a,i)=>waterSource(t,i));price=8;break
+ goal=t.water?'Keep the water clear for '+p.name+'. It is '+round(c.clean)+'% clean, and needs to be '+CLOUDY+'%.':'Provide a clean dish or pond with water for a thirsty resident.';ok=t.water?c.clean>=CLOUDY:t.cells.some((a,i)=>waterSource(t,i));price=8;break
  case 8:
  goal='May I record '+p.name+'? It has to be calm, so the tank needs 65% comfort. It has '+round(comfort(t,c))+'%.';ok=comfort(t,c)>=65&&p.health>=60;price=8;action='Shh, recording!';break;
  }
@@ -141,7 +143,7 @@ function serve(id,t,turn,answer){
  if(wrongTry.turn!==turn)wrongTry={turn,list:[]};
  wrongTry.list.push(answer);s.miss=turn;fx('tap');save();return notify(NOTQUITE)
  }
- if(id===4)t.bag.twigs--;
+ if(id===4)t.bag[spareOf(t)[0]]--;
  let meet=!s.regulars[id],bonus=extraPay(id),pay=task.price+bonus+task.bonus;
  state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
  visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);visitResult.xp=gain('visitor');cheered=true;fx('win');save()

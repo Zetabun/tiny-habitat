@@ -395,7 +395,7 @@ function seasonTouch(kind,u,v){
  if(s===1&&kind==='camp')for(let k=0;k<3;k++){let a=u-13+k*4,b=v+6+k%2*2;rect(a,b,1,8,'j');oval(a,b-1,2,2,'g');dot(a,b-1,'c')}
 }
 function mapLand(){
- let list=mapSide?wetHexes:hexes,open=openAreas(),key=[mapSide,areas.filter((_,i)=>areaOpen(i,open)).length,floor(T*8),spotID,open,oneSpot(),clockPhase(),weatherAt(),seasonOf(),round(seaAt().level*6),...notices.map(popOf),talesOpen()].join();
+ let list=mapSide?wetHexes:hexes,open=openAreas(),key=[mapSide,areas.filter((_,i)=>areaOpen(i,open)).length,floor(T*8),spotID,open,oneSpot()&&startPlan().spot+1,clockPhase(),weatherAt(),seasonOf(),round(seaAt().level*6),...notices.map(popOf),talesOpen()].join();
  mapImage??=document.createElement('canvas');
  if(key===mapKey)return mapImage;
  mapKey=key;mapImage.width=166;mapImage.height=130;let main=ctx;
@@ -422,10 +422,10 @@ function sideSign(x,y){
 art('fishBadge','......kkkk... k...kqqqqkk. qk.kqxxxqqqk .qkqxxxqkqqk ..kqqxxqqqqk .qkqqqqqqqk. qk.kssssskk.. k...kkkkk....');
 // Which tab of a spot with both land critters and fish is open. Fish live at five land spots and all of the River and Lake.
 let mapFish=false;
-const bothAt=s=>!wetSpot(s)&&fishPool(s).length>0,fishTab=(s=spotID)=>mapFish&&bothAt(s)&&!firstTrip(),noFishYet=()=>!state.known.some(isFish);
+const bothAt=s=>!wetSpot(s)&&fishPool(s).length>0,fishTab=(s=spotID)=>bothAt(s)&&(firstTrip()?startOf()==='stream':mapFish),noFishYet=()=>!state.known.some(isFish);
 function mapPin(s,u,v){
  let z=state.wild?.set,track=freshTracks(),bob=round(sin(T*4)*1.5);
- if(!firstTrip()&&bothAt(s))spr('fishBadge',u,v+9+(noFishYet()&&fishOpen()?round(sin(T*3+s)):0));
+ if((!firstTrip()||fishTab(s))&&bothAt(s))spr('fishBadge',u,v+9+(noFishYet()&&fishOpen()?round(sin(T*3+s)):0));
  if(z?.spot===s){
  if(z.ready){frame(u-7,v-19+bob,15,15,'r','k','o');txt('!',u,v-16+bob,'w')}
  else{frame(u-9,v-18,19,16,'g','d','h');spr(trapTypes[z.trap][1],u,v-10)}
@@ -437,7 +437,7 @@ function mapPin(s,u,v){
 // What a misty tile hides, and what opens it. Everyone found only there is shown as a shadow.
 function lockedCard(v){
  let id=mapPeek,park=id==='reserve',old=id==='tales',a=park||old?0:areaOf(id),wet=!park&&!old&&a>=LANDS&&a<OLDAREA,far=old||!park&&!areaOpen(a),have=state.known.length;
- let who=park?[]:kinds.map((k,i)=>i).filter(i=>old?mythic(kinds[i]):wet?sites.some((_,s)=>areaOf(s)===a&&fishPool(s).includes(i))&&!met(kinds[i])&&!fishPool(2).includes(i):far?areas[a]&&!mythic(kinds[i])&&areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[0][3].includes(i)).slice(0,2);
+ let who=park?[]:kinds.map((k,i)=>i).filter(i=>old?mythic(kinds[i]):wet?sites.some((_,s)=>areaOf(s)===a&&fishPool(s).includes(i))&&!met(kinds[i])&&!fishPool(2).includes(i):far?areas[a]&&!mythic(kinds[i])&&areaOf(sites.findIndex(q=>q[3].includes(i)))===a:sites[id][3].includes(i)&&!sites[startPlan().spot][3].includes(i)).slice(0,2);
  txt(park?'Nature reserve':old?'Deep wood':far?areas[a].name:sites[id][0],X-78,v+6,'j','left');spr('lock',X+36,v+9);txt('Locked',X+78,v+6,'c','right');
  if(park){frame(X-80,v+18,39,43,'p','d','h');spr('leaf',X-61,v+39,2)}
  who.forEach((i,k)=>{let u=X-80+k*40;frame(u,v+18,39,43,'p','d','h');spr(kinds[i],u+19,v+33,1,false,Object.fromEntries(keys(P).map(c=>[c,'c'])));txt('???',u+19,v+47,'b')});
@@ -449,11 +449,11 @@ function lockedCard(v){
 function mapView(){
  let w=wildStock(),eggs=Object.values(w.eggs).reduce((a,b)=>a+b,0),y=modalBox(eggs||firstTrip()?349:337,seasonNames[seasonOf()]+' wildlife map'),z=w.set,fresh=newArea(),found=seasonFind(),out=visitorsOut(),first=firstTrip(),calm=first&&!!state.menus,open=openAreas(),s=spotID,x=X-83,top=y+13;
  if(farSide(s)&&!spotShut(s,open))mapSide=1;
- if(!mapSide&&(farSide(s)||spotShut(s,open)))s=spotID=0;
+ if(!mapSide&&(farSide(s)||spotShut(s,open)))s=spotID=oneSpot()?startPlan().spot:0;
  let side=mapSide?wetHexes:hexes,sheet=calm?0:fishOpen()||areaOpen(OLDAREA,open);if(mapSide&&!sheet){mapSide=0;s=spotID=0;side=hexes}
  if(mapSide&&(!farSide(s)||spotShut(s,open))){s=farFirst(open)??null;if(s!=null)spotID=s;else mapPeek??=15}
  let both=!first&&bothAt(s),wish=fishTab(s);
- txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?'Start with the leaf litter':'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':both&&freshTracks().spot===s?'Fresh tracks here today!':both&&s===ROCKPOOL?tideNote():out.length&&floor(T/5)%4===1?'A wild visitor is waiting to be spotted':!mapSide&&fishOpen()&&noFishYet()&&(floor(T/5)%4===3||!found&&floor(T/5)%2===0)?'Fish live where you see this sign':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide&&!areaOpen(OLDAREA)&&floor(T/5)%3===1?'The Old Wood opens at '+areas[OLDAREA].need+' species  /  '+state.known.length+' found':mapSide?'River, lake and wood':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
+ txt(z?z.ready?'Your trap is ready!':'Your trap is out':first?calm?startPlan().go:'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':both&&freshTracks().spot===s?'Fresh tracks here today!':both&&s===ROCKPOOL?tideNote():out.length&&floor(T/5)%4===1?'A wild visitor is waiting to be spotted':!mapSide&&fishOpen()&&noFishYet()&&(floor(T/5)%4===3||!found&&floor(T/5)%2===0)?'Fish live where you see this sign':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide&&!areaOpen(OLDAREA)&&floor(T/5)%3===1?'The Old Wood opens at '+areas[OLDAREA].need+' species  /  '+state.known.length+' found':mapSide?'River, lake and wood':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
  for(let a of side){
  let [u,v]=hexAt(a),id=a[3];if(id==null)continue;
@@ -482,8 +482,8 @@ function mapView(){
  else{txt('Out for  '+trapClock(z),X-45,v+25,'b','left');trapBar(z,X-45,v+40,122,16)}
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
- let wet=wetSpot(s),[name,icon]=sites[s],land=wet?fishPool(s):sites[s][3],pool=!wet&&fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,shown=wish?fishPool(s):land,gap=shown.length>4?33:40,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
- txt(name,X-78,v+6,'j','left');if(!both)txt(track.spot===s?'Fresh tracks!':areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+78,v+6,track.spot===s?'r':'c','right');
+ let wet=wetSpot(s),[name,icon]=sites[s],land=wet||wish&&first?fishPool(s):sites[s][3],pool=!wet&&fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,shown=wish?fishPool(s):land,gap=shown.length>4?33:40,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
+ txt(name,X-78,v+6,'j','left');if(!both){let now=track.spot===s&&!wish;txt(now?'Fresh tracks!':areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+78,v+6,now?'r':'c','right')};
  shown.forEach((i,k)=>{
  let u=X-80+k*gap,known=state.known.includes(kinds[i]),n=w.tally?.[kinds[i]]||0;
  frame(u,v+18,gap-1,43,known?wish?'#cdeef2':'#e1f3bc':'p',track.spot===s&&track.kind===kinds[i]?'r':'d','h');
@@ -491,19 +491,19 @@ function mapView(){
  if(!calm&&easyNow(kinds[i]))goodMark(u+gap-13,v+19);
  if(!calm)daySign(kinds[i],u+gap-13,v+47);txt(known?n?'×'+n:'Seen':'???',u+(calm?20:gap>39?14:10),v+49,'b')
  });
- hit('Critters at '+name,X-85,v,170,66,()=>{if(wish&&!sheet)return notify(fishWait());if(wish)trapID=FISHTRAP;else if(both&&trapID===FISHTRAP)landTrap();show('odds')});
+ hit('Critters at '+name,X-85,v,170,66,()=>{if(wish&&!sheet&&!first)return notify(fishWait());if(wish)trapID=FISHTRAP;else if(both&&trapID===FISHTRAP)landTrap();show('odds')});
  if(both){let fish=fishPool(s),got=fish.filter(i=>met(kinds[i])).length;[['Land '+seen+'/'+land.length,'Land critters at '+name,false,47],[sheet?'Fish '+got+'/'+fish.length:'Fish','Fish at '+name,true,47]].forEach(([t,label,f,w],i)=>{let u=i?X+36:X-13,on=wish===f;frame(u,v,w,18,on?f?'#8fdce8':'#b9de7c':'p',on?f?'z':'j':'d','w');txt(t,u+w/2-(f&&!sheet?6:0),v+5,on?'k':'c');if(f&&!sheet)spr('lock',u+w-9,v+8);else if(f&&!wish&&noFishYet()&&!state.wild.fish)callMark(u+w-1,v-10);hit(label,u,v-6,w,24,()=>{mapFish=f;chime(560)})})}
  }
- if(!z&&wish&&!shutCard){if(!sheet)btn('Fish open at '+FISHNEED+' species',X-85,y+219,170,31,()=>notify(fishWait()),'off','lock');else btn(w.traps[FISHTRAP]?'Set a fish trap here':'How to catch fish',X-85,y+219,170,31,()=>{if(!w.traps[FISHTRAP])return openFishNews();trapID=FISHTRAP;openForest()},'green','fishTrap')}
- else btn(z?z.ready?'Check your trap':'Watch your trap':first?'Look in the leaf litter':'Set a trap here',X-85,y+219,170,31,()=>{if(!z&&both&&trapID===FISHTRAP)landTrap();openForest()},'green','basketTrap');
+ if(!z&&wish&&!first&&!shutCard){if(!sheet)btn('Fish open at '+FISHNEED+' species',X-85,y+219,170,31,()=>notify(fishWait()),'off','lock');else btn(w.traps[FISHTRAP]?'Set a fish trap here':'How to catch fish',X-85,y+219,170,31,()=>{if(!w.traps[FISHTRAP])return openFishNews();trapID=FISHTRAP;openForest()},'green','fishTrap')}
+ else btn(z?z.ready?'Check your trap':'Watch your trap':first?startPlan().look:'Set a trap here',X-85,y+219,170,31,()=>{if(!z&&both&&trapID===FISHTRAP)landTrap();openForest()},'green',first&&wish?'fishTrap':'basketTrap');
  // The first trip has one thing to do.
- if(calm)textBlock('Each number is how many species you need to find.',X,y+259,160,'j');
+ if(calm)textBlock('Numbers show how many species to find. Tap a misty tile to see more.',X,y+255,166,'j');
  else{
  btn('Supplies',X-85,y+254,50,27,()=>show('outfit'),'gold');doorBtn('Bait',menuShut('Bait')?'Live bait':'Catch bait',X-34,y+254,64,27,()=>openHunt(spotID%3));hits.at(-1).label='Catch bait';
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+31,y+254,54,27,()=>show('carrier'));hits.at(-1).label='Carrier'
  }
  if(eggs){btn('Eggs ×'+eggs,X-85,y+284,68,22,openBasket,'dark','shellEgg');hits.at(-1).label='Egg basket   ×'+eggs;seasonLine(y+291,true)}
- else if(calm&&!w.trips)txt('Tap a misty tile to see what opens it',X,y+290,'c');
+ else if(calm&&!w.trips){if(canStart())btn('Choose again',X-85,y+281,170,24,openStart,'gold')}
  else seasonLine(y+(first?290:286))
 }
 // Opens the trap screen of the current area.
@@ -513,6 +513,8 @@ function openForest(){
  if(!w.traps[trapID]&&w.traps.some(Boolean))trapID=w.traps.findIndex(Boolean);
  if(!w.bait[lureID]&&w.bait.some(Boolean))lureID=w.bait.findIndex(Boolean)
  }
+ // The first trip uses the trap on loan for it, even if the game was closed in between.
+ if(!w.set&&canStart()&&state.start&&spotID===startPlan().spot&&w.traps[startPlan().trap])trapID=startPlan().trap;
  let place=areas[areaOf(w.set?.spot??spotID)];if(place.key)w[place.key]=true;
  fitTrap(w.set?.spot??spotID);show('forest')
 }
@@ -551,7 +553,7 @@ function forestView(){
  if(z.quick&&!z.ready){
  frame(X-85,y+87,170,51,'j','n','m');spr('tick',X-62,y+101,2);txt('Trap set!',X+9,y+94,'w','center',2);txt(trapTypes[z.trap][0]+' at '+sites[s][0],X,y+113,'y');txt(lures[z.bait][0]+' used as bait',X,y+125,'w');
  let step=floor((now()-z.start)/2200);
- frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...','Look, tiny paw prints!','It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
+ frame(X-85,y+144,170,78,'n','a','t');ctx.save();ctx.beginPath();ctx.rect(X-83,y+147,166,71);ctx.clip();keeperArt(X-52,y+226,2);ctx.restore();textBlock(['Shh! Stay very quiet...',(z.spot===startPlan().spot?startPlan():firstStarts.wood).hush,'It smells the '+lures[z.bait][0].toLowerCase()+'!','Nearly there...'][min(3,step)],X+33,y+180,94,'w');
  textBlock('Somebody is already close by! Later catches can take a while longer.',X,y+234,160,'b');btn('Back to map',X-85,y+268,170,29,()=>show('wild'),'gold');return
  }
  if(!z.ready){
@@ -608,7 +610,7 @@ function forestView(){
  let wide=!(first&&state.menus)&&seekers().length?80:94;btn(ready?'Set trap':'Get supplies',X+85-wide,y+266,wide,32,()=>{
  if(!ready)return show('outfit');
  if(setTrap(spotID,trapID,lureID)){trapDrop=T;fx('trap');show('forest')}
- },'green','basketTrap')
+ },'green',ready?trapTypes[trapID][1]:'basketTrap')
 }
 let tideFrom='forest';
 // ---- Night critters: who they are, and the best way to find each one from the places that are open.

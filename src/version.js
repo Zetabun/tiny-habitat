@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.4.1';
+const VERSION='1.5.0';
 const CHANGES=[
+ ['1.5.0','Choose your start',[
+  'New games now ask who you would love to meet first: woodland, meadow or stream.',
+  'Each start has its own first trap, home and tips. Everybody else can still be met later.',
+  'Start at the stream and your first tank comes full of water, ready for a little fish.',
+  'Closing the game before the very first trap no longer loses the sure first catch.']],
  ['1.4.1','A quality check',[
   'The Today board no longer fails when a pair wanders off and leaves an egg.',
   'Ways to earn XP has two pages, so its buttons stay on the screen.',

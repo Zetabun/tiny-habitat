@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.4.1 · Phase 104.1 · 1 January 2027
+Game version 1.5.0 · Phase 105 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -63,7 +63,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 84, Phase 28, Phase 27 | phase840 phase280 phase391 phase201 phase9 |
 | Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, Phase 35, Phase 15, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
-| First day, tutorial, keeper | hints menus keeper store | `firstHour` `cosyHint` `firstShop` `firstBuild` `nextGoal` `keeperView` | Phase 63.1, Phase 62.1 | phase631 phase621 phase19 phase22 phase243 phase244 |
+| First day, three starts, tutorial, keeper | first-start hints menus keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `nextGoal` `keeperView` | Phase 105, Phase 63.1 | phase1050 phase631 phase621 phase19 phase22 phase243 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, docs/GAME.md | phase550 phase542 oldsaves phase351 phase132 phase61 phase45 |
 
@@ -83,10 +83,10 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
 - One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
 - Traps count up and never show the time left. Their odds climb over three hours, and no page may give away the catch.
-- A family is never forgotten. Anything that removes a critter for good must call `leaveTree` (`remind` and `setFree` do).
+- A family is never forgotten. Anything that removes a critter for good calls `leaveTree`.
 - Weather sounds must be continuous (`weatherAir`), never `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature makes a critter uncomfortable and pauses growing and pairing. Never ill.
-- The music has one theme that repeats. Keep the hook in `theme`, and the quiet between pieces.
+- The music has one theme that repeats. Keep the hook in `theme`.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
 - The moonlight lamp is optional and only helps players see. Garden work has no daily limit.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew stays out.

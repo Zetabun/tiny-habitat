@@ -41,7 +41,7 @@ function run(){
  let old=blank(noon);old.tanks=[newTank(noon)];old.known=['Snail'];reset(old);draw();assert(unread());openChanges();assert(!unread());ok();state.read='0.0.1';beginPractice();assert(!unread());endPractice();assert(unread())}
  console.log('Version and change log passed');
  // ---- One spot at the start. Everything else says what opens it.
- {begin();tap('Find a critter');draw();for(let i of spots)assert.equal(has(sites[i][0]),i===0,sites[i][0]);
+ {begin();tap('Find a critter');tap('Woodland floor');draw();for(let i of spots)assert.equal(has(sites[i][0]),i===0,sites[i][0]);
  for(let i of spots.slice(1)){tap('Locked '+sites[i][0]);assert.equal(spotID,0);let a=areas[areaOf(i)];assert(sees('Locked'));if(a.need)assert(sees(a.name)&&sees('0/'+a.need)&&sees('Find '+a.need),a.name);else assert(sees(sites[i][0])&&sees('after your'),sites[i][0]);everywhere()}
  tap('Nature reserve');assert.equal(panel,'wild');assert(sees('Nature reserve')&&sees('Raise a'));everywhere();
  tap('Leaf litter');assert(has('Critters at Leaf litter'));spotID=4;draw();assert.equal(spotID,0,'A closed spot cannot stay chosen');

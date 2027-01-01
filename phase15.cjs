@@ -54,7 +54,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first']]){openMenu();toast='';tap(l);assert.equal(toast,why);assert.equal(panel,'menu')}
  toast='';openReserve();tap('Graphs tab');assert.equal(toast,'Release an adult to start the graphs');assert.equal(panel,'reserve');
  for(let l of Object.keys(opens).filter(l=>!['Carrier','Eggs','Helpers','Bait'].includes(l))){visitCounter();openMenu();tap(l);layout();dismiss();zoom=null}
- visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
+ visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'firststart');draw();hits.find(h=>h.label==='Woodland floor').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
  ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,7);for(let l of ['Reserve','Rank','Collection']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
  // ---- Red marks: only what needs doing, counted on More until the drawer opens.
  {let t=ready();if(state.reserve)state.reserve.walk=clock;let only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());shopData().regulars[0]=1;state.interior=undefined;interiorData();only();enter('home');

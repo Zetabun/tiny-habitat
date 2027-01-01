@@ -4,7 +4,7 @@
 // Rows 5 to 7 of the tiles are the river bed, row 0 is the surface, and everything between is open water.
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
-const FISHNEED=6,fishWait=()=>'Fish can be kept once you have found '+FISHNEED+' species',fishOpen=(s=state)=>s.known.length>=FISHNEED||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
+const FISHNEED=6,fishWait=()=>'Fish can be kept once you have found '+FISHNEED+' species',fishOpen=(s=state)=>s.known.length>=FISHNEED||s.start==='stream'||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
 function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!waterFits(t,p.kind)))&&(t.salt==null||typeof t.salt==='boolean'&&t.water!=null))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}

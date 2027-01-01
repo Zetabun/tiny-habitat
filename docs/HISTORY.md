@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 105 · Choose your start
+
+A new player picks who to meet first, and the first hour follows that choice. Everything else stays open to everybody (`first-start.js`).
+
+- **The three.** `firstStarts`: the woodland floor (leaf litter, willow basket), the sunny meadow (clearing, silk net) and the clear stream (brook, fish trap). Each has a place, a trap on loan and the kinds the first catch can be. The page shows a type of critter and never says who will come.
+- **In the save.** `state.start` is optional. Without it, a game behaves as it always did, so nothing changes for anybody who is already playing. Changing your mind before the first trap is free (`Choose again`).
+- **The order of the map is the same for everybody.** Areas open by how many species are known, and three to seven can be met in the forest from any start, so no number had to change. `phase1050` walks each start, species by species, to all of them, and checks that the shop sells what each one needs by the time it can be caught.
+- **Fish.** `fishOpen` is true from the first day for a stream start. The others still wait for `FISHNEED` species. The first tank of a stream start is full of water for no extra cost (`firstTank`). A second fish needs a water tank as well as bay 2, so hints and the carrier name the whole price (`roomCost`). Water items that arrive later in the game are on the shelf as soon as fish are open.
+- **The second and third species.** `leanTrip` sends the next trap back to the chosen place until three species are known, and only for the easy ones in `finds`. It went on for longer at first, and in the simulation a meadow game then took twice as long to open the Wetland. `landTip` tells a stream player about life on land.
+- **Visitors.** Theo is happy with clear water instead of a dish. Ada buys the spare plant that suits the tank (`spareOf`). Everybody's request can be met by a shop with only fish.
+- **A fault that was live.** Opening the map counted as the first trip. Anybody who closed the game before setting the trap came back without the sure first catch. `restoreWorld` puts this right, also for games it had already happened to.
+- **Balance.** `START=wood|meadow|stream node tools/balance.cjs`. First homes cost 49 to 69 of the first 125 coins. All three open bay 2 and the Wetland within about a day of each other. A stream game opens bay 3 up to three days later and is a little ahead in XP.
+
 ## Phase 104.1 · A quality check
 
 Random play from real, busy saves, and ten simulated weeks for each kind of player.

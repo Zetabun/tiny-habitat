@@ -31,9 +31,9 @@ function critterView(){
 }
 // Nowhere to live yet: every bay is open and full, and nobody at home could pair with it.
 const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));
-function roomSoon(){
+function roomSoon(p){
  if(state.slots>1)return 'Every bay is full for now';
- if(bayGoal(1))return state.coins>=BAY2?'Bay 2 is ready to open!':'Bay 2 and a tank cost '+BAY2+' coins';
+ if(bayGoal(1))return state.coins>=roomCost(p)?'Bay 2 is ready to open!':p&&isFish(p.kind)?'Bay 2 and water tank: '+roomCost(p)+' coins':'Bay 2 and a tank cost '+BAY2+' coins';
  return 'Finish your first habitat first'
 }
 function homeTab(p,y){
@@ -54,7 +54,7 @@ function homeTab(p,y){
  else if(free&&isFish(p.kind)!==!!t.water)btn(t.water?'Drain this tank':'Make it a water tank',X-85,v,170,30,()=>{state.current=homeBay;openWaterTank()},'green','drop');
  else if(free&&!waterFits(t,p.kind))btn(t.salt?'Make it fresh water':'Make it seawater',X-85,v,170,30,()=>{state.current=homeBay;openSeaTank()},'green','drop');
  else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop'),fits&&firstShop()&&ringMark(X-86,v-1,172,32);
- else if(noHome(p))btn(roomSoon(),X-85,v,170,30,()=>changeView('bays'),'gold');
+ else if(noHome(p))btn(roomSoon(p),X-85,v,170,30,()=>changeView('bays'),'gold');
  else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.shoal?.length>=SHOAL&&shoaler(p)?'This shoal is full':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')
 }
 const shadowInk=Object.fromEntries(keys(P).map(k=>[k,'#8a4526']));
@@ -73,7 +73,7 @@ function carrierView(){
  btn('Wildlife map',X-85,y+212,112,30,()=>show('wild'),'green','leaf');btn('Done',X+31,y+212,54,30,dismiss,'gold');
  let cups=state.incubator;btn('Old friends'+(state.friends?.length&&!cups?'   ×'+state.friends.length:''),X-85,y+247,cups?84:170,25,()=>{friendPage=0;show('friends')},'gold','heart');
  if(cups)btn('Incubator',X+1,y+247,84,25,()=>openIncubator(),'gold','incubator');
- if(stuck)txt(roomSoon(),X,y+276,'j')
+ if(stuck)txt(roomSoon(list.find(p=>noHome(p))),X,y+276,'j')
 }
 // Opening a trap or an egg. The box shakes, then shows who is inside.
 // A baby that has already grown a little is out of its shell, so skip the hatching.
@@ -108,7 +108,7 @@ function catchView(){
  if(nest){btn('See it with its parents',X-85,y+214,170,31,()=>{changeView('home',state.tanks.indexOf(nest));show(state.family?'young':'family')},'green','heart')}
  else if(homeless()){btn('Set up its home',X-85,y+214,170,31,firstHome,'green','leaf');if(!p.moonlit){txt(keeperName()+' has a spare tank for it!',X,y+253,'j');txt('Tap a trait to see what it does.',X,y+269,'c')}}
  else if(meantFor(p)){let who=petName(meantFor(p).pet);btn('Take it to '+who,X-85,y+214,170,31,()=>takeHome(p),'green','heart')}
- else if(noHome(p)){if(count)btn('Survey it and let it go',X-85,y+214,170,31,()=>openSurvey(p),'green','notepad');else btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(),X,y+281,'c')}
+ else if(noHome(p)){if(count)btn('Survey it and let it go',X-85,y+214,170,31,()=>openSurvey(p),'green','notepad');else btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(p),X,y+281,'c')}
  else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
  let away=baby||!menuShut('Map');
  if(count){let full=noHome(p);btn(full?'Keep it':'Survey',X-85,y+250,84,26,()=>full?show('carrier'):openSurvey(p),'gold',full?'carrier':'notepad');btn('Back to map',X+1,y+250,84,26,()=>show('wild'),'gold');return}
