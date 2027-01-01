@@ -66,7 +66,7 @@ Object.assign(terrain,{
   for(let [a,b,q] of [[-10,-6,4],[10,-7,5],[-11,10,4],[11,8,4]])roundTree(u+a,v+b,q,leafy1)}
 });
 art('oakleaf','......kkk. ...kkkmyyk ..kmykylmk .kmylmlljk kmyllylmkk .klmyllmyk kmylmlljlk kllylkkjk. .kkjkk.k.. kdk....... kk........');
-// ---- How the two that came with the Old Wood behave. Actions 0 and 1 are in profiles, and the habit of its own is in signatures.js.
+// ---- How those that came with the Old Wood behave. Actions 0 and 1 are in profiles, and the habit of its own is in signatures.js.
 // A young stag beetle is a fat white grub for its first two stages.
 function grubArt(p,x,y,s,flip,swap,asleep){
  let fur=furOf(p),z=y+(asleep?0:round(sin(T*2.2+(p.seed||0)%7)*.6));if(p.moonlit)alpha(.3,()=>oval(x,y,round(10*s),round(7*s),'#f4fbff'));
@@ -89,6 +89,21 @@ woodActs={
   if(m.action===0){let h=round((.5-.5*cos(T*1.1))*15)*s;stemArt(x+d*9*s,z+9*s,round(34*s),s);petSprite(p,x,z-h+round(abs(sin(T*7)))*s,s,d<0);return true}
   let q=sin(T*5)>.3,u=x+d*16*s;for(let j=0;j<12;j++)rect(u+round(sin(T+j*.3)),z+(9-j)*s,max(1,s),s,'j');bloom(u,z-4*s,'h',2);bloom(u-d*2*s,z-6*s,'F');petSprite(p,x+(q?d*s:0),z-(q?s:0),s,d<0);
   for(let j=0;j<4;j++){let w=(T*.6+j/4)%1;alpha(1-w,()=>rect(u-d*w*9*s,z-(4+sin(w*4+j)*3)*s,s,s,'g'))}return true
+ },
+ 'Slow worm'(t,m,x,z,s,d){
+  let p=t.pet;
+  if(m.action===0){
+   // It noses into loose earth, and only the back of it shows.
+   let q=(.5-.5*cos(T*1.3)),in0=round(q*9)*s,u=x+d*13*s;clipTo(d>0?u+4*s-400:u-4*s,z-200,400,400,()=>petSprite(p,x+d*in0,z+round(q*2)*s,s,d<0));
+   oval(u,z+6*s,8*s,4*s,'b');oval(u,z+5*s,7*s,3*s,'c');for(let j=0;j<5;j++){let w=(T*1.1+j/5)%1;if(q>.15)rect(u+(j-2)*(1+w*4)*s,z+(2-sin(w*3.1)*7)*s,2*s,s,j%2?'d':'c')}return true
+  }
+  // The tongue has a small notch at its tip.
+  let out=max(0,sin(T*4.5)),n=round(out*5),up=floor(T*9)%2,u=x+d*11*s,v=z-s;petSprite(p,x,z,s,d<0);if(n){rect(min(u,u+d*n*s),v,n*s,s,'G');if(n>2){rect(u+d*n*s,v-(up?s:0),s,s,'G');rect(u+d*n*s,v+(up?0:s),s,s,'G')}}return true
+ },
+ 'Leopard slug'(t,m,x,z,s,d){
+  let p=t.pet;
+  if(m.action===0){let q=round((.5-.5*cos(T*.9))*4)*s;let cut=x-d*4*s;clipTo(d>0?cut-400:cut,z-200,400,400,()=>petSprite(p,x-d*q,z,s,d<0));clipTo(d>0?cut:cut-400,z-200,400,400,()=>petSprite(p,x+d*q,z,s,d<0));return true}
+  let u=x+d*15*s,q=sin(T*3)>0;spr('shelffungi',u,z-s,s,d>0);petSprite(p,x-(q?0:d*s),z,s,d<0);for(let j=0;j<3;j++){let w=(T*.8+j/3)%1;alpha(1-w,()=>rect(u-d*(6+j)*s,z+(w*7-2)*s,s,s,j%2?'h':'f'))}return true
  }
 };
 Object.assign(habitArt,{
@@ -102,5 +117,14 @@ Object.assign(habitArt,{
   let u=x+d*13*s,turn=round(sin(T*7)),hole=ease(v,.15,.75),gnaw=v>.1&&v<.78;petSprite(p,x,z+(gnaw?round(abs(sin(T*9)))*s:0),s,d<0);spr('hazelnut',u+turn*s*.5,z+3*s,s,d>0);
   if(hole>.1){oval(u-d*2*s,z+4*s,round((1+hole*1.6)*s),round((1+hole*1.6)*s),'b');if(hole>.7)oval(u-d*2*s,z+4*s,s,s,'k')}
   if(gnaw)for(let j=0;j<5;j++){let q=(T*1.6+j/5)%1;rect(u-d*(3+q*6)*s,z+(4+q*q*7-sin(q*3)*4)*s,s,s,j%2?'h':'e')}else if(v>=.78)spr('heart',x+d*3*s,z-(11+(v-.78)*26)*s,s)
+ },
+ 'Slow worm'(p,x,z,s,d,v){
+  // Three slow blinks, each a little longer than the last. Nothing else that looks like a snake can do it.
+  let shut=v>.16&&v<.24||v>.36&&v<.47||v>.58&&v<.74;petSprite(shut?{...p,pose:' eyes shut'}:p,x,z,s,d<0,{},false);if(v>.76)spr('heart',x+d*6*s,z-(11+(v-.76)*26)*s,s)
+ },
+ 'Leopard slug'(p,x,z,s,d,v){
+  // A scent drifts from its own log, and it glides along to it over a fresh silver trail.
+  let go=ease(v,.15,.75),u=x+d*(go*12-8)*s,home=x+d*20*s;spr('rotlog',home,z-s,s,d<0);for(let j=0;j<9;j++){let w=x-d*(16-j*3)*s;if(d*(u-w)>6*s)alpha(.5+.4*sin(T*3+j),()=>rect(w,z+6*s,2*s,s,j%2?'x':'w'))}
+  if(v<.7)for(let j=0;j<4;j++){let q=(T*.5+j/4)%1;alpha(1-q,()=>rect(home-d*(6+q*12)*s,z-(6+j%2*3+sin(q*6)*2)*s,2*s,s,'h'))}petSprite(p,u,z,s,d<0);if(v>.8)spr('heart',u+d*5*s,z-(11+(v-.8)*26)*s,s)
  }
 });

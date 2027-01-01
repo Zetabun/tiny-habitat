@@ -175,10 +175,10 @@ function activityLayer(t){
  },31)
  })
  }else if(mode==='path'){
- help=p.kind==='Hazel dormouse'?'Lead the dormouse along the stem to the nut in one stroke.':p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Shanny'?'Lead the shanny from pool to ledge in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
+ help=p.kind==='Leopard slug'?'Lead the slug along its silver trail to the fungi in one stroke.':p.kind==='Hazel dormouse'?'Lead the dormouse along the stem to the nut in one stroke.':p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Shanny'?'Lead the shanny from pool to ledge in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
  let b=g.path??=Array.from({length:5},(_,i)=>[X-54+27*i,Y+round(25*sin(i*1.35+g.seed))]);
  for(let j=0;j<b.length;j++){let [x,v]=b[j];if(j)line(...b[j-1],x,v,p.kind==='Spider'?'w':'u',2);oval(x,v,5,5,j<=(g.idx||0)?'m':'w')}
- spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles',Shanny:'seashelf','Hazel dormouse':'hazelnut'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char','Shanny','Hazel dormouse'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
+ spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles',Shanny:'seashelf','Hazel dormouse':'hazelnut','Leopard slug':'shelffungi'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char','Shanny','Hazel dormouse','Leopard slug'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
  hit('Trace trail',x-18,v-18,36,36,()=>{},'path')
  }else{
  let sun=mode==='sun',u=sin(a*2.6+g.seed)*55,goal=(g.pick-1.5)*23;

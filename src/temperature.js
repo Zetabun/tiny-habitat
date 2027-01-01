@@ -1,7 +1,7 @@
 // What a tank measures (stats), its temperature, thermometer, heater and cooler.
 // ---- Temperature. Warmth is counted in points of 2 degrees, and an ordinary tank has two of them: 20 degrees.
 // Each species has the range it lives in. Figures follow care guides where there are any, and careful guesses elsewhere (see AGENTS.md).
-const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26],'Shore crab':[6,20],'Beadlet anemone':[8,22],Shanny:[6,20],Starfish:[5,20],Lumpsucker:[4,18],Seahorse:[10,22],'Stag beetle':[14,28],'Hazel dormouse':[14,26]};
+const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26],'Shore crab':[6,20],'Beadlet anemone':[8,22],Shanny:[6,20],Starfish:[5,20],Lumpsucker:[4,18],Seahorse:[10,22],'Stag beetle':[14,28],'Hazel dormouse':[14,26],'Slow worm':[16,30],'Leopard slug':[10,22]};
 // The Sun shelf stands by the glass, where the room is three points (6 degrees) warmer.
 const SUNPOINTS=3,degrees=warm=>16+2*warm;
 // A critter that was already at home when ranges arrived keeps the temperature it is used to.
@@ -45,11 +45,11 @@ function moveClimate(from,t,k){
 // What makes a tank warmer or cooler, in degrees.
 function heatParts(t,c=stats(t)){
  if(t.water)return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Water',-2,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1]);
- return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Sand',c.sand>=4?2:0,1],['Gravel',c.gravel>=4?-2:0,1],['Rock',2*c.rock,c.rock],['Slab',4*c.slab,c.slab],['Heat lamp',6*c.lamp,c.lamp],['Cave',2*c.cave,c.cave],['Clay pot',2*c.pot,c.pot],['Cactus',2*c.cactus,c.cactus],['Burrow',2*c.burrow,c.burrow],['Large pond',-2*c.lake,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1])
+ return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Sand',c.sand>=4?2:0,1],['Gravel',c.gravel>=4?-2:0,1],['Rock',2*c.rock,c.rock],['Slab',4*c.slab,c.slab],['Heat lamp',6*c.lamp,c.lamp],['Cave',2*c.cave,c.cave],['Clay pot',2*c.pot,c.pot],['Cactus',2*c.cactus,c.cactus],['Burrow',2*c.burrow,c.burrow],['Tin sheet',2*c.tinsheet,c.tinsheet],['Compost',2*c.compostheap,c.compostheap],['Large pond',-2*c.lake,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1])
 }
 // Why the temperature is wrong, what to do about it, and where to do it: a supply, the packing tool or the thermometer itself.
 function heatTip(t,c,off,k,p){
- let [lo,hi]=rangeOf(k,p),at=c.deg+'°C',spare=c.rock||c.lamp||c.slab||c.cave||c.pot||c.cactus||c.burrow;
+ let [lo,hi]=rangeOf(k,p),at=c.deg+'°C',spare=c.rock||c.lamp||c.slab||c.cave||c.pot||c.cactus||c.burrow||c.tinsheet||c.compostheap;
  if(off>0&&t.sun&&!t.heat?.lv&&smallTanks().length<state.slots&&suitsMove(t,k,p))return {tip:'Too warm at '+at+'. The tank shelf is 6°C cooler. Move this tank back there.',item:'sunshelf'};
  if(off<0&&!t.sun&&!t.cool?.lv&&sunFree()>0&&suitsMove(t,k,p))return {tip:'Too cool at '+at+'. The Sun shelf is 6°C warmer. Move this tank there.',item:'sunshelf'};
  if(t.water)return off>0?{tip:'Too warm at '+at+'. '+(t.heat?.lv?'Turn the heater down':'A tank cooler will bring it down')+' to '+hi+'°C.',item:'climate'}:{tip:'Too cold at '+at+'. '+(t.cool?.lv?'Turn the cooler down':'A tank heater will bring it up')+' to '+lo+'°C.',item:'climate'};

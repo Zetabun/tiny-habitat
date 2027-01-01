@@ -34,8 +34,8 @@ function run(){
  let first=state.pond.got.milfoil;t.cells[52].yieldPct=0;run(t,clock+DAY);assert.equal(state.pond.got.milfoil,first,'the first time only');
  // A land tank teaches nothing about ponds, and a plant grown before the update counts straight away.
  let l=bare(fresh());lay(l,'grass','soil',20);l.last=clock;run(l,clock+2*DAY);assert(!state.pond);t=pool();grown(t,'bistort');check();assert(hasCard('pond:bistort'));assert(!hasCard('star:pondplants'));for(let k of pondIds)pondGrown(k,clock);check();assert(hasCard('star:pondplants'));ok();
- assert.equal(cardIds.length,202);assert.deepEqual(copy(cardIds.slice(193)),[...copy(pondIds).map(k=>'pond:'+k),'star:pondplants']);state.cards.news=[];
- for(let id of cardIds.slice(193)){openCard(id);every(layout);assert.equal(pageOf(id),pondPage());assert(sees(cardNo(id)))}for(let k of pondIds)assert(wrap(pondSpread[k],128).length<=4&&wrap(plantFacts[k][1],158).length<=3&&wrap(pondSpread[k],158).length<=2,k);
+ assert.equal(cardIds.length,210);assert.deepEqual(copy(cardIds.slice(201)),[...copy(pondIds).map(k=>'pond:'+k),'star:pondplants']);state.cards.news=[];
+ for(let id of cardIds.slice(201)){openCard(id);every(layout);assert.equal(pageOf(id),pondPage());assert(sees(cardNo(id)))}for(let k of pondIds)assert(wrap(pondSpread[k],128).length<=4&&wrap(plantFacts[k][1],158).length<=3&&wrap(pondSpread[k],158).length<=2,k);
  cardPage=pondPage();show('cards');assert(sees('Pond plants'));every(layout);tap('Next page');assert.equal(cardPage,0);state.cards.got={};for(let id of ['pond:hornwort','star:pondplants']){cardID=id;show('cardhint');every(layout);tap('Pond plants');assert(['pondplant','book'].includes(panel))}console.log('Cards passed')}
  // The book: a Plants tab with a water tank or the garden beds, and both sides when there are both.
  {let t=resident('Snail');tab=0;show('book');assert(!has('Plants'));t=pool();state.yard=null;tab=0;show('book');tap('Plants');assert(sees('0 of 8 fully grown'));every(layout);tap('Hornwort page');assert(sees('Not fully grown yet'));every(layout);tap('Pond plants');assert.equal(panel,'book');

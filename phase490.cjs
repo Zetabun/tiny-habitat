@@ -71,7 +71,7 @@ function run(){
  for(let k of ['Perch','Crucian carp','Arctic char']){let t=couple(k);assert(canPair({...t,mate:null},t.mate));assert(wrap(nestFacts[k],164).length<=3)}
  console.log('Eels passed');
  // ---- The Moonlit album has a page for land and one for water.
- {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),22);every(layout);tap('Water critters');assert.equal(n(),13);every(layout);tap('Land critters');assert.equal(n(),22);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
+ {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),24);every(layout);tap('Water critters');assert.equal(n(),13);every(layout);tap('Land critters');assert.equal(n(),24);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
  // ---- Real maps, facts and the graph.
  for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>(isSea(k)?35:40)&&on('europe')>300,k+' maps');assert(redList[k]&&reserveSpots[k]&&groupFor(k));for(let q of nature[k].slice(0,3))assert(q)}
  assert.equal(redList.Eel[0],'CR');for(let k of fish){fresh();state.known=kinds.slice();let q=groupFor(k),r=state.reserve??=newReserve(noon-60*DAY),was=storyAt(q,clock);log(k).relics.push({name:'Fern',at:clock-9*DAY,gift:'Lily pad'});r.homes[k]=(r.homes[k]||0)+3;assert(storyAt(q,clock)>=was,k);openHistory(q);every(layout);openRed(k);for(factTab of [0,1,2])every(layout);factTab=0;dismiss()}

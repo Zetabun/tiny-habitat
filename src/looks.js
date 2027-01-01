@@ -51,7 +51,9 @@ const hide={
  Lumpsucker:{keys:'efg',body:[[5,2,15,7]],mask:[16,5,20,8],star:[13,4],feet:[[5,8,15,11]]},
  Seahorse:{keys:'efg',body:[[3,7,9,14]],mask:[6,2,12,4],star:[5,3],feet:[[6,15,11,18]]},
  'Stag beetle':{keys:'gfed',body:[[1,4,10,9]],mask:[15,8,19,9],star:[13,7],feet:[[2,11,8,12],[10,12,17,12]]},
- 'Hazel dormouse':{keys:'gfed',body:[[5,3,14,10]],mask:[15,5,19,7],star:[14,4],feet:[[7,12,17,12]]}
+ 'Hazel dormouse':{keys:'gfed',body:[[5,3,14,10]],mask:[15,5,19,7],star:[14,4],feet:[[7,12,17,12]]},
+ 'Slow worm':{keys:'gfed',body:[[2,4,14,9]],mask:[14,1,19,2],star:[16,1],feet:[[8,9,16,10]]},
+ 'Leopard slug':{keys:'DCBA',body:[[2,5,15,8]],mask:[17,5,20,7],star:[13,6],feet:[[2,10,18,11]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
@@ -61,7 +63,9 @@ for(let k of breeds.Butterfly)hide[k].keys='gfe';
 for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleback':'defg','Brook stickleback':'jlmy','Swamp minnow':'defg','Fathead minnow':'ABCD','Blackside dace':'degf','Alpine bullhead':'Ajlm','Mottled sculpin':'dfcb','Lez bullhead':'BCD'}))hide[k].keys=a;
 hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
-Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]},'Hazel dormouse curled':{keys:'gfed',body:[[1,1,11,10]]}});
+Object.assign(hide,{'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]},'Hazel dormouse curled':{keys:'gfed',body:[[1,1,11,10]]},'Slow worm curled':{keys:'gfed',body:[[2,1,15,11]]},'Leopard slug curled':{keys:'DCBA',body:[[2,1,14,4]]}});
+// Who curls up, or draws in its feelers, to sleep.
+const curlers=['Hazel dormouse','Slow worm','Leopard slug'];
 // Chances in the wild, out of 100, and how a critter's look reads.
 const lookOdds=[[24,21,18,16,13,8],[20,20,20,20,20],[7,20,46,20,7],[48,24,10,18]];
 const lookParts=['Pattern','Marking colour','Shade','Detail'];
@@ -184,7 +188,7 @@ function glowArt(x,y,s,power){
 function petSprite(p,x,y,s=1,flip=false,swap={},asleep=p.born!=null&&sleepAt(p,now())){
  let id=idOf(p),alive=p.born!=null,beat=T+(p.seed||0)%7;
  if(p.pose!=null)id+=p.pose;else if(p.kind==='Butterfly'&&(asleep||alive&&beat%1.1<.3))id+=' rest';
- if(p.pose==null&&p.kind==='Hazel dormouse'&&asleep)id+=' curled';
+ if(p.pose==null&&asleep&&curlers.includes(p.kind))id+=' curled';
  else if(p.pose==null&&alive&&isGrub(p))return grubArt(p,x,y,s,flip,swap,asleep);
  else if(p.pose==null&&(asleep||alive&&beat%5.3<.15))id+=asleep&&p.kind==='Beadlet anemone'?' closed':' eyes shut';
  if(p.kind==='Ember drake'&&alive&&!asleep)alpha((clockPhase()==='Day'?.07:.15)+.04*sin(T*5),()=>{oval(x,y,round(14*s),round(10*s),'o');oval(x,y,round(9*s),round(7*s),'g')});

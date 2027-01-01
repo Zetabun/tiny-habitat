@@ -44,7 +44,7 @@ introDue=()=>'';guestDue=()=>false; const copy=o=>JSON.parse(JSON.stringify(o)),
  assert.equal(rangeText('Ember drake'),'36°C or more');assert.equal(rangeText('Snail'),'14-24°C');
  // ---- What adds up: the panel's list always equals the reading, whatever is in the tank.
  {let t=fresh();state.coins=9000;assert.equal(deg(t),20);let want=20,put=(k,at,d)=>{build(t,k,at);want+=d;assert.equal(deg(t),want,k);assert.equal(heatParts(t).reduce((n,a)=>n+a[1],0),want,k)};
- build(t,'sand',0,1,2);assert.equal(deg(t),20);put('sand',3,2);[['rock',10,2],['lamp',12,6],['slab',14,4],['cave',16,2],['pot',18,2],['cactus',20,2],['burrow',22,2],['lantern',24,0],['log',26,0]].forEach(a=>put(...a));
+ build(t,'sand',0,1,2);assert.equal(deg(t),20);put('sand',3,2);[['rock',10,2],['lamp',12,6],['slab',14,4],['cave',16,2],['pot',18,2],['cactus',20,2],['burrow',22,2],['tinsheet',28,2],['compostheap',30,2],['lantern',24,0],['log',26,0]].forEach(a=>put(...a));
  for(let k of ['heat','cool']){assert(buyClimate(t,k));for(let lv of [1,2,3,0]){setClimate(t,k,lv);assert.equal(deg(t),want+climateInfo[k][4]*2*lv);assert.equal(heatParts(t).reduce((n,a)=>n+a[1],0),deg(t));ok()}}
  for(let k of materials)if((furnishings[k]?.[2].warm||0)>0)assert(heatParts(t).some(a=>stock[k][0].includes(a[0])||a[0].includes(stock[k][0])),k+' is listed')}
  // ---- Heater and cooler: price, one at a time, moving, a sensible first setting, and water that dries at the new pace.

@@ -37,11 +37,11 @@ function run(){
  const stones=()=>{let t=fresh();state.coins=9000;build(t,'sand',0,1,2,3);build(t,'lamp',0);build(t,'rock',1,5);build(t,'slab',16);t.last=clock;return t};
  const loved=()=>{discover('Sand lizard');entry(caughtOne('Sand lizard',{name:'Sunny'}));state.wild.carrier=[];state.log['Sand lizard'].awards=['Best friend']};
  // ---- Every table knows all 23 species.
- {assert.equal(kinds.length,35);assert.deepEqual(copy(kinds.slice(17,20)),['Earthworm',sprite,drake]);assert.deepEqual(copy(kinds.filter(mythic)),[sprite,drake]);assert.deepEqual(copy(keys(tales)),[sprite,drake]);
+ {assert.equal(kinds.length,37);assert.deepEqual(copy(kinds.slice(17,20)),['Earthworm',sprite,drake]);assert.deepEqual(copy(kinds.filter(mythic)),[sprite,drake]);assert.deepEqual(copy(keys(tales)),[sprite,drake]);
  for(let k of kinds){assert(sprites[k]&&sprites[k+' eyes shut']&&relics[k]&&diets[k]&&speciesFacts[k].length===2&&lifeDays[k]&&eggWarmth[k]!=null&&redList[k].length===5&&profileOf(k).acts.length===2,k);assert(sprites[profileOf(k).token],k+' token');assert(eggNeeds(k,stats(newTank(noon))).length,k)}
- for(let k of ['Earthworm long','Worm head','flame','note'])assert(sprites[k],k);assert.equal(new Set(keys(relics).map(k=>relics[k])).size,35)}
+ for(let k of ['Earthworm long','Worm head','flame','note'])assert(sprites[k],k);assert.equal(new Set(keys(relics).map(k=>relics[k])).size,37)}
  // ---- The earthworm comes to traps by the water, at fair odds.
- {fresh();wood();let id=kinds.indexOf('Earthworm'),best=0,homes=sites.filter(a=>a[3].includes(id)).map(a=>a[0]);assert.deepEqual(copy(homes),['Brook','Moss bog','Bluebell dell']);
+ {fresh();wood();let id=kinds.indexOf('Earthworm'),best=0,homes=sites.filter(a=>a[3].includes(id)).map(a=>a[0]);assert.deepEqual(copy(homes),['Brook','Moss bog']);
  for(let s=0;s<sites.length;s++)for(let j=0;j<3;j++)for(let b=0;b<3;b++)for(let at of [noon,night]){let {pool,weights,rate,sum}=chances(s,j,b,at),i=pool.indexOf(id);if(i>=0){assert(weights[i]>0);best=max(best,rate*weights[i]/sum)}assert(!pool.some(i=>mythic(kinds[i])),'Nobody from a story comes to a trap')}assert(best>10&&best<70,'Best worm odds '+best);
  let t=resident('Earthworm');clock=night;t.pet.name='Wriggle';t.last=clock;build(t,'soil',...row(8,12));build(t,'leaves',9,10);build(t,'moss',11,12,13);t.cells.forEach((a,i)=>{if(i>=8&&i<20){a.w=1;a.dry=clock+9*DAY}});assert(eggFits(t,'Earthworm'));
  for(let i=0;i<12;i++){let at=clock+HR;clock=at;t.pet.food=t.pet.drink=t.pet.fun=90;tend(t,t.pet,at)}

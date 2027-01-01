@@ -200,7 +200,9 @@ const work={
  Lumpsucker:['Crumb catching','Kelp beside a rock','Snaps up crumbs from its rock and keeps the water clearer.','kelp'],
  Seahorse:['Shrimp sipping','Rope beside seaweed','Sips up drifting crumbs and keeps the water clearer.','rope'],
  'Stag beetle':['Clearing old wood','A rotting log on soil','Helps old wood turn to rich earth, which feeds a nearby plant.','rotlog'],
- 'Hazel dormouse':['Carrying pollen','Hazel beside honeysuckle','Carries pollen, so the hazel and two nearby plants grow faster.','honeysuckle']
+ 'Hazel dormouse':['Carrying pollen','Hazel beside honeysuckle','Carries pollen, so the hazel and two nearby plants grow faster.','honeysuckle'],
+ 'Slow worm':['Turning the compost','A compost heap on soil','Mixes the heap, which clears crumbs and feeds a nearby plant.','compostheap'],
+ 'Leopard slug':['Clearing old leaves','Shelf fungi by a rotting log','Eats what has rotted, so the fungi and a nearby plant grow faster.','shelffungi']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -227,6 +229,8 @@ function projectTile(t,i,n,c){
  case 'Scorpion':return a.o==='rock'&&c.deg>=24;
  case 'Stag beetle':return a.o==='rotlog'&&loamy(a);
  case 'Hazel dormouse':return a.o==='hazel'&&neighbors(i,t).some(j=>t.cells[j].o==='honeysuckle');
+ case 'Slow worm':return a.o==='compostheap'&&loamy(a);
+ case 'Leopard slug':return a.o==='shelffungi'&&neighbors(i,t).some(j=>t.cells[j].o==='rotlog');
  case 'Stickleback':return a.o==='pondweed';
  case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
  case 'Shore crab':return a.o==='wrack'&&(a.g==='sand'||neighbors(i,t).some(j=>t.cells[j].g==='sand'));
@@ -341,6 +345,12 @@ function tend(t,p,end){
  case 'Stag beetle':
  t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(plant)enrich(plant);
  text=plant?'I left rich earth around a plant.':'I cleared the crumbs from my log.';break;
+ case 'Slow worm':
+ t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(plant)enrich(plant);
+ text=plant?'I mixed the compost and fed a plant.':'I turned the compost over.';break;
+ case 'Leopard slug':
+ t.soiling=max(0,(t.soiling||0)-2);enrich(a);if(plant)enrich(plant);
+ text=plant?'I ate old leaves and fed a plant.':'I ate the old leaves around my fungi.';break;
  case 'Hazel dormouse':{
  let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);enrich(a);near.forEach(enrich);
  text=near.length?'I carried pollen from flower to flower.':'I tidied the twigs in my hazel.';break

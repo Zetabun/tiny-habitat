@@ -40,6 +40,8 @@ function run(){
  case 'Moss sprite':add(t,'moss',0,1,2,3,4,5);add(t,'log',16);break;
  case 'Ember drake':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);add(t,'slab',16);break;
  case 'Stag beetle':add(t,'soil',0,1,2,3);add(t,'rotlog',0,1);break;
+ case 'Slow worm':add(t,'soil',0,1,2,3);add(t,'tinsheet',0);add(t,'compostheap',1);break;
+ case 'Leopard slug':add(t,'soil',0,1,2,3);add(t,'shelffungi',0);add(t,'rotlog',1);add(t,'moss',2,3);break;
  case 'Hazel dormouse':add(t,'soil',0,1,2);add(t,'hazel',0,1);add(t,'honeysuckle',2);add(t,'branch',5);add(t,'twigs',6);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break

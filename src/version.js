@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 const CHANGES=[
+ ['1.1.1','Slow worm and leopard slug',[
+  'Two more newcomers live in the Old Wood.',
+  'The slow worm is a lizard with no legs. It likes to warm up under a tin sheet.',
+  'The leopard slug comes out after dark to nibble fungi.',
+  'New for tanks: a tin sheet, a compost heap and shelf fungi.']],
  ['1.1.0','The Old Wood',[
   'Find 16 species and the Old Wood opens, with an ancient oak to visit.',
   'Two newcomers live there: the stag beetle and the hazel dormouse.',

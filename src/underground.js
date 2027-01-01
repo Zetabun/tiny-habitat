@@ -10,6 +10,7 @@ const DIG=3,burrowers={
  Toad:{lay:'soil',home:'A snug hollow',fact:'It rests by day in a shallow burrow, or under logs and leaves.'},
  'Sand lizard':{lay:'sand',home:'A sandy tunnel',fact:'It digs burrows in sand, to sleep in at night and to rest in all winter.'},
  'Stag beetle':{lay:'soil',home:'A chamber in the earth',fact:'The grub builds a cocoon in the soil. The new beetle waits in it all winter.'},
+ 'Slow worm':{lay:'soil',home:'A warm, dark run',fact:'Its smooth scales help it push through loose earth, forwards or back.'},
  'Ember drake':{lay:'sand',home:'A barrow of gold',fact:'In the old poem Beowulf, the dragon sleeps on its gold inside a barrow.'}
 };
 const burrowOf=t=>t&&!t.water&&t.pet?burrowers[idOf(t.pet)]:null;

@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 101.1 · Slow worm and leopard slug
+
+- Two more animals for the Old Wood, in the same tables as the last two. Each of its spots keeps to four animals, which is all the trap page can list, and the Bluebell dell is now home to all four newcomers.
+- **Slow worm.** It burrows (`burrowers`) and blinks as its own habit. Its tin sheet and compost heap both add warmth, so `heatParts` lists them and its favourite warmth is one step higher than usual.
+- **Leopard slug.** Awake at night. Its habit is finding its way home by smell.
+- `curlers` in `looks.js` lists everybody with a sleeping sprite of their own, named with `curled` at the end.
+- Three pieces: tin sheet, compost heap and shelf fungi. The Moonlit album and the egg basket are now full for land. The next land critter needs a second page in both.
+
+Sources. Official status: GB Red List dataset of June 2026, JNCC (slow worm least concern 2021, leopard slug least concern 2014). Slow worm eyelids, size and food: Natural History Museum, Wildlife Trusts, Trees for Life. Scales and burrowing, and warming up under things: BBC Wildlife, Wildlife Online, Trees for Life. Compost and winter sleep: Froglife, RSPB. Its British trend is thought to be down but is not well measured: Worcestershire biodiversity plan, Cardiff University. Ireland: Irish Wildlife Trust, BTO. Range after the species were split: Gvozdik and others 2013 and 2021. Leopard slug size, food and range: Australian Museum, Carnegie Museum of Natural History, BTO. Homing by smell: Gelperin 1974, PNAS 71, and Rollo and Wellington 1981.
+
 ## Phase 101 · The Old Wood
 
 Players in the two-week check knew 11 to 30 of 33 species, so most had run out of new places. This one opens late, on land, and both of its animals use the below-ground and climbing work of earlier phases.
