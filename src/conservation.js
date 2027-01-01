@@ -393,7 +393,10 @@ function friendsView(){
  list.slice(friendPage*3,friendPage*3+3).forEach((f,i)=>{
  let v=y+i*70;frame(X-85,v,170,67,f.moonlit?'#dfe6ff':'w',f.moonlit?'z':'d','g');petSprite(f,X-58,v+28,2);starRow(f,X-58,v+56);
  txt(f.name,X+26,v+8,'j');txt(within((f.moonlit?'Moonlit ':'')+kindOf(f),kindOf(f),112),X+26,v+21,'b');txt(f.days+(f.days===1?' day':' days')+' / '+f.trait,X+26,v+34,'c');
- txt(f.gift?'Left a '+f.gift.toLowerCase():'Set free',X+26,v+47,'c')
+ txt(f.gift?'Left a '+f.gift.toLowerCase():'Set free',X+26,v+47,'c');
+ // Its pictures from the wild, out of three.
+ let pics=f.news?newsOf(f).filter(q=>!q.new).length:0;if(pics){spr('wildPic',X+76,v+11);for(let j=0;j<3;j++)rect(X+71+j*4,v+18,3,2,j<pics?'j':'p')}hit('News of '+f.name,X-85,v,170,67,()=>newsAlbum(f))
  });
- if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X+1,y+215,84,28,()=>friendPage=(friendPage+1)%pages,'gold');btn('Family trees',X-85,y+215,pages>1?84:170,28,openFamilies,'green','familyTree')
+ if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X+27,y+215,58,28,()=>friendPage=(friendPage+1)%pages,'gold');
+ let w=pages>1?55:84;btn(pages>1?'Trees':'Family trees',X-85,y+215,w,28,openFamilies,'gold',pages>1?'':'familyTree');hits.at(-1).label='Family trees';btn(pages>1?'News':'Pictures',X-84+w,y+215,pages>1?54:85,28,()=>newsAlbum(),'green',pages>1?'':'wildPic');hits.at(-1).label='News from the wild';if(introOpen('post')&&newsWaiting().length)callMark(X-88+w*2,y+213)
 }

@@ -236,7 +236,7 @@ function farewellView(){
  let t=tank(),p=t?.pet;if(!p?.farewell)return dismiss();
  let y=modalBox(317,'Time to go home'),n=now(),days=max(0,floor((n-p.born)/DAY)),wait=max(0,p.farewell+FAREWELL-n);
  forestBanner(y,0,null);petSprite(p,X-26+round(sin(T*.5)*10),y+62-abs(round(sin(T*3)*2)),2,false,{},false);
- textBlock((p.name||p.kind)+' has lived a long, happy life with you. The wild is calling it home.',X,y+92,160,'b');
+ textBlock((p.name||p.kind)+' has had a long, happy life here. The wild is calling, but you will get pictures of its new home.',X,y+92,160,'b');
  frame(X-85,y+130,170,58,'w','d','g');txt(days+(days===1?' day':' days')+' together  /  '+(p.feeds+(p.grazed||0))+' meals',X,y+138,'j');txt(bondLevel(p.bond)+'  /  '+p.awards.length+(p.awards.length===1?' ribbon':' ribbons'),X,y+152,'b');txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+168,'c');
  txt(wait<DAY?'It will be on its way before long':'It will stay a little longer for you',X,y+197,'c');
  btn('Say goodbye',X-85,y+213,170,31,()=>{let q=noticeFor(p.kind);if(q&&!noticeDone(q)&&!countsFor(t,p))return show('letgo');releaseResident(t,p)},'green','leaf');

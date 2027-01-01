@@ -8,7 +8,7 @@ vm.runInNewContext(src+'\n('+run.toString()+')()',sandbox);
 function run(){
  const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,11,26,12).getTime();
  let clock=noon,words=[],inside=false;Date.now=()=>clock;
- const open=modalBox,paint=draw,print=txt,dice=Math.random;
+ const open=modalBox,paint=draw,print=txt;let luck=7;Math.random=()=>(luck=luck*16807%2147483647)/2147483647;const dice=Math.random;
  modalBox=(...a)=>{inside=true;return open(...a)};draw=()=>{inside=false;paint();inside=false};
  txt=(s,x,...rest)=>{words.push(String(s));let w=tw(String(s))*(rest[3]||1),l=rest[2]==='left'?x:rest[2]==='right'?x-w:x-w/2;if(inside)assert(l>=X-92&&l+w<=X+92,panel+' text too wide: '+s);return print(s,x,...rest)};
  function fresh(tankToo=true){clock=noon;state=blank(noon);state.muted=true;panel=tool='';scene='home';absence=game=zoom=reaction=null;watching=false;T=5;until=0;spotID=trapID=lureID=eggID=carryID=0;profileTab=0;trapDrop=-99;if(tankToo){startTank();tank().last=noon;state.coins=900;wildStock().trips=1}return tank()}

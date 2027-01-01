@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.1.1 · Phase 101.1 · 1 January 2027
+Game version 1.2.0 · Phase 102 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -43,7 +43,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Photo challenges, open days, year album, pictures | photo-challenges open-days wild-year pictures photos | `snaps` `snapPhoto` `fairThemes` `holdFair` `yearGain` `monthDue` `openPicture` | Phase 83, Phase 81 | phase830 phase810 phase700 phase710 |
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
 | Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77, Phase 78 | phase770 phase780 |
-| Critter Cam, little wishes | critter-cam time wishes | `startCam` `camFilm` `wishes` `wishTrue` `wishAct` | Phase 100 | phase1000 phase980 |
+| Critter Cam, wishes, news from the wild | critter-cam time wishes wild-news | `startCam` `camFilm` `wishTrue` `wishAct` `newsTick` `newsArt` | Phase 102, Phase 100 | phase1020 phase1000 phase980 |
 | Help book | help-book | `helpBook` `openChapter` `bookTips` | Phase 95 | phase950 |
 | Toys on land, pages that introduce a part | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
@@ -116,14 +116,14 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## Tests
 
 - `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those.
-- `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups). Anything only a browser can do is checked there.
+- `node tools/browser.cjs chromium webkit` plays the built game in real browsers (closing, updating, offline, photos, backups).
 - It also stops on text that leaves its box, or under 7 units below a page's last button.
 - **No test may depend on today's date.** Set `Date.now`
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite must be listed. `dist` must match `src`.
 
 ## More detail
 
-- `docs/GAME.md`: how the game plays today, the save format, what the older suites cover and later work.
+- `docs/GAME.md`: how the game plays, the save format and the older suites.
 - `docs/NEW-CRITTER.md`: everything a new critter needs.
 - `docs/SOURCES.md`: what a commercial game may use.
 - `Tiny Habitat Game Design Document.pdf`: the original long plan.

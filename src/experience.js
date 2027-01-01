@@ -5,7 +5,7 @@
 const xpFor={
  species:[60,'New species'],kind:[30,'New kind'],moon:[80,'First Moonlit'],baby:[25,'A baby hatched'],
  release:[60,'Back to the wild'],notice:[120,'Reserve notice'],work:[60,'Habitat work'],thrive:[40,'Doing better'],
- home:[60,'Perfect home'],likes:[30,'Favourite things'],set:[50,'Tank set'],wish:[15,'A wish came true'],card:[40,'Achievement'],bay:[40,'New bay'],
+ home:[60,'Perfect home'],likes:[30,'Favourite things'],set:[50,'Tank set'],wish:[15,'A wish came true'],news:[20,'A family in the wild'],card:[40,'Achievement'],bay:[40,'New bay'],
  ribbon:[15,'Ribbon'],step:[25,'Nature Week'],stamp:[50,'Nature Week stamp'],visitor:[20,'Visitor helped'],goal:[15,'Goal'],
  survey:[15,'Survey'],snap:[20,'Photo challenge'],fair:[25,'Open day'],season:[25,'Season find'],treasure:[25,'Crow treasure'],buried:[25,'Buried find'],
  flower:[40,'Rare flower'],pond:[20,'Pond plant'],line:[50,'Family line'],habit:[15,'New habit'],guest:[15,'Garden guest'],under:[15,'Garden find'],bloom:[30,'Garden in bloom'],build:[40,'Garden project'],brood:[25,'Chicks flown'],month:[40,'A month in the wild'],
@@ -83,9 +83,9 @@ function openXP(){openIntro('xp');xpAt=T;fanfare('star')}
 // Ways to earn it. A row waits until the player has met that part of the game.
 const xpRows=[
  ['species'],['kind',()=>!menuShut('Kinds')],['moon',()=>!menuShut('Moonlit')],['home'],['likes'],['baby',()=>!menuShut('Eggs')],['release',()=>!menuShut('Reserve')],
- ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['wish',()=>introOpen('wish')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')],['month',()=>introOpen('year')]
+ ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['wish',()=>introOpen('wish')],['news',()=>introOpen('post')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')],['month',()=>introOpen('year')]
 ];
-const xpNames={month:'Finish a month in the album',species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',wish:'Make a wish come true',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
+const xpNames={month:'Finish a month in the album',species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',wish:'Make a wish come true',news:'See an old friend\'s family',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
 function xpHelpView(){
  let rows=xpRows.filter(q=>!q[1]||q[1]()),h=rows.length*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
  frame(x,y,170,h+7,'w','d','h');rows.forEach(([id],i)=>{let v=y+4+i*15;if(i%2)rect(x+3,v-1,164,15,'h');txt(xpNames[id],x+8,v+3,'b','left');txt('+'+xpFor[id][0],x+162,v+3,'j','right')});

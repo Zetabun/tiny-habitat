@@ -26,7 +26,7 @@ art('bumbleBee','...kk.kk. ..kwwkwwk ..kwxkwxk .kkgkkgk. kbkggbbggk kkkbgbbwwk .
 art('ringletFly','.kk.....kk. kddk...kddk kdgdk.kdgdk kdddkkkdddk .kdddkdddk. ..kkdkdkk.. .kdgdkdgdk. .kdddkdddk. ..kkk.kkk..');
 const yardSeen=()=>keys(yardGuests).filter(k=>state.yard?.seen[k]).length;
 function yard(){return state.yard??={plots:yardPlan.map(()=>({n:0,at:floor(now())})),basket:{},day:'',used:0,done:0,last:'',seen:{}}}
-const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:state.yard?.basket[k])||0;
+const yardHas=k=>(pondIds.includes(k)?state.pond?.cuts[k]:keepsakeList[k]?state.post?.own?.[k]:state.yard?.basket[k])||0,fromGarden=k=>!pondIds.includes(k)&&!keepsakeList[k];
 // A day in the garden starts at 5 in the morning, so jobs done after midnight belong to the evening before. The crows, hidden critters
 // and seeds for visitors keep the same day. The word in front of a day of jobs tells it from the midnight days saved before 0.87.1.
 function yardDay(n=now()){return dateKey(n-5*HR)}
@@ -50,9 +50,9 @@ function workPlot(i){
  yardFly={k,x,y,at:T};let clear=p.n>2&&!wildPlots.includes(i);if(clear)fanfare('fresh');notify(clear?'Cleared! Now dig the loose soil':msg);if(clear&&!state.crows&&plotsClear()===CROWPLOTS)g.eve=g.day;settleGarden();settlePace();save();return true
 }
 // ---- Used by building.js. Garden things are used before bought ones.
-// Cuttings of pond plants keep to their own place, state.pond.cuts, as a tank can have them before there is a garden.
-function takeGathered(k){let b=pondIds.includes(k)?state.pond?.cuts:state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
-function returnGathered(k,n=1){let b=pondIds.includes(k)?pondBook().cuts:yard().basket;b[k]=(b[k]||0)+n}
+// Cuttings of pond plants keep to their own place, state.pond.cuts, as a tank can have them before there is a garden. So do keepsakes from old friends, in state.post.own.
+function takeGathered(k){let b=pondIds.includes(k)?state.pond?.cuts:keepsakeList[k]?state.post?.own:state.yard?.basket;if(!b?.[k])return false;b[k]--;return true}
+function returnGathered(k,n=1){let b=pondIds.includes(k)?pondBook().cuts:keepsakeList[k]?newsPost().own??={}:yard().basket;b[k]=(b[k]||0)+n}
 const pickedIn=cells=>{let c={};for(let a of cells)if(a.picked&&gathered.includes(a.o))c[a.o]=(c[a.o]||0)+1;return c};
 // Undo swaps a tank's tiles for older ones, so the basket takes up the difference. It says no if those things are in use elsewhere.
 function squareBasket(from,to){
@@ -181,11 +181,11 @@ function guestsView(){
 }
 function gatheredView(){
  // Everything that is not one of the four basics shares a tray below them, five to a row.
- let extra=[...gathered.slice(4).filter(k=>!pondIds.includes(k)&&yardHas(k)),...(vegLeft()?['veg']:[])].slice(0,15),rows=Math.ceil(extra.length/5),up=max(0,rows*36-32),y=modalBox(262+up,'Garden basket');yard();
+ let extra=[...gathered.slice(4).filter(k=>fromGarden(k)&&yardHas(k)),...(vegLeft()?['veg']:[])].slice(0,15),rows=Math.ceil(extra.length/5),up=max(0,rows*36-32),y=modalBox(262+up,'Garden basket');yard();
  gathered.slice(0,4).forEach((k,i)=>{let x=X-85+i%2*86,v=y+floor(i/2)*50,n=yardHas(k);frame(x,v,84,47,n?'w':'p','d','h');spr(k,x+17,v+23);txt(stock[k][0],x+33,v+12,'b','left');txt(n+(n>=basketMost()?' full':''),x+33,v+26,n?'j':'c','left')});
  if(rows){txt('Grown here, or from the crows',X-83,y+105,'j','left');extra.forEach((k,i)=>{let x=round(X-85+i%5*34.2),v=y+117+floor(i/5)*36;frame(x,v,33,35,'w','d','h');spr(k==='veg'?cropOf():k,x+16,v+14);txt('x'+(k==='veg'?vegLeft():yardHas(k)),x+16,v+24,'j')})}
  else textBlock('Yours to use in any land tank, and to build with at the far end of the garden. Garden things are never sold.',X,y+107,166,'b');
- btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158+up,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(k=>!pondIds.includes(k)&&yardHas(k));if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
+ btn(tank()&&!tank().water?'Use them':'Go to a land tank',X-85,y+158+up,170,27,()=>{if(!tank()||tank().water)return changeView('bays');let k=gathered.find(k=>fromGarden(k)&&yardHas(k));if(!k)return notify('Gather something first');scene='home';openSupplies(k)},'green','crate');
  btn('Done',X-85,y+189+up,170,27,dismiss,'gold')
 }
 function newYardView(){

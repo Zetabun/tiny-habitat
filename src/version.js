@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.1.1';
+const VERSION='1.2.0';
 const CHANGES=[
+ ['1.2.0','News from the wild',[
+  'Critters you have set free now send a picture of their new life from time to time.',
+  'Each old friend has three to come: a home, a season outdoors and a family.',
+  'A family picture brings XP, and sometimes a keepsake for a tank. There are eight.',
+  'Look under Old friends. Pictures wait for you, so nothing is ever missed.']],
  ['1.1.1','Slow worm and leopard slug',[
   'Two more newcomers live in the Old Wood.',
   'The slow worm is a lizard with no legs. It likes to warm up under a tin sheet.',

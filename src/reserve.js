@@ -118,7 +118,7 @@ function releasedView(){
  let a=lastRelease;if(!a)return openReserve();
  let q=pins.find(b=>b.id===(a.rare||a.id)),y=modalBox(278,'Welcome home!');reserveScene(y,a,a.start);
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
- if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The reserve feels a little more alive.',X,y+147,156,'b');
+ if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The warden will send you a picture now and then.',X,y+147,156,'b');
  let news=state.reserve.news.length+(state.reserve.ups?.length||0);
  btn(news?'See the good news!':'Nature reserve',X-85,y+176,170,30,openReserve,'green',news?'heart':'leaf');
  btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')

@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 102 · News from the wild
+
+Letting a critter go was the end of its story, and the saddest button in the game. Now it is the start of a second one.
+
+- **Three pictures for each old friend**, always in this order: a place to live, a season, a family. `wildLife` in `wild-news.js` has one row for each species: where it lives, what stands beside it, its words, and whether it sleeps through the winter. A new species needs a row, and `phase1020` says so if it is missing. Each line must be true of every kind of its species.
+- **When.** The first comes ten minutes in, if somebody left a day ago or more. After that there are 20 to 44 hours between pictures, and a friend waits one day, then four, then six. At most three wait to be opened. When three are waiting the reserve simply tries again later, so nothing is lost by staying away and there is nothing to keep up with.
+- **Saved** in `state.post`, with the count for each friend as `f.news`. A picture holds its own copy of the friend, because old friends past sixty are forgotten and their pictures should not be.
+- **Pictures are drawn, never stored.** `newsArt` uses only what is saved, so one looks the same every time. Winter sleepers are shown in a hollow under the ground. Fish use `riverScene`.
+- **Rewards.** No coins. A family gives 20 XP when it is first opened, and brings one of eight keepsakes until all are found. Keepsakes do nothing in a tank, no critter needs one, and no shop sells them. They are kept in `state.post.own` and not in the garden basket, because making a basket opens the garden.
+- Under Old friends, each card shows how many of its three pictures have come, and opens them.
+- `phase570` now rolls fixed dice. It had failed about once in two hundred runs.
+
+Sources. Mice awake in winter with stores in the burrow: Mammal Society, Woodland Trust. Glow-worm young: Natural History Museum, University of California Riverside firefly key. Seahorses, starfish and lumpsuckers: MarLIN, The Wildlife Trusts, Marine Conservation Society. Anemones born live: Animal Diversity Web, University of Plymouth. Slug eggs: BioKIDS, Carnegie Museum of Natural History. Scorpion mothers: San Diego Zoo, British Arachnological Society. Crucian carp under ice: Annales Zoologici Fennici. Cricket burrows: Orthoptera Recording Scheme. Left out because it could not be confirmed: where a shanny spends the winter.
+
 ## Phase 101.1 · Slow worm and leopard slug
 
 - Two more animals for the Old Wood, in the same tables as the last two. Each of its spots keeps to four animals, which is all the trap page can list, and the Bluebell dell is now home to all four newcomers.

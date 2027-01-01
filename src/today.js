@@ -43,6 +43,7 @@ function boardRows(){
  if(weekReady())add('wait','paw','A Nature Week step is done!',openWeek)
  }
  if((state.reserve?.news.length||state.reserve?.ups?.length)&&open('Reserve'))add('wait','leaf','Good news from the reserve!',openReserve);
+ if(introOpen('post')&&newsWaiting().length)add('wait','wildPic','There is a picture of '+newsWaiting().at(-1).f.name+' from the wild.',()=>openNews());
  if(trailOut()&&open('Map'))add('wait','book',tales[trailOut()].sign+'.',()=>openTales());
  let yarn=yarnsReady();if(yarn.length&&open('Visitors'))add('wait','caller',locals[yarn[0]][0]+' has something to tell you.',()=>openYarn(yarn[0]));
  if(fairCall()&&open('Events'))add('wait','ribbon','You can hold an open day.',()=>openFair());
