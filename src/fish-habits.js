@@ -138,5 +138,79 @@ Object.assign(habitArt,{
   alpha(.75*min(1,(1-run)*2,v*8),()=>spr('Alpine bullhead',u,z+s,s,run?d<0:d>0,Object.fromEntries([...'AjlmhbDC'].map(k=>[k,'#5d6a63']))));
   for(let i=0;i<10;i++)rect(x+round(cos(i*.63)*17)*s,z+(7+round(sin(i*.63)*3))*s,2*s,s,i%2?'B':'C');
   petSprite(p,x+d*round(rush*10)*s,z+(near===1&&!run?round(sin(T*20)*.6):0)*s,s,d<0);if(rush>.1&&run<1)specks(x-d*4*s,z+6*s,s,-d,6,silt)
+ },
+ Ruffe(p,x,z,s,d,v){
+  // Something brushes past. It goes stiff, and up come the spines.
+  let up=ease(v,.24,.34)-ease(v,.84,.95),g=x+d*(40-ease(v,.02,.3)*18+ease(v,.38,.6)*34)*s;
+  alpha(.4*min(1,v*8)*(1-ease(v,.5,.62)),()=>spr('Perch',g,z-s,s,v<.36?d>0:d<0,Object.fromEntries(keys(P).map(k=>[k,'#123f52']))));
+  for(let i=0;i<5;i++){let h=round(up*(6-abs(i-1.5)))*s;if(h>0){rect(x-d*(3-i*1.6)*s*1.3,z-5*s-h,s,h,'k');rect(x-d*(3-i*1.6)*s*1.3,z-5*s-h,s,max(1,h-s),'#fff1c9')}}
+  petSprite(p,x+(up===1?round(sin(T*22)*.5):0)*s,z,s,d<0);if(up>.5&&v<.6)txt('!',x+d*12*s,z-15*s,'w')
+ },
+ 'Yellow perch'(p,x,z,s,d,v){
+  // The rest of the school drifts in around it, and they swim on together.
+  let on=min(1,v*3,(1-v)*4);for(let [a,b,n] of [[-17,-9,0],[-20,7,2],[8,-13,4],[11,11,1]])alpha(on*.8,()=>spr('Yellow perch',x+d*(a-(1-on)*16+sin(T*1.6+n)*2)*s,z+(b+sin(T*2+n))*s,max(1,floor(s*.6)),d<0,tints['Yellow perch']));
+  swish(p,x+d*round(sin(T*1.6)*2)*s,z,s,d,true)
+ },
+ Asprete(p,x,z,s,d,v){
+  // The night pales, and it slides back in under its own stone.
+  let home=ease(v,.15,.6),u=x-d*3*s;alpha(.22*home,()=>oval(x,z-6*s,24*s,16*s,'h'));
+  petSprite(p,u+d*round((1-home)*26)*s,z+(home<1&&home>0?round(abs(sin(T*9)))*-1:0)*s,s,d>0,{},v>.78);
+  oval(u-d*2*s,z-5*s,17*s,7*s,'k');oval(u-d*2*s,z-5*s,16*s,6*s,'A');oval(u-d*5*s,z-8*s,10*s,3*s,'B');for(let e of [-1,1])oval(u-d*2*s+e*14*s,z+4*s,4*s,4*s,'A');
+  if(home>0&&home<1)specks(u+d*(1-home)*20*s,z+5*s,s,d,5,silt)
+ },
+ Tench(p,x,z,s,d,v){
+  // Nose down, tail up, and a string of bubbles out of the mud.
+  let down=min(1,v*5,(1-v)*6),g=z+10*s;oval(x+d*9*s,g,round((5+down*7)*s),2*s,siltDark);
+  ctx.save();ctx.translate?.(x,z);ctx.rotate?.(d*down*.42);petSprite(p,round(sin(T*7)*down)*s,0,s,d<0);ctx.restore();
+  if(down===1){specks(x+d*10*s,g-s,s,d,8,silt);for(let j=0;j<4;j++){let f=(T*.5+j/4)%1;alpha(1-f,()=>bubble(x+d*(11+j%2*4)*s,g-f*26*s,1+j%2))}if(T%3<1)rect(x+d*14*s,g-2*s,2*s,s,'r')}
+ },
+ Goldfish(p,x,z,s,d,v){
+  // The gold fades to olive, the colour of its wild family, and comes back.
+  let wild=min(1,v*3,(1-v)*3.4);if(!p.shiny)petSprite(p,x,z,s,d<0,{d:'#3d4526',e:'#5f6b35',f:'#87914a',g:'#b3b06a',h:'#dcd7a6'});
+  alpha(p.shiny?1:1-wild,()=>petSprite(p,x,z,s,d<0));weedArt(x-d*5*s,z+2*s,s,round(14*wild),[[-8,1],[13,4]]);
+  for(let j=0;j<4;j++)if(wild>.1&&wild<1&&sin(T*5+j*1.9)>.2)puff(x+[-12,9,-5,13][j]*s,z+[-8,-9,8,5][j]*s,max(1,s*.5),j%2?'g':'m')
+ },
+ 'Gengoro-buna'(p,x,z,s,d,v){
+  // A green cloud drifts in at the mouth, and clear water comes out at the gills.
+  let on=min(1,v*5,(1-v)*5);for(let j=0;j<16;j++){let f=(T*.55+j/16)%1,w=(j*7%19-9)*(1-f)*1.2;alpha(on*min(1,f*4),()=>rect(x+d*(12+(1-f)*26)*s,z+(w+1)*s,s,s,j%3?'m':'l'))}
+  for(let j=0;j<4;j++){let f=(T*.8+j/4)%1;alpha(on*.7*(1-f),()=>rect(x+d*(4-f*12)*s,z+(3+f*5+j%2)*s,2*s,max(1,s*.5),'w'))}
+  swish(p,x,z+round(sin(T*1.5))*s,s,d,false);if(on===1)oval(x+d*11*s,z+s,s,round((1.4+sin(T*4)*.6)*s),'n')
+ },
+ 'Brook trout'(p,x,z,s,d,v){
+  // A mayfly dips too low. Up it goes, and the fly is gone.
+  let up=ease(v,.4,.5)-ease(v,.56,.72),got=v>.49,u=x+d*(13+round(sin(T*2)*3)*!got)*s,w=z-(21-abs(sin(T*3))*3)*s;
+  if(!got){rect(u-s,w,3*s,s,'k');for(let e of [-1,1])alpha(.8,()=>rect(u+e*s,w-(sin(T*26)>0?2:1)*s,s,2*s,'w'))}
+  swish(p,x+d*round(up*3)*s,z-round(up*15)*s,s,d,up>0);if(got&&v<.75){let f=(v-.49)/.26;alpha(1-f,()=>{for(let e of [-1,1])rect(x+d*13*s+e*(3+f*14)*s,z-18*s,4*s,max(1,s*.5),'w')})}
+  if(v>.78)spr('heart',x,z-15*s)
+ },
+ 'Windermere charr'(p,x,z,s,d,v){
+  // Water fleas hop about in the open lake, and it picks them off.
+  let n=7,left=n-floor(ease(v,.15,.9)*n);for(let j=0;j<left;j++){let u=x+d*(14+j*4.2)*s-d*ease(v,.15,.9)*4*s,w=z+(sin(T*3+j*2)*3-abs(sin(T*5+j))*3+j%3*3-3)*s;rect(u,w,s,s,'h');rect(u-d*s,w-s*.5,max(1,s*.5),max(1,s*.5),'o')}
+  swish(p,x+d*round(max(0,sin(v*Math.PI*14))*3)*s,z+round(sin(T*2))*s,s,d,true)
+ },
+ 'Bull trout'(p,x,z,s,d,v){
+  // The current pours past. It leans in and holds its place, then gains a little.
+  let on=min(1,v*5,(1-v)*5);for(let j=0;j<12;j++){let f=(T*1.3+j/12)%1;alpha(on*.75*sin(f*Math.PI),()=>rect(x+d*(28-f*56)*s,z+(j*11%27-13)*s,(5+j%3*2)*s,max(1,s*.5),j%3?'x':'w'))}
+  swish(p,x+d*round(ease(v,.2,.8)*10-4+sin(T*6)*.8)*s,z+round(sin(T*3)*.7)*s,s,d,true)
+ },
+ 'American eel'(p,x,z,s,d,v){
+  // Up a wet wall it goes, a wriggle at a time, with water running down beside it.
+  d=x>X?-1:1;let up=ease(v,.15,.75),u=x+d*5*s;for(let j=0;j<5;j++){rect(u+(j%2?0:d*s)-(d<0?8*s:0),z+(9-j*7)*s-6*s,9*s,7*s,j%2?'A':'B');rect(u+(j%2?0:d*s)-(d<0?8*s:0),z+(9-j*7)*s-6*s,9*s,s,'C')}
+  for(let j=0;j<5;j++)alpha(.8,()=>rect(u-d*s,z+((T*16+j*7)%35-25)*s,s,3*s,j%2?'u':'w'));
+  ctx.save();ctx.translate?.(x+d*round((1-up)*-6+up*3)*s,z-round(up*13-4)*s);ctx.rotate?.(-d*min(1,up*4)*.95);petSprite(p,0,round(sin(T*8))*(up<1)*s,s,d<0);ctx.restore()
+ },
+ 'Japanese eel'(p,x,z,s,d,v){
+  // A big sleepy fish has it. First a tail, then the rest, and away.
+  d=x>X?-1:1;let out=ease(v,.12,.72),gone=ease(v,.8,1),bx=x-d*13*s,dark=Object.fromEntries(keys(P).map(k=>[k,'#1d4a5c']));
+  alpha(.85*(1-gone),()=>spr('Perch',bx-d*12*s,z-s,s+1,d<0,dark));
+  ctx.save();ctx.beginPath();d>0?ctx.rect(bx+9*s,z-30*s,90*s,60*s):ctx.rect(bx-99*s,z-30*s,90*s,60*s);ctx.clip();
+  swish(p,x+d*round(out*17-17+gone*6)*s,z+round(sin(T*10)*(out<1))*s,s,out<1?-d:d,true);ctx.restore();
+  if(out>.05&&out<1)for(let j=0;j<2;j++)bubble(bx+d*(12+j*4)*s,z-(8+T*9%9+j*3)*s,1+j);if(gone>.3)txt('!',bx,z-15*s,'w')
+ },
+ 'Longfin eel'(p,x,z,s,d,v){
+  // A slow wave runs all the way down the fin on its back.
+  let on=min(1,v*5,(1-v)*5),rows=sprites['Longfin eel'];
+  for(let i=2;i<17;i++){let top=rows.findIndex(r=>r[i]!=='.'),h=(1.2+(1+sin(i*.8-T*5))*1.5)*on;rect(x+d*(i-10.5)*s-s/2,z+(top-5.5-h)*s,s,(h+1)*s,i%2?'#8a7058':'#b39a78')}
+  petSprite(p,x,z,s,d<0);if(on===1)for(let j=0;j<3;j++){let f=(T*.7+j/3)%1;alpha(.5*(1-f),()=>rect(x-d*(11+f*10)*s,z-(4-j*3)*s,3*s,max(1,s*.5),'w'))}
  }
 });

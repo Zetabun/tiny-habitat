@@ -30,7 +30,7 @@ function run(){
  const friend=(k,name='Fern',days=9,o={})=>({name,kind:k,coat:0,gender:'Male',trait:'Calm',stats:[5,5,5,5,5],gen:0,seed:31,at:clock-days*DAY,days:12,...o});
  const half=()=>.5,told=()=>{(state.intro??={}).post=clock};
  // Every species has its own words, a place, and something to stand beside. Nothing is too long for the page.
- assert.deepEqual(keys(wildLife).sort(),[...kinds].sort(),'every species has a story');
+ assert.deepEqual(keys(wildLife).filter(k=>!breedNames.includes(k)).sort(),[...kinds].sort(),'every species has a story');
  for(let k of kinds){let w=wildLife[k];assert(w.length===6&&sprites[w[1]],k);for(let s of [w[2],w[3],w[5]])assert(!/undefined|  /.test(s)&&/[.!]$/.test(s),k+s)
   for(let c of [0,1,2])for(let s of [0,1,2,3]){let q={c,s,at:clock,k:1,f:friend(k,'Bartholomew1')},line=newsWords(q);assert(!line.includes('NAME')&&wrap(line,160).length<=3,[k,line,wrap(line,160).length].join())}}
  for(let k of keys(keepsakeList)){assert(sprites[k]&&wrap(keepsakeList[k][2],160).length<=3,k);assert(!crowGifts[k]&&furnishings[k][1]===0&&giftOnly.includes(k),k);assert(sprites[k][0].length<=16,k)}

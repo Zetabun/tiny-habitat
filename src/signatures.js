@@ -60,7 +60,19 @@ const signatures={
  'Blackside dace':{name:'Grazes on a stone',at:['cobbles','rock','slab','riverstones'],hint:'Give it cobbles, a rock or a flat slab.',fact:'It eats mostly algae, the green film that grows on stones.'},
  'Alpine bullhead':{name:'Hunts along the bed',hint:'It needs nothing special. Watch it at night.',fact:'It hunts at night, but by day in the dark Arctic winter.'},
  'Mottled sculpin':{name:'Turns upside down',only:'Female',at:['riverstones','slab','driftwood'],hint:'Only females do this. Give her den stones or a slab.',fact:'She flips over to stick her eggs to the roof of the nest.'},
- 'Lez bullhead':{name:'Stands its ground',hint:'It needs nothing special. Watch it when it is awake.',fact:'It guards a small patch of river and chases others away.'}
+ 'Lez bullhead':{name:'Stands its ground',hint:'It needs nothing special. Watch it when it is awake.',fact:'It guards a small patch of river and chases others away.'},
+ Ruffe:{name:'Puts its spines up',hint:'It needs nothing special. Watch it when it is awake.',fact:'When something grabs it, it goes stiff and lifts every sharp spine.'},
+ 'Yellow perch':{name:'Joins the school',hint:'It needs nothing special. Watch it when it is awake.',fact:'Yellow perch swim in schools, and look for food together.'},
+ Asprete:{name:'Home under its stone',at:['riverstones','slab','cobbles'],hint:'Give it den stones, a slab or cobbles.',fact:'It hunts at night, and is back under the same stone by morning.'},
+ Tench:{name:'Feels about in the mud',at:['sand','gravel'],hint:'Leave some sand or gravel clear for it.',fact:'A short feeler at each corner of its mouth helps it find food.'},
+ Goldfish:{name:'Turns wild again',hint:'It needs nothing special. Watch its colour.',fact:'When pet goldfish breed in the wild, later ones can turn olive again.'},
+ 'Gengoro-buna':{name:'Sieves the water',hint:'It needs nothing special. Watch for a wide open mouth.',fact:'Its gills hold around 100 fine combs that catch tiny floating plants.'},
+ 'Brook trout':{name:'Snaps up an insect',hint:'It needs nothing special. Watch it when it is awake.',fact:'It eats water insects of every age, from grub to grown fly.'},
+ 'Windermere charr':{name:'Hunts water fleas',hint:'It needs nothing special. Watch it when it is awake.',fact:'It feeds far from the shore, where the other fish seldom go.'},
+ 'Bull trout':{name:'Swims upstream',hint:'It needs nothing special. Watch it when it is awake.',fact:'Some live in big rivers, then swim up small streams to breed.'},
+ 'American eel':{name:'Climbs a wet wall',at:['rock','driftwood','slab'],hint:'Give it a rock, a slab or driftwood to climb.',fact:'Young ones can climb a wall with just a trickle of water on it.'},
+ 'Japanese eel':{name:'Escapes tail first',hint:'It needs nothing special. Watch it at night.',fact:'A young one that is swallowed can slip out through the gills, tail first.'},
+ 'Longfin eel':{name:'Ripples its long fin',hint:'It needs nothing special. Watch it at night.',fact:'The fin on its back starts much further forward than the one below.'}
 };
 const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13,rotlog:13,hazel:12,tinsheet:11};
 // A habit's own name, or one of the two that every kind shares.
@@ -160,5 +172,5 @@ function signArt(t,m,x,z,s){
 // A nudge towards a habit nobody has seen yet, for anyone at home in this tank.
 function signTip(t){
  let p=[t.pet,t.mate].find(a=>a?.name&&signatureOf(a)&&!seenSign(idOf(a))&&(a.breed||state.known.length>2));if(!p)return [];
- return [['A '+kindOf(p).toLowerCase()+' has a habit all its own. Tap here for a clue.',()=>{detail=idOf(p);leafPage=photoIndex=0;show('detail')}]]
+ return [['A '+lowName(kindOf(p))+' has a habit all its own. Tap here for a clue.',()=>{detail=idOf(p);leafPage=photoIndex=0;show('detail')}]]
 }

@@ -1,7 +1,7 @@
 // How well a home suits a critter, what it needs, and advice.
 // Walks through the habitat of the critter waiting in the carrier, one step at a time.
 function homeStep(t,c,p,get){
- let k=p.kind,own=p.name||'your '+k.toLowerCase(),who=own[0].toUpperCase()+own.slice(1),floorTiles=t.cells.filter(a=>loamy(a)&&!a.w&&a.ref==null).length,plot=t.cells.some(a=>loamy(a)&&!a.o&&a.ref==null);
+ let k=p.kind,own=p.name||'your '+lowName(k),who=own[0].toUpperCase()+own.slice(1),floorTiles=t.cells.filter(a=>loamy(a)&&!a.w&&a.ref==null).length,plot=t.cells.some(a=>loamy(a)&&!a.o&&a.ref==null);
  if(eggFits(t,k))return ['This home is ready for '+own+'! Tap here to move it in.',()=>openCritter(p,1)];
  if(isFish(k)!==!!t.water)return [t.water?who+' needs a dry tank. Tap here to drain this one.':who+' lives under water. Tap here to turn this into a water tank.',openWaterTank];
  if(t.water&&isSea(k)!==!!t.salt)return [who+(t.salt?' needs fresh water. Tap here to change this tank back.':' needs seawater. Tap here to make some.'),openSeaTank];

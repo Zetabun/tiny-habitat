@@ -97,8 +97,8 @@ function meetFriend(f){
  greetFriend(q)
 }
 function friendSays(q){
- let f=q.f,w=wildLife[baseOf(f.kind)],nap=asleepNow(f),name=f.name;
- if(!name)return q.n>1?'One of '+q.n+' '+plural(kindOf(f).toLowerCase(),q.n)+' you have let go here.':'You let this one go without a name. It is doing well.';
+ let f=q.f,w=lifeOf(f),nap=asleepNow(f),name=f.name;
+ if(!name)return q.n>1?'One of '+q.n+' '+plural(lowName(kindOf(f)),q.n)+' you have let go here.':'You let this one go without a name. It is doing well.';
  return nap==='nap'?name+' is asleep. It comes out '+(profileOf(f.kind).nocturnal?'at night.':'by day.'):(nap||seasonOf()===3?w[3]:w[2]).replaceAll('NAME',name)
 }
 function daysFree(at){let n=floor((now()-at)/DAY);return n<1?'Free since today':'Free for '+n+(n===1?' day':' days')}

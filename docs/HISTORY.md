@@ -2,6 +2,24 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 108 · Twelve more fish
+
+Perch, crucian carp, Arctic char and eels had one kind each. They now have four, like the other fish (`sprites.js`, `real-life-data.js`, `signatures.js`, `fish-habits.js`).
+
+- **Where they go.** `breeds` grew at its end, so the numbers of older kinds and cards did not move. Each kind has a card and each group a card for all four. The sets of rare plants and water plants are still last.
+- **`lowName`.** Use it for a name inside a sentence. It keeps the capital of a place, as in American eel or Arctic char. `toLowerCase` does not.
+- **The Kinds page** shows `SORTTABS` groups at a time, with arrows that go round. `openSorts(kind)` opens at the right five. More groups need no new layout.
+- **Two close maps**, `asia` and `newzealand`, and a country code for Taiwan, which goes last in `mapCodes`. `tools/maps.py` makes them all.
+- **Eels never pair**, whatever the kind. Skip them in a check of pairs. `lonerFacts` has a story for each: the Sargasso Sea for the European and American eel (an American one with a tag swam 2,400 km there: Nature Communications 2015), west of the Mariana Islands just before a new moon for the Japanese eel (Tsukamoto and others, PLoS ONE 2014 and Nature Communications 2011), and a place nobody has found for the longfin (Department of Conservation, NIWA).
+- **Goldfish.** A pet goldfish let go does harm, and its page says so. The release page therefore gives it a closed pond and repeats the warning.
+- **Words that belong to one kind.** Lines written for a group were often true only of its first kind. `kindSays` holds what a kind says about itself, and `wildLife` can have a row for a kind that lives somewhere else (`lifeOf`). Read every shared line again when a group gains a kind.
+- **Dark fish.** A coat only colours the letters in `palette`, so a dark species needs `j`, `l` and `m` with its own `tints`, not `b` and `c`.
+- **Statuses, as published.** British list of 2023, from the GB Red List data of June 2026: ruffe and tench, Least Concern. Red List: yellow perch LC 2013, goldfish LC 2013, brook trout LC 2024, bull trout VU 1996 (still the one shown), longfin eel EN 2019 (T197276A154802213), gengoro-buna EN 2019 (T166137A210023750), Japanese eel EN 2020 (T166184A176493270), American eel EN 2023 (T191108A129638652), asprete CR 2024 (T19740A137285480), Windermere charr CR 2024 (T135427A137332975).
+- **Sources: perch group.** Ruffe: Canal & River Trust, Penn State Sea Grant, Freshwater Biological Association. Yellow perch: US Fish and Wildlife Service and the wildlife agencies of Wisconsin, Minnesota, West Virginia and Michigan. Asprete: LIFE 99 NAT/RO/006429, Agent Green, and Romania Insider for the counts of 2022, 2025 and 2026.
+- **Sources: carp group.** Tench: The Wildlife Trusts, Wisconsin Sea Grant. Goldfish: Ontario's Invading Species Awareness Program, and PNAS 2020 on a thousand years of breeding. Gengoro-buna: National Museum of Nature and Science in Tokyo, Lake Biwa Environmental Research Institute.
+- **Sources: char group.** Brook trout: Eastern Brook Trout Joint Venture, US Geological Survey, Connecticut, Michigan and Virginia. Windermere charr: Freshwater Biological Association, UK Centre for Ecology & Hydrology, Frost 1977, Baroudy. Bull trout: US Fish and Wildlife Service, Washington Department of Fish and Wildlife.
+- **Sources: eels.** American: US Fish and Wildlife Service, National Park Service. Japanese: Hasegawa and others 2024 in Current Biology (young eels back out of a fish's stomach, tail first), a study of 597 wild eels for the sizes, Nippon.com for the catch of young eels. Longfin: Department of Conservation and NIWA in New Zealand.
+
 ## Phase 107 · Gravel colours and gentle fish care
 
 Asked for together: gravel in other colours, gravel that needs a clean now and then, and other everyday fish care (`fish-care.js`).

@@ -47,7 +47,7 @@ function eggCall(){
 function eggHint(t){
  if(t.brood)return ['There is an egg in the nest! '+(state.incubator?'Tap here to take it to the incubator.':'It needs an incubator. Tap here to see.'),()=>show('newegg')];
  let q=eggCall();if(!q)return null;
- let k=q.e.child.kind.toLowerCase();
+ let k=lowName(q.e.child.kind);
  if(q.s.full)return ['The '+k+' egg is ready to hatch, but the carrier is full. Tap here to make room.',()=>show('carrier')];
  if(!q.s.on)return ['The '+k+' egg '+eggWoe(q.e,q.s)+'. Tap here to look after it.',()=>openIncubator(q.i)];
  return floor(T/10)%2?null:['The '+k+' egg is ready to be '+(isFish(q.e.child.kind)?'fanned':'turned')+'. Tap here to open the incubator.',()=>openIncubator(q.i)]
@@ -98,7 +98,7 @@ function returnEgg(t){
 function hatchEgg(t,n){
  let kind=t.egg.kind;delete t.egg;t.nursery=false;t.plan={kind,egg:true,critter:{...rollCritter(kind),grown:false,aged:0}};arrive(t,n);
  hatchCount(t.pet);t.pet.hatched=true;thought(t.pet,n,'I hatched from a wild egg!','heart');
- historyEvent(t,n,'heart','The '+kind.toLowerCase()+' egg hatched!')
+ historyEvent(t,n,'heart','The '+lowName(kind)+' egg hatched!')
 }
 // Fish eggs are a clump of clear beads, each with a tiny eye.
 const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x','o','r','f'][kinds.indexOf(k)];
@@ -251,7 +251,7 @@ function newEggView(){
  for(let i=0;i<10;i++){let q=i*.628+T*.2;for(let r=24;r<90;r+=2)alpha(.2,()=>rect(X+cos(q)*r,y+36+sin(q)*r*.8,2,2,'w'))}
  if(fish){riverScene(x+3,y+4,164,71,false,k);if(k==='Seahorse')pouchDad(t,X,y+35);else{wetNestArt(k,X,y+58,2);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+(bedFish.includes(k)?64:46),2);let dad=fanning(t);if(dad)fishArt(dad,X+38+round(sin(T*1.3)*2),y+(bedFish.includes(k)?64:48),1.5,true,false,true)}}
  else{oval(X,y+80,96,17,'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+80,3,70+i);spr('nest',X,y+57,3);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+37,3)}ctx.restore();
- textBlock(fish?nestFacts[k]:!w?'The nest keeps this '+k.toLowerCase()+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+k.toLowerCase()+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
+ textBlock(fish?nestFacts[k]:!w?'The nest keeps this '+lowName(k)+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+lowName(k)+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
  [['lamp','Set the warmth its kind likes best.'],['drop',fish?'Give it fresh water, so it can breathe.':'Mist it so the shell never dries out.'],[fish?'breeze':'turnEgg',near?(fish?'Fan':'Turn')+' it gently. This one will hatch in about an hour.':(fish?'Fan':'Turn')+' it three times for a stronger baby.']].forEach(([icon,line],i)=>{
  let v=y+122+i*29;frame(x,v,170,28,'w','d','g');spr(icon,x+15,v+13);let n=wrap(line,134).length;textBlock(line,x+30,v+14-n*5,134,'b','left',10)
  });

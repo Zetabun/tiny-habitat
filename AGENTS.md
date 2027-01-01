@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.7.0 · Phase 105 · 1 January 2027
+Game version 1.8.0 · Phase 108 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -23,7 +23,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `newPieces` `showRank` | Phase 79, Phase 38.1 | phase790 phase381 phase5 check phase4 |
-| Decorations, castles, rewards, gravel, fish care | decorations fish-care store hideouts | `decorPieces` `decorPrizes` `locked` `gravelLook` `ageBed` `dueJobs` | Phase 106, Phase 107 | phase1060 phase1070 phase510 phase720 |
+| Decorations, rewards, gravel, fish care | decorations fish-care store hideouts | `decorPieces` `decorPrizes` `locked` `gravelLook` `ageBed` `dueJobs` | Phase 106, Phase 107 | phase1060 phase1070 phase510 phase720 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
 | Themed sets, home rewards, tank coins | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
 | Today board (pays nothing), what a tank needs, hints | today habitat-fit hints | `boardRows` `boardPick` `homeStep` `basicsView` `bayFit` `eggNeeds` | Phase 104.1, Phase 94 | phase1041 phase940 phase19 phase492 |
@@ -54,7 +54,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30 | phase250 phase300 phase241 |
 | Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `weekStep` `visitorsOut` `giveStamp` `tripView` `goalsView` | Phase 54, Phase 53 | phase540 phase530 |
 | Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `buyIncubator` `hatchCup` `raise` | Phase 74, Phase 48, Phase 31, Phase 32 | phase81 phase9 phase310 phase320 phase330 phase480 |
-| Species with four kinds | sprites time traits conservation | `breeds` `kindOf` `rollBreed` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
+| Species with four kinds | sprites time traits conservation | `breeds` `lowName` `rollBreed` `sortsView` | Phase 108, Phase 50, Phase 38 | phase1080 phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
 | Reserve, walking it, notices, habitat work | real-life-data reserve conservation reserve-land reserve-walk | `notices` `releaseResident` `countsFor` `doWork` `paintLand` `castLand` | Phase 103, Phase 10, Phase 41 | phase1030 phase10 phase14 phase410 |

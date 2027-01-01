@@ -149,7 +149,8 @@ const seaPlants=['wrack','sealettuce','kelp','dulse','coralweed'],seaOnly=[...se
 const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g==='coir',layable=k=>grounds.includes(k);
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
 const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton',
- 'Ninespine stickleback':'duckweed','Greek stickleback':'crowfoot','Brook stickleback':'driftwood','Swamp minnow':'duckweed','Fathead minnow':'riverstones','Blackside dace':'slab','Alpine bullhead':'cobbles','Mottled sculpin':'slab','Lez bullhead':'rock'};
+ 'Ninespine stickleback':'duckweed','Greek stickleback':'crowfoot','Brook stickleback':'driftwood','Swamp minnow':'duckweed','Fathead minnow':'riverstones','Blackside dace':'slab','Alpine bullhead':'cobbles','Mottled sculpin':'slab','Lez bullhead':'rock',
+ Ruffe:'slab','Yellow perch':'crowfoot',Asprete:'riverstones',Tench:'hornwort',Goldfish:'pondweed','Gengoro-buna':'duckweed','Brook trout':'cobbles','Windermere charr':'rock','Bull trout':'driftwood','American eel':'rock','Japanese eel':'riverstones','Longfin eel':'driftwood'};
 function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
 function propArt(k,x,y,i){
  if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));

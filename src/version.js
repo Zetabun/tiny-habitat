@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.7.0';
+const VERSION='1.8.0';
 const CHANGES=[
+ ['1.8.0','Twelve new fish',[
+  'Perch, crucian carp, Arctic char and eels now come in four kinds each.',
+  'Meet the goldfish, the brook trout, the longfin eel and nine more, each a real species.',
+  'Every one has its own card, map, facts and habit. Four new cards are for full sets.',
+  'The Kinds page shows five groups at a time. Use the arrows to see the rest.']],
  ['1.7.0','Gravel colours and fish care',[
   'Eight new gravel colours, in Decor. Buy one once and use it in every tank.',
   'Water tanks have three new jobs: a dusty bed, a busy filter and old leaves.',

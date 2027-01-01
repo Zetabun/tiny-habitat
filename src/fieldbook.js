@@ -204,7 +204,7 @@ function residentSheet(t,p){
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just moved in'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');
  txt(sub,cx,y+28,'c');if(p.moonlit){txt(within('Moonlit '+kindOf(p),kindOf(p)),cx,y+41,'z');moonLink(cx,y+37)}else lookLink(p,within(coats[p.coat]+' '+kindOf(p),kindOf(p)),cx,y+41);p.moonlit?lookLink(p,stage(p)+' / '+p.trait,cx,y+53):txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
- textBlock(p.hatched&&!p.parents?'Your '+p.kind.toLowerCase()+' hatched from a wild egg!':'Your '+p.kind.toLowerCase()+' has settled in.',X,y+78,150);
+ textBlock(p.hatched&&!p.parents?'Your '+lowName(p.kind)+' hatched from a wild egg!':'Your '+lowName(p.kind)+' has settled in.',X,y+78,150);
  // What makes this one special. Each fact says what it is about.
  frame(X-86,y+101,172,76,'w','d','g');
  let row=(v,name,s,note)=>{txt(name,X-78,v,'c','left');if(s)txt(s,X+78,v,'j','right');txt(note,X-78,v+12,'b','left')};
@@ -273,4 +273,4 @@ function freshName(p){
  first=p.moonlit&&seed%5<3?moonlitNames:seed%5<2?own:petNames,turn=l=>{let i=floor(seed/5)%l.length;return[...l.slice(i),...l.slice(0,i)]},all=[...turn(first),...turn(petNames),...turn(own)];
  return all.find(s=>!used.has(s))||all.find(s=>!now.includes(s))||own[0]
 }
-function rename(p,stay){askName({title:'Name your '+p.kind.toLowerCase(),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:ideasFor(p).filter(s=>!namedNow(p).includes(s)),done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}
+function rename(p,stay){askName({title:'Name your '+lowName(p.kind),kind:p.kind,text:p.name||freshName(p),max:12,allow:/[A-Za-z0-9 '-]/,ideas:ideasFor(p).filter(s=>!namedNow(p).includes(s)),done:s=>{p.name=s;entry(p);if(stay)return;dismiss();meetPair(tank())}})}

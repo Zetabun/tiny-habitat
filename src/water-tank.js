@@ -320,7 +320,7 @@ const fishMet=(s=state)=>s.known.filter(isFish).length,fishWaits=()=>state.tanks
 // Where it could go: an empty tank, then a bay without a tank. A tank that is half built for somebody else is left alone.
 function fishHome(){
  let p=fishWaits();if(!p||firstShop())return null;
- let bare=state.tanks.findIndex(t=>!large(t)&&!t.sun&&!t.pet&&!t.gone&&!t.plan&&!t.egg&&!t.cells.some(a=>a.o||a.g)),who=p.name||'Your '+p.kind.toLowerCase(),bay=smallTanks().length;
+ let bare=state.tanks.findIndex(t=>!large(t)&&!t.sun&&!t.pet&&!t.gone&&!t.plan&&!t.egg&&!t.cells.some(a=>a.o||a.g)),who=p.name||'Your '+lowName(p.kind),bay=smallTanks().length;
  if(bare>=0)return {p,s:who+' needs a water tank. '+bayName(bare)+' is empty.',go:()=>{changeView('home',bare);openWaterTank()}};
  if(bay<state.slots)return {p,s:who+' needs a water tank. Bay '+(bay+1)+' has room.',go:()=>openBay(bay)};
  return null

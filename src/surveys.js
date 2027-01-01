@@ -6,8 +6,9 @@ const SURVEYPAY=12,SURVEYDAY=3,AGAINPAY=20,SURVEYMAX=60,SURVEYGAP=3*DAY,SURVEYHE
 const bodySizes={Woodlouse:[110,170,1],Snail:[260,330],Cricket:[170,230],Ladybird:[50,80],Frog:[600,1000,1],'Sand lizard':[1400,1900,1],Butterfly:[600,750],Hedgehog:[2000,2600],Newt:[1100,1500,1],Firefly:[150,250],'Field mouse':[800,1100],Toad:[800,1300,1],Spider:[80,160],Gecko:[1100,1500,1],'Hermit crab':[200,400,1],Scorpion:[350,450],Axolotl:[2150,2450,1],Earthworm:[1400,2500,1],
  Stickleback:[400,700,1],Minnow:[400,1000,1],Bullhead:[800,1200,1],Perch:[1500,2500,1],'Crucian carp':[1700,2100,1],'Arctic char':[2500,4500,1],Eel:[4600,7000,1],'Shore crab':[450,800,1],'Beadlet anemone':[150,500,1],Shanny:[800,1600,1],Starfish:[1000,3000,1],Lumpsucker:[2500,5000,1],Seahorse:[800,1500,1],'Stag beetle':[350,750],'Hazel dormouse':[600,900],'Slow worm':[4000,5000],'Leopard slug':[1000,2000],
  'Garden spider':[100,180],'Wasp spider':[150,180],'Zebra spider':[60,70],'Common lizard':[1000,1500,1],'Wall lizard':[1500,2000,1],'Green lizard':[2700,4000,1],'Small tortoiseshell':[450,620],'Large blue':[380,520],Swallowtail:[860,940],'Pool frog':[600,900,1],'Tree frog':[300,500,1],'Moor frog':[550,600,1],
- 'Ninespine stickleback':[500,900,1],'Greek stickleback':[350,500,1],'Brook stickleback':[500,800,1],'Swamp minnow':[500,950,1],'Fathead minnow':[400,700,1],'Blackside dace':[500,800,1],'Alpine bullhead':[800,1000,1],'Mottled sculpin':[600,900,1],'Lez bullhead':[350,600,1]};
-const maleSizes={'Wasp spider':[40,50],Eel:[3000,4500,1],Firefly:[150,180]};
+ 'Ninespine stickleback':[500,900,1],'Greek stickleback':[350,500,1],'Brook stickleback':[500,800,1],'Swamp minnow':[500,950,1],'Fathead minnow':[400,700,1],'Blackside dace':[500,800,1],'Alpine bullhead':[800,1000,1],'Mottled sculpin':[600,900,1],'Lez bullhead':[350,600,1],
+ Ruffe:[1000,1500,1],'Yellow perch':[1000,1900,1],Asprete:[1000,1200,1],Tench:[2500,4500,1],Goldfish:[1300,2500,1],'Gengoro-buna':[3000,4000,1],'Brook trout':[1500,2500,1],'Windermere charr':[2200,3600,1],'Bull trout':[3000,5000,1],'American eel':[5000,9000,1],'Japanese eel':[4500,9000,1],'Longfin eel':[6000,12000,1]};
+const maleSizes={'Wasp spider':[40,50],Eel:[3000,4500,1],'American eel':[3000,4500,1],'Japanese eel':[4100,6600,1],'Longfin eel':[4500,7500,1],Firefly:[150,180]};
 // Beetles and butterflies are full size as soon as they have wings.
 const winged=k=>['Butterfly','Ladybird','Firefly'].includes(baseOf(k)),sizeWord=k=>baseOf(k)==='Butterfly'?'Wings':['Snail','Shore crab'].includes(k)?'Shell':k==='Beadlet anemone'?'Width':'Length';
 const surveyBook=()=>state.surveys??={n:0,met:0,day:'',today:0,paid:0,next:1,list:[],seen:{},help:[]};
@@ -140,7 +141,7 @@ function surveyNewsView(){
  btn(isNew?'Later':'Done',x,y+256,170,25,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // A full carrier is the best time to count somebody.
-function surveyTip(){let p=introOpen('survey')&&carried().length>=CARRIER-1&&carried().find(p=>canSurvey(p)&&noHome(p));return p?[['Your carrier is nearly full. Tap here to survey '+(p.name||'your '+kindOf(p).toLowerCase())+' and let it go.',()=>openSurvey(p)]]:[]}
+function surveyTip(){let p=introOpen('survey')&&carried().length>=CARRIER-1&&carried().find(p=>canSurvey(p)&&noHome(p));return p?[['Your carrier is nearly full. Tap here to survey '+(p.name||'your '+lowName(kindOf(p)))+' and let it go.',()=>openSurvey(p)]]:[]}
 function validSurveys(s,num){
  let a=s.surveys,nat=x=>Number.isSafeInteger(x)&&x>=0;if(a==null)return true;
  return typeof a==='object'&&!Array.isArray(a)&&['n','met','today','next'].every(k=>nat(a[k]))&&nat(a.paid)&&a.paid<=surveySteps.length&&typeof a.day==='string'&&a.day.length<=20&&

@@ -403,7 +403,7 @@ function newTankView(){
  rect(X-84,y+70,168,3,'f');rect(X-84,y+73,168,7,'d');rect(X-84,y+80,168,3,'b');
  alpha(.55+.25*sin(T*3),()=>{for(let i=0;i<124;i+=8){rect(l+i,y+12,5,2,'u');rect(l+i,y+68,5,2,'u')}for(let i=0;i<58;i+=8){rect(l,y+12+i,2,5,'u');rect(l+123,y+12+i,2,5,'u')}});
  frame(X-13,y+28,26,26,'y','j','m',3);rect(X-7,y+39,14,3,'j');rect(X-1,y+33,3,14,'j');
- textBlock(fish?'This bay is yours. '+(fish.name||'Your '+fish.kind.toLowerCase())+' is waiting for a tank full of water. It could go here!':p?'This bay is yours. Put a tank here and it could be a home for your '+p.kind.toLowerCase()+'.':'This bay is yours. All it needs is an empty tank.',X,y+92,160,'b');
+ textBlock(fish?'This bay is yours. '+(fish.name||'Your '+lowName(fish.kind))+' is waiting for a tank full of water. It could go here!':p?'This bay is yours. Put a tank here and it could be a home for your '+lowName(p.kind)+'.':'This bay is yours. All it needs is an empty tank.',X,y+92,160,'b');
  frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+70-tw(''+TANK),y+137);txt(TANK,X+78,y+133,'b','right');
  txt('You have',X-77,y+148,'c','left');spr('coin',X+70-tw(''+state.coins),y+152);txt(state.coins,X+78,y+148,short>0?'r':'j','right');
  if(short>0){

@@ -27,7 +27,7 @@ function critterView(){
  if(first)return;
  btn('Carrier',X-85,y+250,84,26,()=>show('carrier'),'gold','carrier');
  if(canSurvey(p)){btn('Survey',X+1,y+250,84,26,()=>openSurvey(p),'green','notepad');return}
- btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+p.kind.toLowerCase())+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
+ btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+lowName(p.kind))+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
 }
 // Nowhere to live yet: every bay is open and full, and nobody at home could pair with it.
 const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));

@@ -20,14 +20,14 @@ function boardRows(){
  let mess=tanks.filter(a=>dueJobs(a.t).length&&!a.t.egg);if(mess.length){let c=mess.reduce((s,a)=>s+dueJobs(a.t).length,0),v=mess.length;add('need','brush',c+(c>1?' things':' thing')+' to tidy up in '+(v>1?v+' tanks':petName(mess[0].t.pet||{name:'one tank'})+(mess[0].t.pet?'\'s tank':''))+'.',atTank(mess[0].i))}
  // Things that wait, and never spoil.
  let bye=first(a=>a.k==='Goodbye');if(bye){let p=residents(bye.t).find(a=>a.farewell);add('wait','leaf',petName(p)+' is ready to go back to the wild.',atTank(bye.i,()=>{if(leadShoal(bye.t,p))show('farewell')}))}
- let named=first(a=>a.k==='New'&&a.t.pet&&!a.t.pet.name);if(named)add('wait','heart','Your new '+kindOf(named.t.pet).toLowerCase()+' needs a name.',atTank(named.i,()=>show('pet')));
- let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+baby.kind.toLowerCase()+' has hatched!',()=>meetBaby(baby));
+ let named=first(a=>a.k==='New'&&a.t.pet&&!a.t.pet.name);if(named)add('wait','heart','Your new '+lowName(kindOf(named.t.pet))+' needs a name.',atTank(named.i,()=>show('pet')));
+ let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+lowName(baby.kind)+' has hatched!',()=>meetBaby(baby));
  if(trapReady()&&open('Map'))add('wait','basketTrap',w.set.kind?'Something is in your trap!':'Your trap is ready to check.',openForest);
  if(caller()>=0&&open('Counter'))add('wait','caller','Someone is waiting at the counter.',visitCounter);
  let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet||nest.t.gone?.pet||{})+'\'s nest!',atTank(nest.i,()=>show('newegg')));
  else if(egg)add('wait','shellEgg',egg.s.full?'An egg is ready to hatch, but the carrier is full.':!egg.s.on?'An egg in the incubator needs you.':'An egg is ready to be '+(isFish(egg.e.child.kind)?'fanned':'turned')+'.',egg.s.full?()=>show('carrier'):()=>openIncubator(egg.i));
  let fin=open('Carrier')&&fishHome();if(fin)add('wait','waterTank',fin.s,fin.go);
- let guest=!fin&&carried().find(p=>!p.fresh&&!noHome(p));if(guest&&open('Carrier'))add('wait','carrier',(guest.name||(/^[aeiou]/i.test(kindOf(guest))?'An ':'A ')+kindOf(guest).toLowerCase())+' in your carrier can move in.',()=>show('carrier'));
+ let guest=!fin&&carried().find(p=>!p.fresh&&!noHome(p));if(guest&&open('Carrier'))add('wait','carrier',(guest.name||(/^[aeiou]/i.test(kindOf(guest))?'An ':'A ')+lowName(kindOf(guest)))+' in your carrier can move in.',()=>show('carrier'));
  let bed=open('Bait')?(state.insects?.beds||[]).findIndex(b=>adultCount(b)):-1;if(bed>=0)add('wait','blueFly','Live bait is ready to collect.',()=>openBed(bed));
  if(open('Garden')&&state.yard){
  if(crowGift())add('wait','crowStand','The crows have left you something.',openYard);
@@ -65,7 +65,7 @@ function boardRows(){
  let calmTank=first(a=>a.t.pet?.name&&!napping(a.t.pet))||first(a=>a.t.pet?.name);if(calmTank)add('try','heart','Sit and watch '+petName(calmTank.t.pet)+'.',atTank(calmTank.i,()=>watchMode(true)));
  // Nothing to do about these but look forward to them. A trap says how long it has been out, never how long is left.
  if(w?.set&&!w.set.ready&&open('Map'))add('way','basketTrap','Trap out for '+elapsedText(max(60000,trapOut(w.set)))+'.',openForest);
- let warm=(state.incubator?.eggs||[]).map((e,i)=>e&&{i,e,s:eggStatus(e)}).filter(a=>a&&a.s.on)[0];if(warm&&!egg)add('way','shellEgg','The '+warm.e.child.kind.toLowerCase()+' egg hatches in '+warm.s.word+'.',()=>openIncubator(warm.i));
+ let warm=(state.incubator?.eggs||[]).map((e,i)=>e&&{i,e,s:eggStatus(e)}).filter(a=>a&&a.s.on)[0];if(warm&&!egg)add('way','shellEgg','The '+lowName(warm.e.child.kind)+' egg hatches in '+warm.s.word+'.',()=>openIncubator(warm.i));
  let pot=open('Garden')&&state.yard?potSpots().find(i=>state.yard.pots?.[i]&&!potReady(i)):null;if(pot!=null&&pot!==false)add('way','plantPot','A plant is growing in the garden.',()=>{openYard();if(pot===FRAMEPOT)openFar();potID=pot;show('potting')});
  let rest=open('Events')&&introOpen('fair')&&fairWait();if(rest)add('way','ribbon','The next open day can be in '+waitWords(rest)+'.',()=>openFair());
  return list

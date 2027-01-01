@@ -67,7 +67,7 @@ const starCards=[
  ['winter','Winter days','snFlake','Find all four winter finds.',s=>seasonGot(3,s),4]
 ];
 // Species with several kinds have a card for each of the others, and one for finding all four. New cards go at the end, so numbers never change.
-const setCards=keys(breeds).map(k=>{let a=k==='Sand lizard'?'lizard':k.toLowerCase();return ['all '+a,'Every '+a,k,'Find all four kinds of '+a+'.',s=>breeds[k].filter(q=>s.sorts?.[q]).length+(s.known.includes(k)?1:0),4]});
+const setCards=keys(breeds).map(k=>{let a=k==='Sand lizard'?'lizard':lowName(k);return ['all '+a.toLowerCase(),'Every '+a,k,'Find all four kinds of '+a+'.',s=>breeds[k].filter(q=>s.sorts?.[q]).length+(s.known.includes(k)?1:0),4]});
 // The eight rare plants of the garden, in the order that rare-plants.js grows them. Their cards come last.
 const plantIds=['marshMarigold','scabious','basilThyme','globeflower','birdsEye','pasqueflower','springGentian','ladysSlipper'],
 plantSet=['rareplants','Rare garden','seedPacket','Bring all eight rare plants into flower. Pressed flowers for your shop come with it.',s=>plantsMet(s),8];

@@ -113,7 +113,7 @@ function climateArt(t,c){
 }
 function climateView(){
  let t=tank();if(!t)return dismiss();
- let c=stats(t),y=modalBox(337,bayName()+' temperature'),x=X-85,p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,who=p&&(p.name||(t.pet?p.kind:'Your '+p.kind.toLowerCase()));
+ let c=stats(t),y=modalBox(337,bayName()+' temperature'),x=X-85,p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,who=p&&(p.name||(t.pet?p.kind:'Your '+lowName(p.kind)));
  frame(x,y,170,130,'w','d','g');thermometer(x+24,y+7,116,c.deg,p&&rangeOf(p.kind,p),2);
  txt(c.deg+'°C',x+52,y+8,off<0?'s':off?'r':'j','left',2);
  txt(!p?'Nobody lives here yet':(p.name?fitName(who,60):off?'':'It')+(!p.name&&off?off<0?'Needs more heat':'Needs it cooler':!t.pet?off<0?' needs heat':off?' needs it cooler':' will like this':off<0?' is too cold':off?' is too warm':' feels fine'),x+52,y+27,off?'r':'j','left');

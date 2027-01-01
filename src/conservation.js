@@ -176,11 +176,16 @@ let sortKind='Spider';
 const sortIds=k=>[k,...breeds[k]],sortsFound=k=>sortIds(k).filter(met).length,
 // Moonlit finds are kept for each kind. The first kind's may be older than the record.
 sortMoon=k=>!!state.sorts?.[k]?.moon||!!breeds[k]&&!!state.log?.[k]?.moonlit&&!sortIds(k).some(q=>state.sorts?.[q]?.moon);
-function openSorts(k=''){let a=baseOf(k);if(breeds[a])sortKind=a;else if(!met(sortKind))sortKind=keys(breeds).find(met)||sortKind;show('sorts')}
+// Five groups at a time, with an arrow at each end for the rest.
+const SORTTABS=5;let sortPage=0;
+function openSorts(k=''){let a=baseOf(k);if(breeds[a])sortKind=a;else if(!met(sortKind))sortKind=keys(breeds).find(met)||sortKind;sortPage=floor(keys(breeds).indexOf(sortKind)/SORTTABS);show('sorts')}
 function sortsView(){
- let y=hubBox(344,'Kinds')-3,k=sortKind,known=met(k),n=sortsFound(k),low=k==='Sand lizard'?'lizard':k.toLowerCase(),x=X-85,dark=c=>Object.fromEntries(keys(P).map(a=>[a,c]));
+ let y=hubBox(344,'Kinds')-3,k=sortKind,known=met(k),n=sortsFound(k),low=k==='Sand lizard'?'lizard':lowName(k),x=X-85,dark=c=>Object.fromEntries(keys(P).map(a=>[a,c]));
+ let pages=Math.ceil(keys(breeds).length/SORTTABS);
+ for(let [e,name] of [[-1,'Earlier kinds'],[1,'More kinds']]){let u=e<0?x:x+151;frame(u,y,19,25,'g','d','h');for(let i=0;i<4;i++)rect(u+9+(e<0?i-2:1-i),y+12-i,1,1+i*2,'b');hit(name,u,y,19,25,()=>{sortPage=(sortPage+e+pages)%pages;chime(520)})}
  keys(breeds).forEach((b,i)=>{
- let wide=170/keys(breeds).length,u=round(x+i*wide),w=round(x+(i+1)*wide)-u-1,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,w,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+w/2,y+12,1,false,met(b)?tints[b]||{}:dark('c'));
+ if(floor(i/SORTTABS)!==sortPage)return;
+ let u=x+20+i%SORTTABS*26,w=25,on=b===k,name=met(b)?b==='Sand lizard'?'Lizard':b:'Mystery '+(i+1);frame(u,y,w,25,on?'#e1f3bc':'y',on?'j':'d',on?'m':'w');spr(b,u+w/2,y+12,1,false,met(b)?tints[b]||{}:dark('c'));
  hit(name+' kinds',u,y,w,25,()=>{sortKind=b;chime(520)})
  });
  sortIds(k).forEach((id,i)=>{
@@ -193,7 +198,7 @@ function sortsView(){
  });
  let v=y+192;frame(x,v,170,48,n>3?'#e1f3bc':'#fff1b2',n>3?'j':'e','w');
  txt(known?n+' of 4 kinds found':'Not found yet',X,v+6,'j');
- textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for a '+low+' may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
+ textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for this one may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
  txt('Pairs must be the same kind.',X,y+244,'c');
  btn('Wildlife map',x,y+255,112,25,()=>show('wild'),'green','leaf');btn('Done',X+29,y+255,56,25,dismiss,'gold')
 }
@@ -204,13 +209,13 @@ function statusView(){
  all.slice(statusPage*10,statusPage*10+10).forEach((k,i)=>{
  let v=y+13+i*24,known=met(k),kin=!known&&baseOf(k)!==k&&met(baseOf(k));frame(X-85,v,170,23,known?'w':'p','d','g');
  petSprite({kind:k,coat:0},X-70,v+12,1,false,known?{}:Object.fromEntries(keys(P).map(c=>[c,'c'])),false);
- let name=known?callKind(k):kin?'Another '+(baseOf(k)==='Sand lizard'?'lizard':baseOf(k).toLowerCase()):'???';txt(name,X-54,v+8,'b','left');let c=known?[redOf(k)[0],redOf(k)[0].replace('ly endangered',''),redList[k][0]].find(a=>tw(a)+tw(name)<=120)||redList[k][0]:'Not found yet',w=tw(c)+10;frame(X+81-w,v+5,w,13,known?redOf(k)[1]:'D','b','w',1);txt(c,X+81-round(w/2),v+8,'k');
+ let name=known?callKind(k):kin?'Another '+(baseOf(k)==='Sand lizard'?'lizard':lowName(baseOf(k))):'???';txt(name,X-54,v+8,'b','left');let c=known?[redOf(k)[0],redOf(k)[0].replace('ly endangered',''),redList[k][0]].find(a=>tw(a)+tw(name)<=120)||redList[k][0]:'Not found yet',w=tw(c)+10;frame(X+81-w,v+5,w,13,known?redOf(k)[1]:'D','b','w',1);txt(c,X+81-round(w/2),v+8,'k');
  hit(k+' status',X-85,v,170,23,()=>openRed(k,'status'))
  });
  btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],Starfish:[80,99,3],Lumpsucker:[59,96,3],Seahorse:[95,99,2],'Stag beetle':[124,62,6],'Hazel dormouse':[133,40,6],'Slow worm':[117,77,6],'Leopard slug':[106,45,6],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],Starfish:[80,99,3],Lumpsucker:[59,96,3],Seahorse:[95,99,2],'Stag beetle':[124,62,6],'Hazel dormouse':[133,40,6],'Slow worm':[117,77,6],'Leopard slug':[106,45,6],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4],Ruffe:[30,83,5],'Yellow perch':[34,87,6],Asprete:[39,91,3],Tench:[29,89,5],Goldfish:[35,83,5],'Gengoro-buna':[31,86,6],'Brook trout':[38,84,5],'Windermere charr':[33,92,3],'Bull trout':[36,88,5],'American eel':[41,86,4],'Japanese eel':[27,90,3],'Longfin eel':[39,89,4]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;
@@ -290,7 +295,7 @@ function noticeView(){
  if(state.reserve){frame(X+65,y+58,20,14,'w','j','m',1);[[0,6],[2,5],[4,5],[6,3],[8,3],[10,0]].forEach(([a,b])=>rect(X+69+a,y+61+b,2,2,'j'));hit('Population graph',X+58,y+55,28,30,()=>openHistory(q))}
  if(q.own){
  frame(X-85,y+92,170,95,known?'#e1f3bc':'w',known?'j':'d','m');
- textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+baseOf(q.kind).toLowerCase()+'. '+(met(baseOf(q.kind))?'Your traps may bring one.':'Find your first '+baseOf(q.kind).toLowerCase()+' and your traps may bring one.'),X,y+100,156,'j');
+ textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+lowName(baseOf(q.kind))+'. '+(met(baseOf(q.kind))?'Your traps may bring one.':'Find your first '+lowName(baseOf(q.kind))+' and your traps may bring one.'),X,y+100,156,'j');
  if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 5 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
  }else{
  txt(done?'It left from a home like this':a?petName(a.p)+' in '+bayName(a.i).toLowerCase():'The home it must leave from',X,y+93,'c');

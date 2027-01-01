@@ -71,7 +71,7 @@ function specialArt(t,m,x,z,s){
 function observe(p,a){
  if(a===2){
  let q=signPage(p),name=signatureOf(p).name;if(q.sign)return;
- q.sign=floor(now());gain('habit');thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+kindOf(p).toLowerCase()+' habit - '+name);fx('win');save();return
+ q.sign=floor(now());gain('habit');thought(p,now(),'Spotted! '+name+'.','book');if(!watching)notify('A '+lowName(kindOf(p))+' habit - '+name);fx('win');save();return
  }
  let page=entry(p);if(!page.seen.includes(a)){page.seen.push(a);thought(p,now(),'Spotted! '+profileOf(p.kind).acts[a]+'.','book');if(!watching)notify('Field book - '+profileOf(p.kind).acts[a]);save()}
 }
@@ -145,6 +145,21 @@ function watchScene(t){
 }
 // The cabinet is drawn as a continuous wooden fixture. Each shelf has a pair of lights.
 const bayCosts=[0,150,400,700,1100,1600];
+// What a kind says when the words of its group would not be true of it. Sources are in docs/HISTORY.md, Phase 108.
+const kindSays={
+ Ruffe:['The two fins on my back are joined into one, with sharp spines.','I look for insects along the bottom.'],
+ 'Yellow perch':['I like to swim in a school, where there are plants.','My mother laid her eggs in one long strand of jelly.'],
+ Asprete:['I live in a fast, clear river, and hide under the stones.','I eat young mayflies. I come back to the same few stones.'],
+ Tench:['I have a tiny feeler at each corner of my mouth.','I like still, weedy water, and I crunch up little snails.'],
+ Goldfish:['My wild family is olive grey. People chose the golden ones.','I eat all sorts: insects, snails, eggs and plants.'],
+ 'Gengoro-buna':['My kind comes from Lake Biwa in Japan.','I sift tiny floating plants out of the water.'],
+ 'Brook trout':['People call me a trout, but I am really a char.','I need cold, clean streams. Warm water is too much for me.'],
+ 'Windermere charr':['My kind lives in one lake in England, and nowhere else.','I eat water fleas, away from the shore.'],
+ 'Bull trout':['I need some of the coldest, cleanest water there is.','Some of us stay in one stream. Others travel to a lake and back.'],
+ 'American eel':['I can breathe through my skin, and wriggle over wet grass.','One day I will swim all the way to the Sargasso Sea.'],
+ 'Japanese eel':['I hide by day and come out as it gets dark.','One day I will swim far out into the warm Pacific Ocean.'],
+ 'Longfin eel':['I can live for up to 100 years.','One day I will swim far into the Pacific. Nobody knows quite where.']
+};
 const speciesFacts={
  Woodlouse:['I tuck myself under leaf litter and old logs.','Damp leaves break down faster. I eat the soft bits.'],
  Snail:['I like sleeping amongst damp moss and leaves.','I graze on shoots and petals. I leave a trail on glass.'],
@@ -185,7 +200,7 @@ const speciesFacts={
  'Leopard slug':['I rest in a crack by day and glide about after dark.','I eat old leaves and fungi. I am good for a garden.']
 };
 function lessons(t,p){
- let pr=profileOf(p.kind),f=speciesFacts[p.kind];
+ let pr=profileOf(p.kind),f=kindSays[idOf(p)]||speciesFacts[p.kind];
  let pref=preferences(p);
  return ['My favourite bed is '+shortItem(pref.bed).toLowerCase()+'. '+f[0],
  'I love '+favouriteFood(p).toLowerCase()+'. I check '+shortItem(pref.food).toLowerCase()+' first.',

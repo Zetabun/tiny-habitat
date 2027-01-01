@@ -85,9 +85,9 @@ function quizFor(id,t){
  }else if(topic==='wake'){
  let night=profileOf(p.kind).nocturnal;goal='When does '+oneKind(p.kind)+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];look='clock'
  }else if(topic==='status'&&mythic(p.kind)){
- goal='Where would you find a real '+p.kind.toLowerCase()+'?';answer=redLevels.FT[0];wrong=other(p.kind==='Moss sprite'?['In damp woods','Under old logs','On mossy walls']:['Near volcanoes','In hot deserts','Deep in caves'],[]);look='status'
+ goal='Where would you find a real '+lowName(p.kind)+'?';answer=redLevels.FT[0];wrong=other(p.kind==='Moss sprite'?['In damp woods','Under old logs','On mossy walls']:['Near volcanoes','In hot deserts','Deep in caves'],[]);look='status'
  }else if(topic==='status'){
- let name=redList[p.kind][1];goal='We are learning about real wildlife. How is the '+name[0].toLowerCase()+name.slice(1)+' doing?';answer=redLevels[redList[p.kind][0]][0];wrong=other(['LC','NT','VU','EN'].map(k=>redLevels[k][0]),[]);look='status'
+ let name=redList[p.kind][1];goal='We are learning about real wildlife. How is the '+(lowName(name)===name?name:name[0].toLowerCase()+name.slice(1))+' doing?';answer=redLevels[redList[p.kind][0]][0];wrong=other(['LC','NT','VU','EN'].map(k=>redLevels[k][0]),[]);look='status'
  }else{
  answer=shuffle(statNames.filter((_,i)=>statOf(p,i)===best))[0];goal='Which of these is the strongest trait '+p.name+' has?';wrong=shuffle(lower);look='traits'
  }
@@ -161,7 +161,7 @@ function waitLabel(){
 }
 function remark(id,t){
  let p=t.pet,c=stats(t);
- if(p.coat>=3)return 'A '+coats[p.coat]+' '+p.kind.toLowerCase()+'!';
+ if(p.coat>=3)return 'A '+coats[p.coat]+' '+lowName(p.kind)+'!';
  if(p.look&&p.moments?.length%2&&(p.look[0]||p.look[3]))return p.look[3]===1?'Look at those little socks!':p.look[3]===2?'Who is that behind the mask?':p.look[3]===3?'What a pretty star!':'I love those markings!';
  if(sleepAt(p,now()))return 'Shh, a sleepy little one!';
  if(t.soiling>=50)return 'Time for a tidy up?';

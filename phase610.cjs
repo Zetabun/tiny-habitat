@@ -61,7 +61,7 @@ function run(){
  for(let k in fanfares)assert.equal(real(k),false);ok();console.log('Moments passed')}
  // ---- Every status has a place and a year, and a falling animal never sounds safe.
  {fresh();for(let k of realKinds){let c=baseOf(k);if(!state.known.includes(c))state.known.push(c);(state.sorts??={})[k]={at:clock}}
- for(let k of realKinds){let [code,,where]=redList[k];if(code==='NE')assert(!/\d{4}/.test(where),k);else assert(/^(Red List|Great Britain|Europe), 20[0-2]\d$/.test(where),k+' '+where);
+ for(let k of realKinds){let [code,,where]=redList[k];if(code==='NE')assert(!/\d{4}/.test(where),k);else assert(/^(Red List|Great Britain|Europe), (20[0-2]\d|1996)$/.test(where),k+' '+where);
  let falls=nature[k][3]==='down';assert.equal(statusMeaning(k).includes('falling'),code==='LC'&&falls,k);assert(wrap(statusMeaning(k),156).length<=2,k);openRed(k,'status');assert(!has('Choose ground'));for(let i=0;i<3;i++){factTab=i;every(layout)}factTab=0;assert(sees(where),k)}
  assert.equal(redList['Wasp spider'][0],'LC');assert.equal(Object.keys(redList).filter(k=>redList[k][0]==='NE').length,7);
  // A corrected rating pays nothing.

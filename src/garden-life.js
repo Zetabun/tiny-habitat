@@ -65,7 +65,7 @@ function yardFindView(){
  oval(X,y+66,52,11,'#4c7a3c');petSprite(p,X,y+44+round(sin(T*2)),3,false,{},false);
  for(let q=0;q<34;q++){let u=x+2+q*5,h=6+q*5%9;line(u,y+76,u+q%3-1,y+76-h,q%2?'l':'m')}
  ctx.restore();if(fresh){frame(x+4,y+4,28,15,'r','k','o');txt('New',x+18,y+8,'w')}if(p.moonlit)spr('moon',X+70,y+14,2);
- txt((p.moonlit?'A Moonlit ':'A ').replace(/A $/,'')+(p.moonlit?kindOf(p).toLowerCase():oneKind(kindOf(p)).replace(/^a/,'A'))+', '+yardPlaces[f.at],X,y+84,p.moonlit?'z':'j');
+ txt((p.moonlit?'A Moonlit ':'A ').replace(/A $/,'')+(p.moonlit?lowName(kindOf(p)):oneKind(kindOf(p)).replace(/^a/,'A'))+', '+yardPlaces[f.at],X,y+84,p.moonlit?'z':'j');
  txt(p.gender+'  /  '+stage(p)+'  /  '+p.trait,X,y+98,'b');starRow(p,X,y+113);
  frame(x,y+124,170,43,'w','d','h');textBlock(dwellerFacts[p.kind],X,y+130,160,'b');
  txt(full?'Your carrier is full. It will stay today.':'Your carrier has room for it.',X,y+173,full?'r':'c');

@@ -4,10 +4,10 @@
 // Each friend has a count, as f.news [how many, when]. All of it is optional.
 // Nothing here pays coins, runs out or needs a visit: three pictures wait at most, and the rest come later.
 const NEWSFIRST=10*60000,NEWSGAP=20,NEWSMORE=24,NEWSWAIT=3,NEWSMAX=240,newsSteps=[1,4,6],
-newsSeasons=['Spring is here','A long summer','Autumn leaves','Winter in the wild'],
+lifeOf=f=>wildLife[idOf(f)]||wildLife[baseOf(f.kind)],newsSeasons=['Spring is here','A long summer','Autumn leaves','Winter in the wild'],
 newsTitle=q=>q.c===0?'A place to live':q.c===2?'A family':q.s===2&&isSea(q.f.kind)?'Autumn waves':newsSeasons[q.s],
 // Where it lives, what stands beside it, its home, how it spends the winter (true: asleep), and its family. NAME is the friend.
-// Each line has to be true of every kind of its species. Sources are in docs/HISTORY.md, Phase 102.
+// Each line has to be true of every kind of its species. A kind that lives quite differently has a line of its own. Sources are in docs/HISTORY.md, Phase 102.
 wildLife={
  Woodlouse:['wood','log','NAME has moved in under the loose bark of an old log.','NAME is deep in the dead leaves, out of the frost.',false,'A mother woodlouse carries her babies in a pouch. Now they are out walking.'],
  Snail:['wall','pot','NAME rests in a gap in an old wall, where it is cool and damp.','NAME has sealed up its shell, and will sleep until spring.',true,'The eggs in the soil have hatched. Each baby already has a tiny shell.'],
@@ -32,9 +32,12 @@ wildLife={
  Stickleback:['river','pondweed','NAME has a place of its own among the water weed.','The water is cold. NAME is taking life slowly.',false,'The father made a nest and guarded it. Now it is full of tiny fish.'],
  Minnow:['river','riverstones','NAME has joined a big shoal over clean stones.','The whole shoal is keeping to the quiet water.',false,'A cloud of tiny fish is keeping to the edge, where it is warm.'],
  Bullhead:['river','riverstones','NAME has found a flat stone with just enough room beneath.','It is cold, and the river is fast. NAME stays under its stone.',false,'The father looked after the eggs under a stone. They have hatched!'],
- Perch:['lake','hornwort','NAME has joined other perch, among the stems of the water plants.','The lake is cold and still. NAME has gone down deep.',false,'The eggs lay over the weed like a ribbon of lace. Here are the young!'],
- 'Crucian carp':['lake','hornwort','NAME lives in a small, weedy lake with lily pads.','There is ice on top. This is one of the best fish at waiting below it.',true,'Young carp are hiding in the thickest weed they can find.'],
- 'Arctic char':['lake','cobbles','NAME swims in a deep, cold lake between the hills.','Ice on the lake! NAME has never been happier.',false,'The eggs lay safe between the stones. Now there are young char.'],
+ Perch:['lake','hornwort','NAME has found clean water, with plenty to eat among the plants.','The lake is cold and still. NAME has gone down deep.',false,'The eggs have hatched. The shallows are full of tiny young fish!'],
+ Asprete:['river','riverstones','NAME has a stone to hide under, in a fast, clear river.','It is cold, and the river is high. NAME stays under its stone.',false,'The eggs have hatched. There are tiny fish between the stones!'],
+ 'Crucian carp':['lake','hornwort','NAME lives in a calm lake with plenty of weed.','It is cold up here. NAME is resting near the bottom until spring.',true,'The eggs stuck to the water plants. Now the weed is full of tiny fish.'],
+ 'Arctic char':['lake','cobbles','NAME swims in a deep, cold lake between the hills.','Ice on the lake! NAME has never been happier.',false,'The eggs lay safe between the stones. Now there are young ones.'],
+ 'Brook trout':['river','cobbles','NAME has found a cold, clear stream under the trees.','The stream is icy cold today. NAME has never been happier.',false,'The eggs lay safe between the stones. Now there are young trout.'],
+ 'Bull trout':['river','cobbles','NAME has found a cold, clear river, fed by melting snow.','The river is icy cold today. NAME has never been happier.',false,'The eggs lay safe between the stones. Now there are young trout.'],
  Eel:['river','cobbles','NAME has a hole in the river bank, and looks out of it at night.','NAME is resting in the mud until the water warms up.',true,'Eels are born far out in the ocean. These young ones swam all the way!'],
  'Shore crab':['sea','rock','NAME has a good rock, with seaweed for a front door.','Big waves today. NAME has gone to calmer water.',false,'The young drifted in the sea at first. Now they are proper little crabs.'],
  'Beadlet anemone':['sea','rock','NAME has found a rock in the shade, and is holding on.','NAME is holding on tight while the waves crash by.',false,'The babies grew inside their parent. Now each has a spot on the rock.'],
@@ -99,7 +102,7 @@ function newsTick(n,rnd=Math.random){
  }
 }
 function newsWords(q){
- let k=q.f.kind,w=wildLife[k],s=q.c===0?w[2]:q.c===2?w[5]:q.s===3?w[3]:newsWeather[isSea(k)?'sea':isFish(k)||k==='Axolotl'?'water':'land'][q.s];
+ let k=q.f.kind,w=lifeOf(q.f),s=q.c===0?w[2]:q.c===2?w[5]:q.s===3?w[3]:newsWeather[isSea(k)?'sea':isFish(k)||k==='Axolotl'?'water':'land'][q.s];
  return s.replace('NAME',q.f.name)
 }
 // ---- The pictures. Everything is drawn from what is saved, so a picture looks the same each time.
@@ -131,7 +134,7 @@ function newsLand(place,s,dark,x,y,w,h,r){
 }
 // s is 2 on a page and on a picture to keep, and 1 in the album.
 function newsArt(q,x,y,w,h){clipTo(x,y,w,h,()=>{
- let f=q.f,k=f.kind,[place,prop]=wildLife[k],big=w>100,z=big?2:1,r=rng(q.at%9973+q.c*31+7),wet=['river','lake','sea'].includes(place),dark=!!profileOf(k).nocturnal&&q.c!==2||!!f.moonlit,t=calmOn()?0:T,left=!!r(2);
+ let f=q.f,k=f.kind,[place,prop]=lifeOf(f),big=w>100,z=big?2:1,r=rng(q.at%9973+q.c*31+7),wet=['river','lake','sea'].includes(place),dark=!!profileOf(k).nocturnal&&q.c!==2||!!f.moonlit,t=calmOn()?0:T,left=!!r(2);
  if(wet){riverScene(x,y,w,h,dark,isFish(k)?k:undefined);if(q.c===1&&q.s===3&&place==='lake'){rect(x,y,w,round(h*.1),'#dcecf5');for(let i=0;i<6;i++)rect(x+r(w-10),y+2+r(max(2,round(h*.07))),8,1,'w')}}else newsLand(place,q.s,dark,x,y,w,h,r);
  let foot=y+h-(wet?big?8:5:big?11:6),cast={...f,born:0},[sw,sh]=spriteSize(f),fly=k==='Butterfly',
  stand=(p,px,v,s,flip,nap=false)=>{let lift=nap?wet&&floats(p)?4*z:0:wet&&floats(p)?round(h*(s<z?.2:.3))+round(sin(t*1.6+px)*2):fly&&!nap?round(h*.16)+round(sin(t*3+px)*3):!nap&&!wet&&(s<z||q.c!==1)?round(abs(sin(t*2.2+px))*2):0;if(!wet)oval(px,v,round(sw*s*.42),z,'#12232e50');petSprite(p,px,v-round(sh*s/2)-lift,s,flip,{},nap)};
@@ -145,7 +148,7 @@ function newsArt(q,x,y,w,h){clipTo(x,y,w,h,()=>{
   let kid=i=>{let px=x+round(w*.5)+round((i-1)*gap)+(one?round(w*.14):0);if(big)stand(small(i),px,foot+3-i%2*3,1,i===2);else if(i!==1)petSprite(small(i),px,foot-2,.5,i===2,{},false)};
   for(let i=0;i<3;i++)one?alpha(.6,()=>kid(i)):kid(i);if(big)spr('heart',x+round(w*.5),y+round(h*.3)+round(sin(t*2)*2));return
  }
- let cold=q.c===1&&q.s===3,nap=cold&&wildLife[k][4],den=cold&&!wet&&(nap||newsBelow.includes(k)),a=x+round(w*(left?.25:.75)),b=x+round(w*(left?.62:.38));if(place==='pond'){left=true;a=x+round(w*.1);b=x+round(w*.36)}
+ let cold=q.c===1&&q.s===3,nap=cold&&lifeOf(f)[4],den=cold&&!wet&&(nap||newsBelow.includes(k)),a=x+round(w*(left?.25:.75)),b=x+round(w*(left?.62:.38));if(place==='pond'){left=true;a=x+round(w*.1);b=x+round(w*.36)}
  item(a);
  // A look inside: a round hollow in the ground, with something dry to lie on.
  if(den){

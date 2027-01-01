@@ -28,7 +28,7 @@ function run(){
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  const steady=f=>{let seed=11;Math.random=()=>(seed=seed*16807%2147483647)/2147483647;try{return f()}finally{Math.random=dice}};
  // ---- Every kind has its own art, closed eyes, colours, markings, status, facts, map and work in the reserve.
- {assert.equal(breedNames.length,21);assert.equal(new Set([...kinds,...breedNames]).size,58);
+ {assert.equal(breedNames.length,33);assert.equal(new Set([...kinds,...breedNames]).size,70);
  for(let b in breeds){assert(kinds.includes(b));breeds[b].forEach((k,i)=>{
  assert.equal(baseOf(k),b);assert.equal(breedOf(k),i+1);assert.equal(idOf({kind:b,breed:i+1}),k);assert.equal(idOf({kind:b}),b);
  let rows=sprites[k],wide=max(...rows.map(r=>r.length));assert(wide<=22&&rows.length<=16,k);assert.notEqual(rows.join(),sprites[b].join(),k+' has its own art');for(let r of rows)for(let c of r)assert(c==='.'||P[c],k+' uses known colours: '+c);
@@ -54,7 +54,7 @@ function run(){
  console.log('Finds and rewards passed')}
  // ---- Only the same kind can pair, the partner search brings the same kind, and young take after both.
  steady(()=>{for(let b in breeds)for(let i=0;i<4;i++){let t=resident(b,{breed:i,gender:'Male'}),id=idOf(t.pet);
- for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),i===j,id+' with '+j);
+ for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),b!=='Eel'&&i===j,id+' with '+j);
  let kid=childOf(t.pet,{...t.pet,gender:'Female',name:'Dot'});assert.equal(idOf(kid),id);assert(validGenes(makePet(kid,clock)));
  if(seekPlan(t)){assert(setSeek(t));assert.equal(idOf(state.wild.set.critter),id);assert.equal(state.wild.set.critter.gender,'Female')}ok()}
  let t=resident('Frog',{breed:1,gender:'Male'}),bad=copy(state);bad.tanks[0].mate={...copy(t.pet),breed:2,gender:'Female'};assert(!valid(bad),'Two kinds never share a tank as a pair')});

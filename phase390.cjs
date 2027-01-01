@@ -60,7 +60,7 @@ function run(){
  // ---- Each kind has its own page, with its own name, look, first day and photos.
  {fresh();for(let k in breeds){let i=0;for(let id of kindsOf(k)){let p=meet(id,{name:'N'+k[0]+i,coat:i,bond:i*20});entry(p);i++}state.wild.carrier=[];
  for(let id of kindsOf(k)){let q=kinOf(id),j=kindsOf(k).indexOf(id);assert.equal(q.name,'N'+k[0]+j);assert.equal(q.coat,j);detail=id;for(leafPage=0;leafPage<4;leafPage++){show('detail');every(layout);assert(sees(realName(id)))}leafPage=0;show('detail');assert(sees('N'+k[0]+j)&&!sees('N'+k[0]+(j+1)%4),id)}
- detail=k;leafPage=0;show('detail');tap(realName(breeds[k][1])+' page');assert.equal(detail,breeds[k][1]);tap('More pages');tap('Pairs');assert.equal(panel,'duo');every(layout);tap('Go back');assert.equal(detail,breeds[k][1],'Back returns to the same kind');tap('More pages');tap('Kinds');assert.equal(sortKind,k);dismiss()}ok();
+ detail=k;leafPage=0;show('detail');tap(realName(breeds[k][1])+' page');assert.equal(detail,breeds[k][1]);if(k!=='Eel'){tap('More pages');tap('Pairs');assert.equal(panel,'duo');every(layout);tap('Go back');assert.equal(detail,breeds[k][1],'Back returns to the same kind')}tap('More pages');tap('Kinds');assert.equal(sortKind,k);dismiss()}ok();
  fresh();meet('Frog',{name:'Fern'});meet('Pool frog',{name:'Bob'});state.wild.carrier=[];detail='Frog';leafPage=0;show('detail');assert(sees('Fern')&&!sees('Bob'));tap('Kind 3 not found');assert.equal(detail,'Frog');detail='Tree frog';assert(sees('Common frog'),'An unknown kind falls back to the first');
  tab=0;bookPage=0;show('book');draw();dismiss()}
  // ---- Four photos for each kind, and the oldest makes way.
@@ -80,7 +80,7 @@ function run(){
  fresh();let p=meet('Frog',{name:'Ivy',coat:3});state.wild.carrier=[];state.log.Frog.bond=70;delete state.log.Frog.kin;state=restoreWorld(copy(state));assert.equal(kinOf('Frog').name,'Ivy');assert.equal(kinOf('Frog').coat,3);assert.equal(kinOf('Frog').bond,70);
  let once=JSON.stringify(state.log);state=restoreWorld(copy(state));assert.equal(JSON.stringify(state.log),once,'Only once');ok();console.log('Book passed')}
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
- {assert.equal(cardIds.length,210);assert.equal(cardIds.indexOf('star:winter'),163);assert.equal(cardPages(),16);fresh();state.muted=true;cardBook();
+ {assert.equal(cardIds.length,226);assert.equal(cardIds.indexOf('star:winter'),163);assert.equal(cardPages(),17);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
  meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}
