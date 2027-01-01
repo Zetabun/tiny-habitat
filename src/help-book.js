@@ -45,6 +45,7 @@ const helpBook=[
   ['leaf','Season and weather','They change who comes. Look for the arrows on the map.','',menuShut('Map')||!weatherOpen()?null:openWeather],
   ['moonIcon','Night critters','Up from 9 pm to 9 am. You can catch them at any hour.','',menuShut('Map')?null:openNight],
   ['fishingRod','Fishing','Cast a rod at any spot that has a fish sign.',fishOpen()?'':fishWait(),openRodHelp],
+  ['kaGarlic','Keep somebody away','Everybody dislikes something. Put it by your trap.',awayOpen()?'':AWAYLOCK+'.',()=>show('awaynews')],
   ['worm','Bait for fishing','Use bugs from your jars. They bring new kinds more often.',menuShut('Bait')||(fishOpen()?'':fishWait()),()=>show('livebaitnews')],
   ['blueFly','Live bait','Catch bugs, raise them, and serve them as full meals.',menuShut('Bait'),()=>show('baitnews')],
   ['goldmoon','Moonlit critters','A rare and shining look that any kind can have.',menuShut('Moonlit'),()=>openMoon()]]],

@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.12.2 · Phase 112.2 · 1 January 2027
+Game version 1.12.3 · Phase 112.3 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -10,7 +10,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 - The game is written in `src`, a file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
 - `head -qn1 src/*.js` says what each file is for.
-- `node tools/build.cjs --where rainBarrel` finds a function or constant. It also takes a line number.
+- `node tools/build.cjs --where rainBarrel` finds a function or constant.
 - Notes are in `docs/HISTORY.md`, newest first. Read one section: `awk '/^## /{p=/^## Phase 34 /} p' docs/HISTORY.md`
 
 | Task | Files in `src` | Start at | Notes | Suites |
@@ -32,7 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
-| Fishing rod, rock pool net, reeling in, live bait | fishing trapping map | `kitAt` `saysAt` `reelTime` `lureOf` `liveWeight` | Phase 110, Phase 111 | phase1100 phase1110 |
+| Rod, net, live bait, keep-away items | fishing keep-away trapping map | `kitAt` `reelTime` `lureOf` `awayFor` | Phase 112.3, Phase 111, Phase 110 | phase1123 phase1100 phase1110 |
 | Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
@@ -72,7 +72,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## Rules that always hold
 
 **Look and wording**
-- Everything is pixel art drawn on one canvas. Use the helpers above. Never scale an icon up to fill a scene.
+- Everything is pixel art on one canvas. Never scale an icon up to fill a scene.
 - Text in a panel stays within 92 pixels of the middle, and inside its box. Every button stays on the screen at 320 by 568 and larger.
 - Write in plain, friendly British English for all ages. Never write Mabel: use `keeperName()`. Never write a bay number yourself: use `bayName(i)`.
 - A species is a secret until it is found. Check `met(kind)` before showing its name.

@@ -86,8 +86,10 @@ function basicsView(){
  txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:here?how:bookHow[label]||how,X-58,u+15,'c','left');
  if(ok)spr('tick',X+74,u+13);else txt((here?low?'Too high':n+' / '+goal:low?'max '+goal:goal)+(here&&low?'':needUnit(label)),X+80,u+4,on?'r':'b','right')
  });
- v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');
- textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b');v+=53;
+ v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');
+ // Somebody already met has a dislike to tell of instead.
+ let dis=!here&&met(k)&&keepAway[k];if(dis){spr(dis[1],X-68,v+24,2);txt('It dislikes:  '+dis[0].toLowerCase().replace('uv ','UV '),X-50,v+6,'z','left');textBlock(dis[2],X-50,v+18,130,'b','left',10)}else{txt('How to find this again',X,v+6,'z');
+ textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b')}v+=53;
  if(!here)return btn('Done',X-85,v,170,28,dismiss);
  let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');if(fits&&firstShop())ringMark(X-86,v-1,172,32);
  btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')

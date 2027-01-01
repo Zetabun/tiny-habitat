@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.2';
+const VERSION='1.12.3';
 const CHANGES=[
+ ['1.12.3','Keep somebody away',[
+  'Tired of meeting the same critter? Everybody now dislikes something.',
+  'You learn what it is when you first catch a kind. Its basics page says why.',
+  'Buy the item once, then pick it with your trap, rod or net. That kind stays away.',
+  'Find all 35 in Buy, under Extras, once the same kind has come twice.']],
  ['1.12.2','Less waiting',[
   'Adults can be released after 3 days, and babies move out after a day and a half.',
   'Flower beds, herbs, meadows and pots take 2 days. Compost is ready in 1.',

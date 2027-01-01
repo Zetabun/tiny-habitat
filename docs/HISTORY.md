@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 112.3 · Keep somebody away
+
+The user found it annoying to keep catching the same critter, and asked for something each kind dislikes.
+
+- **Items.** `keepAway` in `src/keep-away.js` has one for each of the 35 kinds that can be caught: name, picture, reason. A new kind needs a row, or `phase1123` fails. Each costs `AWAY` (25) coins once and is never used up, so it is not a chore.
+- **Use.** `state.wild.away` holds `own` and `pick`. `awayFor(spot, trap)` is the kind kept away there, or ''. `chances` gives that kind a weight of 0. The catch chance, the Moonlit chance and partner trips stay as they were. It never works where only one kind lives.
+- **Learning.** A dislike is known once the kind is met. Every new catch says it, apart from the very first critter, and so does Its basics, opened from the Field book. A repeat catch has a link to keep that kind away.
+- **Opening.** `awayReady`: a second catch of the same kind, or more than five species. The trap page then has a fourth row.
+- **Reasons must be true.** One that comes from a test says so. Sources: Hollingsworth and others 2002, Nature (caffeine, snails). Schüder, Port and Bennison 2003 and 2004 (garlic, slugs). Fischer and others 2018, J. Econ. Entomol. (mint oil, garden spiders). Ward and others 1997, Animal Behaviour (badger scent, hedgehogs). Navarro-Castilla and Barja 2014, Ethology (fox scent, wood mice). Vowles and Kemp 2021 (light, eels). Doumbia and others 1998, Oecologia (ladybird tracks; a 2007 study saw little effect, so the line says "may"). Gaffin and others 2012, Animal Behaviour (UV, scorpions). Eliassen and others 2015 (lumpfish, smooth surfaces). Candolin 1999 (red sticklebacks). Hegge and others (trout and char). The horseshoe whip snake study of 2022 in the Balearics (Moorish gecko). The rest is general natural history.
+
 ## Phase 112.2 · Less waiting
 
 Testers disliked long waits, so every timer in the game was read through. Waits of hours and the traps were left alone.

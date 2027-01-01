@@ -172,7 +172,10 @@ function play(){
  let best=null,zero=!state.known.length,lean=opt.start&&leanTrip();
  if(lean){let b=max(0,w.bait.findIndex(Boolean));if(!w.bait[b])track('traps and bait',()=>buyGear(b,true));if(setTrap(lean.spot,lean.trap,b,clock))return}
  for(let s=0;s<sites.length;s++)for(let j=0;j<4;j++)for(let b=0;b<3;b++){if(spotShut(s,openAreas())||!dwellers(s,j).length||j===FISHTRAP&&!fishOpen())continue;let {rate,pool,weights,sum}=chances(s,j,b,clock),v=0;pool.forEach((i,q)=>{let k=kinds[i];v+=weights[q]/sum*(!state.known.includes(k)?10:k==='Sand lizard'&&!lizardLove()&&!living(k)&&state.known.length>9?6:wanted(k)>living(k)?3:.3)});let cost=(w.traps[j]?0:trapTypes[j][2])+(w.bait[b]?0:lures[b][2]);if(state.coins>=cost+(zero?0:6)){v*=rate/100;v-=w.traps[j]?0:.4;if(!best||v>best[0])best=[v,s,j,b]}}
- if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});setTrap(s,j,b,clock)
+ if(!best)return;let [,s,j,b]=best;track('traps and bait',()=>{if(!w.traps[j])buyGear(j,false);if(!w.bait[b])buyGear(b,true)});
+ // Keeps away whoever comes most and is not needed, once there are coins to spare.
+ if(typeof awayOpen==='function'&&awayOpen()){let q=chances(s,j,b,clock),sum=q.sum,k=awayHere(s,j).filter(k=>wanted(k)<=living(k)).map(k=>[q.weights[q.pool.indexOf(kinds.indexOf(k))]/sum,k]).sort((a,b)=>b[0]-a[0]).find(a=>a[0]>.2&&(awayMine(a[1])||state.coins>=AWAY+70))?.[1];if(k&&!awayMine(k)){track('keep-away items',()=>buyAway(k));count['keep-away items']=(count['keep-away items']||0)+1}pickAway(k||'')}
+ setTrap(s,j,b,clock)
  }
  // Themed sets: the cheapest one that a tank can still take, once there is some money to spare.
  function themed(){

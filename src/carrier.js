@@ -82,7 +82,9 @@ function catchView(){
  let p=caught,nest=p&&state.tanks.find(t=>t.young===p);if(!p||!nest&&!carried().includes(p))return show('wild');
  let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;revealSound(p,open);
  let count=open&&!nest&&canSurvey(p);
- let y=modalBox(open?!baby&&noHome(p)&&!meantFor(p)?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
+ // Everybody new brings a word about what it dislikes, apart from the very first. One who has come before brings a way to keep its kind away.
+ let dis=open&&!baby&&keepAway[p.kind]&&!homeless()&&(caughtNew||awayOpen()&&!p.yard&&!caughtKind&&!p.moonlit)?keepAway[p.kind]:null,low=!baby&&noHome(p)&&!meantFor(p)?12:0;
+ let y=modalBox(open?dis?low?349:338:low?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
  let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
  frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
  rect(x,y,170,94,sky[0]);oval(X,v+4,78,46,sky[1]);oval(X,v+4,52,34,sky[2]);
@@ -110,6 +112,10 @@ function catchView(){
  else if(meantFor(p)){let who=petName(meantFor(p).pet);btn('Take it to '+who,X-85,y+214,170,31,()=>takeHome(p),'green','heart')}
  else if(noHome(p)){if(count)btn('Survey it and let it go',X-85,y+214,170,31,()=>openSurvey(p),'green','notepad');else btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(p),X,y+281,'c')}
  else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
+ if(dis){
+  let use=awayOpen(),s=caughtNew?'It dislikes:  '+dis[0].toLowerCase().replace('uv ','UV '):'Seen enough? Keep this kind away',w=tw(s),v=y+281+low;txt(s,X,v,'d');
+  if(use)rect(X-round(w/2),v+9,w,1,'d');hit('What it dislikes',X-round(w/2)-4,v-5,w+8,18,()=>{if(!use)return notify(AWAYLOCK);openAwayOn(p.kind)})
+ }
  let away=baby||!menuShut('Map');
  if(count){let full=noHome(p);btn(full?'Keep it':'Survey',X-85,y+250,84,26,()=>full?show('carrier'):openSurvey(p),'gold',full?'carrier':'notepad');btn('Back to map',X+1,y+250,84,26,()=>show('wild'),'gold');return}
  if(away)btn(nest?'Later':baby?'Carrier':p.yard?'Back to the garden':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>nest?dismiss():p.yard&&!baby?openYard():show(baby?'carrier':'wild'),'gold');

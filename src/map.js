@@ -560,9 +560,9 @@ function forestView(){
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
  frame(X-85,y+87,170,51,fresh?'l':'j','n',fresh?'y':'m');
- spr('tick',X-62,y+101,2);txt(saysAt(z).set,X+9,y+94,'w','center',2);
- txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113,'y');
- let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':baitOf(z)[0]+' used as bait',X,y+125,'w');
+ spr('tick',X-62,y+101,2);let up=z.away?5:0;txt(saysAt(z).set,X+9,y+94-up,'w','center',2);
+ txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113-up,'y');if(z.away)txt(z.away+' kept away',X,y+126,'u');
+ let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':baitOf(z)[0]+' used as bait',X,y+125-(up&&8),'w');
  frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
  txt(trapClock(z),X,y+158,'w','center',2);
  trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
@@ -583,22 +583,24 @@ function forestView(){
  }
  // The rod needs water, so other spots go back to an ordinary trap.
  let wet=wetSpot(s),kits=fishOpen()&&fishPool(s).length?4:3;fitTrap(s);fitLure();
- let soon=soonTrip(),{rate,pool,weights}=oddsAt(s,trapID,lureID),best=kinds[pool[weights.indexOf(max(...weights))]];
- function choice(row,title,icon,label,step,ok=true){
- let v=y+88+row*34;
- frame(X-85,v,170,32,'w','d','g');
+ let soon=soonTrip(),four=!calm&&awayOpen(),off=four?awayFor(s,trapID):'',{rate,pool,weights}=oddsAt(s,trapID,lureID,now(),off),best=kinds[pool[weights.indexOf(max(...weights))]];
+ // With something to keep away there are four rows, a little lower than the usual three.
+ function choice(row,title,icon,label,step,ok=true,go=()=>step(1)){
+ let v=four?y+85+row*27:y+88+row*34,h=four?26:32,d=four?3:0;
+ frame(X-85,v,170,h,'w','d','g');
  if(calm){spr(icon,X-64,v+15);txt(title.split(' ')[0],X-45,v+11,'c','left');txt(label,X+77,v+11,'b','right');return}
- btn('-',X-83,v+2,25,27,()=>step(2),'gold');hits.at(-1).label='Previous '+title.split(' ')[0];
- btn('+',X+58,v+2,25,27,()=>step(1),'gold');hits.at(-1).label='Next '+title.split(' ')[0];
- spr(icon,X-44,v+15);
- txt(title,X+10,v+4,ok?'c':'r');txt(label,X+10,v+16,'b');
- hit(title,X-58,v,116,32,()=>step(1))
+ btn('-',X-83,v+2,25,h-5,()=>step(2),'gold');hits.at(-1).label='Previous '+title.split(' ')[0];
+ btn('+',X+58,v+2,25,h-5,()=>step(1),'gold');hits.at(-1).label='Next '+title.split(' ')[0];
+ spr(icon,X-44,v+15-d);
+ txt(title,X+10,v+4-(d&&1),ok?'c':'r');txt(label,X+10,v+16-d,'b');
+ hit(title,X-58,v,116,h,go)
  }
  choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=area*3+(s%3+d)%3);
  let kit=kitAt(trapID,s),fishy=trapID===FISHTRAP;
- choice(1,(fishy?shoreSpot(s)?'Net':'Rod':'Trap')+(w.traps[trapID]?' / owned':' / buy first'),kit[1],kit[0],d=>{if(wet)return notify('Only a rod works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,y+122);
+ choice(1,(fishy?shoreSpot(s)?'Net':'Rod':'Trap')+(w.traps[trapID]?' / owned':' / buy first'),kit[1],kit[0],d=>{if(wet)return notify('Only a rod works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,four?y+111:y+122);
  let bugs=isLive(lureID),held=lureLeft(lureID),baits=lureCount(trapID),lure=lureOf(lureID);
  choice(2,'Bait / '+(bugs&&!held?'jar empty':held+(bugs?' in the jar':' left')),lure[1],lure[0],d=>lureID=(lureID+(d===2?baits-1:1))%baits,held>0);if(bugs)hits.filter(h=>h.label.startsWith('Bait /')).at(-1).label='Live bait';
+ if(four){choice(3,off?'Keep away / '+(tw('Keep away / '+off)>108?off.split(' ').at(-1).replace(/^./,c=>c.toUpperCase()):off):'Keep away',off?keepAway[off][1]:'paw',off?keepAway[off][0]:'Nobody',d=>awayStep(s,trapID,d),true,()=>openAway(true));hits.filter(h=>h.label.startsWith('Keep away')).at(-1).label='Keep away'}
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
  txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 3 hours',X,y+203,'w');
@@ -744,15 +746,15 @@ function tidesView(){
 }
 function oddsView(){
  fitTrap(spotID);fitLure();
- let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
+ let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID,now(),awayFor(spotID,trapID)),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
  txt(kitAt(trapID,spotID)[0]+'  /  '+lureOf(lureID)[0],X,y+3,'c');
  let used=0;
  pool.forEach((id,i)=>{
  let step=pool.length>4?30:pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
- if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
+ txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(!weights[i]&&!soon?'Kept away this time':track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
+ if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k)&&(weights[i]||soon))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });
  txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':dawnTrip()?'The first '+(trapID===FISHTRAP?'try':'trap')+' today always works':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');

@@ -2342,8 +2342,13 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.2';
+const VERSION='1.12.3';
 const CHANGES=[
+ ['1.12.3','Keep somebody away',[
+  'Tired of meeting the same critter? Everybody now dislikes something.',
+  'You learn what it is when you first catch a kind. Its basics page says why.',
+  'Buy the item once, then pick it with your trap, rod or net. That kind stays away.',
+  'Find all 35 in Buy, under Extras, once the same kind has come twice.']],
  ['1.12.2','Less waiting',[
   'Adults can be released after 3 days, and babies move out after a day and a half.',
   'Flower beds, herbs, meadows and pots take 2 days. Compost is ready in 1.',
@@ -5083,7 +5088,7 @@ function dust(x,y,ink='h'){for(let i=0;i<7;i++)particles.push({x,y,ink,u:Math.ra
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['wished','burrow','shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['gravels','seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['watched','momentpage','seenbook','watchnews','reel','rodnews','livebaitnews','carenews','prize','rewards','firststart','facesnews','walknews','news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['keepaway','awaynews','watched','momentpage','seenbook','watchnews','reel','rodnews','livebaitnews','carenews','prize','rewards','firststart','facesnews','walknews','news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['prize','firststart','facesnews','postnews','wishnews','plotfind','gardenup','gardennews','todaynews','belownews','digfind','yearnews','monthdone','xpnews','specialnews','seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho];
 function canReturn(v){return v.p==='visitor'?!visitResult&&caller()>=0:v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -11746,10 +11751,11 @@ const likedHere=k=>[...carried(),...state.tanks.flatMap(residents)].some(p=>p?.b
 const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)).map((k,i)=>[lockOrder(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
 // The Decor aisle begins with doors to other pages: what can be earned, and the views behind a tank.
 // Extras begins with the Critter Cam, which is for the whole shop. It is there from the start of a settled shop, and says what opens it.
-const aisleDoors=(i,t=tank())=>!t||firstBuild(t)||practice?[]:aisleNames[i]==='Extras'?settledIn()?['*cam']:[]:aisleNames[i]!=='Decor'?[]:[...(prizesOpen()?['*prizes']:[]),...(t.water||partsOpen()?['*views']:[]),'*gravel'];
+const aisleDoors=(i,t=tank())=>!t||firstBuild(t)||practice?[]:aisleNames[i]==='Extras'?settledIn()?['*cam','*away']:[]:aisleNames[i]!=='Decor'?[]:[...(prizesOpen()?['*prizes']:[]),...(t.water||partsOpen()?['*views']:[]),'*gravel'];
 function aisleDoor(k,x,y){
  if(k==='*prizes'){let n=prizesWon();frame(x,y,41,43,'#dff0f2','s','w');spr('ribbon',x+20,y+12);txt('Rewards',x+20,y+22);txt(n+'/'+prizePieces.length,x+20,y+32,'j');hit('Rewards',x,y,41,43,()=>{prizePage=0;show('rewards')});return}
  if(k==='*cam'){let open=camOpen()||camReady();frame(x,y,41,43,'#dff0f2','s','w');spr('critterCam',x+20,y+12);if(!open)spr('lock',x+34,y+8);txt('Cam',x+20,y+21);if(state.cam)txt('Yours',x+20,y+31,'j');else if(open){spr('coin',x+12,y+35);txt(CAM,x+20,y+31,'b','left')}else txt('Locked',x+20,y+31,'r');hit('The Critter Cam',x,y,41,43,openCamShop);return}
+ if(k==='*away'){let open=awayOpen();frame(x,y,41,43,'#dff0f2','s','w');spr('kaGarlic',x+20,y+12);if(!open)spr('lock',x+34,y+8);txt('Keep',x+20,y+21);txt(open?'away':'Locked',x+20,y+31,open?'j':'r');hit('Keep somebody away',x,y,41,43,()=>open?openAway():notify(AWAYLOCK));return}
  if(k==='*gravel'){frame(x,y,41,43,'#dff0f2','s','w');gravelStrip('ocean',x+4,y+4,11,16);gravelStrip('rose',x+15,y+4,11,16);gravelStrip('jade',x+26,y+4,11,16);txt('Gravel',x+20,y+21);txt('Colours',x+20,y+31,'j');hit('Gravel colours',x,y,41,43,openGravel);return}
  let wet=!!tank().water;frame(x,y,41,43,'#dff0f2','s','w');if(wet)scenePicture('deep',x+4,y+4,33,16);else{ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,33,16);ctx.clip();lookArt(4,pick(4),x+4,y+4,33,16);ctx.restore()}
  txt(wet?'Scenes':'Views',x+20,y+21);txt('See',x+20,y+31,'j');hit(wet?'Backdrops':'Views',x,y,41,43,()=>{if(wet)return openScenes();tab=VIEWTAB;lookPick=[4,pick(4)]})
@@ -17863,8 +17869,10 @@ function basicsView(){
  txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:here?how:bookHow[label]||how,X-58,u+15,'c','left');
  if(ok)spr('tick',X+74,u+13);else txt((here?low?'Too high':n+' / '+goal:low?'max '+goal:goal)+(here&&low?'':needUnit(label)),X+80,u+4,on?'r':'b','right')
  });
- v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');
- textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b');v+=53;
+ v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');
+ // Somebody already met has a dislike to tell of instead.
+ let dis=!here&&met(k)&&keepAway[k];if(dis){spr(dis[1],X-68,v+24,2);txt('It dislikes:  '+dis[0].toLowerCase().replace('uv ','UV '),X-50,v+6,'z','left');textBlock(dis[2],X-50,v+18,130,'b','left',10)}else{txt('How to find this again',X,v+6,'z');
+ textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b')}v+=53;
  if(!here)return btn('Done',X-85,v,170,28,dismiss);
  let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');if(fits&&firstShop())ringMark(X-86,v-1,172,32);
  btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')
@@ -19997,7 +20005,7 @@ function todayPlate(x,y,w){box(x,y,w,11,'k');box(x+1,y+1,w-2,9,'j');rect(x+2,y+1
 // state.intro holds when each page was shown. From then on that part is open for good.
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
 // rod is for games from before there was a fishing rod, and never waits. xp opens by itself, from input.js, as soon as the first visitor has been helped.
-const intros={xp:[()=>false,'xpnews'],rod:[()=>false,'rodnews'],today:[()=>todayReady(),'todaynews'],faces:[()=>facesMet()===FIRSTFACES&&faceReady(),'facesnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],livebait:[()=>liveBaitReady(),'livebaitnews'],longwatch:[()=>watchReady(),'watchnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],below:[()=>belowReady(),'belownews'],wish:[()=>wishReady(),'wishnews'],post:[()=>newsReady(),'postnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews'],year:[()=>yearReady(),'yearnews'],cam:[()=>camReady(),'cam'],fishcare:[()=>careReady(),'carenews']};
+const intros={xp:[()=>false,'xpnews'],rod:[()=>false,'rodnews'],today:[()=>todayReady(),'todaynews'],faces:[()=>facesMet()===FIRSTFACES&&faceReady(),'facesnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],away:[()=>awayReady(),'awaynews'],livebait:[()=>liveBaitReady(),'livebaitnews'],longwatch:[()=>watchReady(),'watchnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],below:[()=>belowReady(),'belownews'],wish:[()=>wishReady(),'wishnews'],post:[()=>newsReady(),'postnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews'],year:[()=>yearReady(),'yearnews'],cam:[()=>camReady(),'cam'],fishcare:[()=>careReady(),'carenews']};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';
@@ -20055,6 +20063,7 @@ const helpBook=[
   ['leaf','Season and weather','They change who comes. Look for the arrows on the map.','',menuShut('Map')||!weatherOpen()?null:openWeather],
   ['moonIcon','Night critters','Up from 9 pm to 9 am. You can catch them at any hour.','',menuShut('Map')?null:openNight],
   ['fishingRod','Fishing','Cast a rod at any spot that has a fish sign.',fishOpen()?'':fishWait(),openRodHelp],
+  ['kaGarlic','Keep somebody away','Everybody dislikes something. Put it by your trap.',awayOpen()?'':AWAYLOCK+'.',()=>show('awaynews')],
   ['worm','Bait for fishing','Use bugs from your jars. They bring new kinds more often.',menuShut('Bait')||(fishOpen()?'':fishWait()),()=>show('livebaitnews')],
   ['blueFly','Live bait','Catch bugs, raise them, and serve them as full meals.',menuShut('Bait'),()=>show('baitnews')],
   ['goldmoon','Moonlit critters','A rare and shining look that any kind can have.',menuShut('Moonlit'),()=>openMoon()]]],
@@ -20172,6 +20181,7 @@ function bookTips(t){
 function wildStats(){return statNames.map(()=>1+floor((Math.random()+Math.random())*4))}
 // Store a single result and its absolute resolution time as soon as bait is spent.
 function validWild(s){
+ if(s.wild&&!validAway(s.wild.away,s.wild.set))return false;
  const a=s.wild,num=n=>Number.isSafeInteger(n)&&n>=0,list=(x,len,test)=>Array.isArray(x)&&x.length===len&&x.every(test);
  if(a!=null){
  if(a.sky!=null&&typeof a.sky!=='boolean'||!(Array.isArray(a.traps)&&[3,4].includes(a.traps.length)&&a.traps.every(n=>typeof n==='boolean'))||a.fish!=null&&typeof a.fish!=='boolean'||!list(a.bait,3,num)||areas.some(q=>q.key&&a[q.key]!=null&&typeof a[q.key]!=='boolean')||!a.eggs||typeof a.eggs!=='object'||Array.isArray(a.eggs)||!Object.entries(a.eggs).every(([k,v])=>kinds.includes(k)&&num(v))||!num(a.trips??0)||!num(a.seeks??0)||a.dawn!=null&&(typeof a.dawn!=='string'||a.dawn.length>20)||a.tally!=null&&!Object.entries(a.tally).every(([k,v])=>kinds.includes(k)&&num(v)))return false;
@@ -20238,10 +20248,11 @@ function tideTurns(n=now(),count=5){
  tideMemo={at,list};return list
 }
 function tideNote(short=false){let q=seaAt(),t=clockText(tideTurns()[0].at);return q.low?(short?'Low tide to ':'Low tide until ')+t:(short?'Low tide ':'Next low tide at ')+t}
-function chances(s,j,b,n=now()){
+// `away` is a kind that an item keeps from this trap. It only takes that one out: the chance of a catch stays the same.
+function chances(s,j,b,n=now(),away=''){
  let site=sites[s],pool=dwellers(s,j),fresh=freshTracks(n);
  let rate=48+(j===FISHTRAP?25:[25,11,0][(j-s%3+3)%3])+(isLive(b)?20:[20,10,0][site[2].indexOf(b)]);
- let weights=pool.map(i=>(isLive(b)?3:foodBias[b][i])*liveWeight(kinds[i],b)*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&tideKinds.includes(kinds[i])?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
+ let weights=pool.map(i=>kinds[i]===away?0:(isLive(b)?3:foodBias[b][i])*liveWeight(kinds[i],b)*trapBias[j][i]*(fresh.spot===s&&kinds[i]===fresh.kind?3:1)*(s===ROCKPOOL&&tideKinds.includes(kinds[i])?crabLuck(n):1)*(suits(kinds[i],n)?SKYBOOST:1)*(inPrime(kinds[i],n)?SEASONBOOST:1)*weekBoost(kinds[i])),sum=weights.reduce((a,b)=>a+b,0);
  return {rate,pool,weights,sum}
 }
 // A trap can catch somebody at any moment, and the odds of it climb the longer it is out. `rate` in chances is the chance within
@@ -20258,14 +20269,14 @@ const soonTrip=()=>!!state.menus&&!practice&&state.wild?.trips===1&&!state.wild.
 // The first ordinary trap of each day is quick and always works, so even one short visit a day brings somebody home.
 const DAWN_MS=120000,dawnTrip=(n=now())=>!practice&&!firstTrip()&&!soonTrip()&&state.known.length>0&&state.wild?.dawn!==dateKey(n);
 const trapSpan=z=>z.dawn?DAWN_MS:z.short?SOON_MS:WINDOW_MS;
-function oddsAt(s,j,b,n=now()){
- let q=chances(s,j,b,n);if(!soonTrip())return {...q,rate:dawnTrip(n)?100:fullRate(q.rate)};
+function oddsAt(s,j,b,n=now(),away=''){
+ let q=chances(s,j,b,n,away);if(!soonTrip())return {...q,rate:dawnTrip(n)?100:fullRate(q.rate)};
  let weights=q.weights.map((v,i)=>met(kinds[q.pool[i]])?0:v);return {...q,rate:100,weights,sum:weights.reduce((a,b)=>a+b)}
 }
-function setTrap(s,j,b,n=now(),random=Math.random){
+function setTrap(s,j,b,n=now(),random=Math.random,away=awayFor(s,j)){
  let w=wildStock();
  if(w.set||!w.traps[j]||!lureLeft(b)||isLive(b)&&j!==FISHTRAP||!dwellers(s,j).length)return false;
- let {rate,pool,weights,sum}=oddsAt(s,j,b,n),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
+ let {rate,pool,weights,sum}=oddsAt(s,j,b,n,away),base=chances(s,j,b,n).rate,kind=null,due=n+WINDOW_MS,quick=!w.trips,short=soonTrip(),dawn=dawnTrip(n);
  if(quick&&!state.known.length){weights=firstWeights(pool,weights);sum=weights.reduce((a,b)=>a+b)}
  if(quick||dawn||short||random()<chanceBy(base)){
  let v=random()*sum,i=0;
@@ -20273,7 +20284,7 @@ function setTrap(s,j,b,n=now(),random=Math.random){
  while(!weights[i])i--;
  kind=kinds[pool[i]];due=quick?n+4500+floor(random()*4000):short?n+SOON_MS*.8+floor(random()*SOON_MS*.2):dawn?n+DAWN_MS-36000+floor(random()*36000):n+catchTime(base,random())
  }
- let live=isLive(b);live?state.insects.jar[b-3]--:w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:live?2:b,start:n,due,kind,ready:false};if(live)w.set.live=b-3;
+ let live=isLive(b);live?state.insects.jar[b-3]--:w.bait[b]--;w.trips=(w.trips||0)+1;w.set={spot:s,trap:j,bait:live?2:b,start:n,due,kind,ready:false};if(live)w.set.live=b-3;if(away)w.set.away=away;
  if(kind){let c=rollCritter(kind,moonChance(),live);w.set.critter=quick||short?c:maybeKnown(c,n,w.set)}
  // The very first critter is already grown up, so it can have a family soon.
  if(quick){w.set.quick=true;let c=w.set.critter;if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}}
@@ -20510,6 +20521,136 @@ function rodNewsView(){
 }
 let rodNewsFor=false;
 function openRodHelp(){rodNewsFor=false;show('rodnews')}
+// Keep-away items. Everybody dislikes something, which is learnt when a kind is first caught. Bought once, an item goes beside a trap,
+// a rod or a net, and that kind never comes to it. state.wild.away holds `own`, a list of kinds, and `pick`, the one in use.
+// The kind kept away is also written on what is set, as `away`. Nothing here changes the chance of a catch or of a Moonlit one.
+art('kaSand','....kkk.... ..kkhggkk.. .kghhgfggk. kghggggffgk keegggggeek kdddddddddk kdddddddddk kdddddddddk .kkkkkkkkk.');
+art('kaCoffee','...k..k..... ..kCkkCk.... ...kCCk..... .kkkkkkkk... kcbbbbbbck.. kcccccccckk. kwwwwwwDDwwk kwwwwwwDDkwk kwwwwwwDDkwk kwwwwwwDDwk. kwCCCCCCDk.. .kkkkkkkk...');
+art('kaFan','.....kkk..... ...kkFGFkk... ..kFFEGEFFk.. .kGEEEGEEEGk. kFEGEEGEEGEFk kFEEGEGEGEEFk kFEEEGGGEEEFk .kkkkkekkkkk. ....kEdEk.... .....kdk..... .....kdk..... .....kdk..... ......k......');
+art('kaHeron','....kkkk.... .kkkCCAAk... kgeeCkCkAk.. .kkkCCCkk... ....kCkkkk.. ....kBBBBBk. ....kCCCBAk. ....kCCCBAAk .....kekekk. .....kekek.. ....kkekek.. ...kddddddk. ....kkkkkk..');
+art('kaGoldfish','.....kk..... ....kook..k. ..kkeeekkkok .kefffffekok kekffffffok. kewfffffeok. keeeeeeeeok. .keececeekok ..kkeeekkkok ....kok...k. .....k......');
+art('kaMint','.....kkk. ....kmmmk ..kkkkmlk .keddkkk. .kdddk... kvvvvtk.. kvvvvtk.. kwwlwtk.. kwllltk.. kwwlwtk.. kvvvvtk.. .kkkkk...');
+art('kaTrail','...........k. .....kkk..kjk ...kklllkkjk. ..klmAmlljk.. ..kmmemmjlk.. .klmmmmAlllk. .klmAmjelllk. .kllmjmlAllk. ..kljlAlllk.. ..kjllllllk.. .kjkklllkk... kjk..kkk..... .k...........');
+art('kaShade','......k...... .....kgk..... ...kkrwrkk... ..krrwwwrrk.. .krirwrrwrrk. krirwrrrrwrrk krrwwrrrrwrrk .kkkkkdkkkkk. .....kdk..... .....kdk..... .....kdk..... .....kdk..... ......k......');
+art('kaLamp','....k.... ..kkBkk.. .kAAAAAk. kBBBBBBBk .kgwwggk. .kgwwggk. .kgggggk. ..kAAAk.. ...kAk... ...kAk... ..kkAkk.. .kBBBBBk. ..kkkkk..');
+art('kaSnake','........kkk.. .......kmmlk. .......kllkkk ...kkkkkyllrr ..kllmlllkkkk .klmjljllk... ..klmllljkk.. .kmllllllllk. klllkkkkklylk .klyllllljlk. ..kkjlyjlkk.. ....kkkkk....');
+art('kaBadger','...kkkkkkk... ..kwAwwwAwk.. ...kAwwwAk... ..kwAwwwAwk.. ..kwkwwwkwk.. .kkwAwwwAwkk. kekkwwkwwkkek kgggdwwwgdggk egfgggggfggge kggggfgdggfgk .kkkkkkkkkkk.');
+art('kaSkin','...kkkk..... ..kwwDDk.... ..kBwhhDk... ...kkkkhDk.. .......khDk. .....kk.khDk ....khhkkCDk .kkkCDDCkhDk kDhhDkkDhDk. .kDDk..kDk.. ..kk....k...');
+art('kaFlag','..k......... .kekkkkkkkk. .kdBBBBBBBAk .kdAAAAABAAk .kdAAAAAAAk. .kdAABAAAAAk .kdAAAAAAAAk .kdkkkkkkkk. .kdk........ .kdk........ .kdkk....... kDDDDk...... .kkkk.......');
+art('kaUV','...kkkk... ..kAAAAk.. ..kAAAAk.. ..kAAAAk.. ..kBBBBk.. ...kAAk... ...kJJk... ..kJJJJk.. .kJIIIIJk. kJIIEEIIJk kJIIEEIIJk .kkkkkkkk.');
+art('kaWarm','...kkk... ..kBBBk.. ..koook.. ..koook.. .korrrrk. krorrrrck krorgrrck krogggrck krorgrrck krorgrrck .krrrrrk. ..kkkkk..');
+art('kaFloat','......k...... .....kBk..... ....krrrk.... ...krirrrk... ...kirrrrk... ..krirrrrrk.. ..kwwwwwwwk.. .kkrrrrrcrkk. kxkkrrrrckkxk ksskrrrcrkssk .kk.krrrk.kk. .....kBk..... ......k......');
+art('kaDrops','..kkk.. .kBAAk. .kAAAk. .kxxxk. .kxxxk. kqqqqqk kqxqqqk kswrwsk kswrwsk ksssszk .kkkkk.');
+art('kaMurk','.kkkkkkk. kBBBBBBBk kxxxxxxxk kxwxxxxxk kfffffffk kHwHHHdHk kHdHHHdHk kHHHHddHk kHHdHHdHk kHHHdHHHk .kkkkkkk.');
+art('kaSilt','...k.k.k... ..kBkBkBk.. ...kBBBk... ...kdddk... ..kCCCBkk.. .kCCCCCBBk. kBCCDCCBBBk kBCCCCCBABk kBBCCCBABBk .kBBBBABBk. ..kkBBBkk.. ....kkk....');
+art('kaPike','.........k..k ....kkkkkjkke ..kkljljjjjek .klklmllmllek kmmmllllllllk kwwlylmmlllek .kkklylylkkek ....kkkkek.ke ........k...k');
+art('kaWaterLamp','......k...... .....kBk..... ....kBkBk.... ...kAAAAAk... ..ksxxxxxsk.. ..ksxwwwxsk.. ..ksxwwwxsk.. ..ksxwwwxsk.. ..ksssssssk.. ..kAAAAAAAk.. .kqkkkqkkkqk. kqkqkqkqkqkqk .k.k.k.k.k.k.');
+art('kaTrout','.....kk..... ...kkddk..k. ..kHbHbHkkdk .kHbrbHbHdk. kCkgggrgrdk. .kgggggggdk. ..kgggggkkdk ...kkkdk..k. ......k.....');
+art('kaRival','......k...... ....kkFkk.... ...kFGkGFk... ..kGkrrrkGk.. ...kroorrk... ..krrrrrrrk.. ..kCrrrrckk.. .kCCCcrcCBBk. kBBCCCCCBBBBk .kBBBBBBBBBk. ..kkBBBBBkk.. ....kkkkk....');
+art('kaTile','.kkkkkkkkk.. kwwwwwwwwwk. kwxxxxwxxqsk kwxxxwxwxqsk kwxxwxwxxqsk kwxwxwxxxqsk kwxxxxxxxqsk kqqqqqqqqqsk .ksssssssssk ..kkkkkkkkk.');
+art('kaRain','...kkk... ..kdddk.. ..kxxxk.. ..kxxxk.. .kxxxxxk. kxwxxxxsk kqwqqqqsk kqwqwqqsk kqqwwwqsk kqqqqqqsk .kkkkkkk.');
+art('kaPaddle','......k...... .....kek..... ...kkdfdkk... ..kcddfddck.. ..kdckfkcdk.. .kddkcfckddk. keffffgffffek .kddkcfckddk. ..kdckfkcdk.. ..kcddfddck.. .kkkkdfdkkkk. kqqkkqqqkkqqk .kk..kkk..kk.');
+art('kaRope','......k...... .k..kkDk...k. kDkkhDDhkkkDk .kkDDhfdDDkk. .khffffffdhk. kDfffkkkfffDk kDfdk...kffDk kDfffkkkfdfDD DkDfdfffffDkk k.khDfdfhDk.. ...kkDDDkk... ..kDkkkkDk... ...k....k....');
+art('kaGull','..kkk........ .kwwwk....... kkwkwkkkk.... ggwwwwwwwkk.. krkwwwCCCCCk. .kwwwwCCCBBAk ..kwwwwwwwkAk ...kwDDDwk.k. ....kekek.... ...keekeek... ....kk.kk....');
+art('kaTorch','...........k. ..........kwk ....k..kkkhwk .kkkrkkCBghwk kBBBBBBCBghwk kAAAAAABBghwk .kkkkkkBBghwk .......kkkhwk ..........kwk ...........k.');
+art('kaFox','.kk.....kk. kbek...kebk keekkkkkeek keFefffeFek .keeeeeeek. keekeeekeek .kwweeewwk. .kwweeewwk. ..kkwwwkk.. ...kwwwk... ....kkk....');
+art('kaKite','....kek.... ...kecek... .kkegcgekk. kcfcfcfcfck kAAffcffAAk .kkeeceekk. ...kecek... ....kwk.... ....kwrk... ...k.kwk... ..krkwkrk.. ...kwk.k... ....k......');
+art('kaPlank','.kkkkkkkkkkk. khhhhhhhhhhhk kfeBffffffffk kfeeedefeeefk kfefffffffBfk keeeeeeeeeeek kdddddddddddk .kkkkkkkkkkk.');
+art('kaPeg','...kkkkk.... ..kfffffk... ..kdddddk... ...kfedk.... ...kfedk.... ...kfedkkk.. ...kfeggggk. ...kfedbkbk. ..kkfedk.k.. .klkfedkklk. klmkkek.kmlk kllkkekkllk. .kk..k..kk..');
+art('kaSlate','...kkxkk... ..kxxxxxk.. ...kxwxk... ..kxkxkxk.. ..kkkkkkk.. .kwwBBBBBk. .kzzzzzzzk. kBwBBBBBwBk kAAAAAABAAk kAAABAAAAAk .kkkkkkkkk.');
+art('kaGarlic','.....kk.... ....kmmk... ....kmk.... ...kwwwk... ...kDwwk... ..kkwwDkk.. .kwwwDwwwk. kwwDwDwDwwk kwwDwwwDwwk kwIDwwwDIwk .kwwIDIwwk. ..kkCCCkk.. ....kkk....');
+// For each kind: the item, its picture, and why. Every line must be true, and says so when it comes from a single test. Sources are in docs/HISTORY.md, Phase 112.3.
+const keepAway={
+ Woodlouse:['Tray of dry sand','kaSand','It loses water fast, so it stays away from dry places.'],
+ Snail:['Coffee grounds','kaCoffee','Scientists found that caffeine puts snails off.'],
+ Cricket:['Paper fan','kaFan','Tiny hairs at its back end feel a puff of air, and it runs.'],
+ Frog:['Toy heron','kaHeron','Herons eat a lot of frogs. Best to hide from one.'],
+ Newt:['Toy goldfish','kaGoldfish','Fish eat its young, so a pond without any suits it best.'],
+ Spider:['Mint oil','kaMint','In a test, garden spiders kept away from mint oil.'],
+ Ladybird:['Nibbled leaf','kaTrail','Mothers may not lay eggs where other young have walked.'],
+ Butterfly:['Little sunshade','kaShade','It needs sunshine to warm its wings before it can fly.'],
+ Firefly:['Street lamp','kaLamp','Bright lights at night make it hard to find a mate.'],
+ Toad:['Toy snake','kaSnake','It puffs itself up and stands tall when it meets a snake.'],
+ Hedgehog:['Badger bedding','kaBadger','In a test, hedgehogs fed less where it smelled of badger.'],
+ Gecko:['Old snake skin','kaSkin','In a test, it kept off the ground with a snake nearby.'],
+ 'Hermit crab':['Shadow flag','kaFlag','It pops into its shell when a shadow passes over it.'],
+ Scorpion:['UV torch','kaUV','It glows under UV light, and often hurries away from it.'],
+ Axolotl:['Hot water bottle','kaWarm','It needs cool water. Warm water makes it ill.'],
+ Stickleback:['Red float','kaFloat','In spring males turn red to warn each other off.'],
+ Minnow:['Alarm drops','kaDrops','A hurt minnow gives off a smell that scares the rest.'],
+ Perch:['Muddy water','kaMurk','It hunts by sight, so murky water hides its dinner.'],
+ Bullhead:['Bag of silt','kaSilt','It lives in gaps between clean stones. Silt fills them up.'],
+ 'Crucian carp':['Toy pike','kaPike','Near pike it grows a taller body, too big to swallow.'],
+ Eel:['Underwater lamp','kaWaterLamp','In tests, eels turned away from water that was lit up.'],
+ 'Arctic char':['Toy trout','kaTrout','Where trout hold the shallows, char often live deeper.'],
+ 'Beadlet anemone':['Rival on a rock','kaRival','Two of them fight for room until one creeps away.'],
+ Shanny:['Smooth tile','kaTile','It hides in cracks when the tide goes out. Tiles have none.'],
+ Starfish:['Flask of rainwater','kaRain','It can only live in the sea. Fresh water harms it.'],
+ Seahorse:['Paddle wheel','kaPaddle','It is a weak swimmer and likes calm water.'],
+ Lumpsucker:['Fluffy rope','kaRope','Its sucker holds on best to something smooth.'],
+ 'Shore crab':['Toy gull','kaGull','Gulls hunt crabs along the shore.'],
+ Earthworm:['Bright torch','kaTorch','It has no eyes, but its skin feels light and it moves away.'],
+ 'Field mouse':['Fox scent','kaFox','In a test, these mice kept out of traps that smelled of fox.'],
+ 'Sand lizard':['Kestrel kite','kaKite','A kestrel hangs in the air to look for lizards below.'],
+ 'Stag beetle':['Fresh plank','kaPlank','Its young eat old, rotting wood. New wood is no use.'],
+ 'Hazel dormouse':['Short post','kaPeg','In summer it stays up in the branches, off the ground.'],
+ 'Slow worm':['Cold slate','kaSlate','It likes to lie under something the sun has warmed.'],
+ 'Leopard slug':['Garlic spray','kaGarlic','In a test, slugs turned away from garlic.'],
+};
+const AWAY=25,AWAYLOCK='Opens when you catch the same kind twice',awayList=()=>kinds.filter(k=>keepAway[k]&&met(k)),awayMine=k=>!!state.wild?.away?.own.includes(k);
+const validAway=(a,z)=>(a==null||typeof a==='object'&&Array.isArray(a.own)&&new Set(a.own).size===a.own.length&&a.own.every(k=>Object.hasOwn(keepAway,k))&&(a.pick===''||a.own.includes(a.pick)))&&(z?.away==null||Object.hasOwn(keepAway,z.away)&&z.away!==z.kind);
+// It opens once the same kind has come twice, which is when somebody first wishes for it.
+const awayReady=()=>!practice&&!firstTrip()&&!soonTrip()&&(state.known.length>5||state.known.length>1&&Object.values(state.wild?.tally||{}).some(n=>n>1)),awayOpen=()=>introOpen('away')||awayReady();
+// Who can be kept from a spot: kinds already met, as long as somebody else lives there.
+function awayHere(s,j){let pool=dwellers(s,j).map(i=>kinds[i]);return pool.length>1?pool.filter(k=>keepAway[k]&&met(k)):[]}
+// The one that is kept away if a trap is set here now, or ''.
+function awayFor(s,j){let k=state.wild?.away?.pick;return k&&awayMine(k)&&awayOpen()&&awayHere(s,j).includes(k)?k:''}
+function pickAway(k){let a=wildStock().away??={own:[],pick:''};a.pick=k&&a.own.includes(k)?k:'';chime(k?700:430);save()}
+function buyAway(k){
+ if(awayMine(k)||!met(k)||!keepAway[k])return false;
+ if(state.coins<AWAY){notify('Need '+(AWAY-state.coins)+' more coins');return false}
+ state.coins-=AWAY;(wildStock().away??={own:[],pick:''}).own.push(k);chime(830);save();return true
+}
+// The row on the trap page. The arrows go round what is owned and works here, and the middle opens the list.
+function awayStep(s,j,d){
+ let list=['',...awayHere(s,j).filter(awayMine)];if(list.length<2)return openAway(true);
+ pickAway(list[(list.indexOf(awayFor(s,j))+(d===2?list.length-1:1))%list.length])
+}
+// ---- The list. `awayAt` is true when it was opened from a trap: then it holds only who lives there, and a tap puts the item to use.
+let awayAt=false,keepPage=0,awayShown='';
+function openAway(at=false){awayAt=at;keepPage=0;awayShown=at?awayFor(spotID,trapID):'';show('keepaway')}
+// Whoever has come most often is first.
+const awayRows=()=>{let tally=state.wild?.tally||{};return (awayAt?awayHere(spotID,trapID):awayList()).map((k,i)=>[-(tally[k]||0),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(q=>q[2])};
+// From the page of a catch, straight to that kind.
+function openAwayOn(k){openAway();keepPage=max(0,floor(awayRows().indexOf(k)/5));awayShown=k}
+function keepAwayView(){
+ let tally=state.wild?.tally||{},all=awayRows(),x=X-85;
+ let y=modalBox(348,'Keep somebody away'),pages=max(1,Math.ceil(all.length/5));keepPage=min(keepPage,pages-1);let list=all.slice(keepPage*5,keepPage*5+5);if(!list.includes(awayShown))awayShown=list[0]||'';
+ let k=awayShown,on=awayAt?awayFor(spotID,trapID):'';
+ spr('coin',X+42,y+7);txt(state.coins,X+81,y+3,'b','right');txt(awayAt?within(sites[spotID][0],112):'What each one dislikes',x+2,y+3,'j','left');
+ if(!k){textBlock('Catch somebody '+(awayAt?'here ':'')+'first. Then you will learn what it dislikes.',X,y+80,150,'c');return btn(awayAt?'Back to the trap':'Done',x,y+276,170,28,()=>awayAt?show('forest'):dismiss(),'gold')}
+ list.forEach((q,i)=>{
+ let v=y+18+i*33,mine=awayMine(q),hot=q===k;frame(x,v,170,31,hot?'y':mine?'#e2f0bc':'w',hot?'j':'d',hot?'m':'g');
+ clipTo(x+3,v+3,30,25,()=>spr(q,x+18,v+15));txt(q,x+36,v+5,'b','left');txt('Met '+(tally[q]||1)+(tally[q]>1?' times':' time'),x+36,v+17,'c','left');spr(keepAway[q][1],x+131,v+15);
+ if(mine)spr('tick',x+156,v+15);else spr('coin',x+156,v+15);
+ hit(q+' dislikes',x,v,170,31,()=>awayShown=q)
+ });
+ let v=y+184,[name,icon,why]=keepAway[k],mine=awayMine(k);frame(x,v,170,57,'#dff0f2','s','w');spr(icon,x+18,v+28,2);txt(name,x+38,v+6,'j','left');textBlock(why,x+38,v+18,127,'b','left',10);
+ if(!mine)btn(awayAt?'Buy and use':'Buy',x,y+245,170,28,()=>{if(buyAway(k)&&awayAt){pickAway(k);show('forest')}},state.coins>=AWAY?'green':'off','',AWAY);
+ else if(awayAt)btn(on===k?'Put it away':'Use it here',x,y+245,170,28,()=>{pickAway(on===k?'':k);show('forest')},on===k?'gold':'green',icon);
+ else btn('Yours. Pick it when you set a trap',x,y+245,170,28,()=>{if(state.wild?.set)return show('wild');openForest()},'green');
+ let many=pages>1;btn(awayAt?'Back':'Done',x,y+277,many?84:170,25,()=>awayAt?show('forest'):hasBack()?goBack():dismiss(),'gold');
+ if(many){btn('More  '+(keepPage+1)+'/'+pages,X+1,y+277,84,25,()=>{keepPage=(keepPage+1)%pages;awayShown=''},'gold');hits.at(-1).label='More to keep away'}
+}
+function awayNewsView(){
+ let y=modalBox(318,'Keep somebody away'),x=X-85,twice=awayList().sort((a,b)=>(state.wild?.tally?.[b]||0)-(state.wild?.tally?.[a]||0))[0]||'Snail',n=state.wild?.tally?.[twice]||0;
+ frame(x,y,170,62,'#cfe6a8','j','w');for(let i=0;i<27;i++)line(x+4+i*6,y+58,x+5+i*6+i%3-1,y+50-i*5%8,i%2?'l':'m');
+ spr('basketTrap',X,y+40,2);spr(keepAway[twice][1],X+30,y+42,2);let u=calmOn()?0:abs(sin(T*1.4))*8;spr(twice,X-52-round(u),y+40-round(abs(sin(T*5.6))*2));txt('?',X-34-round(u),y+20,'c','center',2);
+ txt(n>1?'You have met '+n+' of this kind!':'The same kind again?',X,y+68,'j');
+ helpRows(y+81,[[keepAway[twice][1],'Everybody dislikes something','You learn what when you first catch a kind.'],['coin','Buy it once','Each is '+AWAY+' coins, and lasts for ever.'],['basketTrap','Put it by your trap','That kind stays away, so others come more often.']]);
+ textBlock('It works for the rod and the net too. They are all in Buy, under Extras.',X,y+216,164,'c','center',10);
+ btn('See them',x,y+245,84,29,()=>openAway(),'green',keepAway[twice][1]);btn('Got it',X+1,y+245,84,29,()=>hasBack()?goBack():dismiss(),'gold')
+}
 // Where a new game begins. Before the first trap, the shopkeeper asks who the player would love to meet first.
 // The answer picks the first spot, the trap on loan, the first tank and the first few hints. Everything else opens as usual, in the same order.
 // state.start holds the answer. A game without it began before there was a choice, and works like 'wood'.
@@ -21139,9 +21280,9 @@ function forestView(){
  if(!z.ready){
  let fresh=T-trapDrop<1.4&&floor((T-trapDrop)*7)%2===0;
  frame(X-85,y+87,170,51,fresh?'l':'j','n',fresh?'y':'m');
- spr('tick',X-62,y+101,2);txt(saysAt(z).set,X+9,y+94,'w','center',2);
- txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113,'y');
- let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':baitOf(z)[0]+' used as bait',X,y+125,'w');
+ spr('tick',X-62,y+101,2);let up=z.away?5:0;txt(saysAt(z).set,X+9,y+94-up,'w','center',2);
+ txt(kitOf(z)[0]+' at '+sites[s][0],X,y+113-up,'y');if(z.away)txt(z.away+' kept away',X,y+126,'u');
+ let whose=seekFor(z);txt(z.pair!=null?whose?(z.trap===FISHTRAP?'With water from ':'With bedding from ')+petName(whose):'Looking for a partner':baitOf(z)[0]+' used as bait',X,y+125-(up&&8),'w');
  frame(X-85,y+142,170,72,'n','a','t');txt('Out for',X,y+147,'u');
  txt(trapClock(z),X,y+158,'w','center',2);
  trapBar(z,X-73,y+178,146,18);txt(trapMood(z),X,y+201,'y');
@@ -21162,22 +21303,24 @@ function forestView(){
  }
  // The rod needs water, so other spots go back to an ordinary trap.
  let wet=wetSpot(s),kits=fishOpen()&&fishPool(s).length?4:3;fitTrap(s);fitLure();
- let soon=soonTrip(),{rate,pool,weights}=oddsAt(s,trapID,lureID),best=kinds[pool[weights.indexOf(max(...weights))]];
- function choice(row,title,icon,label,step,ok=true){
- let v=y+88+row*34;
- frame(X-85,v,170,32,'w','d','g');
+ let soon=soonTrip(),four=!calm&&awayOpen(),off=four?awayFor(s,trapID):'',{rate,pool,weights}=oddsAt(s,trapID,lureID,now(),off),best=kinds[pool[weights.indexOf(max(...weights))]];
+ // With something to keep away there are four rows, a little lower than the usual three.
+ function choice(row,title,icon,label,step,ok=true,go=()=>step(1)){
+ let v=four?y+85+row*27:y+88+row*34,h=four?26:32,d=four?3:0;
+ frame(X-85,v,170,h,'w','d','g');
  if(calm){spr(icon,X-64,v+15);txt(title.split(' ')[0],X-45,v+11,'c','left');txt(label,X+77,v+11,'b','right');return}
- btn('-',X-83,v+2,25,27,()=>step(2),'gold');hits.at(-1).label='Previous '+title.split(' ')[0];
- btn('+',X+58,v+2,25,27,()=>step(1),'gold');hits.at(-1).label='Next '+title.split(' ')[0];
- spr(icon,X-44,v+15);
- txt(title,X+10,v+4,ok?'c':'r');txt(label,X+10,v+16,'b');
- hit(title,X-58,v,116,32,()=>step(1))
+ btn('-',X-83,v+2,25,h-5,()=>step(2),'gold');hits.at(-1).label='Previous '+title.split(' ')[0];
+ btn('+',X+58,v+2,25,h-5,()=>step(1),'gold');hits.at(-1).label='Next '+title.split(' ')[0];
+ spr(icon,X-44,v+15-d);
+ txt(title,X+10,v+4-(d&&1),ok?'c':'r');txt(label,X+10,v+16-d,'b');
+ hit(title,X-58,v,116,h,go)
  }
  choice(0,'Spot',sites[s][1],sites[s][0],d=>spotID=area*3+(s%3+d)%3);
  let kit=kitAt(trapID,s),fishy=trapID===FISHTRAP;
- choice(1,(fishy?shoreSpot(s)?'Net':'Rod':'Trap')+(w.traps[trapID]?' / owned':' / buy first'),kit[1],kit[0],d=>{if(wet)return notify('Only a rod works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,y+122);
+ choice(1,(fishy?shoreSpot(s)?'Net':'Rod':'Trap')+(w.traps[trapID]?' / owned':' / buy first'),kit[1],kit[0],d=>{if(wet)return notify('Only a rod works in deep water');trapID=(trapID+(d===2?kits-1:1))%kits},w.traps[trapID]);if(kits===4&&trapID!==FISHTRAP&&!w.traps[3])callMark(X+79,four?y+111:y+122);
  let bugs=isLive(lureID),held=lureLeft(lureID),baits=lureCount(trapID),lure=lureOf(lureID);
  choice(2,'Bait / '+(bugs&&!held?'jar empty':held+(bugs?' in the jar':' left')),lure[1],lure[0],d=>lureID=(lureID+(d===2?baits-1:1))%baits,held>0);if(bugs)hits.filter(h=>h.label.startsWith('Bait /')).at(-1).label='Live bait';
+ if(four){choice(3,off?'Keep away / '+(tw('Keep away / '+off)>108?off.split(' ').at(-1).replace(/^./,c=>c.toUpperCase()):off):'Keep away',off?keepAway[off][1]:'paw',off?keepAway[off][0]:'Nobody',d=>awayStep(s,trapID,d),true,()=>openAway(true));hits.filter(h=>h.label.startsWith('Keep away')).at(-1).label='Keep away'}
  frame(X-85,y+195,170,48,'a','n','t');
  let known=state.known.includes(best);
  txt(first?'First catch guaranteed':soon?'A new species, guaranteed':dawnTrip()?'First today: sure catch in 2 min':rate+'% catch chance in 3 hours',X,y+203,'w');
@@ -21323,15 +21466,15 @@ function tidesView(){
 }
 function oddsView(){
  fitTrap(spotID);fitLure();
- let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
+ let y=modalBox(330,sites[spotID][0]),soon=soonTrip(),{rate,pool,weights,sum}=oddsAt(spotID,trapID,lureID,now(),awayFor(spotID,trapID)),last=weights.findLastIndex(Boolean),first=firstTrip(),track=freshTracks();
  txt(kitAt(trapID,spotID)[0]+'  /  '+lureOf(lureID)[0],X,y+3,'c');
  let used=0;
  pool.forEach((id,i)=>{
  let step=pool.length>4?30:pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
- if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
+ txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(!weights[i]&&!soon?'Kept away this time':track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
+ if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k)&&(weights[i]||soon))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });
  txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':dawnTrip()?'The first '+(trapID===FISHTRAP?'try':'trap')+' today always works':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
@@ -21647,7 +21790,9 @@ function catchView(){
  let p=caught,nest=p&&state.tanks.find(t=>t.young===p);if(!p||!nest&&!carried().includes(p))return show('wild');
  let baby=!!p.hatched,a=T-revealAt,open=a>=1.5,moon=p.moonlit&&open;revealSound(p,open);
  let count=open&&!nest&&canSurvey(p);
- let y=modalBox(open?!baby&&noHome(p)&&!meantFor(p)?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
+ // Everybody new brings a word about what it dislikes, apart from the very first. One who has come before brings a way to keep its kind away.
+ let dis=open&&!baby&&keepAway[p.kind]&&!homeless()&&(caughtNew||awayOpen()&&!p.yard&&!caughtKind&&!p.moonlit)?keepAway[p.kind]:null,low=!baby&&noHome(p)&&!meantFor(p)?12:0;
+ let y=modalBox(open?dis?low?349:338:low?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
  let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
  frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
  rect(x,y,170,94,sky[0]);oval(X,v+4,78,46,sky[1]);oval(X,v+4,52,34,sky[2]);
@@ -21675,6 +21820,10 @@ function catchView(){
  else if(meantFor(p)){let who=petName(meantFor(p).pet);btn('Take it to '+who,X-85,y+214,170,31,()=>takeHome(p),'green','heart')}
  else if(noHome(p)){if(count)btn('Survey it and let it go',X-85,y+214,170,31,()=>openSurvey(p),'green','notepad');else btn('Keep it in the carrier',X-85,y+214,170,31,()=>show('carrier'),'green','carrier');txt(roomSoon(p),X,y+281,'c')}
  else btn('Find it a home',X-85,y+214,170,31,()=>openCritter(p,1),'green','leaf');
+ if(dis){
+  let use=awayOpen(),s=caughtNew?'It dislikes:  '+dis[0].toLowerCase().replace('uv ','UV '):'Seen enough? Keep this kind away',w=tw(s),v=y+281+low;txt(s,X,v,'d');
+  if(use)rect(X-round(w/2),v+9,w,1,'d');hit('What it dislikes',X-round(w/2)-4,v-5,w+8,18,()=>{if(!use)return notify(AWAYLOCK);openAwayOn(p.kind)})
+ }
  let away=baby||!menuShut('Map');
  if(count){let full=noHome(p);btn(full?'Keep it':'Survey',X-85,y+250,84,26,()=>full?show('carrier'):openSurvey(p),'gold',full?'carrier':'notepad');btn('Back to map',X+1,y+250,84,26,()=>show('wild'),'gold');return}
  if(away)btn(nest?'Later':baby?'Carrier':p.yard?'Back to the garden':'Back to map',X-85,y+250,p.moonlit?84:170,26,()=>nest?dismiss():p.yard&&!baby?openYard():show(baby?'carrier':'wild'),'gold');
@@ -22528,7 +22677,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={reel:reelView,rodnews:rodNewsView,watched:watchedView,momentpage:momentView,seenbook:seenBookView,watchnews:watchNewsView,livebaitnews:liveBaitView,gravels:gravelView,carenews:careNewsView,prize:prizeView,rewards:rewardsView,firststart:startView,facesnews:facesView,walknews:walkNewsView,news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={keepaway:keepAwayView,awaynews:awayNewsView,reel:reelView,rodnews:rodNewsView,watched:watchedView,momentpage:momentView,seenbook:seenBookView,watchnews:watchNewsView,livebaitnews:liveBaitView,gravels:gravelView,carenews:careNewsView,prize:prizeView,rewards:rewardsView,firststart:startView,facesnews:facesView,walknews:walkNewsView,news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
