@@ -26,7 +26,7 @@ function run(){
  case 'Cricket':add(t,'soil',0,1);add(t,'grass',0,1);add(t,'tent',2);break;
  case 'Ladybird':add(t,'flower',0);add(t,'frond',1,2);add(t,'dish',3);add(t,'water',3);break;
  case 'Frog':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'reeds',3,4);add(t,'stump',5);break;
- case 'Butterfly':add(t,'soil',0,1,2,3,4);add(t,'flower',0,1,2);add(t,'grass',3,4);add(t,'lantern',5);break;
+ case 'Butterfly':add(t,'soil',0,1,2,3,4);add(t,'flower',0,1,2);add(t,'grass',3,4);add(t,'soil',9,10);add(t,'lamp',9,10);break;
  case 'Hedgehog':add(t,'leaves',0,1,2);add(t,'log',3);break;
  case 'Newt':add(t,'pond',0);add(t,'water',0,0,0,0,0,0);add(t,'reeds',2);add(t,'moss',3);break;
  case 'Firefly':add(t,'reeds',0,1,2);add(t,'moss',3,4,5);break;
@@ -43,6 +43,10 @@ function run(){
  case 'Slow worm':add(t,'soil',0,1,2,3);add(t,'tinsheet',0);add(t,'compostheap',1);break;
  case 'Leopard slug':add(t,'soil',0,1,2,3);add(t,'shelffungi',0);add(t,'rotlog',1);add(t,'moss',2,3);break;
  case 'Hazel dormouse':add(t,'soil',0,1,2);add(t,'hazel',0,1);add(t,'honeysuckle',2);add(t,'branch',5);add(t,'twigs',6);break;
+ case 'Dart frog':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'bromeliad',0,1);add(t,'moss',3);add(t,'water',0,1);add(t,'soil',6);add(t,'lamp',6);break;
+ case 'Leaf insect':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'guava',0,1);add(t,'soil',6);add(t,'lamp',6);break;
+ case 'Chameleon':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'liana',0,1);add(t,'soil',9,10);add(t,'lamp',9,10);break;
+ case 'Giant millipede':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'leaves',0,1,2);add(t,'rotlog',5);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
@@ -76,7 +80,7 @@ function run(){
  assert.equal(state.wild.set.kind,null);checkTrap(n+3*HR-1);assert(!trapReady());checkTrap(n+3*HR);
  assert(collectTrap());assert.equal(carried().length,0);assert(state.wild.traps[j])
  }
- assert.equal(outcomes.size,kinds.filter(k=>!mythic(k)).length);assert(rates.size>=5);
+ assert.equal(outcomes.size,kinds.filter(k=>!mythic(k)&&!farHome(k)).length);assert(rates.size>=5);
  console.log('All 108 spot, trap and bait choices passed for every possible critter, early and late catches, misses, persistence and one-time collection');
  for(let k of kinds.filter(k=>!isFish(k))){
  t=fresh();wildStock().eggs[k]=2;assert(!placeEgg(t,k));assert.equal(wildStock().eggs[k],2);

@@ -61,6 +61,10 @@ function run(){
  if(kind==='Slow worm'){obj(13,'tinsheet');obj(14,'compostheap');obj(16,'nettle',1);obj(18,'leaves')}
  if(kind==='Leopard slug'){obj(13,'shelffungi',1);obj(14,'rotlog');obj(16,'shroom',1);obj(17,'stump');obj(18,'leaves')}
  if(kind==='Hazel dormouse'){obj(13,'hazel',1);obj(14,'honeysuckle',1);obj(16,'hazel',1);obj(17,'berry',1);obj(18,'branch');obj(19,'bluebell',1)}
+ if(kind==='Dart frog'){obj(13,'mistbar');obj(14,'bromeliad',1);obj(22,'moss',1);obj(16,'bromeliad',1);obj(17,'orchid',1);obj(18,'frond',1)}
+ if(kind==='Leaf insect'){obj(13,'mistbar');obj(14,'guava',1);obj(22,'liana',1);obj(16,'guava',1);obj(17,'orchid',1);obj(18,'berry',1);obj(19,'frond',1)}
+ if(kind==='Chameleon'){obj(13,'mistbar');obj(14,'liana',1);obj(22,'liana',1);obj(16,'orchid',1);obj(17,'guava',1);obj(18,'lamp');obj(21,'lantern');obj(19,'branch');obj(20,'windfall')}
+ if(kind==='Giant millipede'){obj(13,'mistbar');obj(14,'leaves',1);obj(22,'rotlog');obj(16,'leaves',1);obj(17,'leaves',1)}
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
  if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}

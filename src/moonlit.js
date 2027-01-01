@@ -40,7 +40,7 @@ let albumFrom='',albumPick='',skyPick=0,giftAt=0;
 const moonName=id=>['Moonlit '+callKind(id),callKind(id),callKind(id).split(' ')[0]].find(s=>tw(s)<=82)||baseOf(id);
 function openAlbum(from=panel,pick=''){
  if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
- if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=isFish(albumPick);show('moonalbum')
+ if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=albumSide(albumPick);show('moonalbum')
 }
 function moonAt(k){return (state.interior?.rooms||[]).findIndex(r=>r.items.some(a=>a.k===k))}
 // Takes a statue or the telescope to the shop floor, ready to be dragged into place.
@@ -63,17 +63,19 @@ function seeDecor(k){
  if(scene!=='home')changeView('home');bloomUntil=T+12;
  notify(k==='moonpool'?tank().cells.some(a=>['pond','dish'].includes(a.o)&&a.w)?'The water shines here':'Fill a pond or a dish to see it':'They open like this after dark')
 }
+// The album has a page for land, one for water, and one for critters from far away once there are trips.
+const albumSide=k=>farHome(k)?2:+isFish(k),albumNext=()=>{let n=(+albumWet+1)%3;return n===2&&!tripsOpen()&&!moonBook().got.some(farHome)?0:n};
 function albumView(){
  let y=hubBox(335,'Moonlit album'),x=X-85,m=moonBook(),next=moonTiers.find(q=>!tierDone(q)),pick=albumPick||next?.[1]||'goldmoon';
  txt(m.got.length+' of '+kinds.length+' found',x+2,y+1,'j','left');txt('Next catch  '+round(moonChance()*100)+'%',X+83,y+1,'c','right');hit('About Moonlit',X+5,y-4,80,17,()=>openMoon());
- kinds.filter(k=>isFish(k)===albumWet).forEach((k,i)=>{
+ kinds.filter(k=>albumSide(k)===+albumWet).forEach((k,i)=>{
  // Seven across. The last row keeps three places, and then the two buttons.
  let u=x+1+i%7*24,v=y+13+floor(i/7)*28,has=m.got.includes(k),on=pick===k;
  frame(u,v,24,28,has?'#2b2f66':on?'y':'w',on?'g':has?'z':'d',has?'#7f8fdc':'g');
  if(has)petSprite({kind:moonFace(k),coat:0,moonlit:true,seed:i},u+12,v+14,1,false,{},false);else spr(k,u+12,v+14,1,false,Object.fromEntries(keys(P).map(c=>[c,state.known.includes(k)?'C':'D'])));
  hit('Moonlit '+k,u,v,24,28,()=>albumPick=k)
  });
- {let u=x+75,v=y+97,other=kinds.filter(k=>isFish(k)!==albumWet);btn((albumWet?'Land  ':'Water  ')+other.filter(k=>m.got.includes(k)).length+'/'+other.length,u,v+1,65,26,()=>{albumWet=!albumWet;albumPick=''},'gold');hits.at(-1).label=albumWet?'Land critters':'Water critters'}
+ {let u=x+75,v=y+97,to=albumNext(),other=kinds.filter(k=>albumSide(k)===to);btn(['Land  ','Water  ','Far  '][to]+other.filter(k=>m.got.includes(k)).length+'/'+other.length,u,v+1,65,26,()=>{albumWet=to;albumPick=''},'gold');hits.at(-1).label=['Land critters','Water critters','Critters from far away'][to]}
  {let u=x+141,v=y+97;frame(u,v,28,28,'c','b','e');spr('moon',u+10,v+14);txt('?',u+20,v+10,'w');hit('What Moonlit means',u,v,28,28,()=>openMoon())}
  // The chosen species or reward.
  let q=moonTiers.find(a=>a[1]===pick),v=y+128;frame(x,v,170,50,'w','d','g');

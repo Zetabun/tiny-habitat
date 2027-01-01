@@ -26,7 +26,7 @@ function run(){
  // Plays the reel in steps of a twentieth of a second. `hand` says whether the button is held.
  const play=(hand,most=60)=>{let n=0;while(panel==='reel'&&n<most*20){down=hand(reel)?{label:shoreSpot(reel.z.spot)?LIFT:HOLD,drag:''}:null;reelTime(.05);n++;if(n%40===0&&panel==='reel')draw()}down=null;return n/20};
  const jars=(...a)=>{insectary().jar=a;return state.insects};
- const real=kinds.filter(k=>!mythic(k)),land=(s=0,j=0)=>{field(2);spotID=s;trapID=j;mapSide=+farSide(s);let w=wildStock();w.tally={};w.away={own:real.slice(),pick:''};state.intro.away=clock;state.coins=300;return w};
+ const real=kinds.filter(k=>!mythic(k)&&!farHome(k)),land=(s=0,j=0)=>{field(2);spotID=s;trapID=j;mapSide=+farSide(s);let w=wildStock();w.tally={};w.away={own:real.slice(),pick:''};state.intro.away=clock;state.coins=300;return w};
  // ---- One item for every kind that can be caught, each with a picture, a name of its own and a reason that fits.
  {assert.deepEqual(keys(keepAway).sort(),real.slice().sort());assert.equal(new Set(real.map(k=>keepAway[k][0])).size,real.length);assert.equal(new Set(real.map(k=>keepAway[k][1])).size,real.length);
  for(let k of real){let [name,icon,why]=keepAway[k];assert(sprites[icon],icon);assert(sprites[icon].length<=13&&sprites[icon][0].length<=13,icon);assert(tw(name)<127,name);assert(wrap(why,127).length<4,why);assert(tw('It dislikes:  '+name)<132,name);assert(/[.]$/.test(why))}console.log('Items passed, '+real.length)}

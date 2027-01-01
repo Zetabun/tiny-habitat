@@ -54,7 +54,11 @@ wildLife={
  'Stag beetle':['wood','rotlog','NAME has found an old oak with plenty of dead wood.','Snow up here. NAME is down in the soil beside the log.',true,'There are young ones in the rotting wood. They will be grubs for years.'],
  'Hazel dormouse':['wood','honeysuckle','NAME has made a round nest from strips of honeysuckle bark.','NAME is fast asleep in a nest on the ground, and will be for months.',true,'There was something small and golden in the nest. Several, in fact!'],
  'Slow worm':['meadow','compostheap','NAME has moved into a warm compost heap.','NAME is asleep in the compost heap until the spring.',true,'Slow worms are born, not hatched. These are as thin as string.'],
- 'Leopard slug':['wood','shelffungi','NAME has found a damp log, covered in fungi.','NAME is staying under the log, where the frost cannot reach.',true,'The eggs looked like little glass beads. Now the babies are out.']
+ 'Leopard slug':['wood','shelffungi','NAME has found a damp log, covered in fungi.','NAME is staying under the log, where the frost cannot reach.',true,'The eggs looked like little glass beads. Now the babies are out.'],
+ 'Dart frog':['glass','bromeliad','NAME lives in the Warm house at the reserve, with a pool in every leaf.','It is frosty outside. In the Warm house it is raining, just as NAME likes.',false,'The father carried each tadpole to a pool. Now there are tiny blue frogs!'],
+ 'Leaf insect':['glass','guava','NAME has a guava tree of its own in the Warm house at the reserve.','It is frosty outside. In the Warm house NAME still has green leaves to eat.',false,'The eggs looked like seeds. Now tiny red leaf insects are climbing about.'],
+ Chameleon:['glass','liana','NAME has the longest liana in the Warm house at the reserve.','It is frosty outside. NAME is warm, and drinking drops from a leaf.',false,'The eggs in the warm soil have hatched. Each one is as small as a paper clip.'],
+ 'Giant millipede':['glass','rotlog','NAME lives in the deep leaves of the Warm house at the reserve.','It is frosty outside. NAME is digging in the warm leaves.',false,'The babies are white, with just a few legs. They grow more as they get bigger.']
 },
 newsWeather={
  land:['The first flowers are open, and NAME looks full of energy.','The days are long and warm. NAME has found a favourite spot.','The leaves are turning. NAME is eating well before the winter.'],
@@ -115,8 +119,9 @@ function newsWords(q){
 function bareTree(x,y,h,snow){
  rect(x-1,y-h,3,h,'b');for(let i=0;i<4;i++){let v=y-round(h*(.42+i*.16)),d=i%2?1:-1,l=round(h*(.34-i*.05));line(x,v,x+d*l,v-l,'b');line(x+d*round(l/2),v-round(l/2),x+d*round(l/2)+d*3,v-round(l/2)-5,'b');if(snow){rect(x+d*l-1,v-l-1,3,1,'w');rect(x+d*round(l/2)-1,v-round(l/2)-1,2,1,'w')}}
 }
+const warmLeaf=(...a)=>leaf(...a);
 function newsLand(place,s,dark,x,y,w,h,r){
- let big=w>100,g=y+h-round(h*.36),warm=['wall','shore','cave'].includes(place),snow=s===3&&!warm,t=calmOn()?0:T,u=big?1:.55,sky=dark?['#1c1f4d','#2b3a70']:[['#9fdbe8','#c9eee4'],['#86ccec','#bfe8f0'],['#f0c98c','#f9e6bd'],['#b9cfe2','#dde9f2']][s];
+ let big=w>100,g=y+h-round(h*.36),warm=['wall','shore','cave','glass'].includes(place),snow=s===3&&!warm,t=calmOn()?0:T,u=big?1:.55,sky=dark?['#1c1f4d','#2b3a70']:[['#9fdbe8','#c9eee4'],['#86ccec','#bfe8f0'],['#f0c98c','#f9e6bd'],['#b9cfe2','#dde9f2']][s];
  rect(x,y,w,h,sky[0]);rect(x,y+round(h*.3),w,h,sky[1]);
  if(dark){for(let i=0;i<22;i++)alpha(.5+.4*sin(t*2+i),()=>dot(x+3+i*37%(w-6),y+3+i*23%round(h*.45),i%3?'x':'w'));oval(x+w-round(20*u)-3,y+round(15*u),round(8*u),round(8*u),'w');oval(x+w-round(16*u)-3,y+round(13*u),round(7*u),round(7*u),sky[0])}
  else{oval(x+w-round(20*u)-3,y+round(16*u),round(8*u),round(8*u),s===3?'w':'h');oval(x+w-round(20*u)-3,y+round(16*u),round(6*u),round(6*u),s===3?'h':'g');if(s<2)for(let [a,b] of [[.24,.16],[.52,.27]])cloud(x+round(w*a)+round(sin(t*.3+a*9)*2),y+round(h*b),u,'w','u')}
@@ -129,6 +134,8 @@ function newsLand(place,s,dark,x,y,w,h,r){
  let earth=place==='shore'||place==='heath'?dark?['#54507a','#6a6490','#45426a']:['#e8cf8f','#f6e5b4','#cfae6a']:place==='cave'?['#4a3340','#63465a','#35232f']:snow?dark?['#8fa4cf','#b3c4e6','#7388b8']:['#eef4fa','#ffffff','#c9d9e8']:dark?['#2f5a62','#46738c','#264a52']:[['#8fcf5c','#b6e67c','#6aa945'],['#7cc255','#a5dd6c','#5d9e43'],['#b9a851','#d6c571','#8f8240'],['#8f9a6a','#aab585','#6f7a50']][s];
  rect(x,g,w,y+h-g,earth[0]);for(let i=0;i<w;i+=9)oval(x+i+4,g+1,6,round(2+r(2)),earth[0]);for(let i=0;i<w*.8;i++)rect(x+r(w),g+2+r(y+h-g-2),1+r(3),1,r(2)?earth[1]:earth[2]);
  if(place==='wall'){let c=dark?['#3d4468','#525b85','#2c3152']:['#b5a78f','#d4c7ad','#8a7d68'],top=g-round(h*.34);rect(x,top,w,g-top+4,c[2]);for(let j=0,v=top;v<g+2;v+=round(9*u)+1,j++)for(let a=-(j%2)*round(9*u);a<w;a+=round(19*u)+1){let b=max(x,x+a),e=min(x+w,x+a+round(19*u));if(e>b){rect(b,v,e-b,round(9*u),c[0]);rect(b,v,e-b,1,c[1])}}if(!snow&&s<3)for(let i=0;i<6;i++)oval(x+w-round(8*u)-r(round(22*u)),top+r(round(18*u)),round(4*u),round(3*u),dark?'#1f4a4c':i%2?'l':'j')}
+ // The Warm house: panes of glass behind, and big leaves on both sides.
+ if(place==='glass'){let c=dark?'#46587f':'#dff2ec',b=dark?'#5f7099':'#ffffff';rect(x,y,w,g-y+2,dark?'#232c55':'#bfe3da');for(let i=0;i<=4;i++)rect(x+round((w-1)*i/4),y,1,g-y+2,b);for(let j=1;j<4;j++)rect(x,y+round((g-y)*j/4),w,1,c);for(let i=0;i<6;i++){let a=x+round(w*[.03,.13,.24,.77,.88,.98][i]),z=round((15+i*7%12)*u);rect(a,g-z,1,z+2,dark?'#1f4a4c':'#3f8f55');for(let d of [-1,1])for(let j=0;j<3;j++)warmLeaf(a,g-z+j*round(5*u),d,round(9*u),dark?'#1f4a4c':'j',dark?'#2c6058':'m')}}
  if(place==='shore'){let v=g-round(h*.1);rect(x,v,w,g-v+2,dark?'#26406a':'#5bb5cf');for(let i=0;i<7;i++)rect(x+(i*29+round(sin(t+i)*3))%(w-8),v+2+i*5%max(3,g-v-2),round(9*u),1,dark?'#7f9fd0':'w');rect(x,g+1,w,2,dark?'#8fa4cf':'#fff6dd')}
  if(place==='cave'){for(let i=0;i<9;i++)oval(x+round(w*i/8),y+round(h*.06),round(15*u),round((9+r(10))*u),'#35232f');for(let i of [0,1])oval(x+i*w,y+round(h*.5),round(20*u),round(h*.5),'#35232f');alpha(.2+.06*sin(t*2),()=>oval(x+round(w/2),g+round(h*.18),round(w*.36),round(h*.16),'o'))}
  if(place==='pond'){let c=x+round(w*.72),v=g+round(h*.12);oval(c,v+1,round(w*.3),round(h*.1),dark?'#1a2f5a':'z');oval(c,v,round(w*.29),round(h*.09),snow?'x':dark?'#2b4a80':'s');for(let i=0;i<3;i++)rect(c-round(w*.16)+i*round(w*.11)+round(sin(t+i)*2),v-2+i*3,round(8*u),1,'x');spr('reeds',c+round(w*.24),v-round(7*u),big?2:1)}

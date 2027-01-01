@@ -45,7 +45,7 @@ function run(){
  state.wild.traps=[false,false,false];assert(!setSeek(t));show('pair');assert(sees('You need a trap first'));tap('Get a trap');assert.equal(panel,'outfit');dismiss();
  beginPractice();assert(!seekers().length);endPractice()}
  for(let k of kinds){let t=lone(k==='Axolotl'?'Snail':k);if(k==='Axolotl')continue;state.known=kinds.slice();wildStock().traps[FISHTRAP]=isFish(k);if(mythic(k)){assert(!seekPlan(t),k);show('pair');assert(sees('Follow its story'));dismiss();continue}
- let q=seekPlan(t);if(isLoner(k)){assert(!q);show('pair');assert(sees('Happy alone'));every(layout);dismiss();continue}assert(q,k);assert(spotsFor(kinds.indexOf(k)).includes(q.spot));assert.equal(q.trap,isFish(k)?FISHTRAP:0);show('pair');every(layout);dismiss()}
+ let q=seekPlan(t);if(farHome(k)){assert(!q);continue}if(isLoner(k)){assert(!q);show('pair');assert(sees('Happy alone'));every(layout);dismiss();continue}assert(q,k);assert(spotsFor(kinds.indexOf(k)).includes(q.spot));assert.equal(q.trap,isFish(k)?FISHTRAP:0);show('pair');every(layout);dismiss()}
  // An animal from a place that is not open yet has nowhere to search.
  {let t=lone('Scorpion');state.known=['Scorpion','Frog','Snail'];assert(!seekPlan(t));show('pair');assert(sees('areas you have not opened'));dismiss()}
  console.log('When to search passed');

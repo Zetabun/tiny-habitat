@@ -123,7 +123,7 @@ function suitors(t){
 }
 const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell&&!isLoner(p.kind)};
 function seekPlan(t){
- if(!seekOpen()||!lonely(t))return null;
+ if(!seekOpen()||!lonely(t)||farHome(t.pet.kind))return null;
  let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;
  return {spot:q.s,trap:w.traps[q.j]?q.j:isFish(t.pet.kind)?-1:w.traps.findIndex((a,i)=>a&&i!==FISHTRAP),sure:!w.seeks}
 }

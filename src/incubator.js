@@ -101,7 +101,7 @@ function hatchEgg(t,n){
  historyEvent(t,n,'heart','The '+lowName(kind)+' egg hatched!')
 }
 // Fish eggs are a clump of clear beads, each with a tiny eye.
-const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x','o','r','f'][kinds.indexOf(k)];
+const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x','o','r','f','g','h','F','e','w','f','h','C','m','l','B'][kinds.indexOf(k)];
 function eggArt(k,x,y,size=1){
  let c=eggInk(k);if(isFish(k)){
   // Drawn bead by bead, so it stays crisp at any size.
@@ -128,7 +128,7 @@ function basketView(){
  txt(bayName()+'   /   '+(e?'Incubating':full?'Occupied':'Empty'),X,y+3,'c');
  if(!e){
  // Two rows of twelve. Fish lay no eggs here, so the place of each is counted without them.
- kinds.filter(k=>!isFish(k)).forEach((a,at)=>{
+ kinds.filter(k=>!isFish(k)&&!farHome(k)).forEach((a,at)=>{
  let i=kinds.indexOf(a),x=X-84+at%12*14,v=y+13+floor(at/12)*26;
  frame(x,v,14,25,i===eggID?'y':'w',i===eggID?'j':'d','g');
  if(w.eggs[a])eggArt(a,x+7,v+8);else spr('shellEgg',x+7,v+11,1,false,{g:'B',w:'C',h:'D',f:'A'});

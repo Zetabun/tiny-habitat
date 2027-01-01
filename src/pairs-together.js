@@ -11,7 +11,11 @@ const duoWays={
  Axolotl:['splash','turn','Slow waltz'],Earthworm:['race','hug','Group hug'],'Moss sprite':['hide','swap','Swapping flowers'],'Ember drake':['chase','swap','Passing a spark'],
  Stickleback:['chase','turn','Zigzag together'],Minnow:['chase','swap','Side by side'],Bullhead:['hide','touch','Sharing a stone'],
  Perch:['chase','swap','Fin to fin'],'Crucian carp':['race','hug','Resting together'],'Arctic char':['chase','turn','Circling slowly'],Eel:['race','touch','Twined together'],'Shore crab':['race','touch','Claw in claw'],'Beadlet anemone':['hide','touch','Waving together'],Shanny:['hide','turn','Sharing a ledge'],Starfish:['hide','touch','Arm in arm'],Lumpsucker:['hide','turn','Side by side on a rock'],Seahorse:['chase','touch','Tails entwined'],
- 'Stag beetle':['race','touch','Feelers touching'],'Hazel dormouse':['chase','hug','One warm ball'],'Slow worm':['race','hug','Two loops together'],'Leopard slug':['race','touch','Feelers waving']
+ 'Stag beetle':['race','touch','Feelers touching'],'Hazel dormouse':['chase','hug','One warm ball'],'Slow worm':['race','hug','Two loops together'],'Leopard slug':['race','touch','Feelers waving'],
+ 'Dart frog':['chase','touch','Toe to toe'],
+ 'Leaf insect':['race','swap','Two leaves swaying'],
+ Chameleon:['race','turn','Nodding slowly'],
+ 'Giant millipede':['race','hug','Two coils together']
 };
 const duoWay=k=>duoWays[k]||['chase','touch','Nose to nose'];
 const duoNames=k=>[playNames[duoWay(k)[0]],'Sharing a meal','Curled up together',duoWay(k)[2],'Side by side'];

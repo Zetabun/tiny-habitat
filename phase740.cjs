@@ -18,9 +18,9 @@ function run(){
  // Everything a set asks for, put straight into the tank.
  function dress(t,k){let [,base,parts]=tankSets[k];if(setWet(k))t.scene=base;else for(let i=0;i<20;i++)t.cells[i]={g:base};let at=[21,24,42];parts.forEach((o,j)=>{t.cells[at[j]]={...t.cells[at[j]],o,...(o==='pond'?{w:6}:{})}})}
  // ---- Every set can be made: real pieces the shop sells, a backdrop that exists, words and pictures that fit.
- {assert.equal(setIds.length,22);let seen=new Set();for(let k of setIds){let [name,base,parts,about]=tankSets[k];assert(!seen.has(name));seen.add(name);assert.equal(parts.length,3);assert.equal(new Set(parts).size,3);assert(tw(name)<=80,name);assert(wrap(about,166).length<=2,about);
+ {assert.equal(setIds.length,23);let seen=new Set();for(let k of setIds){let [name,base,parts,about]=tankSets[k];assert(!seen.has(name));seen.add(name);assert.equal(parts.length,3);assert.equal(new Set(parts).size,3);assert(tw(name)<=80,name);assert(wrap(about,166).length<=2,about);
  for(let o of parts){assert(stock[o]?.[1]>0,k+' '+o);assert(sprites[o],o);if(setWet(k))assert(aquatic.includes(o),k+' '+o)}assert(setWet(k)?scenes[base]:['soil','sand','bark'].includes(base),k);
- shop(setGroup(k)===2?'Shanny':setWet(k)?'Perch':'Snail');let t=tank();state.finds=[0,1,2,3,4,5,6,7];state.known=kinds.slice();for(let o of parts){t.bag[o]=1;let i=t.cells.findIndex((_,i)=>canPlace(t,o,i)==='');assert(i>=0,k+' has no place for '+o);assert.equal(place(t,o,i,clock),true,k+' '+o)}
+ shop(setGroup(k)===2?'Shanny':setWet(k)?'Perch':'Snail');let t=tank();state.finds=[0,1,2,3,4,5,6,7];state.known=kinds.slice();state.trips={done:{rain:1}};for(let o of parts){t.bag[o]=1;let i=t.cells.findIndex((_,i)=>canPlace(t,o,i)==='');assert(i>=0,k+' has no place for '+o);assert.equal(place(t,o,i,clock),true,k+' '+o)}
  assert.equal(setHas(t,k),setWet(k)&&sceneOf(t)!==scenes[base]||['sand','bark'].includes(base)?3:4,k);if(setWet(k))t.scene=base;else for(let i=0;i<8;i++)t.cells[i].g=base;assert.equal(setHas(t,k),4,k);assert.equal(setOf(t),k);ok();
  openSet(k);assert.equal(panel,'tankset',k);every(layout);quiet()}
  console.log('Twenty sets passed')}
@@ -34,9 +34,9 @@ function run(){
  delete t.cells[21].o;assert.equal(setOf(t),'');assert(!has('Plaque: Woodland floor'));t.cells[21].o='leaves';assert.equal(setOf(t),'woodland');
  // Two finished at once are shown one after the other.
  let s=shop('Snail','Perch');dress(s,'meadow');dress(state.tanks[1],'forest');checkSets();assert.equal(state.coins,350);quiet();draw();assert.equal(panel,'setwon');assert(sees('Summer meadow'));tap('All sets');assert.equal(panel,'sets');dismiss();quiet();draw();assert.equal(panel,'setwon');assert(sees('Weed forest'));dismiss();draw();assert.notEqual(panel,'setwon');ok();
- let sum=setIds.reduce((n,k)=>n+setPay(k),0);assert.equal(sum,560);console.log('Rewards passed')}
+ let sum=setIds.reduce((n,k)=>n+setPay(k),0);assert.equal(sum,580);console.log('Rewards passed')}
  // ---- The page, what is locked and why, and the way to the shop.
- {let t=shop('Snail');state.known=['Snail','Frog','Newt','Toad'];state.known.length=4;openSets();assert.equal(panel,'sets');every(layout);for(let k of setIds)assert.equal(!!setWhy(k),setWet(k)||tankSets[k][2].some(o=>(arrivals[o]||0)>=openAreas()),k);toast='';tap('Desert den');assert(/^Opens with the /.test(toast),toast);assert.equal(panel,'sets');tap('Water sets');tap('Clear river');assert(/Fish tanks come first/.test(toast));every(layout);tap('Land sets');tap('Woodland floor');assert.equal(panel,'tankset');assert(sees('Moss has 1 of 4'));
+ {let t=shop('Snail');state.known=['Snail','Frog','Newt','Toad'];state.known.length=4;openSets();assert.equal(panel,'sets');every(layout);for(let k of setIds)assert.equal(!!setWhy(k),setWet(k)||tankSets[k][2].some(o=>!!afarOf(o)||(arrivals[o]||0)>=openAreas()),k);toast='';tap('Desert den');assert(/^Opens with the /.test(toast),toast);assert.equal(panel,'sets');tap('Water sets');tap('Clear river');assert(/Fish tanks come first/.test(toast));every(layout);tap('Land sets');tap('Woodland floor');assert.equal(panel,'tankset');assert(sees('Moss has 1 of 4'));
  tap('Get Log');assert.equal(panel,'shop');assert.equal(selected,'log');quiet();
  shop('Snail','Perch');state.current=0;openSet('forest');assert(sees('Dot has 0 of 4'));tap('Get Weed forest');assert.equal(state.current,1);assert.equal(panel,'scenes');assert.equal(scenePick,'weeds');quiet();
  shop('Snail');state.known=kinds.slice();openSet('forest');assert(sees('You have no fish tank yet'));toast='';tap('Get Pondweed');assert(/Give a fish a home first/.test(toast));every(layout);quiet();

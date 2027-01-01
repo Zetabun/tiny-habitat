@@ -33,7 +33,7 @@ function run(){
  // ---- All three pages about each, their habit both ways round, and the cards.
  {fishHome('Ruffe');for(let id of fresh12){for(factTab of [0,1,2]){openRed(id,'sorts');factTab=factTab;every(layout)}let b=baseOf(id);for(let v of [0,.2,.5,.8,1])for(let d of [1,-1])habitArt[id]({kind:b,breed:breedOf(id),coat:0,look:[0,0,2,0],seed:4},100,100,2,d,v);
  cardBook().got[id+':0']=1;openCard(id+':0');every(layout);assert(sees(id))}for(let b of groups){let id='all '+b.toLowerCase();assert(cardIds.includes('star:'+id),id);assert.equal(cardInfo('star:'+id).n,4)}
- assert.equal(cardIds.length,250);assert.equal(new Set(cardIds).size,250);assert.equal(cardIds.at(-1),'star:pondplants');dismiss();ok('cards');console.log('Pages passed')}
+ assert.equal(cardIds.length,266);assert.equal(new Set(cardIds).size,266);assert.equal(cardIds.at(-1),'star:pondplants');dismiss();ok('cards');console.log('Pages passed')}
  // ---- The Kinds page shows five groups at a time and always opens at the one asked for.
  {shop();meetAll();let n=keys(breeds).length;for(let b in breeds){openSorts(b);every(layout);assert(has(b)||hits.some(h=>h.label.startsWith(b)),b);assert(sees('4 of 4 kinds found'),b)}
  openSorts(keys(breeds)[0]);let seen=new Set();for(let i=0;i<Math.ceil(n/5);i++){seen.add(sortPage);tap('More kinds')}assert.equal(seen.size,Math.ceil(n/5));assert(seen.has(sortPage),'It goes round');tap('Earlier kinds');every(layout);dismiss();console.log('Kinds passed')}

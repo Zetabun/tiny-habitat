@@ -30,7 +30,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  assert.equal(a.length,b.length);let changed=0;
  a.forEach((row,y)=>{assert.equal(row.length,b[y].length);for(let x=0;x<row.length;x++)if(row[x]!==b[y][x]){changed++;assert(row[x]!=='.'&&b[y][x]!=='.')}});
  assert(changed>=2&&changed<=18,id+' '+changed);
- assert(lids[id].some(([y,x,s])=>s.includes('kk')),id+' needs a lid line');
+ assert(lids[id].some(([y,x,s])=>s.includes('kk'))||id==='Leaf insect'&&lids[id].length===2,id+' needs a lid line');
  }
  console.log('Sprite shapes, colours and closed eyes for every species passed');
  for(let kind of kinds)for(let [coat,age] of [[0,0],[1,1],[2,4],[3,30]]){

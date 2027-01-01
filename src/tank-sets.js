@@ -12,6 +12,7 @@ const tankSets={
  cove:['Seaside cove','sand',['thrift','kelp','castle'],'Cliff flowers, seaweed and a grand sandcastle.'],
  copse:['Hazel copse','soil',['bluebell','honeysuckle','hazel'],'Bluebells under the hazel, and a climber in flower.'],
  deadwood:['Beetle bank','bark',['shroom','stump','rotlog'],'Old wood left where it fell, for all who live in it.'],
+ rain:['Rainforest','soil',['bromeliad','orchid','liana'],'Pools in the leaves, and flowers up among the vines.'],
  river:['Clear river','river',['crowfoot','duckweed','riverstones'],'White river flowers over a den of stones.'],
  forest:['Weed forest','weeds',['pondweed','milfoil','bigLog'],'Tall weeds that close over a sunken log.'],
  chalk:['Chalk stream','chalk',['crowfoot','starwort','oldJar'],'Bright water, green stars and an old jar.'],
@@ -24,8 +25,8 @@ const tankSets={
  beach:['Sandy bay','sandbay',['sealettuce','mussels','castle'],'A sandcastle that the sea came to visit.'],
  kelp:['Kelp forest','kelpwood',['kelp','dulse','rowboatWreck'],'A lost rowboat under a roof of golden weed.'],
  harbour:['Old harbour','harbour',['rope','coralweed','lobsterPot'],'Rope and a lost pot, where the boats tie up.']
-},setIds=keys(tankSets),SETLAND=10,SETWATER=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4;
-// Ten sets for land, eight for fresh water, and then the ones for seawater.
+},setIds=keys(tankSets),SETLAND=11,SETWATER=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4;
+// Eleven sets for land, eight for fresh water, and then the ones for seawater.
 const setGroup=k=>{let i=setIds.indexOf(k);return i<SETLAND?0:i<SETLAND+SETWATER?1:2},tankSide=t=>!t?.water?0:t.salt?2:1,setWet=k=>setGroup(k)>0,setPay=k=>SETPAY[+setWet(k)],setAt=k=>state.sets?.done[k],setCount=()=>setIds.filter(setAt).length;
 const setsReady=()=>settledIn()&&state.known.length>3,setsShut=()=>introOpen('sets')?'':state.known.length>3?'Tank sets open very soon':'Find 4 species first';
 // The ground or backdrop first, then the pieces, each with whether this tank has it.
@@ -37,7 +38,7 @@ const setHas=(t,k)=>setParts(t,k).filter(a=>a[1]).length,setOf=t=>t?.pet?.name&&
 // Why a set cannot be made yet. Its pieces reach the shop with the places they come from.
 function setWhy(k){
  if(setAt(k))return '';if(setGroup(k)===2)return seaOpen()?'':'Rock pools come first';if(setWet(k))return fishOpen()?'':'Fish tanks come first. Find 6 species';
- let need=max(0,...tankSets[k][2].map(o=>arrived(o)?0:arrivals[o]));return need?'Opens with the '+areas[need].name:''
+ let need=max(0,...tankSets[k][2].map(o=>arrived(o)?0:arrivals[o]||0));return need?'Opens with the '+areas[need].name:tankSets[k][2].some(o=>!arrived(o))?'Opens with a trip to the rainforest':''
 }
 // The tank to talk about: the one in view if it can take the set, or the one that is closest to it.
 function setTank(k){

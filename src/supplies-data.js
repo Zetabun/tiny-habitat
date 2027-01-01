@@ -45,8 +45,8 @@ const LANDS=5,OLDAREA=7,farSide=s=>areaOf(s)>=LANDS,wetSpot=s=>farSide(s)&&areaO
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
 // One weight per species, used by the pools in sites. The Moss sprite and Ember drake never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1,6,4,3,2],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1,1,6,2,6],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6,1,2,6,2]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2,3,5],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,2,3],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,5,2],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2,1,1,1,1]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1,6,4,3,2,0,0,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1,1,6,2,6,0,0,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6,1,2,6,2,0,0,0,0]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2,3,5,0,0,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,2,3,0,0,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,5,2,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2,1,1,1,1,0,0,0,0]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -133,9 +133,14 @@ const furnishings={
  bluebell:['Bluebells',10,{green:1},'A flower of old woods. Adds 1 greenery. About half of the world\'s bluebells are in the UK.'],
  tinsheet:['Tin sheet',15,{cover:2,warm:1},'It soaks up warmth, and it is snug below. 2 cover and a little heat. Slow worms love one.'],
  compostheap:['Compost',12,{moist:1,warm:1},'Warm, crumbly and full of grubs. Adds 1 moisture and a little heat.'],
- shelffungi:['Shelf fungi',12,{green:1,moist:1},'Fungi that grow in steps on dead wood. 1 greenery and 1 moisture.']
+ shelffungi:['Shelf fungi',12,{green:1,moist:1},'Fungi that grow in steps on dead wood. 1 greenery and 1 moisture.'],
+ mistbar:['Mist machine',60,{moist:3},'Puffs out a fine mist, all day long. Adds 3 moisture. Every rainforest critter needs one.'],
+ bromeliad:['Bromeliad',20,{green:1,moist:1},'Rain collects in the middle, like a tiny pond. 1 greenery and 1 moisture. Dart frogs love it.'],
+ liana:['Liana',20,{green:2,cover:1},'A climber as thick as a rope. 2 greenery and 1 cover. Chameleons walk along it.'],
+ guava:['Guava',20,{green:2,cover:1},'A small tree with good leaves. 2 greenery and 1 cover. Leaf insects eat it.'],
+ orchid:['Orchid',18,{green:1},'It grows up on a branch, and drinks the rain. Adds 1 greenery.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','rotlog','tinsheet','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','hazel','honeysuckle','bluebell','berry','reeds','cactus','clover','shroom','shelffungi','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','rotlog','tinsheet','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','bromeliad','liana','guava','orchid','hazel','honeysuckle','bluebell','berry','reeds','cactus','clover','shroom','shelffungi','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
 // Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
 const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
@@ -240,8 +245,8 @@ art('boxTrap','.........kkk. ......kkkffk. ...kkkffeekk. kkkffeekkkk.. kffeekkbb
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
  {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Slow worm','Stickleback','Perch','Crucian carp','Eel','Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker'],hint:'Look in the soil around the log.'},
- {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird','Hazel dormouse'],hint:'Check the new leaves for nymphs.'},
- {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char'],hint:'Watch for larvae in the shallows.'}
+ {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird','Hazel dormouse','Dart frog'],hint:'Check the new leaves for nymphs.'},
+ {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Chameleon'],hint:'Watch for larvae in the shallows.'}
 ];
 const baitCapacity=6,moistSpan=6*3600000,spawnPeriod=8500;
 art('scrapBowl',`
@@ -286,6 +291,11 @@ Object.assign(stock,{
  bark:['Bark chips',10,6,'Every three tiles add 1 cover. Water drains away.']
 });
 // ---- From the Old Wood.
+art('mistbar','.kkkkkkkkkkk. kvvvvvvvvvvvk ktttttttttttk .kAAkkAAkkAk. ..kk..kk..k.. ..w...w...w.. ..x...x...x.. ...w..w...... ...x...x..wx. .x.w.x.w.x... ..w.ww..wwww. ..xxxx..xxx.. .......x.....');
+art('bromeliad','...k.....k... ..kmk.k.kmk.. .kkykkokkykk. klkmmogommklk kylkmrrrmklyk kkllmogomllkk jkklmrrrmlkkj jjjjlrrrljjjj kkjklqwqlkjkk ..kjllllljk.. ...klllllk... ....kkkkk....');
+art('liana','...kdek.kcdk. ..k.kdekcdmk. .kyk.kdcdlllk kmmmkkcdkkjk. .kjk.kcdk.k.. ..k.kdydk.... ...kdmmmdk.k. .kkdekjkcdkyk kmdek.k.kcmmm lllek....kcjk kjkdek...kcdk .k.kdek.kmcdk ..kykdeklllk. .kmmmkdecjk.. ..kjkkdcdk...');
+art('guava','.....kkk..... ...kklllkk... ..kmymllllk.. .kmymyhymmmk. kmmmmmyymymmk klmmmmmjmmmmk kllhyjlmmmmmk .klyylllhyjk. ..kldljlyyk.. ...kkddckk... .....kdck.... .....kdck.... .....kdck.... ......kk.....');
+art('orchid','........k.. ...k...kEk. ..kEk.kFJIk .kFJIkjkIk. ..kIkkjkk.. ...k.kjEk.. .k..kjFJIk. klkkkjkIkk. kjjlkjkkllk .kkjjjllkk. .kdddddddk. .kccccccck. ..kkkkkkk..');
 art('rotlog','.....kkkk......... ..kkkmymlkkkkkkk.. .kffkklmlkfeeeeekk kfeefkkkkeeddeedck kedgefkedddkkddcck kdgkgdkddcddddccck kdefgdkcddckkkcdck kcdddkkdccchhgkccb kkcckkccckkkkkkcbk .kkkkbcckhggfkccbk .kmlkkbbkkkkkkbbk. kmlmkkkkkkkkkkkkk. kkkk..............');
 art('hazel','...kkkk.kkk.. .kkmyylkmylk. kmyllljkllmyk kllfgkkklllk. kkkekjkmylkkk kmyykkmyllmyk kllljkkllfgjk .kkjkkdkkkek. ..kkckdkckk.. ....kcdck.... ....kcdck.... .....kcdk.... ....kkkkkk...');
 art('honeysuckle','....kk...kkk. .kkkGk.kkhhk. kmykGhkhkwhkk kllkhwwwkkhgk .kkkkhhkkmkk. ..kmyykklylk. .kFkllkjkllkk khFGkkjkkkkhG kwhwhkjkmykwh .khhkkjkyllkk ..kkmykjkklk. .kmyllkjjkk.. .kllkkjkk.... ..kkkjjjkk...');

@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 113 · Trips to far places
+
+The user asked for late expeditions: pay gold, wait about 12 hours, and get critters from another part of the world that need a special tank. The rainforest is the first place.
+
+- **Who goes.** A friend of the shop called Juniper, so the keeper stays at work. Juniper visits rescue centres that breed rare critters. Nobody is ever taken from the wild, and the pages say so.
+- **Opening.** `tripsReady`: `TRIPNEED` (18) species found, which a steady player reaches in the second week. It has its own introduction.
+- **Price and time.** The first trip costs `TRIPFIRST` and takes an hour. Later ones cost `TRIPPAY` and take 12 hours, also while the game is closed. Only one is out at a time.
+- **Nothing is given away.** No page says who is coming until the crate is open. All four can be looked at beforehand, with what they need and what it costs.
+- **Who comes.** `tripPick`: first anybody not met yet, so the first four trips bring four kinds. After that the one asked for, then a match for somebody who lives alone. The first three trips also bring a decoration that cannot be bought.
+- **Far critters.** `farHome(k)` is true for them. They have no map area, no trap odds, no dislike and no place in the egg basket. Their goods (`fromAfar` in `src/store.js`) are on sale after the first trip, and every one of them needs a mist machine.
+- **Saves.** `state.trips` is optional, and every part of it is checked by `validTrips`. A critter from a trip has `trip` with the name of the place.
+- **Order of files.** `expedition` comes after `reserve-walk`, because both add a face to `looks` and the earlier places in that list are fixed.
+- **Sources, critters.** Dyeing dart frog: IUCN Red List 2010, least concern. Rojas 2014, and Pašukonis and others 2019 (fathers carry tadpoles). Panther chameleon: IUCN Red List 2011, least concern. WWF (size), Teyssier and others 2015, Nature Communications (colour crystals), Ketter Katz and Katzir 2015 (eyes), Louisville Zoo (drinks drops). Giant leaf insect: not evaluated, UC Davis Bohart Museum (size). Giant African millipede: not evaluated, Henry Vilas Zoo (size, legs).
+- **Sources, postcards and gifts.** National Geographic (rain takes up to ten minutes), Smithsonian Tropical Research Institute (leafcutter ants), University of Wisconsin–Madison (sloths climb down about once a week), PMC4841846 (morpho blue), Rainforest Alliance (kapok height, Brazil nuts), Brookfield Zoo (toucan beak). Cocoa pods hold 20 to 60 beans.
+
 ## Phase 112.3 · Keep somebody away
 
 The user found it annoying to keep catching the same critter, and asked for something each kind dislikes.

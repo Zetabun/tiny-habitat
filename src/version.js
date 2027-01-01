@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.12.3';
+const VERSION='1.13.0';
 const CHANGES=[
+ ['1.13.0','Trips to far places',[
+  'Once you have found 18 species, send your friend Juniper to the rainforest.',
+  'The first trip takes an hour and later ones take 12. Postcards come on the way.',
+  'Every trip brings home a critter born in a rescue centre, and some bring a gift.',
+  'Meet four new kinds. Each one needs a warm, misty tank with rainforest plants.']],
  ['1.12.3','Keep somebody away',[
   'Tired of meeting the same critter? Everybody now dislikes something.',
   'You learn what it is when you first catch a kind. Its basics page says why.',

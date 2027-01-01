@@ -55,6 +55,7 @@ function play(){
  'Moss sprite':{moss:[1,2,3,4,5,6],log:[12],...dish},'Ember drake':{sand:[1,2,3,4],lamp:[1,7],rock:[2],slab:[9],twigs:[3,4],...dish},
  'Stag beetle':{soil:[1,2,3,4],rotlog:[1,2],...dish},'Hazel dormouse':{soil:[1,2,3,5],hazel:[1,2],honeysuckle:[3],branch:[4],twigs:[5],...dish},
  'Slow worm':{soil:[1,2,3,4],tinsheet:[1],compostheap:[2],twigs:[5],...dish},'Leopard slug':{soil:[1,2,3,4],shelffungi:[1],rotlog:[2],moss:[3,4],...dish},
+ 'Dart frog':{soil:[1,2,3,4,11],mistbar:[20],bromeliad:[1,2],moss:[3],leaves:[4],lamp:[13],dish:[40],water:[1,2,4,40]},'Leaf insect':{soil:[1,2,3,4,11],mistbar:[20],guava:[1,2],liana:[3],orchid:[4],lamp:[13],...dish},Chameleon:{soil:[1,2,3,4,11],mistbar:[20],liana:[1,2],orchid:[3],guava:[4],lamp:[13,15],...dish},'Giant millipede':{soil:[1,2,3,4,11],mistbar:[20],leaves:[1,2,3],rotlog:[4],lamp:[13],...dish},
  Stickleback:{sand:[40,41,42],pondweed:[40,45],crowfoot:[50]},Minnow:{gravel:[40,41,42,43,44,45],crowfoot:[40],pondweed:[46]},Bullhead:{gravel:[40,41,42,43,44,45],riverstones:[40,50]},Perch:{gravel:[40,41,42,43],driftwood:[43],pondweed:[41,46],crowfoot:[50]},
  'Crucian carp':{sand:[40,41,42,43,44],pondweed:[41,46,52],duckweed:[3]},'Arctic char':{gravel:[40,41,42,43,44,45],cobbles:[42,50],crowfoot:[46]},Eel:{sand:[40,41,42,43,44],riverstones:[42,50],driftwood:[46]}};
  const large120=t=>t.cells.length>64;
@@ -121,6 +122,8 @@ function play(){
  if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}
  if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.slice(0,6).every(n=>n===4))mark('all six stories');if(typeof faceReady==='function'){if(faceReady())welcomeFace();for(let i=6;i<facesMet();i++)mark(locals[i][0]+' calls');if(yarnBook().n.length>6&&yarnBook().n.every(n=>n===4)&&yarnBook().n.length===9)mark('all nine stories')}}
+ // Trips to far places: sent whenever one can be paid for without going short, and opened when Juniper is back.
+ if(typeof sendJuniper==='function'){if(tripsReady()){mark('trips open');(state.intro??={}).trips??=clock}if(tripsOpen()){tripTick(clock);if(tripBack()&&track('trips',openCrate)){count['trips done']=(count['trips done']||0)+1;mark('first trip home');mark('trip '+count['trips done'])}if(!tripOut()&&state.coins>=(tripsTo('rain')?TRIPPAY:TRIPFIRST)+60&&track('trips',()=>sendJuniper('rain',clock)))count['trips sent']=(count['trips sent']||0)+1}dismiss()}
  trap();unlock();extras();
  // Release adults that count, or that have had their time while another species waits.
  for(let [n,t] of state.tanks.entries())for(let p of [t.pet,t.mate]){

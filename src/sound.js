@@ -43,6 +43,10 @@ function fx(key){
  else if(key==='Hazel dormouse'){hiss(520,.34,.03);blip(1500,1180,.16,.012,.1);hiss(700,.3,.025,.46)}
  else if(key==='Slow worm'){hiss(1300,.3,.03);hiss(900,.35,.025,.3)}
  else if(key==='Leopard slug'){for(let i=0;i<3;i++)blip(260+i*40,210+i*30,.22,.018,i*.2,'sine')}
+ else if(key==='Dart frog'){for(let i=0;i<5;i++)blip(1900+i%2*90,1750,.05,.02,i*.07,'triangle')}
+ else if(key==='Leaf insect'){hiss(2200,.25,.02);hiss(2600,.2,.018,.3)}
+ else if(key==='Chameleon'){hiss(1500,.3,.03);blip(300,900,.07,.02,.34)}
+ else if(key==='Giant millipede'){for(let i=0;i<9;i++)hiss(3000-i*120,.03,.022,i*.055)}
  else if(isFish(key)){for(let i=0;i<4;i++)blip([360,520,440,640][i],[620,860,700,1020][i],.07,.022,i*.11)}
  else if(key==='crow'){for(let i=0;i<3;i++){blip(620,430,.13,.03,i*.24,'sawtooth');hiss(1500,.11,.03,i*.24)}}
  else if(key==='splash'){hiss(760,.34,.1);for(let i=0;i<5;i++)blip(300+i*70,620+i*110,.08,.024,.08+i*.07)}

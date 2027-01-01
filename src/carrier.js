@@ -84,7 +84,7 @@ function catchView(){
  let count=open&&!nest&&canSurvey(p);
  // Everybody new brings a word about what it dislikes, apart from the very first. One who has come before brings a way to keep its kind away.
  let dis=open&&!baby&&keepAway[p.kind]&&!homeless()&&(caughtNew||awayOpen()&&!p.yard&&!caughtKind&&!p.moonlit)?keepAway[p.kind]:null,low=!baby&&noHome(p)&&!meantFor(p)?12:0;
- let y=modalBox(open?dis?low?349:338:low?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)?'You met '+oneKind(p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
+ let y=modalBox(open?dis?low?349:338:low?336:326:180,!open?baby?'The egg is hatching...':'Something is inside...':(p.moonlit?'A Moonlit '+(tw(kindOf(p))>76?p.kind:kindOf(p)).toLowerCase()+'!':baby?'Hello, little one!':mythic(p.kind)||p.trip?'You met '+oneKind(p.trip?kindOf(p):p.kind)+'!':surveyRecord(p)?within('You met '+p.name+' again!','An old friend!',138):within('You caught '+oneKind(kindOf(p))+'!',oneKind(kindOf(p)).replace(/^a/,'A')+'!',138)));
  let x=X-85,v=y+44,sky=moon?['#1c1f4d','#2b2f66','#3d4590']:['t','v','u'];
  frame(x,y,170,94,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,87);ctx.clip();
  rect(x,y,170,94,sky[0]);oval(X,v+4,78,46,sky[1]);oval(X,v+4,52,34,sky[2]);
@@ -93,7 +93,7 @@ function catchView(){
  oval(X,y+86,96,15,moon?'#2f5f7a':'j');oval(X,y+88,90,13,moon?'#417f93':'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+94,3,40+i);
  if(!open){
  let shake=calmOn()?0:round(sin(a*38)*3*min(1,a)*(floor(a*2.4)%2?1:.35));
- oval(X,v+27,22,4,'n');if(baby){spr('nest',X,v+21,3);eggArt(p.kind,X+shake,v+6,3)}else spr(isFish(p.kind)?'fishPail':'basketTrap',X+shake,v+10,3);
+ oval(X,v+27,22,4,'n');if(baby){spr('nest',X,v+21,3);eggArt(p.kind,X+shake,v+6,3)}else spr(p.trip?'travelCrate':isFish(p.kind)?'fishPail':'basketTrap',X+shake,v+10,3);
  for(let j=0;j<4;j++){let q=(a*1.6+j/4)%1;alpha(1-q,()=>oval(X+(j%2?1:-1)*(20+q*18),v+25-q*7,2,2,'h'))}
  }else{
  let q=a-1.5,s=q<.1?1:q<.22?2:3;
@@ -104,7 +104,7 @@ function catchView(){
  if(p.moonlit)spr('moon',X+66,y+18,2)
  }
  ctx.restore();
- if(!open){textBlock(baby?'A little crack... and another...':isFish(p.kind)?'Shh. Look into the bucket.':'Shh. Lift the lid slowly.',X,y+113,150,'b');hit('Open now',x,y,170,94,()=>revealAt=min(revealAt,T-1.5));return}
+ if(!open){textBlock(baby?'A little crack... and another...':p.trip?'Shh. Open the little door slowly.':isFish(p.kind)?'Shh. Look into the bucket.':'Shh. Lift the lid slowly.',X,y+113,150,'b');hit('Open now',x,y,170,94,()=>revealAt=min(revealAt,T-1.5));return}
  txt(p.gender+'  /  '+stage(p)+'  /  '+p.trait,X,y+101,'b');starRow(p,X,y+117);traitBars(p,y+127,14);
  txt(newLine&&newLine.tid===p.tid?'Generation '+newLine.gen+' of the family!  +'+newLine.coins+' coins':baby&&p.lift!=null?'Three gentle turns  /  '+statNames[p.lift]+' +1':caughtNew?'New in the Field book  +25 coins':caughtKind?sortsFound(p.kind)>3?'All four kinds found!  +'+(25+SORTPAY)+' coins':'Kind '+sortsFound(p.kind)+' of 4 found  +25 coins':p.moonlit?'A Moonlit critter is a very rare find!':surveyRecord(p)?(d=>'You first met '+(d===1?'a day':d+' days')+' ago')(max(1,floor((now()-surveyRecord(p).first)/DAY))):familyLine(p),X,y+200,'j');
  if(nest){btn('See it with its parents',X-85,y+214,170,31,()=>{changeView('home',state.tanks.indexOf(nest));show(state.family?'young':'family')},'green','heart')}

@@ -38,7 +38,11 @@ const diets={
  'Stag beetle':{rotlog:'Tree sap',log:'Tree sap',stump:'Tree sap',windfall:'Fruit juice'},
  'Hazel dormouse':{hazel:'Hazelnuts',honeysuckle:'Nectar',berry:'Berries',flower:'Pollen',seeds:'Seeds'},
  'Slow worm':{compostheap:'Grubs',leaves:'Little snails',rotlog:'Grubs',grass:'Spiders'},
- 'Leopard slug':{shelffungi:'Fungi',shroom:'Fungi',rotlog:'Fungi',leaves:'Old leaves'}
+ 'Leopard slug':{shelffungi:'Fungi',shroom:'Fungi',rotlog:'Fungi',leaves:'Old leaves'},
+ 'Dart frog':{bromeliad:'Tiny flies',leaves:'Springtails',moss:'Mites',windfall:'Fruit flies'},
+ 'Leaf insect':{guava:'Guava leaves',berry:'Bramble leaves'},
+ Chameleon:{liana:'Crickets',windfall:'Fruit flies',orchid:'Flies',flower:'Flies'},
+ 'Giant millipede':{leaves:'Old leaves',rotlog:'Soft wood',windfall:'Old fruit',log:'Soft wood'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
@@ -91,7 +95,11 @@ const influences={
  'Stag beetle':'Old wood gives more sap here.',
  'Hazel dormouse':'The hazel grows more nuts here.',
  'Slow worm':'The heap has more grubs here.',
- 'Leopard slug':'Fungi grow back faster here.'
+ 'Leopard slug':'Fungi grow back faster here.',
+ 'Dart frog':'The bromeliads grow faster here.',
+ 'Leaf insect':'The guavas grow new leaves faster.',
+ Chameleon:'More little flies visit the lianas.',
+ 'Giant millipede':'Old leaves turn to earth faster here.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -109,7 +117,7 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
- if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone','Starfish'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Lumpsucker'&&a.o==='kelp'||t.pet?.kind==='Seahorse'&&a.o==='wrack'||t.pet?.kind==='Stag beetle'&&a.o==='rotlog'||t.pet?.kind==='Hazel dormouse'&&a.o==='hazel'||t.pet?.kind==='Slow worm'&&a.o==='compostheap'||t.pet?.kind==='Leopard slug'&&a.o==='shelffungi'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
+ if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Dart frog'&&a.o==='bromeliad'||t.pet?.kind==='Leaf insect'&&a.o==='guava'||t.pet?.kind==='Chameleon'&&a.o==='liana'||t.pet?.kind==='Giant millipede'&&['leaves','rotlog'].includes(a.o)||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone','Starfish'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Lumpsucker'&&a.o==='kelp'||t.pet?.kind==='Seahorse'&&a.o==='wrack'||t.pet?.kind==='Stag beetle'&&a.o==='rotlog'||t.pet?.kind==='Hazel dormouse'&&a.o==='hazel'||t.pet?.kind==='Slow worm'&&a.o==='compostheap'||t.pet?.kind==='Leopard slug'&&a.o==='shelffungi'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(rooted&&richSoil(t,i)?1.15:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){

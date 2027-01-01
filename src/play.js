@@ -65,7 +65,7 @@ const activities=[
  ['Forage','rock','search'],['Hand feed','food','feed'],['Play','heart','sport'],['Photo','camera','photo']
 ];
 function explore(){
- let t=tank(),p=t.pet,cam=camOpen(),y=modalBox(cam?310:286,'Explore');
+ let t=tank(),p=t.pet,cam=camOpen(),go=tripsOpen(),row=cam||go,y=modalBox(row?310:286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
  txt(p?.name?profileOf(p.kind).game+'  /  '+(playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
@@ -76,9 +76,9 @@ function explore(){
  });
  txt('Live bait  ×'+(state.insects?.jar||[]).reduce((a,b)=>a+b,0),X-42,y+145,'b');txt('Water  ×'+left(t,'water'),X+43,y+145,'b');
  let z=state.wild?.set,out=z&&!z.ready;
- btn(out?'Map  /  '+saysAt(z).short+trapClock(z):trapReady()?saysAt(z).check:firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+(cam?230:202),170,35,()=>show('wild'),trapReady()?'dark':'green',z?kitOf(z)[1]:'basketTrap');
- if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+(cam?226:198));
- if(cam){btn('Critter Cam',X-85,y+200,170,26,()=>show('cam'),'gold','critterCam')}
+ btn(out?'Map  /  '+saysAt(z).short+trapClock(z):trapReady()?saysAt(z).check:firstTrip()?'Catch a critter!':newArea()?'Map  /  '+areas[newArea()].name+' open!':'Wildlife map',X-85,y+(row?230:202),170,35,()=>show('wild'),trapReady()?'dark':'green',z?kitOf(z)[1]:'basketTrap');
+ if(!trapReady())hits.at(-1).label='Wildlife map';else trapBadge(X+76,y+(row?226:198));
+ if(cam)btn('Critter Cam',X-85,y+200,go?96:170,26,()=>show('cam'),'gold','critterCam');if(go){btn(cam?'Trips':'Trips to far places',X+(cam?14:-85),y+200,cam?71:170,26,openTrips,tripBack()?'green':'gold','tripLeaf');hits.at(-1).label='Trips';if(tripBack())callMark(X+80,y+196,'!')}
  doorBtn('Goals','Goals',X-85,y+164,48,32,()=>show('goals'));
  doorBtn('Counter','Counter',X-35,y+164,52,32,()=>visitCounter());
  doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+19,y+164,66,32,()=>show('carrier'),'gold','carrier');hits.at(-1).label='Carrier'
@@ -158,27 +158,27 @@ function activityLayer(t){
  let [x,v]=tilePoint(i);x=clamp(x,X-70,X+70);v=clamp(v,Y-52,Y+52);txt('?',x,v-13+sin(T*4),'w');playHit('Search '+i,x,v,()=>good(x,v),30)
  }
  }else if(mode==='catch'){
- help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Beadlet anemone'?'Catch the shrimps that drift past your tentacles.':['Perch','Shore crab','Seahorse'].includes(p.kind)?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
+ help=p.kind==='Axolotl'?'Tap the worms before they wriggle away.':p.kind==='Ember drake'?'Tap the sparks before they burn out.':p.kind==='Gecko'?'Tap the moths before they flutter off.':p.kind==='Chameleon'?'Tap an insect, and out shoots the tongue.':p.kind==='Beadlet anemone'?'Catch the shrimps that drift past your tentacles.':['Perch','Shore crab','Seahorse'].includes(p.kind)?'Tap the shrimps before they dart away.':'Tap the flies before they dart away.';
  let x=X+sin(a*2)*48,v=Y+cos(a*3.4)*33;
  spr({Gecko:'moth',Axolotl:'worm','Ember drake':'flame',Minnow:'blueFly',Perch:'shrimp','Shore crab':'shrimp','Beadlet anemone':'shrimp',Seahorse:'shrimp'}[p.kind]||'bug',x,v,2);
  playHit('Catch 0',x,v,()=>good(x,v),28)
  }else if(mode==='memory'||mode==='sequence'){
  let sequence=mode==='sequence',study=a<1.6;
- help=sequence?p.kind==='Crucian carp'?'Follow the lily pads. Tap them in the order they light up.':p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':p.kind==='Earthworm'?'Drum like rain. Tap the drops in the order they fall.':'Tap the flowers in the order they flash.':'Remember which '+(p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'mushroom':p.kind==='Bullhead'?'stone':p.kind==='Stag beetle'?'log':'leaf')+' hides the '+({'Moss sprite':'sprite',Hedgehog:'beetle','Field mouse':'seeds','Hermit crab':'crab',Bullhead:'grub','Stag beetle':'sap'}[p.kind]||'woodlouse')+'. Tap it once covered.';
+ help=sequence?p.kind==='Crucian carp'?'Follow the lily pads. Tap them in the order they light up.':p.kind==='Butterfly'?'Follow the nectar. Tap the lilies in the order they glow.':p.kind==='Firefly'?'Read the signal. Tap the lights in the order they flash.':p.kind==='Earthworm'?'Drum like rain. Tap the drops in the order they fall.':p.kind==='Giant millipede'?'Left, right, left! Tap the leaves in the order it steps on them.':'Tap the flowers in the order they flash.':'Remember which '+(p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'mushroom':p.kind==='Bullhead'?'stone':p.kind==='Stag beetle'?'log':'leaf')+' hides the '+({'Moss sprite':'sprite',Hedgehog:'beetle','Field mouse':'seeds','Hermit crab':'crab',Bullhead:'grub','Stag beetle':'sap','Leaf insect':'leaf insect'}[p.kind]||'woodlouse')+'. Tap it once covered.';
  let order=[g.pick,(g.pick+1+g.seed%2)%4,(g.pick+3)%4];
  g.points.forEach(([x,v],i)=>{
  let flash=study&&(sequence?order[floor(a/.53)]===i:g.pick===i);
- oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?({Hedgehog:'bug','Field mouse':'seeds','Hermit crab':'Hermit crab','Moss sprite':'Moss sprite',Bullhead:'larva','Stag beetle':'sapDrop'}[p.kind]||'Woodlouse'):sequence?['Butterfly','Crucian carp'].includes(p.kind)?'lily':p.kind==='Firefly'?flash||g.lit===i&&T-g.litAt<.3?'glow':'dimGlow':p.kind==='Earthworm'?'drop':'flower':p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'shroom':p.kind==='Bullhead'?'riverstones':p.kind==='Stag beetle'?'rotlog':'leaf',x,v,['Hermit crab','Moss sprite'].includes(p.kind)&&flash||['Bullhead','Stag beetle'].includes(p.kind)&&!flash?1:2);
+ oval(x,v,15,14,flash?'g':'n');spr(flash&&!sequence?({Hedgehog:'bug','Field mouse':'seeds','Hermit crab':'Hermit crab','Moss sprite':'Moss sprite',Bullhead:'larva','Stag beetle':'sapDrop','Leaf insect':'Leaf insect'}[p.kind]||'Woodlouse'):sequence?['Butterfly','Crucian carp'].includes(p.kind)?'lily':p.kind==='Firefly'?flash||g.lit===i&&T-g.litAt<.3?'glow':'dimGlow':p.kind==='Earthworm'?'drop':p.kind==='Giant millipede'?'leaf':'flower':p.kind==='Hermit crab'?'shell':p.kind==='Moss sprite'?'shroom':p.kind==='Bullhead'?'riverstones':p.kind==='Stag beetle'?'rotlog':'leaf',x,v,['Hermit crab','Moss sprite'].includes(p.kind)&&flash||['Bullhead','Stag beetle'].includes(p.kind)&&!flash?1:2);
  if(!study)playHit('Choose '+i,x,v,()=>{
  g.lit=i;g.litAt=T;if(i===(sequence?order[g.streak]:g.pick)){if(!sequence||++g.streak===3){g.streak=0;good(x,v)}else chime(850)}
  else{g.streak=0;rollRound();notify('Watch once more')}
  },31)
  })
  }else if(mode==='path'){
- help=p.kind==='Leopard slug'?'Lead the slug along its silver trail to the fungi in one stroke.':p.kind==='Hazel dormouse'?'Lead the dormouse along the stem to the nut in one stroke.':p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Shanny'?'Lead the shanny from pool to ledge in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
+ help=p.kind==='Dart frog'?'Carry the tadpole from leaf to leaf to its pool in one stroke.':p.kind==='Leopard slug'?'Lead the slug along its silver trail to the fungi in one stroke.':p.kind==='Hazel dormouse'?'Lead the dormouse along the stem to the nut in one stroke.':p.kind==='Spider'?'Lead the thread from the spider to the branch in one stroke.':p.kind==='Newt'?'Trace the ripples from the newt to the reeds in one stroke.':p.kind==='Stickleback'?'Weave from the stickleback to the pondweed in one stroke.':p.kind==='Shanny'?'Lead the shanny from pool to ledge in one stroke.':p.kind==='Arctic char'?'Follow the cold current from the char to the stones in one stroke.':'Trace the glowing trail from the snail to the leaf in one stroke.';
  let b=g.path??=Array.from({length:5},(_,i)=>[X-54+27*i,Y+round(25*sin(i*1.35+g.seed))]);
  for(let j=0;j<b.length;j++){let [x,v]=b[j];if(j)line(...b[j-1],x,v,p.kind==='Spider'?'w':'u',2);oval(x,v,5,5,j<=(g.idx||0)?'m':'w')}
- spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles',Shanny:'seashelf','Hazel dormouse':'hazelnut','Leopard slug':'shelffungi'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char','Shanny','Hazel dormouse','Leopard slug'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
+ spr({Newt:'reeds',Spider:'branch',Stickleback:'pondweed','Arctic char':'cobbles',Shanny:'seashelf','Hazel dormouse':'hazelnut','Leopard slug':'shelffungi','Dart frog':'bromeliad'}[p.kind]||'leaf',...b[4]);spr(['Newt','Spider','Stickleback','Arctic char','Shanny','Hazel dormouse','Leopard slug','Dart frog'].includes(p.kind)?p.kind:'Snail',...b[g.idx||0]);let [x,v]=b[0];
  hit('Trace trail',x-18,v-18,36,36,()=>{},'path')
  }else{
  let sun=mode==='sun',u=sin(a*2.6+g.seed)*55,goal=(g.pick-1.5)*23;

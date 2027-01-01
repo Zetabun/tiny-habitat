@@ -308,7 +308,7 @@ function resumeWorld(n=now()){
  if(!rows.length)rows.push(['leaf','No big changes in this bay']);
  return {name:bayName(j)+(a.name?'  /  '+tankName(t,90):''),rows,urgent,j}
  });
- let common=[];for(let k in tales)if(s.tales?.[k]?.out>from)common.push(['leaf','Lights in the Deep wood!']);if(trapReady())common.push([kitOf(s.wild.set)[1],s.wild.set.trap===FISHTRAP&&s.wild.set.kind?saysAt(s.wild.set).told:saysAt(s.wild.set).check]);
+ let common=[];for(let k in tales)if(s.tales?.[k]?.out>from)common.push(['leaf','Lights in the Deep wood!']);if(tripBack())common.push(['travelCrate','Juniper is back from the '+tripPlaces[s.trips.out.to].name.toLowerCase()+'!']);if(trapReady())common.push([kitOf(s.wild.set)[1],s.wild.set.trap===FISHTRAP&&s.wild.set.kind?saysAt(s.wild.set).told:saysAt(s.wild.set).check]);
  let hatched=freshBabies()-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);
  let grew=carried().filter(p=>p.flown).length-flown;if(grew>0)common.push(['carrier',grew===1?'A baby moved to the carrier':'Babies in the carrier  +'+grew]);
  let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to '+(isFish(call.e.child.kind)?'fan':'turn'):call.s.full?'An egg is ready to hatch':'An egg '+eggWoe(call.e,call.s)]);

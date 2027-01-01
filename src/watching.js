@@ -221,7 +221,11 @@ const speciesFacts={
  'Stag beetle':['I rest in rotting wood by day and march about after dark.','I drink sap. My young are grubs, and they eat the wood.'],
  'Hazel dormouse':['I curl up tight all day, with my tail around me.','I eat flowers, then berries, then nuts. I love to climb.'],
  'Slow worm':['I am a lizard, not a worm. I like to lie under something warm.','I hunt in the compost for grubs and little snails.'],
- 'Leopard slug':['I rest in a crack by day and glide about after dark.','I eat old leaves and fungi. I am good for a garden.']
+ 'Leopard slug':['I rest in a crack by day and glide about after dark.','I eat old leaves and fungi. I am good for a garden.'],
+ 'Dart frog':['My blue skin tells everybody that I taste horrible.','I hunt all day, one tiny ant at a time.'],
+ 'Leaf insect':['I keep still all day. After dark I have a walk and a meal.','I even have brown spots and a ragged edge, like a real leaf.'],
+ Chameleon:['I drink the drops that run down the leaves.','My eyes can look at two different things at once.'],
+ 'Giant millipede':['I eat fallen leaves, and turn them into good earth.','My legs move in waves, from the back to the front.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=kindSays[idOf(p)]||speciesFacts[p.kind];

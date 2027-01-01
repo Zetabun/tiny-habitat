@@ -181,7 +181,7 @@ function pairView(){
  if(!list.length&&(plan||out))seekCard(t,plan,z,out,y+110);
  else if(!list.length&&!s&&!mythic(p.kind)&&!grown(p,n))textBlock(petName(p)+' grows up after about '+d+' more good day'+(d===1?'':'s')+'. Then you can look for a partner.',X,y+126,160,'j');
  else if(!list.length&&!s&&isElder(p,n))textBlock(petName(p)+' is an elder now, and happy with its own company.',X,y+126,160,'j');
- else if(!list.length){let at=spotsFor(kinds.indexOf(p.kind)).filter(s=>!spotShut(s,openAreas())).map(s=>sites[s][0]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
+ else if(!list.length){let at=spotsFor(kinds.indexOf(p.kind)).filter(s=>!spotShut(s,openAreas())).map(s=>sites[s][0]);textBlock('No '+other.toLowerCase()+' '+low+' yet. '+(farHome(p.kind)?'Once you have met everybody from the '+tripPlaces[farHome(p.kind)].name.toLowerCase()+', Juniper looks for a match.':mythic(p.kind)?'Follow its story again and the next to visit may be the one.':'Look in: '+(at.join(', ')||'areas you have not opened')+'.'),X,y+126,160,'j')}
  list.slice(0,3).forEach(([a,from,b],i)=>{
  let v=y+118+i*36;frame(x,v,170,34,'w','d','g');petSprite(a,X-67,v+16,1,false,{},false);txt(a.name||within(kindOf(a),a.kind,88),X-51,v+6,'b','left');starRow(a,X-34,v+23);txt('In '+from,X-8,v+20,'c','left');
  btn('Pair',X+45,v+5,37,24,()=>{

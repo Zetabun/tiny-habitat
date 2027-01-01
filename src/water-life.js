@@ -10,7 +10,7 @@ art('chest','...kkkkkkkkkk... ..kffffgfffffk.. .kfeeekgkeeeefk. kfedddkgkdddddek
 art('chest open','....kkkkkkkk.... ...kcdccccdck... ..kbbbbbbbbbbk.. .kbnnnnnnnnnnbk. .kffffgggfffffk. kkkgggfghggfhkkk kfghhhgghfghgffk kkkkkkkkkkkkkkkk kgggggkhkggggggk kfffffkkkfffffek keeeeekgkeeeeedk keddddkkkddddddk kedddddddddddddk kdccccccccccccck .kkkkkkkkkkkkkk.');
 art('pondSnail','..kkkk... .kfedfk.. kfeccefk. kedcfdekk kfeddefkm .kkkkkmlk .kmmmmmmk ..kkkkkk.');
 const toyFans=k=>kinds.filter(q=>favToys[q]===k&&state.log?.[q]?.toy===k),
-toyAbout=k=>{let list=toyFans(k).map(q=>plural(q,2));return stock[k][3]+' '+(list.length?'Loved by '+(list.length>1?list.slice(0,-1).join(', ')+' and ':'')+list.at(-1)+'.':'Somebody will love it. Who?')},
+toyAbout=k=>{let list=toyFans(k).map(q=>plural(q,2));if(list.length>5)list=[...list.slice(0,4),list.length-4+' more'];return stock[k][3]+' '+(list.length?'Loved by '+(list.length>1?list.slice(0,-1).join(', ')+' and ':'')+list.at(-1)+'.':'Somebody will love it. Who?')},
 hasToy=(t,k)=>t.cells.some(a=>a.o===k),
 toyJoy=(t,p)=>hasToy(t,favToys[p.kind])?.6:t.cells.some(a=>toys[a.o])?.8:1;
 // Every fourth stop is at a toy, and every other one at the toy it loves. -1 is no toy this time.

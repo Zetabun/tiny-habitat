@@ -22,6 +22,7 @@ function boardRows(){
  let bye=first(a=>a.k==='Goodbye');if(bye){let p=residents(bye.t).find(a=>a.farewell);add('wait','leaf',petName(p)+' is ready to go back to the wild.',atTank(bye.i,()=>{if(leadShoal(bye.t,p))show('farewell')}))}
  let named=first(a=>a.k==='New'&&a.t.pet&&!a.t.pet.name);if(named)add('wait','heart','Your new '+lowName(kindOf(named.t.pet))+' needs a name.',atTank(named.i,()=>show('pet')));
  let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+lowName(baby.kind)+' has hatched!',()=>meetBaby(baby));
+ if(tripBack()&&open('Map'))add('wait','travelCrate','Juniper is back with somebody new!',openTrips);
  if(trapReady()&&open('Map'))add('wait',kitOf(w.set)[1],w.set.kind?saysAt(w.set).told:saysAt(w.set).still+'.',openForest);
  if(caller()>=0&&open('Counter'))add('wait','caller','Someone is waiting at the counter.',visitCounter);
  let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet||nest.t.gone?.pet||{})+'\'s nest!',atTank(nest.i,()=>show('newegg')));
@@ -64,6 +65,7 @@ function boardRows(){
  let want=wishNow();if(want&&!napping(want[1]))add('try','heart',petName(want[1])+' has a little wish.',openWish);
  let calmTank=first(a=>a.t.pet?.name&&!napping(a.t.pet))||first(a=>a.t.pet?.name);if(calmTank)add('try','heart','Sit and watch '+petName(calmTank.t.pet)+'.',atTank(calmTank.i,()=>watchMode(true)));
  // Nothing to do about these but look forward to them. A trap says how long it has been out, never how long is left.
+ if(tripOut()&&!tripBack())add('way','tripPlane','Juniper is away, back in about '+tripTime(tripOut().due-now())+'.',openTrips);
  if(w?.set&&!w.set.ready&&open('Map'))add('way',kitOf(w.set)[1],saysAt(w.set).sign.replace('set','out')+' for '+elapsedText(max(60000,trapOut(w.set)))+'.',openForest);
  let warm=(state.incubator?.eggs||[]).map((e,i)=>e&&{i,e,s:eggStatus(e)}).filter(a=>a&&a.s.on)[0];if(warm&&!egg)add('way','shellEgg','The '+lowName(warm.e.child.kind)+' egg hatches in '+warm.s.word+'.',()=>openIncubator(warm.i));
  let pot=open('Garden')&&state.yard?potSpots().find(i=>state.yard.pots?.[i]&&!potReady(i)):null;if(pot!=null&&pot!==false)add('way','plantPot','A plant is growing in the garden.',()=>{openYard();if(pot===FRAMEPOT)openFar();potID=pot;show('potting')});

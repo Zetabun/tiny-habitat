@@ -471,7 +471,7 @@ function mapView(){
  }
  }
  if(!calm)almanacSign(x+140,top+107);
- if(sheet)sideSign(x+1,top+103);
+ if(sheet){sideSign(x+1,top+103);if(!firstTrip())tripSign(x+1,top+45)}
  if(found&&!mapSide){let [u,v]=hexAt(hexes.find(a=>a[3]===found.spot));mapFind(found,x+u,top+v)}
  if(!mapSide)for(let q of out){let [u,v]=hexAt(hexes.find(a=>a[3]===q.spot));mapVisitor(q,x+u,top+v)}
  let v=y+149;frame(X-85,v,170,66,'w','d','g');
@@ -680,7 +680,7 @@ function bestTrip(k){
  if(best)best.more=spots-1;tripMemo[k]={key,best};return best
 }
 function goTrip(k){
- if(mythic(k))return openTales(k);
+ if(mythic(k))return openTales(k);if(farHome(k))return openTrips();
  let q=bestTrip(k);if(!q)return;
  if(state.wild?.set)return show('wild');
  spotID=q.s;trapID=q.j;lureID=q.b;let place=areas[areaOf(q.s)];if(place.key)wildStock()[place.key]=true;show('forest')
@@ -704,11 +704,11 @@ function nightView(){
  }else{
   let list=owls.slice(nightPage*5,nightPage*5+5),found=owls.filter(met).length;txt(found+' of '+owls.length+' found',X,y+28,'c');
   list.forEach((k,i)=>{
-   let v=y+40+i*39,known=met(k),old=mythic(k),q=old?null:bestTrip(k),ready=old?talesOpen():!!q,name=known?k:'Mystery critter';
+   let v=y+40+i*39,known=met(k),old=mythic(k),away=farHome(k),q=old||away?null:bestTrip(k),ready=old?talesOpen():away?tripsOpen():!!q,name=known?k:'Mystery critter';
    frame(x,v,170,37,known?'#e1f3bc':'w',known?'j':'d',known?'m':'g');spr(k,x+17,v+19,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));txt(name,x+34,v+4,'b','left');
    if(ready){
-    txt(old?'Deep wood':sites[q.s][0]+(q.more?'  +'+q.more+' more':''),x+34,v+15,'j','left');
-    txt(old?'Follow its story':(q.j===FISHTRAP?shoreSpot(q.s)?'Net':'Rod':trapTypes[q.j][0].split(' ')[1].replace(/^./,c=>c.toUpperCase()))+' and '+lures[q.b][0].toLowerCase(),x+34,v+26,'c','left');
+    txt(away?tripPlaces[away].name:old?'Deep wood':sites[q.s][0]+(q.more?'  +'+q.more+' more':''),x+34,v+15,'j','left');
+    txt(away?'Comes with Juniper':old?'Follow its story':(q.j===FISHTRAP?shoreSpot(q.s)?'Net':'Rod':trapTypes[q.j][0].split(' ')[1].replace(/^./,c=>c.toUpperCase()))+' and '+lures[q.b][0].toLowerCase(),x+34,v+26,'c','left');
     btn('Go',x+136,v+6,31,25,()=>goTrip(k),'green');hits.at(-1).label='Find '+name+(known?'':' '+(nightPage*5+i+1))
    }else{
     let home=old?-1:areaOf(spotsFor(kinds.indexOf(k))[0]),brook=isFish(k)&&!isSea(k)&&home<LANDS,need=old?TALES:brook?6:areas[home].need;

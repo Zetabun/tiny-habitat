@@ -88,7 +88,7 @@ function run(){
  // Nobody new with fewer species than an area asks for is left without a next step.
  state.known.push(a)}rounds=0
  }
- let left=kinds.filter(a=>!met(a)&&!mythic(a));assert.deepEqual([...left],[],k+' never meets '+left);ways[k]=order.join();assert.equal(order.length,areas.length);assert(talesOpen())
+ let left=kinds.filter(a=>!met(a)&&!mythic(a)&&!farHome(a));assert.deepEqual([...left],[],k+' never meets '+left);ways[k]=order.join();assert.equal(order.length,areas.length);assert(talesOpen())
  }
  assert.equal(new Set(Object.values(ways)).size,1,'Places open in the same order: '+JSON.stringify(ways));
  // And the other way about: with only who is worst placed to help, enough species are still within reach to open each next area.

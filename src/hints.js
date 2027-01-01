@@ -88,6 +88,7 @@ function guideStep(t,c){
  let grown1=carried().find(a=>a.flown);if(grown1&&floor(T/10)%2===0)return [youngName(grown1)+' has left its parents. Tap here to find it a home.',()=>openCritter(grown1)];
  let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  if(trailOut()&&floor(T/10)%3!==1&&!menuShut('Map'))return [tales[trailOut()].sign+'! Tap here to follow them.',()=>openTales()];
+ if(tripBack()&&tripsOpen()&&floor(T/10)%2===1)return ['Juniper is back from the trip! Tap here to open the crate.',openTrips];
  if(trapReady()&&floor(T/10)%2===0)return [(state.wild.set.kind?'Something is in your trap!':'Your trap is ready.')+' Tap here to take a look.',openForest];
  if(t.mate&&t.missed&&now()-t.missed<DAY&&floor(T/10)%2===0)return ['No egg this time, but the pair are trying again. Tap here to see how they are doing.',()=>openPair(t)];
  let aid=floor(T/10)%2===1&&helpHint(t);if(aid&&state.guide)return aid;
@@ -162,6 +163,7 @@ const needInfo={
  Seaweed:['wrack','Seaweed','Plant any seaweed on the bed','wrack'],'Mussel bed':['mussels','Mussels','Put a mussel bed down','mussels'],'Rock shelves':['seashelf','Shelves','Put rock shelves on the bed','seashelf'],Barnacles:['barnacles','Barnacles','Add a barnacle rock','barnacles'],Kelp:['kelp','Kelp','Plant kelp on the bed','kelp'],'Mooring rope':['rope','Rope','Add a mooring rope','rope'],'Rotting logs':['rotlog','Old logs','Put down two rotting logs','rotlog'],'Rotting log':['rotlog','Old log','Put down a rotting log','rotlog'],'Tin sheet':['tinsheet','Tin','Put down a tin sheet','tinsheet'],Compost:['compostheap','Compost','Add a compost heap','compostheap'],'Shelf fungi':['shelffungi','Fungi','Add shelf fungi','shelffungi'],Hazel:['hazel','Hazel','Plant two hazels','hazel'],Honeysuckle:['honeysuckle','Honeysuckle','Plant some honeysuckle','honeysuckle'],
  Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],'Floating plant':['duckweed','Floating','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
  'Water plants':['crowfoot','Plants','Plant any weed on the bed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
+ 'Mist machine':['mistbar','Mist','Add a mist machine','mistbar'],Bromeliads:['bromeliad','Bromeliad','Plant two bromeliads','bromeliad'],Guavas:['guava','Guava','Plant two guavas','guava'],Lianas:['liana','Lianas','Hang up two lianas','liana'],
  Moss:['moss','Moss','Add moss','moss'],'Large tank':['bays','Large tank','Give it a space on the rack',''],'Large pond':['pond','Large pond','Fill two ponds side by side','pond'],Shell:['shell','Shell','Add a spare shell','shell'],Rocks:['rock','Rocks','Add rocks','rock'],'Hot stones':['rock','Hot stones','Add rocks or slabs','rock'],Water:['dish','Water','Fill a water dish','dish']
 };
 // The carried critter an empty tank is being built for.
