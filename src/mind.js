@@ -11,7 +11,7 @@ function foreground(){
  if(document.hidden)return;
  let n=now();watchStamp=n;hiddenAt=0;
  if(!mine()){unlockAudio(false);takeOver();return draw()}
- unlockAudio(false);resumeWorld(n);if(photoOff)syncPhotos();
+ unlockAudio(false);resumeWorld(n);if(photoOff)syncPhotos();stayAwake();
  if(!absence&&!watching&&tank()?.pet&&!tank().pet.name){scene='home';tool='';show('pet')}
  draw()
 }

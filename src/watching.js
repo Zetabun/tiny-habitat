@@ -77,14 +77,20 @@ function observe(p,a){
 }
 // Watch fills the viewport with the same tank. Keep simulation, sound and observation running.
 let watching=false;
-function watchMode(on){
- watchStamp=now();watching=on;down=null;finger=reaction=zoom=null;tool='';actionUntil=0;particles=[];hover=-1;until=0;
+function watchMode(on,then=''){
+ watchStamp=now();watching=on;watchTouch=tourAt=wakeTry=T;moment=null;if(on){watchSecs=0;watchFound=[];stayAwake()}else letSleep();down=null;finger=reaction=zoom=null;tool='';actionUntil=0;particles=[];hover=-1;until=0;
  if(on){leaveGame();dismiss();scene='home'}
  else if(tank()?.pet&&!tank().pet.name)show('pet');
+ else if(then)show(then); // before the screen is drawn again, or a page that was waiting would take its place
  resize()
 }
 function watchScene(t){
  if(!t){watchMode(false);return}
+ let [dx,dy]=restShift();X+=dx;Y+=dy;try{watchStill(t)}finally{X-=dx;Y-=dy}
+ let coin=hits.find(h=>h.label==='Pick up the coin');hits=[];
+ watchRests()?hit('Show the buttons',0,0,W,H,()=>{watchTouch=T},'watch'):hit('Exit watch mode',0,0,W,H,leaveWatch,'watch');if(coin)hits.push(coin);toastArt();syncUI()
+}
+function watchStill(t){
  let night=clockPhase()==='Night',rain=raining(),sand=stats(t).sand>=4;
  if(rain){
  alpha(.18,()=>rect(0,0,W,Y+55,'#243250'));
@@ -141,7 +147,7 @@ function watchScene(t){
  let x=(i*92+7*sin(T*.45+i)+W)%W,v=(i%2?Y+85+max(0,room-24)*(i/14):6+i/15*max(1,Y-110))+sin(T+i)*6;
  alpha(.52+.34*sin(T*2+i),()=>{oval(x,v,1,1,night?'y':'h');dot(x,v,'w')})
  }
- timeStrip(t,true);observation(t);let coin=hits.find(h=>h.label==='Pick up the coin');hits=[];hit('Exit watch mode',0,0,W,H,()=>watchMode(false),'watch');if(coin)hits.push(coin);toastArt();syncUI()
+ if(!watchRests()){timeStrip(t,true);observation(t)}restCover()
 }
 // The cabinet is drawn as a continuous wooden fixture. Each shelf has a pair of lights.
 const bayCosts=[0,150,400,700,1100,1600];
@@ -269,5 +275,5 @@ function logView(p){
  });
  btn('Newer',X-83,y+239,57,23,()=>logPage=max(0,logPage-1),logPage?'gold':'off');txt((logPage+1)+'/'+limit,X,y+247);
  btn('Older',X+26,y+239,57,23,()=>logPage=min(limit-1,logPage+1),logPage+1<limit?'gold':'off');
- btn('Profile',X-83,y+269,80,25,()=>show('pet'));btn('Scrapbook',X+1,y+269,82,25,openMemories,'gold')
+ btn('Profile',X-83,y+269,48,25,()=>show('pet'));btn('In Watch',X-33,y+269,54,25,()=>{seenPage=0;show('seenbook')},'green');hits.at(-1).label='Seen while watching';btn('Scrapbook',X+23,y+269,60,25,openMemories,'gold')
 }

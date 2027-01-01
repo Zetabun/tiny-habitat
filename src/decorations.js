@@ -11,7 +11,7 @@ const decorPieces={
  weathervane:['Weather vane',170,{},'It swings about on a windy day.'],sundial:['Tiny sundial',210,{},'Its shadow tells the real time, from morning to evening.'],carvedowl:['Carved owl',250,{},'It opens its eyes wide when night falls.'],
  dragonfly:['Dragonfly',25,{},'A glass dragonfly on a stick.'],welly:['Planted boot',28,{green:1},'Too small to wear, so flowers moved in. Adds 1 greenery.'],stonefrog:['Stone frog',35,{},'A very calm frog. For any tank.'],
  pumpkin:['Pumpkin',26,{},'Round, orange and proud of it.'],submarine:['Submarine',50,{},'A tiny submarine. It bobs, and lets out bubbles.'],letterbottle:['Letter bottle',30,{},'There is a letter in it. For any tank.'],
- barrowful:['Flower barrow',45,{green:1},'A barrow full of flowers. Adds 1 greenery.'],scarecrow:['Scarecrow',45,{},'The crows think he is funny.'],deckchair:['Tiny deckchair',40,{},'For a very short holiday.'],
+ barrowful:['Flower barrow',45,{green:1},'A barrow full of flowers. Adds 1 greenery.'],scarecrow:['Scarecrow',45,{},'The crows think he is funny.'],spyglass:['Telescope',50,{},'Pointed at the window, in case of visitors.'],snugchair:['Snug armchair',50,{},'The best seat in the house for watching.'],deckchair:['Tiny deckchair',40,{},'For a very short holiday.'],
  shipwheel:["Ship's wheel",55,{},'Steer the whole tank. For any tank.'],fairydoor:['Fairy door',80,{},'The little window lights up at night. Who lives there?']
 };
 art('toadstools','.....kkkkk...... ...kkoorrrkk.... ..koowworrrGk... .koowworrwwrGk.. .korrrrrrwwrGk.. krwwrrrrrrrrGGk. krwwrrwwrrrrGGk. .kkkkkkkkkkkkk.. ....khwwDk.kkk.. ....khwwDkkoork. ....khwDDkowrwGk ....kwwDDkkkkkk. ....kkkkkkhwDk.. ..........kkkk..');
@@ -40,6 +40,8 @@ art('pumpkin','......kkk...... .....kljk...... ...kkkjjkkkk... .kkoookjkoeekk. .
 art('barrowful','...kk.kkk.kk...... ..krrkgggkiik..... ..krgkghgkigkkk... .kkjkljkjljkjljk.. .kkkkkkkkkkkkkkkkk .kvttttttttttakddk ..kvtttttttttakkk. ..kvttttttttak.... ...kttttttttakk... .kkkkkkkkkkkkdk... kDkDk.....kkddk... kCwCk......kdk.... kDkDk......kdk.... .kkk.......kkk....');
 art('stonering','.kkkkkkkkkkkkkkkk. kDDDDDDCCCCCCCBBBk kDCCCClmCCCCCBBBAk .kkkkkkkkkkkkkkkk. ..kDDCBk..kDDCBk.. ..kDCCBk..kDCCBk.. ..kDCCBk..kDCCBk.. ..kDCCBk..kDlCBk.. ..kDlCBk..kDmCBk.. ..kCmCAk..kCCBAk.. ..kCCBAk..kCCBAk.. .klljkkk..kkmlljk. .kkkkkk....kkkkkk.');
 art('weathervane','.kkk....krkk... kttvk..krrkk... kttttk.kffkgk.. .kttvk.kfkfgk.. ..kttkkkfffrk.. ...keeffffk.... ...keeeffek.... ....kkeeek..... ......kgk...... .kk...kgk...k.. kfekkkkgkkkkfk. kffffffffffffgk kfekkkkekkkkfk. .kk...kek...k.. ......kek...... .....kkekk..... ....kdddcck.... ...kkkkkkkkk...');
+art('spyglass','...........kkk. .........kkgek. .......kkghek.. .....kkghgek... ...kkfggekk.... .kkfgfekk...... kfgfekk........ kekkkdk........ .k..kbk........ ....kbk........ ...kbkbk....... ...kbkbk....... ..kbk.kbk...... ..kbk.kbk...... .kbk...kbk..... .kk.....kk.....');
+art('snugchair','...kkkkkkkkk... ..kiooooooork.. .kiooooooooork. .kioogooogoork. .koooooooooork. .kooogooogoork. kkkoooooooorkkk kiokkkkkkkkkiok kookgghhhggkork kookggggggfkork koookkkkkkkorrk koooooooooorrrk krrrrrrrrrrrrrk kkkkkkkkkkkkkkk .kbk.......kbk. .kkk.......kkk.');
 art('deckchair','..........kkk... .........kwrk... ........kwrwk... .......kwrwkek.. .k.....krwkek... kek...kwrwkk.... .kek..krwkek.... ..kekkrwkkek.... ..kkwrwrk.kek... ..krwrwkk.kek... ..kkkkkek..kek.. ..kek..kek.kek.. .kek....kek.kek. kek......kekkek. kkk......kkkkkk.');
 art('shipwheel','.......kkk....... ..kk...kek...kk.. .keek.kkekk.keek. ..keekkeeekkeek.. ...kkeedddeekk... ..kkedk.f.kdekk.. ..kedk..f..kdek.. kkkek...g...kekkk keeedffgggffdeeek kkkek...g...kekkk ..kedk..f..kdek.. ..kkedk.f.kdekk.. ...kkeedddeekk... ..keekkeeekkeek.. .keek.kkekk.keek. ..kk...kek...kk.. .......kkk.......');
 art('letterbottle','.kkkkkkkkk....... kuxxxxxxxukkkkkk. kxwwwwwwxxuuukddk kxwhhhrwxqqqqkfek kxwwwwwwxxqqqkdck kqxxxxxxqqttkkkk. .kkkkkkkkkkk.....');
@@ -93,7 +95,9 @@ const decorPrizes={
  deckchair:['Room for more','Open bay 4.',4,s=>s.slots],
  shipwheel:['Far and wide','Meet 12 species.',12,s=>s.known.length],
  bigTeapot:['Snug as a fish','Make a water tank a 100% perfect home.',1,s=>s.tanks.filter(t=>t.water!=null&&t.won?.home).length],
- fairydoor:['A little magic','Find a Moonlit critter.',1,s=>s.moon?.got.length||0]
+ fairydoor:['A little magic','Find a Moonlit critter.',1,s=>s.moon?.got.length||0],
+ spyglass:['Worth the wait','See 4 rare moments in Watch.',4,s=>keys(s.watch?.got||{}).length],
+ snugchair:['Get comfy','See 10 rare moments in Watch.',10,s=>keys(s.watch?.got||{}).length]
 },prizePieces=keys(decorPrizes),prizeBook=()=>state.prizes??={got:{},own:{},news:[]},prizeMine=(k,s=state)=>!!s.prizes?.got[k],prizesWon=()=>prizePieces.filter(k=>prizeMine(k)).length,prizesOpen=()=>settledIn()&&state.tanks.some(t=>t.ever);
 // What keeps something shut in the shop, and where its page is. Locked things stay on the shelf, so there is always something to look forward to.
 const openRankOf=k=>showRank[k]||(fishHomes[k]?.[4]>1?fishHomes[k][4]:0),locked=k=>pieceShut(k)||!!decorPrizes[k]&&!prizeMine(k),lateItem=k=>!!decorPieces[k]||!!fishHomes[k],locksShown=()=>introOpen('special')||prizesOpen(),

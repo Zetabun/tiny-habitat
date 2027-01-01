@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.11.0 · Phase 111 · 1 January 2027
+Game version 1.12.0 · Phase 112 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -33,6 +33,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Fishing rod, rock pool net, reeling in, live bait | fishing trapping map | `kitAt` `saysAt` `reelTime` `lureOf` `liveWeight` | Phase 110, Phase 111 | phase1100 phase1110 |
+| Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
@@ -83,14 +84,14 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Most critters sleep from 9 pm to 9 am, night critters the other way round. Sleepers cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
 - One good visit a day keeps everybody well. Neglect only harms health after `WARN_HOURS`.
-- Traps and rods count up and never show the time left. Odds climb over three hours, and no page may give away the catch. Fish on a line never get away.
+- Traps and rods count up and never show the time left. Odds climb over three hours, and no page may give away the catch.
 - A family is never forgotten. Anything that removes a critter for good calls `leaveTree`.
 - Weather sounds must be continuous (`weatherAir`), never `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
 - A wrong temperature is uncomfortable and pauses growing and pairing. Never ill.
-- The music has one theme that repeats.
+- The music has one theme. No page may open by itself in Watch, and its rare moments never pay.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
-- The moonlight lamp is optional. Garden work has no daily limit.
-- Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew stays out.
+- The moonlight lamp is optional. Garden work has no daily limit. Catch dew stays out.
+- Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought.
 - XP is never lost, never bought and never earned by just waiting. A rank pays no coins.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
 - New menus open one at a time, each with a short introduction. Anything new also needs a line in `helpBook`.
@@ -101,14 +102,14 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
 - `loadSave` runs once, at the end of `input.js`, after every file has loaded. Never check a save before that.
 - `advance` moves time on, for play and for time away. Never pay a reward from a drawing function.
-- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. New menus need a `menuInfo` rule. On screen, `Shop` reads Buy and `Floor` reads Shop (`menuName`).
+- New scenery that moves goes in the `held` list in `src/comfort.js`. A new panel goes in `wildViews`, and in `noTank` if it works without a tank. New menus need a `menuInfo` rule. `menuName` gives the words on screen.
 
 ## Standing release rule
 
 1. Change `src` with small edits, then run `node tools/build.cjs`.
 2. Set `VERSION` in `src/version.js`, `dist/version.json`, the version line above and the README title to the same number.
 3. Add a page at the top of `CHANGES`: the version, a short title, and up to four plain lines about what players will notice.
-4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page if a decision, name or suite changes.
+4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page too.
 5. Add or extend a suite. Its first line says what it covers. List it.
 6. Look at the changed screens in a browser, on a small and a tall phone.
 7. Run `node tools/keep-save.cjs` for `oldsaves`, then `node tools/test.cjs --twice`. All must pass both times.
@@ -116,7 +117,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## Tests
 
-- `node tools/test.cjs` runs every suite. Add names such as `phase81` to run only those.
+- `node tools/test.cjs` runs every suite. Add names to run only those.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers.
 - Both stop on text that leaves its box, or under 7 units below a page's last button. **No test may depend on today's date.** Set `Date.now`
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite be listed. `dist` must match `src`.
@@ -125,5 +126,4 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 - `docs/GAME.md`: play, the save format, older suites.
 - `docs/NEW-CRITTER.md`: adding a critter.
-- `docs/SOURCES.md`: allowed sources.
-- `Tiny Habitat Game Design Document.pdf`: the first plan.
+- `docs/SOURCES.md`: allowed sources. The PDF is the first plan.

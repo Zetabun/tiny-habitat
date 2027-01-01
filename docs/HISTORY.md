@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 112 · Leave Watch on
+
+Watch can stay open for hours, as a kind of screensaver.
+
+- **Awake.** `stayAwake` asks for a screen wake lock when Watch opens, when the page comes back, and every 20 seconds if the phone took it away. `letSleep` gives it back. A phone that cannot is told so on the intro page (`canStay`).
+- **At rest.** After `RESTAFTER` seconds without a tap only the clock is left (`watchRests`), frames come more slowly, and the night is dimmed. `restShift` moves the picture by a dot or two each minute so that nothing stays in one place. One tap wakes it, the next one leaves. Both taps cover the whole screen, as before.
+- **Every tank.** After a minute at rest it goes round the tanks that have somebody with a name (`nextWatch`), unless `state.watch.stay`. It waits for a moment to end and for a coin to be taken.
+- **Nothing opens in Watch.** Pages that open by themselves all check `watching`. Keep it so.
+- **Rare moments.** `oddMoments` holds 18. Each has a title, words, a hint, when it can happen and a picture. The first comes after a minute, then every 5 to 12 minutes of watching, and half as often once everything possible has been seen. Something must be possible at every hour of the year. To add one, add a row, and only say what is true of that hour and season.
+- **No pay.** Moments and time spent give no coins and no XP, so nobody has to leave a screen on. Seeing a new habit still gives its XP once, as it always has. The album, pictures and two decorations are the reward.
+- **`state.watch`** is optional: `got`, `left`, `secs`, `stay`. A moment keeps what its picture needs (`castOf`), so it looks the same after the critter has gone.
+- On leaving, `watchedView` shows what happened. `longwatch` introduces it once, to anybody who has used Watch.
+
 ## Phase 111 · Live bait for fishing
 
 Bugs from the jars can be used with the rod and the net.

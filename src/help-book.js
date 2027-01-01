@@ -52,7 +52,7 @@ const helpBook=[
   ['xpStar','Five traits','They are in its profile. Tap a trait to see what it does.'],
   ['leaves','Growing up','A baby needs good days, with food, fun and a nice home.'],
   ['heart','Friendship','Care and greetings build trust. Look under Mind in its profile.','',withPet(()=>show('memories'))],
-  ['book','Watching','Tap Watch above the tank to see what each kind can do.'],
+  ['book','Watching','See what each kind can do. You can leave it on for hours.','',()=>show('watchnews')],
   ['paw','Colours and kinds','No two look the same. Some come in four real kinds.'],
   ['leaf','Growing old','In old age it asks to return to the wild, and leaves a gift.'],
   ['heart','Little wishes','Tap a thought bubble, and see if you can guess.',introShut('wish','Opens once your shop settles in'),()=>wishNow()?openWish():show(tank()?.pet?'wished':'helpbook')]]],

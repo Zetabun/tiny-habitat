@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.11.0';
+const VERSION='1.12.0';
 const CHANGES=[
+ ['1.12.0','Leave Watch on',[
+  'Watch now keeps your screen on, fades to a small clock and visits every tank.',
+  '18 rare moments happen only in Watch. An owl may look in, or a rainbow appear.',
+  'Each goes in an album with a picture to keep. On leaving you see what you missed.',
+  'Two new decorations to earn by watching: a telescope and a snug armchair.']],
  ['1.11.0','Live bait for fishing',[
   'Your rod and net can now use the bugs you catch and raise. One is used each time.',
   'Worms suit perch, carp and eels. Flies suit char, and small fish like aphids.',

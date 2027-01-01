@@ -27,7 +27,7 @@ function youngArt(t,k){
  if(k.under)return;let b=t.young,{x,y}=k,z=y-k.lift;
  if(!floats(b))oval(x,y+5,6,2,'#12232e64');if(isFish(b.kind))fishArt(b,x,z+round(sin(T*2+1)*1.2),1,k.flip,k.sleep,k.go);else petSprite(b,x,z+(k.sleep?round(sin(T*2+1)*.6):0),1,k.flip,{},k.sleep);
  if(k.sleep)txt('z',x+4,z-13+sin(T+1),'w');
- else if(b.fresh){frame(x-7,z-26,15,15,'r','k','o');txt('!',x+1,z-22,'w')}
+ else if(b.fresh&&!watching){frame(x-7,z-26,15,15,'r','k','o');txt('!',x+1,z-22,'w')}
  else if(k.fed!=null){
   // A parent passes it a morsel, and it is delighted.
   let u=clamp(k.fed/.5,0,1),v=(k.fed-.5)*2;
