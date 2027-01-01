@@ -10,7 +10,7 @@ function validReserve(s){
  (r.ups==null||Array.isArray(r.ups)&&r.ups.length<=99&&r.ups.every(a=>Array.isArray(a)&&a.length===3&&realKinds.includes(a[0])&&nat(a[1])&&nat(a[2])&&a[1]<a[2]&&a[2]<6))&&
  // Dates of each release and of paid habitat work. Only a finished notice can have more releases than its count, or any work.
  [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||pin(r.follow))&&Array.isArray(r.news)&&r.news.length<=pins.length&&r.news.every(pin)&&
- (r.rescued==null||Array.isArray(r.rescued)&&new Set(r.rescued).size===r.rescued.length&&r.rescued.every(x=>rescues.some(q=>q.id===x)))
+ validWalk(r,nat)&&(r.rescued==null||Array.isArray(r.rescued)&&new Set(r.rescued).size===r.rescued.length&&r.rescued.every(x=>rescues.some(q=>q.id===x)))
 }
 // Kinds found so far, and which have been met as Moonlit: {'Wasp spider':{at,moon}}. The first kind only has an entry once it needs a moon.
 function validSorts(s){
@@ -120,7 +120,7 @@ function releasedView(){
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
  if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The warden will send you a picture now and then.',X,y+147,156,'b');
  let news=state.reserve.news.length+(state.reserve.ups?.length||0);
- btn(news?'See the good news!':'Nature reserve',X-85,y+176,170,30,openReserve,'green',news?'heart':'leaf');
+ btn(news?'See the good news!':'Visit the reserve',X-85,y+176,170,30,visitReserve,'green',news?'heart':'leaf');
  btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')
 }
 function restoredView(){
@@ -128,5 +128,5 @@ function restoredView(){
  txt('Rare',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
  textBlock('The '+groupOf(q,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
  frame(X-85,y+162,170,43,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-66,y+182,2);txt('From the warden',X+14,y+169,'c');txt(giftText(q),X+14,y+180,'j');txt(q.coins?'Added to your jar':'Now in your tanks',X+14,y+191,'b');
- btn('Nature reserve',X-85,y+212,112,30,openReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
+ btn('Nature reserve',X-85,y+212,112,30,visitReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
 }

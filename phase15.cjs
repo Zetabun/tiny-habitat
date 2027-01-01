@@ -35,11 +35,11 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  function home(kind,o={}){let t=tank();Object.assign(t,newTank(clock),{help:t.help});delete t.gone;state.coins+=900;let c=state.coins;for(let [k,at] of Object.entries(homes[kind]))build(t,k,...at);state.coins=c;
  let p=caughtOne(kind,o);assert(settle(t,p),kind+' fits its own home');p.name='Fern';p.feeds=1;p.born=clock-6*DAY;t.step=8;spoil(t);state.ribbons=[];panel='';return t}
  const by=id=>notices.find(q=>q.id===id),leave=t=>{show('letgo');layout();let b=hits.find(h=>h.label.startsWith('Release '));b.fn();draw();assert.equal(panel,'released');layout()};
- const scenes={home:()=>{changeView('home')},bays:()=>changeView('bays'),room:()=>visitCounter(),floor:()=>openFloor(),yard:()=>openYard()},enter=k=>{scenes[k]();dismiss();zoom=null;draw();assert.equal(scene,k)};
+ const scenes={home:()=>{changeView('home')},bays:()=>changeView('bays'),room:()=>visitCounter(),floor:()=>openFloor(),yard:()=>openYard(),valley:()=>{if(state.reserve)state.reserve.walk??=clock;visitReserve()}},enter=k=>{scenes[k]();dismiss();zoom=null;draw();assert.equal(scene,k)};
  const bar=()=>{draw();return hits.filter(h=>h.y===H-43)},names=()=>bar().map(h=>h.label);
  // A shop with a resident, a release and an incubator, so nothing in the drawer is closed.
  function ready(){fresh();let t=home('Woodlouse');state.known=kinds.slice(0,8);state.slots=2;state.reserve=newReserve(clock);state.incubator=newIncubator(clock);state.menu=true;state.barrel=3;wildStock();yard();fairShut=()=>'';(state.intro??={}).today=clock;dismiss();return t}
- const all=()=>menuGroups().flatMap(g=>g[1]),opens={Today:'today',Tank:'home',Counter:'room',Garden:'yard',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars',Rank:'front',Collection:'cards',Reserve:'reserve',Events:'fair'};
+ const all=()=>menuGroups().flatMap(g=>g[1]),opens={Today:'today',Tank:'home',Counter:'room',Garden:'yard',Carrier:'carrier',Eggs:'incubator',Helpers:'helpers',Bait:'jars',Rank:'front',Collection:'cards',Reserve:'valley',Events:'fair'};
  // ---- The bar has the same buttons in the same places in every scene.
  {ready();let where;for(let k in scenes){enter(k);assert.deepEqual([...names()],['Buy','Care','Shop','Map','Book',k==='bays'?'Tank':'Bays','More'],k);let at=copy(bar().map(h=>[h.x,h.y,h.w,h.h]));where??=at;assert.deepEqual(at,where,k);
  state.interior??=(openFloor(),dismiss(),state.interior);for(let [l,p,s] of [['Buy','shop','home'],['Shop','','floor'],['Care','care','home'],['Map','wild',k],['Book','book',k]]){enter(k);bar().find(h=>h.label===l).fn();assert.equal(panel,p,k+' '+l);assert.equal(scene,s,k+' '+l);layout()}
@@ -57,7 +57,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
  ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,7);for(let l of ['Reserve','Rank','Collection']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
  // ---- Red marks: only what needs doing, counted on More until the drawer opens.
- {let t=ready(),only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());shopData().regulars[0]=1;state.interior=undefined;interiorData();only();enter('home');
+ {let t=ready();if(state.reserve)state.reserve.walk=clock;let only=(...a)=>assert.deepEqual([...navCalls()].sort(),a.sort());shopData().regulars[0]=1;state.interior=undefined;interiorData();only();enter('home');
  t.pet.food=20;only('Care');t.pet.food=90;t.pet.health=30;only('Care');t.pet.health=100;wildStock().set={spot:0,trap:0,bait:0,due:clock,ready:true,kind:'Snail'};only('Map');state.wild.set=null;
  state.reserve.news=['frog'];only('Reserve');words=[];draw();assert(words.includes('1'));state.reserve.news=[];ledger().counts[goals[0][0]]=99;only('Goals');state.dayBook.paid.push(goals[0][0]);only();
  t.help={mist:{on:true,level:0,n:0,work:0,at:0}};only('Helpers');t.help.mist.on=false;only();let p=caughtOne('Snail');p.fresh=true;only('Carrier');state.reserve.news=['frog'];words=[];draw();assert(words.includes('2'));

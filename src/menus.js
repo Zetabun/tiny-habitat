@@ -95,7 +95,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(crowGift()||potCalls()||bedCalls()||growCalls()&&!state.yard.picked||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(introOpen('post')&&newsWaiting().length)out.add('Friends');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(crowGift()||potCalls()||bedCalls()||growCalls()&&!state.yard.picked||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length||state.reserve&&!state.reserve.walk)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(introOpen('post')&&newsWaiting().length)out.add('Friends');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
  if(!helped()&&caller()>=0)out.add('Counter');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
@@ -111,7 +111,7 @@ function menuGroups(){
  return [
  ['Places',[['Today','goalList',openToday,todayShut()],['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),hub('Reserve','leaf',42),['Events','ribbon',()=>openFair(),fairShut(),36]]]
+ ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),['Reserve','leaf',()=>scene==='valley'?dismiss():visitReserve(),hubShut('Reserve'),42],['Events','ribbon',()=>openFair(),fairShut(),36]]]
  ]
 }
 // Every row of menuInfo that a tile in the drawer leads to.

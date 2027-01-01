@@ -37,7 +37,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  const tabs=()=>{draw();return hits.filter(h=>h.label.endsWith(' tab'))},tabOf=n=>tabs().find(h=>h.label===n+' tab'),marks=f=>{let real=callMark,got=[];callMark=(x,y,m='!')=>{got.push([round(x),round(y),m]);return real(x,y,m)};f();callMark=real;return got};
  // ---- Every tab opens its own screen, in the same place, without adding a step to the Back arrow.
  {second('Frog');delete state.menus;state.known=kinds.slice();state.reserve=newReserve(clock);
- every(()=>{for(let h in hubs){openMenu();T+=1;tap(menuName(h));let where=copy(tabs().map(b=>[b.label,b.x,b.y,b.w,b.h])),close=copy(hits.find(b=>b.label==='×')),depth_=trail.length;assert.equal(where.length,hubs[h].length);assert.equal(depth_,1);
+ every(()=>{for(let h in hubs){openMenu();T+=1;h==='Reserve'?openHub(h):tap(menuName(h));let where=copy(tabs().map(b=>[b.label,b.x,b.y,b.w,b.h])),close=copy(hits.find(b=>b.label==='×')),depth_=trail.length;assert.equal(where.length,hubs[h].length);assert.equal(depth_,1);
  for(let [n,,p] of [...hubs[h],...hubs[h].slice().reverse()]){tap(n+' tab');assert.equal(panel,p,h+' '+n);layout();assert.deepEqual(copy(tabs().map(b=>[b.label,b.x,b.y,b.w,b.h])),where,p);assert.equal(hits.find(b=>b.label==='×').y,close.y);assert.equal(trail.length,depth_,'Still one step');
  for(let b of tabs()){assert(b.w>=28&&b.h>=21);for(let c of hits)assert(b===c||b.x+b.w<=c.x||c.x+c.w<=b.x||b.y+b.h<=c.y||c.y+c.h<=b.y,[p,b.label,c.label].join())}}
  tap('Go back');assert.equal(panel,'menu');dismiss()}});ok()}

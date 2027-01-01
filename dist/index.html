@@ -1725,8 +1725,12 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.2.1';
+const VERSION='1.3.0';
 const CHANGES=[
+ ['1.3.0','Walk round the reserve',[
+  'The nature reserve is now a place you can walk through, in every season.',
+  'Old friends live there. Tap one to say hello. Some bring their families.',
+  'Seven corners recover as you let critters go. Meet Ellis, the warden.']],
  ['1.2.1','Room for a fish',[
   'Find two kinds of fish and bay 4 can be opened. A Best friend still works too.',
   'If a fish is waiting, a new bay now offers a water tank.',
@@ -3035,7 +3039,7 @@ function validReserve(s){
  (r.ups==null||Array.isArray(r.ups)&&r.ups.length<=99&&r.ups.every(a=>Array.isArray(a)&&a.length===3&&realKinds.includes(a[0])&&nat(a[1])&&nat(a[2])&&a[1]<a[2]&&a[2]<6))&&
  // Dates of each release and of paid habitat work. Only a finished notice can have more releases than its count, or any work.
  [r.past,r.work].every((o,w)=>o==null||obj(o)&&Object.entries(o).every(([k,a])=>id(k)&&Array.isArray(a)&&a.length<=(w?5:99)&&a.every(nat)&&(a.length<=(w?0:r.pop[k]||0)||r.pop[k]===notices.find(q=>q.id===k).need)))&&(r.follow===null||pin(r.follow))&&Array.isArray(r.news)&&r.news.length<=pins.length&&r.news.every(pin)&&
- (r.rescued==null||Array.isArray(r.rescued)&&new Set(r.rescued).size===r.rescued.length&&r.rescued.every(x=>rescues.some(q=>q.id===x)))
+ validWalk(r,nat)&&(r.rescued==null||Array.isArray(r.rescued)&&new Set(r.rescued).size===r.rescued.length&&r.rescued.every(x=>rescues.some(q=>q.id===x)))
 }
 // Kinds found so far, and which have been met as Moonlit: {'Wasp spider':{at,moon}}. The first kind only has an entry once it needs a moon.
 function validSorts(s){
@@ -3145,7 +3149,7 @@ function releasedView(){
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
  if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The warden will send you a picture now and then.',X,y+147,156,'b');
  let news=state.reserve.news.length+(state.reserve.ups?.length||0);
- btn(news?'See the good news!':'Nature reserve',X-85,y+176,170,30,openReserve,'green',news?'heart':'leaf');
+ btn(news?'See the good news!':'Visit the reserve',X-85,y+176,170,30,visitReserve,'green',news?'heart':'leaf');
  btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')
 }
 function restoredView(){
@@ -3153,7 +3157,7 @@ function restoredView(){
  txt('Rare',X-56,y+115,'r');rect(X-28,y+118,54,2,'j');for(let j=0;j<4;j++)rect(X+22+j,y+115+j,1,7-2*j,'j');txt('Thriving',X+56,y+115,'j');
  textBlock('The '+groupOf(q,2)+' are thriving, thanks to you and '+q.need+' brave critters.',X,y+132,152,'b');
  frame(X-85,y+162,170,43,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-66,y+182,2);txt('From the warden',X+14,y+169,'c');txt(giftText(q),X+14,y+180,'j');txt(q.coins?'Added to your jar':'Now in your tanks',X+14,y+191,'b');
- btn('Nature reserve',X-85,y+212,112,30,openReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
+ btn('Nature reserve',X-85,y+212,112,30,visitReserve,'green','leaf');btn('Done',X+29,y+212,56,30,dismiss,'gold')
 }
 // Pairing up, courtship, young, and the page on raising a family.
 function homeWith(t,p,n){
@@ -4383,7 +4387,7 @@ function dust(x,y,ink='h'){for(let i=0;i<7;i++)particles.push({x,y,ink,u:Math.ra
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['wished','burrow','shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['walknews','news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['postnews','wishnews','plotfind','gardenup','gardennews','todaynews','belownews','digfind','yearnews','monthdone','xpnews','specialnews','seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho];
 function canReturn(v){return v.p==='visitor'?!visitResult&&caller()>=0:v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -4616,7 +4620,7 @@ function navCalls(){
  let out=new Set(),t=tank(),p=t?.pet&&!t.gone&&needy(t),n=now();
  if(trapReady())out.add('Map');
  if(p?.name&&!napping(p)&&(p.health<40||min(p.food,p.drink,p.fun)<25))out.add('Care');
- if(crowGift()||potCalls()||bedCalls()||growCalls()&&!state.yard.picked||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(introOpen('post')&&newsWaiting().length)out.add('Friends');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
+ if(crowGift()||potCalls()||bedCalls()||growCalls()&&!state.yard.picked||farCalls())out.add('Garden');if(state.reserve?.news.length||state.reserve?.ups?.length||state.reserve&&!state.reserve.walk)out.add('Reserve');if(state.cards?.news.length)out.add('Cards');if(introOpen('post')&&newsWaiting().length)out.add('Friends');if(trailOut())out.add('Map');if(yarnsReady().length)out.add('Visitors');
  if(!helped()&&caller()>=0)out.add('Counter');
  if(carried().some(a=>a.fresh||a.flown))out.add('Carrier');
  if(eggCall())out.add('Eggs');
@@ -4632,7 +4636,7 @@ function menuGroups(){
  return [
  ['Places',[['Today','goalList',openToday,todayShut()],['Tank','tankIcon',backToTank],['Counter','till',()=>scene==='room'?dismiss():visitCounter()],['Garden','snip',()=>scene==='yard'?dismiss():openYard()]]],
  ['Critters',[['Carrier','carrier',()=>show('carrier'),!openedUp()&&'Catch a critter first'],['Eggs','shellEgg',()=>openIncubator(),none],['Helpers','crew',()=>show('helpers'),none],['Bait','blueFly',openJars,none]]],
- ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),hub('Reserve','leaf',42),['Events','ribbon',()=>openFair(),fairShut(),36]]]
+ ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),['Reserve','leaf',()=>scene==='valley'?dismiss():visitReserve(),hubShut('Reserve'),42],['Events','ribbon',()=>openFair(),fairShut(),36]]]
  ]
 }
 // Every row of menuInfo that a tile in the drawer leads to.
@@ -4869,7 +4873,7 @@ function guideStep(t,c){
  if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
- let ask=openFavour(),tips=[...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
+ let ask=openFavour(),tips=[...walkTip(),...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+p.kind.toLowerCase())+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
  // Goals and other news take some beats. Each round of tips is shuffled afresh, so no tip can fall on a taken beat every time.
  let n=tips.length,r=rng(floor(beat/n)*7919+31),order=tips.map((_,i)=>i);r(9);for(let i=n-1;i;i--){let j=r(i+1);[order[i],order[j]]=[order[j],order[i]]}return tips[order[beat%n]]
  }
@@ -9278,7 +9282,7 @@ function goalsView(){
  b.paid.push(id);gain('goal');state.coins+=pay;fx('win');save()
  },!paid&&n>=goal?'green':'off')
  });
- doorBtn('Counter','Counter',X-85,y+245,84,24,visitCounter,'gold','shop');doorBtn('Reserve','Reserve',X+1,y+245,84,24,openReserve,'gold','leaf')
+ doorBtn('Counter','Counter',X-85,y+245,84,24,visitCounter,'gold','shop');doorBtn('Reserve','Reserve',X+1,y+245,84,24,visitReserve,'gold','leaf')
 }
 // The cleaning jobs in a tank: how each looks, how it answers the finger, and the moment it is done.
 // A job holds j.name and j.i. While a finger is down the drag is `down`, with its path in d.trail, in tank coordinates.
@@ -18502,6 +18506,7 @@ function boardRows(){
  let yarn=yarnsReady();if(yarn.length&&open('Visitors'))add('wait','caller',locals[yarn[0]][0]+' has something to tell you.',()=>openYarn(yarn[0]));
  if(fairCall()&&open('Events'))add('wait','ribbon','You can hold an open day.',()=>openFair());
  // Good things to do when nothing is waiting.
+ if(walkTip().length)add('try','leaf','You can walk round the nature reserve now.',visitReserve);
  if(open('Map')&&!firstTrip()&&!w?.set&&!carrierFull())add('try','basketTrap',dawnTrip()?'The first trap of the day is quick, and always works.':'No trap is out. Set one, and see who comes.',nextTrap);
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
  let home=homeGoal();if(home)add('try',home.icon,home.s,home.go);
@@ -18660,6 +18665,7 @@ const helpBook=[
   ['heart','A cosy shop','Different pieces on show earn you bigger thank-yous.',menuShut('Floor'),()=>show('cosy')]]],
  ['Reserve','badgeIcon',()=>[
   ['leaf','Letting go','An adult can be released after 5 days with you.',menuShut('Reserve')],
+  ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
   ['graphIcon','Your story','Graphs show how each species might do with your help.',menuShut('Graphs')],
@@ -19389,7 +19395,7 @@ function mapView(){
  if(talesOpen()){let k=trailOut();hit('Deep wood',u-14,v-13,29,27,()=>openTales());if(k){let b=round(sin(T*4)*1.5);for(let j=0;j<4;j++)if(sin(T*3+j*1.6)>-.2)dot(u+sin(T*.9+j*1.7)*11,v-2+cos(T*1.1+j*2.1)*8,tales[k].light[j%2]);frame(u-7,v-19+b,15,15,tales[k].light[0],'k','w');txt('!',u,v-16+b,'k')}else if(!state.tales)callMark(u+9,v-15,'New')}
  else{let w=tw(TALES)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(TALES,u,v+6,'g');if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}hit('Locked Deep wood',u-14,v-13,29,27,()=>{mapPeek=id;chime(330)})}
  }
- else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
+ else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',visitReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
  else{
  let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(!areaOpen(areaOf(id),open)){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
  hit((shut?'Locked ':'')+sites[id][0],u-14,v-13,29,27,()=>{if(shut){mapPeek=id;return chime(330)}mapPeek=null;spotID=id;chime(520)})
@@ -20300,7 +20306,7 @@ function reserveView(){
  for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+23,w-1,5,'b');rect(u+7+j*w,v+24,w-3,3,j<popOf(q)?popColours[n]:'D')}
  hit(q.title,u,v,84,31,()=>openNotice(q))
  });
- btn('Map',X+1,y+249,84,31,()=>show('wild'),'green','map')
+ btn(scene==='valley'?'Back':'Walk',X+1,y+249,84,31,()=>scene==='valley'?dismiss():visitReserve(),'green','leaf');hits.at(-1).label=scene==='valley'?'Back to the reserve':'Walk round the reserve'
  }
  if(!r)btn('Map',X-85,y+243,170,27,()=>show('wild'),'green','map')
 }
@@ -20408,7 +20414,7 @@ function betterView(){
  hit(groupName(q)+' story',X-85,v,170,44,()=>openHistory(q))
  });
  let v=y+17+better.length*46;spr('coin',X-round(tw('+'+pay+' coins')/2)-8,v+4);txt('+'+pay+' coins',X+4,v,'j');
- btn('Nature reserve',X-85,v+15,112,30,openReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
+ btn('Nature reserve',X-85,v+15,112,30,visitReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
 }
 function friendsView(){
  let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(308,'Old friends');friendPage%=pages;
@@ -20423,6 +20429,301 @@ function friendsView(){
  if(pages>1)btn('Page '+(friendPage+1)+'/'+pages,X+27,y+215,58,28,()=>friendPage=(friendPage+1)%pages,'gold');
  let w=pages>1?55:84;btn(pages>1?'Trees':'Family trees',X-85,y+215,w,28,openFamilies,'gold',pages>1?'':'familyTree');hits.at(-1).label='Family trees';btn(pages>1?'News':'Pictures',X-84+w,y+215,pages>1?54:85,28,()=>newsAlbum(),'green',pages>1?'':'wildPic');hits.at(-1).label='News from the wild';if(introOpen('post')&&newsWaiting().length)callMark(X-88+w*2,y+213)
 }
+// The ground of the nature reserve: a valley four screens wide, and how each corner of it recovers.
+// Everything here is measured in the valley's own pixels, from the gate on the left to the shore on the right.
+const LANDW=800,landTop=()=>round(H*.31),landBase=()=>H-68,landY=v=>round(landTop()+(landBase()-landTop())*v),
+landPath=x=>.58+sin(x/74)*.045+sin(x/31)*.012,
+// Each corner: across, down, half its width, half its depth, and its name on the signpost. The ids are those of the notices.
+corners={
+ butterfly:[250,.24,46,.09,'Pollinator patch'],cricket:[228,.87,48,.08,'Long grass'],
+ hedgehog:[378,.25,50,.1,'Hedgehog haven'],frog:[392,.87,64,.1,'Frog pond'],
+ spider:[526,.24,46,.09,'The heath'],glow:[540,.88,44,.08,'Glow marsh'],
+ lizard:[652,.27,46,.1,'Sandy bank'],shore:[732,.84,34,.1,'The shore']
+},cornerIds=keys(corners),cornerOf=k=>notices.find(q=>q.id===k),cornerLevel=k=>k==='shore'?3:popLevel(cornerOf(k));
+const turfInks=[[['#a9ad5e','#bdbf73','#8f9450'],['#8fbe54','#aad76b','#72a044'],['#84c758','#a9e077','#64a645']],
+ [['#b0a75c','#c4ba70','#938a4c'],['#93b551','#aecb66','#779a43'],['#78ba50','#9dd569','#5b9a41']],
+ [['#b39c58','#c7b06c','#957f48'],['#b3a550','#ccbf68','#92843f'],['#a8a74c','#c6c566','#868739']],
+ [['#c9cfc9','#e4e9ea','#a9b2b2'],['#d6e0e4','#f3f8fa','#b4c3cb'],['#dbe7ea','#ffffff','#b8cad2']]];
+const healthNow=()=>{let n=notices.reduce((a,q)=>a+popLevel(q),0);return n<4?0:n<12?1:2};
+// Trees suit the season. In winter they stand bare.
+function landTree(x,y,r,seed=0){let s=seasonOf();if(s===3)return bareTree(x,y,round(r*2.5),true);roundTree(x,y,r,s===2?[autumn,redleaf,leafy1][seed%3]:s===0&&seed%3===1?blossom:leafy1)}
+function landTuft(x,y,h,ink,lean=0){for(let q=-2;q<3;q++)line(x+q,y,round(x+q*1.9+lean),y-h+abs(q)*2,ink)}
+function bareGround(x,y,a,b,seed){let r=rng(seed);oval(x,y,a,b,'#7d5a3c');oval(x,y-1,a-1,b-1,'#a57f52');for(let i=0;i<a*.8;i++){let u=r(a*2)-a,v=r(b*2)-b;if((u/a)**2+(v/b)**2<.8)rect(x+u,y+v,2+r(3),1,r(2)?'#8c6743':'#c09a68')}}
+// Behind everything: the far hills and the near ones. They move more slowly than the ground does.
+function paintFarLand(w){
+ let s=seasonOf(),y=landTop(),far=[['#a7d3b0','#bfe3bf'],['#93c7a4','#aedbb2'],['#cdb083','#e0c89b'],['#c3d3df','#e4edf3']][s],near=[['#7fb58a','#98c99a'],['#6aa878','#85bd88'],['#b98f52','#d1a967'],['#a9bccb','#d3dfe8']][s];
+ hills(0,y-18,w,40,round(H*.05),46,0,far[0],far[1]);hills(0,y-6,w,30,round(H*.035),29,70,near[0],near[1]);
+ for(let i=0;i<w/23;i++){let x=i*23+(i*7)%11;s===3?bareTree(x,y-3,13,true):s===2?roundTree(x,y-2,4+i%3,i%2?autumn:redleaf):i%3?roundTree(x,y-2,4+i%3,leafy1):pineTree(x,y-1,13+i%4)}
+}
+function paintLand(){
+ let s=seasonOf(),top=landTop(),base=H-43,health=healthNow(),[g,lit,dim]=turfInks[s][health],r=rng(77),L=Object.fromEntries(cornerIds.map(k=>[k,cornerLevel(k)])),snow=s===3;
+ rect(0,top,LANDW,base-top,g);for(let x=0;x<LANDW;x+=7)oval(x+r(5),top+1,5,2+r(3),g);
+ for(let i=0;i<LANDW*2.6;i++)rect(r(LANDW),top+2+r(base-top),1+r(4),1,r(2)?lit:dim);
+ // A hedge at the back that thickens as the whole place recovers.
+ for(let i=0;i<LANDW/19;i++){let x=i*19+r(8);if(x<150&&x>50||x>690||r(6)>health*2+1)continue;landTree(x,top+5+r(5),6+r(4)+health,i)}
+ // The path, with worn edges.
+ for(let x=0;x<LANDW-52;x++){let v=landY(landPath(x));rect(x,v-6,1,13,snow?'#b7a98c':'#b9994f');rect(x,v-5,1,11,snow?'#d8cdb4':'#dcc27e');if(r(5)===0)rect(x,v-4+r(9),2,1,r(2)?'#c4a763':'#ecd79b');if(r(7)===0)rect(x,v-7+r(2)*13,2,2,g)}
+ for(let k of cornerIds)paintCorner(k,L[k],s);
+ for(let i=0;i<LANDW/(health===2?13:health?22:44);i++){let x=r(LANDW-90),v=.14+r(84)/100,y=landY(v);if(abs(v-landPath(x))<.09||cornerIds.some(k=>{let [a,b,w,h]=corners[k];return abs(a-x)<w+6&&(v<b?b-v<h+(b<.5?.16:.06):v-b<h+.06)}))continue;if(r(3))landTuft(x,y,5+r(5),snow?'#a8946a':['#4f8f42','#6aa84b','#3f7a45'][r(3)]);else if(s<2)bloom(x,y-2,['w','g','I','i'][r(4)]);else if(!snow)spr('leaves',x,y)}
+ paintGate();paintHut()
+}
+function paintCorner(k,n,s){
+ let [x,v,a,b]=corners[k],y=landY(v),d=round((landBase()-landTop())*b),r=rng(x),snow=s===3;
+ if(!n){bareGround(x,y,a-4,d,x);for(let i=0;i<3;i++)spr('twigs',x-a+18+i*round(a*.8),y-2+i%2*5);return}
+ if(k==='butterfly'){
+  oval(x,y,a,d+2,snow?'#cdd9d6':'#5d9a45');let list=[];for(let i=0;i<n*19;i++){let u=r(a*2)-a,w=r(d*2)-d;if((u/a)**2+(w/d)**2<1)list.push([x+u,y+w,r(5)])}
+  for(let [u,w,c] of list.sort((p,q)=>p[1]-q[1])){rect(u,w-5,1,6,s>1?'#8a7b52':'j');if(s===3)dot(u,w-6,'#6b5a2c');else if(s===2&&c%2)rect(u-1,w-7,2,2,'#9c7b3f');else bloom(u,w-6,['w','#ff9fb0','#ffd674','#d9a6ee','#8fb7f0'][c])}
+  if(n>2)for(let u of [x-a+4,x+a-5])for(let j=0;j<3;j++){line(u,y+2,u-5+j*5,y-15-j%2*4,s>1?'#8a7b52':'j');if(s<3)for(let q=0;q<4;q++)rect(u-6+j*5,y-20-j%2*4+q*2,3,1,q%2?'I':'J')}}
+ if(k==='cricket'){
+  let tones=[['#3f7a45','#5f9f47','#9ccc5a'],['#4b8a42','#7eb84e','#c6d465'],['#8a7a35','#b9a04a','#e3c968'],['#9a8a63','#b9aa80','#e8e2cc']][s];
+  for(let i=0;i<n*26;i++){let u=r(a*2)-a,w=round((i/(n*26)*2-1)*d);if((u/a)**2+(w/(d+2))**2<1.1){let h=9+r(6+n*3);line(x+u,y+w,x+u+r(7)-3,y+w-h,tones[r(3)]);if(s===1&&!r(4))rect(x+u-1,y+w-h-1,2,3,'#d9c06a')}}}
+ if(k==='hedgehog'){
+  let list=[[-42,-3,10],[40,-4,11],[-14,-8,9],[18,-9,10],[2,-4,8]].slice(0,n+2);for(let [u,w,z] of list)landTree(x+u,y+w-d+6,z+n,u+60);
+  for(let i=0;i<14+n*16;i++)rect(x+r(a*2)-a,y-3+r(d+8),3,2,snow?['#e4ecef','#8a4a30','#ffffff'][i%3]:['#c9672f','#eb9a3e','#8a4a30'][i%3]);spr('log',x+14,y+5,2);
+  if(n>1)grove(x-26,y+7,9,90,snow?['#7c8f92','#a3b5b9','#c6d5d9','#e9f1f3','#ffffff']:undefined);if(n>2){grove(x+44,y+9,10,91,snow?['#7c8f92','#a3b5b9','#c6d5d9','#e9f1f3','#ffffff']:undefined);if(s===2)spr('shroom',x-6,y+10)}}
+ if(k==='frog'){
+  let rx=a-14+n*5,ry=d-3+n;oval(x,y+1,rx+4,ry+3,snow?'#a8b6b4':'#b59b5f');oval(x,y,rx+1,ry+1,'#235f80');oval(x,y,rx-1,ry-1,'#2d7c9f');oval(x-4,y-2,rx-9,ry-5,'#48a7c6');oval(x-8,y-3,rx-26,max(2,ry-10),'#62bdd6');
+  if(n>1)for(let u of [-rx+1,-rx+9,rx-6,rx+1])rushes(x+u,y+(abs(u)>rx-4?2:-ry+6),x+u,.9);if(snow){for(let [u,w,z] of [[-rx+15,-4,14],[rx-20,5,17],[4,ry-5,15]]){oval(x+u,y+w,z,4,'#cfe3ec');oval(x+u-1,y+w-1,z-2,2,'w')}}
+  else if(n>1)for(let [u,w] of [[-22,5],[20,-4],[34,5]].slice(0,n)){oval(x+u,y+w,6,2,'#2f7040');oval(x+u,y+w-1,5,2,'#4f9f4a');if(n>2&&s<2)bloom(x+u+1,y+w-3,u<0?'E':'w')}}
+ if(k==='spider'){
+  oval(x,y,a,d,snow?'#c3cdd0':'#5d7443');let bell=s===2||s===1?['#9a62b0','#d9a0dc','#b47ec6']:snow?['#7c6a72','#9a868c','#eef3f5']:['#6d7f4b','#86985a','#9a7fa5'];
+  for(let i=0;i<22+n*26;i++){let u=r(a*2)-a,w=r(d*2)-d;if((u/a)**2+(w/d)**2<1){rect(x+u,y+w-3,3,2,bell[i%3]);rect(x+u+1,y+w-1,1,2,'#4b5b3a')}}
+  for(let i=0;i<n;i++)pineTree(x-36+i*36,y-d+2,20+i%2*6,snow?['#3b5a5c','#5f8482','#dfeaee']:undefined);if(n>1)spr('branch',x+30,y+1,2)}
+ if(k==='glow'){
+  oval(x,y,a,d,snow?'#b9c6c6':'#3f6b4b');for(let i=0;i<4+n*2;i++){let u=r(a*2-16)-a+8,w=r(d*2-6)-d+3;oval(x+u,y+w,8,3,'#2d6c7f');oval(x+u,y+w-1,6,2,snow?'#d3e6ec':'#4a98a6')}
+  for(let i=0;i<n*6;i++)landTuft(x+r(a*2)-a,y+r(d*2)-d,9+r(9),snow?'#a8946a':['#327446','#4f8f42','#8fae4e'][i%3]);if(n>1)for(let i=0;i<n;i++)spr('shroom',x-30+i*28,y+3-i%2*6)}
+ if(k==='lizard'){
+  oval(x,y+3,a,d+1,'#b9994f');oval(x,y,a-1,d,'#ecd08c');oval(x-6,y-3,a-14,d-6,'#f7e3a9');for(let i=0;i<30;i++)rect(x+r(a*2-16)-a+8,y+r(d*2-8)-d+4,2,1,'#d9b96f');
+  for(let i=0;i<n*2;i++){let u=-a+14+i*16,w=i%2?d-6:-d+6;oval(x+u,y+w+1,7,5,'#55516a');oval(x+u-1,y+w,6,4,'#8d879c');oval(x+u-2,y+w-1,4,2,snow?'w':'#b5b1c0')}
+  if(n>1)for(let i=0;i<12;i++)rect(x-a+4+i*7,y-d-1-i%3,4,3,snow?'#9a868c':['#b99ad0','#8a6fa8','#d9b6e2'][i%3])}
+ if(k==='shore'){
+  let bot=H-43,sand=['#e3c98a','#f4e1b0','#c9a867'];for(let q=landY(.44);q<bot;q++){let f=(q-landY(.44))/(bot-landY(.44)),l=round(LANDW-64-Math.sqrt(f)*62+sin(q/9)*3);rect(l,q,LANDW-l,1,sand[0]);rect(l,q,2,1,sand[2])}
+  for(let i=0;i<110;i++){let w=landY(.5)+r(bot-landY(.5));rect(LANDW-90+r(90),w,2,1,i%2?sand[1]:sand[2])}
+  for(let q=landY(.2);q<bot;q++)rect(seaEdge(q),q,LANDW-seaEdge(q),1,q%7<3?'#3f9cba':'#4aa9c6');for(let q=landY(.2);q<bot;q++){rect(seaEdge(q)-3,q,3,1,sand[2]);rect(seaEdge(q),q,3,1,'#bfeaf0')}
+  oval(x,y+1,a-4,d+1,'#55516a');oval(x,y,a-6,d-1,'#2d7c9f');oval(x-2,y-1,a-11,d-4,'#4fb0c9');for(let [u,w] of [[-a+4,0],[-a+12,-d+1],[-4,-d-1],[a-14,-d+2],[a-5,1],[6,d]]){oval(x+u,y+w+1,7,5,'#55516a');oval(x+u-1,y+w,6,4,'#8d879c');oval(x+u-2,y+w-1,3,2,'#b5b1c0')}}
+}
+// Where the sea meets the sand, further along towards the front.
+const seaEdge=y=>LANDW-round(14+clamp((y-landY(.2))/(H-43-landY(.2)),0,1)*17+sin(y/13)*3);
+function paintGate(){
+ // A clipped hedge runs along this side, with the way in where the path goes through it.
+ let y=landY(landPath(20)),s=seasonOf(),[dark,mid,light]=[['#2c6a48','#3f8a55','#6db163'],['#25603f','#37804c','#5da35a'],['#5b6a3a','#8a7a3c','#c08a45'],['#5d6b70','#dfe9ee','#ffffff']][s];
+ // The whole edge first and then the leaves, so it is one hedge and not a pile of bushes.
+ let hedge=(a,b)=>{let all=[];for(let v=a;v<b;v+=8)all.push([v,11+v*7%4]);for(let [v,w] of all)oval(5,v,w+1,8,'k');for(let [v,w] of all)oval(5,v,w,7,dark);for(let [v,w] of all){oval(4,v-2,w-3,4,mid);rect(2+v%4,v-5,4,1,light);rect(8+v%3,v-3,2,1,light);rect(3+v*3%7,v+1,3,1,dark);if(s<2&&v%3===0)rect(9+v%4,v-1,2,2,s?'w':'E')}};
+ hedge(landTop()+6,y-16);
+ let post=v=>{oval(19,v+1,7,2,'#24152f44');rect(15,v-25,8,26,'k');rect(16,v-24,6,24,'d');rect(16,v-24,2,24,'e');rect(21,v-24,1,24,'c');rect(13,v-28,12,4,'k');rect(14,v-27,10,2,s===3?'w':'e')};
+ post(y-13);
+ // A small sign hangs from the far post.
+ rect(23,y-34,24,3,'k');rect(23,y-33,23,1,'e');for(let q of [28,41])rect(q,y-31,1,3,'k');box(25,y-28,20,15,'k');rect(26,y-27,18,13,'f');rect(26,y-15,18,1,'e');spr('leaf',35,y-26,1);
+ hedge(y+19,H-38);post(y+17)
+}
+// The warden's hut, with a board for the notices beside it.
+function paintHut(){
+ let x=96,y=landY(.34),s=seasonOf();oval(x,y+1,31,5,'#24152f44');
+ box(x-25,y-29,50,30,'k');rect(x-24,y-28,48,28,'#6b8f5a');for(let i=0;i<8;i++)rect(x-24+i*6,y-28,1,28,'#557548');rect(x-24,y-28,48,2,'#88ad72');
+ for(let j=0;j<14;j++){let w=33-round(j*1.35);rect(x-w,y-30-j,w*2,1,j%4===3?'#5f332d':s===3&&j>3?j%2?'#e9f1f5':'w':'c')}rect(x-33,y-30,66,2,'k');
+ box(x-19,y-22,15,12,'k');rect(x-18,y-21,13,10,'h');rect(x-12,y-21,1,10,'c');rect(x-18,y-16,13,1,'c');rect(x-20,y-10,17,2,'d');
+ rect(x+4,y-21,13,21,'k');rect(x+5,y-20,11,20,'d');rect(x+5,y-20,2,20,'e');dot(x+14,y-10,'g');
+ rect(x+12,y-52,7,10,'k');rect(x+13,y-51,5,9,'C');
+ let b=x+48,v=y+4;for(let u of [b-15,b+13]){rect(u,v-26,4,28,'k');rect(u+1,v-25,2,26,'d')}box(b-19,v-32,38,22,'k');rect(b-18,v-31,36,20,'e');rect(b-16,v-29,32,16,'f');
+ for(let [q,w,c] of [[-14,-27,'w'],[-4,-28,'h'],[6,-26,'w'],[-12,-19,'h'],[1,-19,'E']]){rect(b+q,v+w,7,6,c);rect(b+q+3,v+w,1,1,'r');rect(b+q+1,v+w+3,5,1,'C')}rect(b-21,v-35,42,4,'k');rect(b-20,v-34,40,2,s===3?'w':'c')
+}
+art('ellisHead','..................................... ..................................... ..................................... ..................................... ..................................... .............kkkkkkkkkkk............. ...........keeffffffffffdk........... ..........keeffffffffffffdk.......... .........keeffffffffffffffdk......... .........keeffffffffffffffdk......... .........keeffffffffffffffdk......... .........keeffffffffffffffdk......... ........kbbccccccccccccccccbk........ ........kbbccccccccccccccccbk........ ....kkkkkkkkkkkkkkkkkkkkkkkkkkkkk.... ..keeefffffffffffffffffffffffffdddk.. ..kkdddddddddddddddddddddddddddddkk.. ....kkkkkkkkkkkkkkkkkkkkkkkkkkkk..... .......k444444111444444414444k....... .......k444441111114441111444k....... ......k44444111111111111144166k...... .......k444411ccccc111ccccc16k....... .......k11111cw1111c1cw1111c6k....... ......k11ccccc11111ccc11111c1k....... ......k122111c11111c1c11111c2k....... .......k11111c11111c1c11111ck........ ........k41113ccccc111ccccc2k........ .........k111333111111113332k........ .........k411111111b11b1116k......... .........k6611111661bb1166k.......... .........k6661166116611666k.......... .........k6666666666666662k.......... ..........kk666666666666kk........... ............kk66666666kk............. ..............kkkkkkkk............... .....................................');
+art('ellisBody','..........k222222k......... ........kkk222222kk........ ......kk7wwwwwwww77kk...... .....k7887wwwggww9999k..... ....k788779wwffDD99999k.... ....k788779wwggDD99999k.... ....k788779wwggDD9www9k.... ....k788779wwggDD99999k.... ....k7887g9wwggDD99999k.... ....k788779wwggDD99999k.... ...k7887779wwwgDD979999k... ...k78877g9wwwwDD979999k... ...k7887779wwwwDD979999k... ...k7887779wwwwDD979999k... ....k9999g9wwwwDD99999k.... .....kkkkkkkkkkkkkkkkk..... ........................... ...........................');
+// Walking round the nature reserve: the keeper, the warden, and the old friends who live there.
+// Nothing here pays, and nothing waits to be done. state.reserve.walk is when the player first came.
+looks.push({id:'ellis',swap:{1:'p',2:'#dd9a7c',3:'i',4:'C',5:'D',6:'#515062',7:'j',8:'l',9:'a'}});
+const ELLIS=8,CORNERCAP=3,valleyBar=()=>H-65,
+// Which corner a friend goes to. A kind with a notice belongs to its own corner. The rest follow the kind of place they live in.
+placeCorner={river:'frog',lake:'frog',pond:'frog',meadow:'butterfly',wood:'hedgehog',heath:'spider',wall:'lizard',cave:'lizard',shore:'shore',sea:'shore'},
+friendCorner=k=>{let b=baseOf(k);return noticeFor(b)?.id||({Earthworm:'cricket','Slow worm':'cricket',Newt:'glow',Toad:'glow'})[b]||placeCorner[wildLife[b][0]]},
+inWater=k=>isFish(k)||k==='Axolotl',valleyReady=()=>!!state.reserve&&!practice;
+const landEnd=()=>max(0,LANDW-W);
+let landX=0,landFree=false,landSnap=true,landMan=null,landCard=null,landCast=null,landArt=null,farArt=null,homecoming=null,wardenSaid=0;
+const gateAt=()=>({x:46,v:landPath(46),path:[],dir:1,stamp:T});
+function visitReserve(){
+ if(!valleyReady())return show('reserve');
+ // Good news comes first, and its page leads on to here.
+ openReserve();if(panel!=='reserve')return;
+ let first=!state.reserve.walk;leaveGame();cameFrom=null;hideCritter();scene='valley';tool='';zoom=null;arranging=null;dismiss();
+ landCard=null;landCast=null;landSnap=true;landFree=false;homecoming=null;landMan=landMan&&!first?{...landMan,path:[],stamp:T}:gateAt();
+ if(first){state.reserve.walk=floor(now());fanfare('fresh');show('walknews')}
+ // Somebody who has only just been let go runs home from the gate, and the view goes with them.
+ let a=lastRelease,f=state.friends?.[0];if(a&&!a.walked&&f?.name===a.name&&f.kind===a.p.kind){a.walked=true;homecoming={at:f.at,name:f.name,from:0};landMan=gateAt()}
+ save()
+}
+// ---- Who is about. Up to three friends in each corner: the newest, and then others in turn, a different few each day.
+// Those who were let go without a name are there as well, and so are any that no longer have a page.
+function castLand(){
+ let key=[state.friends?.length,state.friends?.[0]?.at,dateKey(now()),Object.values(state.reserve.homes).reduce((a,b)=>a+b,0),seasonOf(),H].join();if(landCast?.key===key)return landCast.list;
+ let list=[],day=floor(now()/DAY),by=Object.fromEntries(cornerIds.map(k=>[k,[]])),named={};
+ for(let f of state.friends||[]){by[friendCorner(f.kind)].push(f);named[idOf(f)]=(named[idOf(f)]||0)+1}
+ for(let k of cornerIds){
+  let all=by[k],cap=k==='shore'?2:CORNERCAP,rest=all.slice(1),turn=rest.length?day%rest.length:0,here=[...all.slice(0,1),...rest.slice(turn),...rest.slice(0,turn)].slice(0,cap).map(f=>({f}));
+  for(let id of keys(state.reserve.homes))if(here.length<cap&&friendCorner(id)===k&&state.reserve.homes[id]>(named[id]||0))here.push({f:{kind:baseOf(id),...(breedOf(id)&&{breed:breedOf(id)}),coat:0,seed:7,name:''},n:state.reserve.homes[id]});
+  let [x,v,a,b]=corners[k],wet=here.filter(q=>inWater(q.f.kind)),dry=here.filter(q=>!inWater(q.f.kind));
+  here.forEach(q=>{
+   let w=wet.includes(q),set=w?wet:dry,i=set.indexOf(q),n=set.length,half=w?a-(k==='shore'?16:26):a-10;
+   q.k=k;q.wet=w;q.seed=(floor(q.f.at||0)/1000+i*977)%997;q.range=round(half/n*.7);q.x=x+round(half*((2*i+1)/n-1));
+   // On land they keep to the near side, in front of whatever grows there. By water they sit on the bank.
+   let pool=k==='frog'||k==='shore';q.v=w?v+(i%2?.02:-.01):pool?v-b*1.35-(i%2)*.04:v+b*(.35+i%2*.5);q.kin=!!q.f.at&&newsOf(q.f).some(a=>a.c===2&&!a.new);list.push(q)
+  })
+ }
+ landCast={key,list};return list
+}
+const fliers=['Butterfly','Firefly','Ladybird'],asleepNow=f=>seasonOf()===3&&wildLife[baseOf(f.kind)][4]?'winter':!!profileOf(f.kind).nocturnal!==(clockPhase()==='Night')&&!(profileOf(f.kind).nocturnal&&clockPhase()==='Dusk')?'nap':'';
+// Where somebody is at this moment: across, down, lifted off the ground, and which way they face.
+function whereNow(q){
+ let t=calmOn()?0:T,nap=asleepNow(q.f),hi=q.hi!=null&&T-q.hi<1.8?T-q.hi:null,s=t*(q.wet?.34:.2)+q.seed,slow=sin(s)+.28*sin(s*2.3),x=q.x,lift=0,flip=false,k=baseOf(q.f.kind);
+ if(homecoming&&q.f.at===homecoming.at&&q.f.name){
+  homecoming.from||=T;let f=calmOn()?1:clamp((T-homecoming.from-.6)/6.4,0,1);
+  if(f<1){let g=f*f*(3-2*f),m=min(1,g/.82),e=clamp((g-.82)/.18,0,1),u=40+(q.x-40)*m;return {x:u,v:landPath(u)+(q.v-landPath(u))*e,lift:round(abs(sin(T*9))*6),flip:false,nap:''}}
+  homecoming=null;landFree=true;q.hi=T;chime(900);notify(q.f.name+' has found a home!')
+ }
+ if(!nap){x+=slow*q.range*.78;flip=cos(s)+.64*cos(s*2.3)<0;if(hi==null&&fliers.includes(k))lift=9+round(sin(t*3+q.seed)*4);else if(!q.wet&&['Frog','Cricket','Toad'].includes(k))lift=round(max(0,sin(t*6+q.seed))*3)}
+ if(hi!=null)lift+=round(abs(sin(hi*7))*7);return {x,v:q.v,lift,flip,nap}
+}
+// ---- The keeper walks along the path, and leaves it only to go straight up or down to somewhere.
+function dryLand(x,v){
+ x=clamp(x,40,LANDW-46);v=clamp(v,.3,.97);if(x>70&&x<166)v=max(v,.44);
+ for(let k of ['frog','shore']){let [a,b,w,h]=corners[k];if(abs(x-a)<w+8&&v>b-h-.07)v=b-h-.09}return [x,v]
+}
+function strollTo(x,v){
+ let m=landMan;[x,v]=dryLand(x,v);landFree=false;let way=[];if(abs(x-m.x)>46){let d=x>m.x?1:-1;way.push([m.x,landPath(m.x)]);for(let u=m.x+d*24;(x-u)*d>0;u+=d*24)way.push([u,landPath(u)]);way.push([x,landPath(x)])}
+ way.push([x,v]);m.path=way;m.far=abs(x-m.x)>200
+}
+function stepLand(){
+ let m=landMan??=gateAt(),dt=clamp(T-m.stamp,0,.2),go=dt*(m.far?125:66),D=landBase()-landTop();m.stamp=T;
+ if(calmOn()&&m.path.length){[m.x,m.v]=m.path.at(-1);m.path=[]}
+ while(go>0&&m.path.length){let [x,v]=m.path[0],a=x-m.x,b=(v-m.v)*D,l=Math.hypot(a,b);if(abs(a)>1)m.dir=a>0?1:-1;if(l<=go){m.x=x;m.v=v;go-=l;m.path.shift()}else{m.x+=a/l*go;m.v+=b/l/D*go;go=0}}
+ // The view follows the keeper, or whoever is on the way home. A drag looks around on its own.
+ let end=landEnd(),who=homecoming&&castLand().find(q=>q.f.at===homecoming.at&&q.f.name),at=who?whereNow(who).x:m.x;
+ if(landSnap){landX=clamp(at-W/2,0,end);landSnap=false}
+ else if(down?.drag!=='valley'||!down.moved)if(who||!landFree){let to=clamp(at-W/2,0,end),d=to-landX;landX=abs(d)<.6||calmOn()?to:landX+d*min(1,dt*4)}
+ landX=clamp(landX,0,end)
+}
+function panValley(d,x){d.cam??=landX;if(!d.moved||abs(x-d.sx)<6)return;landX=clamp(d.cam-x+d.sx,0,landEnd());landFree=true}
+// ---- The warden walks round during the day, a different place every two hours, and is by the hut after dark.
+const rounds=[[170,.5],[300,.49],[448,.5],[590,.47]];
+function wardenSpot(){let [x,v]=clockPhase()==='Night'||!state.reserve.walk||now()-state.reserve.walk<HR?rounds[0]:rounds[floor(now()/HR/2)%rounds.length];return {x:x+(calmOn()?0:round(sin(T*.13)*5)),v}}
+function wardenLines(){
+ let q=followed(),f=(state.friends||[])[0],s=seasonOf(),h=healthNow(),out=[];
+ if(newsWaiting().length)out.push(['I have a picture of '+newsWaiting().at(-1).f.name+' for you!','See it',()=>openNews()]);
+ out.push([['It is a tired old place. Every critter you bring helps it grow back.','Look how green it is getting! That is thanks to you.','I have never seen it look as good as this.'][h]]);
+ if(f)out.push(['I often see '+f.name+' by the '+corners[friendCorner(f.kind)][4].replace(/^The /,'').toLowerCase()+'. It looks happy there.','Find',()=>meetFriend(f)]);
+ if(q)out.push([met(q.kind)?bigFirst(groupOf(q,2))+' need the most help just now.':'There is a notice up for somebody you have not met yet.','Notice',()=>openNotice(q)]);
+ out.push([['Listen! Everything is waking up after the winter.','The flowers are at their best in the sun. So are the insects.','They are all eating well, to be ready for the winter.','It looks empty now, but many of them are asleep under our feet.'][s]]);
+ if(clockPhase()==='Night')out.push(['Walk softly. This is when the night animals come out.']);return out
+}
+const bigFirst=s=>s.replace(/^./,a=>a.toUpperCase());
+function talkWarden(){let w=wardenSpot();strollTo(w.x+(landMan.x<w.x?-25:25),w.v+.02);landCard={warden:wardenSaid++};fx('tap')}
+// ---- Saying hello. The keeper goes over, and the friend is glad to see them.
+function greetFriend(q){
+ landMan??=gateAt();
+ let p=whereNow(q);strollTo(p.x+(landMan.x<p.x?-24:24),q.v);if(!p.nap){q.hi=T;chime(740)}else fx('tap');landCard={q}
+}
+function meetFriend(f){
+ let q=castLand().find(a=>a.f===f);if(!q){let list=castLand(),k=friendCorner(f.kind),i=list.findIndex(a=>a.k===k);if(i<0)return;list[i].f=f;q=list[i]}
+ greetFriend(q)
+}
+function friendSays(q){
+ let f=q.f,w=wildLife[baseOf(f.kind)],nap=asleepNow(f),name=f.name;
+ if(!name)return q.n>1?'One of '+q.n+' '+plural(kindOf(f).toLowerCase(),q.n)+' you have let go here.':'You let this one go without a name. It is doing well.';
+ return nap==='nap'?name+' is asleep. It comes out '+(profileOf(f.kind).nocturnal?'at night.':'by day.'):(nap||seasonOf()===3?w[3]:w[2]).replaceAll('NAME',name)
+}
+function daysFree(at){let n=floor((now()-at)/DAY);return n<1?'Free since today':'Free for '+n+(n===1?' day':' days')}
+// ---- The card at the top says who or what was touched. Touching the ground puts it away.
+function drawCard(){
+ let c=landCard;if(!c)return;let l=X-93,y=35,w=186,say='',name='',sub='',go=null;
+ if(c.q){let f=c.q.f;name=f.name||kindOf(f);sub=f.name?daysFree(f.at):'';say=friendSays(c.q);if(f.name)go=['Pictures',()=>newsAlbum(f)]}
+ else if(c.warden!=null){let list=wardenLines(),a=list[c.warden%list.length];name='Ellis, the warden';say=a[0];go=a[1]?[a[1],a[2]]:['Notices',()=>show('reserve')]}
+ else{let n=cornerLevel(c.corner),q=cornerOf(c.corner);name=corners[c.corner][4];sub=q?popNames[n]:'';say=!q?'The tide comes in here. Sea animals and crabs go home to these pools.':n===3?'It is as good as new, and full of life.':n?'It is coming back. '+(q.need-popOf(q))+' more '+(met(q.kind)?groupOf(q,q.need-popOf(q)):'critters')+' would finish it.':'Bare ground for now. '+(met(q.kind)?bigFirst(groupOf(q,2))+' would bring it back to life.':'It waits for a critter you have not met.');if(q)go=['Notice',()=>openNotice(q)]}
+ let lines=wrap(say,134),foot=go||sub,h=max(50,21+lines.length*10+(foot?17:4));hit('',l,y,w,h,()=>{});frame(l,y,w,h,'w','d','h',3);
+ frame(l+4,y+4,34,h-9,c.q?.f.moonlit?'#dfe6ff':'#d6eed8','j','w');
+ if(c.q)petSprite({...c.q.f,born:undefined},l+21,y+round(h/2)-1,1,false,{},!!asleepNow(c.q.f));else if(c.warden!=null)clipTo(l+6,y+6,30,h-13,()=>personHead(ELLIS,l+21,y+5,false));else if(cornerOf(c.corner))petSprite({kind:cornerOf(c.corner).kind,coat:0},l+21,y+round(h/2)-1,1,false,met(cornerOf(c.corner).kind)?{}:Object.fromEntries(keys(P).map(a=>[a,'c'])),false);else spr('shell',l+21,y+round(h/2)-1,2);
+ txt(name,l+43,y+6,'j','left');if(sub)txt(sub,l+43,y+h-15,'c','left');lines.forEach((s,i)=>txt(s,l+43,y+18+i*10,'b','left'));
+ if(go)btn(go[0],l+w-52,y+h-20,48,16,go[1],'green');
+ btn('',l+w-15,y+3,12,12,()=>{landCard=null},'gold');hits.at(-1).label='Close';for(let i=0;i<4;i++){dot(l+w-11+i,y+7+i,'k');dot(l+w-8-i,y+7+i,'k')}
+}
+// ---- The scene.
+function signPost(k){
+ let [x,v,a,b]=corners[k],n=cornerLevel(k),back=v<.5,u=x+(back?-a+6:a-22),y=landY(back?v+b+.055:v-b-.06);return {k,x:u,y,n}
+}
+function drawSign({k,x,y,n}){
+ let u=round(x-landX);rect(u-2,y-10,4,11,'k');rect(u-1,y-10,2,10,'d');frame(u-12,y-22,24,13,'f','d','h',1);
+ if(k==='shore')spr('shell',u,y-16);else for(let i=0;i<3;i++){rect(u-8+i*6,y-18,5,5,'b');rect(u-7+i*6,y-17,3,3,i<n?popColours[n]:'D')}
+}
+function valleySky(){
+ let s=seasonOf(),top=landTop(),t=calmOn()?0:T,ink=[['#8fd0e6','#b9e4ea','#e3f2d8'],['#7fc8ec','#aedcf0','#dff1e0'],['#e9bd86','#f3d5a3','#fae8c6'],['#aec7da','#cbdce8','#e6eef3']][s];
+ for(let i=0;i<3;i++)rect(0,round(top*i/3),W,round(top/3)+2,ink[i]);
+ if(clockPhase()!=='Night'){oval(W-34,54,9,9,s===3?'w':'h');oval(W-34,54,7,7,s===3?'h':'g')}
+ for(let i=0;i<3;i++){let x=((i*97+t*(1.5+i*.5)-landX*.12)%(W+60)+W+60)%(W+60)-30;cloud(x,47+i*13,1,'w',s===2?'#f3dcb4':'u')}
+ // Geese in the autumn and swallows in the summer.
+ if(!calmOn()&&s===2&&t%40<16)for(let i=0;i<7;i++){let x=W+20-(t%40)*(W+60)/16+abs(i-3)*7,y=52+abs(i-3)*0+(i-3)*5+abs(i-3),f=floor(t*4+i)%2;rect(x-2,y-f,2,1,'A');rect(x,y,2,1,'A');rect(x+2,y-f,2,1,'A')}
+ if(!calmOn()&&s===1&&clockPhase()!=='Night')for(let i=0;i<4;i++){let x=((t*(23+i*5)+i*71)%(W+40))-20,y=46+i*9+sin(t*1.7+i*2)*9,f=floor(t*6+i)%2;rect(x-3,y-1-f,3,1,'n');rect(x-1,y,3,1,'n');rect(x+2,y-1-f,3,1,'n')}
+}
+function paperFor(old,key,w,h,fn){
+ if(old?.key===key)return old;let image=old?.image||document.createElement('canvas'),main=ctx;image.width=w;image.height=h;try{ctx=image.getContext('2d');fn()}finally{ctx=main}return {image,key}
+}
+// Things at the edge of the view can only be touched where they can be seen.
+function touchIn(label,x,y,w,h,fn){let l=max(0,round(x)),r=min(W,round(x+w)),t=max(0,round(y)),b=min(valleyBar(),round(y+h));if(r-l>5&&b-t>5)hit(label,l,t,r-l,b-t,fn)}
+function reserveWalk(){
+ if(!valleyReady()){scene='home';return home()}
+ stepLand();let s=seasonOf(),t=calmOn()?0:T,lx=round(landX),D=landBase()-landTop(),list=castLand(),phase=clockPhase(),farW=W+60;
+ farArt=paperFor(farArt,[W,H,s].join(),farW,H,()=>paintFarLand(farW));landArt=paperFor(landArt,[H,s,cornerIds.map(cornerLevel)].join(),LANDW,H,paintLand);
+ valleySky();ctx.drawImage(farArt.image,-round(lx*60/max(1,landEnd())),0);ctx.drawImage(landArt.image,-lx,0);
+ // A very wide window sees past the shore.
+ if(W>LANDW-lx)rect(LANDW-lx,landTop(),W,H-43-landTop(),'#4aa9c6');
+ hit('The reserve',0,landTop()-16,W,H-44-landTop()+16,(x,y)=>{if(x==null)return;landCard=null;strollTo(x+landX,(y-landTop())/D)},'valley');
+ // Water that moves.
+ {let [x,v]=corners.frog,y=landY(v);if(cornerLevel('frog')&&s<3)for(let i=0;i<3;i++)ripple(x-lx-34+i*26,y-4+i*5,7,i);let q=landY(corners.shore[1]);ripple(corners.shore[0]-lx-12,q-2,6,4);
+ for(let i=0;i<6;i++){let w=landY(.3)+i*round((H-50-landY(.3))/6),u=seaEdge(w)-lx+round(sin(t*.8+i)*2);rect(u+1,w,5,2,'w');rect(u+9+i%3*3,w+6,4,1,'#bfeaf0')}}
+ let gate=34-lx;if(gate>-30)touchIn('Leave by the gate',gate-34,landTop()+14,46,landY(.75)-landTop()-14,backToTank);
+ let hut=96-lx;if(hut>-90&&hut<W+40){touchIn('The warden\'s hut',hut-32,landY(.34)-46,60,48,()=>{landCard=null;strollTo(96,.47);notify(phase==='Night'?'The lamp is on inside':'Tools, boots, and a warm kettle')});touchIn('Notice board',hut+28,landY(.34)-34,42,42,()=>show('reserve'))}
+ // Everybody, from the back to the front.
+ let acts=[];for(let k of cornerIds){let a=signPost(k);if(a.x-lx>-20&&a.x-lx<W+20)acts.push([a.y,()=>drawSign(a),()=>touchIn(corners[k][4]+' sign',a.x-lx-15,a.y-24,30,28,()=>{landCard={corner:k};strollTo(a.x+17,(a.y-landTop())/D+.02)})])}
+ for(let q of list){
+  let p=whereNow(q),x=round(p.x-lx),y=landY(p.v);if(x<-30||x>W+30)continue;let f=q.f,[sw,sh]=spriteSize(f),look={...f,born:undefined},v=y-round(sh/2)-p.lift;
+  acts.push([y,()=>{
+   if(q.wet)alpha(.86,()=>petSprite(look,x,y+round(sin(t*1.6+q.seed)*1.5),1,p.flip,{},!!p.nap));
+   // Those who sleep through the winter lie in a hollow with dry leaves round them.
+   else if(p.nap==='winter'){let a=round(sw*.62)+4;oval(x,y-3,a+1,round(sh*.5)+3,'#8d8377');oval(x,y-3,a-1,round(sh*.5)+1,'#4a3340');petSprite(look,x,v,1,p.flip,{},true);for(let i=0;i<a*2;i+=3)rect(x-a+i,y-1+(i*7)%4,3,2,['f','d','e','c'][i%4])}
+   else{oval(x,y,round(sw*.42),2,'#12232e44');petSprite(look,x,v,1,p.flip,{},!!p.nap)}
+   if(q.kin&&!p.nap&&baseOf(f.kind)!=='Eel')for(let i=0;i<2;i++){let u=x+(p.flip?1:-1)*(round(sw*.6)+5+i*9),w=q.wet?y+2+i*2:y-4-round(abs(sin(t*5+i*2))*2);petSprite({kind:f.kind,...(f.breed&&{breed:f.breed}),coat:f.coat,seed:i*7+3,...(f.look&&{look:f.look})},u,w,.5,p.flip,{},false)}
+   if(p.nap)for(let i=0;i<2;i++){let g=(t*.4+i/2)%1;alpha(1-g*.7,()=>txt('z',x+6+i*3,v-8-round(g*9),'w'))}
+   if(q.hi!=null&&T-q.hi<1.8)for(let i=0;i<3;i++){let g=clamp((T-q.hi)*.7-i*.12,0,1);if(g>0&&g<1)alpha(1-g,()=>spr('heart',x-9+i*9,v-10-round(g*16)))}
+   if(landCard?.q===q)for(let d of [-1,1])rect(x+d*(round(sw/2)+4)-1,v-1,2,2,'g')
+  },()=>touchIn(f.name||bigFirst(kindOf(f)),x-max(13,round(sw/2)+3),v-max(11,round(sh/2)+3),max(26,sw+6),max(24,sh+8),()=>greetFriend(q))])
+ }
+ let w=wardenSpot(),wy=landY(w.v),wx=w.x-lx;if(wx>-30&&wx<W+30)acts.push([wy,()=>{customerArt(ELLIS,wx,wy,0,landMan.x<w.x?-1:1);if(!landCard&&(newsWaiting().length||!wardenSaid))callMark(wx+13,wy-61)},()=>touchIn('Ellis, the warden',wx-14,wy-56,28,58,talkWarden)]);
+ {let m=landMan,y=landY(m.v);acts.push([y+.5,()=>customerArt(6,m.x-lx,y,m.path.length?sin(T*(m.far?15:11)):0,m.dir),null])}
+ acts.sort((a,b)=>a[0]-b[0]);for(let [,fn] of acts)fn();for(let [,,fn] of acts)fn?.();
+ // Glow-worms on summer nights, butterflies by day, and a few leaves.
+ if(s<2&&phase==='Day'&&cornerLevel('butterfly')>1)for(let i=0;i<cornerLevel('butterfly');i++){let [x,v]=corners.butterfly,u=x-lx+sin(t*.5+i*2.1)*40,z=landY(v)-12+cos(t*.8+i)*8,g=floor(t*7+i)%2;rect(u-2,z-g,2,2,['f','w','g'][i%3]);rect(u+1,z-g,2,2,['f','w','g'][i%3])}
+ weatherOver(0,0,W,H-43,weatherAt(),H-43);
+ if(phase!=='Day')alpha(phase==='Night'?.44:.16,()=>rect(0,0,W,H-43,phase==='Night'?'#101336':phase==='Dawn'?'#f3a095':'#f3773b'));
+ if(phase==='Night'){
+  alpha(.14,()=>oval(W-34,54,14,14,'w'));oval(W-34,54,8,8,'h');oval(W-35,53,6,6,'w');alpha(.35,()=>{oval(W-31,56,2,2,'C');oval(W-37,51,1,1,'C')});
+  for(let i=0;i<26;i++)alpha(.45+.4*sin(t*2+i),()=>dot(4+i*41%(W-8),37+i*17%max(8,landTop()-62),i%3?'x':'w'));
+  if(hut>-60&&hut<W+40){alpha(.18,()=>oval(hut-12,landY(.34)-14,19,15,'g'));alpha(.8,()=>{rect(hut-18,landY(.34)-21,6,5,'h');rect(hut-11,landY(.34)-21,6,5,'h');rect(hut-18,landY(.34)-15,6,5,'g');rect(hut-11,landY(.34)-15,6,5,'g')})}
+  if(s===1)for(let i=0;i<cornerLevel('glow')*5;i++){let [x,v]=corners.glow,u=x-lx-38+(i*29)%78,z=landY(v)-9+(i*13)%22;alpha(.25+.25*sin(t*1.4+i*2),()=>oval(u,z,3,3,'y'));dot(u,z,'h')}
+ }
+ // Arrows while there is more to see, and the bar.
+ let mid=landY(.5),end=landEnd();for(let [x,d,on] of [[2,-1,landX>8],[W-20,1,landX<end-8]])if(on){alpha(.85,()=>frame(x,mid-11,18,22,'h','d','w'));spr('goto',x+9,mid,1,d<0);touchIn(d<0?'Walk left':'Walk right',x-2,mid-16,24,32,()=>{landCard=null;strollTo(clamp(landX+W/2+d*W*.75,46,LANDW-60),landPath(landX+W/2+d*W*.75))})}
+ let y=valleyBar();frame(X-93,y,186,21,'c','b','e');btn('Notices',X-91,y+1,46,18,()=>show('reserve'),'gold');btn('Friends',X+27,y+1,46,18,()=>{friendPage=0;show('friends')},'gold');btn('?',X+74,y+1,17,18,()=>show('walknews'),'green');hits.at(-1).label='About the reserve';
+ rect(X-42,y+10,66,2,'b');for(let k of cornerIds){let u=round(X-42+corners[k][0]/LANDW*66),n=cornerLevel(k);let w=corners[k][1]<.5?y+3:y+12;rect(u-2,w,5,6,'k');rect(u-1,w+1,3,4,k==='shore'?'q':n?popColours[n]:'D')}
+ {let u=round(X-42+landMan.x/LANDW*66);box(u-2,y+8,5,5,'k');rect(u-1,y+9,3,3,'w')}hit('Map of the reserve',X-44,y+1,70,18,(x)=>{if(x==null)return;landCard=null;let u=clamp((x-X+42)/66*LANDW,46,LANDW-60);strollTo(u,landPath(u))});
+ hud();drawCard();nav()
+}
+// ---- The first visit, and the ? button afterwards.
+function walkNewsView(){
+ let y=modalBox(314,'The nature reserve');frame(X-85,y,170,58,'#d6eed8','j','w',2);clipTo(X-81,y+3,46,51,()=>{personHead(ELLIS,X-58,y+3,false);part('ellisBody',X-58,y+34,false,looks[ELLIS].swap)});
+ textBlock('Hello! I am Ellis, the warden. This is where your critters go when they leave you.',X-29,y+10,108,'b','left');
+ helpRows(y+64,[['heart','Old friends','They live here now. Tap one to say hello.'],['leaf','It grows back','Every critter you let go helps a corner recover.'],['goalList','The notices','My board says who needs help next.'],['paw','Just for visiting','Walk, swipe and look around. There are no jobs here.']]);
+ btn('Look around',X-85,y+241,170,30,()=>{if(scene==='valley')dismiss();else visitReserve()},'green','leaf')
+}
+const validWalk=(r,nat)=>r.walk==null||nat(r.walk);
+// Somebody who already had a reserve before it could be walked in is told once, until they have been.
+const walkTip=()=>valleyReady()&&!state.reserve.walk&&!menuShut('Reserve')?[['You can walk round the nature reserve now! Tap here to meet the warden.',visitReserve]]:[];
 // Which panel draws which screen.
 function overlay(){
  if(!panel)return;
@@ -20440,7 +20741,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={walknews:walkNewsView,news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -20965,7 +21266,7 @@ function draw(){
  setGrain(max(state.comfort?.bold?2:1,scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:scene==='floor'?2:1));
  if(elsewhere){scenery();elsewhereView();return syncUI()}
  if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
- hits=[];scenery();lightWorld();if(watching)return watchScene(tank());hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else bays();
+ hits=[];scenery();lightWorld();if(watching)return watchScene(tank());if(scene!=='valley')hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else if(scene==='valley')reserveWalk();else bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}
@@ -21024,7 +21325,7 @@ function updateDrag(x,y){
  if(d.job){choreDrag(d,x,y);if(tank()&&jobRipe(d,x,y)){finishJob(tank(),d);d.spent=true;save()}return}
  if(Math.hypot(x-d.sx,y-d.sy)>4)d.moved=true;
  if(d.moved&&['watch','glass','pet'].includes(d.drag))followFinger(tank(),x,y);
- if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='lay'&&arranging?.far)layDrag(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);
+ if(d.drag==='piece'&&arranging)dragPiece(d,x,y);if(d.drag==='lay'&&arranging?.far)layDrag(d,x,y);if(d.drag==='floor'&&scene==='floor')panRoom(d,x);if(d.drag==='valley')panValley(d,x);
  if(d.moved&&d.drag.startsWith('item-')){tool=d.drag.slice(5);dismiss();d.drag='held'}
  if(d.drag==='reel')return camDrag(x);
  if(['tile','held','choose'].includes(d.drag))hover=tileAt(...inTank([x,y]));
@@ -21045,6 +21346,7 @@ canvas.onpointerup=e=>{
  if(d.moved&&['watch','glass','pet'].includes(d.drag)){hover=-1;draw();return}
  if(d.drag==='lay'&&d.moved&&arranging?.far){layDrop(d);save();draw();return}
  if(d.drag==='piece'&&d.moved){dropPiece(d);save();draw();return}
+ if(d.drag==='valley'&&d.moved&&d.cam!=null&&abs(x-d.sx)>5){hover=-1;draw();return}
  if(d.drag==='floor'&&d.moved&&abs(x-d.sx)>5&&camMax()&&(arranging||camX!==d.cam)){hover=-1;draw();return}
  if(d.drag==='floor'&&!arranging&&abs(x-d.sx)>34&&abs(x-d.sx)>2*abs(y-d.sy)){changeRoom(x<d.sx?1:-1);draw();return}
  if(d.laid){}else if(d.drag==='choose'){if(hover>=0)d.fn(x,y)}else if(d.drag==='snack'||d.drag==='path')gameEnd(d,x,y);else if(d.job&&tank()){finishJob(tank(),d)}else if((d.drag==='tile'||d.drag==='held')&&hover>=0&&tank()&&tool){

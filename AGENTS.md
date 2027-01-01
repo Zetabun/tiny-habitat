@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.2.1 · Phase 102.1 · 1 January 2027
+Game version 1.3.0 · Phase 103 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -27,7 +27,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Themed sets, home rewards, tank coins | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
 | Today board (pays nothing), what a tank needs, hints | today habitat-fit hints | `boardRows` `boardPick` `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 94, Phase 19 | phase940 phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
-| Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `fishArt` `riverScene` `bayFit` | Phase 102.1, Phase 49, Phase 48 | phase1021 phase490 phase480 phase460 |
+| Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `fishArt` `riverScene` `bayFit` | Phase 102.1, Phase 49 | phase1021 phase490 phase480 phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor | `lampLit` `buyLamp` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
@@ -43,7 +43,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Photo challenges, open days, year album, pictures | photo-challenges open-days wild-year pictures photos | `snaps` `snapPhoto` `fairThemes` `holdFair` `yearGain` `monthDue` `openPicture` | Phase 83, Phase 81 | phase830 phase810 phase700 phase710 |
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
 | Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77, Phase 78 | phase770 phase780 |
-| Critter Cam, wishes, news from the wild | critter-cam time wishes wild-news | `startCam` `camFilm` `wishTrue` `wishAct` `newsTick` `newsArt` | Phase 102, Phase 100 | phase1020 phase1000 phase980 |
+| Critter Cam, wishes, news from the wild | critter-cam time wishes wild-news | `startCam` `camFilm` `wishTrue` `wishAct` `newsTick` `newsArt` | Phase 102 | phase1020 phase1000 phase980 |
 | Help book | help-book | `helpBook` `openChapter` `bookTips` | Phase 95 | phase950 |
 | Toys on land, pages that introduce a part | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
@@ -56,7 +56,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Species with four kinds | sprites time traits conservation | `breeds` `kindOf` `rollBreed` `sortsView` | Phase 50, Phase 38, Phase 39 | phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
-| Reserve, releases, notices, habitat work | real-life-data reserve conservation | `notices` `rescues` `releaseResident` `countsFor` `reserveView` `doWork` | Phase 10, Phase 39, Phase 41 | phase10 phase14 phase390 phase410 |
+| Reserve, walking it, notices, habitat work | real-life-data reserve conservation reserve-land reserve-walk | `notices` `releaseResident` `countsFor` `doWork` `paintLand` `castLand` | Phase 103, Phase 10, Phase 41 | phase1030 phase10 phase14 phase410 |
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `freshName` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 phase752 |
 | Counter, visitors and their stories | counter shopfront visitors stories | `room` `customerArt` `visitorView` `serve` `guestDue` | Phase 68.1, Phase 63.2, Phase 29 | phase681 phase632 phase131 phase290 phase48 |
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |

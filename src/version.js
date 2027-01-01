@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.2.1';
+const VERSION='1.3.0';
 const CHANGES=[
+ ['1.3.0','Walk round the reserve',[
+  'The nature reserve is now a place you can walk through, in every season.',
+  'Old friends live there. Tap one to say hello. Some bring their families.',
+  'Seven corners recover as you let critters go. Meet Ellis, the warden.']],
  ['1.2.1','Room for a fish',[
   'Find two kinds of fish and bay 4 can be opened. A Best friend still works too.',
   'If a fish is waiting, a new bay now offers a water tank.',

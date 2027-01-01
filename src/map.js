@@ -463,7 +463,7 @@ function mapView(){
  if(talesOpen()){let k=trailOut();hit('Deep wood',u-14,v-13,29,27,()=>openTales());if(k){let b=round(sin(T*4)*1.5);for(let j=0;j<4;j++)if(sin(T*3+j*1.6)>-.2)dot(u+sin(T*.9+j*1.7)*11,v-2+cos(T*1.1+j*2.1)*8,tales[k].light[j%2]);frame(u-7,v-19+b,15,15,tales[k].light[0],'k','w');txt('!',u,v-16+b,'k')}else if(!state.tales)callMark(u+9,v-15,'New')}
  else{let w=tw(TALES)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(TALES,u,v+6,'g');if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}hit('Locked Deep wood',u-14,v-13,29,27,()=>{mapPeek=id;chime(330)})}
  }
- else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',openReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
+ else if(id==='reserve'){hit('Nature reserve',u-14,v-13,29,27,()=>menuShut('Reserve')?mapPeek=id:door('Reserve',visitReserve)());if(state.reserve?.news.length||state.reserve?.ups?.length){let b=round(sin(T*4)*1.5);frame(u-7,v-19+b,15,15,'l','k','m');txt('!',u,v-16+b,'w')}}
  else{
  let shut=spotShut(id,open);if(!shut)mapPin(id,u,v);else if(!areaOpen(areaOf(id),open)){let q=areas[areaOf(id)].need,w=tw(q)+7;box(u-floor(w/2),v+4,w,11,'k',2);txt(q,u,v+6,'g')}if(mapPeek===id)for(let j=-17;j<=17;j++){let w=hexHalf(j);if(w>=0){rect(u-w,v+j,2,1,'g');rect(u+w-1,v+j,2,1,'g')}}
  hit((shut?'Locked ':'')+sites[id][0],u-14,v-13,29,27,()=>{if(shut){mapPeek=id;return chime(330)}mapPeek=null;spotID=id;chime(520)})

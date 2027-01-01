@@ -49,6 +49,7 @@ function boardRows(){
  let yarn=yarnsReady();if(yarn.length&&open('Visitors'))add('wait','caller',locals[yarn[0]][0]+' has something to tell you.',()=>openYarn(yarn[0]));
  if(fairCall()&&open('Events'))add('wait','ribbon','You can hold an open day.',()=>openFair());
  // Good things to do when nothing is waiting.
+ if(walkTip().length)add('try','leaf','You can walk round the nature reserve now.',visitReserve);
  if(open('Map')&&!firstTrip()&&!w?.set&&!carrierFull())add('try','basketTrap',dawnTrip()?'The first trap of the day is quick, and always works.':'No trap is out. Set one, and see who comes.',nextTrap);
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
  let home=homeGoal();if(home)add('try',home.icon,home.s,home.go);

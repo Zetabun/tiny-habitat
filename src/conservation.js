@@ -277,7 +277,7 @@ function reserveView(){
  for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+23,w-1,5,'b');rect(u+7+j*w,v+24,w-3,3,j<popOf(q)?popColours[n]:'D')}
  hit(q.title,u,v,84,31,()=>openNotice(q))
  });
- btn('Map',X+1,y+249,84,31,()=>show('wild'),'green','map')
+ btn(scene==='valley'?'Back':'Walk',X+1,y+249,84,31,()=>scene==='valley'?dismiss():visitReserve(),'green','leaf');hits.at(-1).label=scene==='valley'?'Back to the reserve':'Walk round the reserve'
  }
  if(!r)btn('Map',X-85,y+243,170,27,()=>show('wild'),'green','map')
 }
@@ -385,7 +385,7 @@ function betterView(){
  hit(groupName(q)+' story',X-85,v,170,44,()=>openHistory(q))
  });
  let v=y+17+better.length*46;spr('coin',X-round(tw('+'+pay+' coins')/2)-8,v+4);txt('+'+pay+' coins',X+4,v,'j');
- btn('Nature reserve',X-85,v+15,112,30,openReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
+ btn('Nature reserve',X-85,v+15,112,30,visitReserve,'green','leaf');btn('Done',X+29,v+15,56,30,dismiss,'gold')
 }
 function friendsView(){
  let list=state.friends||[],pages=max(1,Math.ceil(list.length/3)),y=hubBox(308,'Old friends');friendPage%=pages;

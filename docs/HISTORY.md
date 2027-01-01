@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 103 · Walk round the reserve
+
+The reserve was one small picture on a page. Now it is a place like the shop and the garden (`scene` is `valley`): 800 pixels from the gate to the shore, seen one screen at a time.
+
+- **The ground** (`reserve-land.js`) is painted once for each season and state, and the hills behind it move more slowly. Each notice has a corner (`corners`), drawn at its `popLevel` from bare earth to thriving. The shore has no notice and never changes.
+- **Friends** (`castLand`). Up to three in each corner, or two on the shore: the newest, and then the others in turn, a few each day. `friendCorner` says where a kind goes. Critters let go without a name are there too. Those who have sent a family picture bring two young ones. They keep the hours of their kind, and those in `wildLife` that sleep through the winter lie in a hollow. Everything said about them comes from `wildLife`, so there are no new facts here.
+- **The card** at the top says who or what was touched, without covering the place. A friend has its pictures, a corner its notice, and the warden something to say about what is going on (`wardenLines`).
+- **Ellis, the warden**, was only ever mentioned before. They walk round by day, and stand by the hut for the first hour and after dark.
+- **Coming home.** Somebody just let go runs from the gate to its corner, and the view goes along (`homecoming`).
+- **Ways in.** More, the Wildlife map, Explore and the page after a release all call `visitReserve`. Good news still comes first. The page with the nine notices is the same as before, and is on the board by the hut. `state.reserve.walk` is when the player first came. Until then the keeper and the Today board mention it.
+- It is for visiting. Nothing pays, counts or waits there.
+
 ## Phase 102.1 · Room for a fish
 
 In the two-week check only 4 of 12 everyday players ever set up a water tank, though they caught a fish around day 3. They always had the coins. What they lacked was a free bay: the carrier was full, every new space went to a land animal, and nothing mentioned the fish that waited.
