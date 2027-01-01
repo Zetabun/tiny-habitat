@@ -72,7 +72,25 @@ const signatures={
  'Bull trout':{name:'Swims upstream',hint:'It needs nothing special. Watch it when it is awake.',fact:'Some live in big rivers, then swim up small streams to breed.'},
  'American eel':{name:'Climbs a wet wall',at:['rock','driftwood','slab'],hint:'Give it a rock, a slab or driftwood to climb.',fact:'Young ones can climb a wall with just a trickle of water on it.'},
  'Japanese eel':{name:'Escapes tail first',hint:'It needs nothing special. Watch it at night.',fact:'A young one that is swallowed can slip out through the gills, tail first.'},
- 'Longfin eel':{name:'Ripples its long fin',hint:'It needs nothing special. Watch it at night.',fact:'The fin on its back starts much further forward than the one below.'}
+ 'Longfin eel':{name:'Ripples its long fin',hint:'It needs nothing special. Watch it at night.',fact:'The fin on its back starts much further forward than the one below.'},
+ 'Edible crab':{name:'Digs for its supper',hint:'It needs nothing special. Watch it when it is awake.',fact:'It digs a wide pit in the sand to reach shells hidden below.'},
+ 'Velvet crab':{name:'Paddles off the bottom',hint:'It needs nothing special. Watch it when it is awake.',fact:'Its flat back legs work as paddles, so it can really swim.'},
+ 'Sally Lightfoot':{name:'Grows its bright spots',hint:'It needs nothing special. Watch its colour.',fact:'Young ones are dark. The red spots spread with each new shell.'},
+ 'Snakelocks anemone':{name:'Turns to the sun',hint:'It needs nothing special. Watch it when it is open.',fact:'Algae inside it use sunlight to make food, and share it.'},
+ 'Dahlia anemone':{name:'Hides as a heap',hint:'It needs nothing special. Watch it when it is open.',fact:'With gravel stuck all over it, a closed one is very hard to see.'},
+ 'Starlet anemone':{name:'Sinks into the mud',hint:'It needs nothing special. Watch it when it is open.',fact:'It lives in the mud, with a ring of tentacles on top.'},
+ 'Tompot blenny':{name:'Guards his front door',only:'Male',at:['seashelf','cave','rock'],hint:'Only males do this. Give him a rock shelf, a cave or a rock.',fact:'He may look after the eggs of several females at once.'},
+ 'Montagu\'s blenny':{name:'Nips barnacle feet',at:['barnacles'],hint:'Give it barnacles to nibble.',fact:'A barnacle waves its feet to feed. This fish is quicker.'},
+ 'Butterfly blenny':{name:'Raises a false eye',hint:'It needs nothing special. Watch it when it is awake.',fact:'The ringed spot on its back fin looks just like a big eye.'},
+ 'Cushion star':{name:'Eats inside out',hint:'It needs nothing special. Watch it when it is awake.',fact:'It slides its stomach out over its food, then pulls it back in.'},
+ 'Ochre star':{name:'Makes room on the rock',at:['mussels'],hint:'Give it a mussel bed for its supper.',fact:'It eats so many mussels that other animals find a space.'},
+ 'Sunflower star':{name:'Hurries along',hint:'It needs nothing special. Watch it when it is awake.',fact:'It can cross a metre in a minute. That is fast for a starfish.'},
+ 'Pacific lumpsucker':{name:'Glows in blue light',hint:'It needs nothing special. Watch it when it is awake.',fact:'In blue light its sucker glows green. Nobody is sure why.'},
+ 'Spiny lumpsucker':{name:'Shows off its cones',hint:'It needs nothing special. Watch it when it is awake.',fact:'Rows of hard, bony cones cover it from nose to tail.'},
+ 'Smooth lumpsucker':{name:'Follows a jellyfish',hint:'It needs nothing special. Watch it when it is awake.',fact:'Jellyfish and comb jellies are what it likes best.'},
+ 'Knysna seahorse':{name:'Picks a stone basket',hint:'It needs nothing special. Watch it when it is awake.',fact:'In one marina, many choose wire baskets of stones over grass.'},
+ 'White\'s seahorse':{name:'Dances good morning',hint:'It needs nothing special. Watch it when it is awake.',fact:'A pair greets every morning, and the dance lasts about six minutes.'},
+ 'Big-belly seahorse':{name:'Blows up his pouch',only:'Male',hint:'Only males do this. Watch him when he is awake.',fact:'He pumps his pouch full of water to show her how big it is.'}
 };
 const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13,rotlog:13,hazel:12,tinsheet:11};
 // A habit's own name, or one of the two that every kind shares.

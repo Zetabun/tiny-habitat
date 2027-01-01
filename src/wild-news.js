@@ -42,8 +42,14 @@ wildLife={
  'Shore crab':['sea','rock','NAME has a good rock, with seaweed for a front door.','Big waves today. NAME has gone to calmer water.',false,'The young drifted in the sea at first. Now they are proper little crabs.'],
  'Beadlet anemone':['sea','rock','NAME has found a rock in the shade, and is holding on.','NAME is holding on tight while the waves crash by.',false,'The babies grew inside their parent. Now each has a spot on the rock.'],
  Shanny:['sea','seashelf','NAME has a crack in the rocks that fits it exactly.','NAME has squeezed into a crack while the waves crash by.',false,'The father guarded the eggs for weeks. The pool is full of little fish!'],
+ 'Snakelocks anemone':['sea','rock','NAME has found a pool that gets the sun all day.','NAME is holding on tight while the waves crash by.',false,'One anemone has split in two. Now there are neighbours in the pool.'],
+ 'Dahlia anemone':['sea','rock','NAME has a place between two rocks, and has dressed in gravel.','NAME is holding on tight while the waves crash by.',false,'The young drifted in from the sea, and have picked a rock each.'],
+ 'Starlet anemone':['sea','shell','NAME has settled into the soft mud of a quiet lagoon.','NAME has pulled itself down into the mud, where it is calm.',false,'One anemone has turned into two, and two into four.'],
+ 'Butterfly blenny':['sea','shell','NAME has found a big empty shell, and lives underneath it.','NAME is down where the water is deep and calm.',false,'The father guarded the eggs under a shell. They have all hatched!'],
+ 'Cushion star':['sea','rock','NAME has a good wide stone to live under.','NAME is under its stone while the waves crash by.',false,'The eggs under the stone have hatched. What tiny stars!'],
+ 'Spiny lumpsucker':['sea','kelp','NAME has found a smooth rock to stick to.','The water is icy cold now. NAME has never been happier.',false,'The eggs have hatched. What a lot of tiny round fish!'],
  Starfish:['sea','mussels','NAME has found a rock covered in mussels.','NAME is holding on with hundreds of tiny feet.',false,'The young drifted about for weeks. Now they have arms, and a rock.'],
- Lumpsucker:['sea','kelp','NAME has found a smooth rock to stick to.','NAME has gone further out to sea until the spring.',false,'The father guarded the eggs and fanned them. What a lot of fry!'],
+ Lumpsucker:['sea','kelp','NAME has found a smooth rock to stick to.','NAME is holding on to its rock until calmer days come.',false,'The father guarded the eggs and fanned them. What a lot of fry!'],
  Seahorse:['sea','kelp','NAME has its tail around a strong piece of weed.','NAME is holding on to the weed until calmer days come.',false,'The father carried the eggs in his pouch. Now the babies are out!'],
  'Stag beetle':['wood','rotlog','NAME has found an old oak with plenty of dead wood.','Snow up here. NAME is down in the soil beside the log.',true,'There are young ones in the rotting wood. They will be grubs for years.'],
  'Hazel dormouse':['wood','honeysuckle','NAME has made a round nest from strips of honeysuckle bark.','NAME is fast asleep in a nest on the ground, and will be for months.',true,'There was something small and golden in the nest. Several, in fact!'],
@@ -212,7 +218,7 @@ const newsReady=()=>newsWaiting().length>0,
 newsTip=()=>{let q=introOpen('post')&&newsWaiting().at(-1);return q?[['There is a picture of '+q.f.name+' from the wild. Tap here to see it.',()=>openNews()]]:[]},
 newsAbout=k=>{let a=state.post?.keeps?.[k];return a?'Sent by '+a.name+'. '+keepsakeList[k][2]:keepsakeList[k][2]};
 function validNews(s){
- let p=s.post,nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),gift=k=>Object.hasOwn(keepsakeList,k),name=x=>typeof x==='string'&&x.length<=12;
+ let p=s.post,nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),gift=k=>Object.hasOwn(keepsakeList,k),name=x=>typeof x==='string'&&x.length<=NAMEFIT;
  return (s.friends==null||Array.isArray(s.friends)&&s.friends.every(f=>obj(f)&&(f.news==null||Array.isArray(f.news)&&f.news.length===2&&f.news[0]>0&&f.news[0]<4&&f.news.every(nat))))&&
  (p==null||obj(p)&&nat(p.next)&&Array.isArray(p.got)&&p.got.length<=NEWSMAX&&p.got.every(q=>obj(q)&&[0,1,2].includes(q.c)&&[0,1,2,3].includes(q.s)&&nat(q.at)&&nat(q.k)&&(q.new==null||q.new===true)&&(q.keep==null||gift(q.keep))&&obj(q.f)&&kinds.includes(q.f.kind)&&name(q.f.name)&&validGenes(q.f))&&
  (p.own==null||obj(p.own)&&Object.entries(p.own).every(([k,n])=>gift(k)&&nat(n)))&&

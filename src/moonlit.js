@@ -37,7 +37,7 @@ function openMoon(from=panel){if(from!=='moonalbum'||albumFrom!=='moonlit')moonF
 // The album shows every species, its statue, and the rewards for finding more.
 let albumFrom='',albumPick='',skyPick=0,giftAt=0;
 // The longest form of the name that fits beside the picture.
-const moonName=id=>['Moonlit '+callKind(id),callKind(id),'Moonlit '+baseOf(id)].find(s=>tw(s)<=82)||baseOf(id);
+const moonName=id=>['Moonlit '+callKind(id),callKind(id),callKind(id).split(' ')[0]].find(s=>tw(s)<=82)||baseOf(id);
 function openAlbum(from=panel,pick=''){
  if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
  if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=isFish(albumPick);show('moonalbum')

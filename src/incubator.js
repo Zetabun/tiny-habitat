@@ -242,7 +242,9 @@ const nestFacts={
  'Shore crab':'In the wild the mother carries her eggs under her shell until they hatch. Here, that is your job!',
  Shanny:'In the wild the father guards the eggs under a ledge until they hatch. Here, that is your job!',
  Lumpsucker:'In the wild the father holds on beside the eggs for weeks and fans them. Here, that is your job!',
- Seahorse:'In the wild the father carries the eggs in a pouch until the young swim out. Here, you can help!'
+ Seahorse:'In the wild the father carries the eggs in a pouch until the young swim out. Here, you can help!',
+ 'Butterfly blenny':'In the wild the father guards the eggs under an empty shell until they hatch. Here, that is your job!',
+ 'Spiny lumpsucker':'In the wild this fish lays its eggs in very cold sea. Keep this one cool, and it will hatch in the incubator.'
 };
 function newEggView(){
  let t=tank();if(!t?.brood)return dismiss();
@@ -251,7 +253,7 @@ function newEggView(){
  for(let i=0;i<10;i++){let q=i*.628+T*.2;for(let r=24;r<90;r+=2)alpha(.2,()=>rect(X+cos(q)*r,y+36+sin(q)*r*.8,2,2,'w'))}
  if(fish){riverScene(x+3,y+4,164,71,false,k);if(k==='Seahorse')pouchDad(t,X,y+35);else{wetNestArt(k,X,y+58,2);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+(bedFish.includes(k)?64:46),2);let dad=fanning(t);if(dad)fishArt(dad,X+38+round(sin(T*1.3)*2),y+(bedFish.includes(k)?64:48),1.5,true,false,true)}}
  else{oval(X,y+80,96,17,'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+80,3,70+i);spr('nest',X,y+57,3);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+37,3)}ctx.restore();
- textBlock(fish?nestFacts[k]:!w?'The nest keeps this '+lowName(k)+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+lowName(k)+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
+ textBlock(fish?(nestFacts[idOf(t.brood.child)]||nestFacts[k]):!w?'The nest keeps this '+lowName(k)+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+lowName(k)+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
  [['lamp','Set the warmth its kind likes best.'],['drop',fish?'Give it fresh water, so it can breathe.':'Mist it so the shell never dries out.'],[fish?'breeze':'turnEgg',near?(fish?'Fan':'Turn')+' it gently. This one will hatch in about an hour.':(fish?'Fan':'Turn')+' it three times for a stronger baby.']].forEach(([icon,line],i)=>{
  let v=y+122+i*29;frame(x,v,170,28,'w','d','g');spr(icon,x+15,v+13);let n=wrap(line,134).length;textBlock(line,x+30,v+14-n*5,134,'b','left',10)
  });

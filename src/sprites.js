@@ -161,11 +161,12 @@ const lids={
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A name in the middle of a sentence. Places and peoples keep their capital.
-const lowName=k=>/^(Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand) /.test(k)?k:k.toLowerCase();
+const lowName=k=>/^(Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand|Pacific|Atlantic|Knysna|White's|Montagu's|Sally) /.test(k)?k:k.toLowerCase();
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
 const breeds={Spider:['Garden spider','Wasp spider','Zebra spider'],'Sand lizard':['Common lizard','Wall lizard','Green lizard'],Butterfly:['Small tortoiseshell','Large blue','Swallowtail'],Frog:['Pool frog','Tree frog','Moor frog'],
  Stickleback:['Ninespine stickleback','Greek stickleback','Brook stickleback'],Minnow:['Swamp minnow','Fathead minnow','Blackside dace'],Bullhead:['Alpine bullhead','Mottled sculpin','Lez bullhead'],
- Perch:['Ruffe','Yellow perch','Asprete'],'Crucian carp':['Tench','Goldfish','Gengoro-buna'],'Arctic char':['Brook trout','Windermere charr','Bull trout'],Eel:['American eel','Japanese eel','Longfin eel']},
+ Perch:['Ruffe','Yellow perch','Asprete'],'Crucian carp':['Tench','Goldfish','Gengoro-buna'],'Arctic char':['Brook trout','Windermere charr','Bull trout'],Eel:['American eel','Japanese eel','Longfin eel'],
+ 'Shore crab':['Edible crab','Velvet crab','Sally Lightfoot'],'Beadlet anemone':['Snakelocks anemone','Dahlia anemone','Starlet anemone'],Shanny:['Tompot blenny','Montagu\'s blenny','Butterfly blenny'],Starfish:['Cushion star','Ochre star','Sunflower star'],Lumpsucker:['Pacific lumpsucker','Spiny lumpsucker','Smooth lumpsucker'],Seahorse:['Knysna seahorse','White\'s seahorse','Big-belly seahorse']},
 breedNames=Object.values(breeds).flat(),baseOf=k=>Object.keys(breeds).find(b=>breeds[b].includes(k))||k,breedOf=k=>(breeds[baseOf(k)]?.indexOf(k)??-1)+1,
 idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
 {
@@ -444,10 +445,368 @@ kmjjlk....kklllllllkk.
 kjjlk.......kkkkkkk...
 kjlk..................
 .kk...................`.split('\n');
+ sprites['Edible crab']=`..kkkk..........kkkk..
+.kAAeek........keeAAk.
+.kAkkeek......keekkAk.
+.kk.keek.wwww.keek.kk.
+..kAAeekkwkkwkkeeAAk..
+...kkkefkkeekkfekkk...
+..kkefkefkefkefkfekk..
+.kefffffffffffffffeek.
+kkeffefffffffffeffeekk
+kdkeffffeffffeffffekdk
+.kkeefffffffffffffekk.
+.kdkkeeeffffffeeekkdk.
+.kkddkkeeeeeeeekkddkk.
+..kk.kddkkkkkkddk.kk..
+......kkk....kkk......`.split('\n');
+ sprites['Velvet crab']=`.kkkk............kkkk.
+kslsmk..........kmslsk
+kskkslk........klskksk
+kk..kslkwrkkrwklsk..kk
+kskkkslkkwkkwkklskkksk
+.kslslkkkkkkkkkklslsk.
+..kkkklmlmmmmlmlkkkk..
+.kjskmmymmmmmmymmksjk.
+kjjkmmmmmyymmymmmmkjjk
+.kkjklmmmmmmmmmmlkjkk.
+.kjkkjlmmmmmmmmljkkjk.
+kjjk.kjjllllllljk.kjjk
+.kkksk.kkkkkkkkk.kskk.
+..kssk...........kssk.
+..kkk.............kkk.`.split('\n');
+ sprites['Sally Lightfoot']=`....kk..........kk....
+...krrk........krrk...
+..krkkrk......krkkrk..
+..kk.krkww..wwkrk.kk..
+.kkk..krkwkkwkrk..kkk.
+krrokk.kkqqqqkk.kkorrk
+.kkkrokkqoooqqkkorkkk.
+kkk.kkrqogoogoqrkk.kkk
+krrokkroggooggorkkorrk
+.kkkrorrogggggorrorkkk
+....kkrrroooorrrkk....
+..kkorkkrrrrrrkkrokk..
+.krokk..kkkkkk..kkork.
+krokk............kkork
+.kk................kk.`.split('\n');
+ sprites['Snakelocks anemone']=`.Jk...kJk..kJk...kJ.
+kmk.Jkkmk..kmkkJ.kmk
+kmk.kmkkmkkmkkmk.kmk
+.kmkkmk.kmmk.kmkkmk.
+J.kmkkmkkmmkkmkkmk.J
+mk.kmkmmkmmkmmkmk.km
+kmkkkmmmmmmmmmmkkkmk
+.kmmkmmmlmmlmmmkmmk.
+..kkmmlmlmmlmlmmkk..
+...kkllkkllkkllkk...
+...kjllkkllkkllljk..
+...kjlllllkklllljk..
+...kjjllllllllljjk..
+..kjjjjlllllljjjjjk.
+..kkjjjjjjjjjjjjkk..
+....kkkkkkkkkkkk....`.split('\n');
+ sprites['Snakelocks anemone closed']=`....................
+....................
+......kk..kk..kk....
+....kkJmkkJmkkJmk...
+....kmkmkkmkkmkmk...
+...kJmkmkkmkkmkmJk..
+...kmkmmkmmkmmkmmk..
+...kmmmmmmmmmmmmmk..
+...kkmlmmlmmlmmlkk..
+...kjlllllllllllkk..
+...kjlkklllllkkljk..
+...kjlllllkklllljk..
+...kjjlllllllllljk..
+..kjjjjlllllljjjjjk.
+..kkjjjjjjjjjjjjjkk.
+....kkkkkkkkkkkkk...`.split('\n');
+ sprites['Dahlia anemone']=`...kkk.kkkk.kkk.....
+..kiiikkiikkiiikk...
+.kkroikkrrkkiorkiik.
+kiikkrikiikirkkroik.
+kiroikrkorkrkiorrk..
+.kkrrorooooorrorkkk.
+..kkoroookkooorokiik
+.kDkkrrrooorrrkkrikk
+kmmllkkkkkkkkkklmkk.
+kmDllllmllllmlllBBk.
+kmllkkllllllkkllljk.
+kBBlkkllllllkklDDjk.
+kmllllllkklllllllljk
+kmlDDllllllllBBlljjk
+kjjllllmllllllljjjjk
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Dahlia anemone closed']=`....................
+....................
+....................
+.......kkkkkk.......
+.....kkiooroikk.....
+....kDllkkkklBBk....
+...kmllmllllmlljk...
+..kmDDllllBBlllljk..
+..kmlllllllllDDljk..
+.kBBlkkllllkklllljk.
+.kmlllllkkllllmlljk.
+kmmlDDllllllBBllljjk
+kmlllllmllllllllljjk
+kmBBlllllDDlllmDDjjk
+kjjlllllllllljjjjjjk
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Starlet anemone']=`.kk....kk..kk....kk.
+kDDk.kkDDkkDDkk.kDDk
+.kkDkDDkDkkDkDDkDkk.
+kkkkDDkDDDDDDkDDkkkk
+kDDDkDDDDDDDDDDkDDDk
+.kkDDDDDDDDDDDDDDkk.
+...kkkDDDDDDDDkkk...
+.....kCDCDDCDCk.....
+.....kCkkCCkkCk.....
+.....kCkkCCkkCk.....
+.....kCCCkkCCBk.....
+.....kCDCCCCCBk.....
+......kCDCCCBk......
+..kkkkkCDCCCBkkkkk..
+.kttHttCDCCCBttHttk.
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Starlet anemone closed']=`....................
+....................
+....................
+....................
+....................
+....................
+........kkkk........
+.......kDDDDk.......
+......kDkDDkDk......
+......kCDCCDCk......
+.....kCkkCCkkBk.....
+.....kCDCkkCCBk.....
+.....kCDCCCCCBk.....
+..kkkkkCDCCCBkkkkk..
+.kttHttCDCCCBttHttk.
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Tompot blenny']=`...................k.k
+......kk.kkk.kkk..kekk
+..kkkkfdkffdkffdkkkek.
+.kfdfekdkdfkdkffkdeek.
+.kekekedkedkekdkeeffek
+kfekdekefdefdefdeewwek
+kekkkdeefdefdefdefwkek
+.kfekdeffdffdffdfeefek
+.kek.kgffgffgffgffgggk
+..k..kkggfgggfggdfkkk.
+......kgkkgkkgkkgdk...
+.......k.kkkkkk.kgfk..
+.................kkk..`.split('\n');
+ sprites['Montagu\'s blenny']=`......................
+......................
+.....kk.kk.kk...kkk...
+..kkkmmkmmkmmkkkkroook
+.kmlklmkmlkmlkmllkkkk.
+kmkkljkljkljklljlllmk.
+kmkljlqljlqljlqljwwmlk
+kmkllmllmllmllmllwkllk
+.kmlmmymmmymmmymmllmk.
+.kmkkkyyyyyyyyjykmmkk.
+..k...kkkkkkkkkyjkkk..
+...............kkk....`.split('\n');
+ sprites['Butterfly blenny']=`..........kkkk........
+.........kffefk.k.k...
+........kfehhefkeke...
+.......kfehsshefkekk..
+.kk.kkkkefhsshfefkeekk
+kffkfefkfefhhfeefeefek
+kfdkefekefeefeefewwek.
+kfkdefdefdefdefdewkefk
+kfkdeffdeffdeffdfeeffk
+kfdkgffggffggffgffggk.
+kffkkgfggfggfggdgfkkk.
+.kk..kkgkkgkkgkdfk....
+.......k.kk.kk.kfgk...
+................kkk...`.split('\n');
+ sprites['Cushion star']=`......................
+..........kk..........
+.........kyyk.........
+........kymmyk........
+.......kymommyk.......
+.kkkkkkkmmmomymkkkkkk.
+kymymymmommmmommymymyk
+kymmommmmmlmmmmmmommyk
+.kymmmomlmmmmlmommmyk.
+..kkmmmmmmmmmmmmmmkk..
+....kmkkmmmmmkkmyk....
+....kmkkmlmlmkkmlk....
+...kymmmmkkkmmmmmyk...
+...kmmommmmmmmommyk...
+..kymmmmlmkkmlmmmmyk..
+..kymlmlkk..kklmlmyk..
+..kkyyykk....kkyyykk..
+....kkk........kkk....`.split('\n');
+ sprites['Ochre star']=`..........kk..........
+.........kogk.........
+........kogoek........
+........kgogek........
+........koeoek........
+.kkkkk.kkogoekk.kkkkk.
+kogogokkoogooekkogogok
+.keogogogogogogogogek.
+..kkeoogoogoogoogekk..
+....kkokkogokkookk....
+.....kokkoookkoek.....
+.....kogokkkogoek.....
+....kogoogogoogoek....
+...kogogoeeeogogoek...
+...kgogoekkkkogogek...
+..kogoekk....kkogoek..
+..kgoek........kogek..
+...kkk..........kkk...`.split('\n');
+ sprites['Sunflower star']=`......k....kk....k....
+.....kgk..kggk..kgk...
+..kk.kok..kook..kok.kk
+.kggkkook.kook.kookkgk
+..kookkookkookkookkook
+...kkookoooooooookookk
+.kkk.kooogoogooogook..
+kggkkkoogogggogooookkk
+kooooooggigiggigoooggk
+.kkkkoogkkigikkgookook
+...kkoogkkgigkkgookkk.
+.kkoooogogkkkgogoook..
+kgookkoogogggogookookk
+.kkk.kkooogogoookkkogk
+..kkkookooooooookookk.
+.kgookkookkookkookkook
+..kkk.kook.kook.kookkg
+......kgk..kggk..kgkk.
+......................`.split('\n');
+ sprites['Pacific lumpsucker']=`......k..k..k.........
+.....kgkkgkkgkk.......
+...kkmykmykmykgkkk....
+..kgmmymmymmymmymyk...
+.kkmlmmmgmmmgmmmmmgk..
+kgkmymmmmymmmwwmmymkk.
+kmkmmmgmmmmmmwkkmmmmk.
+kmmlmmmmmgmmmkkkmmyyk.
+kgkmymmymmmmymmmmmkkk.
+.kkklmmmmmymmmmyymyk..
+...kklmfmmmmfmmlmkk...
+....kkkffgffgffkk.....
+.......kkkkkkkk.......`.split('\n');
+ sprites['Spiny lumpsucker']=`.....k..k..k..k.......
+....kDkkDkkDkkDkk.....
+..kkCBkCBkCBkCBkCk....
+.kDBBCBBCBBCBBCBBBkk..
+.kkABBDBBBDBBBDBBBBDk.
+kCkBCBBBBBBBBBwwBCBBk.
+kBkBBBCBBBCBBBwkkBBBkk
+kCBABBBBDBBBBBkkkBBCDk
+kBkBCBBBBBBCBBBBBBkkk.
+.kkABBDBBBDBBBDBCCCk..
+...kkACBCBBCBCBACkk...
+.....kkDDDDDDDDkk.....
+.......kkkkkkkk.......`.split('\n');
+ sprites['Smooth lumpsucker']=`......................
+......kkkkkkkk........
+....kkCCCCCCCCkkk.....
+...kCCBCCBCCBCCCCkk...
+.kkBBCBBBBCBBBBCCCCk..
+kCkBBBBCBBBBBBwwCCCCk.
+kCBABBBBBBCBBBwkkCCCk.
+kCBABCBBBBBBBBkkkCCDDk
+kCkBBBBBBCBBBBBBCCkkk.
+.kkABBBBBBBBBCCCDDDDk.
+...kABBBCBBBCCCDDDDk..
+....kkADDDDDDDDDDkk...
+......kkkkkkkkkkk.....`.split('\n');
+ sprites['Knysna seahorse']=`..............
+....kkkk......
+...kfefgk.kkk.
+..keewwefkgfek
+..kfewkefeekkk
+..kcfeeefk....
+...kkefek.....
+..kcfefgk.....
+..kfeefggk....
+.kykcfeffk....
+kymkefeggfk...
+.kykecfefgk...
+..kkfefggfk...
+...kcfeffk....
+...kefcek.....
+...kcfek.kkk..
+....kefkkefk..
+....kcfekkfk..
+.....kkefeck..
+.......kkkk...`.split('\n');
+ sprites['White\'s seahorse']=`.....kk.......
+...kkgfk.k....
+...kfgfkkfk...
+...kfefefekk..
+..kgewwfeefekk
+..kfewkefeffek
+..kkfcfefkkkk.
+...kkfefk.....
+..kfefcfgk....
+.kkefefgggk...
+kykcfefcffk...
+kymkefefggk...
+kykecfefcfk...
+.kkkfefeggk...
+...kecfefk....
+...kkefek.....
+....kcfk.kkk..
+....kefkkfek..
+.....kfefcfk..
+......kkkkk...`.split('\n');
+ sprites['Big-belly seahorse']=`....k.k.......
+...kfkfk......
+...kffefkk.kk.
+..kfewwefkkfek
+..kcewkeffeekk
+..kfeefekkkk..
+...kkcffk.....
+...kfefggk....
+..kfcffgggk...
+.kykfefgcggk..
+kymkcffggggk..
+kymkfefgggck..
+kykkfcffgggk..
+.k.kfefgcgk...
+...kcfeffk....
+....kfefk.kkk.
+....kcfek.kfek
+.....kfefkkcek
+......kcfefek.
+.......kkkkk..`.split('\n');
+ // A crab lifts its claws, an anemone sways, a star curls an arm and a seahorse beats the fin on its back.
+ for(let k of breeds['Shore crab']){let a=sprites[k];sprites[k+' beat']=a.map((r,y)=>y<6?(y?a[y-1].slice(0,7):'.......')+r.slice(7,15)+(y?a[y-1].slice(15):'.......'):r)}
+ for(let k of breeds['Beadlet anemone'])sprites[k+' beat']=sprites[k].map((r,y)=>k==='Starlet anemone'?y<4?(y%2?r.slice(1)+'.':'.'+r.slice(0,-1)):r:y<6?[...r].reverse().join(''):r);
+ for(let k of breeds.Starfish)sprites[k+' beat']=sprites[k].map((r,y)=>y<5?'.'+r.slice(0,-1):y>13?r.slice(1)+'.':r);
+ for(let k of breeds.Seahorse)sprites[k+' beat']=sprites[k].map(r=>r.replace(/[ym]/g,c=>c==='y'?'m':'y'));
  // Closed eyes sit where the first kind's do, apart from the zebra spider, which has bigger ones.
  for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:k==='Wasp spider'?[[5,10,'AAAAA'],[6,10,'AAAAAA'],[7,11,'kkAkk']]:lids[baseOf(k)];
  Object.assign(lids,{'Ninespine stickleback':[[5,17,'lj'],[6,17,'kk']],'Greek stickleback':[[5,17,'fe'],[6,17,'kk']],'Brook stickleback':[[5,17,'ly'],[6,17,'kk']],'Swamp minnow':[[4,16,'ef'],[5,16,'kk']],'Fathead minnow':[[4,16,'AA'],[5,16,'kk']],'Blackside dace':[[4,16,'gd'],[5,16,'kk']],'Alpine bullhead':[[3,15,'jl'],[4,15,'kk']],'Mottled sculpin':[[3,15,'df'],[4,15,'kk']],'Lez bullhead':[[4,15,'DC'],[5,15,'kk']],
  Ruffe:[[6,17,'cd'],[7,17,'kk']],'Yellow perch':[[6,17,'ml'],[7,17,'kk']],Asprete:[[6,17,'BB'],[7,17,'kk']],Tench:[[6,17,'ll'],[7,17,'kk']],Goldfish:[[6,17,'ef'],[7,17,'kk']],'Gengoro-buna':[[6,17,'BB'],[7,17,'kk']],'Brook trout':[[5,16,'jl'],[6,16,'kk']],'Windermere charr':[[5,16,'BB'],[6,16,'kk']],'Bull trout':[[5,16,'BB'],[6,16,'kk']],'American eel':[[2,18,'ff'],[3,18,'kk']],'Japanese eel':[[3,18,'AA'],[4,18,'kk']],'Longfin eel':[[4,18,'jj'],[5,18,'kk']]});
+ Object.assign(lids,{'Edible crab':[[3,9,'eeee'],[4,9,'kkkk']],
+  'Velvet crab':[[3,8,'ll'],[3,12,'ll'],[4,8,'kk'],[4,12,'kk']],
+  'Sally Lightfoot':[[3,8,'rr'],[3,12,'rr'],[4,8,'kk'],[4,12,'kk']],
+  'Snakelocks anemone':[[9,7,'ll'],[9,11,'ll']],
+  'Dahlia anemone':[[10,4,'ll'],[10,12,'ll']],
+  'Starlet anemone':[[8,7,'CC'],[8,11,'CC']],
+  'Tompot blenny':[[5,18,'ee'],[6,18,'kk']],
+  'Montagu\'s blenny':[[6,17,'ll'],[7,17,'kk']],
+  'Butterfly blenny':[[6,17,'ee'],[7,17,'kk']],
+  'Cushion star':[[10,6,'mm'],[10,13,'mm']],
+  'Ochre star':[[9,7,'oo'],[9,12,'oo']],
+  'Sunflower star':[[9,8,'gg'],[9,13,'gg']],
+  'Pacific lumpsucker':[[5,13,'mm'],[6,13,'mmm']],
+  'Spiny lumpsucker':[[5,14,'BB'],[6,14,'BBB']],
+  'Smooth lumpsucker':[[5,14,'BB'],[6,14,'BBB']],
+  'Knysna seahorse':[[3,5,'ee'],[4,5,'kk']],
+  'White\'s seahorse':[[4,5,'ee'],[5,5,'kk']],
+  'Big-belly seahorse':[[3,5,'ee'],[4,5,'kk']]});
+ for(let b of ['Shore crab','Beadlet anemone','Starfish','Seahorse'])for(let k of breeds[b])lids[k+' beat']=lids[k];
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
@@ -469,7 +828,25 @@ const tints={'Stag beetle':{d:'#4f2230',e:'#82342f',f:'#b0512f',g:'#e08c52'},'Ha
  'Bull trout':{A:'#4a4a3c',B:'#7c7a58',C:'#aaa77c',D:'#e8e0bd',g:'#f2dc8a',o:'#f08a3c'},
  'American eel':{e:'#6b5a2e',f:'#a8923e',g:'#efd978'},
  'Japanese eel':{A:'#3f4d4a',B:'#6f8379',D:'#eef0dc'},
- 'Longfin eel':{j:'#2c2420',l:'#4d3d33',m:'#8a7058'}};
+ 'Longfin eel':{j:'#2c2420',l:'#4d3d33',m:'#8a7058'},
+ 'Edible crab':{d:'#8a3f2c',e:'#b9603c',f:'#dd9061'},
+ 'Velvet crab':{j:'#36384c',l:'#575a72',m:'#857f86',y:'#b8aa9a'},
+ 'Sally Lightfoot':{r:'#d8402c',o:'#f0693a',g:'#ffd05e'},
+ 'Snakelocks anemone':{m:'#7fa85a',l:'#527f45',j:'#36603c',J:'#a763b5'},
+ 'Dahlia anemone':{r:'#a83446',o:'#d9566a',i:'#ffc2b4',l:'#7d8b57',m:'#a8b47a',j:'#566340',B:'#8d8794',D:'#efe0c8',G:'#8f2238'},
+ 'Starlet anemone':{D:'#f0e4d4',C:'#d3bfac',B:'#a8937f',t:'#c9a46b',H:'#a27d4e'},
+ 'Tompot blenny':{d:'#7c3f2a',e:'#b3623c',f:'#dc9a62',g:'#f2cf96'},
+ 'Montagu\'s blenny':{j:'#55583f',l:'#8a8b5e',m:'#b6b384',y:'#dfdcb4'},
+ 'Butterfly blenny':{d:'#6d4a3c',e:'#a27b5e',f:'#cfae88',g:'#eed9b4'},
+ 'Cushion star':{l:'#7d8a4e',m:'#a9ac64',y:'#d9cf8c',o:'#e09a55',j:'#566238'},
+ 'Ochre star':{e:'#6b3f86',o:'#a06cb8',g:'#e3b9ee'},
+ 'Sunflower star':{o:'#e8743c',e:'#c4502e',g:'#ffb25a',i:'#ffd79a'},
+ 'Pacific lumpsucker':{m:'#7ea05c',l:'#567a4a',y:'#c7cf86',f:'#e8a15c',g:'#ffd596'},
+ 'Spiny lumpsucker':{A:'#4b5160',B:'#7b8290',C:'#aeb3b8',D:'#dfdfd8'},
+ 'Smooth lumpsucker':{B:'#7a6f86',A:'#564d63',C:'#a99db0',D:'#dad0d6'},
+ 'Knysna seahorse':{e:'#8c6a45',f:'#b18c5e',g:'#d8ba88',c:'#5d4430'},
+ 'White\'s seahorse':{e:'#a0813a',f:'#c9a94c',g:'#f0dc8c',c:'#705827'},
+ 'Big-belly seahorse':{e:'#d79a2c',f:'#f6c64a',g:'#fff0b0',c:'#7d4f1e'}};
 for(let [k,edits] of Object.entries(lids)){
  let rows=sprites[k].slice();
  for(let [y,x,text] of edits)rows[y]=rows[y].slice(0,x)+text+rows[y].slice(x+text.length);

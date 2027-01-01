@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.8.0';
+const VERSION='1.9.0';
 const CHANGES=[
+ ['1.9.0','Rock pools of the world',[
+  'Crabs, anemones, blennies, starfish, lumpsuckers and seahorses now come in four kinds each.',
+  'Meet 18 real species, from the tiny starlet anemone to the giant sunflower star.',
+  'Every one has its own card, map, facts and habit. Six new cards are for full sets.',
+  'Setting an anemone or a dormouse free before naming it can no longer spoil a save.']],
  ['1.8.0','Twelve new fish',[
   'Perch, crucian carp, Arctic char and eels now come in four kinds each.',
   'Meet the goldfish, the brook trout, the longfin eel and nine more, each a real species.',

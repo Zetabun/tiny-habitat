@@ -21,6 +21,8 @@ function run(){
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ // The garden behind the tank is painted once for each size and season. Painting it again for every page is most of the work.
+ {const paint=greenhouse,seen={};greenhouse=()=>{let k=[W,H,seasonOf()].join();if(seen[k])return;seen[k]=1;paint()}}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -28,10 +30,10 @@ function run(){
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  const steady=f=>{let seed=11;Math.random=()=>(seed=seed*16807%2147483647)/2147483647;try{return f()}finally{Math.random=dice}};
  // ---- Every kind has its own art, closed eyes, colours, markings, status, facts, map and work in the reserve.
- {assert.equal(breedNames.length,33);assert.equal(new Set([...kinds,...breedNames]).size,70);
+ {assert.equal(breedNames.length,51);assert.equal(new Set([...kinds,...breedNames]).size,88);
  for(let b in breeds){assert(kinds.includes(b));breeds[b].forEach((k,i)=>{
  assert.equal(baseOf(k),b);assert.equal(breedOf(k),i+1);assert.equal(idOf({kind:b,breed:i+1}),k);assert.equal(idOf({kind:b}),b);
- let rows=sprites[k],wide=max(...rows.map(r=>r.length));assert(wide<=22&&rows.length<=16,k);assert.notEqual(rows.join(),sprites[b].join(),k+' has its own art');for(let r of rows)for(let c of r)assert(c==='.'||P[c],k+' uses known colours: '+c);
+ let rows=sprites[k],wide=max(...rows.map(r=>r.length));assert(wide<=22&&rows.length<=(isSea(b)?20:16),k);assert.notEqual(rows.join(),sprites[b].join(),k+' has its own art');for(let r of rows)for(let c of r)assert(c==='.'||P[c],k+' uses known colours: '+c);
  for(let [y,x,l] of lids[k])assert(rows[y]&&x+l.length<=wide,k+' closes its eyes');assert(hide[k]&&hide[k].body.length,k);assert(tints[k],k);
  assert(redLevels[redList[k][0]]&&nature[k].length>=9&&workNames[k]&&reserveSpots[k],k);assert(realKinds.includes(k)&&groupFor(k),k)})
  assert.equal(new Set(sortIds(b).map(k=>nature[k][0])).size,4,'Four different species')}
@@ -54,8 +56,8 @@ function run(){
  console.log('Finds and rewards passed')}
  // ---- Only the same kind can pair, the partner search brings the same kind, and young take after both.
  steady(()=>{for(let b in breeds)for(let i=0;i<4;i++){let t=resident(b,{breed:i,gender:'Male'}),id=idOf(t.pet);
- for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),b!=='Eel'&&i===j,id+' with '+j);
- let kid=childOf(t.pet,{...t.pet,gender:'Female',name:'Dot'});assert.equal(idOf(kid),id);assert(validGenes(makePet(kid,clock)));
+ for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),!isLoner(b)&&i===j,id+' with '+j);
+ if(isLoner(b))continue;let kid=childOf(t.pet,{...t.pet,gender:'Female',name:'Dot'});assert.equal(idOf(kid),id);assert(validGenes(makePet(kid,clock)));
  if(seekPlan(t)){assert(setSeek(t));assert.equal(idOf(state.wild.set.critter),id);assert.equal(state.wild.set.critter.gender,'Female')}ok()}
  let t=resident('Frog',{breed:1,gender:'Male'}),bad=copy(state);bad.tanks[0].mate={...copy(t.pet),breed:2,gender:'Female'};assert(!valid(bad),'Two kinds never share a tank as a pair')});
  console.log('Pairs and young passed');

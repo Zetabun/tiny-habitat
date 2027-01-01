@@ -158,7 +158,25 @@ const kindSays={
  'Bull trout':['I need some of the coldest, cleanest water there is.','Some of us stay in one stream. Others travel to a lake and back.'],
  'American eel':['I can breathe through my skin, and wriggle over wet grass.','One day I will swim all the way to the Sargasso Sea.'],
  'Japanese eel':['I hide by day and come out as it gets dark.','One day I will swim far out into the warm Pacific Ocean.'],
- 'Longfin eel':['I can live for up to 100 years.','One day I will swim far into the Pacific. Nobody knows quite where.']
+ 'Longfin eel':['I can live for up to 100 years.','One day I will swim far into the Pacific. Nobody knows quite where.'],
+ 'Edible crab':['My shell has a wavy edge, just like a pie.','At night I dig in the sand for shellfish.'],
+ 'Velvet crab':['My back legs are paddles. Off I go!','My eyes are red, and my shell is soft and furry.'],
+ 'Sally Lightfoot':['I was nearly black when I was small. Look at me now!','I scrape tiny green plants off the rocks.'],
+ 'Snakelocks anemone':['I love a sunny pool. Tiny algae inside me feed on light.','I hardly ever pull my tentacles in.'],
+ 'Dahlia anemone':['Gravel sticks to me. I think it suits me.','When I close up, you might take me for a heap of stones.'],
+ 'Starlet anemone':['I keep my feet in the mud and my tentacles out.','I am tiny. Please do not lose me!'],
+ 'Tompot blenny':['These are not horns. They are two little branching tentacles.','Nobody else has a face with marks like mine.'],
+ 'Montagu\'s blenny':['I am small, and a shallow pool is plenty for me.','When a barnacle puts its feet out, I am ready.'],
+ 'Butterfly blenny':['The big eye on my back is only a spot.','An empty shell makes a fine roof for a nest.'],
+ 'Cushion star':['I am plump, with five very short arms.','I tidy up. I eat what is left behind.'],
+ 'Ochre star':['Some of my family are purple, and some are orange.','I can hold on while big waves go over me.'],
+ 'Sunflower star':['I began with five arms. I did not stop there.','For a starfish, I am really quick.'],
+ 'Pacific lumpsucker':['I am about as big as a golf ball, and just as round.','Under my belly is a sucker. I hold on and wait.'],
+ 'Spiny lumpsucker':['I like very cold water.','My bumps are hard, like little cones.'],
+ 'Smooth lumpsucker':['I have no bumps at all. Feel how smooth!','Jellyfish are my favourite. They wobble.'],
+ 'Knysna seahorse':['My whole family lives in three river mouths.','I hold on with my tail and watch my food float past.'],
+ 'White\'s seahorse':['I like to start the day with a dance.','Somebody built my family a hotel. It was very kind.'],
+ 'Big-belly seahorse':['I am one of the biggest seahorses there is.','Dads of my kind carry the eggs in a pouch.']
 };
 const speciesFacts={
  Woodlouse:['I tuck myself under leaf litter and old logs.','Damp leaves break down faster. I eat the soft bits.'],

@@ -221,11 +221,12 @@ const lids={
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A name in the middle of a sentence. Places and peoples keep their capital.
-const lowName=k=>/^(Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand) /.test(k)?k:k.toLowerCase();
+const lowName=k=>/^(Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand|Pacific|Atlantic|Knysna|White's|Montagu's|Sally) /.test(k)?k:k.toLowerCase();
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
 const breeds={Spider:['Garden spider','Wasp spider','Zebra spider'],'Sand lizard':['Common lizard','Wall lizard','Green lizard'],Butterfly:['Small tortoiseshell','Large blue','Swallowtail'],Frog:['Pool frog','Tree frog','Moor frog'],
  Stickleback:['Ninespine stickleback','Greek stickleback','Brook stickleback'],Minnow:['Swamp minnow','Fathead minnow','Blackside dace'],Bullhead:['Alpine bullhead','Mottled sculpin','Lez bullhead'],
- Perch:['Ruffe','Yellow perch','Asprete'],'Crucian carp':['Tench','Goldfish','Gengoro-buna'],'Arctic char':['Brook trout','Windermere charr','Bull trout'],Eel:['American eel','Japanese eel','Longfin eel']},
+ Perch:['Ruffe','Yellow perch','Asprete'],'Crucian carp':['Tench','Goldfish','Gengoro-buna'],'Arctic char':['Brook trout','Windermere charr','Bull trout'],Eel:['American eel','Japanese eel','Longfin eel'],
+ 'Shore crab':['Edible crab','Velvet crab','Sally Lightfoot'],'Beadlet anemone':['Snakelocks anemone','Dahlia anemone','Starlet anemone'],Shanny:['Tompot blenny','Montagu\'s blenny','Butterfly blenny'],Starfish:['Cushion star','Ochre star','Sunflower star'],Lumpsucker:['Pacific lumpsucker','Spiny lumpsucker','Smooth lumpsucker'],Seahorse:['Knysna seahorse','White\'s seahorse','Big-belly seahorse']},
 breedNames=Object.values(breeds).flat(),baseOf=k=>Object.keys(breeds).find(b=>breeds[b].includes(k))||k,breedOf=k=>(breeds[baseOf(k)]?.indexOf(k)??-1)+1,
 idOf=p=>p.breed&&breeds[p.kind]?.[p.breed-1]||p.kind;
 {
@@ -504,10 +505,368 @@ kmjjlk....kklllllllkk.
 kjjlk.......kkkkkkk...
 kjlk..................
 .kk...................`.split('\n');
+ sprites['Edible crab']=`..kkkk..........kkkk..
+.kAAeek........keeAAk.
+.kAkkeek......keekkAk.
+.kk.keek.wwww.keek.kk.
+..kAAeekkwkkwkkeeAAk..
+...kkkefkkeekkfekkk...
+..kkefkefkefkefkfekk..
+.kefffffffffffffffeek.
+kkeffefffffffffeffeekk
+kdkeffffeffffeffffekdk
+.kkeefffffffffffffekk.
+.kdkkeeeffffffeeekkdk.
+.kkddkkeeeeeeeekkddkk.
+..kk.kddkkkkkkddk.kk..
+......kkk....kkk......`.split('\n');
+ sprites['Velvet crab']=`.kkkk............kkkk.
+kslsmk..........kmslsk
+kskkslk........klskksk
+kk..kslkwrkkrwklsk..kk
+kskkkslkkwkkwkklskkksk
+.kslslkkkkkkkkkklslsk.
+..kkkklmlmmmmlmlkkkk..
+.kjskmmymmmmmmymmksjk.
+kjjkmmmmmyymmymmmmkjjk
+.kkjklmmmmmmmmmmlkjkk.
+.kjkkjlmmmmmmmmljkkjk.
+kjjk.kjjllllllljk.kjjk
+.kkksk.kkkkkkkkk.kskk.
+..kssk...........kssk.
+..kkk.............kkk.`.split('\n');
+ sprites['Sally Lightfoot']=`....kk..........kk....
+...krrk........krrk...
+..krkkrk......krkkrk..
+..kk.krkww..wwkrk.kk..
+.kkk..krkwkkwkrk..kkk.
+krrokk.kkqqqqkk.kkorrk
+.kkkrokkqoooqqkkorkkk.
+kkk.kkrqogoogoqrkk.kkk
+krrokkroggooggorkkorrk
+.kkkrorrogggggorrorkkk
+....kkrrroooorrrkk....
+..kkorkkrrrrrrkkrokk..
+.krokk..kkkkkk..kkork.
+krokk............kkork
+.kk................kk.`.split('\n');
+ sprites['Snakelocks anemone']=`.Jk...kJk..kJk...kJ.
+kmk.Jkkmk..kmkkJ.kmk
+kmk.kmkkmkkmkkmk.kmk
+.kmkkmk.kmmk.kmkkmk.
+J.kmkkmkkmmkkmkkmk.J
+mk.kmkmmkmmkmmkmk.km
+kmkkkmmmmmmmmmmkkkmk
+.kmmkmmmlmmlmmmkmmk.
+..kkmmlmlmmlmlmmkk..
+...kkllkkllkkllkk...
+...kjllkkllkkllljk..
+...kjlllllkklllljk..
+...kjjllllllllljjk..
+..kjjjjlllllljjjjjk.
+..kkjjjjjjjjjjjjkk..
+....kkkkkkkkkkkk....`.split('\n');
+ sprites['Snakelocks anemone closed']=`....................
+....................
+......kk..kk..kk....
+....kkJmkkJmkkJmk...
+....kmkmkkmkkmkmk...
+...kJmkmkkmkkmkmJk..
+...kmkmmkmmkmmkmmk..
+...kmmmmmmmmmmmmmk..
+...kkmlmmlmmlmmlkk..
+...kjlllllllllllkk..
+...kjlkklllllkkljk..
+...kjlllllkklllljk..
+...kjjlllllllllljk..
+..kjjjjlllllljjjjjk.
+..kkjjjjjjjjjjjjjkk.
+....kkkkkkkkkkkkk...`.split('\n');
+ sprites['Dahlia anemone']=`...kkk.kkkk.kkk.....
+..kiiikkiikkiiikk...
+.kkroikkrrkkiorkiik.
+kiikkrikiikirkkroik.
+kiroikrkorkrkiorrk..
+.kkrrorooooorrorkkk.
+..kkoroookkooorokiik
+.kDkkrrrooorrrkkrikk
+kmmllkkkkkkkkkklmkk.
+kmDllllmllllmlllBBk.
+kmllkkllllllkkllljk.
+kBBlkkllllllkklDDjk.
+kmllllllkklllllllljk
+kmlDDllllllllBBlljjk
+kjjllllmllllllljjjjk
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Dahlia anemone closed']=`....................
+....................
+....................
+.......kkkkkk.......
+.....kkiooroikk.....
+....kDllkkkklBBk....
+...kmllmllllmlljk...
+..kmDDllllBBlllljk..
+..kmlllllllllDDljk..
+.kBBlkkllllkklllljk.
+.kmlllllkkllllmlljk.
+kmmlDDllllllBBllljjk
+kmlllllmllllllllljjk
+kmBBlllllDDlllmDDjjk
+kjjlllllllllljjjjjjk
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Starlet anemone']=`.kk....kk..kk....kk.
+kDDk.kkDDkkDDkk.kDDk
+.kkDkDDkDkkDkDDkDkk.
+kkkkDDkDDDDDDkDDkkkk
+kDDDkDDDDDDDDDDkDDDk
+.kkDDDDDDDDDDDDDDkk.
+...kkkDDDDDDDDkkk...
+.....kCDCDDCDCk.....
+.....kCkkCCkkCk.....
+.....kCkkCCkkCk.....
+.....kCCCkkCCBk.....
+.....kCDCCCCCBk.....
+......kCDCCCBk......
+..kkkkkCDCCCBkkkkk..
+.kttHttCDCCCBttHttk.
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Starlet anemone closed']=`....................
+....................
+....................
+....................
+....................
+....................
+........kkkk........
+.......kDDDDk.......
+......kDkDDkDk......
+......kCDCCDCk......
+.....kCkkCCkkBk.....
+.....kCDCkkCCBk.....
+.....kCDCCCCCBk.....
+..kkkkkCDCCCBkkkkk..
+.kttHttCDCCCBttHttk.
+.kkkkkkkkkkkkkkkkkk.`.split('\n');
+ sprites['Tompot blenny']=`...................k.k
+......kk.kkk.kkk..kekk
+..kkkkfdkffdkffdkkkek.
+.kfdfekdkdfkdkffkdeek.
+.kekekedkedkekdkeeffek
+kfekdekefdefdefdeewwek
+kekkkdeefdefdefdefwkek
+.kfekdeffdffdffdfeefek
+.kek.kgffgffgffgffgggk
+..k..kkggfgggfggdfkkk.
+......kgkkgkkgkkgdk...
+.......k.kkkkkk.kgfk..
+.................kkk..`.split('\n');
+ sprites['Montagu\'s blenny']=`......................
+......................
+.....kk.kk.kk...kkk...
+..kkkmmkmmkmmkkkkroook
+.kmlklmkmlkmlkmllkkkk.
+kmkkljkljkljklljlllmk.
+kmkljlqljlqljlqljwwmlk
+kmkllmllmllmllmllwkllk
+.kmlmmymmmymmmymmllmk.
+.kmkkkyyyyyyyyjykmmkk.
+..k...kkkkkkkkkyjkkk..
+...............kkk....`.split('\n');
+ sprites['Butterfly blenny']=`..........kkkk........
+.........kffefk.k.k...
+........kfehhefkeke...
+.......kfehsshefkekk..
+.kk.kkkkefhsshfefkeekk
+kffkfefkfefhhfeefeefek
+kfdkefekefeefeefewwek.
+kfkdefdefdefdefdewkefk
+kfkdeffdeffdeffdfeeffk
+kfdkgffggffggffgffggk.
+kffkkgfggfggfggdgfkkk.
+.kk..kkgkkgkkgkdfk....
+.......k.kk.kk.kfgk...
+................kkk...`.split('\n');
+ sprites['Cushion star']=`......................
+..........kk..........
+.........kyyk.........
+........kymmyk........
+.......kymommyk.......
+.kkkkkkkmmmomymkkkkkk.
+kymymymmommmmommymymyk
+kymmommmmmlmmmmmmommyk
+.kymmmomlmmmmlmommmyk.
+..kkmmmmmmmmmmmmmmkk..
+....kmkkmmmmmkkmyk....
+....kmkkmlmlmkkmlk....
+...kymmmmkkkmmmmmyk...
+...kmmommmmmmmommyk...
+..kymmmmlmkkmlmmmmyk..
+..kymlmlkk..kklmlmyk..
+..kkyyykk....kkyyykk..
+....kkk........kkk....`.split('\n');
+ sprites['Ochre star']=`..........kk..........
+.........kogk.........
+........kogoek........
+........kgogek........
+........koeoek........
+.kkkkk.kkogoekk.kkkkk.
+kogogokkoogooekkogogok
+.keogogogogogogogogek.
+..kkeoogoogoogoogekk..
+....kkokkogokkookk....
+.....kokkoookkoek.....
+.....kogokkkogoek.....
+....kogoogogoogoek....
+...kogogoeeeogogoek...
+...kgogoekkkkogogek...
+..kogoekk....kkogoek..
+..kgoek........kogek..
+...kkk..........kkk...`.split('\n');
+ sprites['Sunflower star']=`......k....kk....k....
+.....kgk..kggk..kgk...
+..kk.kok..kook..kok.kk
+.kggkkook.kook.kookkgk
+..kookkookkookkookkook
+...kkookoooooooookookk
+.kkk.kooogoogooogook..
+kggkkkoogogggogooookkk
+kooooooggigiggigoooggk
+.kkkkoogkkigikkgookook
+...kkoogkkgigkkgookkk.
+.kkoooogogkkkgogoook..
+kgookkoogogggogookookk
+.kkk.kkooogogoookkkogk
+..kkkookooooooookookk.
+.kgookkookkookkookkook
+..kkk.kook.kook.kookkg
+......kgk..kggk..kgkk.
+......................`.split('\n');
+ sprites['Pacific lumpsucker']=`......k..k..k.........
+.....kgkkgkkgkk.......
+...kkmykmykmykgkkk....
+..kgmmymmymmymmymyk...
+.kkmlmmmgmmmgmmmmmgk..
+kgkmymmmmymmmwwmmymkk.
+kmkmmmgmmmmmmwkkmmmmk.
+kmmlmmmmmgmmmkkkmmyyk.
+kgkmymmymmmmymmmmmkkk.
+.kkklmmmmmymmmmyymyk..
+...kklmfmmmmfmmlmkk...
+....kkkffgffgffkk.....
+.......kkkkkkkk.......`.split('\n');
+ sprites['Spiny lumpsucker']=`.....k..k..k..k.......
+....kDkkDkkDkkDkk.....
+..kkCBkCBkCBkCBkCk....
+.kDBBCBBCBBCBBCBBBkk..
+.kkABBDBBBDBBBDBBBBDk.
+kCkBCBBBBBBBBBwwBCBBk.
+kBkBBBCBBBCBBBwkkBBBkk
+kCBABBBBDBBBBBkkkBBCDk
+kBkBCBBBBBBCBBBBBBkkk.
+.kkABBDBBBDBBBDBCCCk..
+...kkACBCBBCBCBACkk...
+.....kkDDDDDDDDkk.....
+.......kkkkkkkk.......`.split('\n');
+ sprites['Smooth lumpsucker']=`......................
+......kkkkkkkk........
+....kkCCCCCCCCkkk.....
+...kCCBCCBCCBCCCCkk...
+.kkBBCBBBBCBBBBCCCCk..
+kCkBBBBCBBBBBBwwCCCCk.
+kCBABBBBBBCBBBwkkCCCk.
+kCBABCBBBBBBBBkkkCCDDk
+kCkBBBBBBCBBBBBBCCkkk.
+.kkABBBBBBBBBCCCDDDDk.
+...kABBBCBBBCCCDDDDk..
+....kkADDDDDDDDDDkk...
+......kkkkkkkkkkk.....`.split('\n');
+ sprites['Knysna seahorse']=`..............
+....kkkk......
+...kfefgk.kkk.
+..keewwefkgfek
+..kfewkefeekkk
+..kcfeeefk....
+...kkefek.....
+..kcfefgk.....
+..kfeefggk....
+.kykcfeffk....
+kymkefeggfk...
+.kykecfefgk...
+..kkfefggfk...
+...kcfeffk....
+...kefcek.....
+...kcfek.kkk..
+....kefkkefk..
+....kcfekkfk..
+.....kkefeck..
+.......kkkk...`.split('\n');
+ sprites['White\'s seahorse']=`.....kk.......
+...kkgfk.k....
+...kfgfkkfk...
+...kfefefekk..
+..kgewwfeefekk
+..kfewkefeffek
+..kkfcfefkkkk.
+...kkfefk.....
+..kfefcfgk....
+.kkefefgggk...
+kykcfefcffk...
+kymkefefggk...
+kykecfefcfk...
+.kkkfefeggk...
+...kecfefk....
+...kkefek.....
+....kcfk.kkk..
+....kefkkfek..
+.....kfefcfk..
+......kkkkk...`.split('\n');
+ sprites['Big-belly seahorse']=`....k.k.......
+...kfkfk......
+...kffefkk.kk.
+..kfewwefkkfek
+..kcewkeffeekk
+..kfeefekkkk..
+...kkcffk.....
+...kfefggk....
+..kfcffgggk...
+.kykfefgcggk..
+kymkcffggggk..
+kymkfefgggck..
+kykkfcffgggk..
+.k.kfefgcgk...
+...kcfeffk....
+....kfefk.kkk.
+....kcfek.kfek
+.....kfefkkcek
+......kcfefek.
+.......kkkkk..`.split('\n');
+ // A crab lifts its claws, an anemone sways, a star curls an arm and a seahorse beats the fin on its back.
+ for(let k of breeds['Shore crab']){let a=sprites[k];sprites[k+' beat']=a.map((r,y)=>y<6?(y?a[y-1].slice(0,7):'.......')+r.slice(7,15)+(y?a[y-1].slice(15):'.......'):r)}
+ for(let k of breeds['Beadlet anemone'])sprites[k+' beat']=sprites[k].map((r,y)=>k==='Starlet anemone'?y<4?(y%2?r.slice(1)+'.':'.'+r.slice(0,-1)):r:y<6?[...r].reverse().join(''):r);
+ for(let k of breeds.Starfish)sprites[k+' beat']=sprites[k].map((r,y)=>y<5?'.'+r.slice(0,-1):y>13?r.slice(1)+'.':r);
+ for(let k of breeds.Seahorse)sprites[k+' beat']=sprites[k].map(r=>r.replace(/[ym]/g,c=>c==='y'?'m':'y'));
  // Closed eyes sit where the first kind's do, apart from the zebra spider, which has bigger ones.
  for(let k of breedNames)lids[k]=k==='Zebra spider'?[[3,11,'AAA'],[3,15,'AAA'],[4,11,'AAA'],[4,15,'AAA'],[5,11,'kkk'],[5,15,'kkk'],[6,12,'AA'],[6,16,'AA']]:k==='Wasp spider'?[[5,10,'AAAAA'],[6,10,'AAAAAA'],[7,11,'kkAkk']]:lids[baseOf(k)];
  Object.assign(lids,{'Ninespine stickleback':[[5,17,'lj'],[6,17,'kk']],'Greek stickleback':[[5,17,'fe'],[6,17,'kk']],'Brook stickleback':[[5,17,'ly'],[6,17,'kk']],'Swamp minnow':[[4,16,'ef'],[5,16,'kk']],'Fathead minnow':[[4,16,'AA'],[5,16,'kk']],'Blackside dace':[[4,16,'gd'],[5,16,'kk']],'Alpine bullhead':[[3,15,'jl'],[4,15,'kk']],'Mottled sculpin':[[3,15,'df'],[4,15,'kk']],'Lez bullhead':[[4,15,'DC'],[5,15,'kk']],
  Ruffe:[[6,17,'cd'],[7,17,'kk']],'Yellow perch':[[6,17,'ml'],[7,17,'kk']],Asprete:[[6,17,'BB'],[7,17,'kk']],Tench:[[6,17,'ll'],[7,17,'kk']],Goldfish:[[6,17,'ef'],[7,17,'kk']],'Gengoro-buna':[[6,17,'BB'],[7,17,'kk']],'Brook trout':[[5,16,'jl'],[6,16,'kk']],'Windermere charr':[[5,16,'BB'],[6,16,'kk']],'Bull trout':[[5,16,'BB'],[6,16,'kk']],'American eel':[[2,18,'ff'],[3,18,'kk']],'Japanese eel':[[3,18,'AA'],[4,18,'kk']],'Longfin eel':[[4,18,'jj'],[5,18,'kk']]});
+ Object.assign(lids,{'Edible crab':[[3,9,'eeee'],[4,9,'kkkk']],
+  'Velvet crab':[[3,8,'ll'],[3,12,'ll'],[4,8,'kk'],[4,12,'kk']],
+  'Sally Lightfoot':[[3,8,'rr'],[3,12,'rr'],[4,8,'kk'],[4,12,'kk']],
+  'Snakelocks anemone':[[9,7,'ll'],[9,11,'ll']],
+  'Dahlia anemone':[[10,4,'ll'],[10,12,'ll']],
+  'Starlet anemone':[[8,7,'CC'],[8,11,'CC']],
+  'Tompot blenny':[[5,18,'ee'],[6,18,'kk']],
+  'Montagu\'s blenny':[[6,17,'ll'],[7,17,'kk']],
+  'Butterfly blenny':[[6,17,'ee'],[7,17,'kk']],
+  'Cushion star':[[10,6,'mm'],[10,13,'mm']],
+  'Ochre star':[[9,7,'oo'],[9,12,'oo']],
+  'Sunflower star':[[9,8,'gg'],[9,13,'gg']],
+  'Pacific lumpsucker':[[5,13,'mm'],[6,13,'mmm']],
+  'Spiny lumpsucker':[[5,14,'BB'],[6,14,'BBB']],
+  'Smooth lumpsucker':[[5,14,'BB'],[6,14,'BBB']],
+  'Knysna seahorse':[[3,5,'ee'],[4,5,'kk']],
+  'White\'s seahorse':[[4,5,'ee'],[5,5,'kk']],
+  'Big-belly seahorse':[[3,5,'ee'],[4,5,'kk']]});
+ for(let b of ['Shore crab','Beadlet anemone','Starfish','Seahorse'])for(let k of breeds[b])lids[k+' beat']=lids[k];
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
@@ -529,7 +888,25 @@ const tints={'Stag beetle':{d:'#4f2230',e:'#82342f',f:'#b0512f',g:'#e08c52'},'Ha
  'Bull trout':{A:'#4a4a3c',B:'#7c7a58',C:'#aaa77c',D:'#e8e0bd',g:'#f2dc8a',o:'#f08a3c'},
  'American eel':{e:'#6b5a2e',f:'#a8923e',g:'#efd978'},
  'Japanese eel':{A:'#3f4d4a',B:'#6f8379',D:'#eef0dc'},
- 'Longfin eel':{j:'#2c2420',l:'#4d3d33',m:'#8a7058'}};
+ 'Longfin eel':{j:'#2c2420',l:'#4d3d33',m:'#8a7058'},
+ 'Edible crab':{d:'#8a3f2c',e:'#b9603c',f:'#dd9061'},
+ 'Velvet crab':{j:'#36384c',l:'#575a72',m:'#857f86',y:'#b8aa9a'},
+ 'Sally Lightfoot':{r:'#d8402c',o:'#f0693a',g:'#ffd05e'},
+ 'Snakelocks anemone':{m:'#7fa85a',l:'#527f45',j:'#36603c',J:'#a763b5'},
+ 'Dahlia anemone':{r:'#a83446',o:'#d9566a',i:'#ffc2b4',l:'#7d8b57',m:'#a8b47a',j:'#566340',B:'#8d8794',D:'#efe0c8',G:'#8f2238'},
+ 'Starlet anemone':{D:'#f0e4d4',C:'#d3bfac',B:'#a8937f',t:'#c9a46b',H:'#a27d4e'},
+ 'Tompot blenny':{d:'#7c3f2a',e:'#b3623c',f:'#dc9a62',g:'#f2cf96'},
+ 'Montagu\'s blenny':{j:'#55583f',l:'#8a8b5e',m:'#b6b384',y:'#dfdcb4'},
+ 'Butterfly blenny':{d:'#6d4a3c',e:'#a27b5e',f:'#cfae88',g:'#eed9b4'},
+ 'Cushion star':{l:'#7d8a4e',m:'#a9ac64',y:'#d9cf8c',o:'#e09a55',j:'#566238'},
+ 'Ochre star':{e:'#6b3f86',o:'#a06cb8',g:'#e3b9ee'},
+ 'Sunflower star':{o:'#e8743c',e:'#c4502e',g:'#ffb25a',i:'#ffd79a'},
+ 'Pacific lumpsucker':{m:'#7ea05c',l:'#567a4a',y:'#c7cf86',f:'#e8a15c',g:'#ffd596'},
+ 'Spiny lumpsucker':{A:'#4b5160',B:'#7b8290',C:'#aeb3b8',D:'#dfdfd8'},
+ 'Smooth lumpsucker':{B:'#7a6f86',A:'#564d63',C:'#a99db0',D:'#dad0d6'},
+ 'Knysna seahorse':{e:'#8c6a45',f:'#b18c5e',g:'#d8ba88',c:'#5d4430'},
+ 'White\'s seahorse':{e:'#a0813a',f:'#c9a94c',g:'#f0dc8c',c:'#705827'},
+ 'Big-belly seahorse':{e:'#d79a2c',f:'#f6c64a',g:'#fff0b0',c:'#7d4f1e'}};
 for(let [k,edits] of Object.entries(lids)){
  let rows=sprites[k].slice();
  for(let [y,x,text] of edits)rows[y]=rows[y].slice(0,x)+text+rows[y].slice(x+text.length);
@@ -917,7 +1294,8 @@ const grounds=['soil','sand','coir','gravel','bark'],loamy=a=>a.g==='soil'||a.g=
 // The plants and places each kind likes best, true to life where it could be. The first kind of each keeps its own tastes.
 const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'cobbles','Common lizard':'cork','Wall lizard':'cobbles','Green lizard':'ivy','Small tortoiseshell':'nettle','Large blue':'thyme',Swallowtail:'parsley','Pool frog':'cork','Tree frog':'ivy','Moor frog':'cotton',
  'Ninespine stickleback':'duckweed','Greek stickleback':'crowfoot','Brook stickleback':'driftwood','Swamp minnow':'duckweed','Fathead minnow':'riverstones','Blackside dace':'slab','Alpine bullhead':'cobbles','Mottled sculpin':'slab','Lez bullhead':'rock',
- Ruffe:'slab','Yellow perch':'crowfoot',Asprete:'riverstones',Tench:'hornwort',Goldfish:'pondweed','Gengoro-buna':'duckweed','Brook trout':'cobbles','Windermere charr':'rock','Bull trout':'driftwood','American eel':'rock','Japanese eel':'riverstones','Longfin eel':'driftwood'};
+ Ruffe:'slab','Yellow perch':'crowfoot',Asprete:'riverstones',Tench:'hornwort',Goldfish:'pondweed','Gengoro-buna':'duckweed','Brook trout':'cobbles','Windermere charr':'rock','Bull trout':'driftwood','American eel':'rock','Japanese eel':'riverstones','Longfin eel':'driftwood',
+ 'Edible crab':'slab','Velvet crab':'wrack','Sally Lightfoot':'rock','Snakelocks anemone':'coralweed','Dahlia anemone':'mussels','Starlet anemone':'sealettuce','Tompot blenny':'cave','Montagu\'s blenny':'barnacles','Butterfly blenny':'mussels','Cushion star':'slab','Ochre star':'mussels','Sunflower star':'barnacles','Pacific lumpsucker':'sealettuce','Spiny lumpsucker':'rock','Smooth lumpsucker':'slab','Knysna seahorse':'rope','White\'s seahorse':'coral','Big-belly seahorse':'kelp'};
 function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
 function propArt(k,x,y,i){
  if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));
@@ -1364,7 +1742,10 @@ const redList={
 // The grids come from Natural Earth's public domain outlines (tools/maps.py). Each pair is a country and how many squares it fills.
 const mapABC='#%&()*+,-./0123456789:;=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕ',mapCodes='-- ** AF AL AM AR AT AU AZ BA BE BG BR BY CA CH CL CN CO CR CY CZ DE DK DZ EC EE EG ES FI FR GB GE GR GT HN HR HU ID IE IL IN IQ IR IS IT JP KG KP KR KZ LB LT LU LV LY MA MD ME MG MK MN MX MY NI NL NO NP NZ PA PE PH PK PL PT RO RS RU SE SI SK SY TH TJ TM TN TR UA US UZ VE VN ZA TW'.split(' '),maps={world:{l:-170,t:82,dx:2.14286,dy:2.12121,w:168,h:66,s:'#I33%>#Bu&#&u)#2u(#n3%#&3(#%30%@#2j,#Fu*#f3*#%3%#%32#(%?#4j%#;u&#2u-#b3+#%3%#&3/#/%7#Iu(#0u2#1u&#Q3/#%3)#%3-#-%5#Iu&#*u&#%u@#)u*#=Á.#*3&#)3-#&3(#%3/#+%4#8j+#0u%#)uR#*u%#/Á13A#&3+#*%1#9j&v&C(u*#&u%#%ug#)Á23A#(3,#(%.#*R*#1j&v(C(us#&Á13>#%3(#%3%#%3)#+%+#-R(#0j(v(C*um#,Á13;#,3(#&3%#,%)#;j(v(#%C*uk#/Á,#(Á%3:#-3)#&3%#-%%#=j(v(#&C%@%ud#&u(#5Á(#-Á%39#+3-#?E&#*=&v(#%]&@%u[#,u(#5Á&#1Á%3=#%3/#>E(#)=&v&#&Z&2(uX#-u(#D3>#%30#;M&E(#&i%;(q)2)u3X-u96&u-#+u&#G3I#=E(D%/%;):%q)À%2%À&u-X&u&X/u-e&u-6)u,#+u%#I3D#&3&#>D*;&:(q&À-u(X86%e16,u,#PÁ731#&3&#=D*4%+(K(s&a%À)u*X56)e16-u&#%u%#QÁ93*Á&3(#BD)S(J%.%t%s)#&u%#%u*#%X(Â%X/6+e.6.u&#&T%#QÁ93%Á*#BB)D&#(S&#%.%(%t%0(#*F&u&#%X(Â)X,6-e*60u%#(T&#PÁ?#Cr%B)#(S%#&S&(%G&~.)%-&#%|)Â(X%U(6=V&#)T&#RÁ;#Er%B(#,S%#&G(~-Q&#&|+Â%{(6:#(V%#*T&#RÁ;#FB&#%>)}&#,~)y(P%Q-|%&)p&6:#&W&#(T&#TÁ9#G_&>*}&#0y&P(Q,&*p%O&69#&W%#%T)#Wf%Á5#G_(>+^(#&^&#)%(P(Q,&)p&O&69#)T%#Zf+Á0#G_&>,^,A*%(P(Q+&&p)O(68#bf,Á%#,Á%#E_&>.^,A*%+#%Q+p(O+k&6%%%6%O%%%60#cf,#,Á%#D_&%&>-^,A*%,#&%%Q&p)O-%&O&%%6/#df%#%f*#L_%%*>,^+A*#%%/#)O/%*6-#%Æ%#ff)#)f%#(%&#A%->)%+^&%5#*O.#%%+Ä%6(#jf*#&f&#+%&#?%.>%%4#%%-#,O+#)%&z%%&Ä%#%6%#mf*H%#H%@#%%+#-O*#*%&z(%%#+o&#kH&I&#E%A#%%)#0O(#-z(%&#*o%#nI%h&#D%D#2O(#-%%z%%(Ä%#)o(#m8%#)7&Ã)%%#:%E#1O&#-%%#%%&Ä%#+o&#n8%m&7(Ã*#;%D#1O%%%#-z%#/o&#q7)Ã)%&#:%B#4%%#-g%#/o%#q7*Ã(%(D%#9%%#+%9#;L%#%g&#)%%g&#t7*Ã%1(%%1(#B%6#=L(g%#(g&L&#s?%7)1.#B%5#?L(#&L,#p?(n%7&11#>%5#AL(#%L)#%L&#(L)#in%?%n(15#;%3#CL&#+L&#)L)%&#(%%#bn)17#;%2#DL&#3L%%*#dn(17#;%2#GL*#%L%%%#*L%%)#fn(1&%%13#;%2#X%&#)%%#_n)%(11#=%2#P,(#&,%#jn(%)1/#>%2#(c&#I,*#&,&#jn&%*1.#>%2#&c(#H,,#%,(#.%%#_5%%*1.#>%0#)c&#H,1#j5%%*1.#>%0#)c&#E,5#i5&*(%&1,#@%,Å%%&#(c(#D,7#h5%**%&1(#C%+Å&%%#*c%#E,8#g5%*,1(#C%(Å+#K,8#g5%*+1(#EÅ*%%Å%#M,7#g*+%&1&#FÅ*#N,7#g5%**%(#GÅ)#O,)#*,-#g5%*,#Ã,,#/l%#Z5%*,#Å,)#1l%#Y5%**#Õ#&l%#Y5%*(#Ë,&#/l&#Y5&*(#Õ#%l&#Z5&*&#Õ#%l&#[5%*(#Õ#_5%*&#Õ#a5(*%#Õ#b5%*&#Õ#Õ#o'},europe:{l:-25,t:70.5,dx:0.55952,dy:0.37245,w:168,h:98,s:'#|j5#Wu&#3u(%*#qj&#%j1C&j)#Yu(#0u)%&#rj4C+j(u)#Vu,#*u)#sj,C&j,C+u1#;u(#8u.#)u&#oj(#&j*v%C(j*C+u4#9u&#+u&#,u(#&u1#rj+v&j&v)C0u6#/u)#.u*#&u=#%u%#lj%#(j*v.C0u8#-u)#+uH#oj(v2C0u9#*u(#*uK#oj(v2C0u9#*u(#)uL#mj*v2C/u;#*u(#&uM#lj*v3C/u,#&u1#+uR#(R(#-R)#Xj)v4C0u-#*u*#(uW#&R*#%R0#Vj)v6C/u.#/uY#%R&#%R5#Tj*v2#+C-u.#.uZ#)R5#Tj)v2#,C-u.#(u&#)uZ#)R5#Rj*v3#*C/u.#(u)#&uZ#*R2#Sj,v2#)C1u/#&ua#)R1#Tj+v3#)C2u0#&u_#-R*#Uj,v3#)C3um#cj,v2#)C6ul#aj/v0#*C7uk#^j1v/#*C7ul#F%%#:j2v.#,C5um#[j3v.#,C4un#]j3v-#,C3uo#[j3v.#,C2up#PE%#0j2v/#+C1uq#PE%#0j2v0#&%%#(C,#*up#]j1v2#,C%#.up#]j1v1#/@*#%@%uq#ME%#4j-#%j&v1#.@,ur#]j,#)v0#.@.ur#GE%#%E)#5j*#*v/#.@&#%@,ur#FE%#&E(#8j&#+v/#2@+ur#HE,#?v-#(v&#*]%#(])@&ur#GE-#:=&#&v-#(v%#*](#&]+ur#HE,#7=)#)v-#-]0ur#GE,#8=*#(v-#,]2uq#HE+#8=*#(v+#.]%Z,]*uq#GE-#7=)#&=&v(#1Z.]&2+um#HE%#%E+#7=,#%v&#1Z/2-ul#DM&E&#%E,#7=)#%=&#)=%#.u(Z,2.ujX&#CM&E)#(E*#6;(#&=%#.q(#&u*Z+2.ufX+#AM)E)#%%%#%E+#5;*#%;(#)q2Z)20ubX.#AM,#*E+#4;/q624uZX3#AM,#*E+#1;2q625uYX3#BM+#(E-#.i(;2q625uZX2#BM+#(E0#*i);2q623uZX4#AM,#(E0#*i);3q424uZX4#@M+#)E1#)i*;3q523À)uUX5#AM(#+E0#)i);5q52%À*2+À,uUX4#LE.#(/%i%/&i&;5q4À8uBX,u2X3#KE.#&D%/+;4:&q5À9u?X.u(X)u*X3#JE(#-D(/+;1:+q3À9u>XJ#IE%#0D*/);/:/q0À?u6X%u&XJ#SD-/&[%;0:0q-ÀBu4XM#OD&#&D0;0:0x%q+ÀEu1XN#PD5;/:.x-ÀEu1XN#KD(#%D7;/:&+)x/ÀEu1XN#JD=;.+,x+K)À-a&À:u1XN#KD:;/+,K%x&K-s&À(s&a)À8u2XM#MD8;&4%;*+.K.s/a(À5u7XK#ND64*+1K/s/a(À5u8XJ#OD44,+&S&+,K.s1a(À2#&u8X(#&X%#%XC#OD44+S,+&w(K.s1a(À&#%À,#)u9X%#+XC#PD44&S%4%S-w)J&K+s3a%À(#(À(u%À%#+u8#,XC#PD4S1w(J,t(s2a%À&#+u(#*u8#-XC#QD3S/#&J/t(s2À&s%#*uA#,X0Â&X7#PD4S/#&J).+t)s4#,u(#(u7#,X.Â+X6#PD4S/#)J&.+t*s1#-u&#+u5#,X/Â-X4#PD4S(#%S+#)J(.*t+s0#7u4#+X/Â.X3#PD5S%#)S*#)J&.+t*0%s*0)s%#8u4#+X.Â/X2#DB+#%B&#(D4#+S+#*J%.)t+00#9F%u2#+X.Â5X,#BB3D.#)D%#,S,#)J&.&b&t+0.#;F)u.#,X-Â6X+#BB5D+#0D%#&S+#+.&b(t)0/#=F*u,#-X,Â7X*#CB8D&B%#.D&#(S+#,b%(&t)0.#?F,u*#-X+Â(|(Â1X*#Cr%B:#.D&#)S+#,((d(0/#.~(#1F-u)#,X%|%#%|%X(Â&|*Â0X*#Cr)B6#/D&#*S+#+(&d*0+~(#,~,#/F--&u&-%#+|%#&|&X&Â%|+Â1X)#Cr)B4#9S+#*(&d)G,~*#)~/#,~)F(-&F%-*#.|0Â0X)#Cr(B3#2S(#-S+#(((d%G+#%G&~&#(~@)(-,#+|%#&|3Â/X%Â%#Cr)B2#2S(#.S+#&((G+#)~%#(~A)(--#*|6Â1#Cr(B2#4S&#/S(#%S&#&(&G(#%G&#(~F))-+#+|6Â1#Br)B2#)B&#.S&#0S%#+(%G*#*~G)(-+#,|6Â/{%#Br)B1#+B%#.S&#0S&#+G*#*G%~FQ%-%)&-%Q&-&#,|7Â,{(#Br)B2#4S%#1S&#+G+#)G%~FQ&-%)%Q(-%#.|7Â,{&#Br)B2#BS%#,G,#)~FQ,-%#.|9Â*{&#Cr(B1#BS&#,G%#%G*#(G%~FQ-#.|:Â*{%#Cr(B1#=S+#.G+#*~EQ-#.|&Q*|5Â({%#Cr&B1#>S*#0G)#+~EQ/#,|%Q-|3Â&{&#Cr&B0#8}&#+S(#0G(#,~AP*Q/#+Q/|/&*{%&%#GB-#.>)#%>*})#,S%#1G&#-~7y&~&y)P*Q0#(Q2|-&-#GB(#/>3})#G~&#(~)#(~%y.P+QC|+&-#HB%#/>4})#DG%#-~%#*~%y-P-QB|*&.#H_%#->6})#Sy/P-QA|(&0#H_&#+>7}*#;G)#19(#(y.P.QA&&|%&0#G_->8})#?G%#19(#)y.P.QA&3#G_->7}*#SY%y-P-QA&4#F_.>6}*#SY&y,P.QA&4'},mexico:{l:-119,t:33.5,dx:0.20238,dy:0.20408,w:168,h:98,s:'#&Á%#)ÁÕÁ[#-ÁÕÁZ#-ÁÕÁZ#-ÁÕÁZ#.Á)f-ÁÕÁM#.f3ÁÕÁK#/f5ÁÕÁH#0f7ÁÕÁE#0f;Á9f.ÁÓ#1f.#&f1Á7f/ÁÒ#1f.#+f1Á3f0ÁÑ#2f-#-fKÁÏ#2f-#-fLÁÎ#3f,#-fNÁÌ#4f,#-fNÁË#4f,#-fNÁp#%Á*#(Á&#%Á(#*Á+#5f+#.fNÁo#&Á%#9Á(#5f,#-fNÁs#9Á&#5f-#-fNÁ.f+ÁL#(Á*#%Á1#9Á&#7f,#&f%#)fOÁ,f-ÁE#%Á&#3Á.#Qf+#%f%#*fPÁ*f.ÁD#7Á+#%Á)#=f%#6f+#%f%#(fSÁ&f0ÁB#BÁ&#Pf+#)fcÁ@#rf+#+faÁ=#uf+#+f_Á8#sf%#*f+#,f_Á7#sf%#*f,#,f_Á5#yf-#.f]Á3#xf1#.f^Á0#zf1#.f]Á0#{f1#-f^Á/#}f0#.f[Á/#Àf.#/fZÁ/#Ãf-#/fYÁ.#Äf,#0fXÁ.#Æf+#/f[Á,#Æf*#.faÁ)#Çf)#.fe#Çf*#.fd#Çf+#0f_#Èf+#1f^#Çf.#0f[#Èf-#2fZ#Êf+#2fZ#Ìf)#4fX#Íf)#%f%#2fV#Ðf*#3fT#Ñf*#3fS#Óf)#3fR#Óf)#3fR#Ôf(#4fQ#Ôf&#6fP#Õ#8fO#Õ#9fN#Õ#:fM#Õ#:fM#Õ#:fM#Õ#;fM#Õ#:fN#Qf*#&f%#vfM#Nf1#ufM#If6#tfN#Hf7#tfO#Gf6#ufP#Ff5#%f%#sfR#Ef5#%f%#sfR#Ef4#wfR#Df4#xfR#Bf4#zfQ#Bf5#yfR#@f5#}fP#>f6#ÀfN#;f8#ÁfQ#2f(#(f4#%f&#ÂfR#.f*#&f5#%f&#ÃfQ#)f@%(#Èfn%(#Íff%*#ÏfZH.%*#ÐfYH.%*#ÒfWH.%*#ÔfTH/%*#Õ#&fRH.%*#Õ#*fQH,%*#Õ#-fOH+%)#Õ#0f6#%f:H+%(#Õ#3f2#,f0H1%&#Õ#8f+#0f.H6#&I)#)I,#Õ#7f,H8I5#Õ#9f*H6I7#Õ#:f(H6I8#Õ#;f(H4I9#Õ#=f%H4I:#Õ#>H4I:#Õ#?H2%%I9h%#Õ#@H0%)I6h&#Õ#BH-%+I4h(#Õ#HH%%1I,h+#Õ#J%/I*h.'},america:{l:-168,t:72,dx:0.69048,dy:0.47959,w:168,h:98,s:'#g3+#&3:#,3)#&3(#*3=#A%*#5Á%#U3(#*39#-3%#(3*#*3@#?%%#%%%#1Á0#W3:#/3+#*3C#;%&#0Á8#C3%#63(#%35#,3-#*3B#9%)#,ÁE#33-#&3%#&3&#,3=#)3%#&3+#/3*#%3(#&34#7%)#,ÁF3)#)3=#*3:#)3*#&3+#+3*#*3%#%35#7%&#)ÁJ3L#&3.#%3%#%3*#(3+#%3+#%3(#)3+#+32#?ÁK3M#-3+#.3(#(3.#(3+#.3%#%30#8%&#)ÁI3L#+3%#(3,#+3)#%30#%3-#+3+#%31#5%&#+ÁG3i#%30#&3-#*3(#)32#3%(#,ÁF3~#235#1%&#)Á&#(ÁD3|#237#1%&#%ÁL3x#%3&#33/#&3*#2%&ÁM3s#%3+#43/#(3(#4%%#&ÁK3v#%3*#,36#(3%#5%%#(Á*#&ÁC3v#%3,#*38#CÁC3t#(3-#130#CÁC3q#*3%#%3(#(3&#130#=ÁH3q#73%#.3*#&3(#;ÁI3o#13&#63%#%3)#>ÁJ3n#23%#)3&#%3-#+3)#=ÁJ3m#83%#&3.#/3%#:ÁJ3l#>3.#FÁ8#%Á*#&Á-3l#=32#@Á&#&Á7#%Á+#(Á+3k#?31#+3%#9Á%#(Á%#&Á2#%Á)#1Á)3g#?31#+3&#@Á0#(Á&#6Á&3&Á&3b#>32#*3(#@Á&#%Á.#;Á+3c#;33#(3*#EÁ*#&Á%#;Á*3c#:3=#DÁ)#&Á%#>Á*3b#=3;#BÁ(#&Á(#>Á(#%Á%3c#;3;#AÁ(#)Á%#@Á*3f#73=#>Á(#HÁ*3g#13%#(3;#=Á)#KÁ*3f#03%#(3>#9Á(#MÁ*3i#03?#6Á(#PÁ*3m#*3C#4Á%#V3n#)3F#c3%#&3n#*3E#.Á%#W3%#&3n#*3G#a3&#(3n#(3H#a3%#(3m#)3H#g3l#(3H#g3m#%3I#g3Î#&3&#f3&#%3Ê#(3&#h3Ã#(3%#%3(#)3&#i3À#)3(#+3)#j3(#%3x#&3&#(3&#*3,#h3(ÁO3K#&3*#-3-#iÁU3N#-3-#iÁ]3G#,3/#hÁ_3D#33%#%3&#hÁa3;Á(3+#)3%#.3&#iÁa3:Á(3-#&3%#tÁb38Á)3-#%3&#tÁc37Á*3.#tÁe30Á0#&3*#vÁe3/Á0#&3)#xÁe3.Á/#)3(#yÁe3*Á2#ÂÁe3*Á1#ÃÁd3*Á2#ÃÁd3&Á5#ÃÁw#ÂÁt#ÅÁr#ÇÁq#ÉÁp#ÉÁo#ÊÁo#ËÁn#ÌÁl#ÍÁk#ÏÁj#ÏÁk#ÎÁk#ÏÁi#ÐÁi#ÒÁe#Õ#%Áb#Õ#(Á_#Õ#)Á^#Õ#+f)ÁW#Õ#,f+ÁT#Õ#-f(#%f)Á)f)ÁJ#Õ#.f&#&f1ÁI#Õ#.f&#(f0ÁI#Õ#.f(#&f1Á;#*Á,#Õ#/f(#%f1Á&f(Á/#&Á*#-Á)#Õ#0f&#%f7Á-#6Á(#Õ#1f&#%f6Á,#7Á)#Õ#0f&#&f5Á*#9Á)#Õ#/f(#(f5Á)#9Á)#Õ#0f(#(f4Á(#;Á(#Õ#1f(#&f5Á&#;Á)#%%%#Õ#/f&#(f5Á&#;Á&#Õ#3f%#(f7#;Á&#Õ#3f&#(f5#>Á%#O'},
  asia:{l:92,t:55,dx:0.36905,dy:0.40816,w:168,h:98,s:'uÕu/#*u&#QuÕu2#5u%#DuÕu2#%u&#&u*#+u%#DuÕu>#*u%#Duv61uR#%u)#Cut65uP#%u)#Cuv64uT#Cu7e&ub65uS#Cu6e-uY67uM#&u)#Cu5e1uU69uK#)u)#Be(u2e1uT6;uJ#)u)#Be,u/e2u)e+uH6;uJ#)u*#Ae2u&eBu4e.u*6>uJ#)u*#AeRu0e06HuE#*u+#@ei6LuB#)u(#Dei6Nu@#)u(#Deh6Ou-6&u4#+u%#Eeh6*e(6Gu*6+u2#,u%#Eer6Ou2#,u(#Des6Mu1#.u)#Cen6)e%6Mu1#.u*#Bej6Uu1#/u%#Fei6Vu0#Fu%#0ee6%e%6Wu0#1T%#6u%#36(eY6&e)6Uu3#3T&#2u&#56+eU6[u3#4T(#0u%#76.eR6[u2#4T,#*u%#:6/eR6Zu1#5T/#>6/eP6]u/#4T%#&T0#=61eL6_u%#&u*#6T1#?6?e=6]V&u&#>T/#B6Be06fV(#@T&#*T&#C6He&6fV*#AT(#I6ÆV.#DT&#H6ÅV/#CT(#H6v#)6-V0#CT*#G6t#*6,V0#ET*#G6r#+6*#(V.#GT+#F6r#+6&#-V+#HT*#G6n#.6&#.V-#ET+#G6n#8V.W%#DT*#H6q#5V+W*#?T%#&T*#I6q#)6&#3W-#@T+#I6r#%6-#0W,#9T%#(T-#I6y#1W.#8T%#%T.#J6v#4W.#7T1#J6u#6W-#6T2#J6t#6W.#2T(#%T2#J6r#8W-#.T7#%T&#K6r#8W*#/T2#%T)#%T%#N6t#6W&#0T.#&T)#U6u#BT&#%T%#%T+#%T(#V6v#?T*#%T+#(T%#W6v#>T+#&T&#_6v#>T+#&T%#a6x#=T)#e6y#;T)#e6x#>T(#e6y#>T%#f6x#Á6v#Ã6z#~6y#À6+O*6m#Á6)O-6l#Á6(O0%&6h#:T%#j6%O2%(6e#ÃO2%*6d#ÃO/%-6c#ÄO.%.6b#:T%#nO-%/6a#ÆO-%/6a#ÆO,%/6b#Æ%%O+%.6a#+Æ&#À%%O+%-6a#+Æ(#ÀO+%.6_#+Æ)#ÀO)%36Y#,Æ)#Á%%O(%46V#.Æ)#Á%%O&%664Ä&6C#/Æ)#Á%%O&%66-Ä%6%Ä/6:#5Æ&#Â%&O%%66+%&Ä167#Õ#&%;6)%(Ä162#%6%#Õ#)%?6&%(Ä2#*6(#Õ#.%DÄ&%%Ä-#,6&#Õ#0%GÄ+#-6&#Õ#1%7z(%1Ä)#/6&#Õ#2%3z*%0Ä)#-6*#Õ#2%1z.%-Ä*#,6+#Õ#3%0z.%.Ä(#-6*#Õ#5%.z/%0Ä&#,6)#Bo(#È%.z.%&z%%&z(%)Ä&#Lo*#Æ%.z-%&z-%(Ä(#Ko*#Æ%/z7%)Ä%#Ko+#Ä%,#%%)z6%)Ä(#Io+#Ä%+#(%(z6%*Ä(#Ho*#Å%)#*%(z7%+Ä&#Eo+#Ï%(z8%*Ä(#Eo)#Ñ%%z9%*Ä)#Do)#Á'},
- newzealand:{l:154,t:-33.4,dx:0.22619,dy:0.15102,w:168,h:98,s:'#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#ol%#Õ#Õ#Õ#1l%#Õ#dl&#Õ#bl)#Õ#_l*#Õ#^l*#Õ#_l*#Õ#^l*#Õ#_l)#Õ#al(#Õ#al)#&l%#Õ#^l&#Õ#bl&#Õ#bl&#(l%#Õ#]l&#(l%#Õ#^l(#%l&#Õ#]l(#%l&#Õ#]l+#Õ#^l*#Õ#^l+#-l%#Õ#Sl,#+l(#Õ#Rl-#)l)#Õ#Rl5#Õ#Rl5#Õ#Ql6#Õ#Ql6#Õ#Ql5#Õ#Rl4#Õ#Rl5#Õ#Pl7#Õ#Ol4#Õ#Sl4#Õ#Tl3#Õ#Vl1#Õ#Wl0#Õ#Yl.#Õ#Yl-#Õ#[l,#Õ#[l+#Õ#Pl%#0l*#Õ#Pl&#/l+#Õ#Ol)#.l+#Õ#Ol)#(l(#&l+#Õ#Pl)#&l)#%l,#Õ#Pl.#(l*#Õ#Pl/#*l&#Õ#Ql/#Õ#Vl2#Õ#Ul1#Õ#Vl0#Õ#Vl1#Õ#Vl0#Õ#Wl0#Õ#Vl0#Õ#Vl1#Õ#Ul1#Õ#Ul1#Õ#Ul1#Õ#Ul2#Õ#Tl3#Õ#Rl7#Rl&#Ðl3#Xl%#Îl4#Yl%#Íl3#Õ#Sl4#Õ#Rl4#Õ#Rl5#Õ#Ql6#Õ#Pl7#Õ#Pl6#Õ#Pl7#Õ#Pl7#Õ#Ol7#Õ#Pl7#Õ#Ol8#Õ#Pl5#Õ#Rl5#Õ#Wl/#Õ#Zl,#Õ#_l&#Õ#[l%#Õ#cl&#Õ#al(#Õ#al%#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#I'}};
+ newzealand:{l:154,t:-33.4,dx:0.22619,dy:0.15102,w:168,h:98,s:'#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#ol%#Õ#Õ#Õ#1l%#Õ#dl&#Õ#bl)#Õ#_l*#Õ#^l*#Õ#_l*#Õ#^l*#Õ#_l)#Õ#al(#Õ#al)#&l%#Õ#^l&#Õ#bl&#Õ#bl&#(l%#Õ#]l&#(l%#Õ#^l(#%l&#Õ#]l(#%l&#Õ#]l+#Õ#^l*#Õ#^l+#-l%#Õ#Sl,#+l(#Õ#Rl-#)l)#Õ#Rl5#Õ#Rl5#Õ#Ql6#Õ#Ql6#Õ#Ql5#Õ#Rl4#Õ#Rl5#Õ#Pl7#Õ#Ol4#Õ#Sl4#Õ#Tl3#Õ#Vl1#Õ#Wl0#Õ#Yl.#Õ#Yl-#Õ#[l,#Õ#[l+#Õ#Pl%#0l*#Õ#Pl&#/l+#Õ#Ol)#.l+#Õ#Ol)#(l(#&l+#Õ#Pl)#&l)#%l,#Õ#Pl.#(l*#Õ#Pl/#*l&#Õ#Ql/#Õ#Vl2#Õ#Ul1#Õ#Vl0#Õ#Vl1#Õ#Vl0#Õ#Wl0#Õ#Vl0#Õ#Vl1#Õ#Ul1#Õ#Ul1#Õ#Ul1#Õ#Ul2#Õ#Tl3#Õ#Rl7#Rl&#Ðl3#Xl%#Îl4#Yl%#Íl3#Õ#Sl4#Õ#Rl4#Õ#Rl5#Õ#Ql6#Õ#Pl7#Õ#Pl6#Õ#Pl7#Õ#Pl7#Õ#Ol7#Õ#Pl7#Õ#Ol8#Õ#Pl5#Õ#Rl5#Õ#Wl/#Õ#Zl,#Õ#_l&#Õ#[l%#Õ#cl&#Õ#al(#Õ#al%#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#I'},
+ southafrica:{l:8,t:-17,dx:0.2619,dy:0.22449,w:168,h:98,s:'#3%Ð#:c:#=%Î#;c:#>%Ì#>c;#=%Ë#?c;#=%Ê#@c:#?%È#Ac:#?%Ç#Cc9#@%Æ#Cc9#A%Ã#Ec8#B%Â#Fc8#C%À#Hc7#C%~#Ic6#E%|#Jc6#E%{#Kc6#F%z#Jc6#G%z#Jc6#G%{#Hc7#H%z#Hc7#H%{#Gc6#J%z#Ec8#J%z#Ec8#K%y#Ec8#L%y#Cc8#M%aÅ)%9#Cc8#N%]Å/%5#Dc7#N%ZÅ1%5#Dc6#N%ZÅ2%5#Dc6#O%YÅ3%4#Ec5#O%WÅ5%4#Ec5#O%VÅ6%4#Ec4#P%UÅ8%3#Ec4#P%UÅ8%3#Ec4#P%UÅ8%3#Ec3#Q%TÅ:%1#Gc2#R%QÅ=%0#Hc2#R%9Å%%:Å>%-#Kc1#S%9Å%%:Å>%*#Pc-#U%9Å&%.Å(%,Å?%)#Sc(#X%9Å&%.Å)%+Å>%)#Ì%9Å(%,ÅG%%Å%%(#Í%9Å(%,ÅF%+#Î%8Å&%,ÅF%-#Í%8Å&%+ÅG%-#Í%8Å&%*ÅH%-#Í%8ÅP%(Å)#Î%7ÅQ%&Å)#Î%7ÅV#Ð%6ÅV#Ð%6ÅV#Ñ%)Å%%0ÅV#Ò%(Å&%/ÅV#Ó%%Å(%-ÅW#ÕÅ)%+ÅH%(Å1#Õ#%ÅP%+Å/#Õ#(ÅN%-Å-#Õ#)ÅN%-Å,#Õ#*ÅM%-Å,#Õ#,ÅL%-Å,#Õ#,ÅM%*Å-#Õ#-ÅM%(Å/#Õ#.ÅM%&Å.#Õ#/ÅX#Õ#0ÅV#Õ#1ÅU#Õ#3ÅS#Õ#5ÅQ#Õ#6ÅP#Õ#7ÅO#Õ#8ÅN#Õ#9ÅM#Õ#9ÅM#Õ#:ÅL#Õ#;ÅK#Õ#>ÅH#Õ#AÅE#Õ#CÅB#Õ#EÅ%#%Å2#.Å%#Õ#LÅ/#Õ#YÅ)#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#Õ#q'},
+ australia:{l:112,t:-10,dx:0.40476,dy:0.38776,w:168,h:98,s:'#9L&#+L(#c%*#Õ#c%%#A%&#Õ#0,%#Õ#C,(#%,&#=,&#Õ#C,(#(,&#:,&#Õ#E,%#&,.#%,%#1,)#Õ#C,4#1,*#Õ#A,5#1,*#Õ#A,4#2,*#Õ#@,5#2,*#Õ#6,(#*,5#%,%#1,*#Õ#4,+#),4#4,-#Õ#1,.#%,4#4,.#Õ#.,B#3,.#[%%#g,D#1,.#[%%#g,F#.,0#[%%#c,J#-,0#]%%#B%&#@,&#%,K#+,0#y%)#?,P#),2#Õ#%,R#%,3#^%%#;%&#C,c#u%)#B,d#Ô,e#Ó,g#Ñ,j#Í,m#È,s#L%%#W,x#L%&#U,z#L%&#)%%#M,|#M%(#)%%#J,~#N%&#K,Â#O%&#J,Å#t,Å#t,Å#t,Æ#r,É#q,È#q,É#q,Ê#m,%#%,Ê#m,Ì#m,Ì#n,Ë#o,Ê#o,Ë#n,Ë#o,Ê#o,Ê#p,È#q,È#q,È#q,È#r,Ç#r,Æ#t,Å#t,F#-,Z#t,C#5,T#u,>#;,S#u,:#?,-#%,H#w,:#@,,#%,H#u,;#B,)#&,H#v,1#L,(#(,H#x,-#N,&#),%#%,E#]l%#B,)#U,&#%,E#^l&#x,D#_l(#s,(#(,B#al(#y,@#cl&#z,?#dl%#y,@#dl&#%l%#w,?#el(#x,=#fl)#(l&#t,5#kl.#w,)#&,+#ll.#Á,%#ml.#Õ#Wl.#Õ#[l,#É,%#jl)#Ê,%#jl)#Â,&#*,%#dl&#*l(#Ã,.#bl+#%l(#Ä,.#bl+#&l%#Æ,-#al+#Ê,,#al,#Ê,,#_l,#Ì,+#^l,#Î,(#^l-#Õ#Xl.#%l%#Õ#Ul.#Õ#Xl.#Õ#Xl/#Õ#Wl/#Õ#Xl/#Õ#Yl-#Õ#^l%#%l%#Õ#^l&#Õ#Õ#Õ#O'},
+ tropics:{l:-122,t:34,dx:0.41667,dy:0.42857,w:168,h:98,s:'#-ÁÉ#sÁÅ#tÁÄ#vf+Áz#xf-Áw#zf0Á.f*Ád#{f)#)f7Ác#|f)#(f8Áa#~f(#)f8Áa#}f(#)f9ÁK#-Á(#&Á+#~f)#(f9Á(f)Á5#,Á*#4Á*#Àf)#&fBÁ3#2Á%#4Á*#Áf&#(fBÁ0#EÁ*#Áf(#(fAÁ.#GÁ+#}f+#)f@Á,#HÁ+#~f+#)f@Á*#IÁ+#Àf*#*f?Á*#JÁ+#Âf(#*f?Á)#KÁ*#+%%#{f(#)fAÁ(#JÁ*#Äf&#)fD#LÁ&#Äf)#*fA#MÁ&#Äf)#+f@#T%%#Àf&#,f?#T%%#Âf&#,f;#V%%#Âf&#,f:#Õ#Df&#-f9#J%+#Ôf8#G%0#Òf8#F%(#(%/#Îf9#H%%#,%+#Îf8#8f,#8%*#Ìf9#5f-#:%+#*%%#Ãf:#4f.#=%,#Æf;#3f-#>%-#Æf;#2f-#H%-#|f:#2f-#I%.#|f9#/f/#J%/#{f;#&f1%%f%#=%)#*%0#&%&#&%)#xfF%(#>%)#0%%#/%&#{f?H*%&#Õ#Df=H*%&#Õ#Gf:H)%&#Õ#Jf8H(%%#hD&#zf(#*f)H.I/#Õ#Lf(H-I1#[%%#Åf&H,I2h%#Õ#LH-I/h)#[D%#ÇH)%(I-h*#Õ#R%*I(h-#Õ#U%&#%I%h-#Õ#Yh.#Õ#Zh-#B7&#Õ#=h,#A7(#&Ã%#Õ#:h+#?7(#)Ã(#Õ#98%h)#:7+Ã&#%Ã,#Õ#78+#87+Ã0#(Ã&#*Ã)#&%&#Õ8+#77,Ã&#%Ã4#%Ã+#&%%#Õ#&8+#67,Ã&#&Ã=#Õ#+8(m%#+m)#*7,Ã)#%Ã?#Õ#*8&m(#&m(#%m(#(7.ÃC#Õ#*8&m,#(m(71ÃD#Õ#,m)#*m&71ÃD%&#Õ#+m)#)m&71ÃB%*#Õ#,m%#+73ÃA%+#Õ#377Ã;%,#Õ#278Ã9%.#Õ#17>Ã4%5#Õ#*7=Ã5%6D&#Õ#&7=Ã61&%2D*#Õ7=Ã51(%2D+#Ô7=Ã41*%1D+#Ô7>Ã,1(Ã%1-%2D*#Ô7>Ã-1/%3D)1%#Ó7>Ã.1/%3D)1%#Ñ7AÃ-1/%01%%%D)1&#Ñ7BÃ-1/%-1/#Ð7;1,Ã,10%)13#Ð?%7:1,Ã*1E#Î?*791P#Î?+771Q#q?%#@?1721Q#q?&#??1n&701Q#q?&#>?2n(701P#Ì?2n)7/1P#Ì?1n+7.1P#Ì?0n,7.1P#Í?-n57&1P#Î?*n77%1Q#Ìn%?*n77&1Q#Ën&?)n97%1Q#Ën&?)n71T#Ën)?&n41W#Ën91X#Ìn81X#Ën81Y#Ín61Y#În41Z#Ïn21[#Ïn31Z'}};
 const EU_WEST='GB IE FR BE NL LU DE CH AT',EU_MID='PL CZ SK HU SI',EU_SOUTH='HR BA RS ME XK AL MK GR BG RO MD',BALTIC='EE LV LT',FAR_EAST='CN MN KP KR JP';
 // scientific name, size, food, trend, where that trend was measured, what is known about numbers, native home, a note, and the map:
 // [countries, south, north, west, east] with the limits left out where a whole country counts, ['~',...] for coasts and ['@',lat,lon] for a single spot.
@@ -1441,7 +1822,25 @@ Object.assign(redList,{
  'Bull trout':['VU','Bull trout','Red List, 1996','It waits until the stream drops below 9 degrees before it lays its eggs.','Do not build dams in streams. Fish need a clear way through.'],
  'American eel':['EN','American eel','Red List, 2023','It can breathe through its skin, and wriggle over wet grass from pond to pond.','Old dams block its way. Taking them out lets eels get upstream.'],
  'Japanese eel':['EN','Japanese eel','Red List, 2020','It hatches far out in the Pacific Ocean, close to the time of the new moon.','People eat a lot of eels. Choosing something else leaves more wild.'],
- 'Longfin eel':['EN','New Zealand longfin','Red List, 2019','It can live for up to 100 years, and breeds just once, at the end of its life.','Young eels must get upstream. A ramp helps them past a pipe.']
+ 'Longfin eel':['EN','New Zealand longfin','Red List, 2019','It can live for up to 100 years, and breeds just once, at the end of its life.','Young eels must get upstream. A ramp helps them past a pipe.'],
+ 'Edible crab':['NE','Edible crab','No assessment yet','Its shell has a crinkled edge, like the crust of a pie. It can grow to 25 cm wide.','If you turn a stone over, put it back just as it was.'],
+ 'Velvet crab':['NE','Velvet swimming crab','No assessment yet','Its back legs are flat, like paddles. Its eyes are bright red, and its shell feels soft.','Look with your eyes, not your hands. It is quick, and it pinches.'],
+ 'Sally Lightfoot':['NE','Sally Lightfoot crab','No assessment yet','Young ones are dark, with red spots. The spots grow with every new shell.','Take your litter home from the beach, on every shore.'],
+ 'Snakelocks anemone':['NE','Snakelocks anemone','No assessment yet','Tiny algae live inside it and make food from sunlight, so it likes the sunniest pools.','It can sting, so keep your fingers out of its pool.'],
+ 'Dahlia anemone':['NE','Dahlia anemone','No assessment yet','Bits of shell and gravel stick to it. Closed up, it looks like a small heap of stones.','Watch where you step at low tide. That heap may be alive.'],
+ 'Starlet anemone':['VU','Starlet sea anemone','Red List, 1996','It sits in soft mud with only its tentacles showing. Most are shorter than a fingernail.','It needs quiet, salty lagoons. They are worth looking after.'],
+ 'Tompot blenny':['LC','Tompot blenny','Red List, 2011','Two branching tentacles stand on its head. Divers know each one by the marks on its face.','If you dive or snorkel, look into cracks and take only photos.'],
+ 'Montagu\'s blenny':['LC','Montagu\'s blenny','Red List, 2014','It is shorter than a finger, and bites off the feet that barnacles put out to feed.','Step on bare rock, not on barnacles. They are alive too.'],
+ 'Butterfly blenny':['LC','Butterfly blenny','Red List, 2014','A dark spot with a pale ring sits on its tall fin, like an eye.','Leave big shells where they are. A fish may nest under one.'],
+ 'Cushion star':['NE','Cushion star','No assessment yet','It starts life as a male, and turns into a female as it grows bigger.','Turn stones back over. Its eggs are stuck to the underside.'],
+ 'Ochre star':['NE','Ochre star','No assessment yet','It can be purple, orange or brown, and may live for 20 years.','Leave starfish in the water. They do not last long out of it.'],
+ 'Sunflower star':['CR','Sunflower star','Red List, 2021','It starts with five arms and grows more, up to 24. It can be a metre across.','Scientists are raising young ones, and testing how to bring it back.'],
+ 'Pacific lumpsucker':['LC','Pacific spiny lumpsucker','Red List, 2024','It is about as big as a golf ball. Under blue light, its sucker glows green.','Keep beaches clean. Small fish live right beside the shore.'],
+ 'Spiny lumpsucker':['DD','Atlantic spiny lumpsucker','Europe, 2015','Rows of bony cones cover it, and it lives in very cold seas.','Nobody knows how it is doing. Studying cold seas will help.'],
+ 'Smooth lumpsucker':['NE','Smooth lumpsucker','No assessment yet','It eats jellyfish in the open sea, and comes to shallow, rocky places to lay its eggs.','Keep balloons and bags out of the sea. They look like jellyfish.'],
+ 'Knysna seahorse':['EN','Knysna seahorse','Red List, 2017','It lives in only three river mouths, all of them in South Africa.','What goes into a river ends up at its mouth. Keep rivers clean.'],
+ 'White\'s seahorse':['EN','White\'s seahorse','Red List, 2017','A pair meets every morning to dance, with their tails linked.','Divers sink small cages for it. They call them seahorse hotels.'],
+ 'Big-belly seahorse':['LC','Big-belly seahorse','Red List, 2017','It is one of the biggest seahorses, and can be 35 cm long.','Never buy a dried seahorse. They belong in the sea.']
 });
 Object.assign(nature,{
  'Garden spider':['Araneus diadematus','Females 10 to 18 mm long','Flying insects','down','in Switzerland','A search in 2019 found fewer than 1 for every 100 that lived in the same area last century.','Europe and Asia, as far as Japan','People also took it to North America.',[[EU_WEST+' DK IS ES PT IT UA BY TR GE AM AZ KP KR JP '+EU_MID+' '+EU_SOUTH+' '+BALTIC],['NO SE FI',0,66],['RU',42,62],['KZ',44],['CN',38,55]]],
@@ -1476,7 +1875,25 @@ Object.assign(nature,{
  'Bull trout':['Salvelinus confluentus','Often 30 to 50 cm long','Insects, tiny animals and fish','none','','Nobody has counted them all. The USA has listed it as threatened since 1999.','Cold rivers and lakes of western North America','',[['US',42.5,49,-124,-110],['CA',49,60,-135,-113]],'america'],
  'American eel':['Anguilla rostrata','Males to 45 cm, females to 1.2 m','Insects, worms, snails, frogs and fish','down','in North America','Far fewer are left than a few decades ago. Dams on rivers are one of the main reasons.','Rivers and coasts of eastern North America','Born far out in the Atlantic Ocean.',[['US',25,48,-98,-66],['CA',43,55,-80,-52],['~',25,55,-98,-52]],'america'],
  'Japanese eel':['Anguilla japonica','Males to 66 cm, females to 97 cm','Crabs, shrimps, insects and fish','down','in Japan','Japan caught over 230 tonnes of baby eels in 1963. Since 2010 it has been under 10 tonnes a year.','Rivers and coasts of eastern Asia','Born far out in the Pacific Ocean.',[['JP',30,43],['KR KP TW'],['CN',20,41,109,124],['~',21,42,109,143]],'asia'],
- 'Longfin eel':['Anguilla dieffenbachii','Males to 75 cm, females up to 2 m','Insects, snails, crayfish and fish','down','in New Zealand','New Zealand lists it as at risk, because its numbers are falling. Drained wetlands are one reason.','Rivers and lakes of New Zealand','People there also call it tuna.',[['NZ']],'newzealand']
+ 'Longfin eel':['Anguilla dieffenbachii','Males to 75 cm, females up to 2 m','Insects, snails, crayfish and fish','down','in New Zealand','New Zealand lists it as at risk, because its numbers are falling. Drained wetlands are one reason.','Rivers and lakes of New Zealand','People there also call it tuna.',[['NZ']],'newzealand'],
+ 'Edible crab':['Cancer pagurus','Shell usually 15 cm wide, at most 25','Shellfish and other crabs','none','','Nobody has counted them all. Many are caught for food, and small ones must go back.','Northern Norway to the Canary Islands','',[['~',27,44,-19,-5.7],['~',43,62,-11,-1],['~',46,62,-6,9],['~',57,71.5,4,26]]],
+ 'Velvet crab':['Necora puber','Shell up to 10 cm wide','Small fish, prawns, worms and snails','none','','Nobody has counted them all. It is common on rocky British shores.','Norway to North Africa, and the Mediterranean','',[['~',24,62,-19,-0.5],['~',43,62,-3,9],['~',57,65,4,12],['~',35,45,-6,20]]],
+ 'Sally Lightfoot':['Grapsus grapsus','Shell 8 to 12 cm wide','Mostly algae','none','','Nobody has counted them all. It is easy to find on the Galapagos Islands.','Mexico to northern Peru, and the Galapagos','',[['~',18,32,-118,-103.5],['~',15.5,18.5,-105,-97],['~',12.5,16.6,-98,-87.6],['~',9.5,13,-88,-84.6],['~',7,9.6,-86,-80],['~',7,8.9,-82,-77.5],['~',-6,7.3,-82,-77],['~',-1.8,1,-92.5,-88.5]],'tropics'],
+ 'Snakelocks anemone':['Anemonia viridis','Body about 8 cm across','Small fish, prawns and sunlight','none','','Nobody has counted them all. It is common in sunny pools in south-west Britain.','Scotland to North Africa, and the Mediterranean','',[['~',50,58.5,-11,-3],['~',28,51,-19,1.5],['~',30,46,-6,36.5]]],
+ 'Dahlia anemone':['Urticina felina','Up to 15 cm across','Prawns, crabs and small fish','none','','Nobody has counted them all. It lives all round the British coast.','Cold seas of the North Atlantic and the Arctic','',[['~',46,62,-19,9.9],['~',57,71.5,4,45],['~',60,72,-55,-13],['~',43,62,-70,-52]]],
+ 'Starlet anemone':['Nematostella vectensis','Usually under 1.5 cm long','Water fleas, grubs and tiny snails','none','','Nobody has counted them all. It can split in two, so one can become many.','The east coast of North America','Also found in southern England.',[['~',29.5,45.5,-83,-60]],'america'],
+ 'Tompot blenny':['Parablennius gattorugine','Up to 30 cm long','Small animals from the sea bed','none','','Nobody has counted them all. One reef in Devon was watched for years, face by face.','Scotland to Morocco, and the Mediterranean','',[['~',50,58,-11,-3],['~',28,51,-17,1.5],['~',30,47,-6,42]]],
+ 'Montagu\'s blenny':['Coryphoblennius galerita','Up to 8 cm long','Barnacle feet and algae','none','','Nobody has counted them all. It lives high on rocky shores, in shallow pools.','Britain to North Africa, and the Mediterranean','',[['~',49,54,-11,-2],['~',21,49.5,-19,-0.5],['~',30,46,-6,36.5]]],
+ 'Butterfly blenny':['Blennius ocellaris','Up to 20 cm long','Small sea bed animals','none','','Nobody has counted them all. It lives deeper than most blennies, so few people meet it.','Southern Britain to Morocco, and the Mediterranean','',[['~',49.5,52,-11,1.5],['~',28,49.6,-17,0],['~',30,47,-6,42]]],
+ 'Cushion star':['Asterina gibbosa','Up to 5 cm across','Algae, and things that have died','none','','Nobody has counted them all. It is common under stones in south-west Britain.','Scotland to North Africa, and the Mediterranean','',[['~',50,58.5,-11,-3],['~',28,51,-19,1],['~',30,46,-6,36.5]]],
+ 'Ochre star':['Pisaster ochraceus','Arms 10 to 25 cm long','Mostly mussels','mix','','A disease struck many starfish from 2013. It has come back faster in the north than in the south.','Alaska to Baja California','',[['~',28,32.6,-118,-114.9],['~',32.5,61.5,-153,-117]],'america'],
+ 'Sunflower star':['Pycnopodia helianthoides','Up to 100 cm across','Sea urchins, snails and clams','down','on the Pacific coast','A disease struck from 2013. Divers and boats made over 61,000 counts, and about 90% had gone.','Alaska to Baja California','',[['~',51,61.5,-168,-150],['~',32.5,61.5,-153,-117],['~',28,32.6,-118,-114.9]],'america'],
+ 'Pacific lumpsucker':['Eumicrotremus orbis','Usually 2.5 to 7.5 cm long','Worms and small, slow animals','none','','Nobody has counted them all. It hides well, because it looks like a lump of weed.','Washington State to northern Japan','',[['~',46,62,-168,-122],['~',51,63,160,180],['~',41,56,136,162]],'america'],
+ 'Spiny lumpsucker':['Eumicrotremus spinosus','Up to about 13 cm long','Small shrimps and their kin','none','','Nobody has counted them all. We know very little about it.','The Arctic and the cold North Atlantic','',[['~',41.5,75,-82,-50],['~',60,78,-55,-13],['~',68,81,10,60]]],
+ 'Smooth lumpsucker':['Aptocyclus ventricosus','Up to about 40 cm long','Jellyfish and comb jellies','none','','Nobody has counted them all. It spends much of its life far out at sea.','Korea and Japan, round to western Canada','',[['~',51,65,-168,-127],['~',52,66,160,180],['~',35.5,60,128.8,162]],'asia'],
+ 'Knysna seahorse':['Hippocampus capensis','Often about 7 cm long','Tiny animals from the water','none','','One marina full of stone baskets had about 134 in 2018, and about 72 a year later.','Three river mouths in South Africa','Ring: Knysna, the best known one.',[['@',-34.05,23.05]],'southafrica'],
+ 'White\'s seahorse':['Hippocampus whitei','Up to 16 cm long','Mostly tiny shrimps and their kin','down','at Port Stephens','At two places there, numbers fell by 83% and 97% in six years. Young ones are now being released.','The coast of New South Wales, Australia','Ring: Port Stephens.',[['~',-36,-31,149.5,153.6],['@',-32.72,152.1]],'australia'],
+ 'Big-belly seahorse':['Hippocampus abdominalis','Up to 35 cm long','Tiny shrimps and their kin','none','','Nobody has counted them all. It is one of the biggest seahorses in the world.','South-east Australia and New Zealand','',[['~',-44,-33,137,151.5],['~',-47.8,-34,166,179]],'australia']
 });
 const trendInfo={up:['Rising','j'],down:['Falling','r'],same:['Steady','z'],mix:['Mixed news','c'],none:['Not known','c']};
 // The warden's notices: id, title, critter, releases needed, coins, gift, the habitat it must leave from.
@@ -1819,19 +2236,21 @@ function childOf(a,b){
 }
 // Chance of Moonlit young with none, one or two Moonlit parents and average luck.
 const MOONKIN=[.03,.12,.35];
+// A critter nobody named goes by its species, and some of those are longer than a typed name can be.
+const NAMEFIT=24;
 function validGenes(c,wild=false){
  const nat=x=>Number.isSafeInteger(x)&&x>=0;
  return !!c&&typeof c==='object'&&(!wild||kinds.includes(c.kind)&&['Timid','Curious','Lazy','Playful','Adventurous'].includes(c.trait)&&['Male','Female'].includes(c.gender)&&nat(c.seed)&&nat(c.coat)&&Array.isArray(c.stats))&&
  (c.coat==null||nat(c.coat)&&c.coat<6)&&(c.breed==null||[1,2,3].includes(c.breed)&&!!breeds[c.kind])&&validLook(c.look)&&(c.stats==null||Array.isArray(c.stats)&&c.stats.length===5&&c.stats.every(x=>nat(x)&&x>0&&x<=10))&&
  (c.life==null||nat(c.life)&&c.life>0&&c.life<400)&&['aged','gen','farewell','held','from','raise','learnt','meant','tid','sid'].every(k=>c[k]==null||nat(c[k]))&&
- (c.lift==null||nat(c.lift)&&c.lift<5)&&(c.learnt==null||c.learnt<5)&&(c.raise==null||c.raise<=FAMILY)&&(c.taught==null||typeof c.taught==='string'&&c.taught.length<=12)&&(c.folk==null||Array.isArray(c.folk)&&c.folk.length===2&&c.folk.every(nat))&&['moonlit','grown','fresh','flown','yard'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
- (c.parents==null||Array.isArray(c.parents)&&c.parents.length===2&&c.parents.every(a=>typeof a==='string'&&a.length<=12))&&
+ (c.lift==null||nat(c.lift)&&c.lift<5)&&(c.learnt==null||c.learnt<5)&&(c.raise==null||c.raise<=FAMILY)&&(c.taught==null||typeof c.taught==='string'&&c.taught.length<=NAMEFIT)&&(c.folk==null||Array.isArray(c.folk)&&c.folk.length===2&&c.folk.every(nat))&&['moonlit','grown','fresh','flown','yard'].every(k=>c[k]==null||typeof c[k]==='boolean')&&
+ (c.parents==null||Array.isArray(c.parents)&&c.parents.length===2&&c.parents.every(a=>typeof a==='string'&&a.length<=NAMEFIT))&&
  (c.kin==null||Array.isArray(c.kin)&&c.kin.length===2&&c.kin.every(nat))&&(c.pals==null||Array.isArray(c.pals)&&c.pals.length<=4&&c.pals.every(q=>Array.isArray(q)&&q.length===2&&q.every(nat)))
 }
 function validCritters(s){
  const nat=x=>Number.isSafeInteger(x)&&x>=0,bag=s.wild?.carrier??[],list=s.friends??[];
  if(!Array.isArray(bag)||bag.length>CARRIER||!Array.isArray(list)||list.length>60)return false;
- if(!list.every(f=>validGenes(f)&&kinds.includes(f.kind)&&typeof f.name==='string'&&f.name.length<=12&&nat(f.at)&&nat(f.days)&&(f.gift==null||typeof f.gift==='string')))return false;
+ if(!list.every(f=>validGenes(f)&&kinds.includes(f.kind)&&typeof f.name==='string'&&f.name.length<=NAMEFIT&&nat(f.at)&&nat(f.days)&&(f.gift==null||typeof f.gift==='string')))return false;
  // A resident fits any empty tank once its remembered places are left out.
  const alone=p=>validGenes(p)&&validCore({...s,interior:null,current:0,tanks:[{...newTank(0,LARGE),pet:p.mind?{...p,mind:{...p.mind,places:[]}}:p}]});
  const little=(b,p)=>b==null||!!p&&sameKind(b,p)&&nat(b.raise)&&b.held==null&&alone(b);
@@ -1922,8 +2341,13 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.8.0';
+const VERSION='1.9.0';
 const CHANGES=[
+ ['1.9.0','Rock pools of the world',[
+  'Crabs, anemones, blennies, starfish, lumpsuckers and seahorses now come in four kinds each.',
+  'Meet 18 real species, from the tiny starlet anemone to the giant sunflower star.',
+  'Every one has its own card, map, facts and habit. Six new cards are for full sets.',
+  'Setting an anemone or a dormouse free before naming it can no longer spoil a save.']],
  ['1.8.0','Twelve new fish',[
   'Perch, crucian carp, Arctic char and eels now come in four kinds each.',
   'Meet the goldfish, the brook trout, the longfin eel and nine more, each a real species.',
@@ -3348,7 +3772,7 @@ function joinReserve(t,p,n){
 // ---------- Populations over time. Nothing is stored but dates, so a graph can never disagree with the notices.
 // The numbers belong to the game's reserve. They are not real counts and never change a species' real Red List status.
 const popBands=[0,10,25,50],POP_TOP=230,workCosts=[250,500,1000,2000,3000],
-workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil',Stickleback:'Plant pondweed',Minnow:'Clean the gravel',Bullhead:'Put back stones',Perch:'Sink old branches','Crucian carp':'Restore farm ponds','Arctic char':'Cool the lakes',Eel:'Build eel ladders','Shore crab':'Tidy the harbour','Beadlet anemone':'Clear old nets',Shanny:'Guard the pools',Starfish:'Seed a mussel bed',Lumpsucker:'Shelter the kelp',Seahorse:'Move the moorings','Stag beetle':'Leave dead wood','Hazel dormouse':'Link up the hedges','Slow worm':'Keep warm banks','Leopard slug':'Leave logs to rot','Garden spider':'Grow tall plants','Wasp spider':'Leave long grass','Zebra spider':'Build a sunny wall','Common lizard':'Pile up logs','Wall lizard':'Stack warm rocks','Green lizard':'Plant sunny scrub','Small tortoiseshell':'Grow nettles','Large blue':'Plant wild thyme',Swallowtail:'Restore the fens','Pool frog':'Dig sunny pools','Tree frog':'Plant pond bushes','Moor frog':'Rewet the bog','Ninespine stickleback':'Grow weedy edges','Greek stickleback':'Guard the springs','Brook stickleback':'Keep marshes wet','Swamp minnow':'Dig mossy ponds','Fathead minnow':'Mend pond banks','Blackside dace':'Plant shady trees','Alpine bullhead':'Cool the streams','Mottled sculpin':'Clear the silt','Lez bullhead':'Protect the river',Ruffe:'Rest the lake bed','Yellow perch':'Replant lake edges',Asprete:'Guard the last river',Tench:'Grow weedy pools',Goldfish:'Mend a slow river','Gengoro-buna':'Bring back reeds','Brook trout':'Shade the brooks','Windermere charr':'Clean the lake','Bull trout':'Open the streams','American eel':'Take out a dam','Japanese eel':'Soften the banks','Longfin eel':'Fit a fish ramp'};
+workNames={frog:'Dig a pond',hedgehog:'Build log piles',butterfly:'Sow wildflowers',glow:'Plant reeds',lizard:'Lay warm sand',cricket:'Grow long grass',spider:'Plant heather',Woodlouse:'Stack dead wood',Snail:'Plant a hedge',Ladybird:'Leave wild corners',Newt:'Dig a newt pool','Field mouse':'Plant hazel trees',Toad:'Build toad tunnels',Gecko:'Build stone walls','Hermit crab':'Clean the beach',Scorpion:'Mend old walls',Axolotl:'Clean the canals',Earthworm:'Rest the soil',Stickleback:'Plant pondweed',Minnow:'Clean the gravel',Bullhead:'Put back stones',Perch:'Sink old branches','Crucian carp':'Restore farm ponds','Arctic char':'Cool the lakes',Eel:'Build eel ladders','Shore crab':'Tidy the harbour','Beadlet anemone':'Clear old nets',Shanny:'Guard the pools',Starfish:'Seed a mussel bed',Lumpsucker:'Shelter the kelp',Seahorse:'Move the moorings','Stag beetle':'Leave dead wood','Hazel dormouse':'Link up the hedges','Slow worm':'Keep warm banks','Leopard slug':'Leave logs to rot','Garden spider':'Grow tall plants','Wasp spider':'Leave long grass','Zebra spider':'Build a sunny wall','Common lizard':'Pile up logs','Wall lizard':'Stack warm rocks','Green lizard':'Plant sunny scrub','Small tortoiseshell':'Grow nettles','Large blue':'Plant wild thyme',Swallowtail:'Restore the fens','Pool frog':'Dig sunny pools','Tree frog':'Plant pond bushes','Moor frog':'Rewet the bog','Ninespine stickleback':'Grow weedy edges','Greek stickleback':'Guard the springs','Brook stickleback':'Keep marshes wet','Swamp minnow':'Dig mossy ponds','Fathead minnow':'Mend pond banks','Blackside dace':'Plant shady trees','Alpine bullhead':'Cool the streams','Mottled sculpin':'Clear the silt','Lez bullhead':'Protect the river',Ruffe:'Rest the lake bed','Yellow perch':'Replant lake edges',Asprete:'Guard the last river',Tench:'Grow weedy pools',Goldfish:'Mend a slow river','Gengoro-buna':'Bring back reeds','Brook trout':'Shade the brooks','Windermere charr':'Clean the lake','Bull trout':'Open the streams','American eel':'Take out a dam','Japanese eel':'Soften the banks','Longfin eel':'Fit a fish ramp','Edible crab':'Rest the crab beds','Velvet crab':'Keep the kelp wild','Sally Lightfoot':'Clean the rocks','Snakelocks anemone':'Keep pools sunny','Dahlia anemone':'Mark a safe path','Starlet anemone':'Save a salt lagoon','Tompot blenny':'Protect a reef','Montagu\'s blenny':'Spare the barnacles','Butterfly blenny':'Leave big shells','Cushion star':'Put stones back','Ochre star':'Watch the mussels','Sunflower star':'Raise young stars','Pacific lumpsucker':'Tidy the shoreline','Spiny lumpsucker':'Study the cold sea','Smooth lumpsucker':'Stop lost balloons','Knysna seahorse':'Mend a river mouth','White\'s seahorse':'Build sea hotels','Big-belly seahorse':'Plant a sea meadow'};
 const workDates=q=>state.reserve?.[q.free?'care':'work']?.[q.id]||[],worksOf=q=>workDates(q).length;
 const storyFrom=q=>min(state.reserve.at,storyEvents(q)[0]?.at??Infinity);
 const storyBand=v=>clamp(floor(v+1e-9),0,5),storyBest=q=>max(state.reserve?.best?.[q.kind]??0,storyBand(storyStart[redList[q.kind][0]]));
@@ -3546,7 +3970,13 @@ const lonerFacts={
  'Japanese eel':[' will not look for a partner here. Out in the wild it is a long trip.','map','By the new moon','One day a grown eel leaves its river for the warm sea west of the Mariana Islands. It breeds just before a new moon, and its young drift back.','eel'],
  'Longfin eel':[' will not look for a partner here. No longfin ever does in a tank.','map','A secret place','Once in its life, a grown longfin leaves New Zealand and swims for months into the warm Pacific. Nobody has found the place where it breeds.','eel'],
  'Beadlet anemone':[' does not need a partner. An anemone can raise a family all alone.','mussels','Puffed out like bubbles','Its young grow inside it. One day it puffs them out into the water, already tiny anemones, and each one finds a rock of its own. That only happens in the wild.','anemone'],
- Starfish:[' does not need a partner. Starfish never raise a family together.','drop','Adrift on the open sea','Starfish let their eggs go into the sea. The tiny young drift about for three weeks or so, and then settle down among the mussels. No tank is big enough for that.','starfish']
+ Starfish:[' does not need a partner. Starfish never raise a family together.','drop','Adrift on the open sea','Starfish let their eggs go into the sea. The tiny young drift about for three weeks or so, and then settle down among the mussels. No tank is big enough for that.','starfish'],
+ 'Snakelocks anemone':[' does not need a partner. One anemone can turn into two.','mussels','Split down the middle','When it is big enough, it can pull itself in half. It takes up to two hours. Then there are two snakelocks, side by side. That only happens in the wild.','anemone'],
+ 'Dahlia anemone':[' does not need a partner. It is happy on its own.','drop','Afloat in the spring','In spring, out in the sea, dahlias let their tiny young go into the water. They drift for a while, then settle on a rock and stay there. No tank is big enough for that.','anemone'],
+ 'Starlet anemone':[' does not need a partner. One anemone can turn into two.','mussels','Two from one','Sometimes it pinches itself in two, and each half grows the part that is missing. So a whole crowd can start with just one. That only happens in the wild.','anemone'],
+ 'Cushion star':[' does not need a partner. Starfish never raise a family together.','rock','Eggs under a stone','Cushion stars stick their eggs to the underside of a stone. The young do not drift away. They hatch as tiny stars, and walk off. That only happens in the wild.','starfish'],
+ 'Ochre star':[' does not need a partner. Starfish never raise a family together.','drop','Adrift on the open sea','Ochre stars let their eggs go into the sea. The tiny young drift about for weeks, and then settle down on the shore. No tank is big enough for that.','starfish'],
+ 'Sunflower star':[' does not need a partner. Starfish never raise a family together.','drop','Adrift on the open sea','Sunflower stars let their eggs go into the sea. The tiny young drift about for weeks. When they settle, they have just five arms. Scientists now raise some by hand.','starfish']
 };
 function lonerView(t,p){
  let y=modalBox(331,'Happy alone'),x=X-85,who=petName(p),sea=isSea(p.kind),[line,icon,title,story,word]=lonerFacts[idOf(p)]||lonerFacts[p.kind];
@@ -4595,7 +5025,9 @@ const nestFacts={
  'Shore crab':'In the wild the mother carries her eggs under her shell until they hatch. Here, that is your job!',
  Shanny:'In the wild the father guards the eggs under a ledge until they hatch. Here, that is your job!',
  Lumpsucker:'In the wild the father holds on beside the eggs for weeks and fans them. Here, that is your job!',
- Seahorse:'In the wild the father carries the eggs in a pouch until the young swim out. Here, you can help!'
+ Seahorse:'In the wild the father carries the eggs in a pouch until the young swim out. Here, you can help!',
+ 'Butterfly blenny':'In the wild the father guards the eggs under an empty shell until they hatch. Here, that is your job!',
+ 'Spiny lumpsucker':'In the wild this fish lays its eggs in very cold sea. Keep this one cool, and it will hatch in the incubator.'
 };
 function newEggView(){
  let t=tank();if(!t?.brood)return dismiss();
@@ -4604,7 +5036,7 @@ function newEggView(){
  for(let i=0;i<10;i++){let q=i*.628+T*.2;for(let r=24;r<90;r+=2)alpha(.2,()=>rect(X+cos(q)*r,y+36+sin(q)*r*.8,2,2,'w'))}
  if(fish){riverScene(x+3,y+4,164,71,false,k);if(k==='Seahorse')pouchDad(t,X,y+35);else{wetNestArt(k,X,y+58,2);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+(bedFish.includes(k)?64:46),2);let dad=fanning(t);if(dad)fishArt(dad,X+38+round(sin(T*1.3)*2),y+(bedFish.includes(k)?64:48),1.5,true,false,true)}}
  else{oval(X,y+80,96,17,'l');for(let i=0;i<9;i++)fern(x+8+i*19,y+80,3,70+i);spr('nest',X,y+57,3);eggArt(k,X+(T%3<.5?round(sin(T*24)):0),y+37,3)}ctx.restore();
- textBlock(fish?nestFacts[k]:!w?'The nest keeps this '+lowName(k)+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+lowName(k)+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
+ textBlock(fish?(nestFacts[idOf(t.brood.child)]||nestFacts[k]):!w?'The nest keeps this '+lowName(k)+' egg safe for as long as you like. To hatch, it needs an incubator.':'The nest is only a safe place to wait. This '+lowName(k)+' egg hatches in the incubator, with a little care from you.',X,y+84,164,'b');
  [['lamp','Set the warmth its kind likes best.'],['drop',fish?'Give it fresh water, so it can breathe.':'Mist it so the shell never dries out.'],[fish?'breeze':'turnEgg',near?(fish?'Fan':'Turn')+' it gently. This one will hatch in about an hour.':(fish?'Fan':'Turn')+' it three times for a stronger baby.']].forEach(([icon,line],i)=>{
  let v=y+122+i*29;frame(x,v,170,28,'w','d','g');spr(icon,x+15,v+13);let n=wrap(line,134).length;textBlock(line,x+30,v+14-n*5,134,'b','left',10)
  });
@@ -4827,6 +5259,7 @@ const credits=[
  ['Facts and numbers',['We write every fact in our own words, from studies, governments and nature groups. They include:','Buglife, Froglife, Freshwater Habitats Trust, ICES, JNCC, Natural England, The Wildlife Trusts, Canal & River Trust and RAVON.','US Geological Survey, US Fish and Wildlife Service, state wildlife agencies, the Government of Yukon, INPN in France, the University of Exeter and the Max Planck Society.']],
  ['More sources',['Bat Conservation Trust, BTO, Butterfly Conservation, PTES, RSPB, Thames21, UCL, Wildlife Online and ZSL.','For the Back Garden: Barn Owl Trust, British Dragonfly Society, British Hedgehog Preservation Society, Buglife, GWCT, Plantlife, RHS, Scottish Wildlife Trust, UKMoths, Woodland Trust and the National Bumblebee Nest Survey of 2004.','For the plants: JNCC, BSBI, Garden Organic, Oxford University and RHS.']],
  ['Fish of the world',['The British fish list is the work of Andy Nunn and others, funded by Natural England.','For the fish: Freshwater Biological Association, UK Centre for Ecology & Hydrology, Canal & River Trust, Sea Grant, US National Park Service and the Eastern Brook Trout Joint Venture.','NIWA and the Department of Conservation in New Zealand, and the National Museum of Nature and Science in Tokyo.']],
+ ['Rock pools of the world',['For the shore: MarLIN at the Marine Biological Association, Marine Conservation Society, The Wildlife Trusts and the Galapagos Conservation Trust.','Oregon Coast Aquarium, Oregon State University, University of Washington, Birch Aquarium and the US National Park Service.','For the seahorses: Project Seahorse, the Australian Museum, South African National Parks and the government of New South Wales.']],
  ['Crows, burrows, finds',['For the crows: Audubon, the National Wildlife Federation and the University of Washington.','For the burrows: Mammal Society, Orthoptera Recording Scheme, University of Lancashire and USDA.','For the finds: British Geological Survey, Natural History Museum, Florida Museum, Portable Antiquities Scheme, Museum of Gloucester and Science Museum Group.']],
  ['Maps and the game',['Map outlines: Natural Earth, public domain, by way of world-atlas by Michael Bostock (ISC licence).','Home areas are rough sketches of where each animal lives, not survey maps.','Your reserve, its graphs and your wild patches are a story. They are not real counts.','Nobody named in these credits has made, checked or endorsed Tiny Habitat.']]
 ];
@@ -7691,7 +8124,25 @@ const signatures={
  'Bull trout':{name:'Swims upstream',hint:'It needs nothing special. Watch it when it is awake.',fact:'Some live in big rivers, then swim up small streams to breed.'},
  'American eel':{name:'Climbs a wet wall',at:['rock','driftwood','slab'],hint:'Give it a rock, a slab or driftwood to climb.',fact:'Young ones can climb a wall with just a trickle of water on it.'},
  'Japanese eel':{name:'Escapes tail first',hint:'It needs nothing special. Watch it at night.',fact:'A young one that is swallowed can slip out through the gills, tail first.'},
- 'Longfin eel':{name:'Ripples its long fin',hint:'It needs nothing special. Watch it at night.',fact:'The fin on its back starts much further forward than the one below.'}
+ 'Longfin eel':{name:'Ripples its long fin',hint:'It needs nothing special. Watch it at night.',fact:'The fin on its back starts much further forward than the one below.'},
+ 'Edible crab':{name:'Digs for its supper',hint:'It needs nothing special. Watch it when it is awake.',fact:'It digs a wide pit in the sand to reach shells hidden below.'},
+ 'Velvet crab':{name:'Paddles off the bottom',hint:'It needs nothing special. Watch it when it is awake.',fact:'Its flat back legs work as paddles, so it can really swim.'},
+ 'Sally Lightfoot':{name:'Grows its bright spots',hint:'It needs nothing special. Watch its colour.',fact:'Young ones are dark. The red spots spread with each new shell.'},
+ 'Snakelocks anemone':{name:'Turns to the sun',hint:'It needs nothing special. Watch it when it is open.',fact:'Algae inside it use sunlight to make food, and share it.'},
+ 'Dahlia anemone':{name:'Hides as a heap',hint:'It needs nothing special. Watch it when it is open.',fact:'With gravel stuck all over it, a closed one is very hard to see.'},
+ 'Starlet anemone':{name:'Sinks into the mud',hint:'It needs nothing special. Watch it when it is open.',fact:'It lives in the mud, with a ring of tentacles on top.'},
+ 'Tompot blenny':{name:'Guards his front door',only:'Male',at:['seashelf','cave','rock'],hint:'Only males do this. Give him a rock shelf, a cave or a rock.',fact:'He may look after the eggs of several females at once.'},
+ 'Montagu\'s blenny':{name:'Nips barnacle feet',at:['barnacles'],hint:'Give it barnacles to nibble.',fact:'A barnacle waves its feet to feed. This fish is quicker.'},
+ 'Butterfly blenny':{name:'Raises a false eye',hint:'It needs nothing special. Watch it when it is awake.',fact:'The ringed spot on its back fin looks just like a big eye.'},
+ 'Cushion star':{name:'Eats inside out',hint:'It needs nothing special. Watch it when it is awake.',fact:'It slides its stomach out over its food, then pulls it back in.'},
+ 'Ochre star':{name:'Makes room on the rock',at:['mussels'],hint:'Give it a mussel bed for its supper.',fact:'It eats so many mussels that other animals find a space.'},
+ 'Sunflower star':{name:'Hurries along',hint:'It needs nothing special. Watch it when it is awake.',fact:'It can cross a metre in a minute. That is fast for a starfish.'},
+ 'Pacific lumpsucker':{name:'Glows in blue light',hint:'It needs nothing special. Watch it when it is awake.',fact:'In blue light its sucker glows green. Nobody is sure why.'},
+ 'Spiny lumpsucker':{name:'Shows off its cones',hint:'It needs nothing special. Watch it when it is awake.',fact:'Rows of hard, bony cones cover it from nose to tail.'},
+ 'Smooth lumpsucker':{name:'Follows a jellyfish',hint:'It needs nothing special. Watch it when it is awake.',fact:'Jellyfish and comb jellies are what it likes best.'},
+ 'Knysna seahorse':{name:'Picks a stone basket',hint:'It needs nothing special. Watch it when it is awake.',fact:'In one marina, many choose wire baskets of stones over grass.'},
+ 'White\'s seahorse':{name:'Dances good morning',hint:'It needs nothing special. Watch it when it is awake.',fact:'A pair greets every morning, and the dance lasts about six minutes.'},
+ 'Big-belly seahorse':{name:'Blows up his pouch',only:'Male',hint:'Only males do this. Watch him when he is awake.',fact:'He pumps his pouch full of water to show her how big it is.'}
 };
 const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13,rotlog:13,hazel:12,tinsheet:11};
 // A habit's own name, or one of the two that every kind shares.
@@ -8143,6 +8594,125 @@ Object.assign(habitArt,{
   let on=min(1,v*5,(1-v)*5),rows=sprites['Longfin eel'];
   for(let i=2;i<17;i++){let top=rows.findIndex(r=>r[i]!=='.'),h=(1.2+(1+sin(i*.8-T*5))*1.5)*on;rect(x+d*(i-10.5)*s-s/2,z+(top-5.5-h)*s,s,(h+1)*s,i%2?'#8a7058':'#b39a78')}
   petSprite(p,x,z,s,d<0);if(on===1)for(let j=0;j<3;j++){let f=(T*.7+j/3)%1;alpha(.5*(1-f),()=>rect(x-d*(11+f*10)*s,z-(4-j*3)*s,3*s,max(1,s*.5),'w'))}
+ },
+ // ---- The rock pool kinds.
+ 'Edible crab'(p,x,z,s,d,v){
+  // Sand flies out behind it, the pit gets deeper, and a shell turns up at the bottom.
+  let dig=min(1,v*2.2),up=ease(v,.5,.75),g=z+8*s,u=x+d*15*s;oval(u,g+s,round(4+dig*7)*s,round(1+dig*2)*s,'#8a7350');oval(u,g+s,round(2+dig*6)*s,round(1+dig)*s,'#6b5638');
+  for(let j=0;j<3;j++)oval(x-d*(13+j*3)*s,g-(dig*(3-j))*s,4*s,round(1+dig*(2-j*.5))*s,j%2?'#d8c294':'#e6d3a8');
+  if(up>0){oval(u,g-round(up*5)*s,4*s,2*s,'k');oval(u,g-round(up*5)*s,3*s,s,'#e8c9b4');rect(u-2*s,g-round(up*5)*s,4*s,s*.5,'#a9745a')}
+  poolArt(p,x+d*round(abs(sin(T*6))*(v<.5))*s,z+s,s,d<0,false,v<.5);
+  if(v<.5)for(let j=0;j<6;j++){let f=(T*1.7+j/6)%1;alpha(1-f,()=>rect(u-d*(4+f*26)*s,g-(sin(f*Math.PI)*(9+j))*s,2*s,s,j%2?'#f1e0b8':'#c9ae7c'))}
+ },
+ 'Velvet crab'(p,x,z,s,d,v){
+  // The flat back legs beat, and it lifts off and glides sideways.
+  let on=sin(min(1,v)*Math.PI),u=x+d*round(sin(v*Math.PI*2)*9)*s,w=z-round(on*12)*s,b=sin(T*15)*on;alpha(.35,()=>oval(x+d*round(sin(v*Math.PI*2)*9)*s,z+9*s,round(10-on*3)*s,2*s,'k'));
+  poolArt(p,u,w,s,d<0,false,false);
+  for(let e of [-1,1]){let a=u+e*11*s,c=w+(4+b*3*e)*s;oval(a,c,3*s,2*s,'k');oval(a,c,2*s,s,'#5fc0e6');if(on>.3)for(let j=0;j<2;j++){let f=(T*2.2+j/2)%1;alpha(.7*(1-f),()=>rect(a+e*(2+f*7)*s,c+(1+f*4)*s,2*s,max(1,s*.5),'w'))}}
+ },
+ 'Sally Lightfoot'(p,x,z,s,d,v){
+  // Dark at first. With each new shell the red spreads, until it shines.
+  let f=ease(v,.15,.75),step=floor(f*3)/3+max(0,f*3%1-.7)*1.1,bright=min(1,step);
+  poolArt(p,x,z,s,d<0,false,v>.8);alpha(1-bright,()=>petSprite({...p,coat:0,look:[0,0,2,0]},x,z,s,d<0,{r:'#2c2a38',o:'#47435a',g:'#7a3b40',q:'#33566a'}));
+  if(bright<1)alpha(1-bright,()=>{for(let j=0;j<7;j++)rect(x+((j*7)%13-6)*s,z+((j*5)%7-1)*s,s,s,'#d8402c')});
+  if(f>0&&f<1&&f*3%1>.7)for(let j=0;j<6;j++){let a=j*Math.PI/3+T;rect(x+cos(a)*16*s,z+sin(a)*11*s,2*s,s*.5,'w')}if(v>.8)for(let j=0;j<4;j++)if(sin(T*5+j*2)>0)puff(x+[-13,12,-6,8][j]*s,z+[-8,-9,-12,6][j]*s,1,'h')
+ },
+ 'Snakelocks anemone'(p,x,z,s,d,v){
+  // Sunlight falls through the water. It leans into it, and the tiny algae inside it twinkle.
+  let on=min(1,v*4,(1-v)*4);for(let j=0;j<4;j++)alpha(.22*on*(1+.3*sin(T*1.5+j)),()=>{for(let i=0;i<34;i+=2)rect(x+d*(20-j*9-i*.45)*s,z+(-26+i)*s,4*s,2*s,'#fff4b0')});
+  poolArt(p,x+d*round(on*(1+sin(T*1.4))*.7)*s,z,s,d<0,false,true);
+  for(let j=0;j<9;j++)if(sin(T*3.2+j*2.3)>.2)rect(x+((j*7)%17-8)*s,z+((j*5)%13-7)*s,s,s,j%3?'#e6ff9a':'w');
+  for(let j=0;j<3;j++){let f=(T*.45+j/3)%1;alpha(on*sin(f*Math.PI),()=>bubble(x+(j*8-8)*s,z-(9+f*14)*s,1+j%2))}
+ },
+ 'Dahlia anemone'(p,x,z,s,d,v){
+  // It folds away among the stones. A prawn wanders over the top, and never knows.
+  let shut=v>.2&&v<.84,g=z+8*s;for(let j=0;j<7;j++){let u=x+(j*9-27)*s;if(abs(u-x)>9*s){oval(u,g-s*(j%2),3*s,2*s,'#566340');oval(u,g-s*(j%2)-s*.5,2*s,s,j%3?'#8d8794':'#a8b47a')}}
+  petSprite({...p,pose:shut?' closed':v%.1>.05?' beat':''},x,z,s,d<0,{},false);
+  if(shut){let f=(v-.2)/.64,u=x+d*(26-f*52)*s,w=z-(3+sin(min(1,max(0,f*1.6-.3))*Math.PI)*8+abs(sin(T*8)))*s;spr('shrimp',u,w,s,d<0);if(f>.35&&f<.65)txt('?',u,w-14*s,'w')}
+ },
+ 'Starlet anemone'(p,x,z,s,d,v){
+  // Wriggling, it sinks until only the ring of tentacles shows, and a water flea drifts too near.
+  let down=ease(v,.1,.5)-ease(v,.88,1),g=z+5*s;ctx.save();ctx.beginPath();ctx.rect(x-30*s,z-30*s,60*s,(30+5)*s);ctx.clip();
+  petSprite({...p,pose:sin(T*3)>0?' beat':''},x+round(sin(T*9)*(v>.1&&v<.5))*s*.5,z+round(down*7)*s,s,d<0,{t:'#00000000',H:'#00000000'},false);ctx.restore();
+  rect(x-24*s,g,48*s,5*s,'#8f7350');rect(x-24*s,g,48*s,s,'#c9a46b');for(let j=0;j<9;j++)rect(x+(j*5-21)*s,g+(1+j*2%3)*s,2*s,s,j%2?'#a27d4e':'#7a6142');
+  for(let e of [-1,1])oval(x+e*8*s,g,3*s,s,'#b58f5b');
+  if(v>.5&&v<.9){let f=(v-.5)/.3,u=x+d*(22-min(1,f)*18)*s,w=z-(13-min(1,f)*8-sin(T*6)*1.5)*s;if(f<1){oval(u,w,2*s,s,'#e8a27a');dot(u+d*s,w,'k')}else if(sin(T*8)>0)puff(x,z-9*s,1,'h')}
+ },
+ 'Tompot blenny'(p,x,z,s,d,v){
+  // He sits in his doorway over a patch of eggs, and sees off a shrimp that comes to look.
+  let g=z+9*s,rush=v>.5&&v<.78?sin((v-.5)/.28*Math.PI):0,off=ease(v,.58,.8);
+  oval(x-d*6*s,z-s,21*s,13*s,'k');oval(x-d*6*s,z-s,20*s,12*s,'#6e6a78');oval(x-d*9*s,z-6*s,12*s,4*s,'#8d8794');oval(x-d*3*s,z+2*s,17*s,9*s,'#2a2632');rect(x-30*s,g,60*s,4*s,'#c4b596');
+  for(let j=0;j<12;j++)oval(x-d*(15-j%6*2.4)*s,z+(-4+floor(j/6)*3)*s,s,s,j%2?'#ffd3a0':'#f2a86c');
+  spr('shrimp',x+d*(17+off*26-min(1,v*2.4)*2)*s,z+(3-off*4)*s,s,d<0);poolArt(p,x+d*round(rush*9)*s,z+(2+round(sin(T*3)*.4))*s,s,d<0,false,v<.5||rush>0);
+  if(rush>.3)txt('!',x+d*23*s,z-12*s,'w');if(v>.82)spr('heart',x-d*10*s,z-15*s)
+ },
+ "Montagu's blenny"(p,x,z,s,d,v){
+  // The barnacles comb the water with their feet. It waits, darts in, and they all snap shut.
+  let g=z+8*s,n=v*3%1,dart=n>.5&&n<.72?sin((n-.5)/.22*Math.PI):0,shut=n>.58;
+  rect(x+d*(d>0?12:22)*s*(d>0?1:1)-(d>0?0:0),z-4*s,10*s,13*s,'#6e6a78');rect(x+d*(d>0?12:22)*s,z-4*s,10*s,s,'#9a95a2');
+  for(let j=0;j<4;j++){let u=x+d*(14+j*2.4)*s,w=z-(5-(j%2))*s;rect(u-s,w,3*s,2*s,'k');rect(u-s*.5,w,2*s,s,'#efe6d8');if(!shut)for(let e of [-1,0,1])rect(u+(e+sin(T*7+j))*s*.8,w-(3-abs(e))*s,max(1,s*.5),(3-abs(e))*s,'#ffe3c2')}
+  poolArt(p,x-d*(6-round(dart*8))*s,z+(1-round(dart*3))*s,s,d<0,false,dart>0);if(shut&&n<.9)puff(x+d*13*s,z-8*s,2,'h')
+ },
+ 'Butterfly blenny'(p,x,z,s,d,v){
+  // Something big drifts up. Up goes the fin with the ringed spot, and the shape thinks again.
+  let up=ease(v,.25,.4)-ease(v,.85,.97),away=ease(v,.55,.8),u=x-d*2*s;
+  alpha(.5*min(1,v*5)*(1-away),()=>spr('Perch',x+d*(30+away*26-min(1,v*4)*5)*s,z-4*s,s+.5,d>0,{m:'#24505e',y:'#2f6272',l:'#1f4653',j:'#1a3a46',o:'#2f6272',h:'#3f7686',w:'#cfe6ea'}));
+  if(up>0){let h=round(7*up);oval(u,z-(7+h*.6)*s,6*s,(h+1)*s,'k');oval(u,z-(7+h*.6)*s,5*s,h*s,'#a27b5e');for(let j=-2;j<3;j++)rect(u+j*2*s,z-(6+h*1.3-abs(j))*s,s*.5,h*s,'#6d4a3c');if(up>.6){oval(u,z-(8+h*.6)*s,3*s,3*s,'#fff1b2');oval(u,z-(8+h*.6)*s,2*s,2*s,'#1f3f6e');rect(u-s*.5,z-(9+h*.6)*s,s,s,'w')}}
+  poolArt(p,x,z+s,s,d<0,false,false);if(away>.1&&away<1)txt('!',x+d*25*s,z-17*s,'w')
+ },
+ 'Cushion star'(p,x,z,s,d,v){
+  // It settles on a scrap of weed, a pale frill slides out from under it, and the scrap is gone.
+  let out=ease(v,.15,.45)-ease(v,.75,.95),left=1-ease(v,.4,.75),g=z+8*s;if(left>.05)for(let j=0;j<4;j++){let w=round(5*left);rect(x+(j*6-11)*s,g+(j%2)*s,w*s,2*s,'#7d3a3e');rect(x+(j*6-11)*s,g+(j%2)*s,w*s,s,'#b0524e')}
+  if(out>0)for(let j=0;j<9;j++){let u=x+(j-4)*3.4*s*(.5+out*.6),w=g+(1+sin(T*2.4+j)*.6)*s;oval(u,w,3*s,round(1+out*2)*s,'#f3b9a8');rect(u-s,w-s,2*s,s,'#ffe0d2')}
+  poolArt(p,x,z-round(out*3)*s,s,false,false,true);if(v>.78&&sin(T*5)>0)puff(x+8*s,z-9*s,1,'h')
+ },
+ 'Ochre star'(p,x,z,s,d,v){
+  // One mussel goes, then another, and little neighbours move into the gaps.
+  let g=z+9*s,n=min(4,floor(v*6));rect(x-27*s,g+s,54*s,4*s,'#6e6a78');rect(x-27*s,g+s,54*s,s,'#9a95a2');
+  for(let j=0;j<8;j++){let u=x+(j*7-24.5)*s,gone=[3,4,2,5].indexOf(j),f=gone<0||n<=gone?0:min(1,(v*6-gone-1)*1.4);if(f<=0){oval(u,g-s,3*s,4*s,'k');oval(u,g-s,2*s,3*s,j%2?'z':'s');rect(u-s*.5,g-3*s,s*.5,3*s,'x')}
+   else if(gone%2){rect(u-s,g+s-round(f*3)*s,3*s,round(f*3)*s,'#c8394a');for(let e of [-1,0,1])rect(u+e*s*1.2,g-round(f*4)*s,s*.6,s*1.5,'i')}else{oval(u,g+s,round(1+f*2)*s,round(f*3)*s,'#e6dccb');rect(u-s*.5,g+s-round(f*3)*s,s,s,'#b59f86')}}
+  let at=[3,4,2,5][min(3,max(0,floor(v*6-.2)))],u=x+(at*7-24.5)*s;poolArt(p,x+(u-x)*.6,z-(6+abs(sin(T*2)))*s,s,false,false,true)
+ },
+ 'Sunflower star'(p,x,z,s,d,v){
+  // All those feet at once. An ordinary starfish is left behind.
+  let u=x+d*round(-16+v*32)*s,g=z+10*s;for(let j=0;j<8;j++)rect(x+(((j*9-v*d*40)%62+62)%62-31)*s,g+(j%2)*s,3*s,s,'#a8946c');
+  spr('Starfish',x+d*round(-17+v*5)*s,z+3*s,s*.6,false,tints.Starfish);poolArt(p,u,z-abs(sin(T*6))*s,s,false,false,true);
+  for(let j=0;j<9;j++)if(sin(T*13+j*2.1)>0)rect(u+(j*2.2-9)*s,z+(9+j%2)*s,s,s,'#ffe1b8');for(let j=0;j<4;j++){let f=(T*1.5+j/4)%1;alpha(.7*(1-f),()=>rect(u-d*(12+f*13)*s,z+(j*5-8)*s,5*s,max(1,s*.5),'w'))}
+ },
+ 'Pacific lumpsucker'(p,x,z,s,d,v){
+  // The blue lamp comes on. He holds on to the glass, and the sucker shines green.
+  let on=min(1,v*5,(1-v)*5);alpha(.62*on,()=>rect(x-34*s,z-24*s,68*s,44*s,'#10204a'));for(let j=0;j<12;j++)alpha(on*.07,()=>oval(x,z,(30-j*2)*s,(20-j)*s,'#3f78ff'));
+  petSprite(p,x,z,s,d<0);if(p.gender==='Male')alpha(.5*on,()=>petSprite({...p,coat:0,look:[0,0,2,0]},x,z,s,d<0,{m:'#e8364a',l:'#a81f38',y:'#ff7a70',f:'#c42a40',g:'#ffb0a0'}));
+  let a=on*(.75+.25*sin(T*4)),c=x-d*s,w=z+5*s;alpha(a*.35,()=>oval(c,w,9*s,5*s,'#5dff8a'));alpha(a,()=>{oval(c,w,6*s,3*s,'#2fbf62');oval(c,w,5*s,2*s,'#8dffab');oval(c,w,2*s,s,'#1c6e3c');for(let j=0;j<8;j++)rect(c+cos(j*.785)*5*s-s*.5,w+sin(j*.785)*2.4*s-s*.5,s,s,'#d8ffe2')})
+ },
+ 'Spiny lumpsucker'(p,x,z,s,d,v){
+  // It turns in the cold light, and a gleam runs over the cones from nose to tail.
+  let f=v*2.4%1.2,b=round(sin(T*2));for(let j=0;j<7;j++){let q=(T*.18+j/7)%1;alpha(.8*sin(q*Math.PI),()=>{let u=x+((j*17)%50-25+sin(T+j)*2)*s,w=z+(-20+q*34)*s;rect(u-s,w,3*s,s,'#e8f8ff');rect(u,w-s,s,3*s,'#e8f8ff')})}
+  petSprite(p,x,z+b*s*.5,s,d<0);for(let j=0;j<5;j++)for(let i=0;i<3;i++){if(j===0&&i<2||j===1&&!i)continue;let u=x+d*(7-j*3.6-(i%2)*1.6)*s,w=z+(-4+i*3.4+b*.5)*s,near=max(0,1-abs(f-(j*.2+i*.03))*6);rect(u-s,w,2*s,s,'#4b5160');rect(u-s*.5,w-s,s,s,near>.3?'w':'#dfdfd8');if(near>.6){rect(u-2*s,w-s,4*s,s*.5,'w');rect(u,w-3*s,s*.5,4*s,'w')}}
+ },
+ 'Smooth lumpsucker'(p,x,z,s,d,v){
+  // A jellyfish pulses by. It paddles after it, mouth open, and gets a taste of the frill.
+  let bite=v>.62&&v<.72,jx=x+d*(10+sin(v*5)*9)*s,pu=abs(sin(T*2.6)),jz=z-(9+sin(T*1.3)*3)*s;
+  alpha(.8,()=>{oval(jx,jz,round(6+pu)*s,round(5-pu)*s,'#f0c6e4');oval(jx,jz-s,round(4+pu)*s,round(3-pu)*s,'#ffe9f8');for(let j=0;j<5;j++)for(let i=0;i<(v>.66&&j>2?3:7);i++)rect(jx+(j*2.4-5+sin(T*3+i*.7+j))*s,jz+(4-pu+i*1.4)*s,s,s*1.4,i%2?'#e3a6d4':'#ffd9f2')});
+  petSprite(p,jx-d*(16-bite*4)*s,z+(3-sin(v*7)*2)*s,s,jx<x===d>0?d<0:d<0);if(bite)puff(jx-d*4*s,jz+9*s,2,'h');for(let j=0;j<2;j++){let f=(T*1.3+j/2)%1;alpha(.6*(1-f),()=>rect(jx-d*(27+f*8)*s,z+(j*5)*s,4*s,max(1,s*.5),'w'))}
+ },
+ 'Knysna seahorse'(p,x,z,s,d,v){
+  // Grass on one side, a wire basket of stones on the other. It makes up its mind.
+  let f=ease(v,.15,.5),bx=x+d*16*s,g=z+10*s;for(let j=0;j<5;j++)for(let i=0;i<18;i++)rect(x-d*(22-j*3)*s+sin(T*1.2+i*.2+j)*i*.12*s,g-i*s,s,s,j%2?'#5f9a4a':'#7fb65a');
+  rect(bx-9*s,g-10*s,19*s,11*s,'#4b4a55');for(let j=0;j<9;j++)oval(bx+(j%3*6-6)*s,g+(floor(j/3)*3.4-8)*s,3*s,2*s,['#8d8794','#a7a1ac','#77717f'][j%3]);for(let j=0;j<4;j++){rect(bx+(j*6-9)*s,g-10*s,max(1,s*.5),11*s,'#d8dfe2')}for(let j=0;j<3;j++)rect(bx-9*s,g+(j*5-10)*s,19*s,max(1,s*.5),'#d8dfe2');
+  poolArt(p,x-d*(14-f*26)*s,z-round(4+sin(f*Math.PI)*7+(f===1?3:0)+sin(T*1.6))*s,s,d<0,false,f>0&&f<1);if(f===1&&v>.55&&v<.8)spr('heart',bx-d*4*s,z-21*s)
+ },
+ "White's seahorse"(p,x,z,s,d,v){
+  // Side by side, tails linked, they rise and turn, and both of them brighten.
+  let on=min(1,v*4,(1-v)*4),t=T*1.5,r=cos(t)*8,up=sin(T*1.1)*3,mate={...p,coat:(p.coat+1)%6,gender:p.gender==='Male'?'Female':'Male'},a=()=>poolArt(p,x-r*s-d*3*s,z-round(up)*s,s,sin(t)>0,false,true),b=()=>alpha(on,()=>poolArt(mate,x+r*s+d*3*s,z-round(up)*s,s,sin(t)<0,false,true));
+  alpha(.25*on,()=>oval(x,z-2*s,20*s,15*s,'#fff4c0'));if(sin(t)>0){b();a()}else{a();b()}
+  for(let j=0;j<5;j++){let f=(T*.5+j/5)%1;alpha(sin(f*Math.PI)*on,()=>puff(x+((j*13)%36-18)*s,z+(8-f*24)*s,1,j%2?'h':'E'))}if(v>.45&&v<.8)spr('heart',x,z-19*s)
+ },
+ 'Big-belly seahorse'(p,x,z,s,d,v){
+  // Pump, pump, pump. The pouch fills, turns pale, and he stands up very straight.
+  let big=ease(v,.1,.6)-ease(v,.85,1),pu=v<.6?sin(T*7)*.6:sin(T*2)*.3,r=2+big*1.9+pu*big*.6,px=x+d*(1+big*2)*s,pz=z+4*s;
+  poolArt(p,x,z-round(big*2)*s,s,d<0,false,v<.6);if(big>.05){oval(px,pz,round(r+1)*s,round(r+2)*s,'k');oval(px,pz,round(r)*s,round(r+1)*s,big>.6?'#fff6d0':'#f6d98a');oval(px-d*s,pz-round(r*.4)*s,round(r*.45)*s,round(r*.4)*s,'#ffffff')}
+  if(v<.6)for(let j=0;j<3;j++){let f=(T*1.6+j/3)%1;alpha(1-f,()=>rect(px+d*(16-f*10)*s,pz+(j*4-4)*s,3*s,max(1,s*.5),'w'))}else if(big>.8)for(let e of [-1,1])for(let j=0;j<2;j++)rect(px+e*(r+4+j*2)*s,pz+(j*4-3)*s,s,2*s,'h')
  }
 });
 // Shoals: fish that live in company share one water tank, swim together and scatter when startled.
@@ -8839,7 +9409,25 @@ const kindSays={
  'Bull trout':['I need some of the coldest, cleanest water there is.','Some of us stay in one stream. Others travel to a lake and back.'],
  'American eel':['I can breathe through my skin, and wriggle over wet grass.','One day I will swim all the way to the Sargasso Sea.'],
  'Japanese eel':['I hide by day and come out as it gets dark.','One day I will swim far out into the warm Pacific Ocean.'],
- 'Longfin eel':['I can live for up to 100 years.','One day I will swim far into the Pacific. Nobody knows quite where.']
+ 'Longfin eel':['I can live for up to 100 years.','One day I will swim far into the Pacific. Nobody knows quite where.'],
+ 'Edible crab':['My shell has a wavy edge, just like a pie.','At night I dig in the sand for shellfish.'],
+ 'Velvet crab':['My back legs are paddles. Off I go!','My eyes are red, and my shell is soft and furry.'],
+ 'Sally Lightfoot':['I was nearly black when I was small. Look at me now!','I scrape tiny green plants off the rocks.'],
+ 'Snakelocks anemone':['I love a sunny pool. Tiny algae inside me feed on light.','I hardly ever pull my tentacles in.'],
+ 'Dahlia anemone':['Gravel sticks to me. I think it suits me.','When I close up, you might take me for a heap of stones.'],
+ 'Starlet anemone':['I keep my feet in the mud and my tentacles out.','I am tiny. Please do not lose me!'],
+ 'Tompot blenny':['These are not horns. They are two little branching tentacles.','Nobody else has a face with marks like mine.'],
+ 'Montagu\'s blenny':['I am small, and a shallow pool is plenty for me.','When a barnacle puts its feet out, I am ready.'],
+ 'Butterfly blenny':['The big eye on my back is only a spot.','An empty shell makes a fine roof for a nest.'],
+ 'Cushion star':['I am plump, with five very short arms.','I tidy up. I eat what is left behind.'],
+ 'Ochre star':['Some of my family are purple, and some are orange.','I can hold on while big waves go over me.'],
+ 'Sunflower star':['I began with five arms. I did not stop there.','For a starfish, I am really quick.'],
+ 'Pacific lumpsucker':['I am about as big as a golf ball, and just as round.','Under my belly is a sucker. I hold on and wait.'],
+ 'Spiny lumpsucker':['I like very cold water.','My bumps are hard, like little cones.'],
+ 'Smooth lumpsucker':['I have no bumps at all. Feel how smooth!','Jellyfish are my favourite. They wobble.'],
+ 'Knysna seahorse':['My whole family lives in three river mouths.','I hold on with my tail and watch my food float past.'],
+ 'White\'s seahorse':['I like to start the day with a dance.','Somebody built my family a hotel. It was very kind.'],
+ 'Big-belly seahorse':['I am one of the biggest seahorses there is.','Dads of my kind carry the eggs in a pouch.']
 };
 const speciesFacts={
  Woodlouse:['I tuck myself under leaf litter and old logs.','Damp leaves break down faster. I eat the soft bits.'],
@@ -10621,7 +11209,7 @@ function keepsakePage(id){
   let k=baseOf(id),pr=profileOf(k),e=state.log[k],own=kinOf(id),pics=picsOf(id),y=modalBox(breeds[k]?343:315,callKind(id));
   if(breeds[k]){
   sortIds(k).forEach((a,i)=>{
-  let u=X-85+i*43,on=a===id,got=met(a);frame(u,y,41,25,on?'#e1f3bc':got?'y':'p',on?'j':'d',on?'m':'w');spr(a,u+20,y+12,1,false,got?{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));
+  let u=X-85+i*43,on=a===id,got=met(a);frame(u,y,41,25,on?'#e1f3bc':got?'y':'p',on?'j':'d',on?'m':'w');spr(a,u+20,y+12,1,false,got?tints[a]||{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));
   hit(got?realName(a)+' page':'Kind '+(i+1)+' not found',u,y,41,25,()=>{if(!got)return notify('Trap more of them to find this kind');detail=a;photoIndex=0;chime(520)})
   });y+=28
   }
@@ -11876,7 +12464,8 @@ Object.assign(hide['Garden spider'],{keys:'rof'});Object.assign(hide['Wasp spide
 Object.assign(hide['Zebra spider'],{keys:'AD',body:[[1,1,9,9]],mask:[10,6,18,6],star:[14,1],feet:[[1,10,19,12]]});
 for(let k of breeds.Butterfly)hide[k].keys='gfe';
 for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleback':'defg','Brook stickleback':'jlmy','Swamp minnow':'defg','Fathead minnow':'ABCD','Blackside dace':'degf','Alpine bullhead':'Ajlm','Mottled sculpin':'dfcb','Lez bullhead':'BCD',
- Ruffe:'cdfb','Yellow perch':'mlyj',Asprete:'BCAD',Tench:'ljmy',Goldfish:'efgd','Gengoro-buna':'BCAD','Brook trout':'jloy','Windermere charr':'BACo','Bull trout':'BCAD','American eel':'efg','Japanese eel':'ABD','Longfin eel':'ljm'}))hide[k].keys=a;
+ Ruffe:'cdfb','Yellow perch':'mlyj',Asprete:'BCAD',Tench:'ljmy',Goldfish:'efgd','Gengoro-buna':'BCAD','Brook trout':'jloy','Windermere charr':'BACo','Bull trout':'BCAD','American eel':'efg','Japanese eel':'ABD','Longfin eel':'ljm',
+ 'Edible crab':'efd','Velvet crab':'mly','Sally Lightfoot':'rog','Snakelocks anemone':'mlj','Dahlia anemone':'lmj','Starlet anemone':'DCB','Tompot blenny':'fed','Montagu\'s blenny':'lmj','Butterfly blenny':'efdg','Cushion star':'mly','Ochre star':'oeg','Sunflower star':'oge','Pacific lumpsucker':'mly','Spiny lumpsucker':'BCAD','Smooth lumpsucker':'BCAD','Knysna seahorse':'feg','White\'s seahorse':'feg','Big-belly seahorse':'feg'}))hide[k].keys=a;
 hide.Asprete.body=[[4,6,16,9]];hide.Asprete.feet=[[7,9,15,12]];
 hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
@@ -12265,7 +12854,7 @@ function openMoon(from=panel){if(from!=='moonalbum'||albumFrom!=='moonlit')moonF
 // The album shows every species, its statue, and the rewards for finding more.
 let albumFrom='',albumPick='',skyPick=0,giftAt=0;
 // The longest form of the name that fits beside the picture.
-const moonName=id=>['Moonlit '+callKind(id),callKind(id),'Moonlit '+baseOf(id)].find(s=>tw(s)<=82)||baseOf(id);
+const moonName=id=>['Moonlit '+callKind(id),callKind(id),callKind(id).split(' ')[0]].find(s=>tw(s)<=82)||baseOf(id);
 function openAlbum(from=panel,pick=''){
  if(from==='moonlit'&&moonFrom==='moonalbum')return show('moonalbum');
  if(from!=='moonalbum')albumFrom=from;albumPick=pick||moonBook().got.at(-1)||'';albumWet=isFish(albumPick);show('moonalbum')
@@ -18183,10 +18772,11 @@ const bodySizes={Woodlouse:[110,170,1],Snail:[260,330],Cricket:[170,230],Ladybir
  Stickleback:[400,700,1],Minnow:[400,1000,1],Bullhead:[800,1200,1],Perch:[1500,2500,1],'Crucian carp':[1700,2100,1],'Arctic char':[2500,4500,1],Eel:[4600,7000,1],'Shore crab':[450,800,1],'Beadlet anemone':[150,500,1],Shanny:[800,1600,1],Starfish:[1000,3000,1],Lumpsucker:[2500,5000,1],Seahorse:[800,1500,1],'Stag beetle':[350,750],'Hazel dormouse':[600,900],'Slow worm':[4000,5000],'Leopard slug':[1000,2000],
  'Garden spider':[100,180],'Wasp spider':[150,180],'Zebra spider':[60,70],'Common lizard':[1000,1500,1],'Wall lizard':[1500,2000,1],'Green lizard':[2700,4000,1],'Small tortoiseshell':[450,620],'Large blue':[380,520],Swallowtail:[860,940],'Pool frog':[600,900,1],'Tree frog':[300,500,1],'Moor frog':[550,600,1],
  'Ninespine stickleback':[500,900,1],'Greek stickleback':[350,500,1],'Brook stickleback':[500,800,1],'Swamp minnow':[500,950,1],'Fathead minnow':[400,700,1],'Blackside dace':[500,800,1],'Alpine bullhead':[800,1000,1],'Mottled sculpin':[600,900,1],'Lez bullhead':[350,600,1],
- Ruffe:[1000,1500,1],'Yellow perch':[1000,1900,1],Asprete:[1000,1200,1],Tench:[2500,4500,1],Goldfish:[1300,2500,1],'Gengoro-buna':[3000,4000,1],'Brook trout':[1500,2500,1],'Windermere charr':[2200,3600,1],'Bull trout':[3000,5000,1],'American eel':[5000,9000,1],'Japanese eel':[4500,9000,1],'Longfin eel':[6000,12000,1]};
+ Ruffe:[1000,1500,1],'Yellow perch':[1000,1900,1],Asprete:[1000,1200,1],Tench:[2500,4500,1],Goldfish:[1300,2500,1],'Gengoro-buna':[3000,4000,1],'Brook trout':[1500,2500,1],'Windermere charr':[2200,3600,1],'Bull trout':[3000,5000,1],'American eel':[5000,9000,1],'Japanese eel':[4500,9000,1],'Longfin eel':[6000,12000,1],
+ 'Edible crab':[1200,1700,1],'Velvet crab':[600,900,1],'Sally Lightfoot':[800,1200,1],'Snakelocks anemone':[400,800,1],'Dahlia anemone':[700,1500,1],'Starlet anemone':[80,150,1],'Tompot blenny':[1500,2500,1],'Montagu\'s blenny':[500,800,1],'Butterfly blenny':[1000,1800,1],'Cushion star':[250,500,1],'Ochre star':[2000,4000,1],'Sunflower star':[4000,9000,1],'Pacific lumpsucker':[250,750,1],'Spiny lumpsucker':[700,1300,1],'Smooth lumpsucker':[2500,4000,1],'Knysna seahorse':[500,700,1],'White\'s seahorse':[900,1500,1],'Big-belly seahorse':[1800,3000,1]};
 const maleSizes={'Wasp spider':[40,50],Eel:[3000,4500,1],'American eel':[3000,4500,1],'Japanese eel':[4100,6600,1],'Longfin eel':[4500,7500,1],Firefly:[150,180]};
 // Beetles and butterflies are full size as soon as they have wings.
-const winged=k=>['Butterfly','Ladybird','Firefly'].includes(baseOf(k)),sizeWord=k=>baseOf(k)==='Butterfly'?'Wings':['Snail','Shore crab'].includes(k)?'Shell':k==='Beadlet anemone'?'Width':'Length';
+const winged=k=>['Butterfly','Ladybird','Firefly'].includes(baseOf(k)),sizeWord=k=>baseOf(k)==='Butterfly'?'Wings':k==='Snail'||baseOf(k)==='Shore crab'?'Shell':baseOf(k)==='Beadlet anemone'?'Width':'Length';
 const surveyBook=()=>state.surveys??={n:0,met:0,day:'',today:0,paid:0,next:1,list:[],seen:{},help:[]};
 const surveyRecord=p=>p?.sid==null?null:state.surveys?.list.find(r=>r.id===p.sid)||null;
 const daysOld=(p,n=now())=>max(0,floor(((p.held??n)-p.born)/DAY))+(p.aged||0);
@@ -18912,8 +19502,14 @@ wildLife={
  'Shore crab':['sea','rock','NAME has a good rock, with seaweed for a front door.','Big waves today. NAME has gone to calmer water.',false,'The young drifted in the sea at first. Now they are proper little crabs.'],
  'Beadlet anemone':['sea','rock','NAME has found a rock in the shade, and is holding on.','NAME is holding on tight while the waves crash by.',false,'The babies grew inside their parent. Now each has a spot on the rock.'],
  Shanny:['sea','seashelf','NAME has a crack in the rocks that fits it exactly.','NAME has squeezed into a crack while the waves crash by.',false,'The father guarded the eggs for weeks. The pool is full of little fish!'],
+ 'Snakelocks anemone':['sea','rock','NAME has found a pool that gets the sun all day.','NAME is holding on tight while the waves crash by.',false,'One anemone has split in two. Now there are neighbours in the pool.'],
+ 'Dahlia anemone':['sea','rock','NAME has a place between two rocks, and has dressed in gravel.','NAME is holding on tight while the waves crash by.',false,'The young drifted in from the sea, and have picked a rock each.'],
+ 'Starlet anemone':['sea','shell','NAME has settled into the soft mud of a quiet lagoon.','NAME has pulled itself down into the mud, where it is calm.',false,'One anemone has turned into two, and two into four.'],
+ 'Butterfly blenny':['sea','shell','NAME has found a big empty shell, and lives underneath it.','NAME is down where the water is deep and calm.',false,'The father guarded the eggs under a shell. They have all hatched!'],
+ 'Cushion star':['sea','rock','NAME has a good wide stone to live under.','NAME is under its stone while the waves crash by.',false,'The eggs under the stone have hatched. What tiny stars!'],
+ 'Spiny lumpsucker':['sea','kelp','NAME has found a smooth rock to stick to.','The water is icy cold now. NAME has never been happier.',false,'The eggs have hatched. What a lot of tiny round fish!'],
  Starfish:['sea','mussels','NAME has found a rock covered in mussels.','NAME is holding on with hundreds of tiny feet.',false,'The young drifted about for weeks. Now they have arms, and a rock.'],
- Lumpsucker:['sea','kelp','NAME has found a smooth rock to stick to.','NAME has gone further out to sea until the spring.',false,'The father guarded the eggs and fanned them. What a lot of fry!'],
+ Lumpsucker:['sea','kelp','NAME has found a smooth rock to stick to.','NAME is holding on to its rock until calmer days come.',false,'The father guarded the eggs and fanned them. What a lot of fry!'],
  Seahorse:['sea','kelp','NAME has its tail around a strong piece of weed.','NAME is holding on to the weed until calmer days come.',false,'The father carried the eggs in his pouch. Now the babies are out!'],
  'Stag beetle':['wood','rotlog','NAME has found an old oak with plenty of dead wood.','Snow up here. NAME is down in the soil beside the log.',true,'There are young ones in the rotting wood. They will be grubs for years.'],
  'Hazel dormouse':['wood','honeysuckle','NAME has made a round nest from strips of honeysuckle bark.','NAME is fast asleep in a nest on the ground, and will be for months.',true,'There was something small and golden in the nest. Several, in fact!'],
@@ -19082,7 +19678,7 @@ const newsReady=()=>newsWaiting().length>0,
 newsTip=()=>{let q=introOpen('post')&&newsWaiting().at(-1);return q?[['There is a picture of '+q.f.name+' from the wild. Tap here to see it.',()=>openNews()]]:[]},
 newsAbout=k=>{let a=state.post?.keeps?.[k];return a?'Sent by '+a.name+'. '+keepsakeList[k][2]:keepsakeList[k][2]};
 function validNews(s){
- let p=s.post,nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),gift=k=>Object.hasOwn(keepsakeList,k),name=x=>typeof x==='string'&&x.length<=12;
+ let p=s.post,nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),gift=k=>Object.hasOwn(keepsakeList,k),name=x=>typeof x==='string'&&x.length<=NAMEFIT;
  return (s.friends==null||Array.isArray(s.friends)&&s.friends.every(f=>obj(f)&&(f.news==null||Array.isArray(f.news)&&f.news.length===2&&f.news[0]>0&&f.news[0]<4&&f.news.every(nat))))&&
  (p==null||obj(p)&&nat(p.next)&&Array.isArray(p.got)&&p.got.length<=NEWSMAX&&p.got.every(q=>obj(q)&&[0,1,2].includes(q.c)&&[0,1,2,3].includes(q.s)&&nat(q.at)&&nat(q.k)&&(q.new==null||q.new===true)&&(q.keep==null||gift(q.keep))&&obj(q.f)&&kinds.includes(q.f.kind)&&name(q.f.name)&&validGenes(q.f))&&
  (p.own==null||obj(p.own)&&Object.entries(p.own).every(([k,n])=>gift(k)&&nat(n)))&&
@@ -20934,7 +21530,7 @@ function sortsView(){
  let v=y+192;frame(x,v,170,48,n>3?'#e1f3bc':'#fff1b2',n>3?'j':'e','w');
  txt(known?n+' of 4 kinds found':'Not found yet',X,v+6,'j');
  textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for this one may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
- txt('Pairs must be the same kind.',X,y+244,'c');
+ txt(isLoner(sortKind)?'These never pair in a tank.':'Pairs must be the same kind.',X,y+244,'c');
  btn('Wildlife map',x,y+255,112,25,()=>show('wild'),'green','leaf');btn('Done',X+29,y+255,56,25,dismiss,'gold')
 }
 let statusPage=0;
@@ -20950,7 +21546,7 @@ function statusView(){
  btn('Page '+(statusPage+1)+'/'+pages,X-85,y+255,170,24,()=>statusPage++,'gold')
 }
 // Where each critter lives: across, down, then how far it wanders.
-const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],Starfish:[80,99,3],Lumpsucker:[59,96,3],Seahorse:[95,99,2],'Stag beetle':[124,62,6],'Hazel dormouse':[133,40,6],'Slow worm':[117,77,6],'Leopard slug':[106,45,6],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4],Ruffe:[30,83,5],'Yellow perch':[34,87,6],Asprete:[39,91,3],Tench:[29,89,5],Goldfish:[35,83,5],'Gengoro-buna':[31,86,6],'Brook trout':[38,84,5],'Windermere charr':[33,92,3],'Bull trout':[36,88,5],'American eel':[41,86,4],'Japanese eel':[27,90,3],'Longfin eel':[39,89,4]};
+const reserveSpots={Axolotl:[37,88,6],Frog:[31,80,13],Butterfly:[42,44,20],Hedgehog:[139,54,11],Firefly:[143,82,11],'Sand lizard':[90,46,13],Cricket:[84,84,16],Woodlouse:[111,72,7],Snail:[60,64,8],Ladybird:[66,40,9],Newt:[24,72,8],'Field mouse':[112,88,9],Toad:[52,90,7],Spider:[119,38,8],Gecko:[66,57,7],'Hermit crab':[80,94,7],Scorpion:[100,60,7],Earthworm:[97,75,6],'Moss sprite':[14,50,5],'Ember drake':[104,49,5],'Garden spider':[131,46,7],'Wasp spider':[73,82,9],'Zebra spider':[108,44,6],'Common lizard':[146,62,8],'Wall lizard':[84,50,7],'Green lizard':[98,42,8],'Small tortoiseshell':[56,38,18],'Large blue':[84,34,14],Swallowtail:[30,52,16],'Pool frog':[40,88,9],'Tree frog':[20,64,8],'Moor frog':[24,92,8],Stickleback:[34,84,6],Minnow:[30,87,7],Bullhead:[38,90,4],Perch:[27,85,7],'Crucian carp':[32,88,6],'Arctic char':[36,82,5],Eel:[42,91,4],'Shore crab':[73,95,5],'Beadlet anemone':[88,97,1],Shanny:[66,93,4],Starfish:[80,99,3],Lumpsucker:[59,96,3],Seahorse:[95,99,2],'Stag beetle':[124,62,6],'Hazel dormouse':[133,40,6],'Slow worm':[117,77,6],'Leopard slug':[106,45,6],'Ninespine stickleback':[29,82,6],'Greek stickleback':[39,86,5],'Brook stickleback':[33,90,5],'Swamp minnow':[26,88,6],'Fathead minnow':[37,82,6],'Blackside dace':[41,88,5],'Alpine bullhead':[31,92,4],'Mottled sculpin':[35,91,4],'Lez bullhead':[28,91,4],Ruffe:[30,83,5],'Yellow perch':[34,87,6],Asprete:[39,91,3],Tench:[29,89,5],Goldfish:[35,83,5],'Gengoro-buna':[31,86,6],'Brook trout':[38,84,5],'Windermere charr':[33,92,3],'Bull trout':[36,88,5],'American eel':[41,86,4],'Japanese eel':[27,90,3],'Longfin eel':[39,89,4],'Edible crab':[70,97,4],'Velvet crab':[77,95,4],'Sally Lightfoot':[83,93,3],'Snakelocks anemone':[86,96,1],'Dahlia anemone':[90,96,1],'Starlet anemone':[92,98,1],'Tompot blenny':[64,94,3],'Montagu\'s blenny':[68,92,3],'Butterfly blenny':[62,97,3],'Cushion star':[82,98,2],'Ochre star':[78,99,2],'Sunflower star':[75,98,2],'Pacific lumpsucker':[57,94,2],'Spiny lumpsucker':[61,98,2],'Smooth lumpsucker':[55,97,2],'Knysna seahorse':[93,100,2],'White\'s seahorse':[97,98,2],'Big-belly seahorse':[99,100,2]};
 function reserveScene(y,star=null,since=0){
  let x=X-83,L=Object.fromEntries(notices.map(q=>[q.id,popLevel(q)])),sum=Object.values(L).reduce((a,b)=>a+b,0),night=clockPhase()==='Night',homes=state.reserve?.homes||{},r=rng(77);
  frame(x-2,y,170,106,'a','n','j');ctx.save();ctx.beginPath();ctx.rect(x,y+3,166,100);ctx.clip();y+=3;

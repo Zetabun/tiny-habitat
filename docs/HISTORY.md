@@ -2,6 +2,27 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 109 · Rock pools of the world
+
+The six groups of the shore had one kind each. They now have four, which makes eighteen new kinds and ends the plan that began with Phase 108.
+
+- **Same pattern.** `breeds` grew at its end, so older numbers and cards did not move. Art is in `sprites.js`, words in `real-life-data.js`, habits in `signatures.js` and `fish-habits.js`.
+- **Short names.** A key such as `Velvet crab` or `Pacific lumpsucker` is short enough for cards and lists. The full English name is the second item in `redList`. `lowName` knows which ones start with a place or a person.
+- **`moonName`** falls back to the first word, such as Snakelocks, and never to the name of another kind.
+- **Anemones and starfish never pair**, whatever the kind, and `isLoner` takes the group, so give it `baseOf(id)`. `lonerFacts` has a line for five of them.
+- **Eyes.** Anemones and starfish have plain dark eyes with no white, like the first of their group. White in them looks sleepy.
+- **Beat frames** are made from the first frame at the end of `sprites.js`, and their closed eyes too.
+- **Three close maps**, `southafrica`, `australia` and `tropics`, from `tools/maps.py`. A kind of one coast covers few cells. Give a very small home a ring (`@`).
+- **A bug from before.** A critter set free with no name is remembered by its species. Beadlet anemone and hazel dormouse are longer than the 12 letters the save check allowed, so that save was refused. `NAMEFIT` is the limit for such names now, which also repairs those saves.
+- **Suites.** Painting the garden behind the tank was most of the work in the slow suites. Three of them now paint it once for each size and season.
+- **Statuses, as published.** Red List: starlet VU 1996 (T14500A4440023, the one shown), sunflower star CR 2021, Knysna seahorse EN 2017, White's seahorse EN 2017, big-belly seahorse LC 2017, Pacific spiny lumpsucker LC 2024, tompot blenny LC 2011 (T185128A86636193), Montagu's blenny LC 2014 (T185165A1774973), butterfly blenny LC 2014. European Red List of Marine Fishes: Atlantic spiny lumpsucker DD 2015. No assessment found: edible, velvet and Sally Lightfoot crabs, snakelocks (only the Mediterranean has one) and dahlia anemones, cushion and ochre stars, smooth lumpsucker. The strawberry anemone was left out, because we could not confirm its European status.
+- **Sources: crabs.** Edible: MarLIN (pits dug for razor shells: Hall 1991). Velvet: The Wildlife Trusts. Sally Lightfoot: Galapagos Conservation Trust.
+- **Sources: anemones.** Snakelocks: Marine Conservation Society, MarLIN, Scottish Wildlife Trust. Dahlia: MarLIN, Sussex Wildlife Trust. Starlet: MarLIN, Animal Diversity Web.
+- **Sources: blennies.** Tompot: The Wildlife Trusts, and Naylor and Jacoby on faces and nests. Montagu's: The Wildlife Trusts. Butterfly: records of nests under empty shells near Plymouth.
+- **Sources: starfish.** Cushion: MarLIN, Marine Conservation Society. Ochre: National Park Service, Oregon Coast Aquarium. Sunflower: Oregon State University for the counts, University of Washington for the young ones raised.
+- **Sources: lumpsuckers.** Pacific spiny: University of Washington and Birch Aquarium on the glow. Smooth: studies of the Bering Sea.
+- **Sources: seahorses.** Project Seahorse for the morning dance, NSW Department of Primary Industries and the Australian Museum for White's, a study of two places at Port Stephens from 2009 to 2015, South African National Parks for Knysna, Animal Diversity Web for the big-belly.
+
 ## Phase 108 · Twelve more fish
 
 Perch, crucian carp, Arctic char and eels had one kind each. They now have four, like the other fish (`sprites.js`, `real-life-data.js`, `signatures.js`, `fish-habits.js`).

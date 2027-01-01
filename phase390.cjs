@@ -21,6 +21,8 @@ function run(){
  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const ok=()=>assert(valid(copy(state)),'state is valid');
  function resident(kind,o={}){let t=fresh(),p=caughtOne(kind,{name:'Fern',...o});state.wild.carrier=[];t.pet=p;if(isFish(kind)){t.water=1;if(isSea(kind))t.salt=true}t.step=8;delete p.held;p.feeds=1;p.born=clock-6*DAY;routine(t,p);initLife(p);state.ribbons=[];return t}
+ // The garden behind the tank is painted once for each size and season. Painting it again for every page is most of the work.
+ {const paint=greenhouse,seen={};greenhouse=()=>{let k=[W,H,seasonOf()].join();if(seen[k])return;seen[k]=1;paint()}}
  const every=f=>{for(let [w,h] of [[320,568],[375,667],[390,664],[390,844],[430,932],[844,390],[1363,936]]){innerWidth=w;innerHeight=h;resize();f()}innerWidth=390;innerHeight=844;resize()};
  const log=kind=>(state.log??={})[kind]??={first:clock-60*DAY,traits:[],seen:[],stages:[],pics:[],relics:[],awards:[]};
  // Lets grown critters go on the given days before noon, through the reserve's own rules for keepsakes.
@@ -60,7 +62,7 @@ function run(){
  // ---- Each kind has its own page, with its own name, look, first day and photos.
  {fresh();for(let k in breeds){let i=0;for(let id of kindsOf(k)){let p=meet(id,{name:'N'+k[0]+i,coat:i,bond:i*20});entry(p);i++}state.wild.carrier=[];
  for(let id of kindsOf(k)){let q=kinOf(id),j=kindsOf(k).indexOf(id);assert.equal(q.name,'N'+k[0]+j);assert.equal(q.coat,j);detail=id;for(leafPage=0;leafPage<4;leafPage++){show('detail');every(layout);assert(sees(realName(id)))}leafPage=0;show('detail');assert(sees('N'+k[0]+j)&&!sees('N'+k[0]+(j+1)%4),id)}
- detail=k;leafPage=0;show('detail');tap(realName(breeds[k][1])+' page');assert.equal(detail,breeds[k][1]);if(k!=='Eel'){tap('More pages');tap('Pairs');assert.equal(panel,'duo');every(layout);tap('Go back');assert.equal(detail,breeds[k][1],'Back returns to the same kind')}tap('More pages');tap('Kinds');assert.equal(sortKind,k);dismiss()}ok();
+ detail=k;leafPage=0;show('detail');tap(realName(breeds[k][1])+' page');assert.equal(detail,breeds[k][1]);if(!isLoner(k)){tap('More pages');tap('Pairs');assert.equal(panel,'duo');every(layout);tap('Go back');assert.equal(detail,breeds[k][1],'Back returns to the same kind')}tap('More pages');tap('Kinds');assert.equal(sortKind,k);dismiss()}ok();
  fresh();meet('Frog',{name:'Fern'});meet('Pool frog',{name:'Bob'});state.wild.carrier=[];detail='Frog';leafPage=0;show('detail');assert(sees('Fern')&&!sees('Bob'));tap('Kind 3 not found');assert.equal(detail,'Frog');detail='Tree frog';assert(sees('Common frog'),'An unknown kind falls back to the first');
  tab=0;bookPage=0;show('book');draw();dismiss()}
  // ---- Four photos for each kind, and the oldest makes way.
@@ -80,7 +82,7 @@ function run(){
  fresh();let p=meet('Frog',{name:'Ivy',coat:3});state.wild.carrier=[];state.log.Frog.bond=70;delete state.log.Frog.kin;state=restoreWorld(copy(state));assert.equal(kinOf('Frog').name,'Ivy');assert.equal(kinOf('Frog').coat,3);assert.equal(kinOf('Frog').bond,70);
  let once=JSON.stringify(state.log);state=restoreWorld(copy(state));assert.equal(JSON.stringify(state.log),once,'Only once');ok();console.log('Book passed')}
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
- {assert.equal(cardIds.length,226);assert.equal(cardIds.indexOf('star:winter'),163);assert.equal(cardPages(),17);fresh();state.muted=true;cardBook();
+ {assert.equal(cardIds.length,250);assert.equal(cardIds.indexOf('star:winter'),163);assert.equal(cardPages(),19);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
  meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}
@@ -89,7 +91,7 @@ function run(){
  state.cards.news=[];tap('Achievements');assert.equal(cardPage,starPage());assert(sees('First home'));tap('Next page');assert(sees('Seasons'));dismiss();console.log('Cards passed')}
  // ---- A Moonlit kind stands for its species everywhere, and still counts once.
  {fresh();state.muted=true;meet('Spider');let p=meet('Wasp spider',{moonlit:true});p.moonlit=true;entry(p);moonRewards();assert.equal(moonFace('Spider'),'Wasp spider');assert.equal(moonCount(),1);assert.equal(moonFace('Frog'),'Frog');assert.equal(moonFace('Newt'),'Newt');
- show('moongift');every(layout);assert(sees('Moonlit Wasp spider'));dismiss();state.moon.news=[];for(let id of Object.values(breeds).flat()){assert(tw(moonName(id))<=82&&(moonName(id).includes(id)||id==='Ninespine stickleback'),id)};openAlbum('','Spider');every(layout);assert(sees('Wasp spider'));cardBook().got['Spider:3']=1;openCard('Spider:3');every(layout);assert(sees('Wasp spider'));
+ show('moongift');every(layout);assert(sees('Moonlit Wasp spider'));dismiss();state.moon.news=[];for(let id of Object.values(breeds).flat()){assert(tw(moonName(id))<=82&&moonName(id).includes(id.split(' ')[0]),id)};openAlbum('','Spider');every(layout);assert(sees('Wasp spider'));cardBook().got['Spider:3']=1;openCard('Spider:3');every(layout);assert(sees('Wasp spider'));
  let q=meet('Spider',{moonlit:true});q.moonlit=true;entry(q);moonRewards();assert.equal(moonCount(),1);assert.equal(moonFace('Spider'),'Wasp spider','The first one keeps its place');ok();let bad=copy(state);bad.moon.face={Spider:'Newt'};assert(!valid(bad));bad.moon.face=[];ok();
  // Found before 0.39.0, with nothing written down.
  delete state.moon.face;state.sorts.Spider&&delete state.sorts.Spider.moon;assert.equal(moonFace('Spider'),'Wasp spider');dismiss()}

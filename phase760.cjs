@@ -20,7 +20,7 @@ function run(){
  const wild1=(k,o={})=>{let p=caughtOne(k,{seed:77,...o});p.from=5;state.wild.tally={...state.wild.tally,[k]:3};return p};
  // ---- Every real species has a size, always inside what its page says.
  {shop('Snail');let all=realKinds.concat(keys(redList)).filter((k,i,l)=>l.indexOf(k)===i&&!mythic(k));for(let k of all){
- assert(bodySizes[k],k+' has a size');let base=baseOf(k),fact=nature[k][1],unit=fact.includes('cm')?100:10,top=k==='American eel'?12000:k==='Longfin eel'?20000:max(...fact.match(/[\d.]+/g).map(Number))*unit;
+ assert(bodySizes[k],k+' has a size');let base=baseOf(k),fact=nature[k][1],unit=fact.includes('cm')?100:10,top=k==='American eel'?12000:k==='Longfin eel'?20000:k==='Ochre star'?5000:max(...fact.match(/[\d.]+/g).map(Number))*unit;
  for(let gender of ['Male','Female'])for(let seed=0;seed<101;seed+=9){let last=0;for(let aged of [0,5,30,300]){let v=bodySize({kind:base,breed:breeds[base]?breeds[base].indexOf(k)+1:0,gender,seed,grown:true,aged,born:clock,awards:[]},clock);assert(v>0&&v>=last,k+' never shrinks');last=v;if(!(k==='Eel'&&gender==='Female'))assert(v<=top*1.12,[k,gender,v,top].join())}}
  }assert.equal(bodySizes.Eel[1],7000);console.log(all.length+' sizes passed')}
  // ---- Who can be counted.

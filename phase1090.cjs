@@ -1,0 +1,56 @@
+// 1.9.0: eighteen new kinds of the shore, their pages, homes, habits and statuses, and a critter set free without a name.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil,toDataURL:()=>'data:image/png;base64,'+Buffer.from([137,80,78,71]).toString('base64'),click(){saved.push({name:el.download,file:made.at(-1)})}};
+let saved=[],made=[],paints=0,phone={};
+// Every frame that is read back is a little different, as a moving tank would be.
+g.getImageData=(x,y,w,h)=>{let data=new Uint8ClampedArray(w*h*4).fill(255);paints++;for(let i=0;i<400;i++){let k=(i*37+paints*w*9)%(w*h)*4;data[k]=i%9*20;data[k+1]=paints*5;data[k+2]=40}return {data}};
+vm.runInNewContext(src+'\n('+run+')()',{console,assert,saved,phone,Uint8Array,Uint16Array,Uint32Array,atob,navigator:phone,Image:class{},File:class{constructor(a,name,o){this.bytes=a[0];this.name=name;this.type=o.type}},URL:{createObjectURL:f=>(made.push(f),'blob:x'),revokeObjectURL:nil},window:{},innerWidth:320,innerHeight:568,requestAnimationFrame:nil,setTimeout:nil,clearTimeout:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil}});
+function run(){
+ const noon=new Date(2026,6,8,13).getTime();let clock=noon;Date.now=()=>clock;
+ let words=[];const ot=txt;txt=(s,...a)=>{words.push(String(s));return ot(s,...a)};
+ const look=()=>{words=[];until=0;state.ribbons=[];if(state.cards)state.cards.news=[];draw();return words.join(' ')},sees=s=>look().includes(s),tap=l=>{draw();let h=hits.findLast(h=>h.label===l);assert(h,l+' missing in '+(panel||scene)+': '+hits.map(h=>h.label));h.fn();draw()};
+ const layout=()=>{look();for(let h of hits)if(h.w<W-4)assert(h.x>=-1&&h.x+h.w<=W+1&&h.y>=-1&&h.y+h.h<=H+1,[panel||scene,h.label,h.x,h.y,h.w,h.h,W,H].join())};
+ const every=fn=>{for(let [w,h] of [[320,568],[360,640],[375,667],[390,844],[430,932],[768,1024],[1280,720]]){innerWidth=w;innerHeight=h;resize();fn()}innerWidth=390;innerHeight=844;resize()};
+ const g0=el0(),has=l=>{draw();return hits.some(h=>h.label===l)},page0=()=>shelfPage(aisleItems(tab),8,storePage).items;
+ function el0(){return document.querySelector().getContext()}
+ const copy=o=>JSON.parse(JSON.stringify(o)),ok=(s='')=>assert(valid(copy(state)),'state is valid '+s),quiet=()=>{panel=tool='';until=0;zoom=null;scene='home';state.ribbons=[];lull=clock+59000;if(state.moon)state.moon.news=[];if(state.cards)state.cards.news=[]};
+ function home(k,name){let t=newTank(clock),p=makePet({...rollCritter(k),grown:true,seed:1,moonlit:false},clock-9*DAY);p.name=name;p.feeds=4;t.pet=p;t.ever=true;t.step=8;if(isFish(k)){t.water=1;if(isSea(k))t.salt=true}routine(t,p);initLife(p);for(let i=0;i<20;i++)t.cells[i]={g:'soil'};t.chores=[];return t}
+ // One tank for each kind named, all looked after, with the sets already introduced.
+ function shop(...list){clock=noon;state=blank(clock);state.muted=true;state.coins=300;state.keeper={name:'Robin',man:true};state.slots=6;state.known=['Snail','Frog','Hedgehog','Cricket','Gecko','Perch','Minnow','Toad','Newt'];state.temps=2;delete state.menus;state.wild={...wildStock(),trips:9};state.homes={news:[]};shopData().regulars=[1,1,1,0,0,0];shopData().next=clock+9e5;state.intro={toys:clock,snaps:clock,fair:clock,sets:clock,survey:clock};for(let [i,k] of list.entries())state.tanks.push(home(k,['Moss','Dot','Nutmeg','Pip','Bartholomew1'][i]));game=absence=practice=null;watching=false;T=5;coinSpot=null;sliding=null;quiet();return state.tanks[0]}
+ const caughtOne=(kind,o={})=>{let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p};
+ const all=(t,f)=>t.cells.forEach(f),bare=()=>{shop();let t=newTank(clock);t.water=1;t.bag=newSupplies(t.bag);state.tanks=[t];state.current=0;return t},put=(t,k,...at)=>{for(let i of at){t.bag[k]=(t.bag[k]||0)+1;assert(place(t,k,i,clock),k+' at '+i)}};
+ const groups=['Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker','Seahorse'],fresh18=groups.flatMap(k=>breeds[k]),meetAll=()=>{state.known=kinds.slice();state.sorts=Object.fromEntries(breedNames.map(q=>[q,{at:clock}]))};
+ const seaHome=(id,o={})=>{shop();let k=baseOf(id),t=home(k,'Fern');Object.assign(t.pet,{breed:breedOf(id)},o);t.bag=newSupplies(t.bag);state.tanks=[t];state.current=0;meetAll();entry(t.pet);return t};
+ // ---- Eighteen, each a different real species, at the end of the lists so nothing older moves.
+ {assert.deepEqual(copy(keys(breeds).slice(11)),groups);assert.equal(fresh18.length,18);assert.deepEqual(copy(breedNames.slice(-18)),copy(fresh18));assert.equal(new Set(realKinds.map(k=>nature[k][0])).size,realKinds.length,'No species twice');
+ for(let id of fresh18){assert(/^[A-Z][a-z]+ [a-z]+$/.test(nature[id][0]),id);assert(sprites[id]&&sprites[id+' beat']&&sprites[id+' eyes shut']&&signatures[id]&&habitArt[id]&&bodySizes[id]&&kindSays[id]?.length===2&&workNames[id]&&reserveSpots[id],id);assert(aquatic.includes(kindLikes[id])&&stock[kindLikes[id]],id);assert(isSea(id)&&isFish(id),id);
+ assert(Object.values(tints[id]).every(c=>/^#[0-9a-f]{6}$/.test(c)),id+' has real colours')}
+ const want={'Edible crab':'NE','Velvet crab':'NE','Sally Lightfoot':'NE','Snakelocks anemone':'NE','Dahlia anemone':'NE','Starlet anemone':'VU','Tompot blenny':'LC',"Montagu's blenny":'LC','Butterfly blenny':'LC','Cushion star':'NE','Ochre star':'NE','Sunflower star':'CR','Pacific lumpsucker':'LC','Spiny lumpsucker':'DD','Smooth lumpsucker':'NE','Knysna seahorse':'EN',"White's seahorse":'EN','Big-belly seahorse':'LC'};
+ assert.deepEqual(keys(want).sort(),copy(fresh18).sort());for(let id in want)assert.equal(redList[id][0],want[id],id);console.log('Species passed')}
+ // ---- Places and people keep their capital in a sentence, and a Moonlit one never goes by the name of another kind.
+ {for(let [a,b] of [['Pacific lumpsucker','Pacific lumpsucker'],['Spiny lumpsucker','spiny lumpsucker'],["White's seahorse","White's seahorse"],["Montagu's blenny","Montagu's blenny"],['Knysna seahorse','Knysna seahorse'],['Sally Lightfoot','Sally Lightfoot'],['Velvet crab','velvet crab'],['Dahlia anemone','dahlia anemone']])assert.equal(lowName(a),b);
+ shop();meetAll();let said=cardIds.map(id=>{let q=cardInfo(id);return q.title+' '+q.how}).join(' ');assert(!/pacific|white's|montagu's|knysna|lightfoot/.test(said),'No name without its capital');for(let id of breedNames){let s=moonName(id);assert(tw(s)<=82&&s.includes(id.split(' ')[0]),id+' is '+s)}console.log('Names passed')}
+ // ---- All three pages about each, its tabs, its habit both ways round, and its card.
+ {seaHome('Edible crab');for(let id of fresh18){for(let f of [0,1,2]){openRed(id,'sorts');factTab=f;every(layout)}seaHome(id);detail=id;leafPage=0;show('detail');every(layout);assert(sees(id));let b=baseOf(id);for(let v of [0,.2,.5,.8,1])for(let d of [1,-1])habitArt[id]({kind:b,breed:breedOf(id),coat:0,gender:'Male',look:[0,0,2,0],seed:4},100,100,2,d,v);
+ cardBook().got[id+':0']=1;openCard(id+':0');every(layout);assert(sees(id))}for(let b of groups){let id='all '+b.toLowerCase();assert(cardIds.includes('star:'+id),id);assert.equal(cardInfo('star:'+id).n,4)}
+ assert.equal(cardIds.length,250);assert.equal(new Set(cardIds).size,250);assert.equal(cardIds.at(-1),'star:pondplants');dismiss();ok('cards');console.log('Pages passed')}
+ // ---- Each one lives, sleeps, is fed and grows up like its group. Anemones and starfish never pair.
+ {for(let id of fresh18){let t=seaHome(id),p=t.pet,b=baseOf(id);assert.equal(idOf(p),id);for(let h of [1,8,13,22]){clock=new Date(2026,6,9,h).getTime();t.last=clock;quiet();draw();every(layout)}for(let i=0;i<30;i++){clock+=3600e3;advance(t,clock)}ok(id);
+ show('likes');every(layout);show('pair');every(layout);dismiss();p.gender='Male';for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),!['Beadlet anemone','Starfish'].includes(b)&&j===breedOf(id),id+' with '+j);
+ state=restoreWorld(copy(state));assert.equal(idOf(tank().pet),id);ok(id+' again')}console.log('Homes passed')}
+ // ---- A trap brings the first kind until it is known, and the others after that.
+ {shop();let was=Math.random,seed=7;Math.random=()=>(seed=seed*16807%2147483647)/2147483647;try{for(let b of groups){state.known=[];state.sorts={};for(let i=0;i<40;i++)assert(!rollCritter(b).breed,b);state.known=[b];let got=new Set();for(let i=0;i<200;i++)got.add(rollCritter(b).breed||0);assert(got.size===3&&!got.has(0),b+': the first repeat is a new kind')}}finally{Math.random=was}console.log('Finds passed')}
+ // ---- What it says, its journey, its news and its egg are true of its own kind, and fit.
+ {for(let id of fresh18){let t=seaHome(id);for(let s of kindSays[id])assert(wrap(s,150).length<=3,id+s);let w=lifeOf({kind:baseOf(id),breed:breedOf(id)});assert(w.length===6&&sprites[w[1]],id);for(let s of [w[2],w[3],w[5]])assert(wrap(s,150).length<=4&&/[.!]$/.test(s),id);
+ for(let c of [0,1,2])for(let s of [0,1,2,3]){let line=newsWords({c,s,at:clock,k:1,f:{name:'Bartholomew1',kind:baseOf(id),breed:breedOf(id),coat:0}});assert(!line.includes('NAME')&&wrap(line,160).length<=3,id+line)}}
+ assert(nestFacts['Butterfly blenny'].includes('shell')&&!nestFacts['Spiny lumpsucker'].includes('father'));console.log('Words passed')}
+ // ---- Somebody set free before getting a name is remembered by species, however long that is, and the save still opens.
+ {for(let id of ['Beadlet anemone','Hazel dormouse']){shop(id);let t=tank();delete t.pet.name;meetAll();state.reserve??=newReserve(clock);show('letgo');draw();let go=hits.find(h=>h.label.startsWith('Release '));assert(go,id);go.fn();draw();assert.equal(state.friends[0].name,id);ok(id+' set free');state=restoreWorld(copy(state));assert.equal(state.friends[0].name,id);show('friends');every(layout);dismiss();
+ let bad=copy(state);bad.friends[0].name='x'.repeat(25);assert(!valid(bad))}
+ {let c=rollCritter('Hazel dormouse');c.parents=['Hazel dormouse','Hazel dormouse'];assert(validGenes(c,true),'Nor does a family without names')}console.log('Nameless passed')}
+ // ---- A game from before: those it has stay who they are, with no new kinds found and no card taken away.
+ {let t=seaHome('Edible crab');state.sorts={};state.known=['Shore crab','Seahorse'];cardBook().got={'Shore crab:0':5,'star:pondplants':6};delete t.pet.breed;let old=copy(state);state=restoreWorld(copy(old));ok('old');assert.equal(idOf(tank().pet),'Shore crab');assert.equal(keys(state.sorts).length,0);assert(hasCard('Shore crab:0')&&hasCard('star:pondplants'));
+ let coins=state.coins;checkCards();assert.equal(state.coins,coins);openSorts('Seahorse');every(layout);assert(sees('1 of 4 kinds found'));assert(sees('Pairs must be the same kind'));openSorts('Starfish');every(layout);assert(sees('These never pair'));dismiss();console.log('Saves passed')}
+ console.log('Phase 109 passed');
+}

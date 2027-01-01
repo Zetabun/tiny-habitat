@@ -49,7 +49,8 @@ def pack(rows):
         while i+n<len(flat) and flat[i+n]==flat[i] and n<len(abc)-1:n+=1
         s+=abc[flat[i]]+abc[n];i+=n
     return s
-M={'world':(-170,82,360/168,140/66,168,66),'europe':(-25,70.5,94/168,36.5/98,168,98),'mexico':(-119,33.5,34/168,20/98,168,98),'america':(-168,72,116/168,47/98,168,98),'asia':(92,55,62/168,40/98,168,98),'newzealand':(154,-33.4,38/168,14.8/98,168,98)}
+M={'world':(-170,82,360/168,140/66,168,66),'europe':(-25,70.5,94/168,36.5/98,168,98),'mexico':(-119,33.5,34/168,20/98,168,98),'america':(-168,72,116/168,47/98,168,98),'asia':(92,55,62/168,40/98,168,98),'newzealand':(154,-33.4,38/168,14.8/98,168,98),
+ 'southafrica':(8,-17,44/168,22/98,168,98),'australia':(112,-10,68/168,38/98,168,98),'tropics':(-122,34,70/168,42/98,168,98)}
 out={}
 for k,(l,t,dx,dy,w,h) in M.items():
     g=grid(l,t,dx,dy,w,h);s=pack(g);out[k]=dict(l=l,t=t,dx=round(dx,5),dy=round(dy,5),w=w,h=h,s=s);print(k,len(s),file=sys.stderr)

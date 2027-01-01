@@ -61,7 +61,8 @@ Object.assign(hide['Garden spider'],{keys:'rof'});Object.assign(hide['Wasp spide
 Object.assign(hide['Zebra spider'],{keys:'AD',body:[[1,1,9,9]],mask:[10,6,18,6],star:[14,1],feet:[[1,10,19,12]]});
 for(let k of breeds.Butterfly)hide[k].keys='gfe';
 for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleback':'defg','Brook stickleback':'jlmy','Swamp minnow':'defg','Fathead minnow':'ABCD','Blackside dace':'degf','Alpine bullhead':'Ajlm','Mottled sculpin':'dfcb','Lez bullhead':'BCD',
- Ruffe:'cdfb','Yellow perch':'mlyj',Asprete:'BCAD',Tench:'ljmy',Goldfish:'efgd','Gengoro-buna':'BCAD','Brook trout':'jloy','Windermere charr':'BACo','Bull trout':'BCAD','American eel':'efg','Japanese eel':'ABD','Longfin eel':'ljm'}))hide[k].keys=a;
+ Ruffe:'cdfb','Yellow perch':'mlyj',Asprete:'BCAD',Tench:'ljmy',Goldfish:'efgd','Gengoro-buna':'BCAD','Brook trout':'jloy','Windermere charr':'BACo','Bull trout':'BCAD','American eel':'efg','Japanese eel':'ABD','Longfin eel':'ljm',
+ 'Edible crab':'efd','Velvet crab':'mly','Sally Lightfoot':'rog','Snakelocks anemone':'mlj','Dahlia anemone':'lmj','Starlet anemone':'DCB','Tompot blenny':'fed','Montagu\'s blenny':'lmj','Butterfly blenny':'efdg','Cushion star':'mly','Ochre star':'oeg','Sunflower star':'oge','Pacific lumpsucker':'mly','Spiny lumpsucker':'BCAD','Smooth lumpsucker':'BCAD','Knysna seahorse':'feg','White\'s seahorse':'feg','Big-belly seahorse':'feg'}))hide[k].keys=a;
 hide.Asprete.body=[[4,6,16,9]];hide.Asprete.feet=[[7,9,15,12]];
 hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.

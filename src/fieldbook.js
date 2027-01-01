@@ -116,7 +116,7 @@ function keepsakePage(id){
   let k=baseOf(id),pr=profileOf(k),e=state.log[k],own=kinOf(id),pics=picsOf(id),y=modalBox(breeds[k]?343:315,callKind(id));
   if(breeds[k]){
   sortIds(k).forEach((a,i)=>{
-  let u=X-85+i*43,on=a===id,got=met(a);frame(u,y,41,25,on?'#e1f3bc':got?'y':'p',on?'j':'d',on?'m':'w');spr(a,u+20,y+12,1,false,got?{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));
+  let u=X-85+i*43,on=a===id,got=met(a);frame(u,y,41,25,on?'#e1f3bc':got?'y':'p',on?'j':'d',on?'m':'w');spr(a,u+20,y+12,1,false,got?tints[a]||{}:Object.fromEntries(keys(P).map(c=>[c,'C'])));
   hit(got?realName(a)+' page':'Kind '+(i+1)+' not found',u,y,41,25,()=>{if(!got)return notify('Trap more of them to find this kind');detail=a;photoIndex=0;chime(520)})
   });y+=28
   }
