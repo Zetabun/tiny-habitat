@@ -215,7 +215,7 @@ function clean(t,j,n=now()){
  let job=t.chores[j];if(!job)return;let a=t.cells[job.i],id=job.name;
  t.chores.splice(j,1);
  t.soiling=max(0,(t.soiling||0)-18);
- if(t.ever&&id!=='Refill')historyEvent(t,n,'brush',({Scoop:'Scooped the floor',Trim:'Trimmed the grass',Algae:t.water?'Cleaned the glass':'Cleared the pond',Wipe:'Polished the glass',Trail:'Cleared a snail trail',Mould:'Removed mould',Weed:'Pulled weeds',Rake:'Raked the ground'})[id]+'.','clean'+id,HR);
+ if(t.ever&&id!=='Refill')historyEvent(t,n,'brush',({Scoop:'Scooped the floor',Trim:'Trimmed the grass',Algae:t.water?'Cleaned the glass':'Cleared the pond',...gentleWords,Wipe:'Polished the glass',Trail:'Cleared a snail trail',Mould:'Removed mould',Weed:'Pulled weeds',Rake:'Raked the ground'})[id]+'.','clean'+id,HR);
  if(t.pet&&id!=='Refill')thought(t.pet,n,'You tidied up. Much better!','brush',60000);
  if((id==='Weed'||id==='Rake')&&t.ever)searchFind(t,n,'clean');
  if(id==='Trim'||id==='Scoop'||id==='Weed'){t.scraps=(t.scraps||0)+1;compost(t,n)}
@@ -226,8 +226,9 @@ function clean(t,j,n=now()){
  if(id==='Mould')a.rot=0;
  if(id==='Weed')a.weed=0;
  if(id==='Trail')t.slime=0;
+ if(gentleWords[id])gentleDone(t,id);
  progress('jobs');fx(jobSound(id));jobPop(t,job);let amount=chores[id][1];state.coins+=amount;if(t.pet?.feeds)t.step=max(7,t.step);
- notify(({Scoop:'Scooped',Trim:'Trimmed',Weed:'Weed pulled',Algae:t.water?'Glass clear':'Pond clear',Refill:'Filled',Wipe:'Glass clear',Rake:'Raked',Mould:'Mould gone',Trail:'Polished'})[id]+'!  +'+amount+' coins');chime(900);
+ notify(({Scoop:'Scooped',Trim:'Trimmed',Weed:'Weed pulled',Algae:t.water?'Glass clear':'Pond clear',Refill:'Filled',Wipe:'Glass clear',Rake:'Raked',Mould:'Mould gone',Trail:'Polished',...gentleSays})[id]+'!  +'+amount+' coins');chime(900);
 }
 function clockPhase(n=now()){
  let d=new Date(n),h=d.getHours()+d.getMinutes()/60;
@@ -235,7 +236,7 @@ function clockPhase(n=now()){
 }
 function jobFits(t,j){
  let a=t.cells[j.i];
- return ({Weed:loamy(a)&&!a.o&&a.ref==null,Trim:a.o==='grass',Mould:['leaves','log'].includes(a.o),Refill:a.o==='pond'||a.o==='dish',Rake:a.g==='sand'||a.o==='leaves',Algae:!!t.water||a.o==='pond'&&!!a.w})[j.name]??true
+ return gentleJobs.includes(j.name)?gentleFits(t,j):({Weed:loamy(a)&&!a.o&&a.ref==null,Trim:a.o==='grass',Mould:['leaves','log'].includes(a.o),Refill:a.o==='pond'||a.o==='dish',Rake:a.g==='sand'||a.o==='leaves',Algae:!!t.water||a.o==='pond'&&!!a.w})[j.name]??true
 }
 function initLife(p){
  p.coat??=0;p.events??=[];p.knowledge??=[];p.studied??=0;p.readyAt??=0

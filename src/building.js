@@ -98,7 +98,8 @@ const notes={damp:['water','Damp soil','Each pair of damp soil tiles adds 1 mois
 const chores={
  Scoop:['Tap to scoop',3,'scoop','Droppings','dropping'],Trim:['Snip back and forth',4,'snip','Long grass','snip'],Mould:['Tap to remove mould',3,'brush','Mould','mouldPatch'],
  Algae:['Rub back and forth',5,'sponge','Algae','sponge'],Wipe:['Rub the foggy glass',4,'squeegee','Foggy glass','squeegee'],Weed:['Pull the weed upwards',3,'weed','Weeds','weed'],
- Rake:['Drag down to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell']
+ Rake:['Drag down to rake',2,'rake','Loose leaves','rake'],Refill:['Hold to refill',2,'drop','Low water','drop'],Trail:['Rub the snail trail',2,'sponge','Snail trail','trailShell'],
+ Sift:['Rub the dusty bed',5,'siphon','Dusty bed','siphon'],Rinse:['Rub the filter',5,'filterSponge','Busy filter','filterSponge'],Prune:['Snip the old leaves',4,'snip','Old leaves','oldLeaf']
 };
 const rewards={
  'Settled in':[30,'24 comfortable hours','A First home medal'],
@@ -199,7 +200,7 @@ function groundPanel(t){
  let a=t.cells[focusTile],y=modalBox(203,'Ground');
  spr(a.g,X,y+13,2);
  textBlock(t.water?aboutItem(t,a.g):a.g==='sand'?'Sand adds warmth and drains quickly.':!loamy(a)?stock[a.g][3]:a.o==='pond'||a.o==='dish'?'The container covers this soil. Move the container to water the soil.':a.w?'Watered soil helps roots grow. Move the object to pack the ground.':'Use Water soil or Water plant in the item menu. Move the object to pack the soil.',X,y+39,155);
- btn('Back to item',X-80,y+120,160,26,()=>show('object'))
+ if(a.g==='gravel'&&settledIn()){btn('Back to item',X-80,y+120,79,26,()=>show('object'));btn('Colours',X+1,y+120,79,26,openGravel,'green')}else btn('Back to item',X-80,y+120,160,26,()=>show('object'))
 }
 const objectFields=['boostUntil','o','at','growth','rot','bloom','fed','wasFull','vigour','yieldPct','soaked','mossAge','bud','age','grey','picked'];
 function footprint(k,i){let c=tileCol[i],v=tileRow[i];return k==='pond'?[i,tileId(c+1,v),tileId(c,v+1),tileId(c+1,v+1)]:hideouts[k]?Array.from({length:hideouts[k].w},(_,n)=>tileId(c+n,v)):[i]}
@@ -233,7 +234,7 @@ function moveItem(t,i,j){
  if(!ground){delete v.turf;delete v.lush;delete v.sprout;delete v.wild;delete v.litter;delete v.caps}
  }
  Object.assign(b,moved);if(!ground)transferMemory(t,i,j,now());
- for(let q of t.chores)if(q.i===i&&(ground?['Weed','Rake']:['Mould','Trim','Algae','Refill',...(k==='leaves'?['Rake']:[])]).includes(q.name))q.i=j;
+ for(let q of t.chores)if(q.i===i&&(ground?['Weed','Rake','Sift']:['Mould','Trim','Prune','Algae','Refill',...(k==='leaves'?['Rake']:[])]).includes(q.name))q.i=j;
  let p=t.pet;if(p){if(p.nest===i)p.nest=j;den(t,p);if(!ground)inspectNew(t,j)}
  t.chores=t.chores.filter(q=>jobFits(t,q));
  if(!t.note)recheck(t);

@@ -1,7 +1,7 @@
 // The cleaning jobs in a tank: how each looks, how it answers the finger, and the moment it is done.
 // A job holds j.name and j.i. While a finger is down the drag is `down`, with its path in d.trail, in tank coordinates.
 art('weedTop','..j....j... .jmj..jmj.. .jmj.jmj... ..jljlj.... ...jlj..... ....j......')
-const tapJobs=['Scoop','Mould'],rubJobs=['Algae','Wipe','Trail'],RUB=34;
+const tapJobs=['Scoop','Mould'],rubJobs=['Algae','Wipe','Trail','Sift','Rinse'],RUB=34;
 // Rubbing adds up over several strokes. This is never saved.
 let jobPops=[],rubs=new WeakMap();
 function activeJob(t){return task&&t.chores.includes(task)?task:null}
@@ -31,6 +31,7 @@ function jobArt(t,j,x,y){
  if(id==='Mould')for(let u=-1;u<=1;u++){oval(x+u*4,y+2*sin(u*5),3,3,'B');oval(x+u*4,y-1+2*sin(u*5),2,2,'D')}
  if(id==='Trail')for(let u=-9;u<10;u++){let v=y+sin(u*.5)*3;if(!rubbed(trail,x+u,v,5))rect(x+u,v,1,2,'x')}
  if(id==='Algae'&&t.water){let r=rng(j.i*31+5);for(let u=0;u<26;u++){let a=r(64)/10,d=r(12),v=y+round(sin(a)*d*.8),q=x+round(cos(a)*d),w=2+r(4),o=.5+r(4)*.12,h=1+r(2),ink=['#4c7d3a','#6d9b3c','#8fb84a'][r(3)];if(!rubbed(trail,q+w/2,v,6))alpha(o,()=>rect(q,v,w,h,ink))}}
+ if(gentleJobs.includes(id))gentleArt(t,j,x,y,trail);
  if(id==='Scoop')spr('dropping',x,y-1);
  if(id==='Rake')for(let u=-6;u<=6;u+=4)if(!rubbed(trail,x+u+2,y,5))line(x+u,y+2,x+u+4,y-2,'c')
 }
@@ -57,7 +58,7 @@ function mess(t,build){
  popArt(t);
  if(at&&!tapJobs.includes(at.job.name)){
  let {job:j,progress=0,trail=[]}=at,[x,y]=trail.at(-1)||tilePoint(j.i);
- if(rubJobs.includes(j.name)&&!calmOn())suds(trail);
+ if(j.name==='Sift'&&!calmOn())siphonArt(x,y);else if(rubJobs.includes(j.name)&&!calmOn())suds(trail);
  if(j.name!=='Weed')spr(chores[j.name][2],x+8,y-9);
  let u=clamp(x,X-66,X+66),v=max(Y-60,y-(j.name==='Weed'?25:21));rect(u-11,v,22,4,'k');rect(u-10,v+1,round(progress*20),2,progress<1?'m':'g')
  }
@@ -87,9 +88,11 @@ function popArt(t){
  if(id==='Scoop'){let go=clamp(u/.22,0,1),up=clamp((u-.22)/.5,0,1),q=x+round((1-go)*18+up*13),v=y+3-round(up*(2-up)*27);if(up<1){spr('dropping',q-4,v-7);spr('scoop',q+2,v)}if(!up)bits(a,u,5,['c','d'],12,20,1,1)}
  if(id==='Mould'){let r=round(3*(1-u*2.6));if(r>0)for(let i=-1;i<2;i++)oval(x+i*4,y+2*sin(i*5),r,r,'D');bits(a,u,12,['D','C','B'],26,30);if(u<.45)spr('brush',x+round(sin(u*28)*8)+4,y-5)}
  if(id==='Trim')bits(a,u,14,['m','l','y','j'],38,50,1,3);
+ if(id==='Prune')bits(a,u,10,['e','d','f','l'],26,30,3,1);
+ if(id==='Sift'||id==='Rinse'){for(let i=0;i<9;i++)bubble(x-13+i*29%27+round(sin(T*4+i)*2),y-round(u*(26+i*7%19)),i%3?1:2);bits(a,u,7,['#6a563a','#8b7a4a'],18,34,1,1)}
  if(id==='Rake')bits(a,u,9,['d','e','D'],30,34,3,2);
  if(id==='Refill')bits(a,u,9,['x','q','w'],24,42);
- if(rubJobs.includes(id)){
+ if(rubJobs.includes(id)&&!gentleJobs.includes(id)){
  bits(a,u,8,['w','x'],24,26);
  if(id==='Wipe'||t.water){let q=area(t),l=q.l+u*1.5*(q.w+40)-40;ctx.save();ctx.beginPath();ctx.rect(q.l,q.top,q.w,q.h);ctx.clip();alpha(.4,()=>{for(let k=0;k<q.h;k+=2){rect(l+22-k*.25,q.top+k,7,2,'w');rect(l+12-k*.25,q.top+k,3,2,'w')}});ctx.restore()}
  }
@@ -116,7 +119,7 @@ function choreDrag(d,x,y){
  if(d.dir&&d.dir*([x,y][d.axis]-d.first)<-4)d.back=true;
  if(d.dir&&d.dir*([x,y][d.axis]-d.first)>0)d.first=[x,y][d.axis];
  let was=d.progress||0;d.pull=max(0,d.sy-y);
- d.progress=min(1,id==='Refill'?(now()-d.startTime)/400:id==='Weed'?d.pull/18:['Trim','Rake'].includes(id)?d.back?d.dist/24:Math.hypot(x-d.sx,y-d.sy)/17:tapJobs.includes(id)?1:min(d.dist/RUB,d.back?1:.65));
+ d.progress=min(1,id==='Refill'?(now()-d.startTime)/400:id==='Weed'?d.pull/18:['Trim','Prune','Rake'].includes(id)?d.back?d.dist/24:Math.hypot(x-d.sx,y-d.sy)/17:tapJobs.includes(id)?1:min(d.dist/RUB,d.back?1:.65));
  // A weed creaks at each step of the pull. Everything else sounds and scatters as it is worked.
  if(id==='Weed'){if(floor(d.progress*5)>floor(was*5)&&d.progress<1)fx('tug '+floor(d.progress*5))}
  else if(!tapJobs.includes(id)&&d.dist>1&&T-(d.lastFx||-1)>.2){d.lastFx=T;if(!rub)dust(x,y,id==='Trim'?'m':'e');fx(id)}

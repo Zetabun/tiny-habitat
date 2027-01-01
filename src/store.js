@@ -20,9 +20,10 @@ const forSale=(k,t=tank())=>!giftOnly.includes(k)&&(!lateItem(k)||left(t,k)>0||!
 const likedHere=k=>[...carried(),...state.tanks.flatMap(residents)].some(p=>p?.breed&&kindLikes[idOf(p)]===k);
 const aisleItems=i=>aisles[aisleNames[i]||'Basics'].filter(k=>forSale(k)).map((k,i)=>[lockOrder(k),i,k]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]),ownedItems=(t=tank())=>aisleNames.flatMap(a=>aisles[a]).filter(k=>left(t,k)>0);
 // The Decor aisle begins with doors to other pages: what can be earned, and the views behind a tank.
-const aisleDoors=(i,t=tank())=>aisleNames[i]!=='Decor'||!t||firstBuild(t)?[]:[...(prizesOpen()?['*prizes']:[]),...(t.water||partsOpen()?['*views']:[])];
+const aisleDoors=(i,t=tank())=>aisleNames[i]!=='Decor'||!t||firstBuild(t)?[]:[...(prizesOpen()?['*prizes']:[]),...(t.water||partsOpen()?['*views']:[]),'*gravel'];
 function aisleDoor(k,x,y){
  if(k==='*prizes'){let n=prizesWon();frame(x,y,41,43,'#dff0f2','s','w');spr('ribbon',x+20,y+12);txt('Rewards',x+20,y+22);txt(n+'/'+prizePieces.length,x+20,y+32,'j');hit('Rewards',x,y,41,43,()=>{prizePage=0;show('rewards')});return}
+ if(k==='*gravel'){frame(x,y,41,43,'#dff0f2','s','w');gravelStrip('ocean',x+4,y+4,11,16);gravelStrip('rose',x+15,y+4,11,16);gravelStrip('jade',x+26,y+4,11,16);txt('Gravel',x+20,y+21);txt('Colours',x+20,y+31,'j');hit('Gravel colours',x,y,41,43,openGravel);return}
  let wet=!!tank().water;frame(x,y,41,43,'#dff0f2','s','w');if(wet)scenePicture('deep',x+4,y+4,33,16);else{ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,33,16);ctx.clip();lookArt(4,pick(4),x+4,y+4,33,16);ctx.restore()}
  txt(wet?'Scenes':'Views',x+20,y+21);txt('See',x+20,y+31,'j');hit(wet?'Backdrops':'Views',x,y,41,43,()=>{if(wet)return openScenes();tab=VIEWTAB;lookPick=[4,pick(4)]})
 }

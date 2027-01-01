@@ -1,7 +1,8 @@
 // Ground, edges, trails, moss, pond life and other small growth in a tank.
 // Every ground's main colour, damp colour, and the flecks scattered over it.
 const groundInk={soil:['d','c',['c','e']],coir:['e','d',['d','f','c']],sand:['g','g',['h','f']],gravel:['B','B',['C','D','A']],bark:['c','c',['b','d','e']]};
-function pebbles(x,y,r){for(let j=0;j<10;j++){let u=x+r(17),v=y+r(13),n=r(4),w=2+r(3);rect(u,v+1,w,2,'A');rect(u,v,w,2,'CDCB'[n]);if(n<3)dot(u,v,n===1?'w':'D')}}
+function pebbles(x,y,r,t){let dye0=t?.stones&&gravelInk(t);if(dye0)rect(x,y,20,16,dye0[0]);for(let j=0;j<10;j++){let u=x+r(17),v=y+r(13),n=r(4),w=2+r(3);rect(u,v+1,w,2,dye0?dye0[1]:'A');rect(u,v,w,2,dye0?dye0.length>4?pebbleInk(dye0,j+n*3):dye0[n===1?3:n===3?0:2]:'CDCB'[n]);if(n<3)dot(u,v,dye0?dye0.length>4?'w':dye0[3]:n===1?'w':'D')}}
+const gritty=(t,n,plain)=>t.stones?gravelInk(t)[n]:plain;
 function chips(x,y,r){for(let j=0;j<11;j++){let u=x+r(16),v=y+r(14),n=r(3);if(r(2)){rect(u,v,4,2,'def'[n]);rect(u,v+2,4,1,'b')}else{rect(u,v,2,3,'def'[n]);rect(u+2,v,1,3,'b')}}}
 // Pictures that only change when their key does are drawn once for each tank, then copied. Everything in one must be opaque or lie on something that is.
 const stills=new WeakMap();
@@ -18,7 +19,7 @@ function still(t,name,key,x,y,w,h,fn){
 // Everything about the ground that floorArt draws the same way in every frame.
 function groundKey(t,base,wet,build){
  let bare=t.cells.some(b=>b.g||b.o),n=now();
- return base+wet+!!build+bare+t.cells.map(a=>(a.g||'-')+(a.w>1?2:a.w?1:0)+(a.o==='dish'||a.o==='pond'?'p':'')+(!a.w&&a.g==='soil'&&n-a.placed>DAY?'d':'')).join()
+ return base+wet+!!build+bare+(t.stones||'')+t.cells.map(a=>(a.g||'-')+(a.w>1?2:a.w?1:0)+(a.o==='dish'||a.o==='pond'?'p':'')+(!a.w&&a.g==='soil'&&n-a.placed>DAY?'d':'')).join()
 }
 // An empty land tank can become a water tank, once the player has heard about fish.
 const mayFlood=t=>!t.water&&!t.pet&&!t.note&&!t.egg&&!t.gone&&!t.plan&&!large(t)&&settledIn()&&fishOpen()&&!t.cells.some(a=>a.g||a.o);
@@ -32,7 +33,7 @@ function floorArt(t,l,top,build,c,mini){
  if(a.g){
  let ink=groundInk[a.g]||groundInk.soil,f=mud?a.w>1?'b':ink[1]:ink[0];rect(x,y,20,16,f);
  for(let j=0;j<17;j++)rect(x+r(18),y+r(15),1+r(3),1,mud?['d','b','k'][r(3)]:a.g==='sand'?r(2)?'f':'h':ink[2][r(ink[2].length)]);
- if(a.g==='gravel')pebbles(x,y,r);if(a.g==='bark')chips(x,y,r);if(a.g==='coir'&&!mud)for(let j=0;j<7;j++){let u=x+r(14),v=y+r(14);line(u,v,u+4,v+r(3)-1,j%2?'f':'c')}
+ if(a.g==='gravel')pebbles(x,y,r,t);if(a.g==='bark')chips(x,y,r);if(a.g==='coir'&&!mud)for(let j=0;j<7;j++){let u=x+r(14),v=y+r(14);line(u,v,u+4,v+r(3)-1,j%2?'f':'c')}
  if(mud){rect(x+2,y+12,4,1,'u');if(a.w>1)oval(x+12,y+6,4,2,'c')}
  if(!a.w&&a.g==='soil'&&now()-a.placed>DAY){line(x+8,y+3,x+11,y+9,'c');line(x+11,y+9,x+9,y+13,'c');line(x+9,y+6,x+6,y+7,'c')}
  }else{
@@ -44,7 +45,7 @@ function floorArt(t,l,top,build,c,mini){
  let [x,y]=tilePoint(i),r=rng(981+i*322);x-=10;y-=8;
  if(!a.g&&t.cells.some(b=>b.g||b.o)){
  for(let j of neighbors(i,t))if(t.cells[j].g){
- let d=tileCol[j]-tileCol[i],e=tileRow[j]-tileRow[i];for(let n=0;n<10;n++)rect(x+(d?d>0?17:0:r(17)),y+(e?e>0?13:0:r(13)),1+r(3),1+r(3),t.cells[j].g==='sand'?'f':groundInk[t.cells[j].g][0])
+ let d=tileCol[j]-tileCol[i],e=tileRow[j]-tileRow[i];for(let n=0;n<10;n++)rect(x+(d?d>0?17:0:r(17)),y+(e?e>0?13:0:r(13)),1+r(3),1+r(3),t.cells[j].g==='sand'?'f':t.cells[j].g==='gravel'&&t.stones?gravelInk(t)[0]:groundInk[t.cells[j].g][0])
  }
  if(!sand&&r(3)===0){for(let n=0;n<3;n++)line(x+9,y+9,x+6+n*3,y+7-r(4),n%2?'m':'j')}
  }
@@ -109,8 +110,8 @@ function frontage(t,c,build){
  ctx.save();ctx.beginPath();ctx.rect(l-2,top,w+4,h+(big?18:10));ctx.clip();
  for(let dx=-half;dx<half;dx++){
  let v=base+round(sin(dx/8)+sin(dx/2.4)),a=t.cells[tileId(floor((dx+80)/20),big?8:7)],s=a.g==='sand'||!a.g&&sand,stony=a.g==='gravel';
- rect(X+dx,v,1,big?20:12,s?'e':stony?'A':'b');rect(X+dx,v,1,rand(4)+2,s?'f':stony?'B':'c');
- rect(X+dx,v-1,1,2,s?'g':stony?'C':dense>2?'j':'d');if(!rand(3))dot(X+dx,v+rand(6)+1,s?'h':'d')
+ rect(X+dx,v,1,big?20:12,s?'e':stony?gritty(t,1,'A'):'b');rect(X+dx,v,1,rand(4)+2,s?'f':stony?gritty(t,0,'B'):'c');
+ rect(X+dx,v-1,1,2,s?'g':stony?gritty(t,2,'C'):dense>2?'j':'d');if(!rand(3))dot(X+dx,v+rand(6)+1,s?'h':'d')
  }
  for(let i=0;i<w*.119;i++){
  let u=X+rand(w-6)-half+3,v=base-1;

@@ -52,10 +52,13 @@ function fx(key){
  else if(key==='done Scoop'){hiss(1700,.1,.08);blip(380,820,.11,.06,.2)}
  else if(key==='done Mould'){for(let i=0;i<3;i++)hiss(1300,.07,.07,i*.1);blip(520,980,.1,.045,.3)}
  else if(key==='done Trim'){hiss(4100,.07,.16);hiss(3300,.08,.14,.1);blip(700,1150,.09,.04,.2)}
+ else if(key==='done Prune'){hiss(4100,.07,.13);hiss(3300,.08,.11,.1);blip(640,1080,.1,.04,.2)}
+ else if(key==='done Sift'||key==='done Rinse'){for(let i=0;i<4;i++)blip(420+i*170,760+i*240,.08,.035,i*.07);hiss(900,.18,.05)}
  else if(key==='done Rake'){hiss(1900,.12,.08);hiss(1500,.14,.07,.13);blip(560,900,.09,.04,.25)}
  else if(['done Algae','done Trail','done Wipe'].includes(key)){blip(1150,1850,.09,.035);blip(1500,2350,.12,.035,.12)}
- else if(key==='Trim'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
- else if(['Algae','Trail','Wipe'].includes(key))hiss(730,.24,.085);
+ else if(key==='Trim'||key==='Prune'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
+ else if(key==='Sift'){hiss(420,.22,.07);blip(230+Math.random()*120,420,.07,.025,.05)}
+ else if(['Algae','Trail','Wipe','Rinse'].includes(key))hiss(730,.24,.085);
  else if(key==='trap'){hiss(900,.16,.16,.3);blip(190,85,.16,.12,.3,'triangle');blip(660,665,.12,.06,.5);blip(990,995,.24,.06,.62)}
  else if(key==='win'){blip(910,2110,.28,.07);blip(1270,2800,.18,.09,.1)}
  else if(key==='feed'||key==='pet')blip(490,710,.23,.06);

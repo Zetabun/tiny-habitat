@@ -34,6 +34,7 @@ const helpBook=[
   ['moss','A living tank','Plants spread, wood ages and tiny life moves in.','',withPet(openLiving)],
   ['burrow','Underground','Some critters dig a burrow. Tap its door to look inside.',introShut('below','Opens when a digger first beds down')],
   ['ribbon','Decorations','All for fun. Some open by rank, and some you earn.',prizesOpen()?'':'Settle your first critter in first',()=>{prizePage=0;show('rewards')}],
+  ['gravel','Gravel colours','Nine colours. Buy one once and use it in every tank.',settledIn()?'':'Settle your first critter in first',()=>state.tanks.length?openGravel():notify('You need a tank first')],
   ['moonlamp','Moonlight lamp','See who is up at night. Nobody minds the soft blue light.']]],
  ['Catching','basketTrap',()=>[
   ['paw','Spot, trap and bait','Every kind has its own. Tap the odds to see who is there.'],
@@ -63,6 +64,7 @@ const helpBook=[
   ['book','Family trees','Each new generation you reach pays a few coins.']]],
  ['Fish','fishTrap',()=>{let why=pondSeen()?'':'Fill a water tank first';return [
   ['waterTank','Water tanks','Fill an empty tank with water, then add weed and stones.',fishOpen()?'':fishWait(),()=>show('fishnews')],
+  ['siphon','Gentle fish care','Clean the bed, rinse the filter and snip old leaves.',introShut('fishcare','Opens when the first of these jobs turns up'),()=>show('carenews')],
   ['fishTrap','How fish live','Food, clean water, company and the right temperature.',why,()=>openHelp('fish')],
   ['filterBox','Clean water','Change some when it clouds, or fit a filter to keep it clear.',why],
   ['Minnow','Shoals','Minnows are happiest in a small group in one tank.',why],

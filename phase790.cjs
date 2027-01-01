@@ -50,7 +50,7 @@ function run(){
  // The globe shows the real moon: dark when new, all lit when full.
  let dark=n=>{clock=n;let a=0,o=rect;rect=(x,y,w,h,c)=>{if(w===1&&h===1&&(c==='n'||c==='A'))a++;return o(x,y,w,h,c)};pieceArt('moonglobe',100,100,1,null);rect=o;return a};let full=Date.UTC(2026,6,29,14,36),newMoon=Date.UTC(2026,7,12,17,37);assert(dark(full)<8);assert(dark(newMoon)>85);clock=noon;console.log('Livelier pieces passed')}
  // ---- Jobs in a tank. Every job has its own picture on its marker and card, and the marker leaves the mess in view.
- {let ids=keys(chores);assert.equal(ids.length,9);assert.equal(new Set(ids.map(k=>chores[k][4])).size,9,'No two jobs share a picture');assert.equal(new Set(ids.map(k=>chores[k][3])).size,9);
+ {let ids=keys(chores);assert.equal(ids.length,12);assert.equal(new Set(ids.map(k=>chores[k][4])).size,12,'No two jobs share a picture');assert.equal(new Set(ids.map(k=>chores[k][3])).size,12);
  for(let id of ids){assert(sprites[chores[id][2]]&&sprites[chores[id][4]],id);assert(max(...sprites[chores[id][4]].map(r=>r.length))<=11&&sprites[chores[id][4]].length<=11,id+' fits its marker');
  for(let i of [2,27,58]){let t=dry('Frog');t.chores=[{name:id,i}];every(()=>{quiet();T=5;let was=drawn(()=>mess(t));assert(was.includes(chores[id][4]),id+' at '+i)});quiet();draw();let h=hits.find(h=>h.job?.name===id),[x,y]=tilePoint(i);assert(h&&h.x<=x&&h.x+h.w>=x&&h.y<=y&&h.y+h.h>=y,id+' can be tapped on the mess');assert(i<8||h.y<y-9,'and on its marker');
  task=t.chores[0];tool='brush';every(()=>{let s=look();assert(s.includes(chores[id][3])&&s.includes(chores[id][0]),id+' card');layout()});task=null;tool=''}}

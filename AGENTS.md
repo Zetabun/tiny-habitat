@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.6.0 · Phase 105 · 1 January 2027
+Game version 1.7.0 · Phase 105 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -23,7 +23,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
 | Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `newPieces` `showRank` | Phase 79, Phase 38.1 | phase790 phase381 phase5 check phase4 |
-| Decorations, castles, rewards, locks | decorations store hideouts | `decorPieces` `decorPrizes` `fishHomes` `locked` `aisleDoors` | Phase 106 | phase1060 phase510 phase720 |
+| Decorations, castles, rewards, gravel, fish care | decorations fish-care store hideouts | `decorPieces` `decorPrizes` `locked` `gravelLook` `ageBed` `dueJobs` | Phase 106, Phase 107 | phase1060 phase1070 phase510 phase720 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
 | Themed sets, home rewards, tank coins | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
 | Today board (pays nothing), what a tank needs, hints | today habitat-fit hints | `boardRows` `boardPick` `homeStep` `basicsView` `bayFit` `eggNeeds` | Phase 104.1, Phase 94 | phase1041 phase940 phase19 phase492 |
@@ -110,7 +110,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 3. Add a page at the top of `CHANGES`: the version, a short title, and up to four plain lines about what players will notice.
 4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page if a decision, name or suite changes.
 5. Add or extend a suite. Its first line says what it covers. List it.
-6. Look at the changed screens in a real browser, on a small and a tall phone.
+6. Look at the changed screens in a browser, on a small and a tall phone.
 7. Run `node tools/keep-save.cjs` for `oldsaves`, then `node tools/test.cjs --twice`. All must pass both times.
 8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and the browser checks, and publishes only if all pass. Check that the live `version.json` has the new number.
 
@@ -123,7 +123,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## More detail
 
-- `docs/GAME.md`: how the game plays, the save format, older suites.
-- `docs/NEW-CRITTER.md`: what a new critter needs.
-- `docs/SOURCES.md`: sources for a paid game.
-- `Tiny Habitat Game Design Document.pdf`: the original long plan.
+- `docs/GAME.md`: play, the save format, older suites.
+- `docs/NEW-CRITTER.md`: adding a critter.
+- `docs/SOURCES.md`: allowed sources.
+- `Tiny Habitat Game Design Document.pdf`: the first plan.

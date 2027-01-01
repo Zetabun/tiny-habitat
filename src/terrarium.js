@@ -91,7 +91,7 @@ const tankPrints=new WeakMap();
 function printTank(t,e){
  let q=tankPrints.get(e);if(q)return q;
  let n=e.c.length/12,back=(s,most)=>(+s+.5)*most/10*(s!=='0');
- q={cells:Array.from({length:n},()=>({})),pet:null,plan:null,chores:[],displays:[],history:[],soiling:0,last:e.at,water:t.water||0,ever:true,...(t.water&&t.scene&&{scene:t.scene}),...(t.water&&t.salt&&{salt:true})};
+ q={cells:Array.from({length:n},()=>({})),pet:null,plan:null,chores:[],displays:[],history:[],soiling:0,last:e.at,water:t.water||0,ever:true,...(t.water&&t.scene&&{scene:t.scene}),...(t.water&&t.salt&&{salt:true}),...(t.stones&&{stones:t.stones})};
  for(let i=0;i<n;i++){
  let s=e.c.slice(i*12,i*12+12),a=q.cells[i],k=e.k[parseInt(s.slice(0,2),36)-1];
  if(+s[2])a.g=grounds[s[2]-1];if(+s[3])a.w=+s[3];if(+s[4]){a.turf=turfKinds[s[4]-1];a.lush=back(s[5],FULLTURF)}

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 const CHANGES=[
+ ['1.7.0','Gravel colours and fish care',[
+  'Eight new gravel colours, in Decor. Buy one once and use it in every tank.',
+  'Water tanks have three new jobs: a dusty bed, a busy filter and old leaves.',
+  'They only turn up now and then, one at a time. Leaving one does no harm.',
+  'A critter with lots of furniture now always sleeps in its favourite bed.']],
  ['1.6.0','Castles and decorations',[
   'Over 30 new decorations for your tanks, from a tiny gnome to a toy submarine.',
   'Castles, a diving bell and a galleon. Fish swim right inside, and sleep there too.',

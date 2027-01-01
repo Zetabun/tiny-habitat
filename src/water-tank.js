@@ -13,7 +13,7 @@ function fillTank(t){
  if(t.water==null)state.coins-=WATERTANK;
  // Whatever stood in the tank goes back to its supplies.
  t.cells.forEach((a,i)=>{for(let n=0;n<2;n++)if(a.ref==null&&(a.o||a.g))pack(t,i)});
- t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.life;delete t.den;delete t.album;
+ t.displays=t.displays&&[];t.cells=t.cells.map(()=>({}));t.chores=[];t.history=[];t.soiling=0;t.fog=0;t.note='';delete t.brood;delete t.upkeep;delete t.life;delete t.den;delete t.album;
  t.water=t.water?0:1;if(t.salt)t.salt=false;tool='';fx(t.water?'splash':'tap');save();return true
 }
 function openWaterTank(){let t=tank();if(!t)return;show(t.water?'watercare':'watertank')}
@@ -41,6 +41,7 @@ function cloudHint(t){
 function agePool(t,c,h){
  t.fog=(t.fog||0)+h*(c.light>=4?1.5:c.light<2?.5:1)*(t.filter?.6:1)*(t.help?.snail?.on?.6:1)*(1-easing(t));
  if(t.fog>=20&&!hasJob(t,'Algae')){let i=8+floor(t.last/HR)*7%32;addJob(t,'Algae',i);t.fog=0}
+ ageBed(t,h)
 }
 // ---- What may go where.
 function wetPlace(t,k,i){
@@ -70,16 +71,16 @@ function pebbleBed(t){
  rect(l,y+3,w,h-BED*16+4,mud[0]);
  for(let u=0;u<w;u++){let v=y+round(2+1.6*sin(u/13)+sin(u/5));rect(l+u,v,1,8,mud[1]);dot(l+u,v,mud[2])}
  for(let i=0;i<190;i++){let u=l+r(w),v=y+5+r(h-BED*16+2);rect(u,v,1+r(3),1,mud[3+r(4)])}
- if(sea)seaBedBits(l,y,w,h-BED*16);
+ if(sea)seaBedBits(l,y,w,h-BED*16);let dye0=gravelInk(t);
  for(let [i,a] of t.cells.entries()){
   if(!a.g||!bedTile(i))continue;
   let [x,v]=tilePoint(i),q=rng(i*91+7);x-=10;v-=8;let sand=a.g==='sand';
   // Neighbouring patches run together, and the outside corners are rounded.
   let same=(dc,dr)=>t.cells[tileId(tileCol[i]+dc,tileRow[i]+dr)]?.g===a.g;
-  let base=sand?'#e8cf94':'#8d8a93';
+  let base=sand?'#e8cf94':dye0[0];
   // Row by row, so the outer edges wander and the corners stay round.
   for(let n=0;n<16;n++){let L=same(-1,0)?0:q(3)+(n<3&&!same(0,-1)?4-n:n>12&&!same(0,1)?n-11:0),R=same(1,0)?0:q(3)+(n<3&&!same(0,-1)?4-n:n>12&&!same(0,1)?n-11:0);rect(x+L,v+n,20-L-R,1,base);if(!n&&!same(0,-1))for(let j=0;j<4;j++)rect(x+5+q(9),v-1,2+q(3),1,base)}
-  for(let j=0;j<13;j++){let u=x+2+q(15),b=v+2+q(12);if(sand)rect(u,b,1+q(3),1,j%2?'#f6e5b4':'#cfae72');else{rect(u,b+1,3,1,'#625f6b');rect(u,b,3,1,j%2?'#b9b4b6':'#d6cfc4')}}
+  for(let j=0;j<13;j++){let u=x+2+q(15),b=v+2+q(12);if(sand)rect(u,b,1+q(3),1,j%2?'#f6e5b4':'#cfae72');else{rect(u,b+1,3,1,dye0[1]);rect(u,b,3,1,dye0.length>4?pebbleInk(dye0,i*5+j):dye0[j%2?2:3])}}
  }
 }
 function ripples(l,y,w,t0=T){
@@ -119,7 +120,7 @@ const w0=160;
 function wetTint(t,l,y,w,h){let d=(t.soiling||0)/100;if(d>.08)alpha(min(.5,d*.55),()=>rect(l,y,w,h,'#7d8f3e'))}
 function paintWater(t,c,build,mini){
  let {l,top,w,h,z}=area(t),head=top-z,y=head+max(8,round(z*.4)),deep=top+h-y,night=clockPhase()==='Night';
- still(t,'pool',JSON.stringify([build,y,t.scene||0,t.salt||0,t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
+ still(t,'pool',JSON.stringify([build,y,t.scene||0,t.salt||0,gravelOf(t),t.cells.map(a=>a.g||0)]),l-2,head-2,w+4,z+h+6,()=>{
   rect(l,head,w,z+h+2,'#d9f3ea');
   sceneOf(t).ink.forEach((k,i)=>{let v=y+round(deep*i/6),n=Math.ceil(deep/6)+1;rect(l,v,w,n,k);if(i)for(let u=0;u<w;u+=3)rect(l+u+i%2,v-1-(u*7+i)%3,2,1,k)});
   // What is far off, from the backdrop.

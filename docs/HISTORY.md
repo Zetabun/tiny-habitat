@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 107 · Gravel colours and gentle fish care
+
+Asked for together: gravel in other colours, gravel that needs a clean now and then, and other everyday fish care (`fish-care.js`).
+
+- **Colours.** `gravelLook` has nine, each with four inks or more. `state.gravels` holds the ones bought, and `t.stones` the one in use. Both are optional. A colour belongs to the whole tank and changes only how `gravel` tiles are drawn, in water and on land, so every rule still counts plain gravel.
+- **Three jobs.** `Sift`, `Rinse` and `Prune`. `t.upkeep` counts hours with a fish in the tank. Only one waits in a tank at a time, and `CAREREST` hours pass after each. That comes to about one every two days.
+- **Never a chore.** They do not cloud the water or lower anything. `dueJobs` leaves them out of alerts, the Today board and the keeper's first hints. Use it, not `t.chores`, for anything that nags.
+- **A new job** needs a row in `chores`, its name in the list in `saves.js`, its look in `gentleArt`, and words in `gentleWords` and `gentleSays`.
+
 ## Phase 106 · Castles and decorations
 
 Players asked for more things to put in a tank, for some of them to be earned, and for castles that fish can sleep in (`decorations.js`).
