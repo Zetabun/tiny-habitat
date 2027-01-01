@@ -40,7 +40,11 @@ const species={
  'Dart frog':['A tiny blue frog hops about between the pools in the leaves.','A mist machine, 2 bromeliads, 4 moisture, 22°C.','Cobalt','Tiny flies',c=>c.mistbar>=1&&c.bromeliad>=2&&c.moist>=4&&c.deg>=22,8],
  'Leaf insect':['One of the leaves on this branch is walking.','A mist machine, two guavas and 22°C.','Lettuce','Guava leaves',c=>c.mistbar>=1&&c.guava>=2&&c.deg>=22,8],
  Chameleon:['Two eyes look two ways at once, high up in the lianas.','A mist machine, 2 lianas, 4 light and 24°C.','Prism','Crickets',c=>c.mistbar>=1&&c.liana>=2&&c.light>=4&&c.deg>=24,8],
- 'Giant millipede':['Something as long as a ruler is walking on hundreds of legs.','A mist machine, 3 leaf piles, a rotting log.','Caboose','Old leaves',c=>c.mistbar>=1&&c.leaves>=3&&c.rotlog>=1,8]
+ 'Giant millipede':['Something as long as a ruler is walking on hundreds of legs.','A mist machine, 3 leaf piles, a rotting log.','Caboose','Old leaves',c=>c.mistbar>=1&&c.leaves>=3&&c.rotlog>=1,8],
+ 'Bearded dragon':['Somebody on a hot rock is waving hello.','A desert lamp, 2 rocks, a stone ledge and 30°C.','Outback','Leaves and bugs',c=>c.dunesun>=1&&c.rock>=2&&c.sandledge>=1&&c.deg>=30,8],
+ Jerboa:['Two long feet left these marks in the sand.','A desert lamp, 2 saltbushes, 4 sand and 24°C.','Pogo','Seeds',c=>c.dunesun>=1&&c.saltbush>=2&&c.sand>=4&&c.deg>=24,8],
+ 'Desert beetle':['Something small and blue just fell over. Is it all right?','A desert lamp, a stone ledge and hardly any moisture.','Indigo','Old leaves',c=>c.dunesun>=1&&c.sandledge>=1&&c.moist<=1,8],
+ Tortoise:['A little golden dome is walking from flower to flower.','A desert lamp, 2 desert marigolds, a saltbush and 24°C.','Cleo','Petals',c=>c.dunesun>=1&&c.marigold>=2&&c.saltbush>=1&&c.deg>=24,8]
 };
 // These live under water, in a water tank. Every other critter needs a dry one.
 // Whoever lives under water. The sea kinds need seawater, and the rest need fresh water.
@@ -109,17 +113,21 @@ const kindNames={
  'Dart frog':'Cobalt Inky Pixel Azure Droplet Jewel Bluebird Plink',
  'Leaf insect':'Lettuce Salad Basil Papaya Quiver Frond Rustle Ruffles',
  Chameleon:'Prism Swivel Spectra Gumdrop Mosaic Pico Kaleido Turret',
- 'Giant millipede':'Centipaws Caboose Choochoo Stompy Coil Ticker Marchy Domingo'
+ 'Giant millipede':'Centipaws Caboose Choochoo Stompy Coil Ticker Marchy Domingo',
+ 'Bearded dragon':'Outback Billabong Digger Bronco Matey Matilda Dundee Ruckus',
+ Jerboa:'Pogo Trampoline Vaulter Bouncer Sahara Bounder Tumbler Skedaddle',
+ 'Desert beetle':'Indigo Cadet Gunmetal Denim Topple Swooner Mojave Sapphire',
+ Tortoise:'Cleo Ptolemy Papyrus Pyramid Nile Oasis Plod Sphinx'
 };
 const moonlitNames='Luna Stardust Comet Nova Twilight Midnight Selene Eclipse Orion Halo Silver Celeste Stella Nebula Vega Lyra Starling Cosmos Moonbeam Skye'.split(' ');
 
 // Each critter has its own five traits from 1 to 10. Five is average, wild catches reach 8 and careful breeding reaches 10.
 const statNames=['Vitality','Fertility','Hardiness','Charm','Luck'];
 const statHelp=['Lives longer before it returns to the wild.','Lays eggs more often.','Gets hungry and thirsty more slowly.','Earns bigger tips from customers.','Finds treasure and has more Moonlit young.'];
-const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75,Stickleback:32,Minnow:36,Bullhead:40,Perch:46,'Crucian carp':58,'Arctic char':54,Eel:90,'Shore crab':44,'Beadlet anemone':88,Shanny:42,Starfish:62,Lumpsucker:56,Seahorse:40,'Stag beetle':36,'Hazel dormouse':44,'Slow worm':50,'Leopard slug':34,'Dart frog':62,'Leaf insect':30,Chameleon:58,'Giant millipede':66};
+const lifeDays={Woodlouse:30,Snail:40,Cricket:28,Ladybird:28,Frog:45,'Sand lizard':42,Butterfly:26,Hedgehog:50,Newt:45,Firefly:26,'Field mouse':26,Toad:48,Spider:34,Gecko:46,'Hermit crab':44,Scorpion:52,Axolotl:60,Earthworm:38,'Moss sprite':70,'Ember drake':75,Stickleback:32,Minnow:36,Bullhead:40,Perch:46,'Crucian carp':58,'Arctic char':54,Eel:90,'Shore crab':44,'Beadlet anemone':88,Shanny:42,Starfish:62,Lumpsucker:56,Seahorse:40,'Stag beetle':36,'Hazel dormouse':44,'Slow worm':50,'Leopard slug':34,'Dart frog':62,'Leaf insect':30,Chameleon:58,'Giant millipede':66,'Bearded dragon':60,Jerboa:40,'Desert beetle':58,Tortoise:88};
 const CARRIER=6,COURT=8*HR,BROOD=2*HR,INCUBATE=4*HR,MIST=3*HR,REST=DAY,FAREWELL=3*DAY,FAMILY=36*HR,STAY=3*DAY,MOONLIT=.02;
 // The first family of a shop is quick and certain: a short courtship, a sure egg, and a last hour in the incubator. state.nested marks that the first egg has come. Older saves were given their incubator with it.
 const FIRSTCOURT=2*HR,FIRSTEGG=HR,firstPair=()=>!state.nested&&!state.incubator,courtTime=()=>firstPair()?FIRSTCOURT:COURT,eggChance=(a,b)=>firstPair()?1:eggOdds(a,b);
 // Eggs hatch in the incubator. BROOD only converts the progress of eggs laid before 0.9.0.
 const warmths=['Cold','Cool','Mild','Warm','Hot'],cupCosts=[30,150,300];
-const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5,Stickleback:2,Minnow:2,Bullhead:1,Perch:2,'Crucian carp':3,'Arctic char':1,Eel:2,'Shore crab':2,'Beadlet anemone':2,Shanny:2,Starfish:2,Lumpsucker:1,Seahorse:3,'Stag beetle':3,'Hazel dormouse':4,'Slow worm':3,'Leopard slug':2,'Dart frog':4,'Leaf insect':4,Chameleon:5,'Giant millipede':4};
+const eggWarmth={Woodlouse:2,Snail:2,Cricket:4,Ladybird:3,Frog:2,'Sand lizard':5,Butterfly:3,Hedgehog:4,Newt:1,Firefly:3,'Field mouse':4,Toad:2,Spider:4,Gecko:5,'Hermit crab':4,Scorpion:5,Axolotl:1,Earthworm:2,'Moss sprite':2,'Ember drake':5,Stickleback:2,Minnow:2,Bullhead:1,Perch:2,'Crucian carp':3,'Arctic char':1,Eel:2,'Shore crab':2,'Beadlet anemone':2,Shanny:2,Starfish:2,Lumpsucker:1,Seahorse:3,'Stag beetle':3,'Hazel dormouse':4,'Slow worm':3,'Leopard slug':2,'Dart frog':4,'Leaf insect':4,Chameleon:5,'Giant millipede':4,'Bearded dragon':5,Jerboa:4,'Desert beetle':5,Tortoise:5};

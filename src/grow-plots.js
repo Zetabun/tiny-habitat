@@ -10,7 +10,7 @@ const growPlans={
  meadow:['Mini meadow',2,'gvMeadow','Critters hide in it, so you find more. Cut it for grass.','reap','the meadow']
 },growIds=keys(growPlans),VEGMOST=12,MEADOWLUCK=.05,
 // Who eats what the veg patch grows.
-vegFor={Snail:1,Woodlouse:1,Cricket:1,Earthworm:1,'Field mouse':1,'Hazel dormouse':1,'Leopard slug':1,'Dart frog':0,'Leaf insect':0,Chameleon:0,'Giant millipede':1};
+vegFor={Snail:1,Woodlouse:1,Cricket:1,Earthworm:1,'Field mouse':1,'Hazel dormouse':1,'Leopard slug':1,'Dart frog':0,'Leaf insect':0,Chameleon:0,'Giant millipede':1,'Bearded dragon':1,Jerboa:1,'Desert beetle':1,Tortoise:1};
 art('posy','....kk..kk.... ...krrkkggk.kk .kkkrgkkgfkkIk kIIkkkjkkkkIgk kIgkjkjkjkkkkk .kkkkjjjjkkwwk kmmkjjljjkkgwk kmlljjjjllkkk. .kkkkkkkkkkkk. ..kfeeeeeedk.. ..kkkkkkkkkk.. ...kfeeeedk... ...kfeeedck... ....kkkkkk....');
 art('herbpot','.....kkk.kk... .kk.kmmkkmmk.. kmmkkmljkmljk. kmljkkjjkkjkkk .kjjkmmkjjkmmk .kkjkmljjjkmlk kmmkjjjjljjjjk kmljljjljjlkk. .kkkkkkkkkkkk. ..kfeeeeeedk.. ..kkkkkkkkkk.. ...kfeeeedk... ...kfeeedck... ....kkkkkk....');
 art('gvLettuce','...kkkkk... .kkmyymmkk. kmmyyyymmlk kmlmyymlmlk kllmmmmmllk kmlllmllllk .kjlllllljk ..kjjjjjkk. ...kkkkk...');

@@ -40,7 +40,7 @@ function run(){
  function moments(t,secs=600,step=.1){let list=[];for(T=40;T<40+secs;T+=step){let m=motion(t);if(m.action===2)list.push([T,m])}return list}
  const ids=kinds.filter(k=>!isFish(k));
  // ---- Twenty habits. Each happens now and then, in the right place, and can be watched from start to end.
- {assert(ids.every(id=>signatures[id]&&habitArt[id]));assert.equal(keys(signatures).length,kinds.length+breedNames.length);let names=new Set(keys(signatures).map(k=>signatures[k].name));assert.equal(names.size,92,'No two habits share a name');
+ {assert(ids.every(id=>signatures[id]&&habitArt[id]));assert.equal(keys(signatures).length,kinds.length+breedNames.length);let names=new Set(keys(signatures).map(k=>signatures[k].name));assert.equal(names.size,96,'No two habits share a name');
  for(let id of ids){let g=signatures[id];assert(g.hint.length<75&&g.fact.length<75,id);assert(!/%/.test(g.hint+g.fact));for(let a of profileOf(id).acts)assert.notEqual(a,g.name);
  for(let o of g.at||[undefined]){if(o)assert(stock[o]||furnishings[o],id+' '+o);let t=home(id,{o}),list=moments(t,240,.15),share=list.length/1600;
  assert(share>.012&&share<.15,id+' '+o+' '+share);let A=area(t),s=list.map(a=>a[1].sign);assert(s.every(a=>a>=0&&a<=1),id);assert(Math.min(...s)<.2&&Math.max(...s)>.8,id+' from start to end');

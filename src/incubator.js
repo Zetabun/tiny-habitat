@@ -101,7 +101,7 @@ function hatchEgg(t,n){
  historyEvent(t,n,'heart','The '+lowName(kind)+' egg hatched!')
 }
 // Fish eggs are a clump of clear beads, each with a tiny eye.
-const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x','o','r','f','g','h','F','e','w','f','h','C','m','l','B'][kinds.indexOf(k)];
+const eggInk=k=>['D','v','m','o','q','g','i','d','A','y','e','c','r','C','I','b','F','p','j','f','u','B','e','h','g','o','x','o','r','f','g','h','F','e','w','f','h','C','m','l','B','h','p','s','w'][kinds.indexOf(k)];
 function eggArt(k,x,y,size=1){
  let c=eggInk(k);if(isFish(k)){
   // Drawn bead by bead, so it stays crisp at any size.

@@ -27,7 +27,7 @@ function run(){
  // One tank with one critter, asleep, once the page about burrows has been seen.
  const den=(k,g='soil',o={})=>{let t=shop(k);if(isFish(k))t.water=1;t.cells.forEach((a,i)=>{if(i<20)a.g=g});t.temp=22;state.intro.below=clock;Object.assign(t.pet,o);clock=at(0,hourOf(k));t.nightEnds=0;return t};
  const nights=t=>Array.from({length:40},(_,d)=>{let n=at(d,hourOf(t.pet.kind));return picksBelow(t,n)});
- const diggers=['Earthworm','Spider','Cricket','Field mouse','Toad','Sand lizard','Stag beetle','Slow worm','Ember drake'];
+ const diggers=['Earthworm','Spider','Cricket','Field mouse','Toad','Sand lizard','Stag beetle','Slow worm','Jerboa','Ember drake'];
  // ---- Only the kinds that really dig, each with somewhere to be and a fact that fits its box.
  {assert.equal(keys(burrowers).join(),diggers.join());for(let k of diggers){let b=burrowers[k];assert(species[k]&&['soil','sand'].includes(b.lay)&&b.home&&b.fact);assert(wrap(b.fact,130).length<=3,k+' fact is too long')}
   for(let k of keys(species))if(!diggers.includes(k)){let t=den(k);assert(!burrowOf(t),k);assert(!sleepsBelow(t),k);assert(!motion(t,false).under,k)}}

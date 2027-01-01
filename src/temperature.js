@@ -1,7 +1,7 @@
 // What a tank measures (stats), its temperature, thermometer, heater and cooler.
 // ---- Temperature. Warmth is counted in points of 2 degrees, and an ordinary tank has two of them: 20 degrees.
 // Each species has the range it lives in. Figures follow care guides where there are any, and careful guesses elsewhere (see AGENTS.md).
-const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26],'Shore crab':[6,20],'Beadlet anemone':[8,22],Shanny:[6,20],Starfish:[5,20],Lumpsucker:[4,18],Seahorse:[10,22],'Stag beetle':[14,28],'Hazel dormouse':[14,26],'Slow worm':[16,30],'Leopard slug':[10,22],'Dart frog':[22,28],'Leaf insect':[22,30],Chameleon:[24,32],'Giant millipede':[20,30]};
+const tempRange={Woodlouse:[14,24],Snail:[14,24],Cricket:[18,32],Ladybird:[15,28],Frog:[12,24],'Sand lizard':[28,34],Butterfly:[16,32],Hedgehog:[16,26],Newt:[12,20],Firefly:[12,24],'Field mouse':[15,26],Toad:[12,24],Spider:[16,30],Gecko:[28,34],'Hermit crab':[22,32],Scorpion:[24,36],Axolotl:[14,18],Earthworm:[10,22],'Moss sprite':[12,24],'Ember drake':[36,99],Stickleback:[4,20],Minnow:[6,20],Bullhead:[6,18],Perch:[10,22],'Crucian carp':[10,26],'Arctic char':[4,14],Eel:[10,26],'Shore crab':[6,20],'Beadlet anemone':[8,22],Shanny:[6,20],Starfish:[5,20],Lumpsucker:[4,18],Seahorse:[10,22],'Stag beetle':[14,28],'Hazel dormouse':[14,26],'Slow worm':[16,30],'Leopard slug':[10,22],'Dart frog':[22,28],'Leaf insect':[22,30],Chameleon:[24,32],'Giant millipede':[20,30],'Bearded dragon':[30,40],Jerboa:[24,34],'Desert beetle':[20,38],Tortoise:[24,34]};
 // The Sun shelf stands by the glass, where the room is three points (6 degrees) warmer.
 const SUNPOINTS=3,degrees=warm=>16+2*warm;
 // A critter that was already at home when ranges arrived keeps the temperature it is used to.
@@ -45,11 +45,11 @@ function moveClimate(from,t,k){
 // What makes a tank warmer or cooler, in degrees.
 function heatParts(t,c=stats(t)){
  if(t.water)return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Water',-2,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1]);
- return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Sand',c.sand>=4?2:0,1],['Gravel',c.gravel>=4?-2:0,1],['Rock',2*c.rock,c.rock],['Slab',4*c.slab,c.slab],['Heat lamp',6*c.lamp,c.lamp],['Cave',2*c.cave,c.cave],['Clay pot',2*c.pot,c.pot],['Cactus',2*c.cactus,c.cactus],['Burrow',2*c.burrow,c.burrow],['Tin sheet',2*c.tinsheet,c.tinsheet],['Compost',2*c.compostheap,c.compostheap],['Large pond',-2*c.lake,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1])
+ return [[t.sun?'Sun room':'Room',t.sun?degrees(2+SUNPOINTS):20,1],['Sand',c.sand>=4?2:0,1],['Gravel',c.gravel>=4?-2:0,1],['Rock',2*c.rock,c.rock],['Slab',4*c.slab,c.slab],['Heat lamp',6*c.lamp,c.lamp],['Cave',2*c.cave,c.cave],['Clay pot',2*c.pot,c.pot],['Desert lamp',6*c.dunesun,c.dunesun],['Cactus',2*c.cactus,c.cactus],['Burrow',2*c.burrow,c.burrow],['Tin sheet',2*c.tinsheet,c.tinsheet],['Compost',2*c.compostheap,c.compostheap],['Large pond',-2*c.lake,1],['Heater',4*(t.heat?.lv||0),1],['Cooler',-2*(t.cool?.lv||0),1]].filter(a=>a[1])
 }
 // Why the temperature is wrong, what to do about it, and where to do it: a supply, the packing tool or the thermometer itself.
 function heatTip(t,c,off,k,p){
- let [lo,hi]=rangeOf(k,p),at=c.deg+'°C',spare=c.rock||c.lamp||c.slab||c.cave||c.pot||c.cactus||c.burrow||c.tinsheet||c.compostheap;
+ let [lo,hi]=rangeOf(k,p),at=c.deg+'°C',spare=c.rock||c.lamp||c.dunesun||c.slab||c.cave||c.pot||c.cactus||c.burrow||c.tinsheet||c.compostheap;
  if(off>0&&t.sun&&!t.heat?.lv&&smallTanks().length<state.slots&&suitsMove(t,k,p))return {tip:'Too warm at '+at+'. The tank shelf is 6°C cooler. Move this tank back there.',item:'sunshelf'};
  if(off<0&&!t.sun&&!t.cool?.lv&&sunFree()>0&&suitsMove(t,k,p))return {tip:'Too cool at '+at+'. The Sun shelf is 6°C warmer. Move this tank there.',item:'sunshelf'};
  if(t.water)return off>0?{tip:'Too warm at '+at+'. '+(t.heat?.lv?'Turn the heater down':'A tank cooler will bring it down')+' to '+hi+'°C.',item:'climate'}:{tip:'Too cold at '+at+'. '+(t.cool?.lv?'Turn the cooler down':'A tank heater will bring it up')+' to '+lo+'°C.',item:'climate'};
@@ -63,6 +63,8 @@ function thermoOpen(t=tank()){
  if(state.temps===2||state.known.length>3||t?.heat||t?.cool)return true;
  let p=t&&(t.pet||moving(t));return !!p&&(needsHeat(p.kind)||needsCool(p.kind)||tempOff(p.kind,stats(t),p)>0)
 }
+// A desert lamp goes out at night, and the tank cools down just as a real desert does. It is only to look at: everybody under one is used to it, so nothing else counts it.
+const NIGHTCOOL=8,nightCool=t=>!t.water&&!dunesunLit()&&t.cells.some(a=>a.o==='dunesun')?NIGHTCOOL:0,feltDeg=(t,c=stats(t))=>c.deg-nightCool(t);
 function openTemp(){if(!tank())return;state.temps=2;show('climate');save()}
 // Asked many times for every picture, so the row of zeros is made only once.
 let noItems=null;
@@ -82,7 +84,7 @@ function stats(t){
 // How warm a tank is, small enough for the shelf: blue when too cold for its critter, red when too warm.
 function tempTag(t,x,y){
  if(!thermoOpen(t))return;
- let c=stats(t),p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,s=c.deg+'°',w=tw(s)+12;
+ let c=stats(t),p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,s=feltDeg(t,c)+'°',w=tw(s)+12;
  frame(x,y,w,12,off<0?'#dff0f2':off?'#ffe1d2':'w',off<0?'s':off?'r':'d','w',2);
  let v=y+2,ink=off<0?'s':off?'r':'j';rect(x+4,v,3,5,'c');rect(x+5,v+1,1,2,'w');rect(x+5,v+3,1,3,ink);rect(x+3,v+4,5,4,'c');rect(x+4,v+5,3,2,ink);txt(s,x+10,y+3,off>0?'r':off?'z':'b','left')
 }
@@ -100,8 +102,8 @@ function climateArt(t,c){
  if(game||watching)return;
  let tap=!tool,p=t.pet||moving(t);
  if(thermoOpen(t)){
- let x=X+86,y=Y-48,off=p&&tempOff(p.kind,c,p);thermometer(x,y,58,c.deg,p&&rangeOf(p.kind,p));
- if(tap){if(state.temps===1)callMark(x-3,y-13,'New');else if(off&&t.pet)callMark(x,y-13);hit('Thermometer',x-11,y-8,22,70,openTemp);hits.at(-1).label='Thermometer. '+c.deg+'°C'}
+ let x=X+86,y=Y-48,off=p&&tempOff(p.kind,c,p);{let q=nightCool(t);thermometer(x,y,58,c.deg-q,p&&rangeOf(p.kind,p).map(d=>d-q))}
+ if(tap){if(state.temps===1)callMark(x-3,y-13,'New');else if(off&&t.pet)callMark(x,y-13);hit('Thermometer',x-11,y-8,22,70,openTemp);hits.at(-1).label='Thermometer. '+feltDeg(t,c)+'°C'}
  }
  let k=t.heat&&(t.heat.lv||!t.cool?.lv)?'heat':t.cool?'cool':'';if(!k)return;
  let x=X-91,y=Y-48,lv=t[k].lv,heat=k==='heat';
@@ -113,16 +115,17 @@ function climateArt(t,c){
 }
 function climateView(){
  let t=tank();if(!t)return dismiss();
- let c=stats(t),y=modalBox(337,bayName()+' temperature'),x=X-85,p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,who=p&&(p.name||(t.pet?p.kind:'Your '+lowName(p.kind)));
- frame(x,y,170,130,'w','d','g');thermometer(x+24,y+7,116,c.deg,p&&rangeOf(p.kind,p),2);
- txt(c.deg+'°C',x+52,y+8,off<0?'s':off?'r':'j','left',2);
+ let c=stats(t),cold=nightCool(t),y=modalBox(337,bayName()+' temperature'),x=X-85,p=t.pet||moving(t),off=p?tempOff(p.kind,c,p):0,who=p&&(p.name||(t.pet?p.kind:'Your '+lowName(p.kind)));
+ frame(x,y,170,130,'w','d','g');thermometer(x+24,y+7,116,c.deg-cold,p&&rangeOf(p.kind,p).map(d=>d-cold),2);
+ txt(c.deg-cold+'°C',x+52,y+8,off<0?'s':off?'r':'j','left',2);
  txt(!p?'Nobody lives here yet':(p.name?fitName(who,60):off?'':'It')+(!p.name&&off?off<0?'Needs more heat':'Needs it cooler':!t.pet?off<0?' needs heat':off?' needs it cooler':' will like this':off<0?' is too cold':off?' is too warm':' feels fine'),x+52,y+27,off?'r':'j','left');
- if(p)txt(p.kind+'  '+rangeText(p.kind,p).replace(' or more','+'),x+52,y+39,'c','left');
- let parts=heatParts(t,c),room=off?4:6;
+ if(p)txt(cold?'Used to cool nights':p.kind+'  '+rangeText(p.kind,p).replace(' or more','+'),x+52,y+39,'c','left');
+ let parts=heatParts(t,c),room=off?4:6;if(cold)parts.push(['Night, lamp off',-cold,1]);
  if(parts.length>room){parts=[parts[0],...parts.slice(1).sort((a,b)=>abs(b[1])-abs(a[1]))];parts=[...parts.slice(0,room-1),['Other items',parts.slice(room-1).reduce((n,a)=>n+a[1],0),1]]}
 rect(x+52,y+50,110,1,'p');
  parts.forEach(([name,d,n],i)=>{txt(name+(n>1?'  ×'+n:''),x+52,y+54+i*10,'b','left');txt((i&&d>0?'+':'')+d+'°',x+162,y+54+i*10,d<0?'s':'c','right')});
  if(off)textBlock(heatTip(t,c,off,p.kind,p).tip.replace(/^[^.]*\. /,''),x+52,y+96,113,'b','left',9);
+ else if(c.dunesun)txt(cold?'Warm again in the morning':NIGHTCOOL+'°C cooler at night',x+52,y+118,'s','left');
  else if(p?.mind||p?.feeds){let q=preferences(p);txt('Likes '+degrees(q.lo)+'-'+degrees(q.hi)+'°C best',x+52,y+118,c.warm>=q.lo&&c.warm<=q.hi?'j':'c','left')}
  keys(climateInfo).forEach((k,i)=>{
  let [name,icon,cost,desc]=climateInfo[k],a=t[k],v=y+133+i*65,from=!a&&state.tanks.find(b=>b!==t&&b[k]);

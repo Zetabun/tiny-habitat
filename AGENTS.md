@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.13.0 · Phase 113 · 1 January 2027
+Game version 1.14.0 · Phase 114 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -33,7 +33,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Rod, net, live bait, keep-away items | fishing keep-away trapping map | `kitAt` `reelTime` `lureOf` `awayFor` | Phase 112.3, Phase 111, Phase 110 | phase1123 phase1100 phase1110 |
-| Trips to far places, critters from there | expedition rainforest store | `tripPlaces` `sendJuniper` `openCrate` `farHome` `fromAfar` | Phase 113 | phase1130 |
+| Trips to far places, critters from there | expedition rainforest desert store | `tripPlaces` `openCrate` `farHome` `desertReady` `dune` | Phase 114, Phase 113 | phase1130 phase1140 |
 | Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |

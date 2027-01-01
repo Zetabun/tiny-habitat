@@ -1,6 +1,6 @@
 // Trips to far places, late in the game. Juniper, a friend of the shop, calls at rescue centres that breed rare critters, and brings one home.
 // Nobody is ever taken from the wild. A trip costs coins and takes real time, which also passes while the game is closed.
-// To add a place: a row in tripPlaces, its goods in fromAfar (store.js), a scene in tripScenes, and its critters like any others (docs/NEW-CRITTER.md).
+// To add a place: a row in tripPlaces, its goods in fromAfar (store.js), an introduction of the same name, scenes in tripScenes and cardScenes (see desert.js), and its critters like any others (docs/NEW-CRITTER.md).
 // Saved in state.trips, all of it optional: out (the trip under way), done and cards (how many of each place), got and own (gifts), and ask.
 const TRIPNEED=18,TRIPFIRST=150,TRIPPAY=250,TRIPSHORT=HR,TRIPLONG=12*HR,
 tripPlaces={
@@ -11,16 +11,31 @@ tripPlaces={
    ['Somebody slow','A three-toed sloth climbs down about once a week, just to use the toilet. I met one on its way.'],
    ['Blue wings','A morpho went past today. The blue comes from the shape of tiny scales on its wings.'],
    ['The tallest ones','Some trees here stand 60 metres tall, with their heads far above all the others.'],
-   ['Down in the dark','Very little sun gets all the way down here. Good thing I packed a lamp!']]}
+   ['Down in the dark','Very little sun gets all the way down here. Good thing I packed a lamp!']]},
+ desert:{name:'Desert',icon:'tripCactus',about:'Hot by day, cold at night, and very dry.',
+  kinds:['Bearded dragon','Jerboa','Desert beetle','Tortoise'],gifts:['claycamel','sandrose','desertglass'],goods:'a desert lamp, stone ledges, aloe, saltbush and marigolds',
+  cards:[['The dune that hums','When dry sand slides down a big dune, the whole dune hums. I heard it from a long way off!'],
+   ['All ears','A fennec is the smallest fox of all. Those big ears keep it cool, and hear prey under the sand.'],
+   ['A packed lunch','A camel keeps fat in its hump, not water. That is its packed lunch for when there is no food.'],
+   ['Growing up slowly','A saguaro cactus is often over 50 years old before it grows its first arm. I felt very young.'],
+   ['After the rain','Seeds can wait in dry soil for years. Then it rained, and now there are flowers everywhere!'],
+   ['Two jumpers','I was too hot all day, and now I need two jumpers. In dry air, the heat soon drifts away.']]}
 },tripIds=keys(tripPlaces),
 tripGoods={
  toucan:['Toucan',0,{},'Carved and painted by hand. A real toucan has a big beak too, and it weighs very little.'],
  cocoapod:['Cocoa pod',0,{},'Chocolate starts in here. One pod holds about 40 beans.'],
- nutpod:['Nut pod',0,{},'Brazil nuts grow in here, side by side, like the pieces of an orange.']
+ nutpod:['Nut pod',0,{},'Brazil nuts grow in here, side by side, like the pieces of an orange.'],
+ claycamel:['Clay camel',0,{},'Shaped and painted by hand. It even has its own small blanket.'],
+ sandrose:['Sand rose',0,{},'Not a flower at all. Crystals grew into this shape, with grains of sand inside.'],
+ desertglass:['Desert glass',0,{},'Made about 29 million years ago, when something from space hit the sand.']
 };
 art('toucan','...kkkkkkkkk.. ..kaaaahhhggk. ..kawkwgggggok .kaawzwkooook. .kaawwwkkkkk.. kaaawwwak..... kaaaaaaak..... kaaaaaaak..... .kaaaaak...... .kaaaaak...... .karrak....... .karrdkkkk.... kdddddddddk... .kkkkkkkkk....');
 art('cocoapod','....kkkkk..... ..kkfffffkk... .keggggggfek.. kefffffffffekk kddddwwwddddcc keeebhwhbeeekk .kdddwwwdddk.. ..kkeeeeekk... ....kkkkk.....');
 art('nutpod','......k...... .....kck..... ...kkdddkk... ..kdffedddk.. .kdfeeeedddk. kdeeeebbbdddk kddeebbgbbddk kdddbghbhgbdk .kdddbffbbdk. ..kdddbbbdk.. ...kkdddkk... .....kkk.....');
+art('claycamel','.............k... ............kdk.. ......kkk...kffkk .....kfgfk..kfffe ....kfgfffk.kffkk ....kfffffk.kffk. ..kkkfffffkkeffk. .kfffaaaaaffeffk. keeeerrrrreeeek.. keeeeeeeeeeekk... keeeeeeeeeeedk... .keekdkkkeekdk... .keekdk.keekdk... .keekdk.keekdk... .keekk..keekk.... .kddk...kddk..... ..kk.....kk......');
+art('sandrose','.........kkk.... ....kkk.kghgk... ...kghgkgffffk.. ..kgfffdfffffk.. ..kdfffdffffdk.. .kffffhdhhffffk. kfeefhfhfffeeeek keeedffffffdeeek .keeedffffdeeek. ..kkkkkfdkkkkk.. .......kk.......');
+art('desertglass','.....kkkk.... ...kkyyygk... ..khhhhhgyk.. .kyhhhhhwgyk. kywwwyyyygyyk kywwwyyyyggyk kyyyygymmmgyk .kygwyymmmmk. ..kyyygyyyk.. ...kkyyykk... .....kkk.....');
+art('tripCactus','....kiik..... ....kmllk.... ....kmljk.kk. .kk.kmljkkllk kllkkmljkkllk kllkkmllllllk klllllllllllk klllllljkkkk. .kkkkmljk.... .kkkkmljkkkk. kgggggggggggk kfffffffffffk .kkkkkkkkkkk.');
 art('tripPlane','.kkk............... korok............k. korok.kkkkkkk...kDk korokkwwwwwwwkkkkDk koooxxxtxtxtxttwDDk .kwwwwwwwwwwwwwwDDk ..koooooooooooowkDk ...kkkwooooowkkkkDk ......korrrok....k. .......kkkkk.......');
 art('travelCrate','......kkkkkk...... .....kcccccck..... .kkkkkckkkkckkkkk. kfgggggggggggggddk kfeeeeeeeeeeeeeddk kfeenfnnfnnfnneddk kfeenfnnfnnfnneddk kfddnfnnfnnfnndddk kfeenfnnfnnfnneddk kfeenfnnfnnfnneddk kfeeeeeeeeeeeeeddk kfdddddddddddddddk kfewwwweeeeerreddk kfeeeeeeeeeeeeeddk .kkkkkkkkkkkkkkkk.');
 art('postcard','.kkkkkkkkkkk. kwwwwwwwwwwwk kwtttttwwrrwk kwtttttwwrrwk kwtllttwwwwwk kwlllllwDDDwk kwwwwwwwwwwwk kwDDDDwwDDDwk kwwwwwwwwwwwk .kkkkkkkkkkk.');
@@ -44,6 +59,8 @@ tripsTo=r=>state.trips?.done?.[r]||0,tripsMade=()=>tripIds.reduce((n,r)=>n+trips
 tripsReady=()=>!practice&&state.known.length>=TRIPNEED&&!menuShut('Map')&&settledIn(),tripsOpen=()=>introOpen('trips'),
 tripsShut=()=>tripsOpen()?'':tripsReady()?'Trips open very soon':'Find '+TRIPNEED+' species first',
 tripCost=()=>tripsMade()?TRIPPAY:TRIPFIRST,tripSpan=()=>tripsMade()?TRIPLONG:TRIPSHORT,
+// Every place after the first has its own introduction, under its own name.
+placeOpen=r=>r==='rain'||introOpen(r),placesOpen=()=>tripIds.filter(placeOpen),
 tripOut=()=>state.trips?.out||null,tripBack=(n=now())=>!!tripOut()&&n>=tripOut().due,
 tripPart=(z,n=now())=>clamp((n-z.start)/(z.due-z.start),0,1),cardsFrom=r=>state.trips?.cards?.[r]||0;
 // Somebody from there who lives alone and could have a family. A match for them comes first, as soon as everybody has been met.
@@ -55,7 +72,7 @@ function tripPick(r,rnd=Math.random){
  return t?{kind:t.pet.kind,pair:t.pet}:{kind:all[floor(rnd()*all.length)]}
 }
 function sendJuniper(r,n=now()){
- if(!tripsOpen()||tripOut())return false;
+ if(!tripsOpen()||tripOut()||!placeOpen(r))return false;
  let cost=tripCost();if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
  let s=state.trips??={},{kind,pair}=tripPick(r),c=rollCritter(kind,moonChance()),gift=tripPlaces[r].gifts.find(k=>!s.got?.[k]);
  if(!c.grown){c.grown=true;c.aged=6+floor(Math.random()*5)}
@@ -76,7 +93,7 @@ function tripTick(n=now()){
 let tripHaul=null;
 function openCrate(n=now()){
  let z=tripOut();if(!tripBack(n))return false;if(carrierFull()){notify('Make room in the carrier first');return false}
- let s=state.trips,first=!tripsTo(z.to);s.out=null;(s.done??={})[z.to]=tripsTo(z.to)+1;delete s.ask;
+ let s=state.trips,first=!tripsTo(z.to);s.out=null;(s.done??={})[z.to]=tripsTo(z.to)+1;if(tripPlaces[z.to].kinds.includes(s.ask))delete s.ask;
  let p=makePet(z.critter,n);p.trip=z.to;if(z.pair!=null)p.meant=z.pair;gain('trip');
  if(z.gift&&!s.got?.[z.gift]){(s.got??={})[z.gift]=floor(n);returnGathered(z.gift)}
  bringHome(p,n,'I was born in a rescue centre, a long way from here.');tripHaul={to:z.to,gift:z.gift,first};
@@ -136,18 +153,25 @@ function tripTrail(z,y){
 const tripTime=ms=>{let m=Math.ceil(max(0,ms)/60000),h=floor(m/60);return h?h+(h>1?' hours':' hour')+(m%60&&h<4?' '+m%60+' min':''):m+(m===1?' minute':' minutes')};
 // ---- Pages.
 let tripTo='rain',tripLook='',postAt=0;
-function openTrips(){let why=tripsShut();if(why)return notify(why);let z=tripOut();if(z)tripTo=z.to;tripLook='';show('fartrip')}
+function openTrips(){let why=tripsShut();if(why)return notify(why);let z=tripOut();if(z)tripTo=z.to;if(!placeOpen(tripTo))tripTo='rain';tripLook='';show('fartrip')}
+// What a need says on a list, and how much of it.
+const needText=(label,n)=>label==='Moisture'&&!n?'Kept dry':label+(n>1?'  '+(label==='Warmth'?n+'°C':'×'+n):'');
 function farTripView(){
  let z=tripOut();if(z)return tripAwayView(z);
- let r=tripTo,q=tripPlaces[r],x=X-85,y=modalBox(349,q.name+' trip'),cost=tripCost(),all=q.kinds.every(met),k=tripLook||q.kinds.find(k=>!met(k))||q.kinds[0],t=tripLonely(r);
- tripBanner(y,null,62);frame(X-20,y+10,98,tripsTo(r)?32:42,'#fff3cfee','d','w');textBlock(tripsTo(r)?'I am ready to go whenever you like!':'I will visit a rescue centre, and bring one home.',X+29,y+15,90,'b','center',10);
+ let r=tripTo,q=tripPlaces[r],spots=placesOpen(),many=spots.length>1,x=X-85,y=modalBox(349,q.name+' trip'),cost=tripCost(),all=q.kinds.every(met),k=tripLook||q.kinds.find(k=>!met(k))||q.kinds[0],t=tripLonely(r);
+ tripBanner(y,null,62);
+ if(many){
+  // One sign for each place.
+  frame(X-20,y+7,98,19,'#fff3cfee','d','w');txt('Where shall I go?',X+29,y+13,'b');
+  spots.forEach((a,i)=>{let u=X+29-spots.length*17+i*34,on=a===r;btn('',u,y+29,32,27,()=>{tripTo=a;tripLook=''},on?'green':'gold');hits.at(-1).label=tripPlaces[a].name+' trip';spr(tripPlaces[a].icon,u+16,y+42)})
+ }else{frame(X-20,y+10,98,tripsTo(r)?32:42,'#fff3cfee','d','w');textBlock(tripsTo(r)?'I am ready to go whenever you like!':'I will visit a rescue centre, and bring one home.',X+29,y+15,90,'b','center',10)}
  q.kinds.forEach((a,i)=>{
   let u=x+i*43,v=y+65,has=met(a),ask=all&&state.trips?.ask===a;frame(u,v,41,38,k===a?'y':has?'#e1f3bc':'p',ask?'r':k===a?'j':'d',k===a?'m':'g');
   clipTo(u+2,v+2,37,34,()=>spr(a,u+20,v+19,1,false,has?tints[a]||{}:Object.fromEntries(keys(P).map(c=>[c,'c']))));if(ask)spr('heart',u+33,v+7);hit(has?a:'Mystery critter '+(i+1),u,v,41,38,()=>{tripLook=a;chime(560)})
  });
  // What it needs at home, before any coins are spent.
  let v=y+106,needs=needList(k),has=met(k);frame(x,v,170,91,'#dff0f2','s','w');txt(has?k:'Somebody new',x+7,v+6,'j','left');txt('needs at home',X+79,v+6,'c','right');
- needs.forEach(([label,n],i)=>{let [icon,,how]=needInfo[label],u=v+18+i*17;spr(icon,x+14,u+7);txt(label+(n>1?'  '+(label==='Warmth'?n+'°C':'×'+n):''),x+28,u+4,'b','left');let item=needInfo[label][3];if(iHave(label,n))spr('tick',x+157,u+7);else if(stock[item]?.[1]&&label!=='Moisture'&&!/^(Warmth|Light)$/.test(label)){let c=String(Math.ceil(n/(stock[item][2]||1))*stock[item][1]);txt(c,x+148,u+4,'c','right');spr('coin',x+157,u+7)}});
+ needs.forEach(([label,n],i)=>{let [icon,,how]=needInfo[label],u=v+18+i*17;spr(icon,x+14,u+7);txt(needText(label,n),x+28,u+4,'b','left');let item=needInfo[label][3];if(label!=='Moisture'&&iHave(label,n))spr('tick',x+157,u+7);else if(stock[item]?.[1]&&label!=='Moisture'&&!/^(Warmth|Light)$/.test(label)){let c=String(Math.ceil(n/(stock[item][2]||1))*stock[item][1]);txt(c,x+148,u+4,'c','right');spr('coin',x+157,u+7)}});
  if(needs.length<4)txt(diets[k]?Object.values(diets[k])[0]+' to eat':'',x+28,v+22+needs.length*17,'c','left');
  let w=v+94;
  if(all){let on=state.trips?.ask===k;btn(on?'Asked for':'Ask for '+oneKind(k),x,w,170,22,()=>{let s=state.trips??={};if(on)delete s.ask;else s.ask=k;chime(on?430:760);save()},on?'green':'gold','heart')}
@@ -159,8 +183,8 @@ function farTripView(){
 }
 // Whether the shop floor shelves, or any tank, can already meet a need. It only looks at what can be bought.
 const iHave=(label,n)=>state.tanks.some(t=>{let item=needInfo[label]?.[3];return item&&t.cells.filter(a=>a.o===item||a.g===item).length>=min(n,4)});
-// The needs of a kind as labels and how many, whoever is at home now.
-const needList=k=>eggNeeds(k,new Proxy({},{get:()=>0})).map(([label,,n])=>[label,n]);
+// The needs of a kind as labels and how many, whoever is at home now. A page has room for four, and the lamp covers the warmth of anybody with more.
+const needList=k=>eggNeeds(k,new Proxy({},{get:()=>0})).map(([label,,n])=>[label,n]).slice(0,4);
 function cardsButton(x,y,w=84){let n=tripIds.reduce((n,r)=>n+cardsFrom(r),0);btn(n?'Postcards '+n:'Postcards',x,y,w,24,()=>{if(!n)return notify('Juniper sends one from every new place');openCards()},n?'gold':'off');if(state.trips?.mail)callMark(x+w-6,y-4,'New')}
 function tripAwayView(z){
  let q=tripPlaces[z.to],x=X-85,back=tripBack(),y=modalBox(344,back?'Juniper is back!':q.name+' trip'),left=z.due-now(),long=z.due-z.start>2*HR,p=tripPart(z);
@@ -178,7 +202,7 @@ function tripAwayView(z){
 function tripNeedsView(){
  let r=tripOut()?.to||tripTo,q=tripPlaces[r],x=X-85,y=modalBox(342,'What they need'),ready=tripsTo(r)>0;
  q.kinds.forEach((k,i)=>{let v=y+i*58,has=met(k);frame(x,v,170,56,has?'#e1f3bc':'w',has?'j':'d','g');clipTo(x+3,v+3,42,50,()=>spr(k,x+24,v+28,1,false,has?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c']))));
-  txt(has?k:'Somebody new',x+48,v+5,'j','left');needList(k).forEach(([label,n],j)=>{let u=v+17+(j%4)*9;txt(label+(n>1?'  '+(label==='Warmth'?n+'°C':'×'+n):''),x+48,u,'b','left')})});
+  txt(has?k:'Somebody new',x+48,v+5,'j','left');needList(k).forEach(([label,n],j)=>{let u=v+17+(j%4)*9;txt(needText(label,n),x+48,u,'b','left')})});
  textBlock(ready?'Everything they need is in Buy. A tank can be made ready early.':'The first trip brings '+q.goods+' to Buy.',X,y+236,164,'b');
  btn('Back',x,y+274,170,26,()=>hasBack()?goBack():show('fartrip'),'gold')
 }
@@ -206,7 +230,7 @@ function tripNewsView(){
 }
 // A signpost in the sea beside the map.
 function tripSign(x,y){
- if(!tripsOpen())return;let z=tripOut();rect(x+8,y+17,3,9,'k');rect(x+9,y+17,1,8,'d');frame(x,y,19,19,tripBack()?'y':'#cfeedd','k','w',2);spr(z&&!tripBack()?'tripPlaneMini':'tripLeaf',x+9,y+9);
+ if(!tripsOpen())return;let z=tripOut();rect(x+8,y+17,3,9,'k');rect(x+9,y+17,1,8,'d');frame(x,y,19,19,tripBack()?'y':'#cfeedd','k','w',2);spr(z&&!tripBack()?'tripPlaneMini':tripPlaces[z?.to||'rain'].icon,x+9,y+9);
  if(tripBack())callMark(x+10,y-8,'!');else if(state.trips?.mail)callMark(x+10,y-8,'New');hit('Trips to far places',x-2,y-5,24,32,openTrips)
 }
 art('tripPlaneMini','............. ..k.......... .kokkkk...... .koowwwkkkkk. .kkwtwtwtwwk. ...kkooowwkk. ....kook..... ...kook...... ...kkk.......');

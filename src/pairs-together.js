@@ -15,7 +15,8 @@ const duoWays={
  'Dart frog':['chase','touch','Toe to toe'],
  'Leaf insect':['race','swap','Two leaves swaying'],
  Chameleon:['race','turn','Nodding slowly'],
- 'Giant millipede':['race','hug','Two coils together']
+ 'Giant millipede':['race','hug','Two coils together'],
+ 'Bearded dragon':['race','turn','Waving back'],Jerboa:['leap','touch','Ear to ear'],'Desert beetle':['race','hug','Tucked in tight'],Tortoise:['race','turn','Nod for nod']
 };
 const duoWay=k=>duoWays[k]||['chase','touch','Nose to nose'];
 const duoNames=k=>[playNames[duoWay(k)[0]],'Sharing a meal','Curled up together',duoWay(k)[2],'Side by side'];

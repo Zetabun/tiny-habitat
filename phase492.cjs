@@ -64,6 +64,7 @@ function run(){
  if(kind==='Dart frog'){obj(13,'mistbar');obj(14,'bromeliad',1);obj(22,'moss',1);obj(16,'bromeliad',1);obj(17,'orchid',1);obj(18,'frond',1)}
  if(kind==='Leaf insect'){obj(13,'mistbar');obj(14,'guava',1);obj(22,'liana',1);obj(16,'guava',1);obj(17,'orchid',1);obj(18,'berry',1);obj(19,'frond',1)}
  if(kind==='Chameleon'){obj(13,'mistbar');obj(14,'liana',1);obj(22,'liana',1);obj(16,'orchid',1);obj(17,'guava',1);obj(18,'lamp');obj(21,'lantern');obj(19,'branch');obj(20,'windfall')}
+ if(farHome(kind)==='desert'){for(let i=0;i<8;i++)t.cells[i]={g:'sand'};for(let i=8;i<t.cells.length;i++)t.cells[i]={};obj(13,'dunesun');obj(5,'sandledge');obj(6,'cactus');obj(7,'aloe');if(kind==='Bearded dragon'){obj(1,'rock');obj(2,'saltbush',1);obj(3,'marigold',1);obj(4,'rock');obj(9,'marigold',1)}if(kind==='Jerboa'){obj(1,'saltbush',1);obj(2,'marigold',1);obj(3,'saltbush',1)}if(kind==='Desert beetle'){obj(1,'rock');obj(2,'sandledge');obj(3,'saltbush');obj(4,'sandledge')}if(kind==='Tortoise'){obj(6,'rock');obj(1,'marigold',1);obj(2,'saltbush',1);obj(3,'marigold',1)}}
  if(kind==='Giant millipede'){obj(13,'mistbar');obj(14,'leaves',1);obj(22,'rotlog');obj(16,'leaves',1);obj(17,'leaves',1)}
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
  if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');

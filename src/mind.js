@@ -206,7 +206,11 @@ const work={
  'Dart frog':['Tending its pools','Moss beside a bromeliad','Visits each little pool, so the bromeliads and a nearby plant grow.','bromeliad'],
  'Leaf insect':['Trimming leaves','A guava beside a liana','Trims old leaves, so its guava and a nearby plant grow faster.','guava'],
  Chameleon:['Patrolling the vines','A liana in good light','Eats the pests, so its lianas and two nearby plants grow faster.','liana'],
- 'Giant millipede':['Making earth','A rotting log beside leaves','Turns old leaves into rich earth, which feeds two nearby plants.','leaves']
+ 'Giant millipede':['Making earth','A rotting log beside leaves','Turns old leaves into rich earth, which feeds two nearby plants.','leaves'],
+ 'Bearded dragon':['Guarding the plants','A rock beside a desert plant','Snaps up hungry insects, so two nearby plants grow faster.','rock'],
+ Jerboa:['Loosening the sand','A saltbush on sand','Digs the sand loose, so the saltbush and a nearby plant grow.','saltbush'],
+ 'Desert beetle':['Sweeping up','A stone ledge on sand','Eats crumbs and old leaves, which keeps the tank clean.','sandledge'],
+ Tortoise:['Spreading seeds','A marigold beside a saltbush','Carries seeds from place to place, so its plants grow faster.','marigold']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -239,6 +243,10 @@ function projectTile(t,i,n,c){
  case 'Leaf insect':return a.o==='guava'&&neighbors(i,t).some(j=>t.cells[j].o==='liana');
  case 'Chameleon':return a.o==='liana'&&c.light>=4;
  case 'Giant millipede':return a.o==='rotlog'&&neighbors(i,t).some(j=>t.cells[j].o==='leaves');
+ case 'Bearded dragon':return a.o==='rock'&&neighbors(i,t).some(j=>dryPlants.includes(t.cells[j].o));
+ case 'Jerboa':return a.o==='saltbush'&&a.g==='sand';
+ case 'Desert beetle':return a.o==='sandledge'&&a.g==='sand';
+ case 'Tortoise':return a.o==='marigold'&&neighbors(i,t).some(j=>t.cells[j].o==='saltbush');
  case 'Stickleback':return a.o==='pondweed';
  case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
  case 'Shore crab':return a.o==='wrack'&&(a.g==='sand'||neighbors(i,t).some(j=>t.cells[j].g==='sand'));
@@ -362,6 +370,16 @@ function tend(t,p,end){
  case 'Dart frog':case 'Leaf insect':
  enrich(a);if(plant)enrich(plant);
  text=p.kind==='Dart frog'?plant?'I hopped from pool to pool, past a plant.':'I looked into every one of my pools.':plant?'I trimmed my guava and a plant beside it.':'I trimmed the old leaves off my guava.';break;
+ case 'Jerboa':case 'Tortoise':
+ enrich(a);if(plant)enrich(plant);
+ text=p.kind==='Jerboa'?plant?'I dug the sand loose around two plants.':'I dug the sand loose under my saltbush.':plant?'I dropped some seeds beside a plant.':'I dropped some seeds by my marigold.';break;
+ case 'Desert beetle':
+ t.soiling=max(0,(t.soiling||0)-2);a.boostUntil=end+HR;
+ text='I ate the crumbs under my ledge.';break;
+ case 'Bearded dragon':{
+ let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);enrich(a);near.forEach(enrich);
+ text=near.length?'I caught the insects on my plants.':'I kept watch from my rock.';break
+ }
  case 'Chameleon':case 'Giant millipede':{
  let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);if(p.kind==='Giant millipede')t.soiling=max(0,(t.soiling||0)-2);enrich(a);near.forEach(enrich);
  text=p.kind==='Chameleon'?near.length?'I caught the flies around my plants.':'I walked all the way along my liana.':near.length?'I made rich earth for the plants.':'I turned old leaves into earth.';break

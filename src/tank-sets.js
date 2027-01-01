@@ -13,6 +13,7 @@ const tankSets={
  copse:['Hazel copse','soil',['bluebell','honeysuckle','hazel'],'Bluebells under the hazel, and a climber in flower.'],
  deadwood:['Beetle bank','bark',['shroom','stump','rotlog'],'Old wood left where it fell, for all who live in it.'],
  rain:['Rainforest','soil',['bromeliad','orchid','liana'],'Pools in the leaves, and flowers up among the vines.'],
+ dune:['Desert garden','sand',['aloe','saltbush','marigold'],'Everything here grows without a drop of water.'],
  river:['Clear river','river',['crowfoot','duckweed','riverstones'],'White river flowers over a den of stones.'],
  forest:['Weed forest','weeds',['pondweed','milfoil','bigLog'],'Tall weeds that close over a sunken log.'],
  chalk:['Chalk stream','chalk',['crowfoot','starwort','oldJar'],'Bright water, green stars and an old jar.'],
@@ -25,8 +26,8 @@ const tankSets={
  beach:['Sandy bay','sandbay',['sealettuce','mussels','castle'],'A sandcastle that the sea came to visit.'],
  kelp:['Kelp forest','kelpwood',['kelp','dulse','rowboatWreck'],'A lost rowboat under a roof of golden weed.'],
  harbour:['Old harbour','harbour',['rope','coralweed','lobsterPot'],'Rope and a lost pot, where the boats tie up.']
-},setIds=keys(tankSets),SETLAND=11,SETWATER=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4;
-// Eleven sets for land, eight for fresh water, and then the ones for seawater.
+},setIds=keys(tankSets),SETLAND=12,SETWATER=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4,setFar=['rain','dune'];
+// Twelve sets for land, eight for fresh water, and then the ones for seawater.
 const setGroup=k=>{let i=setIds.indexOf(k);return i<SETLAND?0:i<SETLAND+SETWATER?1:2},tankSide=t=>!t?.water?0:t.salt?2:1,setWet=k=>setGroup(k)>0,setPay=k=>SETPAY[+setWet(k)],setAt=k=>state.sets?.done[k],setCount=()=>setIds.filter(setAt).length;
 const setsReady=()=>settledIn()&&state.known.length>3,setsShut=()=>introOpen('sets')?'':state.known.length>3?'Tank sets open very soon':'Find 4 species first';
 // The ground or backdrop first, then the pieces, each with whether this tank has it.
@@ -38,7 +39,7 @@ const setHas=(t,k)=>setParts(t,k).filter(a=>a[1]).length,setOf=t=>t?.pet?.name&&
 // Why a set cannot be made yet. Its pieces reach the shop with the places they come from.
 function setWhy(k){
  if(setAt(k))return '';if(setGroup(k)===2)return seaOpen()?'':'Rock pools come first';if(setWet(k))return fishOpen()?'':'Fish tanks come first. Find 6 species';
- let need=max(0,...tankSets[k][2].map(o=>arrived(o)?0:arrivals[o]||0));return need?'Opens with the '+areas[need].name:tankSets[k][2].some(o=>!arrived(o))?'Opens with a trip to the rainforest':''
+ let need=max(0,...tankSets[k][2].map(o=>arrived(o)?0:arrivals[o]||0));return need?'Opens with the '+areas[need].name:tankSets[k][2].some(o=>!arrived(o))?'Opens with a trip to the '+tripPlaces[afarOf(tankSets[k][2].find(o=>!arrived(o)))].name.toLowerCase():''
 }
 // The tank to talk about: the one in view if it can take the set, or the one that is closest to it.
 function setTank(k){
@@ -81,13 +82,14 @@ function setPlaque(k,x,y,small){
  frame(x,y,w,14,'g','c','y',2);spr('ribbon',x+8,y+7);if(!small)txt(name,x+16,y+3,'b','left');
  hit('Plaque: '+name,x-1,y-1,w+2,16,()=>openSet(k))
 }
-let setPick='woodland',setHalf=0;
+// The page a set is on. Sets for critters from far places have a page of their own, so each page fits the screen.
+let setPick='woodland',setHalf=0;const setPage=k=>setFar.includes(k)?3:setGroup(k);
 function openSets(side=tankSide(tank())){setHalf=side;show('sets')}
-function openSet(k){let why=setsShut()||setWhy(k);if(why)return notify(why);setPick=k;setHalf=setGroup(k);show('tankset')}
+function openSet(k){let why=setsShut()||setWhy(k);if(why)return notify(why);setPick=k;setHalf=setPage(k);show('tankset')}
 function setsView(){
  if(setsShut())return show('menu');
- let y=hubBox(326,'Tank sets'),x=X-85,ids=setIds.filter(k=>setGroup(k)===setHalf),step=ids.length>8?41:52,up=(52-step)/2|0;
- txt(setCount()+' of '+setIds.length+' plaques',x+2,y+1,'j','left');txt(SETPAY[+!!setHalf]+' coins each',X+83,y+1,'c','right');
+ let y=hubBox(326,'Tank sets'),x=X-85,ids=setIds.filter(k=>setPage(k)===setHalf),step=ids.length>8?41:52,up=(52-step)/2|0;
+ txt(setCount()+' of '+setIds.length+' plaques',x+2,y+1,'j','left');txt(setPay(ids[0])+' coins each',X+83,y+1,'c','right');
  ids.forEach((k,i)=>{
   let u=x+i%2*86,v=y+13+floor(i/2)*step,why=setWhy(k),won=setAt(k),n=why?0:setHas(setTank(k),k);frame(u,v,84,step-2,won?'y':why?'p':'w',won?'j':'d',won?'m':'g');
   if(why)menuLock(setIcon(k),u+42,v+16-up);else{spr(setIcon(k),u+42,v+16-up);if(won)spr('ribbon',u+12,v+13)}
@@ -96,7 +98,8 @@ function setsView(){
   hit(tankSets[k][0],u,v,84,step-2,()=>openSet(k))
  });
  if(setHalf===2)textBlock('These four are for seawater tanks. Their backdrops are under Views, in the shop.',X,y+134,160,'c');
- ['Land','Water','Sea'].forEach((s,i)=>{btn(s,x+i*43,y+224,41,27,()=>setHalf=i,setHalf===i?'green':'gold');hits.at(-1).label=s+' sets'});btn('Done',x+129,y+224,41,27,()=>hasBack()?goBack():dismiss(),'gold')
+ if(setHalf===3)textBlock('These two are for critters from far places. Juniper brings the supplies on the first trip to each.',X,y+84,160,'c');
+ ['Land','Water','Sea','Far'].forEach((s,i)=>{btn(s,x+i*34,y+224,33,27,()=>setHalf=i,setHalf===i?'green':'gold');hits.at(-1).label=s+' sets'});btn('Done',x+136,y+224,34,27,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // Goes to the tank first, so a piece is always bought for the right one.
 function setShop(k,o){
@@ -116,7 +119,7 @@ function setView(){
   if(have)spr('tick',X+74,v+13);else{if(own)txt('Place it',X+66,v+10,'j','right');else if(cost){txt(cost,X+66,v+10,'c','right');spr('coin',X+56-tw(cost),v+13)}else txt('Use it',X+66,v+10,'j','right');spr('goto',X+75,v+13)}
   hit((have?'Has ':'Get ')+name,x,v,170,27,()=>have?notify(name+' is in place'):setShop(k,o))
  });
- let v=y+246;btn('All sets',x,v,84,28,()=>openSets(setGroup(k)),'gold','ribbon');
+ let v=y+246;btn('All sets',x,v,84,28,()=>openSets(setPage(k)),'gold','ribbon');
  btn(t?'Go to the tank':'Done',X+1,v,84,28,()=>{if(!t)return dismiss();let i=state.tanks.indexOf(t);scene==='home'&&i===state.current?dismiss():changeView('home',i)},'green')
 }
 function setWonView(){
@@ -125,7 +128,7 @@ function setWonView(){
  for(let i=0;i<20;i++)rect(x+6+i*41%158,y+5+(i*7+T*16)%74,2,3,['e','l','r','q'][i%4]);
  let name=tankSets[k][0],w=tw(name)+38;frame(X-floor(w/2),y+76,w,21,'g','c','y',2);spr('ribbon',X-floor(w/2)+13,y+86);txt(name,X+8,y+83,'b');
  txt('+'+setPay(k)+' coins',X,y+108,'j','center',2);textBlock('Everything here belongs together. The plaque stays on the tank as long as the pieces do.',X,y+133,162,'b');
- btn('Lovely!',x,y+188,84,30,dismiss);btn('All sets',X+1,y+188,84,30,()=>{let side=setGroup(k);dismiss();openSets(side)},'gold','ribbon')
+ btn('Lovely!',x,y+188,84,30,dismiss);btn('All sets',X+1,y+188,84,30,()=>{let side=setPage(k);dismiss();openSets(side)},'gold','ribbon')
 }
 function setsNewsView(){
  let y=modalBox(323,'Themed tank sets!'),x=X-85,isNew=!hasBack();

@@ -42,7 +42,11 @@ const profiles={
  'Dart frog':{home:['bromeliad','moss','leaves'],haunt:'bromeliad',pace:4.5,mode:'hop',acts:['Showing its colours','Sitting in a pool'],game:'Tadpole taxi',style:'path',token:'drop'},
  'Leaf insect':{nocturnal:true,home:['guava','berry','frond'],haunt:'guava',pace:9,mode:'walk',acts:['Being a leaf','Nibbling an edge'],game:'Spot the leaf',style:'memory',token:'leaf'},
  Chameleon:{home:['liana','orchid','branch'],haunt:'liana',pace:8,mode:'walk',acts:['Changing colour','Looking two ways'],game:'Quick tongue',style:'catch',token:'bug'},
- 'Giant millipede':{nocturnal:true,home:['leaves','rotlog','log'],haunt:'leaves',pace:8.5,mode:'slide',acts:['A wave of legs','Nosing about'],game:'Left right left',style:'sequence',token:'leaf'}
+ 'Giant millipede':{nocturnal:true,home:['leaves','rotlog','log'],haunt:'leaves',pace:8.5,mode:'slide',acts:['A wave of legs','Nosing about'],game:'Left right left',style:'sequence',token:'leaf'},
+ 'Bearded dragon':{home:['rock','sandledge','aloe'],haunt:'rock',pace:7.5,mode:'dash',acts:['Puffing its beard','Soaking up warmth'],game:'Warm-up time',style:'sun',token:'rock'},
+ Jerboa:{nocturnal:true,home:['saltbush','sandledge','marigold'],haunt:'saltbush',pace:4,mode:'hop',acts:['Washing its ears','A giant leap'],game:'Moonlit hops',style:'path',token:'saltbush'},
+ 'Desert beetle':{home:['sandledge','rock','saltbush'],haunt:'sandledge',pace:8,mode:'walk',acts:['Polishing its coat','Feeling the way'],game:'Under which rock',style:'memory',token:'rock'},
+ Tortoise:{home:['marigold','saltbush','sandledge'],haunt:'marigold',pace:9.5,mode:'walk',acts:['Munching a flower','Stretching its neck'],game:'Flower by flower',style:'sequence',token:'marigold'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -119,9 +123,9 @@ function roam(t,close=true){
  else if(idOf(p)==='Tree frog'&&signTurn(s+1,p)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
- else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake','Stag beetle','Hazel dormouse','Slow worm','Leopard slug','Dart frog','Leaf insect','Chameleon','Giant millipede'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
+ else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake','Stag beetle','Hazel dormouse','Slow worm','Leopard slug','Dart frog','Leaf insect','Chameleon','Giant millipede','Bearded dragon','Jerboa','Desert beetle','Tortoise'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
  if(k==='Hedgehog'&&q===1&&s%4===3)action=1;
- if(['Field mouse','Toad','Spider','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake','Stag beetle','Hazel dormouse','Slow worm','Leopard slug','Dart frog','Leaf insect','Chameleon','Giant millipede'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
+ if(['Field mouse','Toad','Spider','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake','Stag beetle','Hazel dormouse','Slow worm','Leopard slug','Dart frog','Leaf insect','Chameleon','Giant millipede','Bearded dragon','Jerboa','Desert beetle','Tortoise'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;

@@ -19,7 +19,7 @@ function run(){
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  function setup(t){
  if(isFish(t.pet.kind)){let k=t.pet.kind,g=['Eel','Crucian carp'].includes(k)?'sand':'gravel',a=t.cells[9]={o:{Bullhead:'riverstones',Eel:'riverstones',Perch:'driftwood','Crucian carp':'duckweed','Arctic char':'cobbles','Shore crab':'wrack','Beadlet anemone':'mussels',Shanny:'barnacles',Starfish:'mussels',Lumpsucker:'kelp',Seahorse:'rope'}[k]||'pondweed',at:clock,g:isSea(k)?'sand':g,vigour:60};t.soiling=20;t.cells[8]={g:isSea(k)?'sand':g,at:clock,...({'Beadlet anemone':{o:'rock'},Shanny:{o:'seashelf'},Lumpsucker:{o:'rock'},Seahorse:{o:'wrack'}}[k])};return a}
- let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock','Stag beetle':'rotlog','Hazel dormouse':'hazel','Slow worm':'compostheap','Leopard slug':'shelffungi','Dart frog':'bromeliad','Leaf insect':'guava',Chameleon:'liana','Giant millipede':'rotlog'}[k];
+ let k=t.pet.kind,main={Cricket:'grass',Frog:'pond',Ladybird:'flower',Snail:'moss',Woodlouse:'leaves','Sand lizard':'rock',Butterfly:'flower',Hedgehog:'leaves',Newt:'pond',Firefly:'reeds','Field mouse':'seeds',Toad:'log',Spider:'branch',Gecko:'branch','Hermit crab':'shell',Scorpion:'rock',Axolotl:'pond',Earthworm:'leaves','Moss sprite':'moss','Ember drake':'rock','Stag beetle':'rotlog','Hazel dormouse':'hazel','Slow worm':'compostheap','Leopard slug':'shelffungi','Dart frog':'bromeliad','Leaf insect':'guava',Chameleon:'liana','Giant millipede':'rotlog','Bearded dragon':'rock',Jerboa:'saltbush','Desert beetle':'sandledge',Tortoise:'marigold'}[k];
  let a=t.cells[9]={o:main,at:clock,g:'soil',w:1,dry:clock+DAY,vigour:60};
  let b=t.cells[8]={g:'soil',o:'grass',at:clock,vigour:60};
  if(k==='Cricket'){delete b.o;t.cells[10].o='twigs'}
@@ -29,7 +29,7 @@ function run(){
  if(k==='Butterfly')t.cells[10].o='lantern';
  if(k==='Toad'){t.cells[20]={o:'dish',w:1,dry:clock+DAY};t.soiling=20}
  if(k==='Spider'){t.cells[10].o='twigs';t.soiling=20}
- if(k==='Hazel dormouse')t.cells[10].o='honeysuckle';if(k==='Leopard slug')t.cells[10].o='rotlog';if(k==='Dart frog')t.cells[10].o='moss';if(k==='Leaf insect')t.cells[10].o='liana';if(k==='Chameleon')t.cells[10].o=t.cells[11].o='lantern';if(k==='Giant millipede')t.cells[10].o='leaves';
+ if(k==='Hazel dormouse')t.cells[10].o='honeysuckle';if(k==='Leopard slug')t.cells[10].o='rotlog';if(k==='Dart frog')t.cells[10].o='moss';if(k==='Leaf insect')t.cells[10].o='liana';if(k==='Chameleon')t.cells[10].o=t.cells[11].o='lantern';if(k==='Giant millipede')t.cells[10].o='leaves';if(k==='Bearded dragon'||k==='Tortoise')t.cells[10].o='saltbush';if(k==='Jerboa'||k==='Desert beetle'){a.g='sand';t.soiling=20}
  if(k==='Gecko')t.cells[10].o=t.cells[11].o='lamp';
  if(k==='Hermit crab'){t.soiling=20;t.cells[10]={g:'sand'}}
  if(k==='Scorpion'){t.soiling=20;t.cells[10].o=t.cells[11].o='lamp'}

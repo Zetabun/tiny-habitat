@@ -45,8 +45,8 @@ const LANDS=5,OLDAREA=7,farSide=s=>areaOf(s)>=LANDS,wetSpot=s=>farSide(s)&&areaO
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
 // One weight per species, used by the pools in sites. The Moss sprite and Ember drake never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1,6,4,3,2,0,0,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1,1,6,2,6,0,0,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6,1,2,6,2,0,0,0,0]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2,3,5,0,0,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,2,3,0,0,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,5,2,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2,1,1,1,1,0,0,0,0]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1,6,4,3,2,0,0,0,0,0,0,0,0],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1,1,6,2,6,0,0,0,0,0,0,0,0],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6,1,2,6,2,0,0,0,0,0,0,0,0]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2,3,5,0,0,0,0,0,0,0,0],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5,2,3,0,0,0,0,0,0,0,0],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3,5,2,0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2,1,1,1,1,0,0,0,0,0,0,0,0]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -120,7 +120,7 @@ const furnishings={
  leafpile:['Leaf pile',14,{},'A heap to dive into.'],
  pinwheel:['Pinwheel',18,{},'A toy to race round. It spins faster and faster.'],
  swing:['Swing',24,{},'A toy to ride, up and back.'],
- runwheel:['Running wheel',28,{},'A toy to run in, for as long as you like.'],
+ runwheel:['Running wheel',28,{},'A toy to run in, at any hour.'],
  fountain:['Fountain',30,{},'A toy to splash and shower in.'],
  dulse:['Dulse',11,{green:2},'A dark red seaweed. Adds 2 greenery.'],
  coralweed:['Coral weed',13,{green:1,cover:1},'Pink, stiff and jointed, like a tiny coral. 1 greenery and 1 cover.'],
@@ -138,9 +138,14 @@ const furnishings={
  bromeliad:['Bromeliad',20,{green:1,moist:1},'Rain collects in the middle, like a tiny pond. 1 greenery and 1 moisture. Dart frogs love it.'],
  liana:['Liana',20,{green:2,cover:1},'A climber as thick as a rope. 2 greenery and 1 cover. Chameleons walk along it.'],
  guava:['Guava',20,{green:2,cover:1},'A small tree with good leaves. 2 greenery and 1 cover. Leaf insects eat it.'],
- orchid:['Orchid',18,{green:1},'It grows up on a branch, and drinks the rain. Adds 1 greenery.']
+ orchid:['Orchid',18,{green:1},'It grows up on a branch, and drinks the rain. Adds 1 greenery.'],
+ dunesun:['Desert lamp',60,{warm:3,light:2},'Hot and bright by day. Adds 6°C and 2 light. At night it goes out, and the tank cools down.'],
+ sandledge:['Stone ledge',24,{cover:2},'A flat stone with deep shade below. Adds 2 cover. Every desert has a use for shade.'],
+ aloe:['Aloe',20,{green:2},'Its fat leaves are full of water. Adds 2 greenery. It never needs a drink.'],
+ saltbush:['Saltbush',20,{green:2,cover:1},'A tough grey bush. 2 greenery and 1 cover. It never needs a drink. Jerboas hide under it.'],
+ marigold:['Desert marigold',18,{green:1},'It flowers in dry sand. Adds 1 greenery. It never needs a drink. Tortoises love it.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','rotlog','tinsheet','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','bromeliad','liana','guava','orchid','hazel','honeysuckle','bluebell','berry','reeds','cactus','clover','shroom','shelffungi','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','rotlog','tinsheet','burrow','shell','castle','cork','riverstones','seashelf','sandledge',...bigHomes],gardenPlants=['frond','bromeliad','liana','guava','orchid','aloe','saltbush','marigold','hazel','honeysuckle','bluebell','berry','reeds','cactus','clover','shroom','shelffungi','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
 // Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
 const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
@@ -159,6 +164,7 @@ const kindLikes={'Garden spider':'sage','Wasp spider':'grass','Zebra spider':'co
  'Edible crab':'slab','Velvet crab':'wrack','Sally Lightfoot':'rock','Snakelocks anemone':'coralweed','Dahlia anemone':'mussels','Starlet anemone':'sealettuce','Tompot blenny':'cave','Montagu\'s blenny':'barnacles','Butterfly blenny':'mussels','Cushion star':'slab','Ochre star':'mussels','Sunflower star':'barnacles','Pacific lumpsucker':'sealettuce','Spiny lumpsucker':'rock','Smooth lumpsucker':'slab','Knysna seahorse':'rope','White\'s seahorse':'coral','Big-belly seahorse':'kelp'};
 function newSupplies(bag){for(let k of ['coir','gravel','bark'])bag[k]??=0;for(let k of keys(furnishings))bag[k]??=0;return bag}
 function propArt(k,x,y,i){
+ if(k==='dunesun')return dunesunArt(x,y)
  if(k==='lantern'||k==='prism')alpha(.21,()=>oval(x,y-2,13,11,k==='lantern'?'g':'x'));
  spr(k,x,y-1,1,i%2);
  if(k==='lantern')dot(x,y-1,sin(T*4)>0?'w':'g');
@@ -244,9 +250,9 @@ art('boxTrap','.........kkk. ......kkkffk. ...kkkffeekk. kkkffeekkkk.. kffeekkbb
 
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
- {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Slow worm','Stickleback','Perch','Crucian carp','Eel','Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker'],hint:'Look in the soil around the log.'},
+ {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Slow worm','Stickleback','Perch','Crucian carp','Eel','Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker','Bearded dragon'],hint:'Look in the soil around the log.'},
  {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird','Hazel dormouse','Dart frog'],hint:'Check the new leaves for nymphs.'},
- {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Chameleon'],hint:'Watch for larvae in the shallows.'}
+ {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char','Chameleon','Bearded dragon','Jerboa'],hint:'Watch for larvae in the shallows.'}
 ];
 const baitCapacity=6,moistSpan=6*3600000,spawnPeriod=8500;
 art('scrapBowl',`
@@ -296,6 +302,18 @@ art('bromeliad','...k.....k... ..kmk.k.kmk.. .kkykkokkykk. klkmmogommklk kylkmrr
 art('liana','...kdek.kcdk. ..k.kdekcdmk. .kyk.kdcdlllk kmmmkkcdkkjk. .kjk.kcdk.k.. ..k.kdydk.... ...kdmmmdk.k. .kkdekjkcdkyk kmdek.k.kcmmm lllek....kcjk kjkdek...kcdk .k.kdek.kmcdk ..kykdeklllk. .kmmmkdecjk.. ..kjkkdcdk...');
 art('guava','.....kkk..... ...kklllkk... ..kmymllllk.. .kmymyhymmmk. kmmmmmyymymmk klmmmmmjmmmmk kllhyjlmmmmmk .klyylllhyjk. ..kldljlyyk.. ...kkddckk... .....kdck.... .....kdck.... .....kdck.... ......kk.....');
 art('orchid','........k.. ...k...kEk. ..kEk.kFJIk .kFJIkjkIk. ..kIkkjkk.. ...k.kjEk.. .k..kjFJIk. klkkkjkIkk. kjjlkjkkllk .kkjjjllkk. .kdddddddk. .kccccccck. ..kkkkkkk..');
+art('dunesun','..kAAAAAAAk.. .kBBBBBBBBBk. .kBBBBBBBBBk. ..kgggggggk.. ...khhhhhk... ....kkkkk.... ..f...f...f.. ....f...f.... .f....f....f. ...f.....f... f.....f.....f');
+art('sandledge','..kkkkkkkkkkk.... .khhhhhhhhhhhkkk. kggggegggggggeggk kgggggggggegggggk kfffffffffffffffk .kkffeebbbbfeeek. ..kffeebbbbfeeek. ..kffeebbbbfeedk. ..kffedbbbbfeeek. ..kffeebbbbfeeek. .kfffedbbbbfedek. ..kkkkkkkkkkkkk..');
+art('aloe','......k...... ..k..kmk..k.. .klkkkmkkklk. .klkmkykmklk. ..klmkmkmlk.. k.kymkmkmlykk jk.klymmykkkj jjkklmymlkkjj kjjjkmmmkjjjk .kkjjlmljjkk. ...kkmmmkk... ...kjjjjjk... ....kkkkk....');
+art('saltbush','.....kkk...... ...kklllkkk... ..kmmwllllmk.. .kmwmmmllwmmk. kmmmmmmjmmmmmk klmmmmwlmmmwmk klwmmjllmmmmmk .klljlllljmjk. ..klllljllmk.. ...kkdlldkk... ....kdkkdk....');
+art('marigold','.....k...... ....kak..... ...kgggk.k.. ..kagogakak. .kakgggkgggk kgggkakagoga agogajkkgggk kgggkjkklak. .kalkjkklk.. ..kmkjklmk.. ...kljkmk... ..kmmmmmmk.. ...kkllkk...');
+sprites.dunesunOff=[...sprites.dunesun.slice(0,3),'..kCCCCCCCk..','...kDDDDDk...','....kkkkk....'];
+// A lamp as hot as the desert sun. It goes out at night.
+const dunesunLit=()=>clockPhase()!=='Night';
+function dunesunArt(x,y){
+ if(dunesunLit()){for(let j=0;j<3;j++)alpha(.13,()=>oval(x,y+2,11+j*5,8+j*3,'f'));for(let j=0;j<9;j++)alpha(.3,()=>rect(x-4-j*.7,y-3+j,8+j*1.4,1,'h'));spr('dunesun',x,y-5)}
+ else spr('dunesunOff',x,y-9)
+}
 art('rotlog','.....kkkk......... ..kkkmymlkkkkkkk.. .kffkklmlkfeeeeekk kfeefkkkkeeddeedck kedgefkedddkkddcck kdgkgdkddcddddccck kdefgdkcddckkkcdck kcdddkkdccchhgkccb kkcckkccckkkkkkcbk .kkkkbcckhggfkccbk .kmlkkbbkkkkkkbbk. kmlmkkkkkkkkkkkkk. kkkk..............');
 art('hazel','...kkkk.kkk.. .kkmyylkmylk. kmyllljkllmyk kllfgkkklllk. kkkekjkmylkkk kmyykkmyllmyk kllljkkllfgjk .kkjkkdkkkek. ..kkckdkckk.. ....kcdck.... ....kcdck.... .....kcdk.... ....kkkkkk...');
 art('honeysuckle','....kk...kkk. .kkkGk.kkhhk. kmykGhkhkwhkk kllkhwwwkkhgk .kkkkhhkkmkk. ..kmyykklylk. .kFkllkjkllkk khFGkkjkkkkhG kwhwhkjkmykwh .khhkkjkyllkk ..kkmykjkklk. .kmyllkjjkk.. .kllkkjkk.... ..kkkjjjkk...');

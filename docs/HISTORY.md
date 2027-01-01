@@ -2,6 +2,23 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 114 · The desert
+
+The second place for Juniper, as planned with the user.
+
+- **Opening.** `desertReady`: two trips home from the rainforest. It has its own introduction, called `desert` like the place. `placeOpen(r)` is the rule for any later place. With more than one open, the trip page shows a sign for each.
+- **Price and time.** The same as any later trip. The short, cheap first trip is only for the very first one.
+- **Dry homes.** `dryPlants` (aloe, saltbush, marigold) count as watered at all times. `dryLife` kinds (scorpion, jerboa, desert beetle) get their water from their food, so their homes need no dish.
+- **Cool nights.** `nightCool(t)` takes `NIGHTCOOL` (8) degrees off what a tank with a desert lamp shows at night. It is only for show: needs, moods, eggs and perfect homes always use `stats(t).deg`. Every page that shows a temperature uses `feltDeg` or the same rule, and the green range moves with it.
+- **The beetle on its back** is the ordinary sprite with its rows reversed, so its look and markings stay the same animal.
+- **What a kind needs** is cut to four lines on the trip pages. The lamp covers the warmth of anybody with more.
+- **Maps.** `sahara`, `nile` and `southwest`, and six more country codes at the end of `mapCodes`. Earlier maps did not change.
+- **Tank sets.** The Land page had outgrown the screen with the Rainforest set in 1.13.0: its last row lay behind the buttons. `setPage` gives sets from far places (`setFar`) a page of their own.
+- **Asking.** A wish for somebody from one place is kept while Juniper visits the other.
+- **Sources, critters.** Central bearded dragon: least concern; Australian Museum and Toronto Zoo (size, arm wave, beard, colour). Lesser Egyptian jerboa: least concern, IUCN Red List 2021; Animal Diversity Web (size, spiral burrow, never drinks, food), Mammal Diversity Database and Plazi (countries). Blue death-feigning beetle: not evaluated; Oregon Zoo, Phoenix Zoo and Cincinnati Zoo (size, wax, plays dead, lifespan, first bred 2018). Egyptian tortoise: critically endangered, IUCN Red List 2003; EAZA care guidelines and the IUCN tortoise specialist group (size, about 7,500 left, range, zoo breeding programme).
+- **Not used, because sources disagree or are thin:** how far a jerboa leaps, whether it blocks its burrow, and that the tortoise is most active in cool months.
+- **Sources, postcards and gifts.** Smithsonian and PBS Nova (humming dunes), Smithsonian National Zoo (fennec), Library of Congress (camel hump), US National Park Service (saguaro arms at 50 to 70 years, seeds that wait for rain, gypsum roses), Live Science (cold nights), Curtin University (Libyan desert glass, about 29 million years).
+
 ## Phase 113 · Trips to far places
 
 The user asked for late expeditions: pay gold, wait about 12 hours, and get critters from another part of the world that need a special tank. The rainforest is the first place.

@@ -5,7 +5,7 @@ art('ellisBody','..........k222222k......... ........kkk222222kk........ ......k
 looks.push({id:'ellis',swap:{1:'p',2:'#dd9a7c',3:'i',4:'C',5:'D',6:'#515062',7:'j',8:'l',9:'a'}});
 const ELLIS=11,CORNERCAP=3,valleyBar=()=>H-65,
 // Which corner a friend goes to. A kind with a notice belongs to its own corner. The rest follow the kind of place they live in.
-placeCorner={river:'frog',lake:'frog',pond:'frog',meadow:'butterfly',wood:'hedgehog',heath:'spider',wall:'lizard',cave:'lizard',glass:'lizard',shore:'shore',sea:'shore'},
+placeCorner={river:'frog',lake:'frog',pond:'frog',meadow:'butterfly',wood:'hedgehog',heath:'spider',wall:'lizard',cave:'lizard',glass:'lizard',dune:'lizard',shore:'shore',sea:'shore'},
 friendCorner=k=>{let b=baseOf(k);return noticeFor(b)?.id||({Earthworm:'cricket','Slow worm':'cricket',Newt:'glow',Toad:'glow'})[b]||placeCorner[wildLife[b][0]]},
 inWater=k=>isFish(k)||k==='Axolotl',valleyReady=()=>!!state.reserve&&!practice;
 const landEnd=()=>max(0,LANDW-W);

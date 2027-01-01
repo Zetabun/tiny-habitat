@@ -94,6 +94,7 @@ const helpBook=[
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
   ['graphIcon','Your story','Graphs show how each species might do with your help.',menuShut('Graphs')],
   ['tripPlane','Trips to far places','Juniper brings home critters born in rescue centres.',introShut('trips','Find '+TRIPNEED+' species first'),()=>show('tripnews')],
+  ['tripCactus','The desert','Hot by day and cool at night. A second place for Juniper.',introShut('desert','After '+DESERTNEED+' rainforest trips'),()=>show('desertnews')],
   ['badgeIcon','Real life','How each species is really doing, and what helps it.',menuShut('Status'),()=>show('status')],
   ['notepad','Surveys','Measure a wild catch, then let it go for coins.',menuShut('Surveys')],
   ['ribbon','Nature Weeks','A new theme every Monday, with three small steps.',state.weeks?.intro?'':state.known.length>4?SOON:'Find 5 species first']]],

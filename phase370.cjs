@@ -27,7 +27,7 @@ function run(){
  function gone(kind,...days){let r=state.reserve??=newReserve(noon-60*DAY);for(let d of days){log(baseOf(kind)).relics.push({name:'Fern',at:clock-d*DAY,gift:'Lily pad',...(breedOf(kind)&&{breed:breedOf(kind)})});r.homes[kind]=(r.homes[kind]||0)+1}}
  const near=(a,b,e=.01)=>assert(Math.abs(a-b)<e,a+' is not '+b);
  // ---- Facts: every species has a full page, and nothing is claimed for creatures from stories.
- {assert.deepEqual(Object.keys(nature).sort(),[...kinds,...breedNames].sort());assert.equal(realKinds.length,90);
+ {assert.deepEqual(Object.keys(nature).sort(),[...kinds,...breedNames].sort());assert.equal(realKinds.length,94);
  for(let k of kinds){let [sci,size,eats,trend,where,count,home,note,range]=nature[k];assert(home&&Array.isArray(range)&&range.length,k);
  if(mythic(k)){assert(!sci&&!trend&&!count);continue}
  assert(/^[A-Z][a-z]+ [a-z]+$/.test(sci),k+' has a scientific name');assert(size&&eats&&count&&trendInfo[trend],k);assert(trend==='none'||trend==='mix'?!where:where,k+' says where its trend was measured')}
@@ -39,7 +39,7 @@ function run(){
  console.log('Fact pages passed')}
  // ---- Maps: every native home can be seen, in the right countries and never on the wrong side of a coast.
  {const at=(k,lat,lon,id='europe')=>{let m=maps[id];return nativeAt(k,id,floor((m.t-lat)/m.dy)*m.w+floor((lon-m.l)/m.dx))};
- for(let id in maps){let m=maps[id],a=rangeGrid(id);assert.equal(a.length,m.w*m.h);assert(a.every(c=>c>=0&&c<mapCodes.length));let land=a.filter(Boolean).length/a.length;assert(land>(id==='newzealand'?.04:.25)&&land<.75,id)}
+ for(let id in maps){let m=maps[id],a=rangeGrid(id);assert.equal(a.length,m.w*m.h);assert(a.every(c=>c>=0&&c<mapCodes.length));let land=a.filter(Boolean).length/a.length;assert(land>(id==='newzealand'?.04:.25)&&land<(id==='nile'?.8:.75),id)}
  for(let k of kinds)for(let id of ['world',nature[k][9]||'europe']){let n=rangeRuns(k,id).filter(a=>a[3]==='on').reduce((s,a)=>s+a[2],0);if(nature[k][8][0][0]==='@')assert.equal(n,0);else if(id!=='world')assert(n>40,k+' shows on '+id);else assert(n>0,k+' shows on the world map')}
  for(let [k,yes,no] of [['Frog',[[52,-1],[61,15],[53,-8]],[[38,-4],[33,3],[36,-30]]],['Hedgehog',[[52,-1],[40,-4],[47,2]],[[55,60],[33,3]]],['Sand lizard',[[52,10],[50,30]],[[56,-4],[40,-4]]],['Gecko',[[40,-4],[35,3]],[[52,-1],[52,10]]],['Newt',[[52,-1],[52,10]],[[53,-8],[40,-4]]],['Toad',[[52,-1],[52,20]],[[53,-8]]],['Spider',[[52,10]],[[55,-4],[40,-4]]],['Scorpion',[[43,11]],[[52,-1]]]]){for(let [a,b] of yes)assert(at(k,a,b),k+' lives at '+a+', '+b);for(let [a,b] of no)assert(!at(k,a,b),k+' does not live at '+a+', '+b)}
  {let m=maps.europe,a=rangeGrid('europe');for(let i=0;i<a.length;i++)if(a[i])assert(!nativeAt('Hermit crab','europe',i),'A sea animal stays in the sea');else assert(!nativeAt('Frog','europe',i))}
@@ -47,7 +47,7 @@ function run(){
  console.log('Native maps passed')}
  // ---- The story starts at the real status, follows the real trend alone, and only ever climbs with help.
  {fresh();state.known=kinds.slice();state.reserve=newReserve(clock);let start={CR:0,EN:1,VU:2,NE:3,DD:3,NT:3,LC:4};
- assert.equal(groups.length,90);for(let q of groups){assert.equal(storyBand(storyAt(q,clock)),start[redList[q.kind][0]],q.kind);let t=nature[q.kind][3],later=storyAlone(q,clock+400*DAY),now=storyAlone(q,clock);assert(t==='down'?later<now:t==='up'?later>now:later===now,q.kind);assert(later>0&&later<6)}
+ assert.equal(groups.length,94);for(let q of groups){assert.equal(storyBand(storyAt(q,clock)),start[redList[q.kind][0]],q.kind);let t=nature[q.kind][3],later=storyAlone(q,clock+400*DAY),now=storyAlone(q,clock);assert(t==='down'?later<now:t==='up'?later>now:later===now,q.kind);assert(later>0&&later<6)}
  let before=JSON.stringify(redList),q=groupFor('Hedgehog');gone('Hedgehog',0);let one=storyAt(q,clock);near(one,2.7);assert(storyAt(q,clock+30*DAY)>one);
  for(let k of realKinds){fresh();state.known=kinds.slice();gone(k,58,50,41,33,20,12,5,1);let q=groupFor(k),last=0;for(let d=-58;d<200;d++){let v=storyAt(q,clock+d*DAY);assert(v>=last-1e-9&&v<6,k);last=v}assert(storyAt(q,clock)>storyAlone(q,clock)+1)}
  // Twelve releases or so bring even the axolotl back.

@@ -57,7 +57,11 @@ const hide={
  'Dart frog':{keys:'DCBA',body:[[3,4,14,12]],mask:[13,3,18,5],star:[14,1],feet:[[3,13,16,15]]},
  'Leaf insect':{keys:'ymlj',body:[[1,3,14,12]],mask:[15,6,18,9],star:[16,6],feet:[[2,0,13,1],[2,14,13,16]]},
  Chameleon:{keys:'ymlj',body:[[4,4,13,11]],mask:[14,5,20,8],star:[15,2],feet:[[6,13,16,15]]},
- 'Giant millipede':{keys:'DCBA',body:[[0,1,15,7]],mask:[16,1,19,5],star:[17,5],feet:[[0,7,17,9]]}
+ 'Giant millipede':{keys:'DCBA',body:[[0,1,15,7]],mask:[16,1,19,5],star:[17,5],feet:[[0,7,17,9]]},
+ 'Bearded dragon':{keys:'gfed',body:[[4,5,14,9]],mask:[12,2,20,3],star:[14,1],feet:[[5,11,9,12],[13,11,17,12]]},
+ Jerboa:{keys:'gfe',body:[[5,8,14,14]],mask:[11,6,18,7],star:[13,7],feet:[[6,17,9,17],[8,18,12,18]]},
+ 'Desert beetle':{keys:'DCBA',body:[[1,1,13,7]],mask:[14,4,17,6],star:[15,4],feet:[[1,9,14,11]]},
+ Tortoise:{keys:'gfe',body:[[1,1,15,8]],mask:[16,4,20,6],star:[18,4],feet:[[2,11,5,12],[11,11,14,12]]}
 };
 // Kinds are marked where the first of their group is, apart from these.
 for(let b in breeds)for(let k of breeds[b])hide[k]={...hide[b]};
@@ -70,9 +74,9 @@ for(let [k,a] of Object.entries({'Ninespine stickleback':'jlmA','Greek stickleba
 hide.Asprete.body=[[4,6,16,9]];hide.Asprete.feet=[[7,9,15,12]];
 hide.Swallowtail.body=[[1,2,6,11],[12,2,17,11]];
 // Poses that are drawn differently from the ordinary sprite.
-Object.assign(hide,{'Giant millipede curled':{keys:'DCBA',body:[[1,1,13,13]]},'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]},'Hazel dormouse curled':{keys:'gfed',body:[[1,1,11,10]]},'Slow worm curled':{keys:'gfed',body:[[2,1,15,11]]},'Leopard slug curled':{keys:'DCBA',body:[[2,1,14,4]]}});
+Object.assign(hide,{'Giant millipede curled':{keys:'DCBA',body:[[1,1,13,13]]},'Jerboa curled':{keys:'gfe',body:[[2,1,12,8]]},'Tortoise curled':{keys:'gfe',body:[[1,1,15,8]]},'Desert beetle upside down':{keys:'DCBA',body:[[1,4,13,10]]},'Curled hedgehog':{keys:'edc',body:[[1,2,17,12]]},'Hidden crab':{keys:'hDC',body:[[1,1,11,11]]},'Common lizard flat':{keys:'gfed',body:[[4,2,18,7]]},'Hazel dormouse curled':{keys:'gfed',body:[[1,1,11,10]]},'Slow worm curled':{keys:'gfed',body:[[2,1,15,11]]},'Leopard slug curled':{keys:'DCBA',body:[[2,1,14,4]]}});
 // Who curls up, or draws in its feelers, to sleep.
-const curlers=['Hazel dormouse','Slow worm','Leopard slug','Giant millipede'];
+const curlers=['Hazel dormouse','Slow worm','Leopard slug','Giant millipede','Jerboa','Tortoise'];
 // Chances in the wild, out of 100, and how a critter's look reads.
 const lookOdds=[[24,21,18,16,13,8],[20,20,20,20,20],[7,20,46,20,7],[48,24,10,18]];
 const lookParts=['Pattern','Marking colour','Shade','Detail'];

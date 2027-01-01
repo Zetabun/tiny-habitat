@@ -225,7 +225,11 @@ const speciesFacts={
  'Dart frog':['My blue skin tells everybody that I taste horrible.','I hunt all day, one tiny ant at a time.'],
  'Leaf insect':['I keep still all day. After dark I have a walk and a meal.','I even have brown spots and a ragged edge, like a real leaf.'],
  Chameleon:['I drink the drops that run down the leaves.','My eyes can look at two different things at once.'],
- 'Giant millipede':['I eat fallen leaves, and turn them into good earth.','My legs move in waves, from the back to the front.']
+ 'Giant millipede':['I eat fallen leaves, and turn them into good earth.','My legs move in waves, from the back to the front.'],
+ 'Bearded dragon':['I go darker to warm up, and paler to cool down.','My beard can turn almost black when I want to look big.'],
+ Jerboa:['I never need to drink. All my water comes from my food.','By day I stay in my burrow. It winds down like a spiral stair.'],
+ 'Desert beetle':['My blue coat is a kind of wax. It keeps my water in.','If I get wet, the blue washes off and I am black underneath.'],
+ Tortoise:['I am one of the smallest tortoises in the world.','There are only about 7,500 of us left in the wild.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=kindSays[idOf(p)]||speciesFacts[p.kind];

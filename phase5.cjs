@@ -46,6 +46,10 @@ function run(){
  case 'Dart frog':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'bromeliad',0,1);add(t,'moss',3);add(t,'water',0,1);add(t,'soil',6);add(t,'lamp',6);break;
  case 'Leaf insect':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'guava',0,1);add(t,'soil',6);add(t,'lamp',6);break;
  case 'Chameleon':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'liana',0,1);add(t,'soil',9,10);add(t,'lamp',9,10);break;
+ case 'Bearded dragon':state.trips={done:{desert:1}};state.coins+=500;add(t,'sand',0,1,2,3);add(t,'dunesun',12);add(t,'rock',0,1);add(t,'sandledge',5);break;
+ case 'Jerboa':state.trips={done:{desert:1}};state.coins+=500;add(t,'sand',0,1,2,3);add(t,'dunesun',12);add(t,'saltbush',0,1);break;
+ case 'Desert beetle':state.trips={done:{desert:1}};state.coins+=500;add(t,'sand',0,1,2,3);add(t,'dunesun',12);add(t,'sandledge',5);break;
+ case 'Tortoise':state.trips={done:{desert:1}};state.coins+=500;add(t,'sand',0,1,2,3);add(t,'dunesun',12);add(t,'marigold',0,1);add(t,'saltbush',5);break;
  case 'Giant millipede':state.trips={done:{rain:1}};state.coins+=500;add(t,'soil',0,1,2,3);add(t,'mistbar',12);add(t,'leaves',0,1,2);add(t,'rotlog',5);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
@@ -105,7 +109,7 @@ function run(){
  assert.equal(state.wild.eggs.Woodlouse,1);assert(!tank().egg);assert.equal(state.coins,500);
  console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
- t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:newPieces[k]||k==='rotlog'?18:16),k);
+ t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:newPieces[k]||['rotlog','sandledge','claycamel'].includes(k)?18:16),k);
  let at=18;if(waterOnly.includes(k)){t.water=1;if(seaOnly.includes(k))t.salt=true;at=afloat.includes(k)?3:43}state.xp=starXP(999);add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
  let a=stats(t),before=stats(newTank(n));
  for(let [stat,count] of Object.entries(furnishings[k][2]))assert.equal(a[stat],before[stat]+count);

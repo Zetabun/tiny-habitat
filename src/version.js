@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.13.0';
+const VERSION='1.14.0';
 const CHANGES=[
+ ['1.14.0','A trip to the desert',[
+  'After two trips to the rainforest, Juniper can visit the desert. You pick the place.',
+  'Meet a bearded dragon, a jerboa, a blue desert beetle and a very rare tortoise.',
+  'They like it hot and dry. A desert lamp goes out at night, and the tank cools down.',
+  'Desert plants never need water. New postcards, gifts and a themed tank as well.']],
  ['1.13.0','Trips to far places',[
   'Once you have found 18 species, send your friend Juniper to the rainforest.',
   'The first trip takes an hour and later ones take 12. Postcards come on the way.',

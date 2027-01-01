@@ -42,18 +42,23 @@ const diets={
  'Dart frog':{bromeliad:'Tiny flies',leaves:'Springtails',moss:'Mites',windfall:'Fruit flies'},
  'Leaf insect':{guava:'Guava leaves',berry:'Bramble leaves'},
  Chameleon:{liana:'Crickets',windfall:'Fruit flies',orchid:'Flies',flower:'Flies'},
- 'Giant millipede':{leaves:'Old leaves',rotlog:'Soft wood',windfall:'Old fruit',log:'Soft wood'}
+ 'Giant millipede':{leaves:'Old leaves',rotlog:'Soft wood',windfall:'Old fruit',log:'Soft wood'},
+ 'Bearded dragon':{marigold:'Petals',saltbush:'Tiny crickets',rock:'Beetles',cactus:'Ants'},
+ Jerboa:{saltbush:'Juicy shoots',marigold:'Flower seeds',seeds:'Seeds',grass:'Grass seeds'},
+ 'Desert beetle':{sandledge:'Dry crumbs',rock:'Dry crumbs',saltbush:'Old leaves',marigold:'Old petals',aloe:'Old leaves'},
+ Tortoise:{marigold:'Petals',saltbush:'Leaves',clover:'Clover',grass:'Grass'}
 };
 const leafy=a=>crops.includes(a.o);
 function source(t,a){return diets[t.pet?.kind]?.[a.o]||''}
-// A scorpion gets its water from the insects it eats, so its home can stay completely dry.
-const dryLife=k=>k==='Scorpion',juicy=t=>t.cells.findIndex(a=>source(t,a));
+// A scorpion, a jerboa and a desert beetle get their water from what they eat, so their homes can stay completely dry.
+// Desert plants never need water either.
+const dryLife=k=>['Scorpion','Jerboa','Desert beetle'].includes(k),dryPlants=['aloe','saltbush','marigold'],juicy=t=>t.cells.findIndex(a=>source(t,a));
 function waterSource(t,i){
  let a=t.cells[i];return a.w>0&&(a.o==='dish'||a.o==='pond')&&!hasJob(t,'Algae',i)
 }
 function irrigated(t,i,n){
  if(t.water)return true;
- let a=t.cells[i];return a.w===1||a.soaked>n||neighbors(i,t).some(j=>waterSource(t,t.cells[j].ref??j)&&cell(t,j).o==='pond')
+ let a=t.cells[i];return dryPlants.includes(a.o)||a.w===1||a.soaked>n||neighbors(i,t).some(j=>waterSource(t,t.cells[j].ref??j)&&cell(t,j).o==='pond')
 }
 function forageOK(t,a,i){
  return !!source(t,a)&&a.yieldPct>=100&&!hasJob(t,'Mould',i)&&(a.o!=='pond'||waterSource(t,i))&&(a.vigour??100)>=35
@@ -99,7 +104,11 @@ const influences={
  'Dart frog':'The bromeliads grow faster here.',
  'Leaf insect':'The guavas grow new leaves faster.',
  Chameleon:'More little flies visit the lianas.',
- 'Giant millipede':'Old leaves turn to earth faster here.'
+ 'Giant millipede':'Old leaves turn to earth faster here.',
+ 'Bearded dragon':'Warm rocks attract more beetles.',
+ Jerboa:'Saltbushes grow better in loose sand.',
+ 'Desert beetle':'More crumbs blow in under the ledge.',
+ Tortoise:'The marigolds open new flowers faster.'
 };
 function bedRate(t,c,a,i,end,at=end){
  if(hasJob(t,'Mould',i)||a.o==='pond'&&!waterSource(t,i))return 0;
@@ -117,7 +126,7 @@ function bedRate(t,c,a,i,end,at=end){
  if(t.pet?.kind==='Hedgehog'&&a.o==='log')bonus*=1.35;
  if(['Newt','Axolotl'].includes(t.pet?.kind)&&a.o==='pond')bonus*=1.35;
  if(t.pet?.kind==='Firefly'&&a.o==='reeds')bonus*=1.35;
- if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Dart frog'&&a.o==='bromeliad'||t.pet?.kind==='Leaf insect'&&a.o==='guava'||t.pet?.kind==='Chameleon'&&a.o==='liana'||t.pet?.kind==='Giant millipede'&&['leaves','rotlog'].includes(a.o)||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone','Starfish'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Lumpsucker'&&a.o==='kelp'||t.pet?.kind==='Seahorse'&&a.o==='wrack'||t.pet?.kind==='Stag beetle'&&a.o==='rotlog'||t.pet?.kind==='Hazel dormouse'&&a.o==='hazel'||t.pet?.kind==='Slow worm'&&a.o==='compostheap'||t.pet?.kind==='Leopard slug'&&a.o==='shelffungi'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
+ if(t.pet?.kind==='Field mouse'&&a.o==='seeds'||t.pet?.kind==='Toad'&&a.o==='log'||['Spider','Gecko'].includes(t.pet?.kind)&&a.o==='branch'||t.pet?.kind==='Hermit crab'&&a.o==='shell'||t.pet?.kind==='Scorpion'&&a.o==='rock'||t.pet?.kind==='Earthworm'&&a.o==='leaves'||t.pet?.kind==='Dart frog'&&a.o==='bromeliad'||t.pet?.kind==='Leaf insect'&&a.o==='guava'||t.pet?.kind==='Chameleon'&&a.o==='liana'||t.pet?.kind==='Giant millipede'&&['leaves','rotlog'].includes(a.o)||t.pet?.kind==='Bearded dragon'&&a.o==='rock'||t.pet?.kind==='Jerboa'&&a.o==='saltbush'||t.pet?.kind==='Desert beetle'&&a.o==='sandledge'||t.pet?.kind==='Tortoise'&&a.o==='marigold'||t.pet?.kind==='Moss sprite'&&a.o==='moss'||t.pet?.kind==='Ember drake'&&['rock','slab'].includes(a.o)||t.pet?.kind==='Stickleback'&&a.o==='pondweed'||t.pet?.kind==='Minnow'&&a.o==='crowfoot'||t.pet?.kind==='Bullhead'&&a.o==='riverstones'||['Shore crab','Beadlet anemone','Starfish'].includes(t.pet?.kind)&&a.o==='mussels'||t.pet?.kind==='Lumpsucker'&&a.o==='kelp'||t.pet?.kind==='Seahorse'&&a.o==='wrack'||t.pet?.kind==='Stag beetle'&&a.o==='rotlog'||t.pet?.kind==='Hazel dormouse'&&a.o==='hazel'||t.pet?.kind==='Slow worm'&&a.o==='compostheap'||t.pet?.kind==='Leopard slug'&&a.o==='shelffungi'||t.pet?.kind==='Shanny'&&a.o==='barnacles')bonus*=1.35;
  return base*bonus*(1+gardenStage(t)*.05)*(a.boostUntil>at?1.3:1)*(rooted&&richSoil(t,i)?1.15:1)*(t.soiling>=50?.45:1)*((a.vigour??100)<35?0:1)
 }
 function ecosystem(t,c,end,h){

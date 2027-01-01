@@ -43,7 +43,7 @@ function run(){
  {let sea=setIds.filter(k=>setGroup(k)===2);assert.equal(sea.length,4);assert.equal(setIds.filter(k=>setGroup(k)===1).length,8);let t=pool('Shanny');state.wild.shore=false;for(let a of areas)if(a.key)state.wild[a.key]=true;for(let a of t.cells)for(let q in a)delete a[q];
  for(let k of sea){let [,base,parts]=tankSets[k];assert(scenes[base].sea,k);assert(!setWhy(k),k+' '+setWhy(k))}
  t.scene='harbour';put(t,'rope',41);put(t,'coralweed',44);put(t,'lobsterPot',50);t.pet.feeds=4;state.intro.sets??=clock-DAY;assert.equal(setOf(t),'harbour');let was=state.coins;checkSets();assert.equal(state.coins,was+30);checkSets();assert.equal(state.coins,was+30,'paid once');ok();
- quiet();draw();assert.equal(panel,'setwon');every(layout);tap('All sets');assert.equal(setHalf,2);assert(sees('4 are')||sees('These four'));every(layout);for(let s of ['Land','Water','Sea']){tap(s+' sets');every(layout)}for(let k of sea){openSet(k);every(layout)}
+ quiet();draw();assert.equal(panel,'setwon');every(layout);tap('All sets');assert.equal(setHalf,2);assert(sees('4 are')||sees('These four'));every(layout);for(let s of ['Land','Water','Sea','Far']){tap(s+' sets');every(layout)}for(let k of sea){openSet(k);every(layout)}
  t.salt=false;t.scene='river';assert(!setOf(t),'Not in fresh water');console.log('Sea sets passed')}
  // ---- Status: too little is known, and that is said plainly.
  {pool('Seahorse');quiet();state.known=kinds.slice();assert.equal(redList.Seahorse[0],'DD');assert.equal(storyStart.DD,3);for(let k of ['Starfish','Lumpsucker','Seahorse']){openRed(k);every(layout);tap('Where it lives');every(layout);tap('Facts page');every(layout)}openRed('Seahorse','status');assert(sees('Data deficient')&&sees('Too little'));state.reserve=newReserve(clock);

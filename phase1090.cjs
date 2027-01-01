@@ -34,7 +34,7 @@ function run(){
  // ---- All three pages about each, its tabs, its habit both ways round, and its card.
  {seaHome('Edible crab');for(let id of fresh18){for(let f of [0,1,2]){openRed(id,'sorts');factTab=f;every(layout)}seaHome(id);detail=id;leafPage=0;show('detail');every(layout);assert(sees(id));let b=baseOf(id);for(let v of [0,.2,.5,.8,1])for(let d of [1,-1])habitArt[id]({kind:b,breed:breedOf(id),coat:0,gender:'Male',look:[0,0,2,0],seed:4},100,100,2,d,v);
  cardBook().got[id+':0']=1;openCard(id+':0');every(layout);assert(sees(id))}for(let b of groups){let id='all '+b.toLowerCase();assert(cardIds.includes('star:'+id),id);assert.equal(cardInfo('star:'+id).n,4)}
- assert.equal(cardIds.length,266);assert.equal(new Set(cardIds).size,266);assert.equal(cardIds.at(-1),'star:pondplants');dismiss();ok('cards');console.log('Pages passed')}
+ assert.equal(cardIds.length,282);assert.equal(new Set(cardIds).size,282);assert.equal(cardIds.at(-1),'star:pondplants');dismiss();ok('cards');console.log('Pages passed')}
  // ---- Each one lives, sleeps, is fed and grows up like its group. Anemones and starfish never pair.
  {for(let id of fresh18){let t=seaHome(id),p=t.pet,b=baseOf(id);assert.equal(idOf(p),id);for(let h of [1,8,13,22]){clock=new Date(2026,6,9,h).getTime();t.last=clock;quiet();draw();every(layout)}for(let i=0;i<30;i++){clock+=3600e3;advance(t,clock)}ok(id);
  show('likes');every(layout);show('pair');every(layout);dismiss();p.gender='Male';for(let j=0;j<4;j++)assert.equal(canPair(t,{kind:b,breed:j,gender:'Female'}),!['Beadlet anemone','Starfish'].includes(b)&&j===breedOf(id),id+' with '+j);
