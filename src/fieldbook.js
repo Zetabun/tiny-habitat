@@ -185,7 +185,7 @@ function fieldBook(){
 }
 function detailView(){
  if(state.log?.[baseOf(detail)])return keepsakePage(met(detail)?detail:baseOf(detail));
- let a=species[detail],seen=state.known.includes(detail),id=kinds.indexOf(detail),old=mythic(detail),where=old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':spotsFor(id).map(s=>sites[s][0]).join(', ')+(isFish(detail)?'. Use a fish trap.':'');
+ let a=species[detail],seen=state.known.includes(detail),id=kinds.indexOf(detail),old=mythic(detail),where=old?talesOpen()?'The Deep wood on the Wildlife map knows its story.':'Find '+TALES+' species to hear its story in the Deep wood.':spotsFor(id).map(s=>sites[s][0]).join(', ')+(isSea(detail)?'. Use your net.':isFish(detail)?'. Use your rod.':'');
  // Some live in many places. The page grows, so that every one of them can be read.
  let more=max(0,wrap(where,160).length-2)*11,y=modalBox(262+more,seen?detail:'Mystery critter'),foot=y+194+more;txt(old?'Never comes to a trap':'Look in the wild',X,y+157,'c');textBlock(where,X,y+170,160,'j');spr(detail,X,y+31,3,false,seen?{}:Object.fromEntries(keys(P).map(c=>[c,'b'])));
  textBlock(a[0],X,y+64,150);frame(X-83,y+94,166,55,'w');txt('Habitat clues',X,y+100,'c');textBlock(a[1],X,y+114,151);

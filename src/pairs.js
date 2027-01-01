@@ -140,11 +140,11 @@ function pairScene(p,m,y,happy){
 function seekCard(t,q,z,out,v){
  let p=t.pet,x=X-85,other=p.gender==='Male'?'female':'male',wet=isFish(p.kind);
  frame(x,v,170,114,'w','d','g');
- if(out){spr(trapTypes[z.trap][1],x+22,v+24,2);textBlock(z.ready?'Your trap at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The trap is out at the '+sites[z.spot][0].toLowerCase()+' with '+(wet?'water':'bedding')+' from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
+ if(out){spr(kitOf(z)[1],x+22,v+24,2);let what=kitName(z.trap,z.spot).replace('rod','line');textBlock(z.ready?'Your '+what+' at the '+sites[z.spot][0].toLowerCase()+' is ready. Go and see who came!':'The '+what+' is out at the '+sites[z.spot][0].toLowerCase()+' with '+(wet?'water':'bedding')+' from '+petName(p)+'.',x+44,v+8,120,'b','left',11);
  if(!z.ready){txt('Out for  '+trapClock(z),X,v+58,'j');trapBar(z,x+12,v+72,146,18);txt(trapMood(z),X,v+97,'c')}return}
  frame(x+5,v+6,36,34,'l','j','m');spr(wet?'jarOfWater':'nest',x+23,v+(wet?26:27));spr('heart',x+23,v+14+round(sin(T*3)));
- textBlock(wet?'Put a jar of water from '+petName(p)+' in the fish trap, and only a grown '+other+' will come.':'Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
- [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?'basketTrap':trapTypes[q.trap][1],q.trap<0?wet?'You need a fish trap first':'You need a trap first':trapTypes[q.trap][0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
+ textBlock(wet?'Pour in a jar of water from '+petName(p)+' where you fish, and only a grown '+other+' will come.':'Put some of '+petName(p)+(/s$/i.test(petName(p))?"'":"'s")+' bedding in a trap, and only a grown '+other+' will come.',x+47,v+7,119,'b','left',10);
+ [[sites[q.spot][1],'At the '+sites[q.spot][0].toLowerCase()],[q.trap<0?wet?'fishingRod':'basketTrap':kitAt(q.trap,q.spot)[1],q.trap<0?wet?'You need a fishing rod first':'You need a trap first':kitAt(q.trap,q.spot)[0]+', no bait needed'],['tick',q.sure?'Sure to work in ten minutes':fullRate(SEEK)+'% chance in 3 hours']].forEach(([icon,line],i)=>{let u=v+46+i*21;frame(x+5,u,160,20,'#e1f3bc','j','m');spr(icon,x+17,u+10);txt(line,x+30,u+6,'b','left')});
 }
 // Eels and beadlet anemones never pair. This says why, and what a player can do for them instead.
 // Why each of these is happy alone: the first line, an icon, a heading, the story and what to call one.
@@ -193,7 +193,7 @@ function pairView(){
  btn('To carrier',x,y+232,84,25,()=>moveOut(t,p),'gold','carrier');btn('How it works',X+1,y+232,84,25,()=>openBreeding('pair'),'gold');
  if(z&&(plan||out))btn(z.ready?'Check your trap':'Watch your trap',x,y+262,112,30,openForest,'green','basketTrap');
  else if(plan&&plan.trap<0)btn('Get a trap',x,y+262,112,30,()=>show('outfit'),'green','basketTrap');
- else if(plan)btn('Set the trap',x,y+262,112,30,()=>{if(setSeek(t)){trapDrop=T;fx('trap');show('forest')}},'green','heart');
+ else if(plan)btn(plan.trap===FISHTRAP?shoreSpot(plan.spot)?'Lower the net':'Cast the line':'Set the trap',x,y+262,112,30,()=>{if(setSeek(t)){trapDrop=T;fx(plan.trap===FISHTRAP?'cast':'trap');show('forest')}},'green','heart');
  else btn('Wildlife map',x,y+262,112,30,()=>show('wild'),'green','leaf');
  btn('Done',X+31,y+262,54,30,dismiss,'gold');return
  }

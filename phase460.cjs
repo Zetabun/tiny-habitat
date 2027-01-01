@@ -72,6 +72,6 @@ function run(){
  {let t=river('Stickleback'),s=copy(state);assert(valid(s));state=restoreWorld(s);assert.equal(tank().water,1);for(let bad of [s=>s.tanks[0].water=2,s=>s.tanks[0].filter=1,s=>s.tanks[0].pet.kind='Snail',s=>s.tanks[0].cells=Array.from({length:120},()=>({}))]){let q=copy(state);bad(q);assert(!valid(q),bad.toString())}
  t=resident('Snail');s=copy(state);assert(!('water' in s.tanks[0]));assert(valid(s))}
  // ---- The news about fish shows once, among the other tips.
- {let t=resident('Snail');state.known=kinds.slice(0,6);state.guide=true;Object.assign(t.pet,{food:90,drink:90,fun:90});assert.equal(fishTip().length,1);openFishNews();every(layout);assert.equal(fishTip().length,0);tap('See the fish trap');assert.equal(panel,'outfit');dismiss();ok()}
+ {let t=resident('Snail');state.known=kinds.slice(0,6);state.guide=true;Object.assign(t.pet,{food:90,drink:90,fun:90});assert.equal(fishTip().length,1);openFishNews();every(layout);assert.equal(fishTip().length,0);tap('See the rod');assert.equal(panel,'outfit');dismiss();ok()}
  console.log('Phase 46 passed')
 }

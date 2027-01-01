@@ -190,6 +190,9 @@ function camPicture(x,y){
   }
  })
 }
+// From the Buy menu. An older save may still be waiting for the page that introduces the cam, so this is that page.
+function openCamShop(){if(!camOpen()&&!camReady())return notify(camWait());introOpen('cam')?show('cam'):openIntro('cam')}
+const camWait=()=>'Opens with '+[state.slots<2&&'a second bay',state.known.length<4&&'4 species'].filter(Boolean).join(' and ');
 let camPage=0;
 function camView(){
  let x=X-85;

@@ -31,7 +31,7 @@ let mapPeek=null;
 const oneSpot=()=>!!state.menus&&!state.known.length;
 const spotShut=(s,open=openAreas())=>!areaOpen(areaOf(s),open)||oneSpot()&&s!==startPlan().spot;
 let spotID=0,trapID=0,lureID=0,eggID=0;
-// Water spots only take the fish trap, and most spots on land never do.
+// Water spots only take the rod, and most spots on land never do.
 function fitTrap(s){
  if(wetSpot(s))trapID=FISHTRAP;
  else if(trapID===FISHTRAP&&!(fishOpen()&&fishPool(s).length))landTrap()
@@ -42,7 +42,7 @@ function buyGear(i,isBait){
  if(!isBait&&w.traps[i])return false;
  if(state.coins<cost){notify('Need '+(cost-state.coins)+' more coins');return false}
  state.coins-=cost;
- if(isBait){w.bait[i]++;lureID=i}else{w.traps[i]=true;trapID=i}
+ if(isBait){w.bait[i]++;lureID=i}else{w.traps[i]=true;trapID=i;if(i===FISHTRAP)rodKnown()}
  chime(805);save();return true
 }
 // One spot has fresh tracks each day. The same day gives every trip the same tracks.
@@ -146,8 +146,8 @@ function checkTrap(n){
  let z=state.wild?.set;
  if(!z||z.ready||n<z.due)return;
  z.ready=true;
- if(panel==='forest'&&!document.hidden)fx('trap');
- else if(!watching&&!game&&!panel&&!document.hidden)notify(z.kind?'Something is in your trap!':'Your trap is ready to check')
+ if(panel==='forest'&&!document.hidden)fx(z.trap===FISHTRAP?'tug':'trap');
+ else if(!watching&&!game&&!panel&&!document.hidden)notify(z.kind?saysAt(z).told:saysAt(z).still)
 }
 let caught=null,caughtNew=false,caughtKind=false,revealAt=-99;
 // Every wild find ends here, whether it came to a trap or was met on a trail.
@@ -173,10 +173,10 @@ const trapMood=z=>trapSure(z)?'Sure to catch somebody':'Catch chance now:  '+['l
 function trapBadge(x,y){
  let z=state.wild?.set;if(!z)return;
  if(z.ready){frame(x,y,11,12,'r','k','o');txt('!',x+5,y+2,'w')}
- else{frame(x-1,y,13,12,'g','d','h');spr('trapMini',x+5,y+6)}
+ else{frame(x-1,y,13,12,'g','d','h');spr(z.trap===FISHTRAP?'rodMini':'trapMini',x+5,y+6)}
 }
 function trapSign(y,z){
- let label=!z?'No trap set':z.ready?'Trap ready!':'Trap set',w=tw(label)+(z?22:14);
+ let label=!z?trapID===FISHTRAP?'Nothing set':'No trap set':z.ready?saysAt(z)[z.kind?'yes':'no']:saysAt(z).sign,w=tw(label)+(z?22:14);
  frame(X-82,y+4,w,19,!z?'D':z.ready?'r':'j',!z?'C':z.ready?'b':'n',!z?'w':z.ready?'o':'m');
  if(z)z.ready?txt('!',X-74,y+10,'w'):spr('tick',X-73,y+13);
  txt(label,X-82+(z?16:7),y+10,z?'w':'b','left')

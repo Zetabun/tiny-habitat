@@ -44,7 +44,7 @@ const helpBook=[
   ['map','New areas','Find species to open more. The sign turns the map over.'],
   ['leaf','Season and weather','They change who comes. Look for the arrows on the map.','',menuShut('Map')||!weatherOpen()?null:openWeather],
   ['moonIcon','Night critters','Up from 9 pm to 9 am. You can catch them at any hour.','',menuShut('Map')?null:openNight],
-  ['fishTrap','Fish','Use a fish trap at any spot that has a fish sign.',fishOpen()?'':fishWait(),()=>show('fishnews')],
+  ['fishingRod','Fishing','Cast a rod at any spot that has a fish sign.',fishOpen()?'':fishWait(),openRodHelp],
   ['blueFly','Live bait','Catch bugs, raise them, and serve them as full meals.',menuShut('Bait'),()=>show('baitnews')],
   ['goldmoon','Moonlit critters','A rare and shining look that any kind can have.',menuShut('Moonlit'),()=>openMoon()]]],
  ['Critters','Frog',()=>[
@@ -62,10 +62,10 @@ const helpBook=[
   ['paw','Babies','Two days with their parents, then they need a home.'],
   ['xpStar','What they inherit','Young take after both of their parents.'],
   ['book','Family trees','Each new generation you reach pays a few coins.']]],
- ['Fish','fishTrap',()=>{let why=pondSeen()?'':'Fill a water tank first';return [
+ ['Fish','fishingRod',()=>{let why=pondSeen()?'':'Fill a water tank first';return [
   ['waterTank','Water tanks','Fill an empty tank with water, then add weed and stones.',fishOpen()?'':fishWait(),()=>show('fishnews')],
   ['siphon','Gentle fish care','Clean the bed, rinse the filter and snip old leaves.',introShut('fishcare','Opens when the first of these jobs turns up'),()=>show('carenews')],
-  ['fishTrap','How fish live','Food, clean water, company and the right temperature.',why,()=>openHelp('fish')],
+  ['Minnow','How fish live','Food, clean water, company and the right temperature.',why,()=>openHelp('fish')],
   ['filterBox','Clean water','Change some when it clouds, or fit a filter to keep it clear.',why],
   ['Minnow','Shoals','Minnows are happiest in a small group in one tank.',why],
   ['pondweed','Pond plants','They need no watering, and you can take cuttings.',why,()=>{tab=3;bookPond=true;show('book')}],
@@ -106,7 +106,7 @@ const helpBook=[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],
   ['camera','Pictures to keep','Save a photo or a moving picture from a profile.'],
-  ['critterCam','The Critter Cam','Films every bay while you are away. Watch it from Explore.',introShut('cam','Opens with a few critters and two tanks'),()=>show('cam')],
+  ['critterCam','The Critter Cam','Films every bay while you are away. Buy it under Extras.',introShut('cam','Opens with a few critters and two tanks'),()=>show('cam')],
   ['camera','Photo challenges','Moments to look out for. The camera says when one counts.',menuShut('Photos')],
   ['ribbon','Open days','Show off three tanks to win coins and rosettes.',menuShut('Events')],
   ['ribbon','Tank sets','Matching pieces earn a plaque and coins. Extras do no harm.',menuShut('Sets')],

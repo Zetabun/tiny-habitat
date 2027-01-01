@@ -39,7 +39,7 @@ function run(){
  assert(!(resident('Frog'),canPair(tank(),q)))}
  // ---- The search: only a fish trap will do, and the page says so.
  for(let k of fish){let t=resident(k,{grown:true,aged:9});home[k](t);t.pet.name='Fern';state.known=kinds.slice();let w=wildStock();w.traps=[true,true,true,false];
- let q=seekPlan(t);if(!seekOpen()){assert.fail('search closed')}assert.equal(q.trap,-1,k);show('pair');assert(has('Get a trap'));assert(sees('a fish trap first'));every(layout);
+ let q=seekPlan(t);if(!seekOpen()){assert.fail('search closed')}assert.equal(q.trap,-1,k);show('pair');assert(has('Get a trap'));assert(sees('a fishing rod first'));every(layout);
  w.traps[FISHTRAP]=true;q=seekPlan(t);assert.equal(q.trap,FISHTRAP);assert(spotsFor(kinds.indexOf(k)).includes(q.spot));assert(sees('jar of water'));every(layout);
  let out=setSeek(t,clock);assert(out);assert.equal(w.set.trap,FISHTRAP);assert.equal(w.set.kind,k);assert.notEqual(w.set.critter.gender,t.pet.gender);show('pair');every(layout);ok()}
  console.log('Pairs passed');

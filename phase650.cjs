@@ -64,7 +64,7 @@ function run(){
  let seen=new Set();delete state.pond;for(let i of [1,2,3,4])Object.assign(t.cells[i],{g:'soil',w:1,dry:clock+DAY});lay(t,'leaves','',1);lay(t,'twigs','',5,6);t.pet.food=t.pet.drink=t.pet.fun=80;t.chores=[];assert(homeFits('Snail',stats(t),t.pet),'home');for(T=0;T<400;T+=10)seen.add(guideStep(t,stats(t))[0]);assert([...seen].some(s=>s.includes('fully grown!')),'on screen');T=5;
  tab=2;show('book');every(layout);tap('Fish help');assert.equal(panel,'book','nothing in it is open yet');until=0;tap('Plants help');tap('More about growing');assert.equal(panel,'plantshelp');dismiss();
  // An empty water tank asks for the fish trap, then for the trip.
- t=pool();t.pet=null;state.wild.traps=[true,false,false];state.wild.carrier=[];state.wild.set=null;h=fishStep(t);assert(h[0].includes('fish trap'));h[1]();assert.equal(panel,'outfit');quiet();state.wild.traps[3]=true;h=fishStep(t);h[1]();assert.equal(trapID,FISHTRAP);quiet();scene='home';t.water=0;assert.equal(fishStep(t),null);
+ t=pool();t.pet=null;state.wild.traps=[true,false,false];state.wild.carrier=[];state.wild.set=null;h=fishStep(t);assert(h[0].includes('with a rod'));h[1]();assert.equal(panel,'outfit');quiet();state.wild.traps[3]=true;h=fishStep(t);h[1]();assert.equal(trapID,FISHTRAP);quiet();scene='home';t.water=0;assert.equal(fishStep(t),null);
  show('');t.water=1;t.pet=caughtOne('Minnow',{name:'Fin'});routine(t,t.pet);initLife(t.pet);state.wild.carrier=[];show('watercare');every(layout);tap('How fish live');assert.equal(panel,'fishhelp');console.log('Help passed')}
  // Each picture draws at every hour and size.
  {let t=pool();for(let k of pondIds)pondBook().got[k]=clock;for(T=0;T<40;T+=3.3)for(let k of pondIds){openPond(k);look()}T=5;console.log('Pictures passed')}

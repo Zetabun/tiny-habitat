@@ -17,7 +17,7 @@ function startTrip(k){
  if(firstTrip()){
  // Changing the answer hands back what was lent for the last one.
  if(k&&canStart()){if(state.start&&state.start!==k){w.traps=[false,false,false];delete w.fish}state.start=k}
- let q=startPlan();w.traps[0]=w.traps[q.trap]=true;if(q.trap===FISHTRAP)w.fish=true;
+ let q=startPlan();w.traps[0]=w.traps[q.trap]=true;if(q.trap===FISHTRAP){w.fish=true;rodKnown()}
  w.bait[0]=max(2,w.bait[0]);spotID=q.spot;trapID=q.trap;lureID=0;mapPeek=null;mapSide=0;mapFish=q.trap===FISHTRAP;save()
  }
  show('wild')

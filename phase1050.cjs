@@ -26,7 +26,8 @@ function run(){
  const begin=()=>{clock=noon;state=blank(clock);state.menus=newMenus();state.noBarrel=true;state.coins+=FIRSTBARREL;state.keeper={name:'Mabel',man:false};state.muted=true;scene='home';state.current=carryID=0;spotID=trapID=lureID=0;mapFish=false;mapSide=0;T=5;quiet()};
  const ready=()=>{clock+=10000;checkTrap(clock);assert(trapReady(),'Within ten seconds')};
  // Sets the first trap, and makes sure it holds the one asked for.
- const meet=(k,kind)=>{begin();startTrip(k);openForest();draw();tap('Set trap');let z=state.wild.set;assert(firstStarts[k].finds.includes(z.kind));if(kind){z.kind=kind;z.critter={...rollCritter(kind),grown:true,aged:6,moonlit:false}}ready();openForest();tap('Open the trap');revealAt=T-9;draw();return carried()[0]};
+ const cast=()=>tap(trapID===FISHTRAP?'Cast':'Set trap'),haul=()=>{if(state.wild.set.trap!==FISHTRAP)return tap('Open the trap');tap('Reel it in');tap('Reel it in for me');for(let i=0;i<200&&panel==='reel';i++)reelTime(.05);assert.equal(panel,'catch')};
+ const meet=(k,kind)=>{begin();startTrip(k);openForest();draw();cast();let z=state.wild.set;assert(firstStarts[k].finds.includes(z.kind));if(kind){z.kind=kind;z.critter={...rollCritter(kind),grown:true,aged:6,moonlit:false}}ready();openForest();haul();revealAt=T-9;draw();return carried()[0]};
 
  // ---- The question comes once, before the first trap, and can be answered again until the trap is out.
  begin();assert(says('I will lend you all you need'));tap('Find a critter');assert.equal(panel,'firststart');assert(says('You can meet all the others later'));every(layout);assert.deepEqual(hits.filter(h=>starts.some(k=>h.label===firstStarts[k].name)).length,3);
@@ -40,7 +41,7 @@ function run(){
  // Closing the game here loses nothing, and the right trap is still in hand.
  state=restoreWorld(copy(state));spotID=trapID=lureID=0;mapFish=false;panel='';tap('Find a critter');assert.equal(panel,'firststart');assert.equal(state.start,k);dismiss();show('wild');tap(q.look);assert.equal(panel,'forest');assert.equal(trapID,q.trap);assert(says(trapTypes[q.trap][0])&&says(sites[q.spot][0])&&says('First catch guaranteed'));every(layout)
  }
- for(let k of starts){begin();startTrip(k);openForest();tap('Set trap');assert(says(trapTypes[firstStarts[k].trap][0]+' at '+sites[firstStarts[k].spot][0]));every(layout);startTrip(k==='wood'?'stream':'wood');assert.equal(state.start,k,'Too late to change');openStart();assert.equal(panel,'wild');ok()}
+ for(let k of starts){begin();startTrip(k);openForest();cast();assert(says(trapTypes[firstStarts[k].trap][0]+' at '+sites[firstStarts[k].spot][0]));every(layout);startTrip(k==='wood'?'stream':'wood');assert.equal(state.start,k,'Too late to change');openStart();assert.equal(panel,'wild');ok()}
  // A catch is always one of those who are easy to house, day or night.
  for(let k of starts)for(let h of [3,13,22]){let seen=new Set;for(let i=0;i<60;i++){begin();clock=new Date(2026,6,8,h).getTime();startTrip(k);openForest();assert(setTrap(spotID,trapID,lureID,clock));seen.add(state.wild.set.kind);assert(state.wild.set.critter.grown)}assert.deepEqual([...seen].sort(),firstStarts[k].finds.filter(a=>k!=='wood'||sites[0][3].includes(kinds.indexOf(a))).sort(),k)}
  // Older games never had the question, and a save cannot hold an answer nobody offers.
@@ -68,7 +69,7 @@ function run(){
  // A first meal, a first tidy, a look at the bays.
  assert(hint().includes('feed Pip its first meal'));show('care');every(layout);openFeed(t);assert.equal(tool,'food');serveAt(t);tick(clock);if(!p.feeds){clock+=3000;tick(clock)}assert.equal(p.feeds,1);quiet();clock+=60000;tick(clock);quiet();assert(t.chores.length,'A first job');hint();while(t.chores.length)clean(t,0,clock);assert.equal(t.step,7);quiet();assert(hint().includes('Tap Bays'));changeView('bays');assert.equal(t.step,8);assert.equal(panel,'next');every(layout);
  // The second trap goes back to the same place while somebody new lives there.
- tap('Set another trap');assert.equal(panel,'wild');assert.equal(spotID,k==='wood'?spotID:firstStarts[k].spot);assert.equal(mapFish,wet);every(layout);tap(wet?'Set a fish trap here':'Set a trap here');assert.equal(trapID,k==='wood'?0:firstStarts[k].trap);every(layout);assert(soonTrip());
+ tap('Set another trap');assert.equal(panel,'wild');assert.equal(spotID,k==='wood'?spotID:firstStarts[k].spot);assert.equal(mapFish,wet);every(layout);tap(wet?'Cast your rod here':'Set a trap here');assert.equal(trapID,k==='wood'?0:firstStarts[k].trap);every(layout);assert(soonTrip());
  assert(!heard.some(s=>wet?/soil|dish|dry tank|leaf litter|keep fish now/.test(s):/fish|Water tank/.test(s)),heard.join(' | '));ok()
  }
  console.log('Coins for a first home',JSON.stringify(spend));
@@ -131,7 +132,7 @@ function run(){
  console.log('Advice passed');
 
  // ---- Practice asks as well. The first tank is ready for a fish there too, for the usual price of a tank.
- for(let k of starts){begin();let real=state;beginPractice();assert(practice);draw();if(panel==='barrel')dismiss();openStart();tap(firstStarts[k].name);assert.equal(state.start,k);assert.equal(real.start,undefined);openForest();assert.equal(trapID,firstStarts[k].trap);tap('Set trap');assert(firstStarts[k].finds.includes(state.wild.set.kind));ready();openForest();tap('Open the trap');revealAt=T-9;draw();dismiss();let c=state.coins;tap('Buy tank');assert.equal(state.coins,c-TANK);assert.equal(!!tank().water,k==='stream');endPractice();assert.equal(state,real)}
+ for(let k of starts){begin();let real=state;beginPractice();assert(practice);draw();if(panel==='barrel')dismiss();openStart();tap(firstStarts[k].name);assert.equal(state.start,k);assert.equal(real.start,undefined);openForest();assert.equal(trapID,firstStarts[k].trap);cast();assert(firstStarts[k].finds.includes(state.wild.set.kind));ready();openForest();haul();revealAt=T-9;draw();dismiss();let c=state.coins;tap('Buy tank');assert.equal(state.coins,c-TANK);assert.equal(!!tank().water,k==='stream');endPractice();assert.equal(state,real)}
  // Starting over by refunding a build leaves the water in the tank.
  {meet('stream','Minnow');panel='';firstHome();let t=tank();dismiss();put(t,'gravel',45);assert.equal(t.water,1);assert(homeStep(t,stats(t),carried()[0],()=>()=>{}))}
  // A game that was closed with the trap in hand has still to make its first trip. One that has made it does not.

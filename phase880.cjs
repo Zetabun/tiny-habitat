@@ -101,7 +101,7 @@ function run(){
  assert.deepEqual(copy(sites.map((_,i)=>i).filter(bothAt)),[2,5,12,13]);
  fishMap(3);assert(names(()=>draw()).includes('fishBadge'));assert(has('Set a trap here'));tap('Fish at Brook');every(layout);tap('Fish open at 6 species');assert.equal(toast,'Fish can be kept once you have found 6 species');until=0;assert(!has('Set a trap here'));tap('Critters at Brook');assert.equal(panel,'wild');tap('Land critters at Brook');tap('Set a trap here');assert.equal(panel,'forest');
  fishMap(8);assert(sees('Fish 0/3'));tap('Fish at Brook');every(layout);tap('How to catch fish');assert.equal(panel,'fishnews');every(layout);
- fishMap(8,true);tap('Fish at Brook');tap('Set a fish trap here');assert.equal(panel,'forest');assert.equal(trapID,FISHTRAP);every(layout);show('wild');tap('Land critters at Brook');tap('Set a trap here');assert.notEqual(trapID,FISHTRAP);
+ fishMap(8,true);tap('Fish at Brook');tap('Cast your rod here');assert.equal(panel,'forest');assert.equal(trapID,FISHTRAP);every(layout);show('wild');tap('Land critters at Brook');tap('Set a trap here');assert.notEqual(trapID,FISHTRAP);
  fishMap(8,true);tap('Fish at Brook');tap('Critters at Brook');assert.equal(panel,'odds');assert.equal(trapID,FISHTRAP);every(layout);
  fishMap(14,true);for(let s of [5,12,13]){tap(sites[s][0]);assert.equal(spotID,s);for(let l of ['Fish at ','Land critters at ']){tap(l+sites[s][0]);every(layout)}}
  // The Rock pool still says when the tide is out, and a find to pick up is never hidden by the fish line.
@@ -109,6 +109,6 @@ function run(){
  // Every locked tile can be looked at with the Fish tab showing.
  for(let n of [3,4,8]){fishMap(n);state.menus=undefined;tap('Fish at Brook');draw();let shut=hits.map(h=>h.label).filter(l=>l.startsWith('Locked ')||l==='Nature reserve');assert(shut.length>1);for(let l of shut){panel='wild';tap('Brook');tap('Fish at Brook');tap(l);every(layout)}for(let k of ['reserve','tales']){show('wild');mapPeek=k;every(layout)}mapPeek=null}
  // Reminders go one step at a time, and stop at the first catch or while the trap is out.
- fishMap(8);state.guide=true;const tip=()=>fishTip()[0]?.[0]||'';assert(tip().startsWith('You can keep fish now'));openFishNews();assert.equal(tip(),'');state.tanks[0].water=1;assert(tip().startsWith('Your water tank needs a fish'));state.wild.traps[3]=true;assert(tip().startsWith('Your fish trap is ready'));fishTip()[0][1]();assert.equal(panel,'wild');assert(has('Set a fish trap here'));state.wild.set={trap:3};assert.equal(tip(),'');state.wild.set=null;state.known.push('Minnow');assert.equal(tip(),'');
+ fishMap(8);state.guide=true;const tip=()=>fishTip()[0]?.[0]||'';assert(tip().startsWith('You can keep fish now'));openFishNews();assert.equal(tip(),'');state.tanks[0].water=1;assert(tip().startsWith('Your water tank needs a fish'));state.wild.traps[3]=true;assert(tip().startsWith('Your fishing rod is ready'));fishTip()[0][1]();assert.equal(panel,'wild');assert(has('Cast your rod here'));state.wild.set={trap:3};assert.equal(tip(),'');state.wild.set=null;state.known.push('Minnow');assert.equal(tip(),'');
  console.log('Phase 88 passed')
 }

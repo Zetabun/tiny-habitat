@@ -38,7 +38,7 @@ function startTank(){
 function welcome(){
  let z=state.wild?.set,p=carriedOne(),none=!state.tanks.length;
  logo(X,round((Y-38)/2));displayTank();
- let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Start playing',openKeeper,'shop',0]:none&&z?z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
+ let [s,label,go,icon,cost]=unstaffed()?['Raise little creatures and meet the real ones: where they live, how they are doing and how to help.','Start playing',openKeeper,'shop',0]:none&&z?z.trap===FISHTRAP?z.ready?[z.kind?'There is a bite on your rod! Let\'s see who it is.':'Your line has been very quiet.','Go to your rod',openForest,'fishingRod',0]:['Your line is in the water. I think I saw a ripple!','Watch your line',openForest,'fishingRod',0]:z.ready?[z.kind?'There is something in your trap! Let\'s see who it is.':'Your trap is ready to check.','Open the trap',openForest,'basketTrap',0]:['Your trap is set. I think I heard a rustle!','Watch the trap',openForest,'basketTrap',0]:
  homeless()?['Your '+lowName(p.kind)+' needs a home, and I have a spare tank'+(isFish(p.kind)?', already full of water. Let\'s add':'. Let\'s fill it with')+' things it loves.','Set up its home',firstHome,'leaf',0]:
  none&&!p&&!state.known.length?['Hello, I\'m '+keeperName()+'! Let\'s catch your first critter. I will lend you all you need.','Find a critter',openStart,'basketTrap',0]:
  [p&&none?'Your '+lowName(p.kind)+' needs a home. Buy a tank and we will fill it with things it loves.':state.current?'Room for another home! Buy an empty tank for this bay.':'Every critter needs a home. Start with an empty tank.','Buy tank',startTank,'',20];
@@ -203,9 +203,9 @@ function nextGoal(){
  if(q&&!met(q.kind))return {s:'Find new species to help the nature reserve.',n:pins.filter(b=>met(b.kind)).length,of:pins.length,icon:'leaf',go:()=>show('wild')};
  if(q)return {s:a&&canLeave(a.p)?petName(a.p)+' is ready for the '+q.title+' notice.':'Release '+(q.need-popOf(q))+' more '+groupOf(q,q.need-popOf(q))+' for '+q.title+'.',n:popOf(q),of:q.need,icon:'leaf',go:()=>openNotice(q)}
  }
- let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishTrap',go:book});
+ let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishingRod',go:book});
  if(wetNext(5))return water(5);
- if(state.slots===3&&fishOpen()&&!bayGoal(3))return {s:'Find two kinds of fish to unlock bay 4.',n:fishMet(),of:2,icon:'fishTrap',go:()=>state.wild?.traps[FISHTRAP]?toFish():openFishNews()};
+ if(state.slots===3&&fishOpen()&&!bayGoal(3))return {s:'Find two kinds of fish to unlock bay 4.',n:fishMet(),of:2,icon:'fishingRod',go:()=>state.wild?.traps[FISHTRAP]?toFish():openFishNews()};
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
  if(!state.sunny&&sunRoomOpen()&&state.tanks.some(t=>t.pet&&!large(t)&&needsHeat(t.pet.kind)))return {s:state.coins>=SUNSHELF[0]?'The Sun shelf is ready to buy! It keeps tanks warm.':'Save '+SUNSHELF[0]+' coins for a warm Sun shelf.',n:min(state.coins,SUNSHELF[0]),of:SUNSHELF[0],icon:'sun',go:openSun};
@@ -225,7 +225,7 @@ function nextView(){
  if(p)petSprite(p,X,y+33+sin(T*2),2,false,{},false);
  for(let i=0;i<12;i++)rect(X-42+i*37%84,y+7+(i*11+T*9)%46,2,2,['g','r','q','m'][i%4]);
  let trap=state.menus&&!practice&&!settledIn();
- textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. Set another trap, and meet someone new in about ten minutes.':' is home! The next catch takes longer, but traps work while the game is closed.':' is settling in. Catch more critters, play games and forage in Explore.'),X,y+69,158,'b');
+ textBlock((p?.name||'Your critter')+(trap?soonTrip()?' is settling in. '+(leanTrip()?.trap===FISHTRAP?'Cast your line again':'Set another trap')+', and meet someone new in about ten minutes.':' is home! The next catch takes longer, but '+(leanTrip()?.trap===FISHTRAP?'your line stays out':'traps work')+' while the game is closed.':' is settling in. Catch more critters, play games and forage in Explore.'),X,y+69,158,'b');
  if(g){
  frame(X-85,y+112,170,62,'w','j','m');txt('Next goal',X,y+118,'j');
  textBlock(g.s,X,y+130,154,'b');

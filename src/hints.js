@@ -14,7 +14,7 @@ function nextTrap(){let q=leanTrip();mapFish=q?.trap===FISHTRAP;spotID=q?q.spot:
 // One steady hint at a time, from the first home to the first visitor.
 function firstHour(t){
  if(!state.menus||!state.guide||practice||t.step<8)return null;
- if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to set another trap. It takes about ten minutes.':'Later catches take longer, but traps keep working while the game is closed. Tap here to set one.',nextTrap];
+ if(!settledIn())return [soonTrip()?'Let\'s find '+t.pet.name+' a neighbour! Tap here to '+(leanTrip()?.trap===FISHTRAP?'cast your line again':'set another trap')+'. It takes about ten minutes.':leanTrip()?.trap===FISHTRAP?'Later catches take longer, but your line stays out while the game is closed. Tap here to cast it.':'Later catches take longer, but traps keep working while the game is closed. Tap here to set one.',nextTrap];
  if(menuShut('Counter'))return ['Time to play! Tap here, then pick Play for a game with '+t.pet.name+'.',()=>show('explore')];
  return !helped()&&caller()>=0?['Someone is waiting at your shop counter. Tap here to go and help.',visitCounter]:(floor(T/10)%4===0&&roomHint())||cosyHint(t)
 }

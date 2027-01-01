@@ -53,7 +53,7 @@ function loop(time){
  if(hiddenAt)foreground();
  if(elsewhere){if(time-last>40){last=time;T=time/1000;draw()}return}
  if(time-last>40){if(watching){let stamp=now();learn(tank(),tank()?.pet,min(500,max(0,stamp-watchStamp)),stamp);watchStamp=stamp}
- digTime(min(.5,(time-last)/1000));T=time/1000;last=time;ambience();if(down?.job&&tank())holdJob(tank(),down);if(down?.work?.act==='fill'&&!down.spent)workDrag(down,down.px,down.py);
+ digTime(min(.5,(time-last)/1000));reelTime(min(.1,(time-last)/1000));T=time/1000;last=time;ambience();if(down?.job&&tank())holdJob(tank(),down);if(down?.work?.act==='fill'&&!down.spent)workDrag(down,down.px,down.py);
  let p=tank()?.pet;
  if(now()-lastSave>=1000){if(lastSave&&now()-lastSave>=60000)resumeWorld();else tick();lastSave=now();if(!absence&&!p&&tank()?.pet&&scene==='home'&&!game&&!watching){tool='';show(tank().pet.name?'back':'pet');chime(940);keepStorage()}
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){

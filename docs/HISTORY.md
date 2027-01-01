@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 110 · The fishing rod
+
+Fish are caught with a rod, and shore animals with a net. Only the way of bringing them home is new: the timer, the odds and the bait are still the trap's.
+
+- **One save, no change.** Both are trap `FISHTRAP` (3). `kitAt(trap, spot)` says which one it is: `shoreSpot` spots have the net, the others the rod. Nothing in a save was renamed, and a fish trap that was out carries on as a line.
+- **Words.** Anything that speaks about what is out asks `saysAt(w.set)`. Never write "your trap" where it could be a rod or a net.
+- **Reeling.** `reelTime` runs from the main loop while the page is open. `far` goes from 1 to 0 and `strain` from 0 to 1. Good play takes about 10 to 20 seconds.
+- **Nobody gets away.** A slip only adds time, holding the button all the way still works, leaving the page loses nothing, and "Reel it in for me" does it all. Keep it so.
+- **No hints.** The pulls come from the time of the cast and the shape in the water is always the same, so neither can give the catch away. The suite plays every kind and compares.
+- **Told once.** `rodnews` opens at once in a game that had the trap, from `rodDue`. Buying the rod, or starting at the stream, marks it as told. The help book opens the same page as "How to fish".
+- **`floatAt`** holds where the float lands in each picture. A new spot with fish needs an entry, or it lands on the bank.
+- **Calm movement** used to hide a trap in the picture of its spot, because the picture stood still before the trap had landed. Fixed for both.
+- **The Critter Cam in Buy.** It was only sold under Explore, after an introduction that waits its turn behind many others, so an older save could go a long time without seeing it. The Extras aisle now begins with a door to it (`aisleDoors`, `openCamShop`), at once in any settled shop. Opening it counts as the introduction. Until it can be bought the door says what opens it (`camWait`).
+- **Sources.** Hooks without barbs are advised by nidirect (Northern Ireland) and the Environment Agency, and come out more easily.
+
 ## Phase 109 · Rock pools of the world
 
 The six groups of the shore had one kind each. They now have four, which makes eighteen new kinds and ends the plan that began with Phase 108.

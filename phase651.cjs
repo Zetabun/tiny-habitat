@@ -57,7 +57,7 @@ introDue=()=>''; let clock=new Date(2026,6,25,13).getTime(),where='',bugs=new Ma
  // A new tank can be filled in one tap, and that button is not under the glass.
  fresh(2);waiting('Field mouse');state.tanks.push(newTank(clock));changeView('home',1);panel='';assert(has('Make it a water tank'));assert(top('Make it a water tank'));tap('Make it a water tank');assert.equal(panel,'watertank');tap('Fill with water');let t=tank();assert.equal(t.water,1);assert.equal(has('Make it a water tank'),false);
  // The player just asked for a water tank, so the hint must not ask to drain it for a mouse.
- let h=guideStep(t,stats(t));assert(/fish trap/i.test(h[0]),h[0]);h[1]();assert.equal(panel,'outfit');dismiss();wildStock().traps[FISHTRAP]=true;h=guideStep(t,stats(t));assert(/ready for a fish/.test(h[0]),h[0]);
+ let h=guideStep(t,stats(t));assert(/with a rod/.test(h[0]),h[0]);h[1]();assert.equal(panel,'outfit');dismiss();wildStock().traps[FISHTRAP]=true;h=guideStep(t,stats(t));assert(/ready for a fish/.test(h[0]),h[0]);
  let f=waiting('Stickleback');assert.equal(guestFor(t),f);assert.equal(guestFor(newTank(clock)).kind,'Field mouse');h=guideStep(t,stats(t));assert(/Plant 2 pondweed/.test(h[0]),h[0]);
  // Only fish are waiting and the one empty tank is dry: the hint still offers water. With a water tank free, it stays quiet.
  state.wild.carrier=[f];let dry=newTank(clock);assert.equal(guestFor(dry),undefined);t.water=undefined;delete t.water;assert.equal(guestFor(dry),f);

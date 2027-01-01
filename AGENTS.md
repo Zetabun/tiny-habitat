@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.9.0 · Phase 109 · 1 January 2027
+Game version 1.10.0 · Phase 110 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -10,8 +10,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 - The game is written in `src`, a file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
 - `head -qn1 src/*.js` says what each file is for.
-- `node tools/build.cjs --where rainBarrel` finds a function or constant. It also takes a line number from a test error.
-- Print one function: `awk '/^(async )?function rainBarrel\(/{p=1} p{print FNR": "$0} p&&/^}/{exit}' src/water.js`
+- `node tools/build.cjs --where rainBarrel` finds a function or constant. It also takes a line number.
 - Notes are in `docs/HISTORY.md`, newest first. Read one section: `awk '/^## /{p=/^## Phase 34 /} p' docs/HISTORY.md`
 
 | Task | Files in `src` | Start at | Notes | Suites |
@@ -33,6 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
+| Fishing rod, rock pool net, reeling in | fishing trapping map | `kitAt` `saysAt` `drawRod` `reelTime` `biteCard` | Phase 110 | phase1100 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
@@ -80,23 +80,23 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 **What the user has decided**
 - Tiny Habitat will be a commercial game (`docs/SOURCES.md`).
 - Critters are caught, never given. Nothing dies. Elders return to the wild and are remembered.
-- Most critters sleep from 9 pm to 9 am, and night critters the other way round. Sleeping critters cannot be fed.
+- Most critters sleep from 9 pm to 9 am, night critters the other way round. Sleepers cannot be fed.
 - Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
-- One good visit a day keeps every critter well. Hunger, thirst and mess only harm health after `WARN_HOURS`.
-- Traps count up and never show the time left. Their odds climb over three hours, and no page may give away the catch.
+- One good visit a day keeps everybody well. Neglect only harms health after `WARN_HOURS`.
+- Traps and rods count up and never show the time left. Odds climb over three hours, and no page may give away the catch. Fish on a line never get away.
 - A family is never forgotten. Anything that removes a critter for good calls `leaveTree`.
 - Weather sounds must be continuous (`weatherAir`), never `hiss` bursts. Show rarity as "1 in 11" with `oneIn`, never as a bare percentage.
-- A wrong temperature makes a critter uncomfortable and pauses growing and pairing. Never ill.
+- A wrong temperature is uncomfortable and pauses growing and pairing. Never ill.
 - The music has one theme that repeats.
 - A water tank (`t.water` is 1) is only for `fishKinds`. Sea kinds also need `t.salt`. Cloudy water makes them uncomfortable, never ill. Fish are never thirsty.
-- The moonlight lamp is optional and only helps players see. Garden work has no daily limit.
+- The moonlight lamp is optional. Garden work has no daily limit.
 - Bay 2 costs 150 coins and has no waiting time. The first rain barrel is bought. Catch dew stays out.
 - XP is never lost, never bought and never earned by just waiting. A rank pays no coins.
 - Names are typed on the game's own keyboard. Never use `prompt`, `alert`, `confirm` or a text input.
 - New menus open one at a time, each with a short introduction. Anything new also needs a line in `helpBook`.
 
 **Code and saves**
-- Players get one self-contained page that works offline and loads nothing. A save lives on one device, never in a cloud.
+- The game is one self-contained page that works offline. A save lives on one device, never in a cloud.
 - Old saves must keep working. New save fields are optional, checked in `valid` or `validExtras`, and filled in by `restoreWorld`. Never rename a saved key. Add to the end of a list whose positions are saved, such as `species`, `stock`, `cardIds` and `areas`.
 - All of `src` is one script. Names are shared by every file, so run `--where` before adding one. A new file goes in `ORDER` in `tools/build.cjs`.
 - `loadSave` runs once, at the end of `input.js`, after every file has loaded. Never check a save before that.
@@ -112,11 +112,11 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 5. Add or extend a suite. Its first line says what it covers. List it.
 6. Look at the changed screens in a browser, on a small and a tall phone.
 7. Run `node tools/keep-save.cjs` for `oldsaves`, then `node tools/test.cjs --twice`. All must pass both times.
-8. Commit code, notes and tests together, then push `main`. GitHub runs every suite again, shared between four machines, and the browser checks, and publishes only if all pass. Check that the live `version.json` has the new number.
+8. Commit code, notes and tests together, then push `main`. GitHub runs every suite and the browser checks again, and publishes only if all pass. Check that the live `version.json` has the new number.
 
 ## Tests
 
-- `node tools/test.cjs` runs every suite side by side. `node tools/test.cjs phase81 phase9` runs only those.
+- `node tools/test.cjs` runs every suite. Add names such as `phase81` to run only those.
 - `node tools/browser.cjs chromium webkit` plays the built game in real browsers.
 - Both stop on text that leaves its box, or under 7 units below a page's last button. **No test may depend on today's date.** Set `Date.now`
 - `guide.cjs` checks this page: every file, name, section and suite in the table must exist, and every suite be listed. `dist` must match `src`.

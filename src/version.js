@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.9.0';
+const VERSION='1.10.0';
 const CHANGES=[
+ ['1.10.0','The fishing rod',[
+  'Catch fish with a rod! Cast a line, wait for a bite, then hold to reel it in.',
+  'Let go when it pulls. It can never get away, and the game can reel it in for you.',
+  'By the sea you lower a net into the rock pools, and lift it gently.',
+  'If you had a fish trap, you now have both. The Critter Cam is in Buy, under Extras.']],
  ['1.9.0','Rock pools of the world',[
   'Crabs, anemones, blennies, starfish, lumpsuckers and seahorses now come in four kinds each.',
   'Meet 18 real species, from the tiny starlet anemone to the giant sunflower star.',

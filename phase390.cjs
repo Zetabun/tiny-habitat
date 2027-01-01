@@ -84,7 +84,7 @@ function run(){
  // ---- Twelve kind cards and four sets, at the end so older numbers stay the same.
  {assert.equal(cardIds.length,250);assert.equal(cardIds.indexOf('star:winter'),163);assert.equal(cardPages(),19);fresh();state.muted=true;cardBook();
  for(let k in breeds)for(let id of breeds[k]){let q=cardInfo(id+':0');assert(!q.known&&q.title==='Mystery card'&&q.how.startsWith('Find the first'));cardID=id+':0';show('cardhint');every(layout);assert(!sees(id))}
- meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Trap more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
+ meet('Frog');assert(cardInfo('Pool frog:0').how.startsWith('Catch more frogs'));cardID='Pool frog:0';show('cardhint');tap('Field book');assert.equal(detail,'Frog');dismiss();
  for(let id of breeds.Frog){meet(id);cardsAt=-99;state.known.push(...kinds.filter(k=>!state.known.includes(k)).slice(0,1));check1(id)}
  function check1(id){delete state.menus;T+=9;checkCards();assert(hasCard(id+':0'),id);assert.equal(hasCard('star:all frog'),id==='Moor frog')}
  for(let id of cardIds.slice(164,192)){state.cards.got[id]=1;openCard(id);every(layout);let q=cardInfo(id);assert(sees(q.title)&&sees(cardNo(id)));assert.equal(pageOf(id),kindPages()+(id.startsWith('star:')?cardIds.indexOf(id)>179:isFish(id.split(':')[0])))}cardPage=kindPages();show('cards');every(layout);assert(sees('Kinds'));assert.equal(hits.filter(h=>/card|Every/.test(h.label)).length>=16,true);ok();

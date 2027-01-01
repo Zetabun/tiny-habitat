@@ -325,7 +325,7 @@ function fishHome(){
  if(bay<state.slots)return {p,s:who+' needs a water tank. Bay '+(bay+1)+' has room.',go:()=>openBay(bay)};
  return null
 }
-const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap. Set it at any spot on the map with a fish sign.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
+const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishingRod','Buy a fishing rod. Cast it at any spot on the map with a fish sign.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
 // Follows the player from the first news to the first catch, one thing at a time.
 function toFish(){mapSide=0;mapFish=true;spotID=2;if(state.wild.traps[FISHTRAP])trapID=FISHTRAP;openMap()}
 function openFishNews(){wildStock().fish=true;show('fishnews')}
@@ -333,7 +333,7 @@ function fishTip(){
  let home=state.guide&&fishHome();if(home)return [[home.s+' Tap here.',home.go]];
  if(!state.guide||!state.menus&&!state.known.length||!settledIn()||!fishOpen()||!noFishYet())return [];
  let owned=state.wild?.traps[FISHTRAP],wet=state.tanks.some(t=>t.water===1&&!t.salt);if(state.wild?.set&&state.wild.set.trap===FISHTRAP)return [];
- if(owned)return [['Your fish trap is ready to use. Tap here to set it at the Brook.',toFish]];
+ if(owned)return [['Your fishing rod is ready. Tap here to cast it at the Brook.',toFish]];
  if(wet)return [['Your water tank needs a fish. Tap here to see how to catch one.',openFishNews]];
  if(state.wild?.fish)return [];
  return [['You can keep fish now! Tap here to see how.',openFishNews]]
@@ -348,7 +348,7 @@ function fishNewsView(){
  bubble(x+78,y+58-round(T*9%42),2);bubble(x+84,y+58-round((T*9+20)%42),1);ripples(x+3,y+12,164);ctx.restore();
  textBlock('Three fish live in the Brook, and four more in the River and the Lake.',X,y+81,164,'b','center',10);
  fishSteps.forEach(([k,s],i)=>{let v=y+110+i*43;frame(x,v,170,40,'w','d','g');spr(k,x+16,v+20);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
- btn(owned?'To the Brook':'See the fish trap',x,y+243,84,28,()=>{if(!owned)return show('outfit');toFish()},'green','');
+ btn(owned?'To the Brook':'See the rod',x,y+243,84,28,()=>{if(!owned)return show('outfit');toFish()},'green','');
  btn('Water tank',X+1,y+243,84,28,()=>{if(wet)return changeView('home',state.tanks.findIndex(t=>t.water));if(free<0){changeView('bays');return notify(state.tanks.length<state.slots?'Buy a tank for your empty bay':'Open another bay for it first')}changeView('home',free);openWaterTank()},'gold','drop');
  btn('Got it',x,y+274,170,24,dismiss,'gold')
 }

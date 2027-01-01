@@ -194,11 +194,11 @@ function sortsView(){
  if(got)redBadge(id,u+64,v+3);if(moon)spr('moon',u+12,v+11);
  let a=wrap(got?realName(id):'???',78);a.forEach((l,j)=>txt(l,u+42,v+(a.length>1?45:50)+j*11,got?'b':'c'));
  txt(got?at?'Released  ×'+at:'Tap for its facts':'Not found yet',u+42,v+69,got?'j':'c');
- hit(got?realName(id)+' facts':'Kind '+(i+1)+' not found',u,v,84,81,()=>got?openRed(id,'sorts'):notify(known?'Trap more '+plural(low,2)+' to find this kind':'Find this critter first'))
+ hit(got?realName(id)+' facts':'Kind '+(i+1)+' not found',u,v,84,81,()=>got?openRed(id,'sorts'):notify(known?'Catch more '+plural(low,2)+' to find this kind':'Find this critter first'))
  });
  let v=y+192;frame(x,v,170,48,n>3?'#e1f3bc':'#fff1b2',n>3?'j':'e','w');
  txt(known?n+' of 4 kinds found':'Not found yet',X,v+6,'j');
- textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Traps for this one may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
+ textBlock(!known?'Find your first one on the Wildlife map. Other kinds can turn up after that.':n>3?'You have found them all! Each one has its own story in the reserve.':'Catching more may bring another kind. All four earn '+SORTPAY+' coins.',X,v+18,158,'b','center',10);
  txt(isLoner(sortKind)?'These never pair in a tank.':'Pairs must be the same kind.',X,y+244,'c');
  btn('Wildlife map',x,y+255,112,25,()=>show('wild'),'green','leaf');btn('Done',X+29,y+255,56,25,dismiss,'gold')
 }
@@ -295,7 +295,7 @@ function noticeView(){
  if(state.reserve){frame(X+65,y+58,20,14,'w','j','m',1);[[0,6],[2,5],[4,5],[6,3],[8,3],[10,0]].forEach(([a,b])=>rect(X+69+a,y+61+b,2,2,'j'));hit('Population graph',X+58,y+55,28,30,()=>openHistory(q))}
  if(q.own){
  frame(X-85,y+92,170,95,known?'#e1f3bc':'w',known?'j':'d','m');
- textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+lowName(baseOf(q.kind))+'. '+(met(baseOf(q.kind))?'Your traps may bring one.':'Find your first '+lowName(baseOf(q.kind))+' and your traps may bring one.'),X,y+100,156,'j');
+ textBlock(known?'Any healthy adult counts, whichever home it leaves from.':'A rare kind of '+lowName(baseOf(q.kind))+'. '+(met(baseOf(q.kind))?'Your next catch may be one.':'Find your first '+lowName(baseOf(q.kind))+' and your traps may bring one.'),X,y+100,156,'j');
  if(known)textBlock(a?petName(a.p)+' lives in '+bayName(a.i).toLowerCase()+'. '+(canLeave(a.p)?'Ready to go!':'It can go once it is grown and has been here for 5 days.'):'Only the same kind can pair up, so two of them could raise more.',X,y+134,156,'b')
  }else{
  txt(done?'It left from a home like this':a?petName(a.p)+' in '+bayName(a.i).toLowerCase():'The home it must leave from',X,y+93,'c');

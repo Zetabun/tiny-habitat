@@ -5,7 +5,7 @@ const trapTypes=[
  ['Willow basket','basketTrap',10,'Leaf litter'],
  ['Silk net','meshTrap',14,'Clearing'],
  ['Reed box','boxTrap',16,'Brook'],
- ['Fish trap','fishTrap',18,'Brook']
+ ['Fishing rod','fishingRod',18,'Brook']
 ];
 const lures=[['Berries','berry',2],['Seeds','clover',3],['Grubs','bug',4]];
 const sites=[
@@ -34,13 +34,13 @@ const sites=[
  ['Hazel copse','hazel',[1,0,2],[34,35,10,6]],
  ['Bluebell dell','bluebell',[2,0,1],[33,34,35,36]]
 ];
-// A fish trap only works where there is water, and only ever brings fish. The other traps never do.
+// FISHTRAP is the fishing rod, or the rock pool net beside the sea (fishing.js). It only works where there is water, and only ever brings fish. The traps never do.
 const FISHTRAP=3,fishPools={2:[20,21,22],5:[20,21],12:[27,28,29,30,31],13:[27,29,30,32],15:[21,22,26],16:[23,21],17:[23,20,26],18:[24,20,23],19:[25,21,23],20:[25,26]},fishPool=s=>fishPools[s]||[];
 // Who can come to a trap at a spot.
 const dwellers=(s,j)=>j===FISHTRAP?fishPool(s):sites[s][3],spotsFor=i=>sites.flatMap((q,s)=>q[3].includes(i)||fishPool(s).includes(i)?[s]:[]);
 // Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
 const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:9,key:'heather'},{name:'Rocky shore',need:12,key:'shore'},{name:'River',need:8,key:'river'},{name:'Lake',need:11,key:'lake'},{name:'Old Wood',need:16,key:'oldwood'}],areaOf=s=>floor(s/3);
-// The first five are on the land side of the map and open in order. The River, the Lake and the Old Wood are on the far side and open by themselves. Only a fish trap works at the River and the Lake.
+// The first five are on the land side of the map and open in order. The River, the Lake and the Old Wood are on the far side and open by themselves. Only the rod works at the River and the Lake.
 const LANDS=5,OLDAREA=7,farSide=s=>areaOf(s)>=LANDS,wetSpot=s=>farSide(s)&&areaOf(s)<OLDAREA;
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;

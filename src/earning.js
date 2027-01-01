@@ -14,7 +14,7 @@ function earnRows(){
  if(settledIn()){let n=DIGS-dugToday();rows.push(['coin','Coins in the tank',n?n+' left to spot in it today':'You spotted them all today',n?'+3 to 5':'',n>0,()=>changeView('home')])}
  {let t=tank(),p=t?.pet?.name?t.pet:null,rest=p&&playRest(p);if(p)rows.push(['heart','Play a game',rest||'With '+p.name,rest?'':'+2 to 4',!rest,()=>show('explore')])}
  if(kinds.some(k=>!met(k))){let z=state.wild?.set,shut=menuShut('Map'),full=!z&&carrierFull();
- rows.push(['basketTrap','Find a new species',shut||(z?z.ready?'Something is in your trap!':'Your trap is out in the wild':full?'Your carrier is full':'Set a trap on the map'),'+25',!shut&&!full&&(!z||z.ready),shut?()=>notify(shut):z?openForest:full?()=>show('carrier'):nextTrap])}
+ rows.push(['basketTrap','Find a new species',shut||(z?z.ready?z.kind?saysAt(z).told:saysAt(z).still:z.trap===FISHTRAP?saysAt(z).out:'Your trap is out in the wild':full?'Your carrier is full':'Set a trap on the map'),'+25',!shut&&!full&&(!z||z.ready),shut?()=>notify(shut):z?openForest:full?()=>show('carrier'):nextTrap])}
  return rows.filter(a=>a[4]).concat(rows.filter(a=>!a[4]))
 }
 function earnView(){

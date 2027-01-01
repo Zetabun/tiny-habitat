@@ -26,7 +26,7 @@ function run(){
  // ---- What is used up for today waits, greyed, with the reason.
  {let t=player();state.dug={day:dateKey(clock),n:DIGS};shopData().served=6;ledger().plays=PLAYS;state.wild.set={spot:0,trap:0,bait:0,start:clock,due:clock+HR};open();
  for(let [s,w] of [['Coins','You spotted them all today'],['Help','More visitors tomorrow'],['Play','Coins again tomorrow'],['Find','Your trap is out in the wild']]){assert(!row(s)[4],s);assert(sees(w),w)}every(layout);
- state.wild.set.ready=true;assert(row('Find')[4]&&sees('Something is in your trap!'));state.wild.set=null;
+ state.wild.set.ready=true;assert(row('Find')[4]&&sees(state.wild.set.kind?'Something is in your trap!':'Your trap is ready to check'));state.wild.set=null;
  let day=ledger(),[id,,goal]=openGoals()[0];day.counts[id]=goal;assert(sees('1 reward ready to claim'));day.paid.push(id);assert(sees('Small jobs with rewards'))}
  // ---- In a new game, whatever has not opened yet says what opens it.
  {state=blank(clock);state.muted=true;state.tanks=[home('Snail','Moss')];state.tanks[0].pet.feeds=0;state.tanks[0].step=6;state.known=['Snail'];state.menus=newMenus();T=5;quiet();assert(menuShut('Goals')&&menuShut('Counter'));open();assert(sees(menuShut('Goals')));toast='';tap('Goals');assert.equal(panel,'earn');assert.equal(toast,menuShut('Goals'));tap('Help visitors');assert.equal(panel,'earn');every(layout)}

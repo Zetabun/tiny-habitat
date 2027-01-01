@@ -181,8 +181,8 @@ function seaNewsView(){
  frame(x,y,170,74,'k','k','D',2);seaScene(x+3,y+3,164,68);
  ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,164,68);ctx.clip();poolArt({kind:'Shore crab',seed:1,coat:0},x+72+round(sin(T*.5)*12),y+54,1,false,false,abs(cos(T*.5))>.3);poolArt({kind:'Beadlet anemone',seed:2,coat:0},x+112,y+52,1,false,false,false);fishArt({kind:'Shanny',seed:3,coat:0},x+52,y+37+round(sin(T*1.2)*2),1,false,false,false);ctx.restore();
  textBlock('When the tide goes out it leaves little pools behind. Six animals from the shore can live in your shop.',X,y+80,164,'b','center',10);
- [['seaTank','Turn an empty water tank into seawater. It costs '+SALT+' coins, once.'],['fishTrap','Set a fish trap at the Rock pool. Low tide is the best time.'],['wrack','Add seaweed, rocks and mussels, then move your catch in.']].forEach(([k,s],i)=>{let v=y+113+i*42;frame(x,v,170,39,'w','d','g');spr(k,x+16,v+19);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
- btn(trap?'To the Rock pool':'See the fish trap',x,y+243,84,28,()=>{if(!trap)return show('outfit');spotID=ROCKPOOL;trapID=FISHTRAP;openMap()},'green','');
+ [['seaTank','Turn an empty water tank into seawater. It costs '+SALT+' coins, once.'],['poolNet','Lower a net into the Rock pool. It comes with your rod. Low tide is best.'],['wrack','Add seaweed, rocks and mussels, then move your catch in.']].forEach(([k,s],i)=>{let v=y+113+i*42;frame(x,v,170,39,'w','d','g');spr(k,x+16,v+19);txt(i+1,x+34,v+16,'j','left',1);textBlock(s,x+44,v+5,122,'b','left',10)});
+ btn(trap?'To the Rock pool':'See the rod',x,y+243,84,28,()=>{if(!trap)return show('outfit');spotID=ROCKPOOL;trapID=FISHTRAP;openMap()},'green','');
  btn('Seawater',X+1,y+243,84,28,()=>{if(wet<0){changeView('bays');return notify('It needs an empty water tank')}changeView('home',wet);openSeaTank()},'gold','drop');
  btn('Got it',x,y+274,170,24,dismiss,'gold')
 }

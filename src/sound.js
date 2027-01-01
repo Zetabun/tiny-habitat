@@ -59,6 +59,10 @@ function fx(key){
  else if(key==='Trim'||key==='Prune'||key==='shutter'){hiss(4100,.1,.17);hiss(1880,.1,.12,.09)}
  else if(key==='Sift'){hiss(420,.22,.07);blip(230+Math.random()*120,420,.07,.025,.05)}
  else if(['Algae','Trail','Wipe','Rinse'].includes(key))hiss(730,.24,.085);
+ else if(key==='cast'){hiss(2200,.28,.07);blip(520,1250,.22,.02);hiss(820,.22,.09,.5);for(let i=0;i<3;i++)blip(320+i*90,640+i*100,.07,.02,.52+i*.07)}
+ else if(key==='reel'){blip(1500,1180,.022,.016,0,'triangle');hiss(3200,.02,.02)}
+ else if(key==='tug'){hiss(560,.24,.08);blip(230,120,.2,.05,0,'triangle');for(let i=0;i<2;i++)blip(360+i*120,720,.07,.02,.1+i*.09)}
+ else if(key==='slip'){blip(900,300,.3,.035,0,'triangle');hiss(1100,.25,.05,.1)}
  else if(key==='trap'){hiss(900,.16,.16,.3);blip(190,85,.16,.12,.3,'triangle');blip(660,665,.12,.06,.5);blip(990,995,.24,.06,.62)}
  else if(key==='win'){blip(910,2110,.28,.07);blip(1270,2800,.18,.09,.1)}
  else if(key==='feed'||key==='pet')blip(490,710,.23,.06);
