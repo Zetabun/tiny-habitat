@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.14.0 · Phase 114 · 1 January 2027
+Game version 1.15.0 · Phase 115 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -9,8 +9,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 ## How to find things
 
 - The game is written in `src`, a file for each area. `node tools/build.cjs` joins them into `dist/index.html`, the one page players open. **Edit `src`, never `dist/index.html`**, then build.
-- `head -qn1 src/*.js` says what each file is for.
-- `node tools/build.cjs --where rainBarrel` finds a function or constant.
+- `head -qn1 src/*.js` says what each file is for. `node tools/build.cjs --where rainBarrel` finds a name.
 - Notes are in `docs/HISTORY.md`, newest first. Read one section: `awk '/^## /{p=/^## Phase 34 /} p' docs/HISTORY.md`
 
 | Task | Files in `src` | Start at | Notes | Suites |
@@ -19,8 +18,8 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Critter art, coats, markings, eyes | looks sprites | `petSprite` `furOf` `markArt` `lids` `palette` | Phase 36, Phase 28 | phase360 phase6 |
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | Moving, sleep, burrows, finds | tank-view behaviour underground buried | `motion` `roam` `tuckIn` `belowView` `digOn` `takeDig` | Phase 87, Phase 86 | phase870 phase860 phase46 phase52 |
-| Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1, Phase 7 patch 1 | check phase420 phase71 phase132 phase14 |
-| Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase242 phase51 phase47 |
+| Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1 | check phase420 phase71 phase132 phase14 |
+| Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `newPieces` `showRank` | Phase 79, Phase 38.1 | phase790 phase381 phase5 check phase4 |
 | Decorations, rewards, gravel, fish care | decorations fish-care store hideouts | `decorPieces` `decorPrizes` `locked` `gravelLook` `ageBed` `dueJobs` | Phase 106, Phase 107 | phase1060 phase1070 phase510 phase720 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
@@ -33,7 +32,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
 | Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Rod, net, live bait, keep-away items | fishing keep-away trapping map | `kitAt` `reelTime` `lureOf` `awayFor` | Phase 112.3, Phase 111, Phase 110 | phase1123 phase1100 phase1110 |
-| Trips to far places, critters from there | expedition rainforest desert store | `tripPlaces` `openCrate` `farHome` `desertReady` `dune` | Phase 114, Phase 113 | phase1130 phase1140 |
+| Trips to far places, critters from there | expedition rainforest desert store | `tripPlaces` `openCrate` `farHome` `desertReady` | Phase 114, Phase 113 | phase1130 phase1140 |
 | Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |
 | Balance, pacing, tips while away | time visitors | `visitTip` `advance`, `tools/balance.cjs` | Phase 52, Phase 42 | phase520 phase420 phase14 phase242 |
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
@@ -58,14 +57,15 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Species with four kinds | sprites time traits conservation | `breeds` `lowName` `rollBreed` `sortsView` | Phase 109, Phase 108, Phase 38 | phase1090 phase1080 phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
-| Reserve, walking it, notices, habitat work | real-life-data reserve conservation reserve-land reserve-walk | `notices` `releaseResident` `countsFor` `doWork` `paintLand` `castLand` | Phase 103, Phase 10, Phase 41 | phase1030 phase10 phase14 phase410 |
+| Reserve, walking it, notices, habitat work | real-life-data reserve conservation reserve-land reserve-walk | `notices` `releaseResident` `countsFor` `doWork` `paintLand` `castLand` | Phase 103, Phase 41 | phase1030 phase10 phase14 phase410 |
+| The hide and its animals | lookout wild-guests | `guestStep` `startle` `hidePhoto` `wildGuests` | Phase 115 | phase1150 |
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `freshName` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 phase752 |
 | Counter, visitors and their stories | counter shopfront visitors stories newcomers | `room` `customerArt` `visitorView` `serve` `welcomeFace` | Phase 104, Phase 68.1 | phase1040 phase681 phase632 phase131 phase290 |
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |
 | The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 84, Phase 28, Phase 27 | phase840 phase280 phase391 phase201 phase9 |
-| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, Phase 35, Phase 15, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
-| First day, three starts, tutorial, keeper | first-start hints menus keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `nextGoal` `keeperView` | Phase 105, Phase 63.1 | phase1050 phase631 phase621 phase19 phase22 phase243 phase244 |
+| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
+| First day, three starts, tutorial, keeper | first-start hints menus keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `nextGoal` `keeperView` | Phase 105 | phase1050 phase631 phase621 phase19 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, docs/GAME.md | phase550 phase542 oldsaves phase351 phase132 phase61 phase45 |
 

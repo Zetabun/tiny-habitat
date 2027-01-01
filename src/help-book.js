@@ -90,6 +90,7 @@ const helpBook=[
  ['Reserve','badgeIcon',()=>[
   ['leaf','Letting go','An adult can be released after 3 days with you.',menuShut('Reserve')],
   ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
+  ['camera','The hide','Sit quietly by the river, and photograph wild animals.',introShut('hide','Find '+HIDENEED+' species first'),()=>show('hidenews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
   ['graphIcon','Your story','Graphs show how each species might do with your help.',menuShut('Graphs')],

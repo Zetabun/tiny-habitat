@@ -1,0 +1,62 @@
+// 1.15.0: the hide at the reserve, its ten wild animals, staying quiet, the camera and the album. See docs/HISTORY.md.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=fs.readFileSync(__dirname+'/dist/index.html','utf8').split('<script>')[1].split('</script>')[0];
+const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil,toDataURL:()=>'data:image/png;base64,'+Buffer.from([137,80,78,71]).toString('base64'),click(){saved.push({name:el.download,file:made.at(-1)})}};
+let saved=[],made=[],paints=0,phone={};
+// Every frame that is read back is a little different, as a moving tank would be.
+g.getImageData=(x,y,w,h)=>{let data=new Uint8ClampedArray(w*h*4).fill(255);paints++;for(let i=0;i<400;i++){let k=(i*37+paints*w*9)%(w*h)*4;data[k]=i%9*20;data[k+1]=paints*5;data[k+2]=40}return {data}};
+vm.runInNewContext(src+'\n('+run+')()',{console,assert,saved,phone,Uint8Array,Uint16Array,Uint32Array,atob,navigator:phone,Image:class{},File:class{constructor(a,name,o){this.bytes=a[0];this.name=name;this.type=o.type}},URL:{createObjectURL:f=>(made.push(f),'blob:x'),revokeObjectURL:nil},window:{},innerWidth:320,innerHeight:568,requestAnimationFrame:nil,setTimeout:nil,clearTimeout:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil}});
+function run(){
+ const noon=new Date(2026,6,8,13).getTime();let clock=noon;Date.now=()=>clock;
+ let words=[];const ot=txt;txt=(s,...a)=>{words.push(String(s));return ot(s,...a)};
+ const look=()=>{words=[];until=0;state.ribbons=[];if(state.cards)state.cards.news=[];draw();return words.join(' ')},sees=s=>look().includes(s),tap=l=>{draw();let h=hits.findLast(h=>h.label===l);assert(h,l+' missing in '+(panel||scene)+': '+hits.map(h=>h.label));h.fn();draw()};
+ const layout=()=>{look();for(let h of hits)if(h.w<W-4)assert(h.x>=-1&&h.x+h.w<=W+1&&h.y>=-1&&h.y+h.h<=H+1,[panel||scene,h.label,h.x,h.y,h.w,h.h,W,H].join())};
+ const every=fn=>{for(let [w,h] of [[320,568],[360,640],[375,667],[390,844],[430,932],[768,1024],[1280,720]]){innerWidth=w;innerHeight=h;resize();fn()}innerWidth=390;innerHeight=844;resize()};
+ const g0=el0(),has=l=>{draw();return hits.some(h=>h.label===l)},page0=()=>shelfPage(aisleItems(tab),8,storePage).items;
+ function el0(){return document.querySelector().getContext()}
+ const copy=o=>JSON.parse(JSON.stringify(o)),ok=(s='')=>assert(valid(copy(state)),'state is valid '+s),quiet=()=>{panel=tool='';until=0;zoom=null;scene='home';state.ribbons=[];lull=clock+59000;if(state.moon)state.moon.news=[];if(state.cards)state.cards.news=[]};
+ function home(k,name){let t=newTank(clock),p=makePet({...rollCritter(k),grown:true,seed:1,moonlit:false},clock-9*DAY);p.name=name;p.feeds=4;t.pet=p;t.ever=true;t.step=8;if(isFish(k)){t.water=1;if(isSea(k))t.salt=true}routine(t,p);initLife(p);for(let i=0;i<20;i++)t.cells[i]={g:'soil'};t.chores=[];return t}
+ // One tank for each kind named, all looked after, with the sets already introduced.
+ function shop(...list){clock=noon;state=blank(clock);state.muted=true;state.coins=300;state.keeper={name:'Robin',man:true};state.slots=6;state.known=['Snail','Frog','Hedgehog','Cricket','Gecko','Perch','Minnow','Toad','Newt'];state.temps=2;delete state.menus;state.wild={...wildStock(),trips:9};state.homes={news:[]};shopData().regulars=[1,1,1,0,0,0];shopData().next=clock+9e5;state.intro={toys:clock,snaps:clock,fair:clock,sets:clock,survey:clock};for(let [i,k] of list.entries())state.tanks.push(home(k,['Moss','Dot','Nutmeg','Pip','Bartholomew1'][i]));game=absence=practice=null;watching=false;T=5;coinSpot=null;sliding=null;quiet();return state.tanks[0]}
+ const caughtOne=(kind,o={})=>{let p=makePet({...rollCritter(kind),breed:0,stats:[5,5,5,5,5],moonlit:false,coat:0,grown:true,aged:0,...o},clock);p.held=clock;(wildStock().carrier??=[]).push(p);discover(kind);entry(p);return p};
+ const all=(t,f)=>t.cells.forEach(f),bare=()=>{shop();let t=newTank(clock);t.water=1;t.bag=newSupplies(t.bag);state.tanks=[t];state.current=0;return t},put=(t,k,...at)=>{for(let i of at){t.bag[k]=(t.bag[k]||0)+1;assert(place(t,k,i,clock),k+' at '+i)}};
+ // The hide open, somebody on the chair, at a day and hour of our choosing.
+ const ready=(at=noon)=>{shop('Snail');clock=at;skyMemo={};state.known=kinds.slice(0,HIDENEED);state.reserve=newReserve(clock);state.reserve.walk=clock;Object.assign(state.intro,{hide:clock});state.tanks[0].last=clock;return state},
+ sit=at=>{ready(at);openHide();assert.equal(scene,'lookout');sightStamp=T;guestNow=null;guestWait=9;return state},
+ run=s=>{for(let i=0;i<s*10;i++){T+=.1;hideTime()}},
+ bring=(id,stage='calm',u=2)=>{startGuest(id);Object.assign(guestNow,{stage,u,t:3,seen:true});aim()},aim=()=>{sightTo=null;sightX=clamp(guestAt().x-W/2,0,sightEnd());assert(inSight(),guestNow.id+' can be put in the picture')},
+ view=()=>hits.find(h=>h.label==='The view'),press=(x,y)=>canvas.onpointerdown({button:0,pointerId:1,clientX:x*390/W,clientY:y*844/H,preventDefault(){}}),move=(x,y)=>canvas.onpointermove({pointerId:1,clientX:x*390/W,clientY:y*844/H}),lift=(x,y)=>canvas.onpointerup({pointerId:1,clientX:x*390/W,clientY:y*844/H});
+ // ---- Every animal is complete, and somebody can come in every season, hour and weather.
+ {assert.equal(guestIds.length,10);for(let id of guestIds){let g=wildGuests[id],l=levelOf(id);assert(l.name&&l.ink&&l.where,id);assert(hideInk[id]&&beastSize[id]&&guestSpots[id],id);for(let k of ['a','b']){assert.equal(g[k].length,2);assert(tw(g[k][0])<116,g[k][0]);assert(wrap(g[k][1],164).length<3,g[k][1])}assert(wrap(g.hint,76).length<4,g.hint);assert(tw(g.hint)<170,g.hint);assert(tw('Still to take: '+g.how)<=160,g.how);assert(tw(g.an+'!')<172)}
+ let days=new Set();for(let s=0;s<4;s++)for(let p of ['Dawn','Day','Dusk','Night'])for(let rain of [true,false])for(let wind of [true,false]){let c=guestIds.filter(id=>wildGuests[id].ok({s,p,rain,wind}));assert(c.length,[s,p,rain,wind].join());c.forEach(id=>days.add(id))}assert.equal(days.size,10);
+ for(let n in sprites)if(/^(otter|king|badger|deer|owl|vole|osprey|squirrel|hare|starling)(Swim|Fish|Sit|Dive|A$|B$|Bed|Graze|Look|Kid|Up|Down|Run|Eat|Dig|Box)/.test(n)){let q=sprites[n];assert(q.every(r=>r.length===q[0].length),n);let id=guestIds.find(i=>n.startsWith(i.slice(0,4)));for(let c of q.join(''))assert(c==='.'||c==='k'||c==='w'||hideInk[id][c],n+' '+c)}console.log('Animals passed')}
+ // ---- It opens with its own page once the reserve has been walked in and enough species are known.
+ {ready();delete state.intro.hide;state.known.length=HIDENEED-1;assert(!lookoutReady());assert(!lookoutOpen());visitReserve();scene='valley';dismiss();landSnap=true;landMan={x:150,v:.58,path:[],dir:1,stamp:T};look();tap('The hide');assert(sees(HIDENEED+' species'));assert.equal(scene,'valley');every(layout);openHide();assert.equal(scene,'valley');
+ state.known=kinds.slice(0,HIDENEED);delete state.reserve.walk;assert(!lookoutReady());state.reserve.walk=clock;assert(lookoutReady());openIntro('hide');assert.equal(panel,'hidenews');scene='home';every(layout);assert(hideTip().length);tap('To the hide');assert.equal(scene,'lookout');assert.equal(panel,'');assert(state.lookout.at>0);assert(!hideTip().length);ok('open');every(layout);show('hidenews');every(layout);tap('Keep looking');assert.equal(scene,'lookout');
+ tap('Leave');assert.equal(scene,'valley');look();tap('The hide');assert.equal(scene,'lookout');console.log('Opening passed')}
+ // ---- Somebody comes within moments, stays long enough for both photos, and then goes.
+ {sit(new Date(2026,6,8,12).getTime());guestWait=HIDEFIRST;run(HIDEFIRST+.5);assert(guestNow);let id=guestNow.id,secs=0;while(guestNow?.id===id&&secs<200){if(guestNow&&!guestNow.away&&guestNow.stage!=='come'&&guestNow.stage!=='go'){aim();hidePhoto()}run(1);secs++}assert.equal(photosOf(id),2,id);assert(secs<80,secs+' seconds');assert.equal(hideGot()[id].n,1);ok('two photos');
+ // Anybody with a photo still to take stays for more chances.
+ sit();bring('kingfisher');let n=0;while(guestNow&&n<300){run(1);n++}assert(n>70&&n<130,n+' seconds');
+ // Over many visits nobody is left out, and nobody comes twice in a row.
+ sit(new Date(2026,6,8,12).getTime());let seen={},last='';for(let i=0;i<300;i++){let id=pickGuest();assert(id!==guestLast);guestLast=id;seen[id]=(seen[id]||0)+1}for(let id of guestsNow())assert(seen[id]>15,id+' '+seen[id]);console.log('Visits passed')}
+ // ---- Every animal can be photographed both ways, at any window size, and the picture can be kept.
+ {sit();let xp=xpNow();for(let id of guestIds)for(let k of ['a','b'])for(let u of [.3,5,9]){bring(id,k==='a'?'calm':'act',u);if(u===5)every(()=>{aim();look()});aim();let r=hidePhoto();assert.equal(r,k,id);look()}
+ assert.equal(wildSeen(),10);assert.equal(wildPhotos(),20);assert.equal(xpNow()-xp,20*xpFor.wild[0]);hidePhoto();assert.equal(wildPhotos(),20);assert.equal(xpNow()-xp,20*xpFor.wild[0]);ok('all');
+ tap('Album');assert.equal(panel,'wildbook');every(layout);tap('More animals');every(layout);tap('More animals');for(let id of guestIds){openWild(id);every(layout);assert(sees(wildGuests[id].a[1].slice(0,18)));assert(sees(levelOf(id).name));hits.find(h=>h.label.startsWith('See it')).fn();assert(sees(wildGuests[id].b[1].slice(0,18)));every(layout);tap('Keep a picture');assert.equal(panel,'picture');every(layout);assert(cardReady()&&canMove())}
+ show('wildbook');tap('Keep looking');assert.equal(scene,'lookout');tap('Album');tap('Done');assert.equal(panel,'');console.log('Album passed')}
+ // ---- Noise. A tap or a fast drag sends it off, and it comes back. A slow drag and every button are quiet.
+ {sit();bring('deer');draw();let v=view();press(v.x+W/2,v.y+60);lift(v.x+W/2,v.y+60);assert(guestNow.away>0);assert(sees('heard you'));assert.equal(hidePhoto(),'');run(HIDEBACK+.2);assert.equal(guestNow.id,'deer');assert(!guestNow.away);run(COME+.5);assert.equal(guestNow.stage,'calm');
+ bring('deer');draw();let x=sightX;press(150,120);for(let i=1;i<=20;i++){T+=.1;move(150-i*4,120);hideTime()}lift(70,120);assert(!guestNow.away,'slow is quiet');assert(sightX>x+60,'and it turned');
+ bring('deer');draw();press(150,120);for(let i=1;i<=6;i++){T+=.04;move(150-i*22,120)}lift(20,120);assert(guestNow.away>0,'fast is loud');
+ bring('otter');for(let l of ['Take a photo','Look left','Look right']){tap(l);assert(!guestNow.away,l)}run(3);assert(sightTo===null);show('wildbook');let u=guestNow.u;run(5);assert.equal(guestNow.u,u,'it waits while a page is open');dismiss();
+ // Nobody in the picture is said kindly, and nothing is saved.
+ let n=wildPhotos();sightX=0;guestNow.id='owl';guestNow.stage='calm';assert(!inSight());assert.equal(hidePhoto(),'');assert.equal(wildPhotos(),n);T+=2;assert(sees('right'));assert(hideKey('ArrowRight'));assert(hideKey('Enter'));assert(!hideKey('x'));console.log('Quiet passed')}
+ // ---- Nothing opens by itself in the hide, and nothing is lost by leaving. Coming back from elsewhere still says what happened.
+ {sit();bring('hare');state.ribbons=['First friend'];until=0;draw();draw();assert.equal(panel,'');assert.equal(scene,'lookout');state.ribbons=[];tap('Leave');assert.equal(scene,'valley');for(let i=0;i<3;i++)openHide();leaveHide();assert(!guestNow);
+ sit();state.comfort={...state.comfort,calm:true};bring('owl','act',3);every(layout);delete state.comfort;
+ for(let [m,h] of [[0,7],[0,19],[3,12],[4,7],[6,23],[9,12],[9,19]]){sit(new Date(2026,m,9,h).getTime());for(let id of guestsNow())bring(id),layout()}
+ ready();assert.equal(prizeMine('binoculars'),false);state.lookout={at:1,got:Object.fromEntries(guestIds.slice(0,6).map(id=>[id,{n:1,first:1,a:{at:1,s:1,p:'Day'},b:{at:1,s:1,p:'Day'}}]))};assert.equal(decorPrizes.binoculars[3](state),6);assert.equal(decorPrizes.woodotter[3](state),12);for(let k of ['binoculars','woodotter'])assert(sprites[k]&&stock[k]);console.log('Leaving passed')}
+ // ---- Odd saves are turned away, and a save from before the hide is fine.
+ {sit();bring('otter');hidePhoto();ok('one');for(let f of [s=>s.lookout.got.dragon={n:1,first:1},s=>s.lookout.got.otter.a.s=7,s=>s.lookout.got.otter.a.p='Noon',s=>s.lookout.got=[],s=>s.lookout.at=-1]){let s=copy(state);f(s);assert(!valid(s),f.toString())}delete state.lookout;ok('before');assert.equal(wildPhotos(),0);console.log('Saves passed')}
+}

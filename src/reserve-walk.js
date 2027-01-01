@@ -55,7 +55,7 @@ function whereNow(q){
 }
 // ---- The keeper walks along the path, and leaves it only to go straight up or down to somewhere.
 function dryLand(x,v){
- x=clamp(x,40,LANDW-46);v=clamp(v,.3,.97);if(x>70&&x<166)v=max(v,.44);
+ x=clamp(x,40,LANDW-46);v=clamp(v,.3,.97);if(x>70&&x<212)v=max(v,.44);
  for(let k of ['frog','shore']){let [a,b,w,h]=corners[k];if(abs(x-a)<w+8&&v>b-h-.07)v=b-h-.09}return [x,v]
 }
 function strollTo(x,v){
@@ -83,6 +83,7 @@ function wardenLines(){
  if(f)out.push(['I often see '+f.name+' by the '+corners[friendCorner(f.kind)][4].replace(/^The /,'').toLowerCase()+'. It looks happy there.','Find',()=>meetFriend(f)]);
  if(q)out.push([met(q.kind)?bigFirst(groupOf(q,2))+' need the most help just now.':'There is a notice up for somebody you have not met yet.','Notice',()=>openNotice(q)]);
  out.push([['Listen! Everything is waking up after the winter.','The flowers are at their best in the sun. So are the insects.','They are all eating well, to be ready for the winter.','It looks empty now, but many of them are asleep under our feet.'][s]]);
+ if(lookoutOpen())out.push([wildSeen()?'You have seen '+wildSeen()+' wild animals from the hide. There is always somebody new.':'The hide is open! Sit quietly, and see who comes to the river.','The hide',openHide]);
  if(clockPhase()==='Night')out.push(['Walk softly. This is when the night animals come out.']);return out
 }
 const bigFirst=s=>s.replace(/^./,a=>a.toUpperCase());
@@ -106,11 +107,12 @@ function daysFree(at){let n=floor((now()-at)/DAY);return n<1?'Free since today':
 function drawCard(){
  let c=landCard;if(!c)return;let l=X-93,y=35,w=186,say='',name='',sub='',go=null;
  if(c.q){let f=c.q.f;name=f.name||kindOf(f);sub=f.name?daysFree(f.at):'';say=friendSays(c.q);if(f.name)go=['Pictures',()=>newsAlbum(f)]}
+ else if(c.hide){name='The hide';say=lookoutReady()?'Ellis has nearly finished mending it. It opens very soon.':'Ellis is mending it, for watching wild animals. It opens when you have met '+HIDENEED+' species. You have met '+state.known.length+'.'}
  else if(c.warden!=null){let list=wardenLines(),a=list[c.warden%list.length];name='Ellis, the warden';say=a[0];go=a[1]?[a[1],a[2]]:['Notices',()=>show('reserve')]}
  else{let n=cornerLevel(c.corner),q=cornerOf(c.corner);name=corners[c.corner][4];sub=q?popNames[n]:'';say=!q?'The tide comes in here. Sea animals and crabs go home to these pools.':n===3?'It is as good as new, and full of life.':n?'It is coming back. '+(q.need-popOf(q))+' more '+(met(q.kind)?groupOf(q,q.need-popOf(q)):'critters')+' would finish it.':'Bare ground for now. '+(met(q.kind)?bigFirst(groupOf(q,2))+' would bring it back to life.':'It waits for a critter you have not met.');if(q)go=['Notice',()=>openNotice(q)]}
  let lines=wrap(say,134),foot=go||sub,h=max(50,21+lines.length*10+(foot?17:4));hit('',l,y,w,h,()=>{});frame(l,y,w,h,'w','d','h',3);
  frame(l+4,y+4,34,h-9,c.q?.f.moonlit?'#dfe6ff':'#d6eed8','j','w');
- if(c.q)petSprite({...c.q.f,born:undefined},l+21,y+round(h/2)-1,1,false,{},!!asleepNow(c.q.f));else if(c.warden!=null)clipTo(l+6,y+6,30,h-13,()=>personHead(ELLIS,l+21,y+5,false));else if(cornerOf(c.corner))petSprite({kind:cornerOf(c.corner).kind,coat:0},l+21,y+round(h/2)-1,1,false,met(cornerOf(c.corner).kind)?{}:Object.fromEntries(keys(P).map(a=>[a,'c'])),false);else spr('shell',l+21,y+round(h/2)-1,2);
+ if(c.q)petSprite({...c.q.f,born:undefined},l+21,y+round(h/2)-1,1,false,{},!!asleepNow(c.q.f));else if(c.warden!=null)clipTo(l+6,y+6,30,h-13,()=>personHead(ELLIS,l+21,y+5,false));else if(c.hide)spr('camera',l+21,y+round(h/2)-1,2);else if(cornerOf(c.corner))petSprite({kind:cornerOf(c.corner).kind,coat:0},l+21,y+round(h/2)-1,1,false,met(cornerOf(c.corner).kind)?{}:Object.fromEntries(keys(P).map(a=>[a,'c'])),false);else spr('shell',l+21,y+round(h/2)-1,2);
  txt(name,l+43,y+6,'j','left');if(sub)txt(sub,l+43,y+h-15,'c','left');lines.forEach((s,i)=>txt(s,l+43,y+18+i*10,'b','left'));
  if(go)btn(go[0],l+w-52,y+h-20,48,16,go[1],'green');
  btn('',l+w-15,y+3,12,12,()=>{landCard=null},'gold');hits.at(-1).label='Close';for(let i=0;i<4;i++){dot(l+w-11+i,y+7+i,'k');dot(l+w-8-i,y+7+i,'k')}
@@ -151,7 +153,7 @@ function reserveWalk(){
  let gate=34-lx;if(gate>-30)touchIn('Leave by the gate',gate-34,landTop()+14,46,landY(.75)-landTop()-14,backToTank);
  let hut=96-lx;if(hut>-90&&hut<W+40){touchIn('The warden\'s hut',hut-32,landY(.34)-46,60,48,()=>{landCard=null;strollTo(96,.47);notify(phase==='Night'?'The lamp is on inside':'Tools, boots, and a warm kettle')});touchIn('Notice board',hut+28,landY(.34)-34,42,42,()=>show('reserve'))}
  // Everybody, from the back to the front.
- let acts=[];for(let k of cornerIds){let a=signPost(k);if(a.x-lx>-20&&a.x-lx<W+20)acts.push([a.y,()=>drawSign(a),()=>touchIn(corners[k][4]+' sign',a.x-lx-15,a.y-24,30,28,()=>{landCard={corner:k};strollTo(a.x+17,(a.y-landTop())/D+.02)})])}
+ let acts=[];{let x=hideAt[0]-lx;if(x>-30&&x<W+30)acts.push([landY(hideAt[1]),()=>{drawHide(x,landY(hideAt[1]));if(lookoutOpen()&&!state.lookout?.at&&!landCard)callMark(x,landY(hideAt[1])-46)},()=>touchIn('The hide',x-22,landY(hideAt[1])-38,46,42,()=>{if(lookoutOpen())return openHide();landCard={hide:true};strollTo(hideAt[0],.47)})])}for(let k of cornerIds){let a=signPost(k);if(a.x-lx>-20&&a.x-lx<W+20)acts.push([a.y,()=>drawSign(a),()=>touchIn(corners[k][4]+' sign',a.x-lx-15,a.y-24,30,28,()=>{landCard={corner:k};strollTo(a.x+17,(a.y-landTop())/D+.02)})])}
  for(let q of list){
   let p=whereNow(q),x=round(p.x-lx),y=landY(p.v);if(x<-30||x>W+30)continue;let f=q.f,[sw,sh]=spriteSize(f),look={...f,born:undefined},v=y-round(sh/2)-p.lift;
   acts.push([y,()=>{

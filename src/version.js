@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.14.0';
+const VERSION='1.15.0';
 const CHANGES=[
+ ['1.15.0','The hide by the river',[
+  'A wooden hide opens at the reserve once you have found 14 species. It is by Ellis.',
+  'Ten wild animals come and go, from otters to ospreys. Nobody keeps them.',
+  'Sit quietly and take two photos of each. A tap or a fast turn scares them away.',
+  'Season, weather and time of day change who comes. Good photos earn two decorations.']],
  ['1.14.0','A trip to the desert',[
   'After two trips to the rainforest, Juniper can visit the desert. You pick the place.',
   'Meet a bearded dragon, a jerboa, a blue desert beetle and a very rare tortoise.',

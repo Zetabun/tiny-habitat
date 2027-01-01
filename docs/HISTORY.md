@@ -2,6 +2,20 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 115 · The hide
+
+The last of the three ideas planned with the user: somewhere quiet to watch wild animals that are never kept. Code in `src/lookout.js` (the scene, album and rules) and `src/wild-guests.js` (the ten animals and their pictures).
+
+- **Opening.** `lookoutReady`: `HIDENEED` (14) species found and the reserve walked in. Until then the hut stands boarded up beside the warden's hut, and says what it needs.
+- **The view** is wider than the window. A slow drag or the arrows turn it. A tap on the view, or a drag faster than 300 a second, scares the guest for `HIDEBACK` seconds, and then the same guest returns. Every button is quiet.
+- **Visits.** `guestStep` walks a guest through come, calm, act and go. Somebody with a photo still to take stays longer, and is likelier to come (`pickGuest`). Nobody comes twice in a row. Somebody can come in every season, hour and weather; a test checks all of them.
+- **Nothing is owed.** No traps, timers or daily jobs, and no coins. Each first photo is worth 15 XP (`xpFor.wild`), 20 in all. No page opens by itself there, and the guest waits while a page is open.
+- **Hints, not names.** The album shows when to look for an animal that has not been photographed, and never its name.
+- **Rewards.** Binoculars for 4 animals and a wooden otter for 12 photos.
+- **Saves.** `state.lookout` is optional: `{at,got:{id:{n,first,a,b}}}`. Each photo is a date, a season and a time of day, and the picture is drawn from those.
+- **Sources, status.** Otter, badger and roe deer least concern, water vole and red squirrel endangered: Mammal Society red list for Great Britain, 2020. Kingfisher and barn owl green, osprey amber: Birds of Conservation Concern 5, 2021 (BTO, JNCC). Starling red: the same list. Brown hare least concern: IUCN Red List, year not shown.
+- **Sources, habits.** Mammal Society, PTES, Woodland Trust and Badger Trust (otter's ears and nose, badger's bedding carried backwards, water vole's plop); NatureScot and Scottish Wildlife Trust (roe deer); RSPB, BTO, Wildlife Trusts and Barn Owl Trust (birds); GWCT and Nature, 1984 (boxing hares are usually a female and a male).
+
 ## Phase 114 · The desert
 
 The second place for Juniper, as planned with the user.
