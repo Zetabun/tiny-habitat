@@ -91,7 +91,7 @@ function run(){
  for(let n=0;n<=20;n++){fresh();state.known=kinds.slice(0,n);let now=openAreas();assert.equal(now,[4,6,9,12].filter(q=>n>=q).length+1);assert.equal(talesOpen(),n>=14);let old=copy(state);delete old.far;state=restoreWorld(old);assert.equal(openAreas(),[4,6,8,10].filter(q=>n>=q).length+1,n);assert.equal(talesOpen(),n>=12,n);ok();
  let again=copy(state);again.known=[];state=restoreWorld(again);assert.equal(openAreas(),[4,6,8,10].filter(q=>n>=q).length+1);show('wild');for(let i=0;i<4;i++){T=i*5+1;layout()}dismiss();if(state.tanks.length){state.slots=3;nextGoal()}}
  // The goal never asks for an area that is open.
- {fresh();let t=resident('Snail');state.known=kinds.slice(0,8);state.far=3;state.slots=3;state.tanks.push(newTank(clock),newTank(clock));assert(!nextGoal().s.includes('Heather'));state.far=0;assert(nextGoal().s.includes('9 species to open Heather hill'))}
+ {fresh();let t=resident('Snail');state.known=kinds.slice(0,8);state.far=3;state.slots=3;state.tanks.push(newTank(clock),newTank(clock));assert(!nextGoal().s.includes('Heather'));state.far=0;state.slots=6;while(state.tanks.length<6)state.tanks.push(newTank(clock));assert(nextGoal().s.includes('9 species to open Heather hill'))}
  // Nobody is offered a name that is already taken.
  {let t=lone();t.pet.name=species.Snail[2];let p=caughtOne('Snail',{gender:'Male'}),a=freshName(p);assert(a!==t.pet.name&&ideasFor(p).includes(a));assert.equal(freshName(p),a);for(let s of ideasFor(p).slice(1))caughtOne('Frog').name=s;assert.equal(freshName(p),species.Snail[2],'Every name is taken');state.wild.carrier=[]}
  // Damaged records are refused.

@@ -14,7 +14,8 @@ function playedSave(){
  const last=play.lastIndexOf('send(JSON.stringify(');assert(last>0);play=play.slice(0,last)+'state.seenAt=clock;send([JSON.stringify(state),clock])}';
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
  let out;vm.runInNewContext(html.split('<script>')[1].split('</script>')[0]+'\n('+play+')()',{window:{},console,assert,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{at:[9.5,13,18.5],stay:8,games:2,who:'browser',days:9,seed:3},send:a=>out=a});
- const shift=Date.now()-60000-out[1];return JSON.stringify(JSON.parse(out[0]),(k,v)=>typeof v==='number'&&v>1e12&&v<2e12?v+shift:v)
+ // A customer's tip comes every half hour. One that lands during a check would change the coins it counts, so here they are two hours away.
+ const shift=Date.now()-60000-out[1];return JSON.stringify(JSON.parse(out[0]),(k,v)=>k==='tipDue'?Date.now()+7200000:typeof v==='number'&&v>1e12&&v<2e12?v+shift:v)
 }
 // The address stays the same while the server is down, as it does on a phone that loses its signal.
 async function serve(){

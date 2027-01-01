@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 102.1 · Room for a fish
+
+In the two-week check only 4 of 12 everyday players ever set up a water tank, though they caught a fish around day 3. They always had the coins. What they lacked was a free bay: the carrier was full, every new space went to a land animal, and nothing mentioned the fish that waited.
+
+- **Bay 4** opens with two kinds of fish or a Best friend (`bayGoal`). Its price is the same. A Best friend takes ten days at least, which was a long wait just after the River opened.
+- `fishWaits` is a fish in the carrier while there is no water tank at all. `fishHome` finds it a place: an empty tank with nothing in it, then a bay without a tank. It feeds the keeper's hint and the Today board. A new bay offers a water tank in the same case.
+- The next goal names the two kinds of fish once the River is open. The old goal about a Best friend could no longer be reached, so it is gone.
+- **Result.** The everyday player now has a water tank around day 4, and around day 8 if the hint is ignored (`TIP=off` in `tools/balance.cjs`). Species found in two weeks stay about the same.
+
 ## Phase 102 · News from the wild
 
 Letting a critter go was the end of its story, and the saddest button in the game. Now it is the start of a second one.

@@ -1,5 +1,6 @@
 // Plays the shipped game for several weeks as several kinds of player and reports the pace.
 // Run with: node tools/balance.cjs [days] [runs] [file]. It only reads the game. It is a tool, not a test.
+// Players follow the hint about a fish that waits for a water tank. Run with TIP=off for players who do not.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFile}=require('node:child_process');
 const players={
  // Hours of the day they open the game, minutes they stay, pet games each time.
@@ -28,7 +29,7 @@ if(!who){
  const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0],out=[];
  for(let i=0;i<+runs;i++){
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
- const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
+ const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',tip:process.env.TIP!=='off',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
  vm.runInNewContext(src+'\n('+play.toString()+')()',box)
  }
  console.log(JSON.stringify(out))
@@ -130,7 +131,7 @@ function play(){
  // Move waiting critters in, new species first, then partners.
  stories();
  for(let t of state.tanks)if(!t.pet&&!t.gone&&!t.kept){
- let list=carried().filter(p=>homes[p.kind]&&!(typeof meantFor==='function'&&meantFor(p))&&(p.kind==='Axolotl'?large120(t):isFish(p.kind)?!large120(t)&&!t.sun&&(state.tanks.length>1||!t.ever):true)).sort((a,b)=>fresh(b)-fresh(a)||(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));
+ let list=carried().filter(p=>homes[p.kind]&&!(typeof meantFor==='function'&&meantFor(p))&&(p.kind==='Axolotl'?large120(t):isFish(p.kind)?!large120(t)&&!t.sun&&(state.tanks.length>1||!t.ever):true)).sort((a,b)=>(opt.tip&&typeof fishHome==='function'&&!state.tanks.some(q=>q.water)?isFish(b.kind)-isFish(a.kind):0)||fresh(b)-fresh(a)||(living(a.kind)-living(b.kind))||(wanted(b.kind)>0)-(wanted(a.kind)>0));
  for(let p of list){t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);p.feeds||=1;care(t,'food');if(p.farewell)delete p.farewell;break}}
  }
  for(let t of state.tanks)if(t.pet&&!t.mate&&(wanted(t.pet.kind)||rare(t.pet)||state.known.length>=5||typeof seekers==='function'&&carried().some(p=>meantFor(p)===t))){let p=carried().filter(p=>canPair(t,p)&&(grown(p)||wanted(p.kind))).sort((a,b)=>(meantFor(b)===t)-(meantFor(a)===t))[0];if(p&&settle(t,p,clock)){named(t,p);mark('first pair')}}

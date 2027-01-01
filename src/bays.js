@@ -25,7 +25,8 @@ function bayGoal(i){
  if(i===1)return homeDone()||state.awards.includes('Settled in');
  if(i===2)return state.known.length>=5;
  if(i>3)return state.known.length>=[10,15][i-4];
- return i===3&&state.awards.includes('Best friend')
+ // Fish need somewhere to live soon after the River opens, so two kinds of fish open bay 4 as well.
+ return i===3&&(state.awards.includes('Best friend')||fishMet()>1)
 }
 // The resident closest to Best friend, and how many of its ten days are done.
 function closestFriend(){
@@ -395,27 +396,28 @@ function openBay(slot){
 // Bay 2 is no use without a tank, so goals and hints name the price of both.
 const TANK=20,BAY2=bayCosts[1]+TANK;
 function newTankView(){
- let short=TANK-state.coins,y=modalBox(short>0?277:246,'Bay '+(bayID+1)),l=X-62,p=carriedOne();
+ let short=TANK-state.coins,fish=short>0?null:fishWaits(),y=modalBox(short>0?277:fish?282:246,'Bay '+(bayID+1)),l=X-62,p=carriedOne(),all=TANK+WATERTANK;
  // The bare shelf, with the outline of the tank that would stand there.
  box(X-85,y,170,84,'k',3);box(X-84,y+1,168,82,'#42252c',3);for(let i=0;i<7;i++)rect(X-83+i*24,y+2,23,70,i%2?'#4d2c33':'#472830');
  alpha(.13,()=>{for(let i=0;i<68;i++)rect(X-26-floor(i*.7),y+3+i,52+2*floor(i*.7),1,'h')});
  rect(X-84,y+70,168,3,'f');rect(X-84,y+73,168,7,'d');rect(X-84,y+80,168,3,'b');
  alpha(.55+.25*sin(T*3),()=>{for(let i=0;i<124;i+=8){rect(l+i,y+12,5,2,'u');rect(l+i,y+68,5,2,'u')}for(let i=0;i<58;i+=8){rect(l,y+12+i,2,5,'u');rect(l+123,y+12+i,2,5,'u')}});
  frame(X-13,y+28,26,26,'y','j','m',3);rect(X-7,y+39,14,3,'j');rect(X-1,y+33,3,14,'j');
- textBlock(p?'This bay is yours. Put a tank here and it could be a home for your '+p.kind.toLowerCase()+'.':'This bay is yours. All it needs is an empty tank.',X,y+92,160,'b');
- frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+58,y+137);txt(TANK,X+66,y+133,'b','left');
- txt('You have',X-77,y+148,'c','left');spr('coin',X+58,y+152);txt(state.coins,X+66,y+148,short>0?'r':'j','left');
+ textBlock(fish?'This bay is yours. '+(fish.name||'Your '+fish.kind.toLowerCase())+' is waiting for a tank full of water. It could go here!':p?'This bay is yours. Put a tank here and it could be a home for your '+p.kind.toLowerCase()+'.':'This bay is yours. All it needs is an empty tank.',X,y+92,160,'b');
+ frame(X-85,y+127,170,38,'w','d','g');txt('Empty tank',X-77,y+133,'b','left');spr('coin',X+70-tw(''+TANK),y+137);txt(TANK,X+78,y+133,'b','right');
+ txt('You have',X-77,y+148,'c','left');spr('coin',X+70-tw(''+state.coins),y+152);txt(state.coins,X+78,y+148,short>0?'r':'j','right');
  if(short>0){
  btn('Need '+short+' more coin'+(short>1?'s':''),X-85,y+173,170,30,()=>show('earn'),'off','coin');
  btn('See ways to earn',X-85,y+209,170,26,()=>show('earn'),'green','goalList')
- }else btn('Buy tank',X-85,y+173,170,30,()=>{if(panel!=='newtank'||state.coins<TANK)return;state.current=state.tanks.length;startTank()},'green','',TANK)
+ }else btn('Buy tank',X-85,y+173,170,30,()=>{if(panel!=='newtank'||state.coins<TANK)return;state.current=state.tanks.length;startTank()},fish?'gold':'green','',TANK);
+ if(fish){btn('Buy a water tank',X-85,y+209,170,30,()=>{if(panel!=='newtank')return;if(state.coins<all)return notify('Save '+(all-state.coins)+' more coins for a water tank');state.current=state.tanks.length;startTank();if(fillTank(tank()))notify('Splash! A water tank.')},state.coins<all?'off':'green','drop',all);hits.at(-1).label='Buy a water tank'}
 }
 function bayView(){
  let y=modalBox(222,'Bay '+(bayID+1)),price=bayCosts[bayID],ok=bayReady(bayID);
  spr('lock',X,y+18,2);spr('coin',X-14,y+47);txt(price+' coins',X+1,y+43,'b','left');
  {
  let pal=closestFriend();
- textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Tap below for ways to earn.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.','You raised a Best friend! This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+'Raise a Best friend. Play with one critter on 10 days. '+(pal?petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
+ textBlock(ok?['','Your first habitat is done. '+(state.coins<price?'Tap below for ways to earn.':'This shelf space is ready.'),'Five species in the field book! This shelf space is ready.',(state.awards.includes('Best friend')?'You raised a Best friend!':'You have found two kinds of fish!')+' This shelf space is ready.','Ten species in the field book! This shelf space is ready.','Fifteen species in the field book! This shelf space is ready.'][bayID]:bayID>3?(state.slots<bayID?'Open bay '+bayID+' first. ':'')+'Discover '+[10,15][bayID-4]+' species for the field book. Progress '+min([10,15][bayID-4],state.known.length)+'/'+[10,15][bayID-4]+'.':bayID===3?(state.slots<3?'Open bay 3 first. ':'')+(fishOpen()?'Find two kinds of fish ('+fishMet()+'/2), or r':'R')+'aise a Best friend by playing on 10 days.'+(pal?' '+petName(pal.p)+' has '+pal.n+'/10.':''):bayID===2?(state.slots<2?'Open bay 2 first. ':'')+'Discover 5 species for the field book. Progress '+min(5,state.known.length)+'/5.':'Finish your first habitat to open this shelf space.',X,y+65,152);
  txt('You also need a tank, for 20 coins.',X,y+108,'c');
  if(ok&&state.coins>=price)btn('Unlock bay',X-73,y+139,146,28,()=>{if(bayReady(bayID)&&state.coins>=price){state.coins-=price;state.slots++;gain('bay');fanfare('grand');save();return show('newtank')}dismiss()},'green','',price);
  else btn(ok?'Need '+(price-state.coins)+' more coins':'Back to shelf',X-73,y+139,146,28,ok?()=>show('earn'):dismiss,'gold',ok?'coin':'')

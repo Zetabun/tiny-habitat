@@ -208,6 +208,7 @@ function nextGoal(){
  }
  let water=i=>({s:'Find '+areas[i].need+' species to open '+placeName(i)+'.',n:found,of:areas[i].need,icon:'fishTrap',go:book});
  if(wetNext(5))return water(5);
+ if(state.slots===3&&fishOpen()&&!bayGoal(3))return {s:'Find two kinds of fish to unlock bay 4.',n:fishMet(),of:2,icon:'fishTrap',go:()=>state.wild?.traps[FISHTRAP]?toFish():openFishNews()};
  if(openAreas()<=3)return {s:'Find '+areas[3].need+' species to open Heather hill.',n:found,of:areas[3].need,icon:'leaf',go:book};
  if(!state.rack&&rackReady())return {s:state.coins>=RACK[0]?'The large tank rack is ready to buy!':'Save '+RACK[0]+' coins for the large tank rack.',n:min(state.coins,RACK[0]),of:RACK[0],icon:'bays',go:()=>show('bigrack')};
  if(!state.sunny&&sunRoomOpen()&&state.tanks.some(t=>t.pet&&!large(t)&&needsHeat(t.pet.kind)))return {s:state.coins>=SUNSHELF[0]?'The Sun shelf is ready to buy! It keeps tanks warm.':'Save '+SUNSHELF[0]+' coins for a warm Sun shelf.',n:min(state.coins,SUNSHELF[0]),of:SUNSHELF[0],icon:'sun',go:openSun};
@@ -217,8 +218,6 @@ function nextGoal(){
  if(!areaOpen(OLDAREA))return {s:'Find '+areas[OLDAREA].need+' species to open the Old Wood.',n:found,of:areas[OLDAREA].need,icon:'oakleaf',go:book};
  if(found<kinds.length&&kinds.every(k=>met(k)||mythic(k)))return {s:trailOut()?'Follow the lights in the Deep wood.':'Follow the old stories of the Deep wood.',n:found,of:kinds.length,icon:'book',go:()=>openTales()};
  if(found<kinds.length)return {s:'Find all '+kinds.length+' species.',n:found,of:kinds.length,icon:'book',go:book};
- let pal=state.slots===3&&closestFriend();
- if(pal)return {s:'Raise '+petName(pal.p)+' to Best friend to unlock bay 4.',n:pal.n,of:10,unit:'d',icon:'heart',go:()=>{bayID=3;show('bay')}};
  let grow=state.reserve&&groups.filter(q=>noticeDone(q)&&worksOf(q)<workCosts.length).sort((a,b)=>worksOf(a)-worksOf(b)||!!a.free-!!b.free)[0];
  if(grow){let c=workCosts[worksOf(grow)];return {s:workNames[grow.id]+' to help the reserve '+plural(grow.kind,2)+'.',n:min(state.coins,c),of:c,icon:'coin',go:()=>openHistory(grow)}}
  return null

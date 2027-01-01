@@ -314,11 +314,22 @@ function waterCareView(){
  if(spare)btn(t.salt?'Back to fresh water':'Make it seawater',x,y+285,170,23,openSeaTank,'gold','drop')
 }
 // Tells a keeper that fish can be kept now, and what that takes. Once seen, the hint stops.
+// A fish in the carrier, when there is no water tank at all. Without a word about it, every new bay went to whoever lives on land.
+const fishMet=(s=state)=>s.known.filter(isFish).length,fishWaits=()=>state.tanks.some(t=>t.water===1)?null:carried().find(p=>isFish(p.kind))||null;
+// Where it could go: an empty tank, then a bay without a tank. A tank that is half built for somebody else is left alone.
+function fishHome(){
+ let p=fishWaits();if(!p||firstShop())return null;
+ let bare=state.tanks.findIndex(t=>!large(t)&&!t.sun&&!t.pet&&!t.gone&&!t.plan&&!t.egg&&!t.cells.some(a=>a.o||a.g)),who=p.name||'Your '+p.kind.toLowerCase(),bay=smallTanks().length;
+ if(bare>=0)return {p,s:who+' needs a water tank. '+bayName(bare)+' is empty.',go:()=>{changeView('home',bare);openWaterTank()}};
+ if(bay<state.slots)return {p,s:who+' needs a water tank. Bay '+(bay+1)+' has room.',go:()=>openBay(bay)};
+ return null
+}
 const fishSteps=[['waterTank','Fill an empty tank with water. It costs '+WATERTANK+' coins.'],['fishTrap','Buy a fish trap. Set it at any spot on the map with a fish sign.'],['pondweed','Plant weed and lay sand, gravel or stones, then move your fish in.']];
 // Follows the player from the first news to the first catch, one thing at a time.
 function toFish(){mapSide=0;mapFish=true;spotID=2;if(state.wild.traps[FISHTRAP])trapID=FISHTRAP;openMap()}
 function openFishNews(){wildStock().fish=true;show('fishnews')}
 function fishTip(){
+ let home=state.guide&&fishHome();if(home)return [[home.s+' Tap here.',home.go]];
  if(!state.guide||!state.menus&&!state.known.length||!settledIn()||!fishOpen()||!noFishYet())return [];
  let owned=state.wild?.traps[FISHTRAP],wet=state.tanks.some(t=>t.water===1&&!t.salt);if(state.wild?.set&&state.wild.set.trap===FISHTRAP)return [];
  if(owned)return [['Your fish trap is ready to use. Tap here to set it at the Brook.',toFish]];

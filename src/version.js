@@ -1,7 +1,11 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 const CHANGES=[
+ ['1.2.1','Room for a fish',[
+  'Find two kinds of fish and bay 4 can be opened. A Best friend still works too.',
+  'If a fish is waiting, a new bay now offers a water tank.',
+  'Your keeper and the Today board will remind you about a fish with no home.']],
  ['1.2.0','News from the wild',[
   'Critters you have set free now send a picture of their new life from time to time.',
   'Each old friend has three to come: a home, a season outdoors and a family.',
