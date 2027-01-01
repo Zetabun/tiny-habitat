@@ -8,7 +8,7 @@ function findWait(n=now()){let b=state.season;return !b?.at||b.at>n?0:max(0,FIND
 function seasonFind(n=now()){
  if(!seasonOpen())return null;
  let s=seasonOf(n),id=[0,1,2,3].map(i=>s*4+i).find(i=>!state.season?.got.includes(i));if(id==null||findWait(n))return null;
- let open=openAreas(),spots=sites.map((_,i)=>i).filter(i=>!wetSpot(i)&&!spotShut(i,open)),r=rng((new Date(n).getFullYear()*16+id)*7919);r(9);return {id,spot:spots[r(spots.length)]}
+ let open=openAreas(),spots=sites.map((_,i)=>i).filter(i=>!farSide(i)&&!spotShut(i,open)),r=rng((new Date(n).getFullYear()*16+id)*7919);r(9);return {id,spot:spots[r(spots.length)]}
 }
 function takeFind(){
  let q=seasonFind();if(!q)return;let b=seasonBook();

@@ -10,6 +10,8 @@ const tankSets={
  orchard:['Old orchard','soil',['grass','windfall','applebox'],'Fallen apples in long grass, and a box to hide in.'],
  moor:['Heather moor','soil',['heather','branch','cobbles'],'Purple heather on a high and stony hill.'],
  cove:['Seaside cove','sand',['thrift','kelp','castle'],'Cliff flowers, seaweed and a grand sandcastle.'],
+ copse:['Hazel copse','soil',['bluebell','honeysuckle','hazel'],'Bluebells under the hazel, and a climber in flower.'],
+ deadwood:['Beetle bank','bark',['shroom','stump','rotlog'],'Old wood left where it fell, for all who live in it.'],
  river:['Clear river','river',['crowfoot','duckweed','riverstones'],'White river flowers over a den of stones.'],
  forest:['Weed forest','weeds',['pondweed','milfoil','bigLog'],'Tall weeds that close over a sunken log.'],
  chalk:['Chalk stream','chalk',['crowfoot','starwort','oldJar'],'Bright water, green stars and an old jar.'],
@@ -22,9 +24,9 @@ const tankSets={
  beach:['Sandy bay','sandbay',['sealettuce','mussels','castle'],'A sandcastle that the sea came to visit.'],
  kelp:['Kelp forest','kelpwood',['kelp','dulse','rowboatWreck'],'A lost rowboat under a roof of golden weed.'],
  harbour:['Old harbour','harbour',['rope','coralweed','lobsterPot'],'Rope and a lost pot, where the boats tie up.']
-},setIds=keys(tankSets),SETLAND=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4;
-// Eight sets for land, eight for fresh water, and then the ones for seawater.
-const setGroup=k=>min(2,floor(setIds.indexOf(k)/SETLAND)),tankSide=t=>!t?.water?0:t.salt?2:1,setWet=k=>setGroup(k)>0,setPay=k=>SETPAY[+setWet(k)],setAt=k=>state.sets?.done[k],setCount=()=>setIds.filter(setAt).length;
+},setIds=keys(tankSets),SETLAND=10,SETWATER=8,SETGROUND=8,SETPAY=[20,30],SETPIECES=4;
+// Ten sets for land, eight for fresh water, and then the ones for seawater.
+const setGroup=k=>{let i=setIds.indexOf(k);return i<SETLAND?0:i<SETLAND+SETWATER?1:2},tankSide=t=>!t?.water?0:t.salt?2:1,setWet=k=>setGroup(k)>0,setPay=k=>SETPAY[+setWet(k)],setAt=k=>state.sets?.done[k],setCount=()=>setIds.filter(setAt).length;
 const setsReady=()=>settledIn()&&state.known.length>3,setsShut=()=>introOpen('sets')?'':state.known.length>3?'Tank sets open very soon':'Find 4 species first';
 // The ground or backdrop first, then the pieces, each with whether this tank has it.
 function setParts(t,k){
@@ -35,7 +37,7 @@ const setHas=(t,k)=>setParts(t,k).filter(a=>a[1]).length,setOf=t=>t?.pet?.name&&
 // Why a set cannot be made yet. Its pieces reach the shop with the places they come from.
 function setWhy(k){
  if(setAt(k))return '';if(setGroup(k)===2)return seaOpen()?'':'Rock pools come first';if(setWet(k))return fishOpen()?'':'Fish tanks come first. Find 6 species';
- let need=max(0,...tankSets[k][2].map(o=>arrivals[o]||0));return openAreas()>need?'':need===1?'Opens with the '+areas[1].name:'Opens with the '+areas[need].name
+ let need=max(0,...tankSets[k][2].map(o=>arrived(o)?0:arrivals[o]));return need?'Opens with the '+areas[need].name:''
 }
 // The tank to talk about: the one in view if it can take the set, or the one that is closest to it.
 function setTank(k){
@@ -83,14 +85,14 @@ function openSets(side=tankSide(tank())){setHalf=side;show('sets')}
 function openSet(k){let why=setsShut()||setWhy(k);if(why)return notify(why);setPick=k;setHalf=setGroup(k);show('tankset')}
 function setsView(){
  if(setsShut())return show('menu');
- let y=hubBox(326,'Tank sets'),x=X-85,ids=setIds.slice(setHalf*SETLAND,(setHalf+1)*SETLAND);
+ let y=hubBox(326,'Tank sets'),x=X-85,ids=setIds.filter(k=>setGroup(k)===setHalf),step=ids.length>8?41:52,up=(52-step)/2|0;
  txt(setCount()+' of '+setIds.length+' plaques',x+2,y+1,'j','left');txt(SETPAY[+!!setHalf]+' coins each',X+83,y+1,'c','right');
  ids.forEach((k,i)=>{
-  let u=x+i%2*86,v=y+13+floor(i/2)*52,why=setWhy(k),won=setAt(k),n=why?0:setHas(setTank(k),k);frame(u,v,84,50,won?'y':why?'p':'w',won?'j':'d',won?'m':'g');
-  if(why)menuLock(setIcon(k),u+42,v+16);else{spr(setIcon(k),u+42,v+16);if(won)spr('ribbon',u+12,v+13)}
-  txt(tankSets[k][0],u+42,v+28,why?'c':won?'j':'b');
-  if(!why)for(let j=0;j<SETPIECES;j++){rect(u+24+j*9,v+39,8,5,'b');rect(u+25+j*9,v+40,6,3,j<n?'l':'p')}else txt('Locked',u+42,v+38,'c');
-  hit(tankSets[k][0],u,v,84,50,()=>openSet(k))
+  let u=x+i%2*86,v=y+13+floor(i/2)*step,why=setWhy(k),won=setAt(k),n=why?0:setHas(setTank(k),k);frame(u,v,84,step-2,won?'y':why?'p':'w',won?'j':'d',won?'m':'g');
+  if(why)menuLock(setIcon(k),u+42,v+16-up);else{spr(setIcon(k),u+42,v+16-up);if(won)spr('ribbon',u+12,v+13)}
+  txt(tankSets[k][0],u+42,v+(up?20:28),why?'c':won?'j':'b');
+  if(!why)for(let j=0;j<SETPIECES;j++){rect(u+24+j*9,v+(up?31:39),8,5,'b');rect(u+25+j*9,v+(up?32:40),6,3,j<n?'l':'p')}else txt('Locked',u+42,v+(up?29:38),'c');
+  hit(tankSets[k][0],u,v,84,step-2,()=>openSet(k))
  });
  if(setHalf===2)textBlock('These four are for seawater tanks. Their backdrops are under Views, in the shop.',X,y+134,160,'c');
  ['Land','Water','Sea'].forEach((s,i)=>{btn(s,x+i*43,y+224,41,27,()=>setHalf=i,setHalf===i?'green':'gold');hits.at(-1).label=s+' sets'});btn('Done',x+129,y+224,41,27,()=>hasBack()?goBack():dismiss(),'gold')

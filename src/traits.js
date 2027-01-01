@@ -8,7 +8,7 @@ const rating=p=>clamp(round([0,1,2,3,4].reduce((n,i)=>n+statOf(p,i),0)/9),1,5);
 const any=list=>list[floor(Math.random()*list.length)];
 // The whole critter is decided when the trap is set, so reloading cannot change a catch.
 function rollCritter(kind,moonlit=MOONLIT){
- let grown=Math.random()<.45,breed=rollBreed(kind);
+ let grown=Math.random()<.45||kind==='Stag beetle',breed=rollBreed(kind);
  return {kind,...(breed&&{breed}),gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),look:rollLook(kind),moonlit:Math.random()<moonlit,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
 }
 // Is somebody of this species, at home or in the carrier, still without a partner?

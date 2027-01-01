@@ -57,6 +57,8 @@ function run(){
  if(kind==='Newt'){delete t.cells[11].o;obj(13,'reeds',1)}
  if(kind==='Firefly'){obj(13,'reeds',1);obj(14,'reeds',1);obj(16,'moss',1);obj(17,'moss',1)}
  if(kind==='Field mouse')obj(13,'seeds');
+ if(kind==='Stag beetle'){obj(13,'rotlog');obj(14,'rotlog');obj(16,'stump');obj(17,'shroom')}
+ if(kind==='Hazel dormouse'){obj(13,'hazel',1);obj(14,'honeysuckle',1);obj(16,'hazel',1);obj(17,'berry',1);obj(18,'branch');obj(19,'bluebell',1)}
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}
  if(kind==='Moss sprite')for(let i of [13,14,16,17,18])obj(i,'moss');
  if(kind==='Earthworm'){obj(13,'moss',1);obj(14,'leaves',1)}

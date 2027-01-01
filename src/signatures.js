@@ -48,6 +48,8 @@ const signatures={
  Starfish:{name:'Opens a mussel',at:['mussels'],hint:'Give it a mussel bed for its supper.',fact:'Hundreds of tiny tube feet pull the shell apart, bit by bit.'},
  Lumpsucker:{name:'Holds on in a storm',at:['rock'],hint:'Give it a rock to hold on to.',fact:'Its belly fins make a sucker, so waves cannot wash it away.'},
  Seahorse:{name:'Changes colour',at:['wrack','kelp','dulse','sealettuce'],hint:'Give it seaweed to hide in.',fact:'It can match the weed around it, so it is very hard to spot.'},
+ 'Stag beetle':{name:'Laps up tree sap',at:['rotlog','log','stump'],hint:'Give it a rotting log, a log or a stump.',fact:'A grown one cannot chew. It drinks with a feathery orange tongue.'},
+ 'Hazel dormouse':{name:'Opens a hazelnut',at:['hazel','branch'],hint:'Give it a hazel or a branch.',fact:'It turns the nut as it gnaws, and leaves a smooth round hole.'},
  'Ninespine stickleback':{name:'Fans the eggs',only:'Male',at:weedBed,hint:'Only males do this. Give him a water plant.',fact:'He beats his fins to send fresh water over the eggs.'},
  'Greek stickleback':{name:'Melts into the weed',at:weedBed,hint:'Give it a water plant to hide in.',fact:'It stays among the plants and is hardly ever seen in the open.'},
  'Brook stickleback':{name:'Dives into the bed',at:['sand'],hint:'Leave some sand clear for it.',fact:'It can wriggle into soft mud and stay there for half an hour.'},
@@ -58,7 +60,7 @@ const signatures={
  'Mottled sculpin':{name:'Turns upside down',only:'Female',at:['riverstones','slab','driftwood'],hint:'Only females do this. Give her den stones or a slab.',fact:'She flips over to stick her eggs to the roof of the nest.'},
  'Lez bullhead':{name:'Stands its ground',hint:'It needs nothing special. Watch it when it is awake.',fact:'It guards a small patch of river and chases others away.'}
 };
-const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13};
+const signatureOf=p=>p&&signatures[idOf(p)]||null,signUp={cork:16,log:18,driftwood:13,stump:14,cobbles:15,rock:20,slab:12,ivy:4,berry:4,heather:4,branch:4,nettle:14,flower:12,thrift:12,clover:12,thyme:13,parsley:13,rotlog:13,hazel:12};
 // A habit's own name, or one of the two that every kind shares.
 const actName=(p,a)=>a===2?signatureOf(p)?.name:profileOf(p.kind).acts[a];
 const canSign=p=>!!signatureOf(p)&&[undefined,p.gender].includes(signatureOf(p).only)&&p.food>=35&&p.drink>=25&&(idOf(p)!=='Moor frog'||!p.moonlit&&tintId(p)==='Moor frog');

@@ -104,6 +104,10 @@ art('Lumpsucker','.......kkkkkk......... ......kekekeekk....... ....kkegegegegek
 art('Seahorse','.....kk.k..... ....kgkkgk.... ...kfeefeekkk. ...keewwefeeek ..kgeewkeekkkk .kfeeefeek.... ..kkefeek..... .kgeeffek..... .kgeeffffk.... kyykeffggk.... kymkeeffffk... kyykeefgggk... .kk.keefffk... ...kgeeggk.... ...kgeek...... ....keek.kkk.. ....kfek.kefk. .....kfekkkek. .....kkfeeek.. .......kkkk...');
 art('Seahorse beat','.....kk.k..... ....kgkkgk.... ...kfeefeekkk. ...keewwefeeek ..kgeewkeekkkk .kfeeefeek.... ..kkefeek..... .kgeeffek..... .kgeeffffk.... .kykeffggk.... .kmkeeffffk... .kykeefgggk... .kk.keefffk... ...kgeeggk.... ...kgeek...... ....keek.kkk.. ....kfek.kefk. .....kfekkkek. .....kkfeeek.. .......kkkk...');
 art('Eel','...............kkkk... ..............kjjjjk.. ......kkkk...kjllljjk. .....kjjjjkkkjllljkwjk ....kjlllljjkjlljjkkjk .k.kjllyyllljjlllyyyyk kjkkjlykkyjlllllyykkk. kjjjllyk.kyjllllyk.... .kjjlyk...kyyyyyk..... ..kyyk.....kkkkk...... ...kk.................');
+art('Stag beetle','..............kk...kk. .............kgk...kgk .............kfkk.kkfk ....kkkkkk...kffk.kffk ..kkgggffekkkkefkkkfek .kggffffeekeddkeekkek. kgffffeeeekedddkeekeek kffeeeeeeekeddbbkkkkk. kfeeeeeeddkeddbbbwkck. kkddddddddkdddbbbkkbck .kkkkkkkkkkkddbbbbbbk. ..kckkck..kkkkkkkkkk.. .kck.kck..kck..kck.... .kk...kk..kk...kk.....');
+art('Stag beetle grub','....kkkkkk...... ..kkhwwhhhkk.... .khwhhDhhDhhk... .kwhhDhhDhhDhk.. khhDhhDkkkhhDhk. khDhhDk...khhhk. khhDhhk....khDk. .kDhhDhkkk.khhk. .khhDhhhkek.khk. ..kkhhDhfeek.k.. ....kkkkkckk....');
+art('Hazel dormouse','............kkk.kk.... ...........kiikkiik... ..kk....kkkkifkffikk.. .kgfk.kkffffffffffffk. kgfekkgfffffffffwkkffk kfeekgffffeeefffkkkffi kfeekfffeeeeeffgkkkghk kfeekffeeeeeeeffgghhk. kgfekfeeeeeeeefghhkk.. .kfekkeeeddeeehhhk.... .kgfekkedddhhhhhhhk... ..kffekkkkhhhhhkkpk... ...kkkkpppkkkpppkk.... ......kkkk..kkkk......');
+art('Hazel dormouse curled','.....kkkkkkk..... ...kkgfffffgkk... ..kgffffffffffk.. .kgffffeeffffffk. .kfffeeeeefffffk. kgffeeeeeeeffkikk kffeeeeeeeefkiikk kffeeeddeeeffkkfk kfeeeddddefgfffhk kfeedkkkkkgkkffhk .kedkgfgfgfgkhhk. .kddkfefefefgkhk. ..kdkkefefefekk.. ...kkkkkkkkkkk...');
 art('shrimp','.....kkkk.. ..kkkiiwkk. .kiiipiikk. kiopopopk.. kik.k.k.k.. .kk........');
 art('willow','....kkkkk.... ..kklmmllkk.. .klmllmllmlk. klllmllllljlk kljlljlljlljk kjljkljdkjljk kjkjkkedkjkjk .kjk.kdk.kjk. ..k..kdk..k.. ....kddck.... .....kkk.....');
 art('rowboat','...........kk.. .........kkek.. ...kk..kkek.... kkkkekkkekkkkkk kfeeeeeeeeeeefk kdkkddddddkkdck .kdkkkkkkkkkck. ..kddcdcdcdck.. ...kkkkkkkkk...');
@@ -145,7 +149,9 @@ const lids={
  'Shore crab beat':[[4,7,'ll'],[4,13,'ll'],[5,7,'kk'],[5,13,'kk']],
  'Beadlet anemone':[[9,6,'rr'],[9,12,'rr'],[10,6,'kk'],[10,12,'kk']],
  Shanny:[[4,18,'ee'],[5,17,'kk']],
- Starfish:[[8,8,'oo'],[8,12,'oo'],[9,8,'kk'],[9,12,'kk']],Lumpsucker:[[5,15,'ff'],[6,15,'fff'],[7,16,'kk']],Seahorse:[[4,6,'ee'],[5,6,'kk']]
+ Starfish:[[8,8,'oo'],[8,12,'oo'],[9,8,'kk'],[9,12,'kk']],Lumpsucker:[[5,15,'ff'],[6,15,'fff'],[7,16,'kk']],Seahorse:[[4,6,'ee'],[5,6,'kk']],
+ 'Stag beetle':[[8,16,'ckk']],'Stag beetle grub':[[8,8,'kk']],
+ 'Hazel dormouse':[[5,16,'fff'],[6,16,'fff'],[7,16,'kkk']]
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
@@ -282,7 +288,7 @@ kDCkkCDCBDCDCkDCDCDDk.
  for(let k of breeds.Butterfly)lids[k+' rest']=lids['Butterfly rest'];
 }
 // Natural colours, used until a coat replaces them.
-const tints={'Shore crab':{m:'#a9b354',l:'#7a8f3e',j:'#4c6532',y:'#d9d98a'},Shanny:{d:'#57583a',e:'#8b8450',f:'#b7aa6a',g:'#e3d9a2'},Starfish:{o:'#ee8a4a',e:'#c4612f',f:'#f7ab6a',g:'#ffd09a',h:'#fff0d2'},Lumpsucker:{f:'#5f7fa8',g:'#86a5c4',e:'#3f5a82',c:'#c4502f',i:'#e8804a'},Seahorse:{e:'#8f7440',f:'#c4a45a',g:'#ecd68e',y:'#cfe07a',m:'#9fb95a'},'Arctic char':{j:'#23554a',l:'#399982'},Eel:{j:'#23554a',l:'#399982',y:'#fff1b2'},Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
+const tints={'Stag beetle':{d:'#4f2230',e:'#82342f',f:'#b0512f',g:'#e08c52'},'Hazel dormouse':{d:'#a8602a',e:'#d68a3a',f:'#efb25c',g:'#ffdc94'},'Shore crab':{m:'#a9b354',l:'#7a8f3e',j:'#4c6532',y:'#d9d98a'},Shanny:{d:'#57583a',e:'#8b8450',f:'#b7aa6a',g:'#e3d9a2'},Starfish:{o:'#ee8a4a',e:'#c4612f',f:'#f7ab6a',g:'#ffd09a',h:'#fff0d2'},Lumpsucker:{f:'#5f7fa8',g:'#86a5c4',e:'#3f5a82',c:'#c4502f',i:'#e8804a'},Seahorse:{e:'#8f7440',f:'#c4a45a',g:'#ecd68e',y:'#cfe07a',m:'#9fb95a'},'Arctic char':{j:'#23554a',l:'#399982'},Eel:{j:'#23554a',l:'#399982',y:'#fff1b2'},Minnow:{d:'#7d6c45',e:'#b8a062',A:'#4a5568',f:'#d8c07c'},'Garden spider':{r:'#8a4a26',o:'#c87a3a',f:'#eab06a',A:'#7a4a30',B:'#a8683c'},'Wasp spider':{f:'#ffd23f',D:'#fff6d8',A:'#8a8694',B:'#c3bfc6'},'Zebra spider':{A:'#4b4757',D:'#f2ece2'},
  'Common lizard':{g:'#c9a06a',f:'#a3744a',e:'#825639',d:'#5d3b2c'},'Wall lizard':{g:'#d2c7a6',f:'#a59a7f',e:'#7d745f',d:'#514a42'},'Green lizard':{g:'#c6ee4e',f:'#84cf3c',e:'#4fa53a',d:'#2f7a3a'},
  'Small tortoiseshell':{e:'#c4452a',f:'#ff8a3a',g:'#ffd96b'},'Large blue':{e:'#3a6fc0',f:'#5fa8ea',g:'#a9dcff'},Swallowtail:{f:'#f2cf55',g:'#fff0a0'},
  'Pool frog':{y:'#d6d77e',m:'#a3a146',l:'#7c7d35',j:'#4c5227',g:'#f0ea96'},'Tree frog':{y:'#eaff8f',m:'#a9e83a',l:'#66bb35',j:'#3a8a3c'},'Moor frog':{y:'#c4f0ff',m:'#6fc0ee',l:'#4390cf',j:'#2a5f9e',d:'#4a5a86'},'Moor frog brown':{y:'#e6c79a',m:'#b98a5c',l:'#91653f',j:'#66442f',d:'#4e3128'},

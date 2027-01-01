@@ -29,21 +29,24 @@ const sites=[
  ['Willow bank','willow',[0,2,1],[]],
  ['Lily bay','lily',[1,0,2],[]],
  ['Stony shore','riverstones',[2,1,0],[]],
- ['Deep water','rowboat',[2,0,1],[]]
+ ['Deep water','rowboat',[2,0,1],[]],
+ ['Ancient oak','oakleaf',[0,2,1],[33,10,12,0]],
+ ['Hazel copse','hazel',[1,0,2],[34,10,6,3]],
+ ['Bluebell dell','bluebell',[2,0,1],[33,34,7,17]]
 ];
 // A fish trap only works where there is water, and only ever brings fish. The other traps never do.
 const FISHTRAP=3,fishPools={2:[20,21,22],5:[20,21],12:[27,28,29,30,31],13:[27,29,30,32],15:[21,22,26],16:[23,21],17:[23,20,26],18:[24,20,23],19:[25,21,23],20:[25,26]},fishPool=s=>fishPools[s]||[];
 // Who can come to a trap at a spot.
 const dwellers=(s,j)=>j===FISHTRAP?fishPool(s):sites[s][3],spotsFor=i=>sites.flatMap((q,s)=>q[3].includes(i)||fishPool(s).includes(i)?[s]:[]);
 // Three sites per area, in the same order as the traps that suit them. Append new areas so saved spots stay valid.
-const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:9,key:'heather'},{name:'Rocky shore',need:12,key:'shore'},{name:'River',need:8,key:'river'},{name:'Lake',need:11,key:'lake'}],areaOf=s=>floor(s/3);
-// The first five are on the land side of the map and open in order. The River and the Lake are on the water side, where only a fish trap works, and open by themselves.
-const LANDS=5,wetSpot=s=>areaOf(s)>=LANDS;
+const areas=[{name:'Forest',need:0},{name:'Wetland',need:4,key:'wetland'},{name:'Orchard',need:6,key:'orchard'},{name:'Heather hill',need:9,key:'heather'},{name:'Rocky shore',need:12,key:'shore'},{name:'River',need:8,key:'river'},{name:'Lake',need:11,key:'lake'},{name:'Old Wood',need:16,key:'oldwood'}],areaOf=s=>floor(s/3);
+// The first five are on the land side of the map and open in order. The River, the Lake and the Old Wood are on the far side and open by themselves. Only a fish trap works at the River and the Lake.
+const LANDS=5,OLDAREA=7,farSide=s=>areaOf(s)>=LANDS,wetSpot=s=>farSide(s)&&areaOf(s)<OLDAREA;
 // Heather hill is a name of its own, so it takes no "the".
 const placeName=i=>(areas[i].key==='heather'?'':'the ')+areas[i].name;
 // One weight per species, used by the pools in sites. The Moss sprite and Ember drake never come to a trap, so theirs are 0.
-const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6]];
-const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2]];
+const foodBias=[[5,5,1,4,1,1,3,1,1,3,3,1,1,2,4,1,1,2,0,0,1,1,1,1,3,1,1,2,1,2,1,1,1,6,4],[2,2,6,5,1,2,2,1,1,4,7,1,1,1,1,1,1,3,0,0,1,3,1,1,5,1,1,3,1,3,1,2,1,1,6],[1,1,2,1,7,7,1,2,5,1,1,7,6,6,5,7,8,1,0,0,5,5,6,6,2,5,4,6,5,6,6,5,6,1,2]];
+const trapBias=[[5,4,2,1,1,2,1,1,2,2,5,2,5,1,5,2,1,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,5,2],[1,2,5,5,2,2,2,1,1,5,4,1,2,6,3,2,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,2,5],[2,3,1,1,5,4,1,2,5,1,1,6,4,4,2,6,2,2,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,4,3],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,5,6,4,5,5,4,3,6,4,5,4,3,2,1,1]];
 
 // New stock follows the legacy fourteen slots. Icons double as miniature props.
 const furnishings={
@@ -123,9 +126,13 @@ const furnishings={
  coralweed:['Coral weed',13,{green:1,cover:1},'Pink, stiff and jointed, like a tiny coral. 1 greenery and 1 cover.'],
  rope:['Mooring rope',12,{cover:1},'Old rope from a harbour. Good for tails to hold. Adds 1 cover.'],
  lobsterPot:['Lobster pot',36,{cover:4},'Two tiles wide. A lost pot with a door at the front. Adds 4 cover.'],
- chest:['Treasure chest',28,{},'A water toy. The lid lifts, and out rush the bubbles.']
+ chest:['Treasure chest',28,{},'A water toy. The lid lifts, and out rush the bubbles.'],
+ rotlog:['Rotting log',16,{cover:2,moist:1},'Soft old wood with 2 cover and 1 moisture. Stag beetle grubs live in wood like this.'],
+ hazel:['Hazel',13,{green:2,cover:1},'A bush of many stems. Adds 2 greenery and 1 cover. Dormice love the nuts.'],
+ honeysuckle:['Honeysuckle',13,{green:2},'A climber with sweet flowers. Adds 2 greenery. Dormice weave nests from its bark.'],
+ bluebell:['Bluebells',10,{green:1},'A flower of old woods. Adds 1 greenery. About half of the world\'s bluebells are in the UK.']
 };
-const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
+const bigHomes=['bigLog','bigRoots','oldJar','temple','grotto','rowboatWreck','lobsterPot'],dens=[...keys(furnishings).slice(2,10),'applebox','rotlog','burrow','shell','castle','cork','riverstones','seashelf',...bigHomes],gardenPlants=['frond','hazel','honeysuckle','bluebell','berry','reeds','cactus','clover','shroom','heather','thrift','kelp','nettle','sage','thyme','parsley','cotton','ivy','pondweed','crowfoot','duckweed','hornwort','milfoil','waterlily','starwort','bistort','wrack','sealettuce','dulse','coralweed'];
 // What can go under water. waterOnly grows or belongs only there. The large hiding places are in hideouts.js.
 // Water plants rooted in the bed, and the ones that float. A fish that wants weed to hide in takes any from the bed.
 const weedBed=['pondweed','crowfoot','hornwort','milfoil','waterlily','starwort'],afloat=['duckweed','bistort'],weeds=c=>weedBed.reduce((n,k)=>n+c[k],0),floatPlants=c=>afloat.reduce((n,k)=>n+c[k],0),
@@ -228,7 +235,7 @@ art('boxTrap','.........kkk. ......kkkffk. ...kkkffeekk. kkkffeekkkk.. kffeekkbb
 // Ordering is stable for saves. The first three spots match the Forest map.
 const baitKinds=[
  {name:'Worms',young:'Young worm',adult:'Worm',icon:'worm',baby:'worm',tool:'Trowel',gear:'trowel',cost:5,base:'Soil',food:'Leaf litter',water:'Wet',minutes:60,eats:['Frog','Sand lizard','Hedgehog','Newt','Toad','Hermit crab','Axolotl','Stickleback','Perch','Crucian carp','Eel','Shore crab','Beadlet anemone','Shanny','Starfish','Lumpsucker'],hint:'Look in the soil around the log.'},
- {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird'],hint:'Check the new leaves for nymphs.'},
+ {name:'Aphids',young:'Aphid nymph',adult:'Aphid',icon:'aphid',baby:'aphid',tool:'Soft brush',gear:'softBrush',cost:6,base:'Compost',food:'Clover',water:'Misted',minutes:30,eats:['Ladybird','Hazel dormouse'],hint:'Check the new leaves for nymphs.'},
  {name:'Flies',young:'Fly larva',adult:'Fly',icon:'blueFly',baby:'larva',tool:'Dip net',gear:'dipNet',cost:8,base:'Coir',food:'Fruit',water:'Damp',minutes:45,eats:['Frog','Sand lizard','Toad','Spider','Gecko','Scorpion','Stickleback','Minnow','Bullhead','Perch','Crucian carp','Arctic char'],hint:'Watch for larvae in the shallows.'}
 ];
 const baitCapacity=6,moistSpan=6*3600000,spawnPeriod=8500;
@@ -273,3 +280,10 @@ Object.assign(stock,{
  gravel:['Gravel',10,6,'Four tiles take off 2°C. Water drains away.'],
  bark:['Bark chips',10,6,'Every three tiles add 1 cover. Water drains away.']
 });
+// ---- From the Old Wood.
+art('rotlog','.....kkkk......... ..kkkmymlkkkkkkk.. .kffkklmlkfeeeeekk kfeefkkkkeeddeedck kedgefkedddkkddcck kdgkgdkddcddddccck kdefgdkcddckkkcdck kcdddkkdccchhgkccb kkcckkccckkkkkkcbk .kkkkbcckhggfkccbk .kmlkkbbkkkkkkbbk. kmlmkkkkkkkkkkkkk. kkkk..............');
+art('hazel','...kkkk.kkk.. .kkmyylkmylk. kmyllljkllmyk kllfgkkklllk. kkkekjkmylkkk kmyykkmyllmyk kllljkkllfgjk .kkjkkdkkkek. ..kkckdkckk.. ....kcdck.... ....kcdck.... .....kcdk.... ....kkkkkk...');
+art('honeysuckle','....kk...kkk. .kkkGk.kkhhk. kmykGhkhkwhkk kllkhwwwkkhgk .kkkkhhkkmkk. ..kmyykklylk. .kFkllkjkllkk khFGkkjkkkkhG kwhwhkjkmykwh .khhkkjkyllkk ..kkmykjkklk. .kmyllkjjkk.. .kllkkjkk.... ..kkkjjjkk...');
+art('bluebell','.....kkk.... ...kkjjjkk.. ..kJkjkjkJk. .kJIkkjkkIJk .kIIk.kjkIIk kJIkk.kjkkJk kIIkkkjkkJIk kkJkJkjk.kkk ..kkIkjkkk.. .kkk.kjkmlk. kmmlkkjkmllk .kklmkkmlkk. ...kkmlkk... ....kkkk....');
+art('hazelnut','....kkk.... ..kkmymkk.. .kmylmlymk. kmlkmlmklmk .kkfffffkk. .kfggfffek. .kggfffeek. .kfgffeeek. ..kffeeek.. ...kkeek... .....k.....');
+art('sapDrop','....k.... ...kgk... ...kfk... ..kgffk.. ..kfffk.. .kgffffk. .kwfffek. .kgfffek. ..kfeek.. ...kkk...');

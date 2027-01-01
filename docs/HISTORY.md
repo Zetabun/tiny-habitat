@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 101 · The Old Wood
+
+Players in the two-week check knew 11 to 30 of 33 species, so most had run out of new places. This one opens late, on land, and both of its animals use the below-ground and climbing work of earlier phases.
+
+- **Area 7, `OLDAREA`, opens at 16 species** whether or not fish are open, just after the Deep wood (14) and bay 6 (15). It is on the second side of the map, so the order of the saved spots stays as it was. `LANDS` still marks where that side begins: `farSide` is true for everything on it, `wetSpot` only for the river, lake and sea. The Deep wood keeps its own rule.
+- Spots 21 to 23 (`oldoak`, `copse`, `dell`) and the banner are in `old-wood.js`, with the actions of the two newcomers in `woodActs`.
+- **Stag beetle.** A baby or young one is a white grub (`isGrub`, `grubArt`). Grubs live inside wood, so a trap only ever holds a grown one (`rollCritter`). It uses the burrow pages.
+- **Hazel dormouse.** Asleep it uses its own sprite, `Hazel dormouse curled`.
+- Four pieces come with the area: rotting log, hazel, honeysuckle and bluebells. `arrived` decides what the shop may sell, because this area does not open in the same line as the first five.
+- Two land sets, Hazel copse and Beetle bank. The Moonlit album is seven across since this version, because its buttons had covered the newcomers. The halves of the sets page are no longer the same length, so use `setGroup`, never a division.
+
+Sources. Official status: GB Red List dataset of June 2026, JNCC (stag beetle least concern 2016, hazel dormouse vulnerable 2018). Stag beetle size, grub years, cocoon in the soil, sap and soft fruit, flight and logs: PTES, Natural History Museum, Woodland Trust. Its British trend: JNCC habitats report of 2019. Where it lives: Harvey and others 2011, Insect Conservation and Diversity 4. Dormouse size, tail and food: Mammal Society, PTES, Wildlife Online. Its nest, round hole in the nut and long sleep: PTES, Woodland Trust. Down 70% since 2000 and releases since 1993: PTES. About half of the world's bluebells are in the UK: Woodland Trust, Plantlife.
+
 ## Phase 100 · Little wishes
 
 Homes were built once and then only looked after. A wish gives a reason to look at one critter again, and to change something small for it.

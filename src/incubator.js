@@ -127,13 +127,13 @@ function basketView(){
  let n=w.eggs[k]||0,full=!!t.pet;
  txt(bayName()+'   /   '+(e?'Incubating':full?'Occupied':'Empty'),X,y+3,'c');
  if(!e){
- kinds.forEach((a,i)=>{
- if(isFish(a))return;
- let x=X-85+i%10*17,v=y+13+floor(i/10)*26;
- frame(x,v,17,25,i===eggID?'y':'w',i===eggID?'j':'d','g');
- if(w.eggs[a])eggArt(a,x+8,v+8);else spr('shellEgg',x+8,v+11,1,false,{g:'B',w:'C',h:'D',f:'A'});
- if(w.eggs[a])txt(w.eggs[a],x+8,v+15,'b');
- hit(a+' eggs',x,v,17,25,()=>eggID=i)
+ // Two rows of twelve. Fish lay no eggs here, so the place of each is counted without them.
+ kinds.filter(k=>!isFish(k)).forEach((a,at)=>{
+ let i=kinds.indexOf(a),x=X-84+at%12*14,v=y+13+floor(at/12)*26;
+ frame(x,v,14,25,i===eggID?'y':'w',i===eggID?'j':'d','g');
+ if(w.eggs[a])eggArt(a,x+7,v+8);else spr('shellEgg',x+7,v+11,1,false,{g:'B',w:'C',h:'D',f:'A'});
+ if(w.eggs[a])txt(w.eggs[a],x+7,v+15,'b');
+ hit(a+' eggs',x,v,14,25,()=>eggID=i)
  });
  }else{
  let pct=floor(100*e.ms/HATCH);

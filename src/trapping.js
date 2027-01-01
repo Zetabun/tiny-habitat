@@ -16,13 +16,13 @@ function wildStock(){return state.wild??={traps:[false,false,false],bait:[0,0,0]
 // Areas open as species are found. Visiting one, or leaving a trap there, keeps it open.
 function openAreas(){
  let w=state.wild,i=LANDS-1;
- while(i&&!(state.known.length>=areas[i].need||(state.far||0)>=i||w?.[areas[i].key]||w?.set?.spot>=i*3&&!wetSpot(w.set.spot)))i--;
+ while(i&&!(state.known.length>=areas[i].need||(state.far||0)>=i||w?.[areas[i].key]||w?.set?.spot>=i*3&&!farSide(w.set.spot)))i--;
  return i+1
 }
-// The River and the Lake need somebody who can keep fish, and enough species of any kind.
+// The River and the Lake need somebody who can keep fish. All three places on the far side need enough species of any kind.
 function areaOpen(i,open=openAreas()){
  if(i<LANDS)return i<open;
- let w=state.wild;return fishOpen()&&state.known.length>=areas[i].need||!!w?.[areas[i].key]||w?.set!=null&&areaOf(w.set.spot)===i
+ let w=state.wild;return (i===OLDAREA||fishOpen())&&state.known.length>=areas[i].need||!!w?.[areas[i].key]||w?.set!=null&&areaOf(w.set.spot)===i
 }
 // The first open area nobody has visited yet, or 0.
 function newArea(){let open=openAreas();return max(0,areas.findIndex((a,i)=>i&&areaOpen(i,open)&&!state.wild?.[a.key]))}
@@ -47,7 +47,7 @@ function buyGear(i,isBait){
 }
 // One spot has fresh tracks each day. The same day gives every trip the same tracks.
 function freshTracks(n=now()){
- let r=rng([...dateKey(n)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),s=r(openAreas()*3),pool=sites[s][3];r();
+ let r=rng([...dateKey(n)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),open=openAreas(),spots=sites.map((_,i)=>i).filter(i=>!wetSpot(i)&&areaOpen(areaOf(i),open)),s=spots[r(spots.length)],pool=sites[s][3];r();
  return {spot:s,kind:kinds[pool[r(pool.length)]]}
 }
 // ---- Tides. The moon raises the sea twice in each lunar day, and pulls hardest when it is new or full.

@@ -39,11 +39,13 @@ function run(){
  case 'Earthworm':add(t,'soil',0,1,2,3,4,5);add(t,'leaves',0);add(t,'water',0,1,2,3,4,5);add(t,'moss',1,2);break;
  case 'Moss sprite':add(t,'moss',0,1,2,3,4,5);add(t,'log',16);break;
  case 'Ember drake':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);add(t,'slab',16);break;
+ case 'Stag beetle':add(t,'soil',0,1,2,3);add(t,'rotlog',0,1);break;
+ case 'Hazel dormouse':add(t,'soil',0,1,2);add(t,'hazel',0,1);add(t,'honeysuckle',2);add(t,'branch',5);add(t,'twigs',6);break;
  case 'Scorpion':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'rock',1,5);break;
  case 'Sand lizard':add(t,'sand',0,1,2,3);add(t,'lamp',0);add(t,'cave',1);break
  }}
  let t=fresh();state.known=['Woodlouse'];tap('Explore');tap('Wildlife map');
- let land=sites.filter((_,i)=>!wetSpot(i)),names=land.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ','')));assert.equal(hex.length,land.length);
+ let land=sites.filter((_,i)=>!farSide(i)),names=land.map(a=>a[0]),hex=hits.filter(h=>names.includes(h.label.replace('Locked ','')));assert.equal(hex.length,land.length);
  assert.equal(hex.filter(h=>h.label.startsWith('Locked')).length,land.length-3);
  for(let a of hex)for(let b of hex)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' overlaps '+b.label);
  for(let x of hex){tap(x.label);assert.equal(panel,'wild');assert(!x.label.startsWith('Locked')||spotID<3)}
@@ -97,7 +99,7 @@ function run(){
  assert.equal(state.wild.eggs.Woodlouse,1);assert(!tank().egg);assert.equal(state.coins,500);
  console.log('Species checks, occupied bays, incubation, evaporation, paused growth, safe refunds and unique hatching passed');
  for(let k of keys(furnishings)){
- t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:newPieces[k]?18:16),k);
+ t=fresh();assert(sprites[k]&&Math.max(...sprites[k].map(r=>r.length))<=(bigHomes.includes(k)||k==='claypipe'?21:newPieces[k]||k==='rotlog'?18:16),k);
  let at=18;if(waterOnly.includes(k)){t.water=1;if(seaOnly.includes(k))t.salt=true;at=afloat.includes(k)?3:43}state.xp=starXP(999);add(t,k,at);assert.equal(t.cells[at].o,k);assert(valid(copy(state)));draw();examine(t,at);layout();dismiss();
  let a=stats(t),before=stats(newTank(n));
  for(let [stat,count] of Object.entries(furnishings[k][2]))assert.equal(a[stat],before[stat]+count);

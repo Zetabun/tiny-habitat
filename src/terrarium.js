@@ -3,7 +3,7 @@
 // a.turf is the ground cover on an empty tile and a.lush its hours of growth. a.age counts damp hours of wood and stone, a.grey dry ones.
 const turfNames={grass:'Young grass',moss:'Moss',clover:'Clover',fern:'Little ferns',crust:'Living crust',weed:'Water weed shoots',float:'Floating leaves',star:'Starwort carpet'},turfKinds=keys(turfNames),
 turfFrom={grass:'grass',moss:'moss',clover:'clover',frond:'fern',pondweed:'weed',crowfoot:'weed',hornwort:'weed',milfoil:'weed',starwort:'star',duckweed:'float'},
-woody=['log','twigs','branch','stump','driftwood','applebox','cork','burrow','bigLog','bigRoots','rowboatWreck'],stony=['rock','slab','oldwall','cobbles','cave','arch','pot','riverstones','temple','grotto','oldJar'],
+woody=['log','rotlog','twigs','branch','stump','driftwood','applebox','cork','burrow','bigLog','bigRoots','rowboatWreck'],stony=['rock','slab','oldwall','cobbles','cave','arch','pot','riverstones','temple','grotto','oldJar'],
 FULLTURF=72,OLDWOOD=240,DRYWOOD=120,ageSteps=[24,72,168],SETTLED=25,EASE=.35,albumDays=[0,1,3,7,14,30,60,120,240];
 const ages=k=>woody.includes(k)||stony.includes(k),ageStep=a=>ageSteps.filter(h=>(a.age||0)>=h).length,covered=a=>!!a.turf&&a.lush>=36;
 const tankStyle=(t,c)=>t.water?'water':c.sand+c.gravel>=4&&c.moist<=3?'dry':'damp';

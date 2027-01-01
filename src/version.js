@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 const CHANGES=[
+ ['1.1.0','The Old Wood',[
+  'Find 16 species and the Old Wood opens, with an ancient oak to visit.',
+  'Two newcomers live there: the stag beetle and the hazel dormouse.',
+  'Young stag beetles are white grubs. Dormice curl up tight to sleep.',
+  'New: rotting log, hazel, honeysuckle, bluebells and two tank sets.']],
  ['1.0.0','Little wishes',[
   'Now and then a critter wishes for one small thing. Look for a thought bubble.',
   'Guess what it wants, or ask for a hint. A wish never runs out.',

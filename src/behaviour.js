@@ -34,7 +34,9 @@ const profiles={
  Shanny:{home:['seashelf','rock','barnacles'],haunt:'seashelf',pace:7,mode:'rest',acts:['Propped on its fins','Looking about'],game:'Ledge dash',style:'path',token:'seashelf'},
  Starfish:{home:['mussels','barnacles','rock'],haunt:'mussels',pace:13,mode:'rest',acts:['Curling an arm','Feeling its way'],game:'Star steps',style:'memory',token:'mussels'},
  Lumpsucker:{home:['rock','kelp','seashelf'],haunt:'rock',pace:8,mode:'rest',acts:['Holding on tight','Puffing its cheeks'],game:'Hold tight',style:'sequence',token:'rock'},
- Seahorse:{home:['rope','wrack','kelp','dulse','sealettuce'],haunt:'rope',pace:9,mode:'swim',acts:['Bowing its head','Swaying with the weed'],game:'Shrimp sip',style:'catch',token:'shrimp'}
+ Seahorse:{home:['rope','wrack','kelp','dulse','sealettuce'],haunt:'rope',pace:9,mode:'swim',acts:['Bowing its head','Swaying with the weed'],game:'Shrimp sip',style:'catch',token:'shrimp'},
+ 'Stag beetle':{nocturnal:true,home:['rotlog','leaves','log'],haunt:'rotlog',pace:7,mode:'walk',acts:['Jaws up','Taking off'],game:'Sap hunt',style:'memory',token:'rotlog'},
+ 'Hazel dormouse':{nocturnal:true,home:['hazel','honeysuckle','branch'],haunt:'hazel',pace:4.5,mode:'dash',acts:['Climbing the hazel','Sniffing a flower'],game:'Nut run',style:'path',token:'hazelnut'}
 };
 const traits={
  Timid:[.84,'Hides when the glass is tapped.'],
@@ -111,9 +113,9 @@ function roam(t,close=true){
  else if(idOf(p)==='Tree frog'&&signTurn(s+1,p)&&canSign(p)){let f=min(1,sin(Math.PI*u)*1.25);x+=((seed%2?A.l+16:A.l+A.w-16)-x)*f;y+=(A.top+17-y)*f;if(f===1){action=2;sign=clamp((u-.3)/.4,0,1)}}
  else if(k==='Frog'&&to==='pond'&&u>.29&&u<.57)action=1;
  else if(flying&&q>0&&q<1)action=1;
- else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
+ else if(q===1&&(!flying||(k==='Firefly'?['reeds','moss','lily']:['flower','lily']).includes(to))&&(k!=='Woodlouse'||['log','twigs','leaves'].includes(to))&&(k!=='Sand lizard'||['lamp','sand','rock'].includes(to))&&(!['Field mouse','Toad','Spider','Hermit crab','Scorpion','Moss sprite','Ember drake','Stag beetle','Hazel dormouse'].includes(k)||to===pr.haunt||k==='Ember drake'&&to==='slab')&&k!=='Gecko')action=0;
  if(k==='Hedgehog'&&q===1&&s%4===3)action=1;
- if(['Field mouse','Toad','Spider','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
+ if(['Field mouse','Toad','Spider','Hermit crab','Scorpion','Earthworm','Moss sprite','Ember drake','Stag beetle','Hazel dormouse'].includes(k)&&q===1&&(s%4===3||action<0&&s%2))action=1;
  if(k==='Gecko'&&q===1&&(s%3!==1||p.food<35)&&(to===pr.haunt||s%4===3))action=1;
  if(k==='Newt'&&q===1&&to==='pond')action=1;
  if(k==='Axolotl')action=q===1?s%3===2?1:0:-1;

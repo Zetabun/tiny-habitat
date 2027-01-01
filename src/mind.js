@@ -198,7 +198,9 @@ const work={
  Shanny:['Barnacle picking','Barnacles beside a shelf','Nibbles the rocks clean and keeps the water clearer.','barnacles'],
  Starfish:['Mussel hunting','Mussels beside sand','Clears up old shells and keeps the water clearer.','mussels'],
  Lumpsucker:['Crumb catching','Kelp beside a rock','Snaps up crumbs from its rock and keeps the water clearer.','kelp'],
- Seahorse:['Shrimp sipping','Rope beside seaweed','Sips up drifting crumbs and keeps the water clearer.','rope']
+ Seahorse:['Shrimp sipping','Rope beside seaweed','Sips up drifting crumbs and keeps the water clearer.','rope'],
+ 'Stag beetle':['Clearing old wood','A rotting log on soil','Helps old wood turn to rich earth, which feeds a nearby plant.','rotlog'],
+ 'Hazel dormouse':['Carrying pollen','Hazel beside honeysuckle','Carries pollen, so the hazel and two nearby plants grow faster.','honeysuckle']
 };
 function projectTile(t,i,n,c){
  let a=t.cells[i];
@@ -223,6 +225,8 @@ function projectTile(t,i,n,c){
  case 'Moss sprite':return a.o==='moss';
  case 'Ember drake':return ['rock','slab'].includes(a.o)&&c.deg>=36;
  case 'Scorpion':return a.o==='rock'&&c.deg>=24;
+ case 'Stag beetle':return a.o==='rotlog'&&loamy(a);
+ case 'Hazel dormouse':return a.o==='hazel'&&neighbors(i,t).some(j=>t.cells[j].o==='honeysuckle');
  case 'Stickleback':return a.o==='pondweed';
  case 'Minnow':return weedBed.includes(a.o)||afloat.includes(a.o);
  case 'Shore crab':return a.o==='wrack'&&(a.g==='sand'||neighbors(i,t).some(j=>t.cells[j].g==='sand'));
@@ -333,6 +337,13 @@ function tend(t,p,end){
  case 'Moss sprite':{
  let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,3);t.soiling=max(0,(t.soiling||0)-1.5);enrich(a);near.forEach(enrich);
  text=near.length?'I sang to the plants around my moss.':'I combed my moss until it shone.';break
+ }
+ case 'Stag beetle':
+ t.soiling=max(0,(t.soiling||0)-1.5);a.boostUntil=end+HR;if(plant)enrich(plant);
+ text=plant?'I left rich earth around a plant.':'I cleared the crumbs from my log.';break;
+ case 'Hazel dormouse':{
+ let near=others.filter(b=>leafy(b)&&b.w!==2).slice(0,2);enrich(a);near.forEach(enrich);
+ text=near.length?'I carried pollen from flower to flower.':'I tidied the twigs in my hazel.';break
  }
  case 'Ember drake':
  t.soiling=max(0,(t.soiling||0)-3);a.boostUntil=end+HR;if(plant)enrich(plant);

@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.0.0 · Phase 100 · 31 December 2026
+Game version 1.1.0 · Phase 101 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -47,7 +47,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Help book | help-book | `helpBook` `openChapter` `bookTips` | Phase 95 | phase950 |
 | Toys on land, pages that introduce a part | land-toys introductions water-life | `landToys` `landMove` `landToyArt` `toysReady` `intros` | Phase 69 | phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
-| Map areas, Deep wood | supplies-data map trapping old-stories | `areas` `hexTile` `areaOpen` `fishPool` `seaAt` `deepWood` `taleTime` | Phase 49, Phase 24 | phase490 phase7 phase11 phase16 phase18 phase24 |
+| Map areas, Deep wood | supplies-data map trapping old-wood old-stories | `areas` `hexTile` `areaOpen` `deepWood` | Phase 101, Phase 49, Phase 24 | phase1010 phase490 phase7 phase11 phase16 phase18 phase24 |
 | Special habits | signatures fish-habits water-tank habits watching | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `growTree` `treeView` `passedRows` `claimLine` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30 | phase250 phase300 phase241 |

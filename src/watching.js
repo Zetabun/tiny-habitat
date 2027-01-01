@@ -11,6 +11,7 @@ function specialArt(t,m,x,z,s){
  if(m.action>=0&&scene==='home'&&!panel&&!tool&&!zoom&&p.name)observe(p,m.action);
  if(m.action===2){signArt(t,m,x,z,s);return true}
  if(isFish(k))return fishMoves(t,m,x,z,s);
+ if(woodActs[k]&&m.action>=0)return woodActs[k](t,m,x,z,s,d);
  if(k==='Newt'&&m.action===0){for(let j=0;j<3;j++){let h=round(3+2*sin(T*7+j));rect(x+d*(j*3-3)*s-1,z-5*s-h,2,h,j%2?'v':'t');rect(x+d*(j*3-3)*s-1,z-5*s-h-1,2,1,'u')}for(let j=0;j<2;j++)oval(x-d*(14+j*5+floor(T*4)%3)*s*.7,z+5*s,3,1,'#91fcff50')}
  if(k==='Newt'&&m.action===1){
  petSprite(p,x,z+sin(T*3),s,m.flip);
@@ -177,7 +178,9 @@ const speciesFacts={
  Shanny:['When the tide goes out I can wait under damp weed, breathing air.','I have no scales. I am smooth, and very good at squeezing under ledges.'],
  Starfish:['I walk on hundreds of tiny tube feet, very slowly.','If I lose an arm, I can grow a new one.'],
  Lumpsucker:['I am not much of a swimmer. I would rather hold on.','A father of my kind guards the eggs for weeks on end.'],
- Seahorse:['I hold on with my tail, so the sea cannot carry me off.','Dads of my kind carry the eggs. It is a very good system.']
+ Seahorse:['I hold on with my tail, so the sea cannot carry me off.','Dads of my kind carry the eggs. It is a very good system.'],
+ 'Stag beetle':['I rest in rotting wood by day and march about after dark.','I drink sap. My young are grubs, and they eat the wood.'],
+ 'Hazel dormouse':['I curl up tight all day, with my tail around me.','I eat flowers, then berries, then nuts. I love to climb.']
 };
 function lessons(t,p){
  let pr=profileOf(p.kind),f=speciesFacts[p.kind];

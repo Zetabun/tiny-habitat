@@ -16,7 +16,7 @@ const weekThemes={
  story:['Since 1997, volunteers have gone out to count the bats of Britain, at their roosts and on evening walks.','Thanks to them we know there is good news. Common pipistrelles have risen since 1999.'],
  home:'Turn off any outdoor lights you do not need. Bats like the dark.',piece:'owllamp'},
  bugs:{name:'Bug Hotel',lead:'Make room for the smallest neighbours.',icon:'wLadybird',pic:['cloud',2],who:'Minibeasts',boost:'Minibeasts come to traps twice as often.',
- likes:k=>['Woodlouse','Snail','Cricket','Ladybird','Firefly','Spider','Earthworm'].includes(baseOf(k)),
+ likes:k=>['Woodlouse','Snail','Cricket','Ladybird','Firefly','Spider','Earthworm','Stag beetle'].includes(baseOf(k)),
  steps:[['spot','Spot 4 wild minibeasts',SPOTGOAL,'wLadybird'],['shelter','Add 3 hiding places',3,'log'],['finds','Forage or catch bait',2,'bug']],
  wild:[['Seven-spot ladybird','wLadybird','In winter ladybirds often crowd together in a cool, dry corner.','Ladybird'],['Earwig','wEarwig','The mother guards her eggs and licks them clean.'],['Red mason bee','wBee','She lives alone, and lays her eggs in hollow stems and small holes.','Mason bee']],
  story:['Most bees in Britain live alone. They have no hive, so each mother looks for a small hole of her own.','A bundle of hollow stems is a fine bee hotel. Holes up to 12 mm wide suit them best.'],
@@ -60,7 +60,7 @@ const weekPieces={
  eelbasket:['Eel basket',0,1,2,1,5,'Somebody is peeping out.',true],hoghouse:['Hedgehog house',0,1,2,1,5,'Dry leaves and a small door.',true]
 },weekOfPiece=k=>themeKeys.find(t=>weekThemes[t].piece===k);
 // What counts as a flower and as a hiding place.
-const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','crowfoot','waterlily','bistort'],weekShelter=['twigs','leaves','log','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
+const weekFlowers=['flower','lily','thrift','cotton','heather','clover','thyme','sage','honeysuckle','bluebell','crowfoot','waterlily','bistort'],weekShelter=['twigs','leaves','log','rotlog','rock','bridge','hut','cave','nest','acorn','tent','pot','stump','caphouse','arch','oldwall','branch','burrow','slab','shell','driftwood','castle','bucket','cork','cobbles','riverstones',...keys(hideouts)];
 // The wild visitors. None of them can be caught.
 art('wPeacock','......k...k...... .kkk...k.k...kkk. krrrkk..k..kkrrrk krhrrrkkckkrrrhrk khshrrrkckrrrhshk krhrrrrkckrrrrhrk .kbrrrrkckrrrrbk. ..kkrrkkckkrrkk.. .krrrrkkckkrrrrk. .krhsrk.k.krshrk. .kbrrk.....krrbk. ..kkk.......kkk..')
 art('wBrimstone','......k...k...... .kkk...k.k...kkk. kyyykk..k..kkyyyk kyyyyykkCkkyyyyyk kyfyyyykCkyyyyfyk kyyyyyykCkyyyyyyk .kmyyyykCkyyyymk. ..kkyykkCkkyykk.. .kyyyykkCkkyyyyk. .kyyfyk.k.kyfyyk. .kmyyk.....kyymk. ..kkk.......kkk..')

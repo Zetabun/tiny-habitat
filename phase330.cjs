@@ -87,7 +87,7 @@ function run(){
  t.court=7*HR;let s=pairStatus(t,stats(t));assert.equal(s.f,1);assert(s.line.includes('0'));ok();pass(t,2);assert(t.brood)}
  console.log('First family passed');
  // ---- Areas open later, but never close for a shop that had them.
- assert.deepEqual(copy(areas.map(a=>a.need)),[0,4,6,9,12,8,11]);assert.equal(TALES,14);
+ assert.deepEqual(copy(areas.map(a=>a.need)),[0,4,6,9,12,8,11,16]);assert.equal(TALES,14);
  for(let n=0;n<=20;n++){fresh();state.known=kinds.slice(0,n);let now=openAreas();assert.equal(now,[4,6,9,12].filter(q=>n>=q).length+1);assert.equal(talesOpen(),n>=14);let old=copy(state);delete old.far;state=restoreWorld(old);assert.equal(openAreas(),[4,6,8,10].filter(q=>n>=q).length+1,n);assert.equal(talesOpen(),n>=12,n);ok();
  let again=copy(state);again.known=[];state=restoreWorld(again);assert.equal(openAreas(),[4,6,8,10].filter(q=>n>=q).length+1);show('wild');for(let i=0;i<4;i++){T=i*5+1;layout()}dismiss();if(state.tanks.length){state.slots=3;nextGoal()}}
  // The goal never asks for an area that is open.

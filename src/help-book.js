@@ -39,7 +39,7 @@ const helpBook=[
   ['sun','First trap of the day','It takes two minutes, and it always works.'],
   ['basketTrap','Other traps','They can work at any moment. Longer is luckier.'],
   ['berry','Nobody came?','You keep the trap. Put in fresh bait and try once more.'],
-  ['map','New areas','More of the map opens as you find more species.'],
+  ['map','New areas','Find species to open more. The sign turns the map over.'],
   ['leaf','Season and weather','They change who comes. Look for the arrows on the map.','',menuShut('Map')||!weatherOpen()?null:openWeather],
   ['moonIcon','Night critters','Up from 9 pm to 9 am. You can catch them at any hour.','',menuShut('Map')?null:openNight],
   ['fishTrap','Fish','Use a fish trap at any spot that has a fish sign.',fishOpen()?'':fishWait(),()=>show('fishnews')],

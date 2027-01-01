@@ -63,7 +63,7 @@ function weekHelps(kind){let r=state.reserve;return !r?[]:(state.weeks?.help||[]
 function visitorsOut(n=now()){
  let w=weekOn();if(!w)return [];
  let done=w.counts.spot||0,today=w.day===dateKey(n)?w.seen:0,left=min(SPOTDAY-today,SPOTGOAL-done);if(left<1)return [];
- let open=openAreas(),busy=[seasonFind(n)?.spot,state.wild?.set?.spot],spots=sites.map((_,i)=>i).filter(i=>!wetSpot(i)&&!spotShut(i,open)&&!busy.includes(i)),r=rng(weekNumber(n)*97+new Date(n).getDay()*13+5);r(9);
+ let open=openAreas(),busy=[seasonFind(n)?.spot,state.wild?.set?.spot],spots=sites.map((_,i)=>i).filter(i=>!farSide(i)&&!spotShut(i,open)&&!busy.includes(i)),r=rng(weekNumber(n)*97+new Date(n).getDay()*13+5);r(9);
  return Array.from({length:SPOTDAY},()=>spots.splice(r(max(1,spots.length)),1)[0]).slice(today).slice(0,left).filter(s=>s!=null).map((spot,i)=>({spot,who:(done+i)%3}))
 }
 let sighted=0;

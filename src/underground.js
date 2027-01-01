@@ -9,6 +9,7 @@ const DIG=3,burrowers={
  'Field mouse':{lay:'soil',home:'A nest and a larder',fact:'Tunnels join its nest to stores of food. Later families move in and dig more.'},
  Toad:{lay:'soil',home:'A snug hollow',fact:'It rests by day in a shallow burrow, or under logs and leaves.'},
  'Sand lizard':{lay:'sand',home:'A sandy tunnel',fact:'It digs burrows in sand, to sleep in at night and to rest in all winter.'},
+ 'Stag beetle':{lay:'soil',home:'A chamber in the earth',fact:'The grub builds a cocoon in the soil. The new beetle waits in it all winter.'},
  'Ember drake':{lay:'sand',home:'A barrow of gold',fact:'In the old poem Beowulf, the dragon sleeps on its gold inside a barrow.'}
 };
 const burrowOf=t=>t&&!t.water&&t.pet?burrowers[idOf(t.pet)]:null;
@@ -82,7 +83,7 @@ function groundUnder(t){
    roots:list.filter(([a])=>rooty.has(a.o)||a.turf).length}
  })
 }
-const rooty=new Set(['grass','flower','moss','fern','heather','reeds','clover','thyme','sage','lily','nettle','parsley','cotton','ivy','moonDaisy','wildBerry','teasel','branch','stump']);
+const rooty=new Set(['grass','flower','moss','fern','heather','reeds','clover','thyme','sage','lily','nettle','parsley','cotton','ivy','moonDaisy','wildBerry','teasel','branch','stump','hazel','honeysuckle','bluebell']);
 const belowBox=()=>{let z=depth();return {l:X-80,r:X+80,top:Y-69-z,h:138+z,gy:Y-69-z+31}};
 // How big the sleepers are, so that their room always fits them.
 function sleepers(t){return [t.pet,t.mate,t.young].filter(Boolean).map(p=>{let s=p===t.young?1:petScale(p),q=sprites[idOf(p)];return {p,s,w:ceil2(q[0].length*s),h:ceil2(q.length*s)}})}

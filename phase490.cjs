@@ -32,7 +32,7 @@ function run(){
  const laid=(t)=>{t.brood={ms:0,at:clock,child:{...childOf(t.pet,t.mate),kin:kinFor(t.pet,t.mate,clock)}};state.incubator??=newIncubator(clock);return t.brood};
  const world=n=>{fresh();state.known=kinds.slice(0,n);state.awards=['Settled in'];state.wild=null;let w=wildStock(),o=openAreas();for(let i=1;i<o;i++)w[areas[i].key]=true;w.trips=9;state.coins=900;delete state.menus;mapSide=0;spotID=0;dismiss();return state};
  // ---- The River and the Lake open on their own count, once fish can be kept, and never close again.
- {assert.equal(LANDS,5);assert.equal(sites.length,21);assert.deepEqual(copy(sites.map((_,i)=>i).filter(wetSpot)),[15,16,17,18,19,20]);
+ {assert.equal(LANDS,5);assert.equal(sites.length,24);assert.deepEqual(copy(sites.map((_,i)=>i).filter(wetSpot)),[15,16,17,18,19,20]);
  for(let n=1;n<=16;n++){world(n);assert.equal(areaOpen(5),n>=8,'river at '+n);assert.equal(areaOpen(6),n>=11,'lake at '+n);assert.equal(openAreas(),[4,6,9,12].filter(q=>n>=q).length+1);for(let s of [15,16,17])assert.equal(spotShut(s),n<8);for(let s of [18,19,20])assert.equal(spotShut(s),n<11)}
  world(11);wildStock().river=wildStock().lake=true;state.known=kinds.slice(0,7);assert(areaOpen(5)&&areaOpen(6));let old=copy(state);state=restoreWorld(old);assert(areaOpen(5)&&areaOpen(6));ok();
  world(8);let bare=copy(state);assert(!('river' in bare.wild));assert(valid(bare));state=restoreWorld(bare);assert(areaOpen(5)&&!areaOpen(6));
@@ -47,7 +47,7 @@ function run(){
  // ---- The map turns over, explains what is locked, and leads to all six places at every size.
  {world(7);show('wild');assert(has('River and lake'));tap('River and lake');assert.equal(mapSide,1);assert(sees('River opens at 8 species'));every(layout);for(let s=15;s<21;s++){tap('Locked '+sites[s][0]);assert(sees('Locked')&&sees(areas[areaOf(s)].name)&&sees('Find '+areas[areaOf(s)].need));every(layout)}tap('Back to the land');assert.equal(mapSide,0);assert.equal(spotID,0);assert(has('Leaf litter'));
  world(8);assert.equal(areas[newArea()].name,'River');show('wild');assert(sees('The River is open!'));tap('River and lake');assert.equal(spotID,15);
- world(20);wildStock().traps=[true,false,false,true];wildStock().bait=[9,9,9];show('wild');tap('River and lake');let names=hits.filter(h=>sites.slice(15).some(a=>a[0]===h.label));assert.equal(names.length,6);for(let a of names)for(let b of names)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' '+b.label);
+ world(20);wildStock().traps=[true,false,false,true];wildStock().bait=[9,9,9];show('wild');tap('River and lake');let names=hits.filter(h=>sites.slice(15,21).some(a=>a[0]===h.label));assert.equal(names.length,6);for(let a of names)for(let b of names)assert(a===b||a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,a.label+' '+b.label);
  for(let s=15;s<21;s++){mapSide=0;openMap();if(!mapSide)tap('River and lake');tap(sites[s][0]);assert.equal(spotID,s);every(layout);tap('Set a trap here');assert.equal(panel,'forest');assert.equal(trapID,FISHTRAP);assert(sees(sites[s][0])&&sees('Fish trap'));tap('Next Trap');assert.equal(trapID,FISHTRAP);
  for(let p of ['forest','odds','outfit','wild'])for(let z of [0,1]){show(p);T+=z*3;every(layout)}dismiss();assert(wildStock()[areas[areaOf(s)].key],'visited')}
  spotID=20;show('forest');draw();tap('Next Spot');assert.equal(spotID,18);tap('Set trap');assert.equal(state.wild.set.spot,18);every(layout);openMap();assert.equal(mapSide,1);every(layout);ok();clock=state.wild.set.due;checkTrap(clock);mapSide=0;show('wild');every(layout);clock=noon;
@@ -71,7 +71,7 @@ function run(){
  for(let k of ['Perch','Crucian carp','Arctic char']){let t=couple(k);assert(canPair({...t,mate:null},t.mate));assert(wrap(nestFacts[k],164).length<=3)}
  console.log('Eels passed');
  // ---- The Moonlit album has a page for land and one for water.
- {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),20);every(layout);tap('Water critters');assert.equal(n(),13);every(layout);tap('Land critters');assert.equal(n(),20);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
+ {world(27);openAlbum();assert.equal(albumWet,false);let n=()=>hits.filter(h=>h.label.startsWith('Moonlit ')&&h.label!=='Moonlit tab').length;draw();assert.equal(n(),22);every(layout);tap('Water critters');assert.equal(n(),13);every(layout);tap('Land critters');assert.equal(n(),22);openAlbum('','Eel');draw();assert(has('Moonlit Eel'));dismiss()}
  // ---- Real maps, facts and the graph.
  for(let k of fishKinds){let on=id=>rangeRuns(k,id).filter(a=>a[3]==='on').reduce((n,a)=>n+a[2],0);assert(on('world')>(isSea(k)?35:40)&&on('europe')>300,k+' maps');assert(redList[k]&&reserveSpots[k]&&groupFor(k));for(let q of nature[k].slice(0,3))assert(q)}
  assert.equal(redList.Eel[0],'CR');for(let k of fish){fresh();state.known=kinds.slice();let q=groupFor(k),r=state.reserve??=newReserve(noon-60*DAY),was=storyAt(q,clock);log(k).relics.push({name:'Fern',at:clock-9*DAY,gift:'Lily pad'});r.homes[k]=(r.homes[k]||0)+3;assert(storyAt(q,clock)>=was,k);openHistory(q);every(layout);openRed(k);for(factTab of [0,1,2])every(layout);factTab=0;dismiss()}
