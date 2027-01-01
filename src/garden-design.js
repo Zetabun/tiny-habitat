@@ -251,7 +251,7 @@ function inFront(y,[l,t,w,h]){for(let a of farThings())if(a.k!=='pond'&&a.y>y){l
 function outsideLife(){
  let w=walker,list=farThings().filter(a=>movingPieces.includes(a.k)).map(a=>({y:a.y,box:thingBox(a),draw:()=>pieceMoves(a.k,a.x,a.y,!!w?.sit&&w.seat.k===a.k&&w.seat.x===a.x&&w.seat.y===a.y)}));
  if(w){let x=round(X+w.x)+(w.sit&&w.seat.k==='swing'?swayOf(true):0),y=round(w.y)-(w.sit?{swing:4,logseat:0}[w.seat.k]??1:0),busy=workNow()?.work,hide=busy&&!(busy.box[0]>x+15||busy.box[0]+busy.box[2]<x-15||busy.box[1]>y||busy.box[1]+busy.box[3]<y-60);
- list.push({y:w.y+(w.sit?.5:0),box:[x-15,y-62,30,64],draw:()=>{let on=()=>customerArt(6,x,y,w.path.length?sin(T*11):0,w.dir,w.sit);hide?alpha(.3,on):on()}})}
+ list.push({y:w.y+(w.sit?.5:0),box:[x-15,y-62,30,64],draw:()=>{let on=()=>customerArt(KEEPER,x,y,w.path.length?sin(T*11):0,w.dir,w.sit);hide?alpha(.3,on):on()}})}
  for(let a of list.sort((a,b)=>a.y-b.y)){a.draw();inFront(a.y,a.box)}
 }
 function usePieceOut(a){

@@ -3,7 +3,7 @@ art('ellisBody','..........k222222k......... ........kkk222222kk........ ......k
 // Walking round the nature reserve: the keeper, the warden, and the old friends who live there.
 // Nothing here pays, and nothing waits to be done. state.reserve.walk is when the player first came.
 looks.push({id:'ellis',swap:{1:'p',2:'#dd9a7c',3:'i',4:'C',5:'D',6:'#515062',7:'j',8:'l',9:'a'}});
-const ELLIS=8,CORNERCAP=3,valleyBar=()=>H-65,
+const ELLIS=11,CORNERCAP=3,valleyBar=()=>H-65,
 // Which corner a friend goes to. A kind with a notice belongs to its own corner. The rest follow the kind of place they live in.
 placeCorner={river:'frog',lake:'frog',pond:'frog',meadow:'butterfly',wood:'hedgehog',heath:'spider',wall:'lizard',cave:'lizard',shore:'shore',sea:'shore'},
 friendCorner=k=>{let b=baseOf(k);return noticeFor(b)?.id||({Earthworm:'cricket','Slow worm':'cricket',Newt:'glow',Toad:'glow'})[b]||placeCorner[wildLife[b][0]]},
@@ -166,7 +166,7 @@ function reserveWalk(){
   },()=>touchIn(f.name||bigFirst(kindOf(f)),x-max(13,round(sw/2)+3),v-max(11,round(sh/2)+3),max(26,sw+6),max(24,sh+8),()=>greetFriend(q))])
  }
  let w=wardenSpot(),wy=landY(w.v),wx=w.x-lx;if(wx>-30&&wx<W+30)acts.push([wy,()=>{customerArt(ELLIS,wx,wy,0,landMan.x<w.x?-1:1);if(!landCard&&(newsWaiting().length||!wardenSaid))callMark(wx+13,wy-61)},()=>touchIn('Ellis, the warden',wx-14,wy-56,28,58,talkWarden)]);
- {let m=landMan,y=landY(m.v);acts.push([y+.5,()=>customerArt(6,m.x-lx,y,m.path.length?sin(T*(m.far?15:11)):0,m.dir),null])}
+ {let m=landMan,y=landY(m.v);acts.push([y+.5,()=>customerArt(KEEPER,m.x-lx,y,m.path.length?sin(T*(m.far?15:11)):0,m.dir),null])}
  acts.sort((a,b)=>a[0]-b[0]);for(let [,fn] of acts)fn();for(let [,,fn] of acts)fn?.();
  // Glow-worms on summer nights, butterflies by day, and a few leaves.
  if(s<2&&phase==='Day'&&cornerLevel('butterfly')>1)for(let i=0;i<cornerLevel('butterfly');i++){let [x,v]=corners.butterfly,u=x-lx+sin(t*.5+i*2.1)*40,z=landY(v)-12+cos(t*.8+i)*8,g=floor(t*7+i)%2;rect(u-2,z-g,2,2,['f','w','g'][i%3]);rect(u+1,z-g,2,2,['f','w','g'][i%3])}

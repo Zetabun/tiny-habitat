@@ -69,7 +69,8 @@ const moonPieces={telescope:['Telescope',0,1,2,1,5,'Tap it to see the stars toni
 const giftPieces={
  poppybook:["Poppy's book",0,1,1,1,5,'The very first copy.',true],idristub:['Wild tub',0,1,2,1,5,'Grown from the seeds of the corner.'],
  minaart:["Mina's painting",0,1,2,0,5,'The first critter you ever found.'],classart:['Class picture',0,1,3,0,5,'By Sam and the whole class.'],
- adawreath:['Wonky wreath',0,1,1,0,5,'By Ada and Wren.'],theoboat:['Old toy boat',0,1,1,1,5,'It sailed on the old pond.',true]
+ adawreath:['Wonky wreath',0,1,1,0,5,'By Ada and Wren.'],theoboat:['Old toy boat',0,1,1,1,5,'It sailed on the old pond.',true],
+ toadpail:['Toad bucket',0,1,1,1,5,'The very first one from the bus.',true],hogdoor:['Hedgehog door',0,1,2,1,5,'From the lane that is always open.',true],oldradio:['First radio',0,1,1,1,5,'It only plays quiet things.',true]
 },giftKeys=Object.keys(giftPieces);
 // One for each season, for finding all four of its finds.
 const seasonPieces={

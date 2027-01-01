@@ -80,7 +80,10 @@ function part(id,x,y,flip,swap){
  let rows=sprites[id],w=rows[0].length,l=x-(w-1)/2;
  rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,swap[c]||c);i=n}})
 }
-const lookOf=id=>looks[id===6&&keeperOf().man?7:id];
+// The keeper comes after everybody who calls.
+const KEEPER=9,lookOf=id=>looks[id===KEEPER&&keeperOf().man?KEEPER+1:id];
+// How far down the feet are in a small portrait, so that a tall hat still fits.
+const bust=id=>id===1||id===3||id===4?56:id>5?59:62;
 // A blink every few seconds, a different moment for everyone, and now and then two in a row.
 function blinking(id){let t=(T+id*1.7)%(4.3+id*.31);return t<.13||t>.32&&t<.43&&floor((T+id*1.7)/(4.3+id*.31))%3===0}
 function personHead(id,x,y,flip,glance=0){
@@ -175,15 +178,22 @@ function rankView(){
  });
  btn('Shop rank',X-86,y+261,84,24,openShopfront);btn('Earn XP',X+2,y+261,84,24,()=>show('xphelp'),'gold','xpStar')
 }
+// The first six, and then whoever has found the shop since.
+let facePage=0;
 function customerBook(){
- let y=hubBox(311,'Regulars'),s=shopData();
+ let more=!practice&&(facesMet()>FIRSTFACES||talesTold()>0),y=hubBox(more?338:311,'Regulars'),s=shopData(),from=more&&facePage?FIRSTFACES:0;
  txt(s.visits+' bay visits    '+s.tips+' in tips',X,y+1,'j');
- locals.forEach(([name,role],id)=>{
- let x=X-85+(id%2)*86,v=y+17+floor(id/2)*71,n=s.regulars[id];
- frame(x,v,84,69,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,v+2,80,43);ctx.clip();customerArt(id,x+41,v+(id===1||id===3||id===4?53:60),0,id%2?-1:1);ctx.restore();
- txt(name+'  ×'+n,x+42,v+47,'b');txt(role==='Landscape gardener'?'Gardener':role,x+42,v+57,'c');
- let told=yarnCount(id);for(let i=0;i<4;i++){rect(x+75,v+6+i*8,5,5,'k');rect(x+76,v+7+i*8,3,3,i<told?'r':'D')}
- hit(name,x,v,84,69,()=>openRegular(id));if(yarnReady(id))callMark(x+15,v-2,'New')
+ locals.slice(from,from+FIRSTFACES).forEach(([name,role],i)=>{
+ let id=from+i,x=X-85+(i%2)*86,v=y+17+floor(i/2)*71,n=s.regulars[id],here=id<facesMet();
+ if(!here){
+ x=from?X-85:x;v=y+17+i*71;frame(x,v,170,69,'D','B','C');alpha(.28,()=>{ctx.save();ctx.beginPath();ctx.rect(x+2,v+2,80,64);ctx.clip();spr('caller',x+35,v+35,3);ctx.restore()});txt('Somebody new',x+112,v+20,'b');textBlock(faceWait(id),x+112,v+35,104,'c');return
+ }
+ let wide=from?170:84,mid=from?x+112:x+42,to=from?x+35:x+41;if(from){x=X-85;v=y+17+i*71;mid=x+112;to=x+35}
+ frame(x,v,wide,69,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,v+2,wide-4,from?65:43);ctx.clip();customerArt(id,to,v+bust(id)+(from?3:id===1||id===3||id===4?-3:-2),0,i%2&&!from?-1:1);ctx.restore();
+ txt(name+'  ×'+n,mid,v+(from?16:47),'b');txt(role==='Landscape gardener'?'Gardener':role,mid,v+(from?30:57),'c');
+ let told=yarnCount(id);for(let j=0;j<4;j++){let a=from?mid-17+j*9:x+75,b=from?v+46:v+6+j*8;rect(a,b,5,5,'k');rect(a+1,b+1,3,3,j<told?'r':'D')}
+ hit(name,x,v,wide,69,()=>openRegular(id));if(yarnReady(id)||!n&&from)callMark(x+15,v-2,'New')
  });
- txt(practice?'Repeat requests pay 2 extra coins.':'Tap a visitor to follow their story.',X,y+237,'c')
+ txt(practice?'Repeat requests pay 2 extra coins.':'Tap a visitor to follow their story.',X,y+237,'c');
+ if(more){let call=from?0:max(0,...yarnsReady().map(i=>+(i>=FIRSTFACES)));btn(from?'The first six':'New faces',X-85,y+250,170,24,()=>{facePage=1-facePage},'gold','caller');if(call)callMark(X+74,y+245,'New')}
 }

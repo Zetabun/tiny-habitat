@@ -29,7 +29,7 @@ function run(){
  {
   ready('Frog','Snail');
   const menus={Shop:'Food',Care:'Looking after it',Bays:'More tanks',Map:'Catching',Book:0,More:0,Tank:'Habitat fit',Goals:'What to do next',Guide:0,Routine:'Sleep',Counter:'Visitors',Bait:'Live bait',Visitors:'Visitors','My shop':'XP and ranks',Garden:'Clearing it up',Decor:'Your shop floor',Floor:'Your shop floor',Carrier:'Moving in',Helpers:'Helpers',Eggs:'The incubator',Reserve:'Letting go',Graphs:'Your story',Cards:'Cards',Moonlit:'Moonlit critters',Finds:'Finds',Status:'Real life',Kinds:'Colours and kinds',Events:'Open days',Photos:'Photo challenges',Sets:'Tank sets',Surveys:'Surveys',Today:'What to do next',Friends:'Growing old'};
-  const pages={xp:'XP and ranks',today:'What to do next',toys:'Toys',special:'Special pieces',snaps:'Photo challenges',fair:'Open days',sets:'Tank sets',below:'Underground',survey:'Surveys',sea:'Rock pools',year:'Year in the wild',cam:'The Critter Cam',wish:'Little wishes',post:'News from the wild'};
+  const pages={faces:'New faces',xp:'XP and ranks',today:'What to do next',toys:'Toys',special:'Special pieces',snaps:'Photo challenges',fair:'Open days',sets:'Tank sets',below:'Underground',survey:'Surveys',sea:'Rock pools',year:'Year in the wild',cam:'The Critter Cam',wish:'Little wishes',post:'News from the wild'};
   for(let k of keys(menuInfo)){assert(k in menus,k+' has no help');if(menus[k])assert(line(menus[k]),k)}
   for(let k of keys(intros)){assert(k in pages,k+' has no help');assert(line(pages[k]),k)}
   assert.equal(helpBook.length,14);assert.equal(new Set(rowsOf().map(r=>r[2])).size,rowsOf().length,'no title twice');

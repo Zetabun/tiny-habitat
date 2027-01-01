@@ -119,7 +119,7 @@ function play(){
  if(typeof tankSets==='object')themed();
  if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}
- if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.every(n=>n===4))mark('all six stories')}
+ if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.slice(0,6).every(n=>n===4))mark('all six stories');if(typeof faceReady==='function'){if(faceReady())welcomeFace();for(let i=6;i<facesMet();i++)mark(locals[i][0]+' calls');if(yarnBook().n.length>6&&yarnBook().n.every(n=>n===4)&&yarnBook().n.length===9)mark('all nine stories')}}
  trap();unlock();extras();
  // Release adults that count, or that have had their time while another species waits.
  for(let [n,t] of state.tanks.entries())for(let p of [t.pet,t.mate]){

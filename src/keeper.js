@@ -6,7 +6,7 @@ const keeperOf=()=>(practice||state).keeper||{name:keeperNames[0],man:false},kee
 // Head and shoulders, standing on y. The eyes are drawn on top, so they blink here too.
 function keeperFace(man,x,y,size=1){
  let id=man?'keeperMan':'keeper',h=sprites[id].length;spr(id,x,y-h*size/2,size);
- let shut=blinking(6),l=round(x-size/2),v=round(y)+EYES[+man]*size;
+ let shut=blinking(KEEPER),l=round(x-size/2),v=round(y)+EYES[+man]*size;
  for(let e of [-3,5])if(shut)rect(l+(e-1)*size,v+size,4*size,size,'b');else{rect(l+e*size,v-size,2*size,4*size,'k');rect(l+e*size,v-size,size,size,'w')}
 }
 function keeperArt(x,y,size=1){keeperFace(keeperOf().man,x,y,size)}

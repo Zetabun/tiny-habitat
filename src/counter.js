@@ -133,17 +133,12 @@ function keeperBust(x,y,man,wave=waving()){
  else if(sin(T*.55)>.72){rect(l+1,t+1,2,2,'k');rect(l+2,t+1,2,1,'w');rect(l+3,t+2,1,1,'w')}
  }
 }
-// A forearm carries straight on from the sleeve above it, so each one takes the colours of its own side: lit, sleeve, shade and top edge.
-const sleeveInk={1:'l',2:'j',3:'a',4:'l'},farSleeve={1:'a',2:'a',3:'n',4:'j'};
-// The upper arm comes down over the back edge of the worktop to meet it, or that edge would show as a line across the sleeve.
-function sleeveDown(x,y,man,far){
- let rows=sprites[(man?'bigKeeperMan':'bigMabel')+'Body'],[a,b]=far?[42,man?50:48]:[man?5:7,14];
- for(let j=19;j<23;j++)for(let i=a;i<=b;i++)rect(x-28+i,y+44+j,1,1,rows[j][i])
-}
+// Each arm is one piece from the shoulder: it leans out, rounds at the elbow on the worktop and folds at 5 before it runs to the hand.
+// It starts four rows above the worktop, where the sleeve is straight, so a breath never shows a join. Colours: lit, sleeve, shade, top edge, fold.
+const sleeveInk={1:'l',2:'j',3:'a',4:'l',5:'n'},farSleeve={1:'a',2:'a',3:'n',4:'j',5:'k'};
 function keeperArms(x,y,man,wave=waving()){
- x=round(x);y=round(y);sleeveDown(x,y,man,false);if(!wave)sleeveDown(x,y,man,true);
- let id=man?'keeperManArm':'keeperArm';plate(id,x-25,y+63,false,sleeveInk);
- if(wave)plate('keeperWave'+floor((T-waveAt)*6)%2,x+13,y+31);else plate(id,x,y+63,true,farSleeve)
+ x=round(x);y=round(y);let id=man?'keeperManArm':'keeperArm';plate(id,x-25,y+59,false,sleeveInk);
+ if(wave)plate('keeperWave'+floor((T-waveAt)*6)%2,x+13,y+31);else plate(id,x,y+59,true,farSleeve)
 }
 // Seen from the front: a sunlit worktop, a thick edge and a painted front with panels.
 function counterTop(y){

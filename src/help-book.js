@@ -76,6 +76,7 @@ const helpBook=[
   ['seedPacket','Rare plants','Grow wild plants in trouble, and share their seed.',bedsOpen()?'':state.yard?'Clear and dig all nine plots first':'Opens later, in your garden',()=>show('rareplants')]]],
  ['Coins','coin',()=>[
   ['caller','Visitors','Help them for coins. Regulars have a story to follow too.',menuShut('Counter')],
+  ['heart','New faces','Finish some stories, and more people will hear of your shop.',facesMet()>FIRSTFACES?'':'Finish 3 stories first',()=>{facePage=1;show('regulars')}],
   ['coin','Tips','Happy critters earn tips. High Charm earns more.',menuShut('Counter')],
   ['coin','Coins in the tank','Your critter may dig one up while you look. Tap it in time.',settledIn()?'':notYet()],
   ['xpStar','XP and ranks','Almost anything earns XP. Each rank opens new things.',introShut('xp','Help a visitor first'),()=>show('xphelp')],

@@ -32,7 +32,7 @@ function bestBay(id){
  let best=-1,score=-1;
  state.tanks.forEach((t,i)=>{
  if(!t.pet?.name)return;
- let c=stats(t),v=[c.flower,c.green,t.pet.coat*4+t.pet.bond/10,t.pet.knowledge.length,c.twigs,c.wet][id]+comfort(t,c)/100;
+ let c=stats(t),v=[c.flower,c.green,t.pet.coat*4+t.pet.bond/10,t.pet.knowledge.length,c.twigs,c.wet,comfort(t,c)/20,t.pet.bond/20,-t.pet.coat/9][id]+comfort(t,c)/100;
  if(v>score){best=i;score=v}
  });return best
 }
@@ -43,7 +43,7 @@ function refreshStreet(n){
 }
 function caller(n=now()){
  let s=shopData();
- return s.served<6&&n>=s.next&&state.tanks.some(t=>t.pet?.name)?s.turn%6:-1
+ return s.served<6&&n>=s.next&&state.tanks.some(t=>t.pet?.name)?s.turn%s.regulars.length:-1
 }
 // Each paid visit samples actual welfare at the half-hour boundary of the tank simulation.
 // Independent per-bay cursors prevent duplicate tips on a second tick.
@@ -68,7 +68,7 @@ function quizFor(id,t){
  let p=t.pet,s=shopData(),n=s.regulars[id],mix=Math.imul(p.seed*7+s.turn*131+id*17+3,0x5bd1e995),r=rng(Math.imul(mix^mix>>>15,0x2c1b3c6d)^mix>>>9),goal,answer,wrong=[],look='';
  let shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=r(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  let other=(a,b)=>[...new Set([...shuffle(a),...shuffle(b)])].filter(q=>q!==answer);
- let topic=id===0?['food','bed'][n%2]:['wake','status','trait'][n%3],best=max(...statNames.map((_,i)=>statOf(p,i))),lower=statNames.filter((_,i)=>statOf(p,i)<best);
+ let topic=id===0?['food','bed'][n%2]:id===6?['warm','wake'][n%2]:id===7?['bed','trait','food'][n%3]:['wake','status','trait'][n%3],best=max(...statNames.map((_,i)=>statOf(p,i))),lower=statNames.filter((_,i)=>statOf(p,i)<best);
  // A critter whose traits are nearly all equal has no clear best one.
  if(topic==='trait'&&lower.length<2)topic='status';
  if(topic==='food'){
@@ -78,6 +78,8 @@ function quizFor(id,t){
  }else if(topic==='bed'){
  let pref=preferences(p),own=tastes[p.kind][1];goal='Where does '+p.name+' most like to sleep?';answer=shortItem(pref.bed);look='likes';
  wrong=[...own,...shuffle(quizBeds.filter(a=>!own.includes(a)))].map(shortItem).filter(a=>a!==answer)
+ }else if(topic==='warm'){
+ goal='My bus heater has a mind of its own! How warm does '+p.name+' like it?';answer=rangeText(p.kind,p);look='warm';wrong=other(kinds.filter(k=>abs(tempRange[k][0]-rangeOf(p.kind,p)[0])>3).map(k=>rangeText(k)),[])
  }else if(topic==='wake'){
  let night=profileOf(p.kind).nocturnal;goal='When does '+oneKind(p.kind)+' normally wake up?';answer=night?'After 9 pm':'After 9 am';wrong=[night?'After 9 am':'After 9 pm'];look='clock'
  }else if(topic==='status'&&mythic(p.kind)){
@@ -92,7 +94,7 @@ function quizFor(id,t){
 function jobFor(id,t){
  let p=t.pet,c=stats(t),s=shopData(),goal='',ok=true,price=5,action='Show habitat';
  // Only the first answer to a question earns the bonus.
- if(id===0||id===3)return {ok,price,action,bonus:s.miss===s.turn?0:FIRST_TRY,...quizFor(id,t)};
+ if(id===0||id===3||id===6||id===7)return {ok,price,action,bonus:s.miss===s.turn?0:FIRST_TRY,...quizFor(id,t)};
  switch(id){
  case 1:
  goal='Grow 3 greenery in a single bay. This one has '+c.green+'.';ok=c.green>=3;price=9;break;
@@ -102,6 +104,8 @@ function jobFor(id,t){
  goal='Sell one spare set of twigs from My supplies. You have  '+t.bag.twigs+'.';ok=t.bag.twigs>0;price=11;action='Sell twigs';break;
  case 5:
  goal='Provide a clean dish or pond with water for a thirsty resident.';ok=t.cells.some((a,i)=>waterSource(t,i));price=8;break
+ case 8:
+ goal='May I record '+p.name+'? It has to be calm, so the tank needs 65% comfort. It has '+round(comfort(t,c))+'%.';ok=comfort(t,c)>=65&&p.health>=60;price=8;action='Shh, recording!';break;
  }
  return {goal,ok,price,action,answer:'',options:[],bonus:0}
 }
@@ -117,7 +121,7 @@ function openFirstGuest(){let m=state.menus,g=m.guest;m.guest={n:(g?.n||0)+1,at:
 function firstGuestView(){
  let id=caller();if(id<0)return dismiss();
  let y=modalBox(304,(state.menus?.guest?.n||1)>1?'Still waiting for you!':'Your first visitor!'),t=state.tanks[bestBay(id)],[name,role]=locals[id],pay=jobFor(id,t).price+extraPay(id),asks='They ask about '+t.pet.name+', or for a small favour.';if(wrap(asks,130).some(a=>tw(a)>130)||wrap(asks,130).length>2)asks='They ask about your critters, or for a small favour.';
- frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
+ frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+bust(id),0,1);ctx.restore();
  txt(name,X+17,y+7,'j');txt(role,X+17,y+20,'b');textBlock('Is at your counter now.',X+17,y+35,116,'c');
  helpRows(y+64,[['coin','It pays well','Help '+name+' for about '+pay+' coins. New faces tip extra.'],['heart','Up to six a day',asks],['till','Find them again','Tap More, then Counter, to see who has called.']]);
  btn('Meet '+name,X-85,y+196,170,31,()=>{menuSeen('Counter');visitCounter();meetCustomer()},'green','heart');btn('Later',X-85,y+231,170,25,()=>{lull=now()+60000;dismiss()},'gold')
@@ -159,12 +163,12 @@ function remark(id,t){
  if(p.look&&p.moments?.length%2&&(p.look[0]||p.look[3]))return p.look[3]===1?'Look at those little socks!':p.look[3]===2?'Who is that behind the mask?':p.look[3]===3?'What a pretty star!':'I love those markings!';
  if(sleepAt(p,now()))return 'Shh, a sleepy little one!';
  if(t.soiling>=50)return 'Time for a tidy up?';
- return [c.flower?'Those colours!':'I love a new face.',c.green>=3?'What a lush garden!':'Room for more leaves!',p.fun>=65?'Look at that smile!':'A portrait, perhaps?',p.knowledge.length?'A well studied friend!':'So much to learn!',c.twigs?'Lovely little branches!':'I need a tiny favour.',c.wet?'What a lovely oasis!':'A drink would be nice.'][id]
+ return [c.flower?'Those colours!':'I love a new face.',c.green>=3?'What a lush garden!':'Room for more leaves!',p.fun>=65?'Look at that smile!':'A portrait, perhaps?',p.knowledge.length?'A well studied friend!':'So much to learn!',c.twigs?'Lovely little branches!':'I need a tiny favour.',c.wet?'What a lovely oasis!':'A drink would be nice.','Room for one on my bus!','No post for you today!','I could listen all day.'][id]
 }
 // Every question has a page that holds its answer, and the clue opens it. A bed is found under Personal likes, as Habits only says where
 // somebody sleeps now. The clue moves to the critter's tank. Going back returns to the visitor, at the counter or on the shop floor
 // (see show and goBack). Closing the page stays with the critter, and its Shop button still leads back to the same room.
-const NOTQUITE='Not quite. Try the clue below',cluePages={habits:['habits',()=>{show('pet');profileTab=1}],traits:['traits',()=>{show('pet');profileTab=4}],likes:['personal likes',()=>show('likes')],clock:['daily routine',openClock],status:['real life page',p=>openRed(p.kind)]};
+const NOTQUITE='Not quite. Try the clue below',cluePages={habits:['habits',()=>{show('pet');profileTab=1}],traits:['traits',()=>{show('pet');profileTab=4}],likes:['personal likes',()=>show('likes')],clock:['daily routine',openClock],warm:['temperature',()=>show('climate')],status:['real life page',p=>openRed(p.kind)]};
 const clueLine=(p,look)=>within('Tap to see '+p.name+"'s "+cluePages[look][0]+'.','Tap to see its '+cluePages[look][0]+'.',146);
 let clueFrom=null;
 function backToVisitor(){if(!clueFrom)return;scene=clueFrom.scene;if(scene==='floor'){roomID=clueFrom.room;folk=clueFrom.folk;cameFrom=null}clueFrom=null}
@@ -184,12 +188,12 @@ function visitorView(){
  let y=modalBox(340,'At the counter'),s=shopData(),id=visitResult?.id??caller();
  if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+80,'j');textBlock('Six requests each day. A healthy, comfortable resident can also earn a tip every half hour.',X,y+112,155);btn('Shop rank',X-80,y+250,160,28,openShopfront);return}
  let [name,role,icon,,,,hello]=locals[id],repeat=s.regulars[id],turn=s.turn;
- frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
+ frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+bust(id),0,1);ctx.restore();
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
  if(visitResult){
  txt('Thank you!',X,y+84,'j','center',2);
  txt('+'+visitResult.pay+' coins    +'+visitResult.xp+' XP',X,y+113,'c');let extra=[...(visitResult.meet?['First visit!  '+WELCOME+' coin welcome tip']:[]),...(visitResult.first?['Right first time!  '+FIRST_TRY+' coin bonus']:[])];extra.forEach((a,i)=>txt(a,X,y+127+i*13,'r'));
- textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.'][id],X,y+143+(extra.length>1?13:0),146);
+ textBlock([ 'That will go in my field guide!','I have just the spot for a garden like this.','I caught that little expression perfectly!','The class will be so excited.','Perfect for a tiny wreath!','That looks so refreshing.','I will tell everyone on the bus.','I will pass that on to the whole lane!','That will sound lovely at midnight.'][id],X,y+143+(extra.length>1?13:0),146);
  let news=yarnReady(id),seed=!news&&townCall(id);txt(news?name+' has something to tell you!':seed?name+(seed.news?' has news of the flowers!':' has a question about flowers'):waitLabel(),X,y+204,'j');if(news){btn('Listen',X-83,y+226,166,26,()=>openYarn(id),'green','heart');callMark(X+73,y+221,'New')}else if(seed){btn(seed.news?'Hear the news':'What is it?',X-83,y+226,166,26,()=>openTownCall(id),'green','flower');callMark(X+73,y+221,'New')}else btn('Shop rank',X-83,y+226,166,26,openShopfront);btn(news||seed?'Another time':'Done',X-83,y+259,166,26,dismiss,'gold');return
  }
  if(!state.tanks[browsingBay]?.pet?.name)browsingBay=bestBay(id);
@@ -269,9 +273,10 @@ function validStreet(s){
  const nat=x=>Number.isSafeInteger(x)&&x>=0,arr=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
  if(s.rep!=null&&!nat(s.rep))return false;
  let d=s.street;
- const y=d?.yarn;
- if(y!=null&&!(typeof y==='object'&&arr(y.n,6,a=>nat(a)&&a<=4)&&arr(y.at,6,nat)&&arr(y.r,6,Array.isArray)&&y.r.every((a,i)=>a.length===y.n[i]&&a.every(b=>b===0||b===1))&&Array.isArray(y.ok)&&new Set(y.ok).size===y.ok.length&&y.ok.every(a=>nat(a)&&a<6)))return false;
- if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,nat)&&d.styles.every((x,g)=>x<(g===1||g===2?7:4))&&arr(d.regulars,6,nat)&&typeof d.day==='string'&&
+ // Six at first, and up to three more who come later.
+ const y=d?.yarn,met=clamp(Array.isArray(d?.regulars)?d.regulars.length:6,6,locals.length);
+ if(y!=null&&!(typeof y==='object'&&arr(y.n,met,a=>nat(a)&&a<=4)&&arr(y.at,met,nat)&&arr(y.r,met,Array.isArray)&&y.r.every((a,i)=>a.length===y.n[i]&&a.every(b=>b===0||b===1))&&Array.isArray(y.ok)&&new Set(y.ok).size===y.ok.length&&y.ok.every(a=>nat(a)&&a<met)))return false;
+ if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,nat)&&d.styles.every((x,g)=>x<(g===1||g===2?7:4))&&arr(d.regulars,met,nat)&&typeof d.day==='string'&&
  [d.served,d.turn,d.next,d.tips,d.visits,d.passed,d.unread??0,d.miss??0].every(nat)&&d.served<=6&&
  (d.pages==null||Array.isArray(d.pages)&&d.pages.every(a=>a&&nat(a.id)&&a.id<13&&nat(a.n)&&kinds.includes(a.kind)&&nat(a.coat)&&a.coat<6&&validLook(a.look)&&(a.seed==null||nat(a.seed))&&
  typeof a.story==='string'&&a.story.length<220&&typeof a.name==='string'&&a.name.length<=12&&(!a.art||materials.includes(a.art))))))return false;

@@ -104,7 +104,7 @@ function giveSeed(k,n=now()){
  if(townSpots[i][1]!==k){if(!townWrong.includes(k))townWrong.push(k);notify('That likes a different place');return false}
  b.at[i]=floor(n);b.day=yardDay(n);shopData().regulars[townSpots[i][0]]++;townGiven=true;fanfare('treasure');save();return true
 }
-function townFolk(id,y,s){frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();return textBlock(s,X-32,y+floor((58-wrap(s,112).length*10)/2),112,'b','left',10)}
+function townFolk(id,y,s){frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+bust(id),0,1);ctx.restore();return textBlock(s,X-32,y+floor((58-wrap(s,112).length*10)/2),112,'b','left',10)}
 function seedGiftView(){
  let i=townSpot,[id,want,ask]=townSpots[i],name=locals[id][0];
  if(townGiven||townAt(i)){
@@ -124,7 +124,7 @@ function seedNewsView(){
 }
 function townView(){
  let y=modalBox(337,'Town flowers');txt(townCount()+' of 12 places in flower',X,y+1,'j');
- locals.forEach(([name],id)=>{
+ locals.slice(0,6).forEach(([name],id)=>{
  let v=y+14+id*36;frame(X-85,v,170,34,'w','d','h');txt(name,X-77,v+8,'j','left');let mine=townSpots.map((a,i)=>i).filter(i=>townSpots[i][0]===id),wait=mine.find(i=>townAt(i)&&!townGrown(i));
  txt(wait!=null?'Growing':mine.every(i=>townGrown(i))?'In flower':townOpen()?'May ask you':'',X-77,v+20,'c','left');
  mine.forEach((i,j)=>{let u=X+14+j*42,k=townSpots[i][1],at=townAt(i);frame(u-19,v+3,38,28,at?'#cfe6a8':'p','j','w',1);if(!at)txt('?',u,v+13,'c');else if(townGrown(i))for(let d of [-10,10,0])spr(k,u+d,v+(d?15:18));else for(let d of [-9,0,9])rareArt('marshMarigold',1,u+d,v+25)})

@@ -59,15 +59,15 @@ const yarns=[
  ['The sound','Last night I opened my window, and there it was. One frog. Then another! I sat and listened until two in the morning. This boat is from the old pond.',['What a lovely sound','Was the boat yours?'],['The best sound in the world. Come and hear it.','I sailed it when I was six. It is ready for a new captain.']]
  ]}
 ];
-function yarnBook(){return shopData().yarn??={n:Array(6).fill(0),r:Array.from({length:6},()=>[]),at:Array(6).fill(0),ok:[]}}
+function yarnBook(){return shopData().yarn??={n:shopData().regulars.map(()=>0),r:shopData().regulars.map(()=>[]),at:shopData().regulars.map(()=>0),ok:[]}}
 const yarnCount=id=>state.street?.yarn?.n[id]||0;
 const favourDone=id=>!!state.street?.yarn?.ok.includes(id);
 function yarnReady(id){
- if(practice||id<0||id>5)return false;
+ if(practice||id<0||id>=facesMet())return false;
  let n=yarnCount(id),v=state.street?.regulars[id]||0;
  return n<4&&v>=YARNAT[n]&&v>(state.street.yarn?.at[id]||0)&&(n!==2||favourDone(id))
 }
-const yarnsReady=()=>[0,1,2,3,4,5].filter(yarnReady);
+const yarnsReady=()=>[...locals.keys()].filter(yarnReady);
 // Once a favour is done it stays done, even if the plants are moved later.
 function checkFavours(){
  if(practice||!state.street?.yarn)return;let y=state.street.yarn;
@@ -76,7 +76,7 @@ function checkFavours(){
  y.ok.push(id);if(!watching&&!game&&!document.hidden){notify(locals[id][0]+' will love this!');fanfare('treasure')}
  })
 }
-const openFavour=()=>practice?-1:[0,1,2,3,4,5].find(id=>yarnCount(id)===2&&!favourDone(id))??-1;
+const openFavour=()=>practice?-1:[...locals.keys()].find(id=>yarnCount(id)===2&&!favourDone(id))??-1;
 const yarnHello=id=>practice?'':yarns[id].now[yarnCount(id)-1]||'';
 // What stands between the player and the next chapter, in words.
 function yarnWait(id){
@@ -90,7 +90,7 @@ function openRegular(id){yarnID=id;show('regular')}
 function yarnReply(i){
  let y=yarnBook(),id=yarnID;if(yarnPart!==y.n[id]||!yarnReady(id))return;
  y.n[id]++;y.r[id].push(i);y.at[id]=shopData().regulars[id];
- fx(y.n[id]===4?'win':'tap');chime(y.n[id]===4?1046:784);checkFavours();save()
+ fx(y.n[id]===4?'win':'tap');chime(y.n[id]===4?1046:784);checkFavours();laterFace();save()
 }
 const yarnText=(v,r)=>typeof v==='function'?v(r):v;
 function yarnView(){
@@ -114,7 +114,7 @@ function yarnView(){
 }
 function regularView(){
  let id=yarnID,q=yarns[id],y=modalBox(323,locals[id][0]),x=X-85,n=yarnCount(id),v=shopData().regulars[id],ready=yarnReady(id);
- frame(x,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,53);ctx.clip();customerArt(id,x+25,y+(id===1||id===3||id===4?56:62),0,1);ctx.restore();
+ frame(x,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,166,53);ctx.clip();customerArt(id,x+25,y+bust(id),0,1);ctx.restore();
  txt(locals[id][1],X+20,y+8,'j');txt(v===1?'Helped once':v?'Helped '+v+' times':'Not met yet',X+20,y+22,'b');for(let i=0;i<4;i++)spr('heart',X+2+i*12,y+43,1,false,i<n?{}:{r:'C',o:'D',i:'D',b:'B'});
  txt(q.title,X,y+66,'c');
  q.parts.forEach(([s],i)=>{
@@ -139,6 +139,7 @@ function kid(x,y,hair,top,up=0,sad=false){
 function yarnScene(id,n,x,y,heard){
  let w=170,h=71,g=y+66,r=x+w;
  frame(x,y,w,h,'x','b','e');ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,w-6,h-7);ctx.clip();
+ if(id>5){newScene(id,n,x,y);if(id===8&&n===1)rect(x,g-3,w,12,'#1f4a4c');customerArt(id,x+29,g+1,0,1);ctx.restore();return}
  const wall=(a,b,f)=>{rect(x,y,w,h,a);for(let i=0;i<w;i+=14)rect(x+i,y,1,h,b);rect(x,g-6,w,14,f);rect(x,g-7,w,1,'b')},paperStack=(u,v,k,c)=>{for(let i=0;i<k;i++){rect(u-9+i%2,v-2-i*2,18,2,i%3?'w':'D');rect(u-9+i%2,v-1-i*2,18,1,c)}};
  if(id===0){
  wall('#8a5a3c','#7a4d34','d');frame(x+62,y+8,34,28,'q','k','e');rect(x+65,y+25,28,7,'l');for(let i=0;i<28;i++)rect(x+65+i,y+25-round(3*sin(i/9)),1,4,'l');oval(x+87,y+15,2,2,'g');rect(x+78,y+10,2,22,'e');
@@ -201,8 +202,9 @@ function yarnScene(id,n,x,y,heard){
  }
  let tall=id===1||id===3||id===4;customerArt(id,x+29,g+(tall?1:4),0,1);ctx.restore()
 }
-// ---- The six gifts. They are laid out like shopPieces, never bought or sold, and count towards cosy hearts.
+// ---- The gifts. They are laid out like shopPieces, never bought or sold, and count towards cosy hearts.
 function giftArt(k,x,y,dir=1){
+ if(k==='toadpail'||k==='hogdoor'||k==='oldradio')return newGift(k,x,y,dir);
  const bob=round(sin(T*1.3)*.7);
  if(k==='poppybook'){legs(x,y,6,9);rect(x-7,y-12,15,3,'k');rect(x-6,y-12,13,2,'e');rect(x-1,y-20,3,9,'c');for(let d of [-1,1]){let l=d<0?x-9:x+1;box(l-1,y-30,11,14,'k',1);box(l,y-29,9,12,'w',1);rect(l,y-18,9,1,'D')}rect(x,y-29,1,12,'C');spr('Woodlouse',x-5*dir,y-24,.5);for(let i=0;i<4;i++)rect(x+(dir>0?3:-7),y-26+i*2,i===3?3:6,1,'C');rect(x+4,y-17,2,6,'r')}
  else if(k==='idristub'){frame(x-17,y-13,34,12,'d','b','e');for(let i=0;i<4;i++)rect(x-13+i*8,y-9,1,7,'c');rect(x-17,y-6,34,2,'B');for(let i=0;i<13;i++)leaf(x-15+i*2.5,y-13-i%3*3,i%2?1:-1,7,'j','l');['r','w','I','g','r','w','i'].forEach((c,i)=>{let u=x-14+i*5+round(sin(T+i)*.7),v=y-20-(i%3)*4;line(x-14+i*5,y-13,u,v,'j');bloom(u,v,c)});let u=x+sin(T*1.5)*12,v=y-33+sin(T*2.6)*3;rect(u,v,3,2,'g');dot(u+1,v,'k');rect(u,v-1-(sin(T*28)>0?1:0),2,1,'w')}

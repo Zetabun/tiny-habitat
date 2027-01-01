@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 104 · New faces, new stories
+
+The first six stories are over in about two weeks, and then nobody at the counter had anything new to say. Three more regulars now follow (`newcomers.js`).
+
+- **Who.** Otis drives the last bus and stops for toads. Pia the postie asks a whole lane to open its fences for hedgehogs. Nell records night sounds for the radio. They have places 6, 7 and 8 in `locals`, `yarns` and `giftKeys`. The shopkeeper is now `KEEPER` (9) and Ellis is `ELLIS` (11) in `looks`.
+- **When.** `FACESAT`: three finished stories, then four, then five. Nobody needs all six, as some favours are easy to leave. In the two-week check the first calls on about day 6 for an everyday player. Each also waits for a first chapter from the one before, so an old save with all six finished meets them one at a time. The first has a page (`facesnews`) among the introductions, the others a short message. The newcomer is always the next to call.
+- **In the save.** `state.street.regulars` has one count for everybody who calls. It starts with six and grows (`widen`), together with the lists in `yarn`, which must be as long. `caller` goes round all of them. There are still six visits a day.
+- **What they ask.** Otis asks how warm somebody likes it, with the temperature page as the clue, or when it wakes. Pia asks about beds, traits and food. Nell records a critter in a tank with 65% comfort. They pay what the others pay.
+- **The shopkeeper's arms.** The sleeve went straight down and the elbow stuck out below it as a shape of its own. `keeperArm` and `keeperManArm` are now whole arms, from the straight part of the sleeve to the hand, and `keeperArms` lays them over the body.
+- **Sources for the stories.** Toads walk back to the pond where they hatched, and patrols carry them over the road on mild, wet evenings from February to April, towards the pond: Froglife, Toads on Roads (froglife.org) and the Royal Society of Biology (rsb.org.uk, Toads on roads). A gap of 13 by 13 cm lets a hedgehog through, and it walks one to two kilometres in a night: Hedgehog Street (hedgehogstreet.org). Twit twoo is two tawny owls, one that calls and one that answers: Woodland Trust and BTO (Tawny Owl).
+
 ## Phase 103 · Walk round the reserve
 
 The reserve was one small picture on a page. Now it is a place like the shop and the garden (`scene` is `valley`): 800 pixels from the gate to the shore, seen one screen at a time.

@@ -86,7 +86,7 @@ function run(){
  {let d=floorOpen({rep:0});startArranging();state.looks=[];state.coins=5000;for(let g of [1,2])for(let k=1;k<6;k++){let done=takeLook(g,k,roomNow());assert.equal(!!done,lookRank(g,k)<=1);ok()}state.xp=starXP(18);let a=new Set,b=new Set;for(let k=0;k<6;k++){takeLook(1,k,roomNow());takeLook(2,k,roomNow());a.add(roomNow().paper);b.add(roomNow().floor);draw()}assert.equal(a.size,6);assert.equal(b.size,6);assert.equal(shopData().styles[1],0,'The bays keep their wallpaper')}
  console.log('Rooms, swiping and styles passed');
  // ---- Mabel walks round furniture and never through it.
- {let d=floorOpen({coins:99999});for(let k of ['books','stove','fountain','pen','palm','tub','armchair'])buyPiece(k);arranging=null;let r=roomNow();folk=[];T=10;draw();let m=folk.find(f=>f.id===6);assert(m);
+ {let d=floorOpen({coins:99999});for(let k of ['books','stove','fountain','pen','palm','tub','armchair'])buyPiece(k);arranging=null;let r=roomNow();folk=[];T=10;draw();let m=folk.find(f=>f.id===KEEPER);assert(m);
  for(let j=0;j<ROOM_D;j++)for(let i=0;i<ROOM_W;i++){let [x,y]=cellPoint(i,j);floorTap(x,y-4);for(let q=0;q<140&&m.path.length;q++){T+=.05;draw();assert(!blocked(r,round(m.x),round(m.y)),'Mabel is on open floor')}assert(!m.path.length);if(!blocked(r,i,j)&&walkTo({...m,x:4,y:8},i,j).length)assert.deepEqual([m.x,m.y],[i,j])}
  // Boxed in, she stays put and nothing breaks.
  r.items=[];Object.assign(m,{x:4,y:4,path:[]});for(let [x,y] of [[3,4],[5,4],[4,3],[4,5]])r.items.push({k:'stool',x,y});floorTap(...cellPoint(9,8));assert.equal(m.path.length,0);T+=.05;draw();

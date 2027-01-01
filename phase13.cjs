@@ -62,7 +62,7 @@ function run(){introDue=()=>'';
  // ---- A tap opens the Tank bays screen, and Floor comes back to the same spot.
  for(let to of [0,1,2]){
  let d=shop(4,3),{a}=shelfSpot();drop();d.rooms[to].items.push({k:'bays',...shelfSpace(d.rooms[to])});ok();
- folk=[];roomID=to;draw();let m=folk.find(f=>f.id===6);Object.assign(m,nearestFree(to,4,5),{path:[]});let at=[m.x,m.y];tap('Tank shelf');assert.equal(scene,'bays');assert(zoom&&zoom.into);zoom=null;assert(hits.some(h=>h.label==='Shop'&&h.y<40)&&!has('Counter'));
+ folk=[];roomID=to;draw();let m=folk.find(f=>f.id===KEEPER);Object.assign(m,nearestFree(to,4,5),{path:[]});let at=[m.x,m.y];tap('Tank shelf');assert.equal(scene,'bays');assert(zoom&&zoom.into);zoom=null;assert(hits.some(h=>h.label==='Shop'&&h.y<40)&&!has('Counter'));
  for(let n=0;n<4;n++){tap('Bay '+(n+1));assert.equal(scene,'home');assert.equal(state.current,n);zoom=null;show('stats');dismiss();tap('Bays');assert.equal(scene,'bays');zoom=null}
  hits.find(h=>h.label==='Shop'&&h.y<40).fn();assert.equal(scene,'floor');assert.equal(roomID,to);assert.deepEqual([folk[0].x,folk[0].y],at);assert(zoom&&!zoom.into);zoom=null;assert.equal(cameFrom,null)
  }

@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const CHANGES=[
+ ['1.4.0','New faces, new stories',[
+  'Three new regulars call once you have finished some of the first stories.',
+  'Meet Otis the bus driver, Pia the postie and Nell from the radio.',
+  'Each has a story in four chapters, a favour to ask and a gift for your shop.',
+  'The Visitors page shows who may come next, and the shopkeeper has better elbows.']],
  ['1.3.0','Walk round the reserve',[
   'The nature reserve is now a place you can walk through, in every season.',
   'Old friends live there. Tap one to say hello. Some bring their families.',

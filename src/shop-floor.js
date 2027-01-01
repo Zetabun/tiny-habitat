@@ -52,7 +52,7 @@ function moveCam(dt){
  let way=down.px>X+66?1:down.px<X-66?-1:0;if(way){camX=clamp(camX+way*dt*100,0,end);dragPiece(down,down.px,down.py)}return
  }
  if(camGo!=null){if(ease(camGo,7))camGo=null;return}
- let m=folk.find(f=>f.id===6&&f.room===roomID);if(!m||arranging){camX=clamp(camX,0,end);return}
+ let m=folk.find(f=>f.id===KEEPER&&f.room===roomID);if(!m||arranging){camX=clamp(camX,0,end);return}
  let at=18*(m.x+.5)-camX;if(camSnap){camX=clamp(camX+at-90,0,end);camSnap=camFree=false;return}
  if(camFree){if(!m.path.length||at<20||at>160)return;camFree=false}
  ease(at<72?camX+at-72:at>108?camX+at-108:camX,6)
@@ -415,7 +415,7 @@ function openFloor(){
 function changeRoom(s){
  let i=roomID+s;if(i<0||i>=interiorRooms.length||i>interiorData().rooms.length)return;
  arranging=null;roomID=i;roomSlide={at:T};fx('tap');
- let m=folk.find(f=>f.id===6);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:roomWide(state.interior.rooms[i])-1,5),path:[],sit:false,seat:null});camSnap=true;camGo=null
+ let m=folk.find(f=>f.id===KEEPER);if(m&&i<state.interior.rooms.length)Object.assign(m,{room:i,...nearestFree(i,s>0?0:roomWide(state.interior.rooms[i])-1,5),path:[],sit:false,seat:null});camSnap=true;camGo=null
 }
 function newFloorView(){
  let y=modalBox(282,'Your shop floor');
@@ -457,7 +457,7 @@ function person(f,x,y){
  if(seat){let [u,v]=piecePoint(seat);x=u;y=v-1}
  customerArt(f.id,x,y,walking?sin(T*11):0,f.dir||1,!!seat);
  if(f.id===caller())roomHit('Talk to '+locals[f.id][0],x-14,y-62,29,62,meetCustomer,'floor');
- else if(f.id===6)roomHit(keeperName(),x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
+ else if(f.id===KEEPER)roomHit(keeperName(),x-12,y-46,25,46,()=>notify(mabelSays()),'floor');
  else roomHit(locals[f.id][0],x-13,y-46,27,46,()=>notify(folkSays(f)),'floor')
 }
 function mabelSays(){let n=cosyLevel();return state.interior.found!==dateKey(now())?'I dropped something shiny':n>=5?'It feels like home!':n?'What shall we add next?':'Let us make it cosy'}
@@ -468,21 +468,21 @@ function folkSays(f){
 }
 // Someone you have helped before may drop in to browse. Who and where changes every ten minutes.
 function browser(n=now()){
- let s=shopData(),slot=floor(n/6e5),list=[0,1,2,3,4,5].filter(i=>s.regulars[i]>0&&i!==caller(n));
+ let s=shopData(),slot=floor(n/6e5),list=[...locals.keys()].filter(i=>s.regulars[i]>0&&i!==caller(n));
  if(!list.length||slot%3===2||clockPhase(n)==='Night')return null;
  return {id:list[slot%list.length],room:slot%interiorData().rooms.length}
 }
 function stepFolk(){
  let dt=clamp(T-floorStamp,0,.2);floorStamp=T;
- let guest=browser(),shelf=shelfSpot(),want=[[6,roomID],...(caller()>=0?[[caller(),shelf?.room??0]]:[]),...(guest?[[guest.id,guest.room]]:[])];
- for(let [id,room] of want)if(!folk.some(f=>f.id===id)){if(id===6)camSnap=true;folk.push({id,room,...nearestFree(room,id===6?5:4,id===6?5:ROOM_D-1),path:[],dir:1,wait:T+(id===6?0:1),seat:null,sit:false})}
+ let guest=browser(),shelf=shelfSpot(),want=[[KEEPER,roomID],...(caller()>=0?[[caller(),shelf?.room??0]]:[]),...(guest?[[guest.id,guest.room]]:[])];
+ for(let [id,room] of want)if(!folk.some(f=>f.id===id)){if(id===KEEPER)camSnap=true;folk.push({id,room,...nearestFree(room,id===KEEPER?5:4,id===KEEPER?5:ROOM_D-1),path:[],dir:1,wait:T+(id===KEEPER?0:1),seat:null,sit:false})}
  for(let f of folk){
  let r=state.interior.rooms[f.room];if(!r)continue;
- let staying=want.some(([id,room])=>id===f.id&&(id===6||room===f.room));
+ let staying=want.some(([id,room])=>id===f.id&&(id===KEEPER||room===f.room));
  if(!staying&&!f.leaving){f.leaving=true;f.sit=false;f.seat=null;f.path=walkTo(f,4,ROOM_D-1)}
  if(f.seat&&!r.items.includes(f.seat)){f.seat=null;f.sit=false}
  if(!f.path.length&&!f.sit&&blocked(r,round(f.x),round(f.y)))Object.assign(f,nearestFree(f.room,round(f.x),round(f.y)));
- let go=dt*(f.id===6?5:2.6);
+ let go=dt*(f.id===KEEPER?5:2.6);
  while(go>0&&f.path.length){
  let [x,y]=f.path[0];if(blocked(r,x,y)){f.path=[];break}
  let dx=x-f.x,dy=y-f.y,l=abs(dx)+abs(dy);if(dx)f.dir=dx>0?1:-1;
@@ -490,7 +490,7 @@ function stepFolk(){
  else{f.x+=Math.sign(dx)*min(go,abs(dx));f.y+=Math.sign(dy)*min(go,abs(dy));go=0}
  }
  if(!f.path.length&&f.leaving)f.gone=true;
- else if(!f.path.length&&f.id!==6&&T>f.wait){
+ else if(!f.path.length&&f.id!==KEEPER&&T>f.wait){
  let list=r.items.filter(a=>pieceLayer(a)),n=floor(T*7)+f.id*5;f.wait=T+6;
  // Whoever is asking about a critter waits by the shelf.
  if(f.id===caller()&&shelf?.room===f.room){if(!f.face||blocked(r,round(f.x),round(f.y))||abs(f.y-shelf.a.y)>1||f.x!==shelf.a.x+4&&f.x!==shelf.a.x-1)headFor(f,shelf.a);f.wait=T+2}
@@ -505,7 +505,7 @@ function floorTap(x,y){
  let r=roomNow(),a=r.items[arranging.pick];if(!a||x==null){arranging.pick=-1;return}
  let [w]=pieceSize(a),[u,v]=cellAt(x,y);movePiece(arranging.pick,clamp(u-floor((w-1)/2),0,roomWide(r)-w),a.y<0?-1:v);return
  }
- let m=folk.find(f=>f.id===6);if(!m||x==null)return;
+ let m=folk.find(f=>f.id===KEEPER);if(!m||x==null)return;
  m.sit=false;m.seat=null;m.path=walkTo(m,...(y<g.y?[cellAt(x,y)[0],0]:cellAt(x,y)))
 }
 // ---- One small thing to find each day, on a free tile in any open room.
@@ -526,7 +526,7 @@ function playTune(){
 }
 function usePiece(a){
  if(builtIn(a.k)){changeView('bays');setSide(a.k);if(cameFrom)zoom={start:T,...shelfMiddle(a.k),into:true};return}
- let m=folk.find(f=>f.id===6),name=pieceInfo(a.k)[0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
+ let m=folk.find(f=>f.id===KEEPER),name=pieceInfo(a.k)[0],p=tank()?.pet,[x,y]=piecePoint(a);if(m)headFor(m,a);
  if(Object.hasOwn(cardSlots,a.k))return openHolder(a);
  if(seasonPieces[a.k]){fx('win');return openSeason(seasonKeys.indexOf(a.k))}
  if(weekPieces[a.k]){fx('win');return openStamps(weekOfPiece(a.k))}
@@ -588,7 +588,7 @@ function floorKey(k){
  if(k==='Escape'){if(!arranging)return false;if(arranging.pick>=0)arranging.pick=-1;else arranging=null;return true}
  let step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!step||roomID>=interiorData().rooms.length)return false;
  if(arranging){let a=roomNow().items[arranging.pick];if(!a)return false;movePiece(arranging.pick,a.x+step[0],a.y<0?-1:a.y+step[1]);return true}
- let m=folk.find(f=>f.id===6);if(!m)return false;m.sit=false;m.seat=null;camFree=false;camGo=null;let x=round(m.x)+step[0],y=round(m.y)+step[1];if(!blocked(roomNow(),x,y))m.path=[[x,y]];return true
+ let m=folk.find(f=>f.id===KEEPER);if(!m)return false;m.sit=false;m.seat=null;camFree=false;camGo=null;let x=round(m.x)+step[0],y=round(m.y)+step[1];if(!blocked(roomNow(),x,y))m.path=[[x,y]];return true
 }
 // ---- Buying, selling and storage
 // ---- Making a room wider. The page lists every open room, and what the next step costs.
