@@ -86,9 +86,13 @@ const xpRows=[
  ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['wish',()=>introOpen('wish')],['news',()=>introOpen('post')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')],['month',()=>introOpen('year')]
 ];
 const xpNames={month:'Finish a month in the album',species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',wish:'Make a wish come true',news:'See an old friend\'s family',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
+// The list grows with the player, and a whole one is taller than a phone, so a long one turns over.
+const XPROWS=12;
+let xpPage=0;
 function xpHelpView(){
- let rows=xpRows.filter(q=>!q[1]||q[1]()),h=rows.length*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
+ let all=xpRows.filter(q=>!q[1]||q[1]()),pages=all.length>XPROWS+2?2:1,each=Math.ceil(all.length/pages),rows=all.slice(xpPage%pages*each,(xpPage%pages+1)*each),h=each*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
  frame(x,y,170,h+7,'w','d','h');rows.forEach(([id],i)=>{let v=y+4+i*15;if(i%2)rect(x+3,v-1,164,15,'h');txt(xpNames[id],x+8,v+3,'b','left');txt('+'+xpFor[id][0],x+162,v+3,'j','right')});
  textBlock('Feeding, tidying, catching and games add a little too, up to '+SMALLCAP+' a day.',X,y+h+11,164,'c');
- btn('Done',x,y+h+37,170,25,()=>hasBack()?goBack():dismiss(),'gold')
+ btn('Done',x,y+h+37,pages>1?84:170,25,()=>hasBack()?goBack():dismiss(),'gold');
+ if(pages>1)btn('More ways',X+1,y+h+37,84,25,()=>xpPage++,'green')
 }

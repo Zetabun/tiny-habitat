@@ -67,16 +67,23 @@ function needsBar(t,c,p){
  hit(p.kind+' needs. '+list.map(a=>a[0]+' '+(needMet(a)?'done':a[3]?'too high':a[1]+' of '+a[2])).join(', ')+'. Help',x,y,w,h,open)
 }
 function openBasics(k=''){basicsKind=k;show('basics')}
+// What those first two rows say when there is no tank in front of the player.
+const bookHow={'Water tank':'Fill an empty tank with water',Seawater:'Turn an empty tank to seawater'};
+// Read in the Field book, with no tank in mind, the list is the whole of it: for a fish, what to fill a tank with and then all that goes in.
+function bookNeeds(k){
+ let c=stats(newTank(now()));if(!isFish(k))return eggNeeds(k,c);
+ return [[isSea(k)?'Seawater':'Water tank',0,1],...eggNeeds(k,{...c,water:1,sea:isSea(k)})]
+}
 function basicsView(){
  let t=tank(),guest=moving(t),k=basicsKind||guest?.kind;if(!k)return dismiss();
- let here=guest?.kind===k,list=eggNeeds(k,here?stats(t):stats(newTank(now()))),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
+ let here=guest?.kind===k,list=here?eggNeeds(k,stats(t)):bookNeeds(k),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
  frame(X-85,y,170,57,'n','a','t');frame(X-81,y+6,45,45,'u','g','w');if(here)petSprite(guest,X-58,y+28,2,false,{},false);else spr(k,X-58,y+28,2,false,palette(state.log?.[k]&&kinOf(k).coat));
  textBlock('Every species needs certain basics before it can move in. These are for '+oneKind(k)+'.',X-31,y+7,112,'w','left');
  let next=list.findIndex(a=>!needMet(a));
  list.forEach((a,i)=>{
  let [label,n,goal,low]=a,[icon,,how,,limit]=needInfo[label],ok=here&&needMet(a),u=v+i*28,on=here&&i===next;
  frame(X-85,u,170,27,ok?'#e1f3bc':on?'y':'w',ok?'j':on?'r':'d',ok?'m':'g');spr(icon,X-72,u+13);
- txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:how,X-58,u+15,'c','left');
+ txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:here?how:bookHow[label]||how,X-58,u+15,'c','left');
  if(ok)spr('tick',X+74,u+13);else txt((here?low?'Too high':n+' / '+goal:low?'max '+goal:goal)+(here&&low?'':needUnit(label)),X+80,u+4,on?'r':'b','right')
  });
  v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');

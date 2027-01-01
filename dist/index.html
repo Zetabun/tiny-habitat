@@ -1726,8 +1726,13 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.4.0';
+const VERSION='1.4.1';
 const CHANGES=[
+ ['1.4.1','A quality check',[
+  'The Today board no longer fails when a pair wanders off and leaves an egg.',
+  'Ways to earn XP has two pages, so its buttons stay on the screen.',
+  'Its basics, in the Field book, lists everything a fish needs, not only the tank.',
+  'Turning your phone in a mini game keeps everything in reach.']],
  ['1.4.0','New faces, new stories',[
   'Three new regulars call once you have finished some of the first stories.',
   'Meet Otis the bus driver, Pia the postie and Nell from the radio.',
@@ -4928,7 +4933,7 @@ const needInfo={
  Log:['log','Log','Add a log','log'],'Seed pile':['seeds','Seeds','Put down a seed pile','seeds'],Branch:['branch','Branch','Add a branch','branch'],
  Burrow:['burrow','Burrow','Add a burrow','burrow'],Twigs:['twigs','Twigs','Add twigs','twigs'],Reeds:['reeds','Reeds','Plant reeds','reeds'],
  'Water tank':['waterTank','Water tank','Fill this empty tank with water',''],'Dry tank':['waterTank','Dry tank','Drain this one, or use another',''],Pondweed:['pondweed','Pondweed','Plant pondweed on the bed','pondweed'],
- Seawater:['seaTank','Seawater','Turn this empty tank into a rock pool',''],'Fresh water':['waterTank','Fresh water','Change this tank back to fresh water',''],
+ Seawater:['seaTank','Seawater','Turn it into a rock pool',''],'Fresh water':['waterTank','Fresh water','Change it back to fresh water',''],
  Seaweed:['wrack','Seaweed','Plant any seaweed on the bed','wrack'],'Mussel bed':['mussels','Mussels','Put a mussel bed down','mussels'],'Rock shelves':['seashelf','Shelves','Put rock shelves on the bed','seashelf'],Barnacles:['barnacles','Barnacles','Add a barnacle rock','barnacles'],Kelp:['kelp','Kelp','Plant kelp on the bed','kelp'],'Mooring rope':['rope','Rope','Add a mooring rope','rope'],'Rotting logs':['rotlog','Old logs','Put down two rotting logs','rotlog'],'Rotting log':['rotlog','Old log','Put down a rotting log','rotlog'],'Tin sheet':['tinsheet','Tin','Put down a tin sheet','tinsheet'],Compost:['compostheap','Compost','Add a compost heap','compostheap'],'Shelf fungi':['shelffungi','Fungi','Add shelf fungi','shelffungi'],Hazel:['hazel','Hazel','Plant two hazels','hazel'],Honeysuckle:['honeysuckle','Honeysuckle','Plant some honeysuckle','honeysuckle'],
  Driftwood:['driftwood','Wood','Sink driftwood on the bed','driftwood'],'Floating plant':['duckweed','Floating','Float duckweed on top','duckweed'],Cobbles:['cobbles','Cobbles','Put cobbles on the bed','cobbles'],
  'Water plants':['crowfoot','Plants','Plant any weed on the bed','crowfoot'],Gravel:['gravel','Gravel','Lay gravel on the bed','gravel'],'Den stones':['riverstones','Stones','Put den stones on the bed','riverstones'],'Clean water':['drop','Clean','Change some of the water',''],
@@ -14112,11 +14117,15 @@ const xpRows=[
  ['notice',()=>!menuShut('Reserve')],['set',()=>introOpen('sets')],['wish',()=>introOpen('wish')],['news',()=>introOpen('post')],['card',()=>!menuShut('Cards')],['stamp',()=>!!weekOn()],['visitor'],['goal'],['survey',()=>introOpen('survey')],['snap',()=>introOpen('snaps')],['month',()=>introOpen('year')]
 ];
 const xpNames={month:'Finish a month in the album',species:'Find a new species',kind:'Find a new kind',moon:'First Moonlit of a species',home:'Make a perfect home',likes:'Place all its favourites',baby:'Hatch a baby',release:'Release a grown critter',notice:'Finish a reserve notice',set:'Finish a tank set',wish:'Make a wish come true',news:'See an old friend\'s family',card:'Earn an achievement card',stamp:'Earn a Nature Week stamp',visitor:'Help a visitor',goal:'Finish a goal',survey:'Survey a critter',snap:'Do a photo challenge'};
+// The list grows with the player, and a whole one is taller than a phone, so a long one turns over.
+const XPROWS=12;
+let xpPage=0;
 function xpHelpView(){
- let rows=xpRows.filter(q=>!q[1]||q[1]()),h=rows.length*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
+ let all=xpRows.filter(q=>!q[1]||q[1]()),pages=all.length>XPROWS+2?2:1,each=Math.ceil(all.length/pages),rows=all.slice(xpPage%pages*each,(xpPage%pages+1)*each),h=each*15,y=modalBox(h+105,'Ways to earn XP'),x=X-85;
  frame(x,y,170,h+7,'w','d','h');rows.forEach(([id],i)=>{let v=y+4+i*15;if(i%2)rect(x+3,v-1,164,15,'h');txt(xpNames[id],x+8,v+3,'b','left');txt('+'+xpFor[id][0],x+162,v+3,'j','right')});
  textBlock('Feeding, tidying, catching and games add a little too, up to '+SMALLCAP+' a day.',X,y+h+11,164,'c');
- btn('Done',x,y+h+37,170,25,()=>hasBack()?goBack():dismiss(),'gold')
+ btn('Done',x,y+h+37,pages>1?84:170,25,()=>hasBack()?goBack():dismiss(),'gold');
+ if(pages>1)btn('More ways',X+1,y+h+37,84,25,()=>xpPage++,'green')
 }
 // Who hides in the Back Garden, and the two pots by its door.
 // A find is at most one a day, saved in state.yard.find until it is taken or let go. It is chosen when the garden is first opened that day.
@@ -16612,16 +16621,23 @@ function needsBar(t,c,p){
  hit(p.kind+' needs. '+list.map(a=>a[0]+' '+(needMet(a)?'done':a[3]?'too high':a[1]+' of '+a[2])).join(', ')+'. Help',x,y,w,h,open)
 }
 function openBasics(k=''){basicsKind=k;show('basics')}
+// What those first two rows say when there is no tank in front of the player.
+const bookHow={'Water tank':'Fill an empty tank with water',Seawater:'Turn an empty tank to seawater'};
+// Read in the Field book, with no tank in mind, the list is the whole of it: for a fish, what to fill a tank with and then all that goes in.
+function bookNeeds(k){
+ let c=stats(newTank(now()));if(!isFish(k))return eggNeeds(k,c);
+ return [[isSea(k)?'Seawater':'Water tank',0,1],...eggNeeds(k,{...c,water:1,sea:isSea(k)})]
+}
 function basicsView(){
  let t=tank(),guest=moving(t),k=basicsKind||guest?.kind;if(!k)return dismiss();
- let here=guest?.kind===k,list=eggNeeds(k,here?stats(t):stats(newTank(now()))),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
+ let here=guest?.kind===k,list=here?eggNeeds(k,stats(t)):bookNeeds(k),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
  frame(X-85,y,170,57,'n','a','t');frame(X-81,y+6,45,45,'u','g','w');if(here)petSprite(guest,X-58,y+28,2,false,{},false);else spr(k,X-58,y+28,2,false,palette(state.log?.[k]&&kinOf(k).coat));
  textBlock('Every species needs certain basics before it can move in. These are for '+oneKind(k)+'.',X-31,y+7,112,'w','left');
  let next=list.findIndex(a=>!needMet(a));
  list.forEach((a,i)=>{
  let [label,n,goal,low]=a,[icon,,how,,limit]=needInfo[label],ok=here&&needMet(a),u=v+i*28,on=here&&i===next;
  frame(X-85,u,170,27,ok?'#e1f3bc':on?'y':'w',ok?'j':on?'r':'d',ok?'m':'g');spr(icon,X-72,u+13);
- txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:how,X-58,u+15,'c','left');
+ txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:here?how:bookHow[label]||how,X-58,u+15,'c','left');
  if(ok)spr('tick',X+74,u+13);else txt((here?low?'Too high':n+' / '+goal:low?'max '+goal:goal)+(here&&low?'':needUnit(label)),X+80,u+4,on?'r':'b','right')
  });
  v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');txt('How to find this again',X,v+6,'z');
@@ -18499,7 +18515,7 @@ function boardRows(){
  let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+baby.kind.toLowerCase()+' has hatched!',()=>meetBaby(baby));
  if(trapReady()&&open('Map'))add('wait','basketTrap',w.set.kind?'Something is in your trap!':'Your trap is ready to check.',openForest);
  if(caller()>=0&&open('Counter'))add('wait','caller','Someone is waiting at the counter.',visitCounter);
- let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet)+'\'s nest!',atTank(nest.i,()=>show('newegg')));
+ let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet||nest.t.gone?.pet||{})+'\'s nest!',atTank(nest.i,()=>show('newegg')));
  else if(egg)add('wait','shellEgg',egg.s.full?'An egg is ready to hatch, but the carrier is full.':!egg.s.on?'An egg in the incubator needs you.':'An egg is ready to be '+(isFish(egg.e.child.kind)?'fanned':'turned')+'.',egg.s.full?()=>show('carrier'):()=>openIncubator(egg.i));
  let fin=open('Carrier')&&fishHome();if(fin)add('wait','waterTank',fin.s,fin.go);
  let guest=!fin&&carried().find(p=>!p.fresh&&!noHome(p));if(guest&&open('Carrier'))add('wait','carrier',(guest.name||(/^[aeiou]/i.test(kindOf(guest))?'An ':'A ')+kindOf(guest).toLowerCase())+' in your carrier can move in.',()=>show('carrier'));
@@ -21397,8 +21413,10 @@ const validComfort=s=>s.comfort==null||typeof s.comfort==='object'&&!Array.isArr
 // Resizing, the main loop, touch and keys, and starting the game. Always last.
 // Pointer coordinates are transformed back to the pixel grid.
 function resize(){
- let width=innerWidth,height=innerHeight;scale=watching?min(width/178,height/198):min(width/194,height/354);
+ let width=innerWidth,height=innerHeight,oldX=X,oldY=Y;scale=watching?min(width/178,height/198):min(width/194,height/354);
  W=round(width/scale);H=round(height/scale);X=floor(W/2);Y=watching?floor(H*.5)+8:max(168,floor(H*.47)-5);
+ // A game that is under way keeps its places when the phone is turned.
+ if(game&&(X!==oldX||Y!==oldY)){for(let p of [...game.points||[],...game.path||[]]){p[0]+=X-oldX;p[1]+=Y-oldY}if(game.px!=null){game.px+=X-oldX;game.py+=Y-oldY}}
  canvas.width=W;canvas.height=H;grain=1;lens=null;ctx.imageSmoothingEnabled=false;greenhouse();draw()
 }
 function syncUI(){

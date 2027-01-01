@@ -24,7 +24,7 @@ function boardRows(){
  let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+baby.kind.toLowerCase()+' has hatched!',()=>meetBaby(baby));
  if(trapReady()&&open('Map'))add('wait','basketTrap',w.set.kind?'Something is in your trap!':'Your trap is ready to check.',openForest);
  if(caller()>=0&&open('Counter'))add('wait','caller','Someone is waiting at the counter.',visitCounter);
- let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet)+'\'s nest!',atTank(nest.i,()=>show('newegg')));
+ let nest=first(a=>a.t.brood),egg=eggCall();if(nest)add('wait','shellEgg','There is an egg in '+petName(nest.t.pet||nest.t.gone?.pet||{})+'\'s nest!',atTank(nest.i,()=>show('newegg')));
  else if(egg)add('wait','shellEgg',egg.s.full?'An egg is ready to hatch, but the carrier is full.':!egg.s.on?'An egg in the incubator needs you.':'An egg is ready to be '+(isFish(egg.e.child.kind)?'fanned':'turned')+'.',egg.s.full?()=>show('carrier'):()=>openIncubator(egg.i));
  let fin=open('Carrier')&&fishHome();if(fin)add('wait','waterTank',fin.s,fin.go);
  let guest=!fin&&carried().find(p=>!p.fresh&&!noHome(p));if(guest&&open('Carrier'))add('wait','carrier',(guest.name||(/^[aeiou]/i.test(kindOf(guest))?'An ':'A ')+kindOf(guest).toLowerCase())+' in your carrier can move in.',()=>show('carrier'));

@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 104.1 · A quality check
+
+Random play from real, busy saves, and ten simulated weeks for each kind of player.
+
+- **An egg left alone.** A hungry pair goes exploring after three days and its egg stays in the nest, so `t.brood` can be there with no `t.pet`. `boardRows` read the name of nobody, and the Today board failed. It now takes the name from `t.gone`. Anything that reads `t.brood` must allow for this.
+- **Ways to earn XP.** The list gains a row with each part of the game that opens, and a full one was taller than a phone. It turns over after `XPROWS`.
+- **Its basics for fish.** Opened from the Field book, the page stopped at the first thing missing from a dry tank, so every fish and shore animal listed only its tank. `bookNeeds` gives the whole list.
+- **A turned phone.** `resize` moves the places of a game that is under way.
+- **Balance.** Nothing was changed. In 40 first weeks for each kind of player nobody got stuck: the unluckiest had bay 2 by day 2 and bay 3 by about day 7. Over ten weeks an everyday player finds all 36 species by day 30 and reaches the last rank by day 33. Habitat work in the reserve takes spare coins for about eight weeks, even for the keenest player.
+
 ## Phase 104 · New faces, new stories
 
 The first six stories are over in about two weeks, and then nobody at the counter had anything new to say. Three more regulars now follow (`newcomers.js`).

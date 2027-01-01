@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.4.0 · Phase 104 · 1 January 2027
+Game version 1.4.1 · Phase 104.1 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each one needs, breed pairs and help real species recover.
 
@@ -25,7 +25,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `grounds` `newPieces` `showRank` | Phase 79, Phase 38.1 | phase790 phase381 phase5 check phase4 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
 | Themed sets, home rewards, tank coins | tank-sets home-rewards earning visitors | `tankSets` `checkSets` `checkHomes` `homePrizes` `digTime` `earnRows` | Phase 74, Phase 68, Phase 67 | phase740 phase680 phase670 |
-| Today board (pays nothing), what a tank needs, hints | today habitat-fit hints | `boardRows` `boardPick` `homeStep` `basicsView` `bayFit` `guideStep` `eggNeeds` | Phase 94, Phase 19 | phase940 phase19 phase492 |
+| Today board (pays nothing), what a tank needs, hints | today habitat-fit hints | `boardRows` `boardPick` `homeStep` `basicsView` `bayFit` `eggNeeds` | Phase 104.1, Phase 94 | phase1041 phase940 phase19 phase492 |
 | Tank temperature, heaters, Sun shelf | temperature bays | `degrees` `tempRange` `heatParts` `climateView` `sunView` | Phase 26, Phase 27 | phase260 phase270 |
 | Water tanks, filters, fish | water-tank habitat-fit building | `fillTank` `wetPlace` `changeWater` `fishArt` `riverScene` `bayFit` | Phase 102.1, Phase 49 | phase1021 phase490 phase480 phase460 |
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor | `lampLit` `buyLamp` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |

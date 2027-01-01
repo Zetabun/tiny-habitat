@@ -1,8 +1,10 @@
 // Resizing, the main loop, touch and keys, and starting the game. Always last.
 // Pointer coordinates are transformed back to the pixel grid.
 function resize(){
- let width=innerWidth,height=innerHeight;scale=watching?min(width/178,height/198):min(width/194,height/354);
+ let width=innerWidth,height=innerHeight,oldX=X,oldY=Y;scale=watching?min(width/178,height/198):min(width/194,height/354);
  W=round(width/scale);H=round(height/scale);X=floor(W/2);Y=watching?floor(H*.5)+8:max(168,floor(H*.47)-5);
+ // A game that is under way keeps its places when the phone is turned.
+ if(game&&(X!==oldX||Y!==oldY)){for(let p of [...game.points||[],...game.path||[]]){p[0]+=X-oldX;p[1]+=Y-oldY}if(game.px!=null){game.px+=X-oldX;game.py+=Y-oldY}}
  canvas.width=W;canvas.height=H;grain=1;lens=null;ctx.imageSmoothingEnabled=false;greenhouse();draw()
 }
 function syncUI(){
