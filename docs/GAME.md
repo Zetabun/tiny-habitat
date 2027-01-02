@@ -2,21 +2,32 @@
 
 Background for bigger changes. Start from the table in `AGENTS.md`.
 
-## The game Adam wants
+## What the game is for
 
-Tiny Habitat is a portrait-first pixel art pet game. Start in Mabel's pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
+Tiny Habitat is a portrait-first pixel art pet game. Start in a small pet shop by catching a first critter in the wild. Build the tiny ecosystem it needs, move it in, name it and get to know it through care, observation and play. The pleasure of zooming out is seeing the shop fill with distinct living tanks. Check-ins should be rewarding even when a player has just a minute. Leave room for quiet observation between activities.
 
-Keep the build and care loop appealing as species are added. There are now twenty-seven: every species in the design, and seven freshwater fish. The player catches critters on the Wildlife map, builds homes for them and breeds pairs. Nobody moves into a tank uninvited. Reveal future features gradually. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. There is no death. A resident can go exploring after 72 continuous hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
+Keep the build and care loop appealing as species are added. Reveal features gradually, and explain each one when it opens. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. Nobody moves into a tank uninvited. There is no death. A resident can go exploring after 72 hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
-## Playable baseline
+## What is in it (1.15.1)
 
-- Begin with 100 coins. A tank costs 20. Spread soil or sand, then place objects and water on the 8 by 8 grid, or 12 by 10 once a tank is enlarged. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
-- Catch a critter first, then build what it needs. Soil, leaf litter and twigs suit a woodlouse. The hints walk through every need of the critter in the carrier. First discovery of each species pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
-- Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Playing is always free, and so are a first meal and foraged scraps (see Phase 34). The first meal creates a scoop job. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
-- Tick both tanks in real time and catch up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time. Snails reverse that schedule. All arrivals get 15 minutes awake. The visual clock has dawn, day, dusk and night. Weather decides who comes to traps: see Phase 25. The shared rain barrel generates one pour every four hours, capped at three until shop rank three, then five.
-- Chores are driven by conditions in each tank. Scoop, trim, remove mould, scrub algae, wipe glass, pull weeds, rake, refill and clean snail trails. Each has its own gesture and pays once. Three compostable scraps yield plant food after four hours.
-- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and pays 30 coins. Bay two costs 150 coins plus the tank and opens once the first habitat is done (Phase 34.2). Other milestones reward feeding, growing up, a first week and regular play. Later bays have their own goals: see Phases 6, 13 and 18.
-- Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Both views should use the same resident and habitat state.
+- **45 species:** 24 on land, 7 freshwater fish, 6 from rock pools and 8 from far places. 17 of them come in four real kinds. Any of them can be Moonlit.
+- **Places:** the Forest, Wetland, Orchard, Heather hill, Rocky shore and Old Wood, the River and the Lake. Juniper travels to the rainforest and the desert. Critters from there were born in care and never come from the wild.
+- **Home:** six bays, large tanks, water and seawater tanks, the Sun shelf, living terrariums, burrows, sets, toys, gravel colours and decorations.
+- **Outside the tanks:** the counter and its visitors, the shop floor, the Back Garden with its far end and crows, the nature reserve, the hide and its ten wild animals.
+- **Things to follow:** XP and 12 ranks, the Today board, cards, the Field book, the year album, photo challenges, open days, surveys, Nature Weeks, wishes and news from the wild.
+- **Extras:** pairs and families, the incubator, helpers, the Critter Cam, and Watch, which can be left on for hours.
+
+The help book in the game (`helpBook`) has a line for every one of these, and is the quickest way to learn how something works. The table in `AGENTS.md` leads to the code.
+
+## The main loop
+
+- Begin with 100 coins. The player picks one of three starts: woodland, meadow or stream. See `firstStarts`. Later tanks cost 20 coins. Spread ground, then place objects and water on the 8 by 8 grid, or 12 by 10 once a tank is enlarged. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
+- Catch a critter first, then build what it needs. The hints walk through every need of the critter in the carrier. A new species or kind pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
+- Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Food and water are the player's own. Scraps and a sip are free. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
+- Every tank runs in real time and catches up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time, and night critters the other way round. Weather and season decide who comes to traps.
+- Chores are driven by conditions in each tank. Each has its own gesture and marker, and pays once. Three scraps yield plant food after four hours.
+- Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and pays 30 coins. Bay 2 costs 150 coins plus the tank. Later bays ask for species found, never for days. See `bayGoal` and `bayCosts`.
+- Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Every view uses the same resident and habitat state.
 
 ## Source, saves and release checks
 
@@ -36,4 +47,4 @@ Manually check a fresh start and an older save. Use small and tall portrait scre
 
 ## Later work
 
-All 20 species in the wider design are in the game, with seven freshwater fish (see Phase 46 and Phase 49), and seven of them come in four kinds (see Phase 38 and Phase 50). Adding more species means making room in the egg basket, Moonlit album and Species status first. All five wildlife areas on land, the River, the Lake and all six bays are in the game. Traits, pairs and Moonlit critters are in the game. Three helpers and the incubator are in the game. The bigger rain barrel is in the game. The design's algae grazers, and additional customer stories are later longevity systems. Do not label them complete. Keep expanding in stages with Adam's direction.
+Everything in the first design is in the game. New species, places and features come from the owner's wishes and from testers. Before adding a species, read `docs/NEW-CRITTER.md`: some pages need room for one more. Sale is planned for later. What must be settled first is in `docs/SOURCES.md`.

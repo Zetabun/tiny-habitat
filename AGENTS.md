@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.15.0 · Phase 115 · 1 January 2027
+Game version 1.15.1 · Phase 115 · 1 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -19,7 +19,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Adding a critter | critters-data behaviour supplies-data | `species` `profiles` `sites` | docs/NEW-CRITTER.md | phase7 phase16 phase49 phase492 |
 | Moving, sleep, burrows, finds | tank-view behaviour underground buried | `motion` `roam` `tuckIn` `belowView` `digOn` `takeDig` | Phase 87, Phase 86 | phase870 phase860 phase46 phase52 |
 | Needs, growth, sleep, time away | time | `advance` `drain` `thrive` `comfort` `sleepAt` `resumeWorld` | Phase 42, Phase 24 patch 1 | check phase420 phase71 phase132 phase14 |
-| Feeding, live bait, cleaning, games and their pay | care bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase51 phase47 |
+| Feeding, live bait, cleaning, games and their pay | care meals bait job-feel play building | `chores` `choreDrag` `jobPop` `winGame` `playRest` `handMeal` `giveMeal` `mealRows` `giveDrink` `feedView` `jarView` | Phase 82, Phase 73 | phase820 phase790 phase730 phase660 phase340 phase341 phase342 phase51 phase47 |
 | Tank contents, plants, grounds, special pieces | supplies-data building temperature special-pieces | `stock` `furnishings` `place` `canPlace` `stats` `newPieces` `showRank` | Phase 79, Phase 38.1 | phase790 phase381 phase5 check phase4 |
 | Decorations, rewards, gravel, fish care | decorations fish-care store hideouts | `decorPieces` `decorPrizes` `locked` `gravelLook` `ageBed` `dueJobs` | Phase 106, Phase 107 | phase1060 phase1070 phase510 phase720 |
 | XP, the bar under the tank, shop ranks | experience visitors shopfront special-pieces | `xpFor` `gain` `settleXP` `xpBar` `xpDue` `ranks` `rankView` | Phase 80, Phase 79 | phase800 phase790 phase48 |
@@ -30,7 +30,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Moonlight lamp, tanks at night | moonlamp moonlit tank-floor | `lampLit` `buyLamp` `lampGlow` `moonlight` | Phase 40 | phase400 phase17 |
 | Tank sizes, camera, large rack | camera bays saves | `enlarge` `moveLens` `rackScene` `large` | Phase 20, Phase 21 | phase20 phase201 phase21 |
 | Bays and the Bays screen, swiping | bays | `bays` `bayView` `bayGoal` `nextTank` `tankSigns` | Phase 82, Phase 13 | phase13 phase6 phase350 phase751 |
-| Catching, traps, wildlife map | trapping traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
+| Catching, traps, wildlife map | trapping carrier traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Rod, net, live bait, keep-away items | fishing keep-away trapping map | `kitAt` `reelTime` `lureOf` `awayFor` | Phase 112.3, Phase 111, Phase 110 | phase1123 phase1100 phase1110 |
 | Trips to far places, critters from there | expedition rainforest desert store | `tripPlaces` `openCrate` `farHome` `desertReady` | Phase 114, Phase 113 | phase1130 phase1140 |
 | Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |
@@ -46,14 +46,14 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
 | Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77, Phase 78 | phase770 phase780 |
 | Critter Cam, wishes, news from the wild | critter-cam time wishes wild-news | `startCam` `camFilm` `wishTrue` `wishAct` `newsTick` `newsArt` | Phase 102 | phase1020 phase1000 phase980 |
-| Help book, toys on land, introductions | help-book land-toys introductions water-life | `helpBook` `bookTips` `landToys` `landMove` `toysReady` `intros` | Phase 95, Phase 69 | phase950 phase690 |
+| Help book, toys on land, introductions | help-book land-toys introductions water-life | `helpBook` `bookTips` `landToys` `landMove` `toysReady` `intros` `introDue` | Phase 115.1, Phase 95 | phase950 phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
 | Map areas, Deep wood | supplies-data map trapping old-wood old-stories | `areas` `hexTile` `areaOpen` `deepWood` | Phase 101, Phase 49, Phase 24 | phase1010 phase490 phase7 phase11 phase16 phase18 phase24 |
 | Special habits | signatures fish-habits water-tank habits watching | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
 | Family trees, what was passed down, longest line | family-tree traits incubator | `treeFor` `joinTree` `treeView` `passedRows` | Phase 44, Phase 32 | phase440 |
 | Weather, seasons, night critters | weather scenery collections-data map | `weatherAt` `seasonOf` `seasonFinds` `nightView` | Phase 25, Phase 30 | phase250 phase300 phase241 |
 | Nature Weeks, their small games, stamps, Noticeboard | weeks-data nature-weeks week-trips play | `weekThemes` `checkWeek` `giveStamp` `tripView` | Phase 54, Phase 53 | phase540 phase530 |
-| Pairs, eggs, incubator, families | pairs traits incubator | `pairStatus` `courtship` `childOf` `buyIncubator` `hatchCup` `raise` | Phase 74, Phase 48, Phase 31, Phase 32 | phase81 phase9 phase310 phase320 phase330 phase480 |
+| Pairs, eggs, incubator, families | pairs pairs-together traits incubator | `pairStatus` `courtship` `childOf` `buyIncubator` `hatchCup` `raise` | Phase 74, Phase 48, Phase 31, Phase 32 | phase81 phase9 phase310 phase320 phase330 phase480 |
 | Species with four kinds | sprites time traits conservation | `breeds` `lowName` `rollBreed` `sortsView` | Phase 109, Phase 108, Phase 38 | phase1090 phase1080 phase500 phase380 phase390 |
 | Moonlit critters, album, statues | moonlit | `moonChance` `moonRewards` `albumView` `moonFace` | Phase 17, Phase 16 | phase17 phase16 |
 | Conservation status, native maps, graphs | real-life-data conservation | `redList` `nature` `statusMeaning` `storyAt` `rangeMap` `historyView` | Phase 61, Phase 37, Phase 10 | phase610 phase370 phase10 phase14 |
@@ -82,7 +82,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 - Tiny Habitat will be a commercial game (`docs/SOURCES.md`).
 - Critters are caught, never given. Nothing dies. Elders return to the wild and are remembered.
 - Most critters sleep from 9 pm to 9 am, night critters the other way round. Sleepers cannot be fed.
-- Feeding uses the player's own bait, plants and water. Foraged scraps and a sip of water are always free.
+- Feeding uses the player's own bait, plants and water. Scraps and a sip are always free.
 - One good visit a day keeps everybody well. Neglect only harms health after `WARN_HOURS`.
 - Traps and rods count up and never show the time left. Odds climb over three hours, and no page may give away the catch.
 - A family is never forgotten. Anything that removes a critter for good calls `leaveTree`.
@@ -108,7 +108,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 1. Change `src` with small edits, then run `node tools/build.cjs`.
 2. Set `VERSION` in `src/version.js`, `dist/version.json`, the version line above and the README title to the same number.
-3. Add a page at the top of `CHANGES`: the version, a short title, and up to four plain lines about what players will notice.
+3. Add a page at the top of `CHANGES`: the version, a short title, and up to four plain lines for players.
 4. Add a section at the top of `docs/HISTORY.md` with the rules the next person needs. Update this page too.
 5. Add or extend a suite. Its first line says what it covers. List it.
 6. Look at the changed screens in a browser, on a small and a tall phone.
@@ -124,6 +124,6 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 
 ## More detail
 
-- `docs/GAME.md`: play, the save format, older suites.
+- `docs/GAME.md`: what is in the game (keep it current), saves, older suites.
 - `docs/NEW-CRITTER.md`: adding a critter.
 - `docs/SOURCES.md`: allowed sources. The PDF is the first plan.

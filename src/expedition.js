@@ -153,6 +153,9 @@ function tripTrail(z,y){
 const tripTime=ms=>{let m=Math.ceil(max(0,ms)/60000),h=floor(m/60);return h?h+(h>1?' hours':' hour')+(m%60&&h<4?' '+m%60+' min':''):m+(m===1?' minute':' minutes')};
 // ---- Pages.
 let tripTo='rain',tripLook='',postAt=0;
+// A reminder for somebody who put the introduction away: until the first trip to a place, and only when it can be paid for.
+const tripNew=()=>!tripsOpen()||tripOut()||tripsShut()?'':!tripsMade()?'rain':introOpen('desert')&&!tripsTo('desert')?'desert':'',
+tripTip=()=>{let r=tripNew();return r&&state.coins>=tripCost()?[[(r==='desert'?'Juniper can visit the desert now.':'Juniper can bring somebody home from far away.')+' Tap here to plan the trip.',()=>{tripTo=r;openTrips()}]]:[]};
 function openTrips(){let why=tripsShut();if(why)return notify(why);let z=tripOut();if(z)tripTo=z.to;if(!placeOpen(tripTo))tripTo='rain';tripLook='';show('fartrip')}
 // What a need says on a list, and how much of it.
 const needText=(label,n)=>label==='Moisture'&&!n?'Kept dry':label+(n>1?'  '+(label==='Warmth'?n+'°C':'×'+n):'');

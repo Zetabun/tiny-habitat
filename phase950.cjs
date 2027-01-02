@@ -54,6 +54,33 @@ function run(){
   state=blank(clock);state.muted=true;quiet();show('help');look();layout();for(let i=0;i<helpBook.length;i++){let why=chapterShut(i);tap(helpBook[i][0]+' help');assert.equal(panel,why?'help':'helpbook');if(why){assert.equal(toast,why)}else goBack();until=0}
   console.log('Pages passed')
  }
+ // A page that is ready, and only waits its turn to be introduced, never says to do what has been done already.
+ {
+  ready('Frog','Snail');let was={...intros};
+  const rows={away:0,longwatch:0,rod:0,livebait:0,faces:0,xp:0,today:0,toys:'Toys',special:'Special pieces',below:'Underground',sea:'Rock pools',year:'Year in the wild',cam:'The Critter Cam',wish:'Little wishes',fishcare:'Gentle fish care',trips:'Trips to far places',desert:'The desert'};
+  state.intro={};state.known=['Snail','Frog'];for(let k in rows)if(rows[k]){intros[k]=[()=>true,was[k][1]];if(!['toys','special','desert'].includes(k))assert(/very soon/.test(line(rows[k])[4]),k+': '+line(rows[k])[4]);intros[k]=[()=>false,was[k][1]];assert(line(rows[k])[4]&&!/very soon/.test(line(rows[k])[4]),k);state.intro[k]=clock;assert(!line(rows[k])[4],k);delete state.intro[k];intros[k]=was[k]}
+  // The hide asks for the first thing that is really missing.
+  const hut=()=>line('The hide')[4];state.known=kinds.slice(0,5);state.reserve=null;assert.equal(hut(),'Find '+HIDENEED+' species first');state.known=kinds.slice(0,HIDENEED);assert.equal(hut(),'Release an adult first');state.reserve=newReserve(clock);assert.equal(hut(),'Walk round the reserve first');state.reserve.walk=clock;assert.equal(hut(),'Opens very soon');state.intro.hide=clock;assert.equal(hut(),'');
+  assert(line('Buried finds')&&line('Your counter')&&line('Things that help'));console.log('Reasons passed')
+ }
+ // Introductions: what is on the screen comes first, and somebody with a few waiting may see a second one in a visit.
+ {
+  ready('Frog','Snail');let was={...intros};for(let k in intros)intros[k]=[()=>false,was[k][1]];const on=(...list)=>list.forEach(k=>intros[k]=[()=>true,was[k][1]]),off=k=>intros[k]=[()=>false,was[k][1]];
+  delete state.menus;state.intro={};on('toys','fair');assert.equal(introDue(),'toys');on('fishcare','below');assert.equal(introDue(),'below');off('below');assert.equal(introDue(),'fishcare');
+  state.intro={today:clock};assert.equal(introDue(),'','one at a time');clock+=CATCHUP+1;assert.equal(introDue(),'','not on the first day');clock+=PACE;assert.equal(introDue(),'fishcare');
+  state.intro={today:clock-2*DAY,away:clock};assert.equal(introDue(),'');clock+=CATCHUP+1;assert.equal(introQueue().length,3);assert.equal(introDue(),'fishcare');openIntro('fishcare');clock+=CATCHUP+1;on('sets');assert.equal(introQueue().length,3);assert.equal(introDue(),'','never three');clock+=PACE;assert.equal(introDue(),'toys');
+  state.intro={today:clock-2*DAY,away:clock-CATCHUP-1,fishcare:clock-3*DAY};off('sets');assert.equal(introDue(),'','two can wait');
+  for(let k in was)intros[k]=was[k];console.log('Queue passed')
+ }
+ // Juniper, and what opens late in the game, are never forgotten.
+ {
+  ready('Frog','Snail');state.known=kinds.filter(k=>!farHome(k)).slice(0,TRIPNEED);state.trips=null;delete state.intro.trips;delete state.intro.desert;state.coins=900;assert(!tripTip().length);state.intro.trips=clock;assert.equal(tripNew(),'rain');assert.equal(tripTip().length,1);assert(boardRows().some(r=>r[2]==='Juniper can go on a trip for you.'));tripTip()[0][1]();assert.equal(panel,'fartrip');quiet();
+  state.coins=10;assert(!tripTip().length);state.coins=900;assert(sendJuniper('rain',clock));assert(!tripTip().length);state.trips={done:{rain:2}};assert(!tripTip().length);state.intro.desert=clock;assert.equal(tripNew(),'desert');tripTip()[0][1]();assert.equal(tripTo,'desert');every(layout);quiet();state.trips.done.desert=1;assert(!tripTip().length);
+  // Everything else is open: the board still says what comes next, until there is nothing left.
+  state.menus={open:keys(menuInfo),fresh:[],news:[],at:clock};for(let k of ['fair','snaps','sets','survey','today'])state.intro[k]=clock;for(let a of areas)if(a.key)state.wild[a.key]=true;state.trips=null;delete state.intro.trips;delete state.intro.desert;delete state.intro.hide;state.reserve=newReserve(clock);state.reserve.walk=clock;
+  const next=()=>nextDoor();state.known=kinds.slice(0,13);let seen=[];for(let n=13;n<=30;n++){state.known=kinds.slice(0,n);if(n>=HIDENEED)state.intro.hide=clock;let q=next();assert(!q||q.every(v=>typeof v==='string')&&sprites[q[0]],n+'');if(q){seen.push(q[1]);boardNow=null;show('today');every(layout);assert(sees('Opens next: '+q[1]));quiet()}}
+  assert(seen.includes('The hide')&&seen.includes('Trips'),seen.join());state.intro.trips=clock;state.known=[...kinds];assert.equal(next()[1],'The desert');state.intro.desert=clock;assert.equal(next(),null);console.log('Late game passed')
+ }
  // The ways in: the Guide, Settings and the Today board. Each goes back to where it came from.
  {
   ready('Frog');tab=2;show('book');assert(has('Milestones')&&has('Replay tutorial')&&(has('Hide hints')||has('Show hints')));tap('Health help');assert(sees('A missed meal'));tap('Chapters');assert.equal(panel,'book');assert.equal(tab,2);dismiss();

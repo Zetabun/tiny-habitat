@@ -51,6 +51,7 @@ function boardRows(){
  if(fairCall()&&open('Events'))add('wait','ribbon','You can hold an open day.',()=>openFair());
  // Good things to do when nothing is waiting.
  if(hideTip().length)add('try','camera','The hide at the reserve is open now.',openHide);
+ if(tripTip().length)add('try','tripPlane',tripNew()==='desert'?'Juniper can visit the desert.':'Juniper can go on a trip for you.',tripTip()[0][1]);
  if(walkTip().length)add('try','leaf','You can walk round the nature reserve now.',visitReserve);
  if(open('Map')&&!firstTrip()&&!w?.set&&!carrierFull())add('try','basketTrap',dawnTrip()?'The first trap of the day is quick, and always works.':'No trap is out. Set one, and see who comes.',nextTrap);
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
@@ -82,11 +83,15 @@ function boardPick(list=boardRows()){
  for(let a of order.flatMap(g=>list.filter(a=>a[0]===g)))if(picks.length<BOARD&&!picks.includes(a))picks.push(a);
  return order.flatMap(g=>picks.filter(a=>a[0]===g))
 }
-// The next locked place and what opens it: menus first, then the wild.
+// The next locked place and what opens it: menus first, then the wild and everything after it.
 function nextDoor(){
  let had=k=>menuInfo[k][2]()||state.menus?.open.includes(k),k=keys(menuInfo).filter(k=>!['Tank','Guide','Routine','Today'].includes(k)&&(state.menus||['Events','Photos','Sets','Surveys'].includes(k))).find(k=>!had(k));
  if(k){let why=menuInfo[k][3];return [menuInfo[k][0]||'book',{Events:'Open days',Photos:'Photo challenges',Sets:'Tank sets',Surveys:'Wildlife surveys'}[k]||menuName(k),(typeof why==='function'?why():why).replace(/.* very soon$/,'Very soon!')]}
- let i=areas.findIndex((a,i)=>i&&!areaOpen(i)&&state.known.length<a.need);return i<0?null:['map',placeName(i).replace(/^./,c=>c.toUpperCase()),'Find '+areas[i].need+' species first']
+ // Then whichever of these needs the fewest species. The desert comes after the trips.
+ let i=areas.findIndex((a,i)=>i&&!areaOpen(i)&&state.known.length<a.need),late=[];if(i>0)late.push([areas[i].need,'map',placeName(i).replace(/^./,c=>c.toUpperCase()),'Find '+areas[i].need+' species first']);
+ if(!lookoutOpen())late.push([HIDENEED,'camera','The hide',hideShut()]);if(!tripsOpen())late.push([TRIPNEED,'tripPlane','Trips',introShut('trips','Find '+TRIPNEED+' species first')]);
+ else if(!introOpen('desert'))late.push([99,'tripCactus','The desert',introShut('desert','After '+DESERTNEED+' rainforest trips')]);
+ late.sort((a,b)=>a[0]-b[0]);return late[0]?.slice(1)||null
 }
 const allWell=list=>!list.some(a=>['need','wait'].includes(a[0]));
 let boardNow=null;

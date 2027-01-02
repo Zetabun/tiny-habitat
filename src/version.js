@@ -1,7 +1,12 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.15.0';
+const VERSION='1.15.1';
 const CHANGES=[
+ ['1.15.1','Clearer guides',[
+  'Something new on your screen is now explained first, and nothing waits for days.',
+  'The help book covers buried finds, your counter and useful garden pieces.',
+  'Locked pages always say what is really missing, and when they will open very soon.',
+  'The Today board shows what opens next late in the game, and when Juniper can go.']],
  ['1.15.0','The hide by the river',[
   'A wooden hide opens at the reserve once you have found 14 species. It is by Ellis.',
   'Ten wild animals come and go, from otters to ospreys. Nobody keeps them.',

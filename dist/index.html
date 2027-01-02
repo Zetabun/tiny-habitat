@@ -2421,8 +2421,13 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.15.0';
+const VERSION='1.15.1';
 const CHANGES=[
+ ['1.15.1','Clearer guides',[
+  'Something new on your screen is now explained first, and nothing waits for days.',
+  'The help book covers buried finds, your counter and useful garden pieces.',
+  'Locked pages always say what is really missing, and when they will open very soon.',
+  'The Today board shows what opens next late in the game, and when Juniper can go.']],
  ['1.15.0','The hide by the river',[
   'A wooden hide opens at the reserve once you have found 14 species. It is by Ellis.',
   'Ten wild animals come and go, from otters to ospreys. Nobody keeps them.',
@@ -5671,7 +5676,7 @@ function guideStep(t,c){
  if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
- let ask=openFavour(),tips=[...landTip(),...walkTip(),...hideTip(),...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...prizeTip(),...gentleTip(t),...gravelTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+lowName(p.kind))+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
+ let ask=openFavour(),tips=[...landTip(),...walkTip(),...hideTip(),...tripTip(),...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...prizeTip(),...gentleTip(t),...gravelTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+lowName(p.kind))+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
  // Goals and other news take some beats. Each round of tips is shuffled afresh, so no tip can fall on a taken beat every time.
  let n=tips.length,r=rng(floor(beat/n)*7919+31),order=tips.map((_,i)=>i);r(9);for(let i=n-1;i;i--){let j=r(i+1);[order[i],order[j]]=[order[j],order[i]]}return tips[order[beat%n]]
  }
@@ -19651,7 +19656,7 @@ const wishes={
  dens:{kinds:bedKinds,wet:true,true:t=>{let at=t.cells.flatMap((c,i)=>wishHides.includes(c.o)?[i]:[]);return at.find(i=>nextTiles(t,i).some(j=>wishAt(t,j)&&(t.cells[j].ref??j)!==i&&wishHides.includes(wishAt(t,j))))??-1},says:'One front door is good. A front door and a back door is better!',answer:'Put two hiding places next to each other.',pics:['riverstones','seashelf'],looks:wishHides,item:t=>t.salt?'seashelf':'riverstones',thanks:'In here, out there. Nobody will ever catch me!',page:'I wished for a second den next to my first. Now I have a front door and a back door.'},
  corner:{traits:['Timid'],true:t=>edgeOf(t,wishHides),says:'It is so open here. I feel best with a wall behind me.',answer:'Put a hiding place right up against the left or right side.',pics:['log','heart'],looks:wishHides,item:t=>t.salt?'seashelf':t.water?'riverstones':'log',thanks:'Safe and snug. I might even peek out now.',page:'I wished for a hideaway with a wall behind it, and I felt brave enough to peek out.'},
  fresh:{traits:['Curious','Adventurous'],true:(t,p)=>t.cells.findIndex(c=>c.o&&!p.wish.had.includes(c.o)),says:'I know every corner of my home. What else is out there?',answer:'Put in anything that was not in this tank before.',pics:['wonder','xpStar'],looks:[],thanks:'What is it? Can I climb on it? It is perfect!',page:'I wished for something new to explore, and I looked at it from every side.',keep:t=>({had:[...new Set(t.cells.map(c=>c.o).filter(Boolean))]})},
- toy:{true:(t,p)=>typeTile(t,favToys[p.kind]),says:(t,p)=>toyDreams[favToys[p.kind]],answer:(t,p)=>'It dreams of '+toys[favToys[p.kind]]+'. You can find one in the shop.',pics:['moonIcon','heart'],looks:[],item:(t,p)=>favToys[p.kind],thanks:'It is real! I am not even dreaming!',page:'I dreamed about a toy, night after night. Then I woke up, and it was there.',can:(t,p)=>!!toyDreams[favToys[p.kind]]&&(t.water||introOpen('toys'))&&forSale(favToys[p.kind],t)},
+ toy:{true:(t,p)=>typeTile(t,favToys[p.kind]),says:(t,p)=>toyDreams[favToys[p.kind]],answer:(t,p)=>'It dreams of '+toys[favToys[p.kind]]+'. You can find one in Buy.',pics:['moonIcon','heart'],looks:[],item:(t,p)=>favToys[p.kind],thanks:'It is real! I am not even dreaming!',page:'I dreamed about a toy, night after night. Then I woke up, and it was there.',can:(t,p)=>!!toyDreams[favToys[p.kind]]&&(t.water||introOpen('toys'))&&forSale(favToys[p.kind],t)},
  play:{traits:['Playful','Curious'],act:true,says:'Ready... steady... Is anybody else going to join in?',answer:'Play its game together, all the way to the end.',pics:['ball','heart'],looks:[],go:['Play now',()=>startGame('sport')],thanks:'Again! Again! Well, maybe after a nap.',page:'I wished for someone to play with, and it was you.'},
  meal:{traits:['Lazy','Timid'],act:true,says:'Dinner is nicest when somebody brings it to you.',answer:'Feed it by hand. Tap Explore, then Hand feed, when it is a little hungry.',pics:['food','heart'],looks:['dish'],go:['Explore',()=>show('explore')],thanks:'Room service! I could get used to this.',page:'I wished for dinner to come to me, and it did.'},
  photo:{traits:['Adventurous','Playful'],act:true,says:'This is my good side. So is this. Is anybody looking?',answer:'Take its photo. Tap Explore, then Photo.',pics:['camera','xpStar'],looks:[],go:['Take a photo',()=>startGame('photo')],thanks:'Did you get my good side? They are all good.',page:'I wished somebody would take my picture. I held very still.'},
@@ -19746,7 +19751,7 @@ function wishView(){
  if(done||told&&!w.go&&!item)btn('Go to the tank',x,y+169,170,29,at,'green');
  else if(!told)btn('Give me a hint',x,y+169,170,29,()=>{p.wish.hint=true;fx('tap');save()},'green','book');
  else if(w.go)btn(asleep&&p.wish.k!=='photo'?'Asleep just now':w.go[0],x,y+169,170,29,()=>{at();w.go[1]()},asleep&&p.wish.k!=='photo'?'off':'green','goto');
- else btn(left(t,item)>0?'Use what you have':'Find it in the shop',x,y+169,170,29,()=>{at();if(left(t,item)>0)tool=item;else openShop(item)},'green','shop');
+ else btn(left(t,item)>0?'Use what you have':'Find it in Buy',x,y+169,170,29,()=>{at();if(left(t,item)>0)tool=item;else openShop(item)},'green','shop');
  btn('Another day',x,y+203,84,27,()=>{putOffWish();dismiss();notify('That is fine. It does not mind')},'gold');btn('Think it over',X+1,y+203,84,27,dismiss,'gold')
 }
 // Shown once, when the first critter in the shop is ready to have a wish.
@@ -20217,6 +20222,7 @@ function boardRows(){
  if(fairCall()&&open('Events'))add('wait','ribbon','You can hold an open day.',()=>openFair());
  // Good things to do when nothing is waiting.
  if(hideTip().length)add('try','camera','The hide at the reserve is open now.',openHide);
+ if(tripTip().length)add('try','tripPlane',tripNew()==='desert'?'Juniper can visit the desert.':'Juniper can go on a trip for you.',tripTip()[0][1]);
  if(walkTip().length)add('try','leaf','You can walk round the nature reserve now.',visitReserve);
  if(open('Map')&&!firstTrip()&&!w?.set&&!carrierFull())add('try','basketTrap',dawnTrip()?'The first trap of the day is quick, and always works.':'No trap is out. Set one, and see who comes.',nextTrap);
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
@@ -20248,11 +20254,15 @@ function boardPick(list=boardRows()){
  for(let a of order.flatMap(g=>list.filter(a=>a[0]===g)))if(picks.length<BOARD&&!picks.includes(a))picks.push(a);
  return order.flatMap(g=>picks.filter(a=>a[0]===g))
 }
-// The next locked place and what opens it: menus first, then the wild.
+// The next locked place and what opens it: menus first, then the wild and everything after it.
 function nextDoor(){
  let had=k=>menuInfo[k][2]()||state.menus?.open.includes(k),k=keys(menuInfo).filter(k=>!['Tank','Guide','Routine','Today'].includes(k)&&(state.menus||['Events','Photos','Sets','Surveys'].includes(k))).find(k=>!had(k));
  if(k){let why=menuInfo[k][3];return [menuInfo[k][0]||'book',{Events:'Open days',Photos:'Photo challenges',Sets:'Tank sets',Surveys:'Wildlife surveys'}[k]||menuName(k),(typeof why==='function'?why():why).replace(/.* very soon$/,'Very soon!')]}
- let i=areas.findIndex((a,i)=>i&&!areaOpen(i)&&state.known.length<a.need);return i<0?null:['map',placeName(i).replace(/^./,c=>c.toUpperCase()),'Find '+areas[i].need+' species first']
+ // Then whichever of these needs the fewest species. The desert comes after the trips.
+ let i=areas.findIndex((a,i)=>i&&!areaOpen(i)&&state.known.length<a.need),late=[];if(i>0)late.push([areas[i].need,'map',placeName(i).replace(/^./,c=>c.toUpperCase()),'Find '+areas[i].need+' species first']);
+ if(!lookoutOpen())late.push([HIDENEED,'camera','The hide',hideShut()]);if(!tripsOpen())late.push([TRIPNEED,'tripPlane','Trips',introShut('trips','Find '+TRIPNEED+' species first')]);
+ else if(!introOpen('desert'))late.push([99,'tripCactus','The desert',introShut('desert','After '+DESERTNEED+' rainforest trips')]);
+ late.sort((a,b)=>a[0]-b[0]);return late[0]?.slice(1)||null
 }
 const allWell=list=>!list.some(a=>['need','wait'].includes(a[0]));
 let boardNow=null;
@@ -20283,20 +20293,24 @@ function todayPlate(x,y,w){box(x,y,w,11,'k');box(x+1,y+1,w-2,9,'j');rect(x+2,y+1
 // To add one: when it is ready, and the panel that explains it. Ready must be cheap, as it is asked often.
 // rod is for games from before there was a fishing rod, and never waits. xp opens by itself, from input.js, as soon as the first visitor has been helped.
 const intros={xp:[()=>false,'xpnews'],rod:[()=>false,'rodnews'],today:[()=>todayReady(),'todaynews'],faces:[()=>facesMet()===FIRSTFACES&&faceReady(),'facesnews'],toys:[()=>toysReady()&&landHome()>=0,'toysnews'],special:[()=>piecesReady(),'specialnews'],away:[()=>awayReady(),'awaynews'],livebait:[()=>liveBaitReady(),'livebaitnews'],longwatch:[()=>watchReady(),'watchnews'],snaps:[()=>snapsReady(),'snapsnews'],fair:[()=>fairReady(),'fairnews'],sets:[()=>setsReady(),'setsnews'],below:[()=>belowReady(),'belownews'],wish:[()=>wishReady(),'wishnews'],post:[()=>newsReady(),'postnews'],survey:[()=>surveysReady(),'surveynews'],sea:[()=>seaReady(),'seanews'],trips:[()=>tripsReady(),'tripnews'],hide:[()=>lookoutReady(),'hidenews'],desert:[()=>desertReady(),'desertnews'],year:[()=>yearReady(),'yearnews'],cam:[()=>camReady(),'cam'],fishcare:[()=>careReady(),'carenews']};
+// About something on the screen just now, so these go before the rest. The others keep the order above.
+const INTROFIRST=['below','fishcare','survey','livebait','wish','post','sea'],CATCHUP=180000,
+introReady=k=>!!intros[k]?.[0](),introQueue=()=>{let list=keys(intros).filter(k=>!introOpen(k)&&introReady(k));return [...INTROFIRST.filter(k=>list.includes(k)),...list.filter(k=>!INTROFIRST.includes(k))]};
 const introOpen=k=>!!state.intro?.[k];
 function introDue(n=now()){
  if(practice||storageBad||scene!=='home'&&scene!=='bays')return '';
  if(rodDue())return 'rod';
- let past=Object.entries(state.intro||{}).filter(q=>!['xp','rod'].includes(q[0])).map(q=>q[1]),when=max(0,...past,state.menus?.at||0);
- if(past.length&&n-when<PACE&&n>=when)return '';
- return keys(intros).find(k=>!introOpen(k)&&intros[k][0]())||''
+ let past=Object.entries(state.intro||{}).filter(q=>!['xp','rod'].includes(q[0])).map(q=>q[1]),near=[...past,state.menus?.at||0].filter(at=>at>n-PACE),list=introQueue();
+ // One every two hours. Once three are waiting, and the first day is over, a second may follow a few minutes later. Somebody who plays once a day would wait for weeks otherwise.
+ if(past.length&&near.length&&n>=max(...near)&&!(near.length<2&&list.length>2&&n-near[0]>=CATCHUP&&n-min(...past)>=DAY))return '';
+ return list[0]||''
 }
 function openIntro(k){(state.intro??={})[k]=floor(now());if(k==='rod')rodNewsFor=true;if(k==='year')yearBook().told=monthKey();lull=now()+60000;show(intros[k][1]);save()}
 const validIntro=(s,num)=>s.intro==null||typeof s.intro==='object'&&!Array.isArray(s.intro)&&Object.entries(s.intro).every(([k,v])=>Object.hasOwn(intros,k)&&num(v)&&v>0);
 // The help book: every part of the game in a few plain words, to look up at any time. It opens from the Guide tab of the Field book, Settings and the Today board.
 // A row is [picture, title, words of up to two lines, why it is still shut (or ''), a page with more (or nothing)].
 // Something new in the game needs a row here. Never give away who is in a trap, or a secret the player has not met.
-const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':why,
+const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':introReady(k)?SOON:why,
  withPet=fn=>tank()?.pet?.name?fn:null;
 const helpBook=[
  ['First steps','paw',()=>[
@@ -20328,6 +20342,7 @@ const helpBook=[
   ['tankIcon','A large tank','More room for a pair or a pond. Look under Tank status.'],
   ['moss','A living tank','Plants spread, wood ages and tiny life moves in.','',withPet(openLiving)],
   ['burrow','Underground','Some critters dig a burrow. Tap its door to look inside.',introShut('below','Opens when a digger first beds down')],
+  ['dgChina','Buried finds','A burrow that is used a lot may turn up something old.',introShut('below','Opens when a digger first beds down')],
   ['ribbon','Decorations','All for fun. Some open by rank, and some you earn.',prizesOpen()?'':'Settle your first critter in first',()=>{prizePage=0;show('rewards')}],
   ['gravel','Gravel colours','Nine colours. Buy one once and use it in every tank.',settledIn()?'':'Settle your first critter in first',()=>state.tanks.length?openGravel():notify('You need a tank first')],
   ['moonlamp','Moonlight lamp','See who is up at night. Nobody minds the soft blue light.']]],
@@ -20381,11 +20396,12 @@ const helpBook=[
   ['coin','Coins in the tank','Your critter may dig one up while you look. Tap it in time.',settledIn()?'':notYet()],
   ['xpStar','XP and ranks','Almost anything earns XP. Each rank opens new things.',introShut('xp','Help a visitor first'),()=>show('xphelp')],
   ['shop','Your shop floor','Tap to walk about. Tap Arrange to furnish or widen it.',menuShut('Floor')],
+  ['gem','Your counter','Choose its colours, and put decorations on show.',menuShut('Decor'),()=>openCounterShop()],
   ['heart','A cosy shop','Different pieces on show earn you bigger thank-yous.',menuShut('Floor'),()=>show('cosy')]]],
  ['Reserve','badgeIcon',()=>[
   ['leaf','Letting go','An adult can be released after 3 days with you.',menuShut('Reserve')],
   ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
-  ['camera','The hide','Sit quietly by the river, and photograph wild animals.',introShut('hide','Find '+HIDENEED+' species first'),()=>show('hidenews')],
+  ['camera','The hide','Sit quietly by the river, and photograph wild animals.',hideShut(),()=>show('hidenews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
   ['graphIcon','Your story','Graphs show how each species might do with your help.',menuShut('Graphs')],
@@ -20401,7 +20417,8 @@ const helpBook=[
   ['drop','The rain barrel','The one outside and the one by your counter are the same.',yard],
   ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()<CROWPLOTS?'Clear some plots first':crowsCome()?'':'Opens soon')],
   ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon'),()=>show('farhelp')],
-  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')]]}],
+  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')],
+  ['blueTit','Things that help','A log pile, a nest box and more, each with a use.',yard||(canArrange()?'':'Finish a project at the far end first'),()=>show('newuse')]]}],
  ['Collecting','cardIcon',()=>[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],
@@ -23334,6 +23351,8 @@ function hideNewsView(){
  let v=y+240;if(here)return btn('Keep looking',x,v,170,30,()=>hasBack()?goBack():dismiss(),'green','camera');
  btn('To the hide',x,v,112,30,openHide,'green','camera');btn('Later',x+114,v,56,30,()=>hasBack()?goBack():dismiss(),'gold');textBlock('Find it by the warden\'s hut.',X,y+275,164,'c')
 }
+// Why the hide is still shut, in words that are true just now.
+const hideShut=()=>lookoutOpen()?'':lookoutReady()?'Opens very soon':state.known.length<HIDENEED?'Find '+HIDENEED+' species first':!state.reserve?'Release an adult first':'Walk round the reserve first';
 const hideTip=()=>lookoutOpen()&&!state.lookout?.at?[['The hide at the nature reserve is open. Tap here to sit quietly and see who comes.',openHide]]:[];
 function validLookout(s){
  let w=s.lookout,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,pic=q=>q==null||obj(q)&&nat(q.at)&&[0,1,2,3].includes(q.s)&&['Dawn','Day','Dusk','Night'].includes(q.p);
@@ -23494,6 +23513,9 @@ function tripTrail(z,y){
 const tripTime=ms=>{let m=Math.ceil(max(0,ms)/60000),h=floor(m/60);return h?h+(h>1?' hours':' hour')+(m%60&&h<4?' '+m%60+' min':''):m+(m===1?' minute':' minutes')};
 // ---- Pages.
 let tripTo='rain',tripLook='',postAt=0;
+// A reminder for somebody who put the introduction away: until the first trip to a place, and only when it can be paid for.
+const tripNew=()=>!tripsOpen()||tripOut()||tripsShut()?'':!tripsMade()?'rain':introOpen('desert')&&!tripsTo('desert')?'desert':'',
+tripTip=()=>{let r=tripNew();return r&&state.coins>=tripCost()?[[(r==='desert'?'Juniper can visit the desert now.':'Juniper can bring somebody home from far away.')+' Tap here to plan the trip.',()=>{tripTo=r;openTrips()}]]:[]};
 function openTrips(){let why=tripsShut();if(why)return notify(why);let z=tripOut();if(z)tripTo=z.to;if(!placeOpen(tripTo))tripTo='rain';tripLook='';show('fartrip')}
 // What a need says on a list, and how much of it.
 const needText=(label,n)=>label==='Moisture'&&!n?'Kept dry':label+(n>1?'  '+(label==='Warmth'?n+'°C':'×'+n):'');

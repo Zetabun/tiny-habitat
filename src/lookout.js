@@ -217,6 +217,8 @@ function hideNewsView(){
  let v=y+240;if(here)return btn('Keep looking',x,v,170,30,()=>hasBack()?goBack():dismiss(),'green','camera');
  btn('To the hide',x,v,112,30,openHide,'green','camera');btn('Later',x+114,v,56,30,()=>hasBack()?goBack():dismiss(),'gold');textBlock('Find it by the warden\'s hut.',X,y+275,164,'c')
 }
+// Why the hide is still shut, in words that are true just now.
+const hideShut=()=>lookoutOpen()?'':lookoutReady()?'Opens very soon':state.known.length<HIDENEED?'Find '+HIDENEED+' species first':!state.reserve?'Release an adult first':'Walk round the reserve first';
 const hideTip=()=>lookoutOpen()&&!state.lookout?.at?[['The hide at the nature reserve is open. Tap here to sit quietly and see who comes.',openHide]]:[];
 function validLookout(s){
  let w=s.lookout,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,pic=q=>q==null||obj(q)&&nat(q.at)&&[0,1,2,3].includes(q.s)&&['Dawn','Day','Dusk','Night'].includes(q.p);

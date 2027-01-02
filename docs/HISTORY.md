@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 115.1 · Every guide checked
+
+The user asked for a check of all introductions and guides, old and new. Every introduction, help page, menu note, tip and quoted number was read against the code.
+
+- **The queue of introductions.** `introQueue` puts what is on the screen just now first (`INTROFIRST`). A player with one visit a day could see only one introduction a day, and gentle fish care once came two weeks after its first job. Once three are waiting and the first day is over, a second may follow after `CATCHUP`. There are never three in `PACE`. Three simulated weeks from each start: most now come within four days of being ready.
+- **Reasons that are true.** `introShut` says "Opens very soon" when a page only waits its turn. It used to ask for species that had been found already. `hideShut` names the first thing that is really missing.
+- **Late game.** `nextDoor` goes on after the last menu and area: the hide, trips, then the desert. `tripTip` reminds somebody who put Juniper's page away, until the first trip to each place, and only when it can be paid for.
+- **Help book.** New lines: Buried finds, Your counter, Things that help.
+- **Names.** Two wishes still said "the shop" for the Buy menu.
+- `phase950` checks all of this, for every introduction there is.
+
 ## Phase 115 · The hide
 
 The last of the three ideas planned with the user: somewhere quiet to watch wild animals that are never kept. Code in `src/lookout.js` (the scene, album and rules) and `src/wild-guests.js` (the ten animals and their pictures).

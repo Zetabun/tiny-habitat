@@ -1,7 +1,7 @@
 // The help book: every part of the game in a few plain words, to look up at any time. It opens from the Guide tab of the Field book, Settings and the Today board.
 // A row is [picture, title, words of up to two lines, why it is still shut (or ''), a page with more (or nothing)].
 // Something new in the game needs a row here. Never give away who is in a trap, or a secret the player has not met.
-const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':why,
+const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':introReady(k)?SOON:why,
  withPet=fn=>tank()?.pet?.name?fn:null;
 const helpBook=[
  ['First steps','paw',()=>[
@@ -33,6 +33,7 @@ const helpBook=[
   ['tankIcon','A large tank','More room for a pair or a pond. Look under Tank status.'],
   ['moss','A living tank','Plants spread, wood ages and tiny life moves in.','',withPet(openLiving)],
   ['burrow','Underground','Some critters dig a burrow. Tap its door to look inside.',introShut('below','Opens when a digger first beds down')],
+  ['dgChina','Buried finds','A burrow that is used a lot may turn up something old.',introShut('below','Opens when a digger first beds down')],
   ['ribbon','Decorations','All for fun. Some open by rank, and some you earn.',prizesOpen()?'':'Settle your first critter in first',()=>{prizePage=0;show('rewards')}],
   ['gravel','Gravel colours','Nine colours. Buy one once and use it in every tank.',settledIn()?'':'Settle your first critter in first',()=>state.tanks.length?openGravel():notify('You need a tank first')],
   ['moonlamp','Moonlight lamp','See who is up at night. Nobody minds the soft blue light.']]],
@@ -86,11 +87,12 @@ const helpBook=[
   ['coin','Coins in the tank','Your critter may dig one up while you look. Tap it in time.',settledIn()?'':notYet()],
   ['xpStar','XP and ranks','Almost anything earns XP. Each rank opens new things.',introShut('xp','Help a visitor first'),()=>show('xphelp')],
   ['shop','Your shop floor','Tap to walk about. Tap Arrange to furnish or widen it.',menuShut('Floor')],
+  ['gem','Your counter','Choose its colours, and put decorations on show.',menuShut('Decor'),()=>openCounterShop()],
   ['heart','A cosy shop','Different pieces on show earn you bigger thank-yous.',menuShut('Floor'),()=>show('cosy')]]],
  ['Reserve','badgeIcon',()=>[
   ['leaf','Letting go','An adult can be released after 3 days with you.',menuShut('Reserve')],
   ['heart','A walk round','Visit old friends and see how each corner recovers.',state.reserve?'':'Release an adult first',()=>show('walknews')],
-  ['camera','The hide','Sit quietly by the river, and photograph wild animals.',introShut('hide','Find '+HIDENEED+' species first'),()=>show('hidenews')],
+  ['camera','The hide','Sit quietly by the river, and photograph wild animals.',hideShut(),()=>show('hidenews')],
   ['wildPic','News from the wild','Old friends send a picture of their new life now and then.',state.friends?.length?'':'Release an adult first',()=>newsAlbum()],
   ['notepad','Notices','Each asks for a species and a good home before you release.',state.reserve?'':'Release an adult first'],
   ['graphIcon','Your story','Graphs show how each species might do with your help.',menuShut('Graphs')],
@@ -106,7 +108,8 @@ const helpBook=[
   ['drop','The rain barrel','The one outside and the one by your counter are the same.',yard],
   ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()<CROWPLOTS?'Clear some plots first':crowsCome()?'':'Opens soon')],
   ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon'),()=>show('farhelp')],
-  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')]]}],
+  ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')],
+  ['blueTit','Things that help','A log pile, a nest box and more, each with a use.',yard||(canArrange()?'':'Finish a project at the far end first'),()=>show('newuse')]]}],
  ['Collecting','cardIcon',()=>[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],
