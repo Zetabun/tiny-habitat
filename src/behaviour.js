@@ -79,7 +79,10 @@ function partnerView(t){return {...t,pet:t.mate,mate:null,host:t,apart:false}}
 const rootOf=t=>t.host?rootOf(t.host):t;
 function beside(t,close){
  let A=area(t);
- let m=motion({...t,host:null},close),a=motion({...t.host,mate:null},close);
+ let m=motion({...t,host:null},close);
+ // A sleeper stays where it is. Whoever is up walks round it.
+ if(t.mixed&&!isFish(t.pet.kind)&&sleepAt(t.pet,now())&&!sleepAt(t.host.pet,now()))return m;
+ let a=motion({...t.host,mate:null},close);
  if(isFish(t.pet.kind)){
   // Two fish that pick one spot swim one above the other. On the bed they lie side by side.
   let low=!floats(t.pet),near=clamp(1.2-abs(m.x-a.x)/30,0,1)*clamp(1.3-abs(m.y-a.y)/20,0,1);

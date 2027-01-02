@@ -176,7 +176,7 @@ function duoArt(t,m,x,z,s){
  if(q.id===2&&lead&&T%7<2){let u=T%7/2;puff('heart',x+8*s,z-9*s,u)}
 }
 // The Field book's page of moments for one species, with the pair at home when there is one. It uses `detail`, so Back works.
-function duoPair(k=detail){k=baseOf(k);let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)}
+function duoPair(k=detail){k=baseOf(k);let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)||state.tanks.filter(b=>b.side?.mate&&b.side.pet.kind===k).map(sideView)[0]}
 function openDuo(k){detail=k;let t=duoPair(k);if(t)delete t.closer;show('duo')}
 function palRow(level,x,y){for(let j=0;j<3;j++)spr('heart',x+(j-1)*13,y,1,false,j<=level?{}:paleHeart)}
 function openYoung(t=tank()){

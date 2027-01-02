@@ -90,7 +90,9 @@ function palPaste(){
 function palLink(){
  try{
   let code=String(location.hash||'').match(/^#visit=([A-Z2-9]+)$/)?.[1];if(!code)return;
-  history.replaceState(null,'',location.pathname+location.search);let q=palRead(code);if(q)palAsk={code,...q};else notify('That ticket is damaged. Ask for a new one.')
+  history.replaceState(null,'',location.pathname+location.search);let q=palRead(code),b=state.pals;if(!q)return notify('That ticket is damaged. Ask for a new one.');
+  // A link that was used before says so, and does not ask again.
+  if(q.ticket&&b&&[b.here,...b.next,...b.book,...b.sent].some(a=>a?.id===q.ticket.id))palTake(code);else palAsk={code,...q}
  }catch{}
 }
 const palUrl=code=>WEB?location.origin+location.pathname+'#visit='+code:'';

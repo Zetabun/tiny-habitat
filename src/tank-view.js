@@ -36,7 +36,7 @@ function youngArt(t,k){
 }
 function motion(t,close=true){
  let m=roam(t,close),q=swimmer(t.pet)&&poolOf(t);
- m=wishMotion(t,m);return tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m))
+ m=wishMotion(t,m);return makeRoom(t,tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m)),close)
 }
 function depth(){
  let z=clamp(12+floor((H-354)*.28),12,34);

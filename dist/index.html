@@ -2422,8 +2422,9 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.20.0';
+const VERSION='1.20.1';
 const CHANGES=[
+ ['1.20.1', 'Ticket and neighbour fixes', ["The cross now closes a visitor's ticket. A ticket you have used no longer asks again.", 'Babies find their parents, and partners their mate, when a neighbour is in front.', 'In a shared tank everybody walks round a sleeper, so nobody is hidden behind one.', 'The Critter Cam says who is up and who is asleep when two species share a tank.']],
  ['1.20.0', 'Good neighbours', ['Six pairs of species can now share a tank, just as they live together in the wild.', 'Catch one, tap Home on its page, and pick the tank of its neighbour.', 'Tap either of them to bring it to the front. Each one has its own list of needs.', 'If one is asleep at mealtime, its share is kept until it wakes up.']],
  ['1.19.0', 'The valley party', ['Turn all seven corners of the reserve green, and Ellis will plan a party.', 'Everyone you have helped comes along, and so do the critters you set free.', 'It closes with the names of all who took part, and a little oak for your tanks.', 'Already there? Your invitation is waiting. Nothing ends, your shop stays open.']],
  ['1.18.0', 'Guests from friends', ['Send a friend a ticket, and your critter visits their shop for a day.', 'Got a ticket? Tap its link, or copy the message and tap Paste a ticket.', 'Guests sign your guest book, and you can send a postcard of who they met.', 'Find it under More, Rank, Guests. Your first guest brings a new decoration.']],
@@ -4956,11 +4957,14 @@ function advanceIncubator(n){
 // ---- Families. A baby lives with its parents for its first day and a half. It needs nothing and cannot come to harm.
 // `folk` holds the parents' seeds. Eggs from before 0.32.0 only know their names.
 function nestFor(c){
- return state.tanks.find(t=>{let a=t.pet,b=t.mate;if(!a||!b||t.young||a.kind!==c.kind)return false;
- return c.folk?[a,b].every(p=>c.folk.includes(p.seed)):!!c.parents&&[a,b].every(p=>c.parents.includes(p.name||p.kind))})
+ // They may have changed places with their neighbour since.
+ let ours=({pet:a,mate:b})=>!!a&&!!b&&a.kind===c.kind&&(c.folk?[a,b].every(p=>c.folk.includes(p.seed)):!!c.parents&&[a,b].every(p=>c.parents.includes(p.name||p.kind)));
+ return state.tanks.find(t=>!t.young&&(ours(t)||t.side&&!t.brood&&ours(t.side)))
 }
 function hatchCup(i,n,live){
  let w=state.incubator,e=w.eggs[i],nest=nestFor(e.child);if(!nest&&carrierFull())return;
+ // The parents come to the front for their baby, but never in the middle of a game with somebody else.
+ if(nest&&nest.pet.kind!==e.child.kind){if(nest===tank()&&(game||tool))return;swapSide(nest)}
  let c={...e.child,stats:[...e.child.stats]};
  if(e.turns>=3){let k=c.stats.indexOf(min(...c.stats));if(c.stats[k]<10){c.stats[k]++;c.lift=k}}
  let p=makePet(c,floor(n));w.eggs[i]=null;p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);joinTree(p,e.child,n);hatchCount(p);
@@ -5232,6 +5236,7 @@ function goBack(){
 function backBtn(x,y){btn('',x,y,21,20,goBack,'gold');hits.at(-1).label='Go back';for(let j=0;j<4;j++)rect(x+6+j,y+9-j,2,1+2*j,'k');rect(x+9,y+8,6,3,'k')}
 const restAfter=['prize','rankpage','menunews','homeprize','setwon','moongift','celebrate','gardenup'];
 function dismiss(){
+ if(panel==='palask')palAsk=null;
  if(panel==='menunews'&&backupDue())lull=now()+60000;
  if(panel==='catch'&&homeless())return firstHome();
  if(panel==='away'){
@@ -6534,7 +6539,7 @@ function youngArt(t,k){
 }
 function motion(t,close=true){
  let m=roam(t,close),q=swimmer(t.pet)&&poolOf(t);
- m=wishMotion(t,m);return tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m))
+ m=wishMotion(t,m);return makeRoom(t,tuckIn(t,joined(t,q&&m.toy==null?{...m,x:round(clamp(m.x,q.x-q.u,q.x+q.u)),y:round(clamp(m.y,q.y-q.v,q.y+q.v)),lift:min(m.lift,2),wet:true}:m)),close)
 }
 function depth(){
  let z=clamp(12+floor((H-354)*.28),12,34);
@@ -7998,7 +8003,10 @@ function partnerView(t){return {...t,pet:t.mate,mate:null,host:t,apart:false}}
 const rootOf=t=>t.host?rootOf(t.host):t;
 function beside(t,close){
  let A=area(t);
- let m=motion({...t,host:null},close),a=motion({...t.host,mate:null},close);
+ let m=motion({...t,host:null},close);
+ // A sleeper stays where it is. Whoever is up walks round it.
+ if(t.mixed&&!isFish(t.pet.kind)&&sleepAt(t.pet,now())&&!sleepAt(t.host.pet,now()))return m;
+ let a=motion({...t.host,mate:null},close);
  if(isFish(t.pet.kind)){
   // Two fish that pick one spot swim one above the other. On the bed they lie side by side.
   let low=!floats(t.pet),near=clamp(1.2-abs(m.x-a.x)/30,0,1)*clamp(1.3-abs(m.y-a.y)/20,0,1);
@@ -9383,7 +9391,7 @@ function duoArt(t,m,x,z,s){
  if(q.id===2&&lead&&T%7<2){let u=T%7/2;puff('heart',x+8*s,z-9*s,u)}
 }
 // The Field book's page of moments for one species, with the pair at home when there is one. It uses `detail`, so Back works.
-function duoPair(k=detail){k=baseOf(k);let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)}
+function duoPair(k=detail){k=baseOf(k);let t=tank();return t?.mate&&t.pet.kind===k?t:state.tanks.find(b=>b.mate&&b.pet.kind===k)||state.tanks.filter(b=>b.side?.mate&&b.side.pet.kind===k).map(sideView)[0]}
 function openDuo(k){detail=k;let t=duoPair(k);if(t)delete t.closer;show('duo')}
 function palRow(level,x,y){for(let j=0;j<3;j++)spr('heart',x+(j-1)*13,y,1,false,j<=level?{}:paleHeart)}
 function openYoung(t=tank()){
@@ -19579,7 +19587,10 @@ function camNap(c,v){let n=v.show,h=new Date(n).getHours();return c.owl?h>=9&&h<
 function camSays(c,v){
  let t=camTank(c,v),name=tankName(t,90);if(v.p.q)return [v.p.q.icon,v.p.q.s.replace(/ at [^.!]* [A-L]\d+(?=[.!]?$)/,'')];
  if(!t.pet)return ['leaf',t.gone?'Nobody is home.':'All quiet in here.'];
- return camNap(c,v)?['moonIcon',name+(t.mate?' are':' is')+' fast asleep.']:['paw',name+(t.mate?' are':' is')+' out and about.']
+ // Neighbours may keep different hours.
+ let up=t.side&&[t.pet,t.side.pet].map(p=>!camNap({owl:!!profileOf(p.kind).nocturnal},v));
+ if(up&&up[0]!==up[1]){let [a,b]=up[0]?[t.pet,t.side.pet]:[t.side.pet,t.pet];return ['paw',petName(a)+' is up while '+petName(b)+' sleeps.']}
+ let are=residents(t).length>1?' are':' is';return (up?!up[0]:camNap(c,v))?['moonIcon',name+are+' fast asleep.']:['paw',name+are+' out and about.']
 }
 // ---- The recap page.
 const camBar=()=>[X-83,166];
@@ -20440,7 +20451,9 @@ function palPaste(){
 function palLink(){
  try{
   let code=String(location.hash||'').match(/^#visit=([A-Z2-9]+)$/)?.[1];if(!code)return;
-  history.replaceState(null,'',location.pathname+location.search);let q=palRead(code);if(q)palAsk={code,...q};else notify('That ticket is damaged. Ask for a new one.')
+  history.replaceState(null,'',location.pathname+location.search);let q=palRead(code),b=state.pals;if(!q)return notify('That ticket is damaged. Ask for a new one.');
+  // A link that was used before says so, and does not ask again.
+  if(q.ticket&&b&&[b.here,...b.next,...b.book,...b.sent].some(a=>a?.id===q.ticket.id))palTake(code);else palAsk={code,...q}
  }catch{}
 }
 const palUrl=code=>WEB?location.origin+location.pathname+'#visit='+code:'';
@@ -20756,6 +20769,19 @@ function leaveSide(t,p){
  let rest=s.mate&&s.mate!==p?s.mate:s.pet!==p?s.pet:s.shoal?.shift();for(let k of SIDEKEYS)if(k!=='shoal')delete s[k];
  if(!s.shoal?.length)delete s.shoal;if(rest)s.pet=rest;else delete t.side;return true
 }
+// Nobody in a shared tank stands on anybody else. Everyone keeps clear of those before them in viewsOf, and whoever is up keeps clear of every sleeper.
+function makeRoom(t,m,close){
+ let h=rootOf(t),p=t.pet;if(!h.side||isFish(p.kind)||m.under||m.dining||m.duo||game||actionUntil>now())return m;
+ let A=area(h),all=viewsOf(h),me=all.findIndex(v=>v.pet===p),nap=sleepAt(p,now());
+ for(let [i,v] of all.entries()){
+  let naps=sleepAt(v.pet,now());if(v.pet===p||v.pet.kind===p.kind||(nap?i>me||!naps:i>me&&!naps))continue;
+  let a=motion(v,close);if(a.under)continue;
+  // Round it in front, or behind when it lies near the front of the tank.
+  let way=a.y<A.top+A.h-32?1:-1,u=(m.x-a.x)/28,w=(m.y-a.y+way*3)/17,r=max(.01,Math.hypot(u,w));
+  if(r<1){m.x=round(clamp(a.x+u/r*28,A.l+12,A.l+A.w-12));m.y=round(clamp(a.y+w/r*17-way*3,A.top+11,A.top+A.h-9))}
+ }
+ return m
+}
 // The next one in the same tank comes to the front. Everybody has a turn, in an order that does not change as they move.
 function nextFront(t){let all=residents(t).sort((a,b)=>a.seed-b.seed||a.born-b.born),p=all[(all.indexOf(t.pet)+1)%all.length];if(leadShoal(t,p))save()}
 // ---- Meals. When one is asleep and the other awake, the sleeper's share is kept for its first waking moment. later: how full food and drink will leave it.
@@ -20783,7 +20809,7 @@ const lodgeTip=()=>{
  for(let p of carried())for(let t of state.tanks)if(canLodge(t,p)&&eggFits(t,p.kind))return [[(p.name||oneKind(p.kind).replace('a','A'))+' could live with '+petName(t.pet)+'. Tap here to see.',()=>{openCritter(p,1);homeBay=state.tanks.indexOf(t)}]];
  return []
 };
-const sideTip=t=>{let p=t?.side?.pet;return p&&!homeFits(p.kind,stats(t),p)?[[petName(p)+', the neighbour, is missing something. Tap here to see what.',()=>openNeighbours(t)]]:[]};
+const sideTip=t=>{let p=t?.side?.pet;return p&&!homeFits(p.kind,stats(t),p)?[[petName(p)+', the neighbour, is missing something. Tap here to see what.',()=>openNeighbours(t)]]:p&&t.side.mate&&!t.young&&!t.brood&&[p,t.side.mate].every(a=>a.name&&grown(a,now())&&!isElder(a,now())&&!isLoner(a.kind))?[['Pairs only have eggs at the front. Tap here to bring '+petName(p)+' forward.',()=>{if(swapSide(t)){save();notify(petName(t.pet)+' is in front now')}}]]:[]};
 // ---- Pages.
 function openNeighbours(t=tank()){if(!t?.side)return openGood();show('neighbours')}
 function openGood(){goodPick=max(0,neighbourly.findIndex(q=>goodPick<0&&!goodDone(q)&&bothMet(q)));show('goodlist')}
@@ -20819,7 +20845,7 @@ function goodView(){
  textBlock(all?q[2]:'You will read about these two once you have met them both.',X,v,166,'b');
  btn('How it works',x,v+39,112,27,()=>show('goodhelp'),'green','book');btn('Done',x+114,v+39,56,27,()=>hasBack()?goBack():dismiss(),'gold')
 }
-const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap either one to play with it, or to see its page.']];
+const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap one to bring it forward. Only a pair in front has eggs.']];
 function goodHelpView(){let y=modalBox(249,'How sharing works');helpRows(y,goodRows());btn('Done',X-85,y+178,170,28,()=>hasBack()?goBack():dismiss(),'green')}
 function goodNewsView(){
  let y=modalBox(327,'Good neighbours'),x=X-85,q=neighbourly.find(q=>bothMet(q))||neighbourly[0];
@@ -21278,8 +21304,8 @@ function setSeek(t,n=now()){
  let place=areas[areaOf(q.spot)];if(place.key)w[place.key]=true;
  save();return true
 }
-const seekFor=z=>z?.pair!=null&&state.tanks.map(t=>t.pet).find(p=>p&&p.seed===z.pair&&(!z.kind||p.kind===z.kind))||null;
-const meantFor=p=>p?.meant!=null&&state.tanks.find(t=>t.pet?.seed===p.meant&&canPair(t,p))||null;
+const seekFor=z=>z?.pair!=null&&state.tanks.flatMap(t=>[t.pet,t.side?.pet]).find(p=>p&&p.seed===z.pair&&(!z.kind||p.kind===z.kind))||null;
+const meantFor=p=>p?.meant!=null&&state.tanks.find(t=>t.pet?.seed===p.meant&&canPair(t,p)||t.side?.pet.seed===p.meant&&sideMatch(t,p))||null;
 function openSeek(t){let i=state.tanks.indexOf(t);if(i<0)return;if(i!==state.current||scene!=='home')changeView('home',i);show('pair')}
 // The home it was caught for, or its page if that home needs work first.
 function takeHome(p){let t=meantFor(p);if(!t)return openCritter(p,1);if(eggFits(t,p.kind))moveIn(t,p);else openCritter(p,1)}

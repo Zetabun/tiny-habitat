@@ -14,11 +14,14 @@ function advanceIncubator(n){
 // ---- Families. A baby lives with its parents for its first day and a half. It needs nothing and cannot come to harm.
 // `folk` holds the parents' seeds. Eggs from before 0.32.0 only know their names.
 function nestFor(c){
- return state.tanks.find(t=>{let a=t.pet,b=t.mate;if(!a||!b||t.young||a.kind!==c.kind)return false;
- return c.folk?[a,b].every(p=>c.folk.includes(p.seed)):!!c.parents&&[a,b].every(p=>c.parents.includes(p.name||p.kind))})
+ // They may have changed places with their neighbour since.
+ let ours=({pet:a,mate:b})=>!!a&&!!b&&a.kind===c.kind&&(c.folk?[a,b].every(p=>c.folk.includes(p.seed)):!!c.parents&&[a,b].every(p=>c.parents.includes(p.name||p.kind)));
+ return state.tanks.find(t=>!t.young&&(ours(t)||t.side&&!t.brood&&ours(t.side)))
 }
 function hatchCup(i,n,live){
  let w=state.incubator,e=w.eggs[i],nest=nestFor(e.child);if(!nest&&carrierFull())return;
+ // The parents come to the front for their baby, but never in the middle of a game with somebody else.
+ if(nest&&nest.pet.kind!==e.child.kind){if(nest===tank()&&(game||tool))return;swapSide(nest)}
  let c={...e.child,stats:[...e.child.stats]};
  if(e.turns>=3){let k=c.stats.indexOf(min(...c.stats));if(c.stats[k]<10){c.stats[k]++;c.lift=k}}
  let p=makePet(c,floor(n));w.eggs[i]=null;p.fresh=p.hatched=true;p.bond=min(100,p.bond+e.turns*3);joinTree(p,e.child,n);hatchCount(p);

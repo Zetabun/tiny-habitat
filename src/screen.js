@@ -26,6 +26,7 @@ function goBack(){
 function backBtn(x,y){btn('',x,y,21,20,goBack,'gold');hits.at(-1).label='Go back';for(let j=0;j<4;j++)rect(x+6+j,y+9-j,2,1+2*j,'k');rect(x+9,y+8,6,3,'k')}
 const restAfter=['prize','rankpage','menunews','homeprize','setwon','moongift','celebrate','gardenup'];
 function dismiss(){
+ if(panel==='palask')palAsk=null;
  if(panel==='menunews'&&backupDue())lull=now()+60000;
  if(panel==='catch'&&homeless())return firstHome();
  if(panel==='away'){

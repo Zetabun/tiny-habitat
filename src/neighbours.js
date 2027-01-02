@@ -45,6 +45,19 @@ function leaveSide(t,p){
  let rest=s.mate&&s.mate!==p?s.mate:s.pet!==p?s.pet:s.shoal?.shift();for(let k of SIDEKEYS)if(k!=='shoal')delete s[k];
  if(!s.shoal?.length)delete s.shoal;if(rest)s.pet=rest;else delete t.side;return true
 }
+// Nobody in a shared tank stands on anybody else. Everyone keeps clear of those before them in viewsOf, and whoever is up keeps clear of every sleeper.
+function makeRoom(t,m,close){
+ let h=rootOf(t),p=t.pet;if(!h.side||isFish(p.kind)||m.under||m.dining||m.duo||game||actionUntil>now())return m;
+ let A=area(h),all=viewsOf(h),me=all.findIndex(v=>v.pet===p),nap=sleepAt(p,now());
+ for(let [i,v] of all.entries()){
+  let naps=sleepAt(v.pet,now());if(v.pet===p||v.pet.kind===p.kind||(nap?i>me||!naps:i>me&&!naps))continue;
+  let a=motion(v,close);if(a.under)continue;
+  // Round it in front, or behind when it lies near the front of the tank.
+  let way=a.y<A.top+A.h-32?1:-1,u=(m.x-a.x)/28,w=(m.y-a.y+way*3)/17,r=max(.01,Math.hypot(u,w));
+  if(r<1){m.x=round(clamp(a.x+u/r*28,A.l+12,A.l+A.w-12));m.y=round(clamp(a.y+w/r*17-way*3,A.top+11,A.top+A.h-9))}
+ }
+ return m
+}
 // The next one in the same tank comes to the front. Everybody has a turn, in an order that does not change as they move.
 function nextFront(t){let all=residents(t).sort((a,b)=>a.seed-b.seed||a.born-b.born),p=all[(all.indexOf(t.pet)+1)%all.length];if(leadShoal(t,p))save()}
 // ---- Meals. When one is asleep and the other awake, the sleeper's share is kept for its first waking moment. later: how full food and drink will leave it.
@@ -72,7 +85,7 @@ const lodgeTip=()=>{
  for(let p of carried())for(let t of state.tanks)if(canLodge(t,p)&&eggFits(t,p.kind))return [[(p.name||oneKind(p.kind).replace('a','A'))+' could live with '+petName(t.pet)+'. Tap here to see.',()=>{openCritter(p,1);homeBay=state.tanks.indexOf(t)}]];
  return []
 };
-const sideTip=t=>{let p=t?.side?.pet;return p&&!homeFits(p.kind,stats(t),p)?[[petName(p)+', the neighbour, is missing something. Tap here to see what.',()=>openNeighbours(t)]]:[]};
+const sideTip=t=>{let p=t?.side?.pet;return p&&!homeFits(p.kind,stats(t),p)?[[petName(p)+', the neighbour, is missing something. Tap here to see what.',()=>openNeighbours(t)]]:p&&t.side.mate&&!t.young&&!t.brood&&[p,t.side.mate].every(a=>a.name&&grown(a,now())&&!isElder(a,now())&&!isLoner(a.kind))?[['Pairs only have eggs at the front. Tap here to bring '+petName(p)+' forward.',()=>{if(swapSide(t)){save();notify(petName(t.pet)+' is in front now')}}]]:[]};
 // ---- Pages.
 function openNeighbours(t=tank()){if(!t?.side)return openGood();show('neighbours')}
 function openGood(){goodPick=max(0,neighbourly.findIndex(q=>goodPick<0&&!goodDone(q)&&bothMet(q)));show('goodlist')}
@@ -108,7 +121,7 @@ function goodView(){
  textBlock(all?q[2]:'You will read about these two once you have met them both.',X,v,166,'b');
  btn('How it works',x,v+39,112,27,()=>show('goodhelp'),'green','book');btn('Done',x+114,v+39,56,27,()=>hasBack()?goBack():dismiss(),'gold')
 }
-const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap either one to play with it, or to see its page.']];
+const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap one to bring it forward. Only a pair in front has eggs.']];
 function goodHelpView(){let y=modalBox(249,'How sharing works');helpRows(y,goodRows());btn('Done',X-85,y+178,170,28,()=>hasBack()?goBack():dismiss(),'green')}
 function goodNewsView(){
  let y=modalBox(327,'Good neighbours'),x=X-85,q=neighbourly.find(q=>bothMet(q))||neighbourly[0];

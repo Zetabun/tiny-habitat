@@ -2,6 +2,16 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 120.1 · Checks after the big updates
+
+A check of everything added from 1.16.0 to 1.20.0, and of how those parts meet.
+
+- **The ticket page.** `palAsk` stayed set when the page was closed with its cross, so `draw` opened it again. `dismiss` clears it. `palLink` tells the player when a ticket was used before, and does not open the page.
+- **Families behind a neighbour.** `nestFor`, `seekFor`, `meantFor` and `duoPair` only looked at the family in front. They now look at `tank.side` as well. `hatchCup` brings the parents forward for their baby, but waits while that tank is being played in or cleaned. `sideTip` says that only the pair in front has eggs.
+- **Room for everybody.** A neighbour only kept clear of the one in front, so with three or more in a tank two could share a spot, one hidden behind the other (6.6% of checks, now 0.3%). `makeRoom` keeps everyone clear of those before them in `viewsOf`, and whoever is up clear of every sleeper. A sleeper no longer slides when somebody walks by.
+- **The Critter Cam.** `camSays` went by the front animal's hours for both.
+- **How it was checked.** Random play on saves with four shared tanks, with extra checks that nobody vanishes, appears twice or is awake while asleep. A ticket and a postcard sent between two browsers, Chromium and WebKit. Four weeks of simulated play for each start: nothing stalls. The valley party is a long goal: keen players had 2 to 4 notices after 28 days, and others up to 2 green corners.
+
 ## Phase 120 · Good neighbours
 
 The last of the four ideas: two species in one tank. Code in `src/neighbours.js`.

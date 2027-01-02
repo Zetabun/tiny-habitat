@@ -139,8 +139,8 @@ function setSeek(t,n=now()){
  let place=areas[areaOf(q.spot)];if(place.key)w[place.key]=true;
  save();return true
 }
-const seekFor=z=>z?.pair!=null&&state.tanks.map(t=>t.pet).find(p=>p&&p.seed===z.pair&&(!z.kind||p.kind===z.kind))||null;
-const meantFor=p=>p?.meant!=null&&state.tanks.find(t=>t.pet?.seed===p.meant&&canPair(t,p))||null;
+const seekFor=z=>z?.pair!=null&&state.tanks.flatMap(t=>[t.pet,t.side?.pet]).find(p=>p&&p.seed===z.pair&&(!z.kind||p.kind===z.kind))||null;
+const meantFor=p=>p?.meant!=null&&state.tanks.find(t=>t.pet?.seed===p.meant&&canPair(t,p)||t.side?.pet.seed===p.meant&&sideMatch(t,p))||null;
 function openSeek(t){let i=state.tanks.indexOf(t);if(i<0)return;if(i!==state.current||scene!=='home')changeView('home',i);show('pair')}
 // The home it was caught for, or its page if that home needs work first.
 function takeHome(p){let t=meantFor(p);if(!t)return openCritter(p,1);if(eggFits(t,p.kind))moveIn(t,p);else openCritter(p,1)}
