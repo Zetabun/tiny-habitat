@@ -8,7 +8,7 @@ Tiny Habitat is a portrait-first pixel art pet game. Start in a small pet shop b
 
 Keep the build and care loop appealing as species are added. Reveal features gradually, and explain each one when it opens. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. Nobody moves into a tank uninvited. There is no death. A resident can go exploring after 72 hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
-## What is in it (1.20.1)
+## What is in it (1.20.2)
 
 - **45 species:** 24 on land, 7 freshwater fish, 6 from rock pools and 8 from far places. 17 of them come in four real kinds. Any of them can be Moonlit.
 - **Places:** the Forest, Wetland, Orchard, Heather hill, Rocky shore and Old Wood, the River and the Lake. Juniper travels to the rainforest and the desert. Critters from there were born in care and never come from the wild.

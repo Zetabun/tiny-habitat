@@ -10,7 +10,41 @@ let fineness=1,dye=-1,dyeAs='land';
 function fine(n,fn){let old=fineness;fineness=n;try{return fn()}finally{fineness=old}}
 function rect(x,y,w,h,c){if(w<=0||h<=0)return;c=P[c]||c;ctx.fillStyle=dye<0?c:dyeInk(c);if(fineness>1){let f=fineness,a=round(x*f)/f,b=round(y*f)/f;ctx.fillRect(a,b,max(1/f,round((x+w)*f)/f-a),max(1/f,round((y+h)*f)/f-b));return}ctx.fillRect(round(x),round(y),round(w),round(h))}
 function dot(x,y,c){rect(x,y,1,1,c)}
-function oval(x,y,a,b,c){for(let i=-b;i<=b;i++){let q=round(a*Math.sqrt(1-i*i/(b+.45)**2));rect(x-q,y+i,2*q+1,1,c)}}
+// Neighbouring pixels of one colour are drawn as one block, which is much quicker and looks exactly the same. That only holds while every edge falls on
+// a whole pixel of the screen. In a turned picture, one that is growing, or bold text, each pixel is still drawn by itself.
+const plainRect=rect;
+function joins(size=1){
+ let n=size*fineness;if(n<1||n%1||rect!==plainRect)return false;
+ let m=ctx.getTransform?.();return !m||!m.b&&!m.c&&m.a/fineness%1===0&&m.d/fineness%1===0&&m.e%1===0&&m.f%1===0
+}
+// The blocks of a picture, as [column, row, columns, rows, colour]. rows holds strings, or the same as lists.
+function blocksOf(rows,blank='.'){
+ let out=[],above=new Map;
+ rows.forEach((row,j)=>{let here=new Map;for(let i=0;i<row.length;){let c=row[i],n=i+1;while(n<row.length&&row[n]===c)n++;if(c!==blank){let k=i*99+n,a=above.get(k);if(a&&a[4]===c)a[3]++;else out.push(a=[i,j,n-i,1,c]);here.set(k,a)}i=n}above=here});
+ return out
+}
+// Scenery that never moves, such as ferns and wallpaper, is copied from a small picture of itself once it has been drawn twice. The key must name everything
+// that changes how it looks, and every pixel must be opaque or lie on one that is. The box is [left, top, width, height], and may be a function.
+const copyStore=new Map(),COPYMOST=150;
+function copyOf(key,box,fn){
+ if(fineness>1||dye>=0||!joins())return fn();
+ let m=ctx.getTransform?.(),n=m?m.a:1;if(m&&(n<1||m.d!==n))return fn();
+ key+='@'+n;let a=copyStore.get(key);copyStore.delete(key);
+ if(!a){
+ copyStore.set(key,{});if(copyStore.size>COPYMOST){let [old,b]=copyStore.entries().next().value;copyStore.delete(old);if(b.image)b.image.width=b.image.height=0}
+ return fn()
+ }
+ copyStore.set(key,a);let [x,y,w,h]=typeof box==='function'?box():box;if(x%1||y%1||w<1||h<1)return fn();
+ if(!a.image){
+ let image=document.createElement('canvas'),main=ctx;image.width=w*n;image.height=h*n;
+ try{ctx=image.getContext('2d');ctx.setTransform?.(n,0,0,n,-x*n,-y*n);fn();a.image=image}finally{ctx=main}
+ }
+ ctx.drawImage(a.image,x,y,w,h)
+}
+function oval(x,y,a,b,c){
+ let wide=i=>round(a*Math.sqrt(1-i*i/(b+.45)**2)),join=b>1&&joins();
+ for(let i=-b;i<=b;){let q=wide(i),n=1;if(join)while(i+n<=b&&wide(i+n)===q)n++;rect(x-q,y+i,2*q+1,n,c);i+=n}
+}
 function line(x,y,u,v,c,w=1){let m=max(1,abs(u-x),abs(v-y));for(let i=0;i<=m;i++)rect(x+(u-x)*i/m,y+(v-y)*i/m,w,w,c)}
 function box(x,y,w,h,c,r=2){rect(x+r,y,w-2*r,h,c);rect(x,y+r,w,h-2*r,c);if(r>=2)rect(x+1,y+1,w-2,h-2,c)}
 function frame(x,y,w,h,c='h',edge='d',top='w',r=2){box(x,y+1,w,h,'k',r);box(x,y,w,h,'k',r);box(x+1,y+1,w-2,h-2,edge,r);box(x+1,y+1,w-2,h-4,top,r);box(x+2,y+3,w-4,h-6,c,1)}
@@ -27,7 +61,8 @@ F['.']=[1,[0,0,0,0,0,0,1]];
 function tw(s){return [...String(s)].reduce((n,c)=>n+(F[c]||F['?'])[0]+1,-1)}
 function txt(s,x,y,c='k',align='center',size=1){
  s=String(s);x=round(x-(align==='center'?tw(s)*size/2:align==='right'?tw(s)*size:0));
- for(let ch of s){let [w,rows]=F[ch]||F['?'];rows.forEach((v,j)=>{for(let i=0;i<w;i++)if(v&(1<<(w-i-1)))rect(x+i*size,y+j*size,size,size,c)});x+=(w+1)*size}
+ let join=joins(size);
+ for(let ch of s){let f=F[ch]||F['?'],[w,rows]=f;if(join)for(let [i,j,n,m] of f[2]??=blocksOf(rows.map(v=>Array.from({length:w},(_,i)=>v>>w-i-1&1)),0))rect(x+i*size,y+j*size,n*size,m*size,c);else rows.forEach((v,j)=>{for(let i=0;i<w;i++)if(v&(1<<(w-i-1)))rect(x+i*size,y+j*size,size,size,c)});x+=(w+1)*size}
 }
 function wrap(s,w){let lines=[''];for(let a of s.split(' ')){let last=lines.length-1,b=(lines[last]+' '+a).trim();if(tw(b)>w)lines.push(a);else lines[last]=b}return lines}
 function textBlock(s,x,y,w,c='k',align='center',gap=11){let a=wrap(s,w);a.forEach((l,i)=>txt(l,x,y+i*gap,c,align));return a.length}

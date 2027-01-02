@@ -132,7 +132,8 @@ function paintWater(t,c,build,mini){
  // Light from above falls in slow shafts and dances on the bed.
  if(!night){
   for(let i=0;i<5;i++){let u=l+12+i*33+sin(T*.21+i*1.7)*10;alpha(.07+.035*sin(T*.7+i*2),()=>{for(let n=0;n<deep-30;n+=2)rect(round(u-n*.34),y+3+n,10+n*.1,2,'#f4ffe0')})}
-  alpha(.13,()=>{for(let i=0;i<11;i++){let u=l+4+(i*23)%(w-24),v=top+BED*16+3+(i*17)%41;for(let n=0;n<16;n++)rect(u+n,v+round(sin(n*.34+T*.9+i)*1.7),1,1+(n>4&&n<11?1:0),'#fffbd0')}});
+  alpha(.13,()=>{for(let i=0;i<11;i++){let u=l+4+(i*23)%(w-24),v=top+BED*16+3+(i*17)%41;if(!joins()){for(let n=0;n<16;n++)rect(u+n,v+round(sin(n*.34+T*.9+i)*1.7),1,1+(n>4&&n<11?1:0),'#fffbd0');continue}
+   u=round(u);let at=n=>round(sin(n*.34+T*.9+i)*1.7),deep=n=>n>4&&n<11?2:1;for(let n=0;n<16;){let m=n+1;while(m<16&&at(m)===at(n)&&deep(m)===deep(n))m++;rect(u+n,v+at(n),m-n,deep(n),'#fffbd0');n=m}}});
  }
  for(let i=0;i<4;i++){let f=(T*.045+i*.29)%1;bubble(l+15+i*41+round(sin(T*1.4+i)*2),top+BED*16+8-f*(top+BED*16+4-y),i%2?1:2)}
  for(let i=0;i<9;i++)alpha(.35,()=>dot(l+(i*37+T*(1.5+i%3))%w,y+16+(i*29)%(deep-52)+round(sin(T*.6+i)*3),'w'));

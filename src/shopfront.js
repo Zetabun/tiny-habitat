@@ -24,6 +24,7 @@ function timber(x,y,w,h,seed){
 }
 function paper(x,y,w,h,k=pick(1)){
  if(k>3)return roomPaper(k,x,y,w,h);let a=swatches[k];
+ copyOf('paper'+[k,w,h],[x,y-2,w+6,h+4],()=>{
  rect(x,y,w,h,a[3]);
  for(let i=0;i<w-5;i+=10){
  rect(x+i,y,8,h,a[4]);rect(x+i,y,1,h,a[0]);
@@ -33,14 +34,17 @@ function paper(x,y,w,h,k=pick(1)){
  if(k>=2){rect(u-2,v,2,2,a[1]);rect(u+1,v,2,2,a[1]);dot(u,v+4,a[2])}
  }
  }
+ })
 }
 function tiles(x,y,w,h,k=pick(2)){
  if(k>3)return roomFloor(k,x,y,w,h);
  let a=[['c','d'],['#4c746c','#b7d4ac'],['#bc6761','#d88b70'],['#373c57','#586080']][k];
+ copyOf('tiles'+[k,w,h],[x,y,w,h],()=>{
  rect(x,y,w,h,'b');
  for(let j=0;j<h;j+=9)for(let i=0;i<w;i+=18){
  rect(x+i,y+j,min(17,w-i),min(8,h-j),a[(i/18+j/9)%2]);rect(x+i,y+j,min(17,w-i),1,k?'D':'e')
  }
+ })
 }
 function canopy(x,y,w){
  let a=swatches[pick(5)];

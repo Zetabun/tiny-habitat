@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 120.2 · Faster drawing that looks the same
+
+Most busy screens take about half the time to draw, and look exactly the same. Water tanks and the party gain less.
+
+- **Joined pixels.** `spr`, `txt`, `oval` and `plate` drew one `rect` for each pixel. `blocksOf` turns a picture into blocks of one colour, once, and those are drawn instead. This is only exact while every edge falls on a whole pixel of the screen, so `joins` checks the size, the canvas and the transform. Turned or growing pictures, bold text, and anything that replaces `rect` still draw pixel by pixel.
+- **Copied scenery.** `copyOf` keeps small pictures of things that never move: ferns, vines, wallpaper, floor tiles, and the inside of the tanks on the shop floor. A picture is made the second time it is drawn, its key must name everything that changes its look, and the store holds `COPYMOST` of them.
+- **The ground.** `groundEdges` and `frontage` are now part of the pictures that `still` keeps for each tank. `edgeKey` says when they change. The glints on damp soil move, so `wetGlints` draws them every time.
+- **Drawing calls in a frame, before and after, on a full save:** shelves 29,700 to 10,700, a planted tank 19,200 to 4,700, a water tank 9,900 to 5,000, the shop floor 15,800 to 6,400, the counter 11,600 to 8,000, the garden 7,400 to 4,100. On a computer slowed down four times, with no graphics chip, the shelves went from 119 to 64 ms and a planted tank from 65 to 30 ms. Real phones were not measured.
+- **How it was checked.** The same moments were drawn by 1.20.1 and by this version, with the clock and the dice held still, and every pixel was compared: each page, tank and room, at four hours of the day, two widths, with and without bolder text, shapes and calm scenery, and the pictures players can keep.
+- `duoLine` keeps the first page about good neighbours to two lines. Long names ran into the list below.
+- `phase1202` has a small canvas with real pixels. It compares every sprite, letter and oval with the old way of drawing them, and checks that copied scenery fits its box.
+
 ## Phase 120.1 · Checks after the big updates
 
 A check of everything added from 1.16.0 to 1.20.0, and of how those parts meet.

@@ -114,7 +114,7 @@ async function run(){
 
  // ---- How a player gets to know it: the page, the help book, and a nudge when somebody in the carrier would fit.
  {let [t,p]=shop('Snail','Woodlouse');delete state.intro.neighbours;state.known=['Snail','Frog','Minnow','Newt'];assert(!goodReady());assert(goodShut());state.known.push('Woodlouse');state.awards=['Settled in'];assert(settledIn());assert(goodReady());assert.equal(introReady('neighbours'),true);state.slots=1;assert(!goodReady());state.slots=6;
-  openCritter(p,1);homeBay=0;assert(!has('Live with Front'));openIntro('neighbours');assert.equal(panel,'goodnews');every(layout);tap('See all six');assert.equal(panel,'goodlist');assert(sees('Meet them both first'));assert(sees('Ready to try'));every(layout);tap('Snail & woodlouse');for(let i=0;i<6;i++){goodPick=i;every(layout)}
+  openCritter(p,1);homeBay=0;assert(!has('Live with Front'));openIntro('neighbours');assert.equal(panel,'goodnews');for(let q of neighbourly)assert(wrap(duoLine(q),164).length<=2,pairName(q));every(layout);tap('See all six');assert.equal(panel,'goodlist');assert(sees('Meet them both first'));assert(sees('Ready to try'));every(layout);tap('Snail & woodlouse');for(let i=0;i<6;i++){goodPick=i;every(layout)}
   let tip=lodgeTip();assert(tip[0][0].includes('could live with Front'));tip[0][1]();assert.equal(panel,'critter');tap('Live with Front');assert.equal(lodgeTip().length,0);good('the first neighbours');
   openGood();assert(sees('1 of 6 have shared a tank'));assert(sees('Have lived together'));quiet()}
 }

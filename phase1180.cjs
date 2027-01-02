@@ -12,7 +12,7 @@ async function run(){
  const every=fn=>{for(let [w,h] of [[320,568],[375,667],[390,844],[430,932]]){innerWidth=w;innerHeight=h;resize();fn()}innerWidth=320;innerHeight=568;resize()};
  const quiet=()=>{panel='';trail=[];until=0;toast='';absence=null;game=null;scene='home';lull=0};
  state=blank(clock);state.slots=3;state.muted=true;state.known=['Snail','Frog'];state.keeper={name:'Robin',man:true};
- const live=(kind,name,more={})=>{let t=newTank(clock),p=makePet({...rollCritter(kind),grown:true},clock-3*DAY);delete p.moonlit;Object.assign(p,{name,feeds:4,food:90,drink:90,fun:90,health:95,gender:'Male',...more});t.pet=p;routine(t,p);t.ever=true;t.step=8;t.last=clock;state.tanks.push(t);entry(p).first=clock-9*DAY;return p};
+ const live=(kind,name,more={})=>{let t=newTank(clock),p=makePet({...rollCritter(kind),grown:true},clock-3*DAY);delete p.moonlit;Object.assign(p,{name,feeds:4,food:90,drink:90,fun:90,health:95,gender:'Male',...more});t.pet=p;t.ever=true;t.step=8;t.last=clock;state.tanks.push(t);entry(p).first=clock-9*DAY;return p};
  const good=why=>assert(valid(JSON.parse(JSON.stringify(state))),why),friend=(kind,name,more={})=>({...palLooks({...makePet(rollCritter(kind),clock),name}),note:1,from:'Mei',id:floor(Math.random()*32**4),...more});
  let pebble=live('Snail','Pebble');for(let e of Object.values(state.log))e.pics=[];quiet();good('a good start');for(let k of keys(intros))intros[k][0]=()=>false;
  // ---- The code. Everything about a critter comes back exactly, and a damaged one is never read.

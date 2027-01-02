@@ -119,6 +119,7 @@ let waveAt=-99,cheered=false;
 const waving=()=>T-waveAt<1.5;
 function plate(id,l,y,flip=false,swap={}){
  let rows=sprites[id],w=rows[0].length;l=round(l);y=round(y);
+ if(joins()){for(let [i,j,n,m,c] of blocksFor(rows).list)rect(flip?l+w-i-n:l+i,y+j,n,m,swap[c]||c);return}
  rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,swap[c]||c);i=n}})
 }
 function keeperBust(x,y,man,wave=waving()){

@@ -123,9 +123,11 @@ function goodView(){
 }
 const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap one to bring it forward. Only a pair in front has eggs.']];
 function goodHelpView(){let y=modalBox(249,'How sharing works');helpRows(y,goodRows());btn('Done',X-85,y+178,170,28,()=>hasBack()?goBack():dismiss(),'green')}
+// Two lines at most, as the list starts right below.
+const duoLine=q=>'Some species can share a tank, like '+pairName(q)+'.';
 function goodNewsView(){
  let y=modalBox(327,'Good neighbours'),x=X-85,q=neighbourly.find(q=>bothMet(q))||neighbourly[0];
- neighbourScene(x,y,...duoOf(q).map((k,i)=>({kind:k,coat:0,seed:3+i})));textBlock('Some species are happy to share a tank. '+pairName(q)+', for example!',X,y+65,164,'b');
+ neighbourScene(x,y,...duoOf(q).map((k,i)=>({kind:k,coat:0,seed:3+i})));textBlock(duoLine(q),X,y+65,164,'b');
  helpRows(y+91,goodRows().slice(0,3));textBlock('Catch one, then tap Home on its page and pick the tank of its neighbour.',X,y+222,164,'j');
  btn('See all six',x,y+250,112,29,openGood,'green','heart');btn('Later',x+114,y+250,56,29,()=>hasBack()?goBack():dismiss(),'gold')
 }

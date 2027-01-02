@@ -42,7 +42,8 @@ art('goto','j... jj.. jjj. jjjj jjj. jj.. j...')
 function leaf(x,y,d,len,c,hi){
  for(let i=0;i<len;i++){let w=round(1.8*sin(i*Math.PI/len));rect(x+d*i,y-floor(i*.55)-w,1,w*2+1,c);if(i>1&&i<len-1)dot(x+d*i,y-floor(i*.55)-w,hi)}
 }
-function fern(x,y,n,seed){
+function fern(x,y,n,seed){copyOf('fern'+n+','+seed,[x-27,y-32,54,40],()=>fernArt(x,y,n,seed))}
+function fernArt(x,y,n,seed){
  let rand=rng(seed);for(let i=0;i<n;i++){
  let d=i%2?1:-1,a=rand(10)+5,b=rand(14)+7;
  for(let j=0;j<=b;j++){let q=j/b,u=round(x+d*q*q*a),v=y-j;
@@ -88,7 +89,10 @@ function beamTrim(y){
  if(s===2)for(let i=0;i<W;i+=5+r(7)){let v=y-1-r(2),q=r(4);oval(i,v,2,1,['#b54f2b','#df7f32','#f3cf55','#a23c37'][q]);dot(i-1,v-1,['#df7f32','#f8b04a','#fff099','#d25f42'][q])}
  if(s===0)for(let i=2;i<W;i+=9+r(9)){leaf(i,y+1,r(2)?1:-1,6,'j','l');if(r(3))bloom(i,y-1,r(2)?'#ffc3d2':'w')}
 }
-function vine(x,y,len,seed){
+// How far a vine wanders to each side.
+function vineSpan(len,seed){let rand=rng(seed),x=0,a=0,b=0;for(let i=0;i<len;i++){x+=rand(3)-1;a=min(a,x);b=max(b,x);if(i%4===0)rand(2)}return [a-7,b+7]}
+function vine(x,y,len,seed){copyOf('vine'+len+','+seed,()=>{let [a,b]=vineSpan(len,seed);return [x+a,y-4,b-a+1,len+12]},()=>vineArt(x,y,len,seed))}
+function vineArt(x,y,len,seed){
  let rand=rng(seed);
  for(let i=0;i<len;i++){x+=rand(3)-1;rect(x,y+i,1,2,'n');if(i%4===0){let d=i%8?-1:1;let u=x+d*3,v=y+i;oval(u,v,3,2,'n');oval(u,v+2,2,2,'a');oval(u,v+4,1,1,'j');oval(u,v,2,2,'j');rect(u-1,v-2,2,2,rand(2)?'l':'m');dot(u-2,v,'l')}}
 }

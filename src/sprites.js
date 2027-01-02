@@ -1,9 +1,12 @@
 // Pixel art for critters and props, their closed eyes, and which critters come in kinds.
 const sprites={};
 function art(id,str){sprites[id]=str.trim().split(/\s+/)}
+const spriteBlocks=new WeakMap();
+function blocksFor(rows){let a=spriteBlocks.get(rows);if(!a)spriteBlocks.set(rows,a={width:Math.max(...rows.map(row=>row.length)),list:blocksOf(rows)});return a}
 function spr(id,x,y,size=1,flip=false,swap={}){
  const rows=sprites[id];if(!rows)return;
- let width=Math.max(...rows.map(row=>row.length));x=round(x-width*size/2);y=round(y-rows.length*size/2);
+ let known=blocksFor(rows),width=known.width;x=round(x-width*size/2);y=round(y-rows.length*size/2);
+ if(joins(size)){for(let [i,j,n,m,k] of known.list)rect(x+(flip?width-i-n:i)*size,y+j*size,n*size,m*size,swap[k]||k);return}
  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){let k=row[i];if(k!=='.')rect(x+(flip?width-i-1:i)*size,y+j*size,size,size,swap[k]||k)}})
 }
 art('coin','...kkkkk... ..kghhhgk.. .khgffffgk. kghffdffefk khffddffefk kgffdddfefk kgfffdffefk kgffffffeek .kgffffeek. ..keeeeek.. ...kkkkk...')

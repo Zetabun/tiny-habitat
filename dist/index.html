@@ -18,7 +18,41 @@ let fineness=1,dye=-1,dyeAs='land';
 function fine(n,fn){let old=fineness;fineness=n;try{return fn()}finally{fineness=old}}
 function rect(x,y,w,h,c){if(w<=0||h<=0)return;c=P[c]||c;ctx.fillStyle=dye<0?c:dyeInk(c);if(fineness>1){let f=fineness,a=round(x*f)/f,b=round(y*f)/f;ctx.fillRect(a,b,max(1/f,round((x+w)*f)/f-a),max(1/f,round((y+h)*f)/f-b));return}ctx.fillRect(round(x),round(y),round(w),round(h))}
 function dot(x,y,c){rect(x,y,1,1,c)}
-function oval(x,y,a,b,c){for(let i=-b;i<=b;i++){let q=round(a*Math.sqrt(1-i*i/(b+.45)**2));rect(x-q,y+i,2*q+1,1,c)}}
+// Neighbouring pixels of one colour are drawn as one block, which is much quicker and looks exactly the same. That only holds while every edge falls on
+// a whole pixel of the screen. In a turned picture, one that is growing, or bold text, each pixel is still drawn by itself.
+const plainRect=rect;
+function joins(size=1){
+ let n=size*fineness;if(n<1||n%1||rect!==plainRect)return false;
+ let m=ctx.getTransform?.();return !m||!m.b&&!m.c&&m.a/fineness%1===0&&m.d/fineness%1===0&&m.e%1===0&&m.f%1===0
+}
+// The blocks of a picture, as [column, row, columns, rows, colour]. rows holds strings, or the same as lists.
+function blocksOf(rows,blank='.'){
+ let out=[],above=new Map;
+ rows.forEach((row,j)=>{let here=new Map;for(let i=0;i<row.length;){let c=row[i],n=i+1;while(n<row.length&&row[n]===c)n++;if(c!==blank){let k=i*99+n,a=above.get(k);if(a&&a[4]===c)a[3]++;else out.push(a=[i,j,n-i,1,c]);here.set(k,a)}i=n}above=here});
+ return out
+}
+// Scenery that never moves, such as ferns and wallpaper, is copied from a small picture of itself once it has been drawn twice. The key must name everything
+// that changes how it looks, and every pixel must be opaque or lie on one that is. The box is [left, top, width, height], and may be a function.
+const copyStore=new Map(),COPYMOST=150;
+function copyOf(key,box,fn){
+ if(fineness>1||dye>=0||!joins())return fn();
+ let m=ctx.getTransform?.(),n=m?m.a:1;if(m&&(n<1||m.d!==n))return fn();
+ key+='@'+n;let a=copyStore.get(key);copyStore.delete(key);
+ if(!a){
+ copyStore.set(key,{});if(copyStore.size>COPYMOST){let [old,b]=copyStore.entries().next().value;copyStore.delete(old);if(b.image)b.image.width=b.image.height=0}
+ return fn()
+ }
+ copyStore.set(key,a);let [x,y,w,h]=typeof box==='function'?box():box;if(x%1||y%1||w<1||h<1)return fn();
+ if(!a.image){
+ let image=document.createElement('canvas'),main=ctx;image.width=w*n;image.height=h*n;
+ try{ctx=image.getContext('2d');ctx.setTransform?.(n,0,0,n,-x*n,-y*n);fn();a.image=image}finally{ctx=main}
+ }
+ ctx.drawImage(a.image,x,y,w,h)
+}
+function oval(x,y,a,b,c){
+ let wide=i=>round(a*Math.sqrt(1-i*i/(b+.45)**2)),join=b>1&&joins();
+ for(let i=-b;i<=b;){let q=wide(i),n=1;if(join)while(i+n<=b&&wide(i+n)===q)n++;rect(x-q,y+i,2*q+1,n,c);i+=n}
+}
 function line(x,y,u,v,c,w=1){let m=max(1,abs(u-x),abs(v-y));for(let i=0;i<=m;i++)rect(x+(u-x)*i/m,y+(v-y)*i/m,w,w,c)}
 function box(x,y,w,h,c,r=2){rect(x+r,y,w-2*r,h,c);rect(x,y+r,w,h-2*r,c);if(r>=2)rect(x+1,y+1,w-2,h-2,c)}
 function frame(x,y,w,h,c='h',edge='d',top='w',r=2){box(x,y+1,w,h,'k',r);box(x,y,w,h,'k',r);box(x+1,y+1,w-2,h-2,edge,r);box(x+1,y+1,w-2,h-4,top,r);box(x+2,y+3,w-4,h-6,c,1)}
@@ -35,7 +69,8 @@ F['.']=[1,[0,0,0,0,0,0,1]];
 function tw(s){return [...String(s)].reduce((n,c)=>n+(F[c]||F['?'])[0]+1,-1)}
 function txt(s,x,y,c='k',align='center',size=1){
  s=String(s);x=round(x-(align==='center'?tw(s)*size/2:align==='right'?tw(s)*size:0));
- for(let ch of s){let [w,rows]=F[ch]||F['?'];rows.forEach((v,j)=>{for(let i=0;i<w;i++)if(v&(1<<(w-i-1)))rect(x+i*size,y+j*size,size,size,c)});x+=(w+1)*size}
+ let join=joins(size);
+ for(let ch of s){let f=F[ch]||F['?'],[w,rows]=f;if(join)for(let [i,j,n,m] of f[2]??=blocksOf(rows.map(v=>Array.from({length:w},(_,i)=>v>>w-i-1&1)),0))rect(x+i*size,y+j*size,n*size,m*size,c);else rows.forEach((v,j)=>{for(let i=0;i<w;i++)if(v&(1<<(w-i-1)))rect(x+i*size,y+j*size,size,size,c)});x+=(w+1)*size}
 }
 function wrap(s,w){let lines=[''];for(let a of s.split(' ')){let last=lines.length-1,b=(lines[last]+' '+a).trim();if(tw(b)>w)lines.push(a);else lines[last]=b}return lines}
 function textBlock(s,x,y,w,c='k',align='center',gap=11){let a=wrap(s,w);a.forEach((l,i)=>txt(l,x,y+i*gap,c,align));return a.length}
@@ -61,9 +96,12 @@ function modalBox(h,s){hits=[];alpha(.52,()=>rect(0,0,W,H,'k'));let y=round((H-h
 // Pixel art for critters and props, their closed eyes, and which critters come in kinds.
 const sprites={};
 function art(id,str){sprites[id]=str.trim().split(/\s+/)}
+const spriteBlocks=new WeakMap();
+function blocksFor(rows){let a=spriteBlocks.get(rows);if(!a)spriteBlocks.set(rows,a={width:Math.max(...rows.map(row=>row.length)),list:blocksOf(rows)});return a}
 function spr(id,x,y,size=1,flip=false,swap={}){
  const rows=sprites[id];if(!rows)return;
- let width=Math.max(...rows.map(row=>row.length));x=round(x-width*size/2);y=round(y-rows.length*size/2);
+ let known=blocksFor(rows),width=known.width;x=round(x-width*size/2);y=round(y-rows.length*size/2);
+ if(joins(size)){for(let [i,j,n,m,k] of known.list)rect(x+(flip?width-i-n:i)*size,y+j*size,n*size,m*size,swap[k]||k);return}
  rows.forEach((row,j)=>{for(let i=0;i<row.length;i++){let k=row[i];if(k!=='.')rect(x+(flip?width-i-1:i)*size,y+j*size,size,size,swap[k]||k)}})
 }
 art('coin','...kkkkk... ..kghhhgk.. .khgffffgk. kghffdffefk khffddffefk kgffdddfefk kgfffdffefk kgffffffeek .kgffffeek. ..keeeeek.. ...kkkkk...')
@@ -988,7 +1026,8 @@ art('goto','j... jj.. jjj. jjjj jjj. jj.. j...')
 function leaf(x,y,d,len,c,hi){
  for(let i=0;i<len;i++){let w=round(1.8*sin(i*Math.PI/len));rect(x+d*i,y-floor(i*.55)-w,1,w*2+1,c);if(i>1&&i<len-1)dot(x+d*i,y-floor(i*.55)-w,hi)}
 }
-function fern(x,y,n,seed){
+function fern(x,y,n,seed){copyOf('fern'+n+','+seed,[x-27,y-32,54,40],()=>fernArt(x,y,n,seed))}
+function fernArt(x,y,n,seed){
  let rand=rng(seed);for(let i=0;i<n;i++){
  let d=i%2?1:-1,a=rand(10)+5,b=rand(14)+7;
  for(let j=0;j<=b;j++){let q=j/b,u=round(x+d*q*q*a),v=y-j;
@@ -1034,7 +1073,10 @@ function beamTrim(y){
  if(s===2)for(let i=0;i<W;i+=5+r(7)){let v=y-1-r(2),q=r(4);oval(i,v,2,1,['#b54f2b','#df7f32','#f3cf55','#a23c37'][q]);dot(i-1,v-1,['#df7f32','#f8b04a','#fff099','#d25f42'][q])}
  if(s===0)for(let i=2;i<W;i+=9+r(9)){leaf(i,y+1,r(2)?1:-1,6,'j','l');if(r(3))bloom(i,y-1,r(2)?'#ffc3d2':'w')}
 }
-function vine(x,y,len,seed){
+// How far a vine wanders to each side.
+function vineSpan(len,seed){let rand=rng(seed),x=0,a=0,b=0;for(let i=0;i<len;i++){x+=rand(3)-1;a=min(a,x);b=max(b,x);if(i%4===0)rand(2)}return [a-7,b+7]}
+function vine(x,y,len,seed){copyOf('vine'+len+','+seed,()=>{let [a,b]=vineSpan(len,seed);return [x+a,y-4,b-a+1,len+12]},()=>vineArt(x,y,len,seed))}
+function vineArt(x,y,len,seed){
  let rand=rng(seed);
  for(let i=0;i<len;i++){x+=rand(3)-1;rect(x,y+i,1,2,'n');if(i%4===0){let d=i%8?-1:1;let u=x+d*3,v=y+i;oval(u,v,3,2,'n');oval(u,v+2,2,2,'a');oval(u,v+4,1,1,'j');oval(u,v,2,2,'j');rect(u-1,v-2,2,2,rand(2)?'l':'m');dot(u-2,v,'l')}}
 }
@@ -2422,8 +2464,9 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.20.1';
+const VERSION='1.20.2';
 const CHANGES=[
+ ['1.20.2', 'Smoother drawing', ['Most busy screens take about half the work to draw, so the game should run smoother.', 'Nothing looks different. Each page was compared with the last version, dot by dot.', 'The shelves, the shop floor and planted tanks gain the most.', 'The first page about good neighbours no longer runs into its list.']],
  ['1.20.1', 'Ticket and neighbour fixes', ["The cross now closes a visitor's ticket. A ticket you have used no longer asks again.", 'Babies find their parents, and partners their mate, when a neighbour is in front.', 'In a shared tank everybody walks round a sleeper, so nobody is hidden behind one.', 'The Critter Cam says who is up and who is asleep when two species share a tank.']],
  ['1.20.0', 'Good neighbours', ['Six pairs of species can now share a tank, just as they live together in the wild.', 'Catch one, tap Home on its page, and pick the tank of its neighbour.', 'Tap either of them to bring it to the front. Each one has its own list of needs.', 'If one is asleep at mealtime, its share is kept until it wakes up.']],
  ['1.19.0', 'The valley party', ['Turn all seven corners of the reserve green, and Ellis will plan a party.', 'Everyone you have helped comes along, and so do the critters you set free.', 'It closes with the names of all who took part, and a little oak for your tanks.', 'Already there? Your invitation is waiting. Nothing ends, your shop stays open.']],
@@ -6922,7 +6965,8 @@ function paintWater(t,c,build,mini){
  // Light from above falls in slow shafts and dances on the bed.
  if(!night){
   for(let i=0;i<5;i++){let u=l+12+i*33+sin(T*.21+i*1.7)*10;alpha(.07+.035*sin(T*.7+i*2),()=>{for(let n=0;n<deep-30;n+=2)rect(round(u-n*.34),y+3+n,10+n*.1,2,'#f4ffe0')})}
-  alpha(.13,()=>{for(let i=0;i<11;i++){let u=l+4+(i*23)%(w-24),v=top+BED*16+3+(i*17)%41;for(let n=0;n<16;n++)rect(u+n,v+round(sin(n*.34+T*.9+i)*1.7),1,1+(n>4&&n<11?1:0),'#fffbd0')}});
+  alpha(.13,()=>{for(let i=0;i<11;i++){let u=l+4+(i*23)%(w-24),v=top+BED*16+3+(i*17)%41;if(!joins()){for(let n=0;n<16;n++)rect(u+n,v+round(sin(n*.34+T*.9+i)*1.7),1,1+(n>4&&n<11?1:0),'#fffbd0');continue}
+   u=round(u);let at=n=>round(sin(n*.34+T*.9+i)*1.7),deep=n=>n>4&&n<11?2:1;for(let n=0;n<16;){let m=n+1;while(m<16&&at(m)===at(n)&&deep(m)===deep(n))m++;rect(u+n,v+at(n),m-n,deep(n),'#fffbd0');n=m}}});
  }
  for(let i=0;i<4;i++){let f=(T*.045+i*.29)%1;bubble(l+15+i*41+round(sin(T*1.4+i)*2),top+BED*16+8-f*(top+BED*16+4-y),i%2?1:2)}
  for(let i=0;i<9;i++)alpha(.35,()=>dot(l+(i*37+T*(1.5+i%3))%w,y+16+(i*29)%(deep-52)+round(sin(T*.6+i)*3),'w'));
@@ -7542,7 +7586,7 @@ function seasonArt(k,x,y,dir=1){
 function seasonPot(x,y,c,hi,lo){for(let j=0;j<9;j++){let w=9-floor(j/3);rect(x-w-1,y-9+j,2*w+3,1,'k');rect(x-w,y-9+j,2*w+1,1,c);rect(x-w,y-9+j,3,1,hi);rect(x+w-2,y-9+j,3,1,lo)}rect(x-8,y,17,1,'k');rect(x-11,y-12,23,4,'k');rect(x-10,y-11,21,2,c);rect(x-10,y-11,21,1,hi)}
 function moonVine(x,y,d){
  let night=clockPhase()==='Night'||T<bloomUntil&&T>bloomUntil-20;
- for(let i=0;i<64;i++){let u=x+round(sin(i/7+d)*1.6);rect(u,y+i,1,1,i%5<3?'j':'a');if(i%11===4)leaf(u,y+i+2,i%2?d:-d,5,'a','l')}
+ copyOf('moonvine'+d,[x-10,y-6,20,76],()=>{for(let i=0;i<64;i++){let u=x+round(sin(i/7+d)*1.6);rect(u,y+i,1,1,i%5<3?'j':'a');if(i%11===4)leaf(u,y+i+2,i%2?d:-d,5,'a','l')}});
  [[7,5],[27,7],[48,5]].forEach(([v,q],i)=>{
  let u=x+d*q+round(sin((v+3)/7+d)),b=y+v+round(sin(T*.9+i+d)*.6);line(x,b+3,u,b+1,'j');
  if(!night){rect(u-1,b-3,3,5,'k');rect(u-1,b-3,2,4,'D');rect(u-1,b-3,1,3,'w');dot(u,b+1,'l');return}
@@ -7664,7 +7708,9 @@ function floorArt(t,l,top,build,c,mini){
  let sand=c.sand>=4,wet=c.moist>=4;
  let base=sand?'#af8760':wet?'#397963':'#64906a';
  let {w,h}=area(t);
- still(t,'floor',groundKey(t,base,wet,build),l-10,top-14,w+20,h+24,()=>{rect(l,top,w,h,base);
+ // The edges between tiles are part of the same picture, unless the view is growing or shrinking just now.
+ let whole=joins();
+ still(t,whole?'ground':'floor',groundKey(t,base,wet,build)+(whole?edgeKey(t,build):''),l-10,top-14,w+20,h+24,()=>{rect(l,top,w,h,base);
  for(let [i,a] of tilesOf(t)){
  let [x,y]=tilePoint(i),r=rng(i*847+77),soil=loamy(a),mud=soil&&a.w&&!['dish','pond'].includes(a.o);x-=10;y-=8;
  if(a.g){
@@ -7692,8 +7738,9 @@ function floorArt(t,l,top,build,c,mini){
  if(!sand){
  for(let j=0;j<floor(w/13);j++){let x=l+7+j*13;leaf(x,top+4,j%2?1:-1,6,'j','l');if(wet)spr('moss',x,top+1)}
  }
+ if(whole)groundEdges(t,build,false)
  });
- groundEdges(t,build);if(!build)trailArt(t);coverArt(t,l,top);
+ whole?wetGlints(t,build):groundEdges(t,build);if(!build)trailArt(t);coverArt(t,l,top);
  for(let [i,a] of tilesOf(t))if(a.o){objectArt(t,i,a,mini);if(!build)agedArt(t,i,a)}
  if(!build){soilLifeArt(t,mini);naturalArt(t,c);matureArt(t);gardenArt(t);findArt(t)}
  if(t.egg&&!build)nestArt(t);
@@ -7711,7 +7758,14 @@ function floorArt(t,l,top,build,c,mini){
  }
 }
 // Layers above the playable grid use stable tile seeds, never fresh randomness per frame.
-function groundEdges(t,build){
+// What the edges look like: every tile, and which way the sprouts lean. They lean a whole pixel at a time, so this changes a few times a second at most.
+function edgeKey(t,build){
+ if(build)return '';let sways=false,tiles=t.cells.map(a=>{let n=a.ref==null&&!a.o&&a.sprout>=1?min(4,floor(a.sprout)):0;if(n)sways=true;return (a.ref==null?a.o?'o':'':'r')+n}).join('');
+ return tiles+(sways?[0,1,2,3].map(j=>[round(sin(T+j)),round(sin(T+j)+.5)]).join():'')
+}
+const dampTile=a=>a.ref==null&&!a.o&&a.w&&loamy(a);
+function wetGlints(t,build){if(!build)for(let [i,a] of tilesOf(t))if(dampTile(a)){let [x,y]=tilePoint(i);rect(x+sin(T+i)*2-3,y,4,1,'u')}}
+function groundEdges(t,build,glints=true){
  const types=a=>a.g?groundInk[a.g][loamy(a)&&a.w&&a.o!=='dish'&&a.o!=='pond'?1:0]:'',flecks={g:'f',c:'b',d:'e',e:'f',B:'C'};
  for(let [i,a] of tilesOf(t)){
  let [x,y]=tilePoint(i),r=rng(i*1717+201),fill=types(a);
@@ -7729,7 +7783,7 @@ function groundEdges(t,build){
  if(!r(3)){let u=x-6+r(12),v=y-4+r(8);
  for(let j=0;j<3;j++){let b=u+r(6),z=v+r(3);oval(b,z,1,1,'#30212d58');rect(b-1,z-1,2,1,a.g==='sand'?'h':'C')}}
  if(a.sprout>=1){for(let j=0;j<min(4,floor(a.sprout));j++)spr('grass',x+r(12)-6+sin(T+j),y+r(7)-3,1,j%2)}
- if(a.w&&loamy(a)){alpha(.5,()=>oval(x,y+2,5,2,'b'));rect(x+sin(T+i)*2-3,y,4,1,'u')}
+ if(a.w&&loamy(a)){alpha(.5,()=>oval(x,y+2,5,2,'b'));if(glints)rect(x+sin(T+i)*2-3,y,4,1,'u')}
  }
  }
 }
@@ -7743,6 +7797,8 @@ function growEdges(t,h){
 function frontage(t,c,build){
  let sand=c.sand>=4,dense=c.green+c.moist,rand=rng(8480),{l,top,w,h}=area(t),big=large(t),half=w/2,base=top+h-1;
  if(t.water||build||(!c.soil&&!c.sand&&!c.gravel&&!c.bark&&!c.green))return;
+ // Nothing here moves, so it is painted once for each look.
+ let paint=()=>{
  // Roots hang below the last row, behind the front lip of glass.
  ctx.save();ctx.beginPath();ctx.rect(l-2,top,w+4,h+(big?18:10));ctx.clip();
  for(let dx=-half;dx<half;dx++){
@@ -7764,7 +7820,11 @@ function frontage(t,c,build){
  }
  if(!sand&&dense>3){fern(x,base-4,5,55+d);if(c.moist>1)mushroom(x-5*d,base-2)}
  }
- ctx.restore();
+ ctx.restore()
+ };
+ if(!joins())return paint();
+ let row=[];for(let dx=-half;dx<half;dx+=10)row.push(t.cells[tileId(floor((dx+80)/20),big?8:7)]?.g||'-');
+ still(t,'front',[row,t.stones||'',sand,min(4,dense),c.moist>1,X%2].join(),l-2,top,w+4,h+(big?18:10),paint)
 }
 function underGlass(t,c,build){
  if(build||t.water)return;let {l,top:v,w,h}=area(t);glassMist(t,c);
@@ -11221,6 +11281,7 @@ let waveAt=-99,cheered=false;
 const waving=()=>T-waveAt<1.5;
 function plate(id,l,y,flip=false,swap={}){
  let rows=sprites[id],w=rows[0].length;l=round(l);y=round(y);
+ if(joins()){for(let [i,j,n,m,c] of blocksFor(rows).list)rect(flip?l+w-i-n:l+i,y+j,n,m,swap[c]||c);return}
  rows.forEach((row,j)=>{for(let i=0;i<w;){let c=row[i],n=i+1;while(row[n]===c)n++;if(c!=='.')rect(flip?l+w-n:l+i,y+j,n-i,1,swap[c]||c);i=n}})
 }
 function keeperBust(x,y,man,wave=waving()){
@@ -13788,6 +13849,7 @@ function timber(x,y,w,h,seed){
 }
 function paper(x,y,w,h,k=pick(1)){
  if(k>3)return roomPaper(k,x,y,w,h);let a=swatches[k];
+ copyOf('paper'+[k,w,h],[x,y-2,w+6,h+4],()=>{
  rect(x,y,w,h,a[3]);
  for(let i=0;i<w-5;i+=10){
  rect(x+i,y,8,h,a[4]);rect(x+i,y,1,h,a[0]);
@@ -13797,14 +13859,17 @@ function paper(x,y,w,h,k=pick(1)){
  if(k>=2){rect(u-2,v,2,2,a[1]);rect(u+1,v,2,2,a[1]);dot(u,v+4,a[2])}
  }
  }
+ })
 }
 function tiles(x,y,w,h,k=pick(2)){
  if(k>3)return roomFloor(k,x,y,w,h);
  let a=[['c','d'],['#4c746c','#b7d4ac'],['#bc6761','#d88b70'],['#373c57','#586080']][k];
+ copyOf('tiles'+[k,w,h],[x,y,w,h],()=>{
  rect(x,y,w,h,'b');
  for(let j=0;j<h;j+=9)for(let i=0;i<w;i+=18){
  rect(x+i,y+j,min(17,w-i),min(8,h-j),a[(i/18+j/9)%2]);rect(x+i,y+j,min(17,w-i),1,k?'D':'e')
  }
+ })
 }
 function canopy(x,y,w){
  let a=swatches[pick(5)];
@@ -14133,15 +14198,21 @@ function sidePlants(t,n){
 function sideTank(t,x,y,w,h){
  let c=stats(t),wide=w-4,l=x+2,top=y+5,deep=h-8,ground=max(6,round(deep*.3)),floorY=top+deep-ground,sandy=c.sand>c.soil,wet=c.moist>=5,warn=bayAlert(t),s=sideSize(),small=fn=>fine(s<1?grain:1,fn),cols=t.cells.length>64?12:8,rows=t.cells.length/cols,lowBy=i=>floorY+2+round(tileRow[i]/(rows-1)*(ground-5));
  let [back,far,earth,crust]=t.water?['#8fd0d6','#5fb0bf','#8a7d6c','#c4b596']:sandy?['#f0cf8e','#dba65f','#c98c4c','#f3d591']:wet?['#7fcac1','#3f8f86','#5b3a32','#4f9a55']:['#a9d6a2','#5da36b','#6b4230','#6fb356'];
+ let pond=t.cells.findIndex(a=>a.o==='pond'),full=pond>=0&&t.cells[pond].w>=6,plants=sidePlants(t,wide>40?12:8);
+ // The ground and the plants are the same picture until something is planted, watered or moved.
+ let look=['side',w,h,s,back,earth,t.water?floor(T*1.5)%wide:0,pond,full&&round(sin(T)),plants.map(i=>i+t.cells[i].o)].join();
+ copyOf(look,[x,y-4,w,h+4],()=>fine(1,()=>{
  rect(x,y,w,h,'k');rect(l,top,wide,deep,back);rect(l,top,wide,2,'w');alpha(.4,()=>rect(l,top+2,wide,3,'w'));
  ctx.save();ctx.beginPath();ctx.rect(l,top,wide,deep);ctx.clip();
  if(t.water){alpha(.35,()=>rect(l,top+round(deep*.45),wide,deep,far));rect(l,top,wide,4,'#d9f3ea');rect(l,top+4,wide,1,'w');for(let i=0;i<3;i++)rect(l+(i*13+floor(T*1.5))%wide,top+5,4,1,'#c9f1f0')}
  else for(let i=0;i<wide;i+=5)oval(l+i+1,floorY,4,3+(i*7+w)%4,far);
  rect(l,floorY,wide,ground,earth);rect(l,floorY,wide,2,crust);for(let i=0;i<wide/3;i++)dot(l+(i*11+3)%wide,floorY+3+(i*5)%max(1,ground-3),i%3?'k':'d');
- let pond=t.cells.findIndex(a=>a.o==='pond'),px=0;
- if(pond>=0){let full=t.cells[pond].w>=6,q=round(wide*.44);px=tileCol[pond]<4?l:l+wide-q;rect(px,floorY,q,ground-1,full?'z':'#4a4a5a');if(full){rect(px,floorY,q,1,'w');rect(px+2+round(sin(T)*1),floorY+2,5,1,'q')}}
+ if(pond>=0){let px,q=round(wide*.44);px=tileCol[pond]<4?l:l+wide-q;rect(px,floorY,q,ground-1,full?'z':'#4a4a5a');if(full){rect(px,floorY,q,1,'w');rect(px+2+round(sin(T)*1),floorY+2,5,1,'q')}}
  // Each stands where it does in the tank, from left to right and back to front.
- for(let i of sidePlants(t,wide>40?12:8)){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
+ for(let i of plants){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
+ ctx.restore()
+ }));
+ ctx.save();ctx.beginPath();ctx.rect(l,top,wide,deep);ctx.clip();
  if(c.lamp){rect(l+wide-9,top,1,3,'k');rect(l+wide-12,top+3,7,3,'r');rect(l+wide-11,top+6,5,1,'g');alpha(.25,()=>{for(let j=0;j<deep-ground-4;j++)rect(l+wide-11-floor(j/3),top+7+j,5+2*floor(j/3),1,'g')})}
  for(let v of viewsOf(t)){
  let m=motion(v,false);if(m.under&&v.host)continue;let p=v.pet,rows=sprites[idOf(p)]||[],half=Math.ceil((rows[0]?.length||14)*s/2),tall=rows.length*s/2;
@@ -20847,9 +20918,11 @@ function goodView(){
 }
 const goodRows=()=>[['heart','Only some get along','Six pairings, all true in the wild. The list shows them.'],['leaf','One home for both','The tank has to suit them both. You can check.'],['food','One meal, two plates','Is one asleep? Its share is kept until it wakes.'],['paw','Tap to swap','Tap one to bring it forward. Only a pair in front has eggs.']];
 function goodHelpView(){let y=modalBox(249,'How sharing works');helpRows(y,goodRows());btn('Done',X-85,y+178,170,28,()=>hasBack()?goBack():dismiss(),'green')}
+// Two lines at most, as the list starts right below.
+const duoLine=q=>'Some species can share a tank, like '+pairName(q)+'.';
 function goodNewsView(){
  let y=modalBox(327,'Good neighbours'),x=X-85,q=neighbourly.find(q=>bothMet(q))||neighbourly[0];
- neighbourScene(x,y,...duoOf(q).map((k,i)=>({kind:k,coat:0,seed:3+i})));textBlock('Some species are happy to share a tank. '+pairName(q)+', for example!',X,y+65,164,'b');
+ neighbourScene(x,y,...duoOf(q).map((k,i)=>({kind:k,coat:0,seed:3+i})));textBlock(duoLine(q),X,y+65,164,'b');
  helpRows(y+91,goodRows().slice(0,3));textBlock('Catch one, then tap Home on its page and pick the tank of its neighbour.',X,y+222,164,'j');
  btn('See all six',x,y+250,112,29,openGood,'green','heart');btn('Later',x+114,y+250,56,29,()=>hasBack()?goBack():dismiss(),'gold')
 }

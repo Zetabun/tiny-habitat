@@ -27,7 +27,9 @@ function floorArt(t,l,top,build,c,mini){
  let sand=c.sand>=4,wet=c.moist>=4;
  let base=sand?'#af8760':wet?'#397963':'#64906a';
  let {w,h}=area(t);
- still(t,'floor',groundKey(t,base,wet,build),l-10,top-14,w+20,h+24,()=>{rect(l,top,w,h,base);
+ // The edges between tiles are part of the same picture, unless the view is growing or shrinking just now.
+ let whole=joins();
+ still(t,whole?'ground':'floor',groundKey(t,base,wet,build)+(whole?edgeKey(t,build):''),l-10,top-14,w+20,h+24,()=>{rect(l,top,w,h,base);
  for(let [i,a] of tilesOf(t)){
  let [x,y]=tilePoint(i),r=rng(i*847+77),soil=loamy(a),mud=soil&&a.w&&!['dish','pond'].includes(a.o);x-=10;y-=8;
  if(a.g){
@@ -55,8 +57,9 @@ function floorArt(t,l,top,build,c,mini){
  if(!sand){
  for(let j=0;j<floor(w/13);j++){let x=l+7+j*13;leaf(x,top+4,j%2?1:-1,6,'j','l');if(wet)spr('moss',x,top+1)}
  }
+ if(whole)groundEdges(t,build,false)
  });
- groundEdges(t,build);if(!build)trailArt(t);coverArt(t,l,top);
+ whole?wetGlints(t,build):groundEdges(t,build);if(!build)trailArt(t);coverArt(t,l,top);
  for(let [i,a] of tilesOf(t))if(a.o){objectArt(t,i,a,mini);if(!build)agedArt(t,i,a)}
  if(!build){soilLifeArt(t,mini);naturalArt(t,c);matureArt(t);gardenArt(t);findArt(t)}
  if(t.egg&&!build)nestArt(t);
@@ -74,7 +77,14 @@ function floorArt(t,l,top,build,c,mini){
  }
 }
 // Layers above the playable grid use stable tile seeds, never fresh randomness per frame.
-function groundEdges(t,build){
+// What the edges look like: every tile, and which way the sprouts lean. They lean a whole pixel at a time, so this changes a few times a second at most.
+function edgeKey(t,build){
+ if(build)return '';let sways=false,tiles=t.cells.map(a=>{let n=a.ref==null&&!a.o&&a.sprout>=1?min(4,floor(a.sprout)):0;if(n)sways=true;return (a.ref==null?a.o?'o':'':'r')+n}).join('');
+ return tiles+(sways?[0,1,2,3].map(j=>[round(sin(T+j)),round(sin(T+j)+.5)]).join():'')
+}
+const dampTile=a=>a.ref==null&&!a.o&&a.w&&loamy(a);
+function wetGlints(t,build){if(!build)for(let [i,a] of tilesOf(t))if(dampTile(a)){let [x,y]=tilePoint(i);rect(x+sin(T+i)*2-3,y,4,1,'u')}}
+function groundEdges(t,build,glints=true){
  const types=a=>a.g?groundInk[a.g][loamy(a)&&a.w&&a.o!=='dish'&&a.o!=='pond'?1:0]:'',flecks={g:'f',c:'b',d:'e',e:'f',B:'C'};
  for(let [i,a] of tilesOf(t)){
  let [x,y]=tilePoint(i),r=rng(i*1717+201),fill=types(a);
@@ -92,7 +102,7 @@ function groundEdges(t,build){
  if(!r(3)){let u=x-6+r(12),v=y-4+r(8);
  for(let j=0;j<3;j++){let b=u+r(6),z=v+r(3);oval(b,z,1,1,'#30212d58');rect(b-1,z-1,2,1,a.g==='sand'?'h':'C')}}
  if(a.sprout>=1){for(let j=0;j<min(4,floor(a.sprout));j++)spr('grass',x+r(12)-6+sin(T+j),y+r(7)-3,1,j%2)}
- if(a.w&&loamy(a)){alpha(.5,()=>oval(x,y+2,5,2,'b'));rect(x+sin(T+i)*2-3,y,4,1,'u')}
+ if(a.w&&loamy(a)){alpha(.5,()=>oval(x,y+2,5,2,'b'));if(glints)rect(x+sin(T+i)*2-3,y,4,1,'u')}
  }
  }
 }
@@ -106,6 +116,8 @@ function growEdges(t,h){
 function frontage(t,c,build){
  let sand=c.sand>=4,dense=c.green+c.moist,rand=rng(8480),{l,top,w,h}=area(t),big=large(t),half=w/2,base=top+h-1;
  if(t.water||build||(!c.soil&&!c.sand&&!c.gravel&&!c.bark&&!c.green))return;
+ // Nothing here moves, so it is painted once for each look.
+ let paint=()=>{
  // Roots hang below the last row, behind the front lip of glass.
  ctx.save();ctx.beginPath();ctx.rect(l-2,top,w+4,h+(big?18:10));ctx.clip();
  for(let dx=-half;dx<half;dx++){
@@ -127,7 +139,11 @@ function frontage(t,c,build){
  }
  if(!sand&&dense>3){fern(x,base-4,5,55+d);if(c.moist>1)mushroom(x-5*d,base-2)}
  }
- ctx.restore();
+ ctx.restore()
+ };
+ if(!joins())return paint();
+ let row=[];for(let dx=-half;dx<half;dx+=10)row.push(t.cells[tileId(floor((dx+80)/20),big?8:7)]?.g||'-');
+ still(t,'front',[row,t.stones||'',sand,min(4,dense),c.moist>1,X%2].join(),l-2,top,w+4,h+(big?18:10),paint)
 }
 function underGlass(t,c,build){
  if(build||t.water)return;let {l,top:v,w,h}=area(t);glassMist(t,c);

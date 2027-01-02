@@ -170,15 +170,21 @@ function sidePlants(t,n){
 function sideTank(t,x,y,w,h){
  let c=stats(t),wide=w-4,l=x+2,top=y+5,deep=h-8,ground=max(6,round(deep*.3)),floorY=top+deep-ground,sandy=c.sand>c.soil,wet=c.moist>=5,warn=bayAlert(t),s=sideSize(),small=fn=>fine(s<1?grain:1,fn),cols=t.cells.length>64?12:8,rows=t.cells.length/cols,lowBy=i=>floorY+2+round(tileRow[i]/(rows-1)*(ground-5));
  let [back,far,earth,crust]=t.water?['#8fd0d6','#5fb0bf','#8a7d6c','#c4b596']:sandy?['#f0cf8e','#dba65f','#c98c4c','#f3d591']:wet?['#7fcac1','#3f8f86','#5b3a32','#4f9a55']:['#a9d6a2','#5da36b','#6b4230','#6fb356'];
+ let pond=t.cells.findIndex(a=>a.o==='pond'),full=pond>=0&&t.cells[pond].w>=6,plants=sidePlants(t,wide>40?12:8);
+ // The ground and the plants are the same picture until something is planted, watered or moved.
+ let look=['side',w,h,s,back,earth,t.water?floor(T*1.5)%wide:0,pond,full&&round(sin(T)),plants.map(i=>i+t.cells[i].o)].join();
+ copyOf(look,[x,y-4,w,h+4],()=>fine(1,()=>{
  rect(x,y,w,h,'k');rect(l,top,wide,deep,back);rect(l,top,wide,2,'w');alpha(.4,()=>rect(l,top+2,wide,3,'w'));
  ctx.save();ctx.beginPath();ctx.rect(l,top,wide,deep);ctx.clip();
  if(t.water){alpha(.35,()=>rect(l,top+round(deep*.45),wide,deep,far));rect(l,top,wide,4,'#d9f3ea');rect(l,top+4,wide,1,'w');for(let i=0;i<3;i++)rect(l+(i*13+floor(T*1.5))%wide,top+5,4,1,'#c9f1f0')}
  else for(let i=0;i<wide;i+=5)oval(l+i+1,floorY,4,3+(i*7+w)%4,far);
  rect(l,floorY,wide,ground,earth);rect(l,floorY,wide,2,crust);for(let i=0;i<wide/3;i++)dot(l+(i*11+3)%wide,floorY+3+(i*5)%max(1,ground-3),i%3?'k':'d');
- let pond=t.cells.findIndex(a=>a.o==='pond'),px=0;
- if(pond>=0){let full=t.cells[pond].w>=6,q=round(wide*.44);px=tileCol[pond]<4?l:l+wide-q;rect(px,floorY,q,ground-1,full?'z':'#4a4a5a');if(full){rect(px,floorY,q,1,'w');rect(px+2+round(sin(T)*1),floorY+2,5,1,'q')}}
+ if(pond>=0){let px,q=round(wide*.44);px=tileCol[pond]<4?l:l+wide-q;rect(px,floorY,q,ground-1,full?'z':'#4a4a5a');if(full){rect(px,floorY,q,1,'w');rect(px+2+round(sin(T)*1),floorY+2,5,1,'q')}}
  // Each stands where it does in the tank, from left to right and back to front.
- for(let i of sidePlants(t,wide>40?12:8)){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
+ for(let i of plants){let k=t.cells[i].o,tall=sprites[k].length*s,u=l+round((tileCol[i]+.5)*wide/cols),v=t.water&&surfaceTile(i)?top+5:lowBy(i);small(()=>spr(k,u,v-(t.water&&surfaceTile(i)?0:tall/2-1),s))}
+ ctx.restore()
+ }));
+ ctx.save();ctx.beginPath();ctx.rect(l,top,wide,deep);ctx.clip();
  if(c.lamp){rect(l+wide-9,top,1,3,'k');rect(l+wide-12,top+3,7,3,'r');rect(l+wide-11,top+6,5,1,'g');alpha(.25,()=>{for(let j=0;j<deep-ground-4;j++)rect(l+wide-11-floor(j/3),top+7+j,5+2*floor(j/3),1,'g')})}
  for(let v of viewsOf(t)){
  let m=motion(v,false);if(m.under&&v.host)continue;let p=v.pet,rows=sprites[idOf(p)]||[],half=Math.ceil((rows[0]?.length||14)*s/2),tall=rows.length*s/2;
