@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 116 · Tell us
+
+The user asked for a way for testers to report problems, and where a report should go. There is no server, and the repository is public, so nobody's address may stand in the game.
+
+- **Where it goes.** `sendReport` opens the share menu of the phone, so a tester sends it in the chat they already use. Without a share menu it copies the words, and without a clipboard it saves a file. `REPORTFORM` in `src/report.js` can hold the address of a private form later. It must end where the words go.
+- **What is in it.** `reportText`: version, device, day, counts, the last pages, the slowest pages, comfort choices and errors. Never a name. The player may add a picture of the screen from before Settings (`takeScreen`), and the game itself without photos (`reportGame`). That file is plain text, because Android refuses to share JSON. Rename it to .json, and Import save opens it.
+- **Errors** are kept in `tinyHabitat.troubles`, never in the save. Five at most, each once per version with a count. `at` is the line and column in `dist/index.html`.
+- **A page that fails.** `loop` calls `drawSafely`, never `draw`. After three bad frames the page closes, and after six the tank comes back. The error is thrown again on its own, so the browser checks still see it.
+- The keeper asks about an error once (`tellTip`), and for ideas once between the second and fourth day.
+- New game is now half as wide in Settings, with About beside it.
+- **Bait tanks.** A tester's page of growing worms never said what they were for. `bedView` now says so at every step: food, and fishing once `livebait` has been introduced.
+
 ## Phase 115.1 · Every guide checked
 
 The user asked for a check of all introductions and guides, old and new. Every introduction, help page, menu note, tip and quoted number was read against the code.

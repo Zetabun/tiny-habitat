@@ -2421,8 +2421,9 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.15.1';
+const VERSION='1.16.0';
 const CHANGES=[
+ ['1.16.0', 'Tell us', ['A Tell us button in Settings. Send a problem or an idea, with a picture if you like.', 'You choose who gets it. Nothing is ever sent by itself, and you can read it first.', 'If a page ever fails, it closes and the game carries on.', 'Bait tanks now say what grown bait is for, and where to put it.']],
  ['1.15.1','Clearer guides',[
   'Something new on your screen is now explained first, and nothing waits for days.',
   'The help book covers buried finds, your counter and useful garden pieces.',
@@ -5191,7 +5192,7 @@ function dust(x,y,ink='h'){for(let i=0;i<7;i++)particles.push({x,y,ink,u:Math.ra
 // Panels remember the one they came from, with its page, so every one of them can offer a way back.
 let trail=[];
 const needsPet=['wished','burrow','shoal','feed','young','family','pet','fit','likes','log','diary','advice','pair'],needsTank=['gravels','seatank','living','lookback','watertank','watercare','scenes','moonlamp','supplyWater','enlarge','shop','crate','care','stats','helpers','incubator','basics','bin','stages','timeline','impact','explore','memories'],
- noTank=['wildbook','wildone','hidenews','fartrip','tripneeds','postcards','tripnews','desertnews','keepaway','awaynews','watched','momentpage','seenbook','watchnews','reel','rodnews','livebaitnews','carenews','prize','rewards','firststart','facesnews','walknews','news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
+ noTank=['tellus','tellwords','wildbook','wildone','hidenews','fartrip','tripneeds','postcards','tripnews','desertnews','keepaway','awaynews','watched','momentpage','seenbook','watchnews','reel','rodnews','livebaitnews','carenews','prize','rewards','firststart','facesnews','walknews','news','newsbook','wish','cam','recap','growpick','plotpage','plotfind','plotfinds','gardenbar','gardenup','gardennews','help','helpbook','today','todaynews','yardshop','heap','vane','nest','newuse','callers','newlay','project','projects','newfar','farhelp','belownews','digfind','dugfinds','whohere','picture','yearnews','year','month','moments','monthphoto','xpnews','xphelp','rankpage','specialnews','seahelp','survey','surveys','surveynews','comfort','roomsize','furnish','setsnews','sets','tankset','toysnews','snapsnews','fairnews','fair','fairshow','fairbest','snaps','firstguest','earn','homeprize','baitnews','pondplant','fishhelp','plantshelp','plantstory','seedgift','seednews','town','newbeds','rareplot','rareplants','rareplant','yardhelp','yardfind','potting','crows','crowgift','treasures','newyard','gathered','guests','guest','natureweek','weekstory','stamps','about','credits','fishnews','families','tree','passed','sound','sorts','better','seasonwhy','look','offline','newtank','season','sunshelf','naming','weather','night','tales','trail','cards','card','cardhint','needframe','holder','bigrack','keeper','book','detail','settings','changes','goals','front','regulars','decor','wild','forest','outfit','odds','carrier','critter','reserve','notice','redcard','status','trends','history','friends','clock','journal','finds','colours','scrap','ranks','menu','barrel','regular','moonlit','moonalbum','breeding','jars','baitShop','rack'],
  oneWay=['triphome','prize','firststart','facesnews','postnews','wishnews','plotfind','gardenup','gardennews','todaynews','belownews','digfind','yearnews','monthdone','xpnews','specialnews','seanews','surveynews','surveyed','setsnews','setwon','toysnews','snapsnews','fairnews','fairshow','firstguest','homeprize','spare','older','trip','newweeks','sighted','stamped','update','moved','seasonfound','confirm','catch','released','restored','paired','next','backup','saving','away','celebrate','moongift','menunews','hunt','back','menu'];
 const viewNow=()=>[tab,detail,leafPage,bookPage,profileTab,critterTab,carryID,redID,noticeID,selected,treeID,leafWho];
 function canReturn(v){return v.p==='visitor'?!visitResult&&caller()>=0:v.p==='critter'?!!carried()[v.at[6]]:noTank.includes(v.p)||!!tank()&&(needsTank.includes(v.p)||needsPet.includes(v.p)&&!!tank().pet)}
@@ -5229,7 +5230,7 @@ function hud(){
  frame(l,8-off,22+tw(state.coins),22,'c','b','e',3);
  spr('coin',l+9,19-off);txt(state.coins,l+18,15-off,'w','left');
  icon('sound',r-48,8-off,22,()=>show('sound'),'Sound '+(state.muted?'off':'on'));if(state.muted)line(r-44,26-off,r-31,12-off,'r',2);
- icon('gear',r-22,8-off,22,()=>show('settings'),'Settings');if(unread()||fresh){oval(r-2,11-off,4,4,'k');oval(r-2,11-off,3,3,'r')}
+ icon('gear',r-22,8-off,22,()=>{takeScreen();show('settings')},'Settings');if(unread()||fresh){oval(r-2,11-off,4,4,'k');oval(r-2,11-off,3,3,'r')}
 }
 function dialogue(s,y,h=50,more=false,face=''){
  frame(X-91,y,182,h,'w','d','h',3);let v=y+floor(h/2);
@@ -5676,7 +5677,7 @@ function guideStep(t,c){
  if(sleepAt(p,now())&&!profileOf(p.kind).nocturnal&&!state.wild?.owls&&!menuShut('Map')&&floor(T/10)%2===1)return ['Some critters wake up at 9 pm. Tap here to see where to find them.',openNight];
  if(sleepAt(p,now()))return [p.name+' is asleep until '+wakeHour(p)+'. '+(t.breakfast?'Breakfast is ready for it.':'Needs pause during sleep.'),()=>show('clock')];
  if(state.guide&&t.step>=8&&min(p.food,p.fun,p.drink)>=30){
- let ask=openFavour(),tips=[...landTip(),...walkTip(),...hideTip(),...tripTip(),...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...prizeTip(),...gentleTip(t),...gravelTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+lowName(p.kind))+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
+ let ask=openFavour(),tips=[...tellTip(),...landTip(),...walkTip(),...hideTip(),...tripTip(),...weekTips(),...bookTips(t),...surveyTip(),...shoalTip(t),...livingTip(t),...yardTip(),...crowTip(),...potTip(),...growTip(),...rareTip(),...treeTip(),...signTip(t),...(p.food<=60&&mealRows(t).some(a=>a.bait&&a.ok)?[['The live bait in your jar makes a full meal for '+p.name+'. Tap here to feed it.',()=>openFeed(t)]]:[]),...baitTip(t),...homeTip(t),...toyTip(t),...prizeTip(),...gentleTip(t),...gravelTip(t),...snapTip(t),...setTip(t),...digTip(t),...wishTip(),...newsTip(),...buriedTip(t),...swipeTip(),...keepTip(t),...(t.young?[[youngName(t.young)+' is learning from its parents. Tap here to see how it is doing.',()=>openYoung(t)]]:[]),['Tap the clock for daily routines and habitat tasks.',()=>show('clock')],...(t.mate?.name&&duoNeed.some((k,i)=>k<=palLevel(p,t.mate)&&!(state.log?.[p.kind]?.duo||[]).includes(i))?[['Pairs do things together when both are fed. Tap here to see what to look for.',()=>openDuo(p.kind)]]:[]),...(ask>=0?[[locals[ask][0]+' asked for a favour. Tap here to see what it was.',()=>openRegular(ask)]]:[]),...(seasonFind()&&!menuShut('Map')?[['Something is lying on the Wildlife map. Tap here to go and look.',openMap]]:[]),...(state.known.length>2?[['Silvery critters with stars are called Moonlit. Tap here to see what that means.',()=>openMoon('')]]:[]),...(state.rack?rackFree()>0&&!large(t)?[['Your rack has space for a large tank. Tap here to see.',()=>show('bigrack')]]:[]:state.slots>2?[['Large tanks have a rack of their own. Tap here to see what opens it.',()=>show('bigrack')]]:[]),...(!state.sunny&&!menuShut('Floor')&&state.known.some(needsHeat)?[['Some critters love heat. A shelf in the Sun room keeps tanks at 26°C. Tap here to see.',openSun]]:[]),...(!state.bigBarrel&&state.slots>1&&state.coins>=BARREL&&!menuShut('Counter')?[['A bigger rain barrel holds more and fills faster. Tap here to see.',()=>show('barrel')]]:[]),['Try the Mind tab to greet your resident.',()=>{show('pet');profileTab=3}],(t.mate||grown(p,now()))&&[t.mate?'A happy pair may lay an egg. Tap here to see how they are getting on.':'An adult may like company. Tap here to find '+p.name+' a partner.',()=>openPair()],...(openAreas()>4&&seaAt().low&&!state.wild?.set&&!state.known.includes('Hermit crab')?[['Low tide until '+clockText(tideTurns()[0].at)+'! The Rock pool is uncovered. Tap here to set a trap.',()=>{spotID=ROCKPOOL;show('wild')}]]:[]),...(state.cards?.news.length?[['You have new cards to open! Tap here to see your folder.',openFolder]]:[]),...(!practice&&!state.keeper?[['You can now choose who runs the shop, and name them. Tap here.',openKeeper]]:[]),['Set a trap on the Wildlife map to meet someone new.',()=>show('wild')],weatherOpen()&&[weatherLine()+'. Tap here to see who comes out in this weather.',openWeather],helperInfo.some(helperReady)&&['Helpers can mist, tidy up and serve meals. Tap here to see them.',()=>show('helpers')],(t.mate||state.incubator)&&['Eggs hatch in an incubator. Tap here to see how families grow.',()=>openBreeding('')],(state.reserve||grown(p,now()))&&[state.reserve?'Tap here to see how your releases have helped the reserve.':'Released adults live in the nature reserve. Tap here to see it.',state.reserve?()=>show('trends'):openReserve],['How rare is '+(tw(p.kind)>40?'this one':'a real '+lowName(p.kind))+'? Tap here for its Red List status.',()=>openRed(p.kind)],['Open Log to read your scrapbook.',()=>{logTab=0;logPage=0;show('log')}],['Tap Bays to chat with a customer or style your shop.',bays],['Watch to learn a new fact. Tap once to return.',()=>watchMode(true)],['Pick Feed and tap a spot in the tank to serve a meal.',care],['Tap Explore to play or take a photo for the Field book.',()=>show('explore')],['Tap the arrow in the corner for goals, helpers and more.',openMenu],['Tap a plant to see what grows and who can eat it.',()=>tool='inspect']].filter(Boolean);
  // Goals and other news take some beats. Each round of tips is shuffled afresh, so no tip can fall on a taken beat every time.
  let n=tips.length,r=rng(floor(beat/n)*7919+31),order=tips.map((_,i)=>i);r(9);for(let i=n-1;i;i--){let j=r(i+1);[order[i],order[j]]=[order[j],order[i]]}return tips[order[beat%n]]
  }
@@ -12067,11 +12068,11 @@ function settings(){
  btn('Sound',X-76,y,75,24,()=>show('sound'),'gold',state.muted?'':'sound');hits.at(-1).label='Sound and music';btn('Test sound',X+1,y,75,24,soundTest,'gold');
  btn('Export save',X-76,y+30,75,24,exportSave,'gold');btn('Import save',X+1,y+30,75,24,()=>{file.value='';file.click()},'gold');
  btn('Shopkeeper',X-76,y+60,75,24,openKeeper,'gold');btn('Comfort',X+1,y+60,75,24,()=>show('comfort'),'gold','heart');
- btn('New game',X-76,y+90,152,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset({...blank(now()),...(state.comfort&&{comfort:state.comfort})})),'red');
+ btn('New game',X-76,y+90,75,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset({...blank(now()),...(state.comfort&&{comfort:state.comfort})})),'red');btn('About',X+1,y+90,75,24,()=>show('about'),'gold','leaf');
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn(fresh?'Get version '+fresh:'Play offline',X-76,y+165,152,24,()=>show(fresh?'update':'offline'),'green',fresh?'book':'phone');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,90,24,openChanges,'gold','book');btn('About',X+16,y+235,60,24,()=>show('about'),'gold','leaf');if(unread())callMark(X+4,y+229,'New');btn('Help book',X-76,y+264,90,25,()=>show('help'),'green','book');btn('Resume',X+16,y+264,60,25,dismiss)
+ txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,90,24,openChanges,'gold','book');btn('Tell us',X+16,y+235,60,24,()=>openTell(reportKind),'gold');if(unread())callMark(X+4,y+229,'New');btn('Help book',X-76,y+264,90,25,()=>show('help'),'green','book');btn('Resume',X+16,y+264,60,25,dismiss)
 }
 // Opens under the speaker. A second tap in the same place mutes everything.
 function soundView(){
@@ -20436,6 +20437,7 @@ const helpBook=[
   ['phone','No internet?','You can still play. Updates come once you are online.','',()=>show('offline')],
   ['heart','Comfort','Less movement, bolder text and other choices, in Settings.','',()=>show('comfort')],
   ['sound','Sound','Set music, nature and taps with the speaker button.','',()=>show('sound')],
+  ['letterIcon','Tell us','Send an idea or a problem. You choose who gets it.','',()=>openTell()],
   ['goldmoon','Practice tank','Replay the tutorial there. Your real game stays safe.']]]
  ];
 const HELPROWS=6;
@@ -23714,7 +23716,7 @@ function overlay(){
  else if(panel==='pet')petView();else if(panel==='care')careView();else if(panel==='feed')feedView();
  else if(panel==='confirm'){let y=modalBox(145,'Are you sure?');textBlock(confirmation.s,X,y+9,146);btn('Cancel',X-81,y+71,78,26,()=>show(returnTo),'gold');btn('Confirm',X+3,y+71,78,26,confirmation.action,'red')}
 }
-const wildViews={wildbook:wildBookView,wildone:wildOneView,hidenews:hideNewsView,fartrip:farTripView,tripneeds:tripNeedsView,postcards:postcardsView,triphome:tripHomeView,tripnews:tripNewsView,desertnews:desertNewsView,keepaway:keepAwayView,awaynews:awayNewsView,reel:reelView,rodnews:rodNewsView,watched:watchedView,momentpage:momentView,seenbook:seenBookView,watchnews:watchNewsView,livebaitnews:liveBaitView,gravels:gravelView,carenews:careNewsView,prize:prizeView,rewards:rewardsView,firststart:startView,facesnews:facesView,walknews:walkNewsView,news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
+const wildViews={tellus:tellView,tellwords:tellWordsView,wildbook:wildBookView,wildone:wildOneView,hidenews:hideNewsView,fartrip:farTripView,tripneeds:tripNeedsView,postcards:postcardsView,triphome:tripHomeView,tripnews:tripNewsView,desertnews:desertNewsView,keepaway:keepAwayView,awaynews:awayNewsView,reel:reelView,rodnews:rodNewsView,watched:watchedView,momentpage:momentView,seenbook:seenBookView,watchnews:watchNewsView,livebaitnews:liveBaitView,gravels:gravelView,carenews:careNewsView,prize:prizeView,rewards:rewardsView,firststart:startView,facesnews:facesView,walknews:walkNewsView,news:newsView,newsbook:newsBookView,postnews:newsIntroView,wish:wishView,wishnews:wishNewsView,wished:wishedView,cam:camView,recap:recapView,growpick:growPickView,plotpage:plotPageView,plotfind:plotFindView,plotfinds:plotFindsView,gardenbar:gardenBarView,gardenup:gardenUpView,gardennews:gardenNewsView,help:helpIndexView,helpbook:helpBookView,today:todayView,todaynews:todayNewsView,yardshop:yardShopView,heap:heapView,vane:vaneView,nest:nestView,newuse:newUseView,callers:newCallersView,newlay:newLayView,project:projectView,projects:projectsView,newfar:newFarView,farhelp:farHelpView,digfind:digFindView,dugfinds:dugView,belownews:belowNewsView,burrow:burrowView,whohere:whoView,picture:pictureView,year:yearView,month:monthView,moments:momentsView,monthphoto:monthPhotoView,monthdone:monthDoneView,yearnews:yearNewsView,xpnews:xpNewsView,xphelp:xpHelpView,rankpage:rankPageView,specialnews:specialNewsView,seatank:seaTankView,seanews:seaNewsView,seahelp:seaHelpView,survey:surveyView,surveyed:surveyedView,surveys:surveysView,surveynews:surveyNewsView,comfort:comfortView,roomsize:sizeView,sets:setsView,tankset:setView,setwon:setWonView,setsnews:setsNewsView,toysnews:toysNewsView,snapsnews:snapsNewsView,fairnews:fairNewsView,fair:fairView,fairshow:fairShowView,fairbest:fairBestView,snaps:snapsView,firstguest:firstGuestView,earn:earnView,homeprize:homePrizeView,baitnews:baitNewsView,pondplant:pondPlantView,fishhelp:fishHelpView,plantshelp:plantsHelpView,plantfact:plantFactView,plantstory:plantStoryView,seedgift:seedGiftView,seednews:seedNewsView,town:townView,newbeds:newBedsView,rareplot:rarePlotView,rareplants:rarePlantsView,rareplant:rarePlantView,yardhelp:yardHelpView,yardfind:yardFindView,potting:pottingView,crows:crowsView,crowgift:giftView,treasures:treasuresView,newyard:newYardView,gathered:gatheredView,guests:guestsView,guest:guestView,living:livingView,lookback:lookBackView,shoal:shoalView,spare:spareView,older:olderView,trip:tripView,natureweek:weekView,weekstory:weekStoryView,sighted:sightedView,stamps:stampsView,newweeks:newWeeksView,stamped:stampedView,about:aboutView,credits:creditsView,fishnews:fishNewsView,watertank:waterTankView,watercare:waterCareView,scenes:scenesView,families:familiesView,tree:treeView,passed:passedView,moonlamp:lampView,sound:soundView,sorts:sortsView,better:betterView,seasonwhy:seasonWhyView,look:lookView,newtank:newTankView,young:youngView,family:familyView,duo:duoView,season:seasonView,seasonfound:seasonFoundView,climate:climateView,sunshelf:sunView,naming:namingView,weather:weatherView,night:nightView,tales:talesView,trail:trailView,cards:folderView,card:cardView,cardhint:hintView,needframe:needFrameView,holder:holderView,keeper:keeperView,enlarge:enlargeView,bigrack:bigRackView,basics:basicsView,changes:changesView,menunews:menuNewsView,tides:tidesView,moonlit:moonView,moonalbum:albumView,moongift:moonGiftView,sky:skyView,menu:menuView,furnish:furnishView,newfloor:newFloorView,cosy:cosyView,wild:mapView,forest:forestView,outfit:outfitView,odds:oddsView,basket:basketView,carrier:carrierView,critter:critterView,catch:catchView,pair:pairView,paired:pairedView,breeding:breedingView,incubator:incubatorView,newegg:newEggView,helpers:helpersView,farewell:farewellView,friends:friendsView,reserve:reserveView,notice:noticeView,letgo:letGoView,released:releasedView,restored:restoredView,trends:trendsView,history:historyView,status:statusView,redcard:redView};
 // Raising live bait, and the bait jars.
 // Two dedicated enclosures. Never put these into the visitor bay array or its undo stack.
 function emptyCulture(n){return {kind:null,base:false,food:false,wet:0,last:n,ages:[],cycle:0}}
@@ -23856,7 +23858,8 @@ function baitSprite(k,adult,x,y,size=1,seed=0){
 }
 function bedGlass(b,x,y,w,h){
  let k=b?.kind??null,planted=b?.base,wet=b?.wet>now(),mini=w<90;
- glass(x,y,w,h,true);
+ // The shadow of a wide tank stays inside its page.
+ clipTo(x-1,y-2,w+2,h+9,()=>glass(x,y,w,h,true));
  ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,w-6,h-6);ctx.clip();
  let ground=y+floor(h*.52),r=rng(805+(k??0));
  rect(x+2,y+2,w-4,h-4,wet?'#569f8e':'#729e93');
@@ -24008,7 +24011,7 @@ function huntView(){
 }
 function rackView(){
  let y=modalBox(345,'Live bait tanks'),a=insectary();
- txt('Start with two of the same kind.',X,y+2,'j');
+ txt('Start with two. Grown ones are food.',X,y+2,'j');
  baitKinds.forEach((q,i)=>{
  let x=X-84+i*57;
  frame(x,y+19,55,53,'w','d','g');spr(q.icon,x+27,y+31);
@@ -24047,17 +24050,19 @@ function bedView(){
  }
  let ready=readyBed(b,k,n),young=b.ages.filter(x=>x<growTimeFor(k));
  if(!size){
- txt(a.caught[k]+' young caught   /   2 needed',X,y+158,'b');
- txt('Grown in '+q.minutes+' min   /   '+q.water,X,y+174,'c');
- txt(!ready?'Tap the + tiles to set up.':a.caught[k]<2?'Find young in '+sites[k][0]+'.':'Ready for two youngsters!',X,y+192,'j')
+ txt(a.caught[k]+' young caught   /   2 needed',X,y+156,'b');
+ txt('Grown in '+q.minutes+' min   /   '+q.water,X,y+170,'c');txt('Grown ones feed your critters.',X,y+182,'c');
+ txt(!ready?'Tap the + tiles to set up.':a.caught[k]<2?'Find young in '+sites[k][0]+'.':'Ready for two youngsters!',X,y+196,'j')
  }else{
  let time=growTime(b),pct=young.length?max(...young)/time:1;
  let next=!ready?'Dry - tap Water to resume':young.length?'Next adult in '+wildTime(time-max(...young)):size>=baitCapacity?'Full - take an adult':adults===1?'Add a youngster or harvest':'New young in '+wildTime(time-b.cycle);
  txt(next,X,y+156,ready?'j':'r');
  if(!young.length&&adults>=2&&size<baitCapacity)pct=b.cycle/time;
  rect(X-81,y+169,162,6,'b');rect(X-80,y+170,160*pct,4,'l');
- txt(ready?'Moisture left   '+wildTime(b.wet-n):'Growth paused',X,y+181,'c');
- txt(adults>=2?'Keep 2 adults for more young.':size===1?'One more makes a pair.':'Two adults can raise more young.',X,y+196,'b')
+ txt(ready?'Moisture left   '+wildTime(b.wet-n):'Growth paused',X,y+178,'c');
+ // What the grown ones are for. They are food, and bait for fishing once that has been introduced.
+ let use=introOpen('livebait')?'for food or fishing.':'to feed your critters.';
+ textBlock(adults>=2?'Keep 2 adults for more young. Store the rest in your jar as food.':adults?'Store it in your bait jar as food, or '+(size===1?'add one more to make a pair.':'wait for a second to raise more.'):'Once grown, move them to your bait jar '+use,X,y+191,168,'b','center',10)
  }
  if(adults)btn('Store one '+q.adult,X-85,y+212,170,28,()=>{
  if(takeAdult(j))notify(q.adult+' added to the jar')
@@ -24219,6 +24224,131 @@ function comfortView(){
  btn('Done',x,y+237,170,30,()=>hasBack()?goBack():dismiss(),'green')
 }
 const validComfort=s=>s.comfort==null||typeof s.comfort==='object'&&!Array.isArray(s.comfort)&&Object.entries(s.comfort).every(([k,v])=>['calm','bold','glass','shapes'].includes(k)&&typeof v==='boolean');
+// Telling the makers about a problem or an idea, notes of errors, and carrying on after a page that fails.
+// Nothing is ever sent by itself. The player picks what goes in, and the phone's own share menu asks who it goes to.
+// Error notes are kept on this device in a place of their own, never in the save: {list:[{v,text,at,where,n,first,last,told}],asked}.
+// REPORTFORM: an address that ends where the words go, such as a private form with its answer filled in. While it is empty, the share menu is used.
+const TROUBLES='tinyHabitat.troubles',TROUBLEMAX=5,REPORTFORM='';
+art('letterIcon','kkkkkkkkkkk kwwwwwwwwwk kgwwwwwwwgk kwgwwwwwgwk kwwgwwwgwwk kwwwgggwwwk kwwwwwwwwwk kwwwwwwwwwk kkkkkkkkkkk');
+let troubleBook=null,reportKind='bug',reportShot=true,reportSave=false,screenShot='',placesSeen=[],drawCost={},badFrames=0;
+function troubles(){
+ if(troubleBook)return troubleBook;
+ let a=null;try{a=JSON.parse(localStorage.getItem(TROUBLES))}catch{}
+ let fine=q=>q&&['v','text','at','where'].every(k=>typeof q[k]==='string'&&q[k].length<200)&&['n','first','last'].every(k=>Number.isFinite(q[k]));
+ return troubleBook={list:Array.isArray(a?.list)?a.list.filter(fine).slice(0,TROUBLEMAX):[],asked:a?.asked===true}
+}
+function keepTroubles(){try{localStorage.setItem(TROUBLES,JSON.stringify(troubles()))}catch{}}
+// True for an error that was not noted yet in this version. The same one again only counts up, and is written down once a minute.
+function noteTrouble(e,where=panel||scene){
+ let text=String(e?.message||e||'Unknown').slice(0,120),at=String(e?.stack||'').match(/:(\d+:\d+)/)?.[1]||'',n=Date.now(),list=troubles().list,q=list.find(a=>a.text===text&&a.v===VERSION);
+ if(q){q.n++;if(n-q.last>60000){q.last=n;keepTroubles()}return false}
+ list.unshift({v:VERSION,text,at,where:String(where),n:1,first:n,last:n});list.length=min(list.length,TROUBLEMAX);keepTroubles();return true
+}
+if(typeof window.addEventListener==='function'){
+ window.addEventListener('error',e=>{if(e.error||e.message)noteTrouble(e.error||e.message)});
+ window.addEventListener('unhandledrejection',e=>noteTrouble(e.reason))
+}
+// ---- Every frame goes through here. A page that fails three times in a row is closed, and the next step is back to the tank.
+const clockMs=()=>typeof performance==='object'&&performance.now?performance.now():Date.now();
+function drawSafely(){
+ let at=panel||(watching?'watch':scene),from=clockMs();
+ if(placesSeen.at(-1)!==at){placesSeen.push(at);if(placesSeen.length>8)placesSeen.shift()}
+ try{draw();badFrames=0;let ms=min(999,clockMs()-from);drawCost[at]=drawCost[at]==null?ms:drawCost[at]*.95+ms*.05}
+ catch(e){
+  nowIs=0;if(noteTrouble(e,at))setTimeout(()=>{throw e},0);
+  badFrames++;if(badFrames===3)backFrom(false);else if(badFrames===6)backFrom(true)
+ }
+}
+// Changing the grain sets the canvas up again, in case the drawing stopped halfway.
+function backFrom(all){
+ panel='';trail=[];arranging=null;zoom=null;game=null;tool='';down=null;grain=0;
+ if(all){watching=false;absence=null;scene='home'}
+ notify('That page had a problem. Sorry!')
+}
+// ---- What is in a report
+const reportKinds={bug:['mark','A problem','What happened, and what did you tap just before?'],idea:['star','An idea','What would you love to see?'],stuck:['paw','I am stuck','What are you trying to do?'],love:['heart','I love it','What do you like best?']};
+function deviceWords(){
+ let u='';try{u=navigator.userAgent||''}catch{}
+ let ios=u.match(/OS (\d+)[_\d]* like Mac/)?.[1],os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||appleTouch()?'iPad':/Android/.test(u)?'Android '+(u.match(/Android (\d+)/)?.[1]||''):/Windows/.test(u)?'Windows':/Mac/.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/.test(u)?'Linux':'Unknown device';
+ let [name,find]=[['Edge',/Edg\w*\/(\d+)/],['Samsung Internet',/SamsungBrowser\/(\d+)/],['Firefox',/(?:Firefox|FxiOS)\/(\d+)/],['Chrome',/(?:Chrome|CriOS)\/(\d+)/],['Safari',/Version\/(\d+)/]].find(a=>a[1].test(u))||['an app',/$^/];
+ return os.trim()+(ios?' with iOS '+ios:'')+', '+name+(u.match(find)?.[1]?' '+u.match(find)[1]:'')+', screen '+innerWidth+' x '+innerHeight+(typeof devicePixelRatio==='number'?' at '+round(devicePixelRatio*10)/10:'')
+}
+function speedWords(){
+ let list=Object.entries(drawCost).filter(a=>a[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ return list.length?list.map(([k,ms])=>k+' '+round(ms)+' ms').join(', '):'quick everywhere'
+}
+function reportText(kind=reportKind){
+ let s=practice?cameFrom?.state||state:state,first=min(...Object.values(s.log||{}).map(e=>e.first)),days=Number.isFinite(first)?max(1,round((now()-first)/DAY)+1):1,on=comforts.filter(a=>comfy(a[0])).map(a=>a[1].toLowerCase()),n=new Date(now());
+ return ['Tiny Habitat: '+reportKinds[kind][1].toLowerCase(),reportKinds[kind][2],'','','---- For the makers ----',
+  'Version '+VERSION+(installed()?', Home Screen app':', browser')+', '+n.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),
+  deviceWords(),
+  'Day '+days+', '+s.known.length+' species, '+s.tanks.length+' tanks, '+s.coins+' coins',
+  'Been to: '+(placesSeen.filter(k=>!['tellus','tellwords'].includes(k)).slice(-6).join(', ')||'nowhere yet'),
+  'Slowest to draw: '+speedWords(),
+  'Choices: '+(on.join(', ')||'none')+(s.muted?', sound off':''),
+  ...(storageBad||saveFailed?['Saving: not working']:[]),
+  ...(troubles().list.length?troubles().list.map(a=>'Error in '+a.v+', '+a.where+' ('+a.n+'): '+a.text+(a.at?' at '+a.at:'')):['Errors: none'])].join('\n')
+}
+// Photos stay behind. The names of critters and of the keeper are in it, which the page says.
+function reportGame(s=state){return JSON.stringify(s,(k,v)=>k==='pics'&&Array.isArray(v)?[]:k==='photo'&&v?.when?undefined:v)}
+function reportFiles(){
+ let out=[];
+ try{
+  if(reportShot&&screenShot)out.push(fileOf(Uint8Array.from(atob(screenShot.split(',')[1]),c=>c.charCodeAt(0)),'tiny-habitat-screen.png','image/png'));
+  // Plain text, because some phones refuse to share a JSON file. Import save reads it all the same.
+  if(reportSave)out.push(fileOf(reportGame(),'tiny-habitat-game.txt','text/plain'))
+ }catch{}
+ return out
+}
+// The screen as it was when the player went to Settings.
+function takeScreen(){try{screenShot=canvas.toDataURL('image/png')}catch{screenShot=''}}
+// ---- Sending it
+const canSend=()=>{try{return !!REPORTFORM||typeof navigator.share==='function'}catch{return false}};
+function toldThem(){troubles().list.forEach(a=>a.told=true);keepTroubles();dismiss();notify('Thank you! That helps a lot.')}
+function copyReport(){
+ let text=reportText(),given=()=>{reportFiles().forEach(f=>downloadFile(f));toldThem();notify('Copied. Paste it in a message.')},kept=()=>{downloadFile(fileOf(text,'tiny-habitat-report.txt','text/plain'));reportFiles().forEach(f=>downloadFile(f));toldThem();notify('Saved to your downloads')};
+ try{return navigator.clipboard.writeText(text).then(given,kept)}catch{try{kept()}catch{notify('This device could not save it')}return Promise.resolve()}
+}
+function sendReport(){
+ if(!canSend())return copyReport();
+ let text=reportText(),files=reportFiles();
+ if(REPORTFORM){window.open(REPORTFORM+encodeURIComponent(text));files.forEach(f=>downloadFile(f));toldThem();return Promise.resolve()}
+ try{
+  let all=files.length&&navigator.canShare?.({files,text});
+  return navigator.share({title:'Tiny Habitat',text,...(all?{files}:{})}).then(()=>{if(!all)files.forEach(f=>downloadFile(f));toldThem()},e=>e?.name==='AbortError'?undefined:copyReport())
+ }catch{return copyReport()}
+}
+// ---- The pages
+function openTell(kind='bug'){reportKind=kind;troubles().asked=true;troubles().list.forEach(a=>a.told=true);keepTroubles();show('tellus')}
+function tellView(){
+ let y=modalBox(312,'Tell us'),x=X-85;
+ textBlock('Found a problem, or have an idea? You choose who gets it, and nothing is ever sent by itself.',X,y,166,'b');
+ keys(reportKinds).forEach((k,i)=>{
+  let [pic,name]=reportKinds[k],u=x+i%2*86,v=y+40+(i>>1)*31,on=reportKind===k;
+  frame(u,v,84,28,on?'j':'w',on?'n':'d',on?'m':'h');pic==='mark'?callMark(u+14,v+8,'!'):spr(pic,u+14,v+14);txt(name,u+27,v+10,on?'w':'b','left');hit(name+(on?', chosen':''),u,v,84,28,()=>{reportKind=k;fx('tap')})
+ });
+ [['A picture of the screen',screenShot?'As it was before Settings.':'Not on this device.',reportShot&&!!screenShot,()=>{if(screenShot)reportShot=!reportShot}],['A copy of my game','With names, but no photos.',reportSave,()=>{reportSave=!reportSave}]].forEach(([name,about,on,go],i)=>{
+  let v=y+106+i*37;frame(x,v,170,34,'w','d','h');txt(name,x+8,v+6,'j','left');txt(about,x+8,v+18,'b','left');
+  frame(x+147,v+8,17,17,on?'j':'h',on?'n':'d','w',2);if(on){line(x+151,v+16,x+154,v+19,'w',2);line(x+154,v+19,x+160,v+12,'w',2)}
+  hit(name+(on?', on':', off'),x,v,170,34,()=>{go();fx('tap')})
+ });
+ btn(canSend()?'Send it':'Copy it',x,y+184,170,31,sendReport,'green','letterIcon');
+ if(canSend())btn('Copy it',x,y+220,84,26,copyReport,'gold');
+ btn('Read it first',canSend()?X+1:x,y+220,canSend()?84:170,26,()=>show('tellwords'),'gold');
+ txt('Add your own words as you send it.',X,y+252,'c')
+}
+function tellWordsView(){
+ let list=reportText().split('\n').flatMap(s=>s?wrap(s,166):['']).slice(0,26),y=modalBox(74+list.length*10,'Your report');
+ list.forEach((s,i)=>txt(s,X-85,y+i*10,s.startsWith('----')?'j':'b','left'));
+ btn('Back',X-85,y+list.length*10+6,170,26,()=>hasBack()?goBack():show('tellus'),'gold')
+}
+// The keeper asks once after an error, and once in the first days whether anything is worth telling.
+function tellTip(){
+ if(practice)return [];
+ let a=troubles(),first=min(...Object.values(state.log||{}).map(e=>e.first));
+ if(a.list.some(q=>!q.told&&now()-q.last<DAY))return [['Something went wrong in the game. Tap here to tell us about it.',()=>openTell('bug')]];
+ return !a.asked&&now()-first>DAY&&now()-first<4*DAY?[['How do you like it here? Tap here to send an idea, or to tell us about a problem.',()=>openTell('idea')]]:[]
+}
 // Resizing, the main loop, touch and keys, and starting the game. Always last.
 // Pointer coordinates are transformed back to the pixel grid.
 function resize(){
@@ -24280,7 +24410,7 @@ function loop(time){
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){
  if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();lull=now()+60000;show('backup')}
  }if(!down&&floor(time/1000)%10===0){save();spareReady?keepSpare():findSpare()}}
- draw()}
+ drawSafely()}
 }
 function point(e){let r=canvas.getBoundingClientRect();return [floor((e.clientX-r.left)*W/r.width),floor((e.clientY-r.top)*H/r.height)]}
 function find(x,y){return hits.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)}

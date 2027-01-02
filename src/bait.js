@@ -139,7 +139,8 @@ function baitSprite(k,adult,x,y,size=1,seed=0){
 }
 function bedGlass(b,x,y,w,h){
  let k=b?.kind??null,planted=b?.base,wet=b?.wet>now(),mini=w<90;
- glass(x,y,w,h,true);
+ // The shadow of a wide tank stays inside its page.
+ clipTo(x-1,y-2,w+2,h+9,()=>glass(x,y,w,h,true));
  ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,w-6,h-6);ctx.clip();
  let ground=y+floor(h*.52),r=rng(805+(k??0));
  rect(x+2,y+2,w-4,h-4,wet?'#569f8e':'#729e93');
@@ -291,7 +292,7 @@ function huntView(){
 }
 function rackView(){
  let y=modalBox(345,'Live bait tanks'),a=insectary();
- txt('Start with two of the same kind.',X,y+2,'j');
+ txt('Start with two. Grown ones are food.',X,y+2,'j');
  baitKinds.forEach((q,i)=>{
  let x=X-84+i*57;
  frame(x,y+19,55,53,'w','d','g');spr(q.icon,x+27,y+31);
@@ -330,17 +331,19 @@ function bedView(){
  }
  let ready=readyBed(b,k,n),young=b.ages.filter(x=>x<growTimeFor(k));
  if(!size){
- txt(a.caught[k]+' young caught   /   2 needed',X,y+158,'b');
- txt('Grown in '+q.minutes+' min   /   '+q.water,X,y+174,'c');
- txt(!ready?'Tap the + tiles to set up.':a.caught[k]<2?'Find young in '+sites[k][0]+'.':'Ready for two youngsters!',X,y+192,'j')
+ txt(a.caught[k]+' young caught   /   2 needed',X,y+156,'b');
+ txt('Grown in '+q.minutes+' min   /   '+q.water,X,y+170,'c');txt('Grown ones feed your critters.',X,y+182,'c');
+ txt(!ready?'Tap the + tiles to set up.':a.caught[k]<2?'Find young in '+sites[k][0]+'.':'Ready for two youngsters!',X,y+196,'j')
  }else{
  let time=growTime(b),pct=young.length?max(...young)/time:1;
  let next=!ready?'Dry - tap Water to resume':young.length?'Next adult in '+wildTime(time-max(...young)):size>=baitCapacity?'Full - take an adult':adults===1?'Add a youngster or harvest':'New young in '+wildTime(time-b.cycle);
  txt(next,X,y+156,ready?'j':'r');
  if(!young.length&&adults>=2&&size<baitCapacity)pct=b.cycle/time;
  rect(X-81,y+169,162,6,'b');rect(X-80,y+170,160*pct,4,'l');
- txt(ready?'Moisture left   '+wildTime(b.wet-n):'Growth paused',X,y+181,'c');
- txt(adults>=2?'Keep 2 adults for more young.':size===1?'One more makes a pair.':'Two adults can raise more young.',X,y+196,'b')
+ txt(ready?'Moisture left   '+wildTime(b.wet-n):'Growth paused',X,y+178,'c');
+ // What the grown ones are for. They are food, and bait for fishing once that has been introduced.
+ let use=introOpen('livebait')?'for food or fishing.':'to feed your critters.';
+ textBlock(adults>=2?'Keep 2 adults for more young. Store the rest in your jar as food.':adults?'Store it in your bait jar as food, or '+(size===1?'add one more to make a pair.':'wait for a second to raise more.'):'Once grown, move them to your bait jar '+use,X,y+191,168,'b','center',10)
  }
  if(adults)btn('Store one '+q.adult,X-85,y+212,170,28,()=>{
  if(takeAdult(j))notify(q.adult+' added to the jar')

@@ -4,11 +4,11 @@ function settings(){
  btn('Sound',X-76,y,75,24,()=>show('sound'),'gold',state.muted?'':'sound');hits.at(-1).label='Sound and music';btn('Test sound',X+1,y,75,24,soundTest,'gold');
  btn('Export save',X-76,y+30,75,24,exportSave,'gold');btn('Import save',X+1,y+30,75,24,()=>{file.value='';file.click()},'gold');
  btn('Shopkeeper',X-76,y+60,75,24,openKeeper,'gold');btn('Comfort',X+1,y+60,75,24,()=>show('comfort'),'gold','heart');
- btn('New game',X-76,y+90,152,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset({...blank(now()),...(state.comfort&&{comfort:state.comfort})})),'red');
+ btn('New game',X-76,y+90,75,24,()=>ask(storageBad?'Start again with 100 coins? The save that could not be read is put aside, and offered again if a later version can open it.':'Clear this game and start again with 100 coins? Export a backup first to keep this save.',()=>reset({...blank(now()),...(state.comfort&&{comfort:state.comfort})})),'red');btn('About',X+1,y+90,75,24,()=>show('about'),'gold','leaf');
  textBlock(storageBad||saveFailed?'New progress is not being saved. Export a backup before you leave.':'Autosaves on this device. '+(state.backupAt?'Last backup '+elapsedText(now()-state.backupAt).toLowerCase()+(now()-state.backupAt<60000?'.':' ago.'):'No backup yet. Tap Export save.'),X,y+126,150,'b');
  btn(fresh?'Get version '+fresh:'Play offline',X-76,y+165,152,24,()=>show(fresh?'update':'offline'),'green',fresh?'book':'phone');
  txt(state.muted?'Testing will turn sound on':soundState||(!audio?'Tap to start audio':audio.state==='running'?'Sound active':'Tap to resume sound'),X,y+198,'j');
- txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,90,24,openChanges,'gold','book');btn('About',X+16,y+235,60,24,()=>show('about'),'gold','leaf');if(unread())callMark(X+4,y+229,'New');btn('Help book',X-76,y+264,90,25,()=>show('help'),'green','book');btn('Resume',X+16,y+264,60,25,dismiss)
+ txt('Tiny Habitat  v'+VERSION,X,y+221,'c');btn("What's new",X-76,y+235,90,24,openChanges,'gold','book');btn('Tell us',X+16,y+235,60,24,()=>openTell(reportKind),'gold');if(unread())callMark(X+4,y+229,'New');btn('Help book',X-76,y+264,90,25,()=>show('help'),'green','book');btn('Resume',X+16,y+264,60,25,dismiss)
 }
 // Opens under the speaker. A second tap in the same place mutes everything.
 function soundView(){

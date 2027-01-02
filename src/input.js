@@ -59,7 +59,7 @@ function loop(time){
  checkVersion();if((moveNote||fresh!==told||backupDue())&&!practice&&!arranging&&!state.tanks.some(t=>t.gone||t.pet&&leaving(t.pet))&&!absence&&!panel&&!game&&!down&&!tool&&!watching&&!zoom&&until<now()){
  if(moveNote){moveNote=false;show('moved')}else if(fresh!==told){told=fresh;show('update')}else{state.backupAsked=now();lull=now()+60000;show('backup')}
  }if(!down&&floor(time/1000)%10===0){save();spareReady?keepSpare():findSpare()}}
- draw()}
+ drawSafely()}
 }
 function point(e){let r=canvas.getBoundingClientRect();return [floor((e.clientX-r.left)*W/r.width),floor((e.clientY-r.top)*H/r.height)]}
 function find(x,y){return hits.slice().reverse().find(z=>x>=z.x&&x<z.x+z.w&&y>=z.y&&y<z.y+z.h)}

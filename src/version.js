@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.15.1';
+const VERSION='1.16.0';
 const CHANGES=[
+ ['1.16.0', 'Tell us', ['A Tell us button in Settings. Send a problem or an idea, with a picture if you like.', 'You choose who gets it. Nothing is ever sent by itself, and you can read it first.', 'If a page ever fails, it closes and the game carries on.', 'Bait tanks now say what grown bait is for, and where to put it.']],
  ['1.15.1','Clearer guides',[
   'Something new on your screen is now explained first, and nothing waits for days.',
   'The help book covers buried finds, your counter and useful garden pieces.',

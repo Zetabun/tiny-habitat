@@ -127,6 +127,7 @@ const helpBook=[
   ['phone','No internet?','You can still play. Updates come once you are online.','',()=>show('offline')],
   ['heart','Comfort','Less movement, bolder text and other choices, in Settings.','',()=>show('comfort')],
   ['sound','Sound','Set music, nature and taps with the speaker button.','',()=>show('sound')],
+  ['letterIcon','Tell us','Send an idea or a problem. You choose who gets it.','',()=>openTell()],
   ['goldmoon','Practice tank','Replay the tutorial there. Your real game stays safe.']]]
  ];
 const HELPROWS=6;

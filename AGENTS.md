@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.15.1 · Phase 115 · 1 January 2027
+Game version 1.16.0 · Phase 116 · 2 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -67,6 +67,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
 | First day, three starts, tutorial, keeper | first-start hints menus keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `nextGoal` `keeperView` | Phase 105 | phase1050 phase631 phase621 phase19 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
+| Tell us, error notes, a page that fails | report | `reportText` `sendReport` `noteTrouble` `drawSafely` | Phase 116 | phase1160 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, docs/GAME.md | phase550 phase542 oldsaves phase351 phase132 phase61 phase45 |
 
 ## Rules that always hold

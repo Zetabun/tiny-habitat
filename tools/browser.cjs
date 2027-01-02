@@ -61,6 +61,15 @@ const addPhotos=p=>p.evaluate(async()=>{
 const photoBack=(p,id)=>until(p,id=>{let a=photoList().find(a=>a.id===id);if(!a?.data)return false;let i=new Image();i.src=a.data;return i.decode().then(()=>i.naturalWidth>0)},id,'the photo came back');
 
 const checks={
+ async 'a page that fails is closed, and the error is noted'({site,ctx,game}){
+  const p=await start(site,ctx,game);await toEnd(p);await p.evaluate(()=>{wildViews.comfort=()=>{ctx.save();ctx.scale(3,3);throw Error('Broken on purpose')};show('comfort')});
+  await until(p,()=>panel!=='comfort'&&troubles().list.length===1,null,'the page closed');await until(p,()=>badFrames===0,null,'drawing goes on');
+  assert.equal(await p.evaluate(()=>ctx.getTransform().a===grain),true,'the canvas is straight again');
+  await again(p);const q=await p.evaluate(()=>({list:troubles().list,text:reportText()}));assert.equal(q.list[0].text,'Broken on purpose');assert(/comfort \(\d+\): Broken on purpose at \d+:\d+/.test(q.text),q.text);
+  await p.evaluate(()=>{takeScreen();reportShot=reportSave=true});const files=await p.evaluate(()=>Promise.all(reportFiles().map(async f=>[f.name,f.type,f.size,(await f.text()).slice(0,1)])));
+  assert.deepEqual(files.map(f=>f.slice(0,2)),[['tiny-habitat-screen.png','image/png'],['tiny-habitat-game.txt','text/plain']]);assert(files.every(f=>f[2]>2000));assert.equal(files[1][3],'{');
+  assert(ctx.errors.length>0&&ctx.errors.every(e=>/Broken on purpose/.test(e)),ctx.errors.join());ctx.errors.length=0
+ },
  async 'a new game, tapped through and opened again'({site,ctx}){
   const p=await open(site,ctx);let i=await info(p);assert(!i.bad&&!i.known&&i.coins===100);assert.equal(i.panel,'');
   assert((await labels(p)).length>1);const pixels=await p.evaluate(()=>{let d=ctx.getImageData(0,0,W,H).data,s=new Set;for(let i=0;i<d.length;i+=4)s.add(d[i]*65536+d[i+1]*256+d[i+2]);return s.size});assert(pixels>30,'the title screen is drawn');
