@@ -371,6 +371,7 @@ function interior(){
  for(let f of folk)if(f.room===roomID){let [x,y]=cellPoint(f.x,f.y);list.push({y:f.sit?y+1:y,draw:()=>person(f,x,y)})}
  if(sparkle){let [x,y]=cellPoint(...sparkle);list.push({y:y-6,draw:()=>{let s=1+round(abs(sin(T*3)));oval(x,y-1,3,1,'#24152f55');rect(x-1,y-4,3,3,'g');dot(x,y-4,'w');rect(x-3-s,y-3,2,1,'w');rect(x+2+s,y-3,2,1,'w');rect(x,y-7-s,1,2,'w');roomHit('Something shiny',x-9,y-12,19,18,takeShiny,'floor')}})}
  }
+ let pal=!arranging&&roomID===0&&palHere();if(pal){let at=palFloorSpot();if(at){let [x,y]=cellPoint(at.x,at.y);list.push({y:y-1,draw:()=>{palFloorArt(pal,x,y);roomHit('Visit '+pal.name,x-15,y-26,40,30,openGuest,'floor')}})}}
  list.sort((a,b)=>a.y-b.y).forEach(q=>q.draw());
  if(night)alpha(.34,()=>rect(X-93,g.top,186,g.base-g.top,'#141a44'));
  for(let a of r.items)if(litPiece(a)&&(night||a.k!=='glow'&&!moonPieces[a.k])){let [x,y]=piecePoint(a),v=y-(a.k==='lamp'?32:a.k==='stove'?14:18);let moon=moonPieces[a.k];for(let j=0;j<(moon?2:3);j++)alpha(moon?.06:night?.1:.045,()=>oval(x,v,13+j*9,11+j*7,moon?'x':a.k==='glow'?'u':a.k==='stove'?'o':'g'))}
@@ -462,6 +463,7 @@ function person(f,x,y){
 }
 function mabelSays(){let n=cosyLevel();return state.interior.found!==dateKey(now())?'I dropped something shiny':n>=5?'It feels like home!':n?'What shall we add next?':'Let us make it cosy'}
 function folkSays(f){
+ let pal=palHere();if(pal&&f.room===0&&(f.id+floor(now()/3e5))%2)return locals[f.id][0]+' has made friends with '+pal.name;
  let l=roomNow().items.filter(a=>!starterPieces[a.k]),a=l[(f.id*7+floor(now()/9e5))%max(1,l.length)];
  if(builtIn(a?.k)){let l=state.tanks.filter(t=>t.pet?.name&&(large(t)?'rack':t.sun?'sunshelf':'bays')===a.k),t=l[(f.id+floor(now()/3e5))%max(1,l.length)];return locals[f.id][0]+' likes '+(t?.pet.name||'the tanks')}
  return a?locals[f.id][0]+' likes the '+pieceInfo(a.k)[0].toLowerCase():locals[f.id][0]+' is just looking'

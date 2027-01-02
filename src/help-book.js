@@ -118,6 +118,7 @@ const helpBook=[
   ['critterCam','The Critter Cam','Films every bay while you are away. Buy it under Extras.',introShut('cam','Opens with a few critters and two tanks'),()=>show('cam')],
   ['camera','Photo challenges','Moments to look out for. The camera says when one counts.',menuShut('Photos')],
   ['ribbon','Open days','Show off three tanks to win coins and rosettes.',menuShut('Events')],
+  ['palCase','Guests from friends',"Send a friend a ticket, and your critter visits their shop.",introShut('pals',palsReady()?SOON:palsShut()),()=>openPals()],
   ['ribbon','Tank sets','Matching pieces earn a plaque and coins. Extras do no harm.',menuShut('Sets')],
   ['ball','Toys','Every kind has a favourite. Look in Buy, under Extras.',introShut('toys',toysReady()?SOON:'Find 4 species first')],
   ['gem','Special pieces','Grand things for your tanks that open by rank.',introShut('special',piecesReady()?SOON:'Reach shop rank 2 first')],

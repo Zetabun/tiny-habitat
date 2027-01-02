@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 118 · Guests from friends
+
+The second of the four ideas: a critter of a friend's visits this shop for a day, without accounts or a server. Code in `src/pals.js`.
+
+- **The ticket** is a code of about 30 signs inside an ordinary message. `ticketCode` packs the kind, the colours and markings, the name, the keeper's name, one of eight fixed notes and a number of its own, five bits to a sign, with two signs to check the rest. Letters that look alike are left out. A species is stored as `palMark` of its name, so adding species never breaks an old ticket. Nothing else can be written in it, so a stranger cannot send words.
+- **Sending** uses the share menu, or the clipboard. The message holds a link when the game runs on the web. The code stands behind `#visit=`, which a browser never sends to a server.
+- **Receiving.** `palTake` reads a ticket out of any text that holds one. `palLink` does the same for a link, at the start or while the game is open. On an iPhone a link opens in the browser, whose shop is kept apart from the one on the Home Screen, so `palAskView` offers to copy the ticket for that one.
+- **The day.** One guest at a time, three waiting, each ticket once. The guest sits on a cushion on the shop floor, or in a bowl, for 24 hours. It meets a resident from the same world, water or land, or the keeper. Nobody wakes a sleeping guest.
+- **Postcards** go back the same way (`cardCode`), and show both critters.
+- **Nothing is paid.** Anyone can make tickets without end, so a guest gives no coins, XP, species, kinds, cards or Moonlit finds, and is never a resident. The first one brings the `pillarbox` decoration.
+- **Saves.** `state.pals` is optional, and `validPals` checks every word in it, as it came from somebody else.
+- It opens with 4 species and 3 visitors helped (`pals`). A ticket works before that, and waits for the first resident of a new shop.
+
 ## Phase 117 · Critter calls, and no hurry to say goodbye
 
 Critter calls, the first of four ideas agreed with the user, with four things the user asked for along the way.

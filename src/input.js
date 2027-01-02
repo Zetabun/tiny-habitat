@@ -27,6 +27,8 @@ function draw(){
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.homes?.news.length&&until<now()&&!zoom){let big=state.homes.news.length>1||state.homes.news[0].ids.includes('home');show('homeprize');fanfare(big?'grand':'star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.sets?.news.length&&until<now()&&!zoom){show('setwon');fanfare('grand')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&!absence&&prizeDue()&&until<now()&&calm()&&!zoom){show('prize');fanfare('star')}
+ if(palAsk&&panel!=='palask'&&!elsewhere&&!game&&!practice)show('palask');
+ if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&!absence&&palDue()&&until<now()&&calm()&&!zoom){openPalNews();fanfare('star')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!practice&&!watching&&state.rankUp&&until<now()&&calm()&&!zoom){openRank(state.rankUp);fanfare('grand')}
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&!zoom&&xpDue())openXP();
  if(!panel&&!game&&!down&&!tool&&!arranging&&!watching&&!absence&&until<now()&&calm()&&!zoom&&monthDue()){show('monthdone');fanfare('grand')}
@@ -117,9 +119,11 @@ window.onpagehide=background;window.onpageshow=e=>{if(e.persisted||hiddenAt)fore
 // This copy takes over before anything is saved. Otherwise the first save finds the last visit's mark and thinks another tab is open.
 // A tab opened in the background waits until it is looked at.
 if(WEB&&!document.hidden)claim();
-loadSave();restoreWorld(state);resumeWorld();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();loadCam();findSpare();if(hadSave)keepStorage();
+loadSave();restoreWorld(state);resumeWorld();palLink();if(!absence&&tank()?.pet&&!tank().pet.name)show('pet');resize();requestAnimationFrame(loop);syncPhotos();loadCam();findSpare();if(hadSave)keepStorage();
 let moveNote=hasMoved();
 if(WEB){
+ window.addEventListener('hashchange',()=>{palLink();draw()});
+ window.addEventListener('paste',e=>{if(panel==='pals'){palTake(e.clipboardData?.getData('text')||'');draw()}});
  window.addEventListener('storage',e=>{if(e.key===TAB&&!mine()&&!document.hidden&&!elsewhere){elsewhere=true;down=null;closeSound();draw()}if(e.key===KEY)lateSave(e.newValue)});
  goOffline()
 }
