@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.16.0 · Phase 116 · 2 January 2027
+Game version 1.16.1 · Phase 116.1 · 2 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -60,7 +60,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Reserve, walking it, notices, habitat work | real-life-data reserve conservation reserve-land reserve-walk | `notices` `releaseResident` `countsFor` `doWork` `paintLand` `castLand` | Phase 103, Phase 41 | phase1030 phase10 phase14 phase410 |
 | The hide and its animals | lookout wild-guests | `guestStep` `startle` `hidePhoto` `wildGuests` | Phase 115 | phase1150 |
 | Cards, Field book, photos | cards fieldbook photos looks | `cardInfo` `folderView` `keepsakePage` `profileLeaf` `freshName` `capture` `syncPhotos` | Phase 47, Phase 23, Phase 39, Phase 6 patch 1 | phase470 phase23 phase61 phase45 phase752 |
-| Counter, visitors and their stories | counter shopfront visitors stories newcomers | `room` `customerArt` `visitorView` `serve` `welcomeFace` | Phase 104, Phase 68.1 | phase1040 phase681 phase632 phase131 phase290 |
+| Counter, visitors and their stories | counter shopfront visitors stories newcomers | `room` `customerArt` `visitorView` `serve` `callersDue` `welcomeFace` | Phase 116.1, Phase 104 | phase1040 phase681 phase632 phase131 phase290 |
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |
 | The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 84, Phase 28, Phase 27 | phase840 phase280 phase391 phase201 phase9 |

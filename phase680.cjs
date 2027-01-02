@@ -25,7 +25,7 @@ function run(){
  t.chores=[{i:3,name:'Scoop'}];assert.equal(row('Tidy')[3],'+3');open();assert(sees('1 yellow marker to clean'));tap('Tidy a tank');assert.equal(tool,'brush');assert.equal(panel,'');t.chores=[];tool='';toast='';open();tap('Tidy a tank');assert.equal(panel,'earn');assert(toast)}
  // ---- What is used up for today waits, greyed, with the reason.
  {let t=player();state.dug={day:dateKey(clock),n:DIGS};shopData().served=6;ledger().plays=PLAYS;state.wild.set={spot:0,trap:0,bait:0,start:clock,due:clock+HR};open();
- for(let [s,w] of [['Coins','You spotted them all today'],['Help','More visitors tomorrow'],['Play','Coins again tomorrow'],['Find','Your trap is out in the wild']]){assert(!row(s)[4],s);assert(sees(w),w)}every(layout);
+ for(let [s,w] of [['Coins','You spotted them all today'],['Help','Quiet for now'],['Play','Coins again tomorrow'],['Find','Your trap is out in the wild']]){assert(!row(s)[4],s);assert(sees(w),w)}every(layout);
  state.wild.set.ready=true;assert(row('Find')[4]&&sees(state.wild.set.kind?'Something is in your trap!':'Your trap is ready to check'));state.wild.set=null;
  let day=ledger(),[id,,goal]=openGoals()[0];day.counts[id]=goal;assert(sees('1 reward ready to claim'));day.paid.push(id);assert(sees('Small jobs with rewards'))}
  // ---- In a new game, whatever has not opened yet says what opens it.
@@ -35,7 +35,7 @@ function run(){
  state.slots=2;state.coins=8;bayID=1;show('newtank');tap('See ways to earn');assert.equal(panel,'earn');tap('Go back');assert.equal(panel,'newtank');dismiss();
  state.tanks=[];open();every(layout)}
  // ---- Each visitor leaves the welcome tip once, for a wrong answer too, and the price shown is the price paid.
- {let t=player(),s=shopData();for(let round of [0,1])for(let i=0;i<6;i++){clock+=2*HR;s=refreshStreet(clock);if(s.served>=6)clock+=DAY;s=refreshStreet(clock);s.next=0;let id=caller();if(id<0){i--;continue}
+ {let t=player(),s=shopData();for(let round of [0,1])for(let i=0;i<6;i++){clock+=2*HR;s=refreshStreet(clock);if(s.served>=6)clock+=DAY;s=refreshStreet(clock);s.next=0;delete s.since;let id=caller();if(id<0){i--;continue}
   t.pet.fun=t.pet.food=t.pet.drink=90;t.pet.health=100;t.bag.twigs=3;t.soiling=0;let tip=cosyTip(),was=s.regulars[id];assert.equal(extraPay(id),(was?2:WELCOME)+tip);
   let j=jobFor(id,t);if(!j.ok){s.turn++;continue}let c=state.coins;visitCounter();meetCustomer();let price=j.price+extraPay(id)+(j.bonus||0);assert(sees('+'+price+' coins'));serve(id,t,s.turn,j.answer||'');assert.equal(state.coins,c+price);assert.equal(visitResult.meet,!was);
   assert.equal(sees('First visit!  '+WELCOME+' coin welcome tip'),!was);every(layout);dismiss()}

@@ -158,8 +158,8 @@ function frontView(){
  txt(nextRank(),X+13,y+25,'b');
  let pct=(q=>q.n/q.of)(xpPart());
  rect(X-74,y+42,148,7,'b');rect(X-73,y+43,146,5,'p');rect(X-73,y+43,146*pct,5,'l');
- txt('Today  '+s.served+'/6 helped',X-81,y+67,'c','left');txt('All tips  '+s.tips,X+81,y+67,'c','right');
- btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,'green','heart');
+ txt('Helped today  '+s.served,X-81,y+67,'c','left');txt('All tips  '+s.tips,X+81,y+67,'c','right');
+ btn(id<0?waitLabel():'Talk to '+locals[id][0],X-84,y+85,168,29,meetCustomer,id<0?'gold':'green',id<0?'shop':'heart');
  btn('Rename',X-84,y+121,82,27,renameShop,'gold');btn('Ranks',X+2,y+121,82,27,()=>show('ranks'),'gold','ribbon');
  btn('Shopkeeper',X-84,y+154,82,27,openKeeper,'gold');btn('Scrapbook'+(s.unread?' +'+s.unread:''),X+2,y+154,82,27,openMemories,'green',s.unread?'':'book');
  doorBtn('Floor','Shop floor',X-84,y+188,82,26,openFloor,'dark');btn('Tank bays',X+2,y+188,82,26,()=>{if(scene==='bays')dismiss();else changeView('bays')},'dark')

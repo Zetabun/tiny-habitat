@@ -23,6 +23,16 @@ function run(){
  clock+=9*DAY;shopData().next=0;assert(!guestDue(),'Three times at most')}
  // ---- Never in practice, at the counter, with nobody there, before the counter opens, or in an older shop.
  {player();counterOpen();assert(guestDue());practice={};assert(!guestDue());practice=null;scene='room';assert(!guestDue());scene='home';shopData().next=clock+9e5;assert(!guestDue());calmly();assert.equal(panel,'menunews','The plain row still works');dismiss();shopData().next=0;state.menus.open=state.menus.open.filter(k=>k!=='Counter');state.menus.news=[];assert(!guestDue());delete state.menus;assert(!guestDue());assert(valid(copy(state)))}
+ // ---- Visitors queue: up to four wait, each comes in after an uneven few minutes, and a new one sets off every five hours. No page shows a clock.
+ {let t=player(),s=shopData();assert(valid(copy(state)));s.regulars[0]=VISITS;s.next=0;let gaps=[],help=()=>{let id=caller(),j=jobFor(id,t);assert(id>=0);if(!j.ok){s.turn++;return help()}visitResult=null;serve(id,t,s.turn,j.answer);gaps.push(s.next-clock);visitResult=null;assert.equal(caller(),-1,'Never two at once');for(let at of ['room','home']){quiet();scene=at;draw();assert(!/Next visit|visitors? tomorrow/i.test(look()))}quiet();clock=s.next};
+  for(let i=0;i<CALLERS;i++)help();assert.equal(caller(),-1,'The queue is empty');assert(gaps.every((g,i)=>i<2?g>=9e4&&g<=15e4:g>=3*6e4&&g<=6*6e4)&&new Set(gaps).size>1,gaps.join());
+  let from=clock;while(caller()<0)clock+=6e4;assert(clock-from>4*HR&&clock-from<=CALLEVERY);help();assert.equal(caller(),-1);
+  for(let [days,n] of [[1,CALLERS],[30,CALLERS]]){clock+=days*DAY;refreshStreet(clock);s.next=0;assert.equal(callersDue(s,clock),n,'Nobody is missed, and no more than four wait')}
+  s.since=clock+9*DAY;assert.equal(callersDue(s,clock),0);spendCall(s,clock);assert(s.since<=clock+CALLEVERY,'A clock set back mends itself');
+  for(let bad of ['x',-1,null]){let q=copy(state);q.street.since=bad;assert.equal(valid(q),bad===null)}
+  delete s.since;assert.equal(callersDue(s,clock),CALLERS,'An older shop starts with a full queue');
+  s.served=0;s.next=clock+9e5;quiet();scene='room';meetCustomer();assert(sees('Quiet for now')&&sees('wait if you are out'));every(layout);quiet();openShopfront();assert(sees('Helped today'));every(layout);quiet();
+  state.street.regulars.fill(0);assert.equal(calmGap(s),90000,'A new shop is not kept waiting');console.log('Queue passed')}
  // ---- Every visitor's page fits, whoever is first, and somebody who leaves closes it.
  {player();counterOpen();for(let i=0;i<6;i++){shopData().turn=i;quiet();show('firstguest');for(let n of ['Nutmeg','Wwwwwwwwwwww','Marmaduke of']){tank().pet.name=n;assert(sees(locals[i][0]));every(layout)}}shopData().next=clock+9e5;draw();assert.equal(panel,'')}
  // ---- A damaged count is refused, a save without one is fine.

@@ -76,11 +76,11 @@ function run(){
  console.log('Five kinds of question for every species passed');
  // ---- The bonus is for the first answer only. Mistakes cost nothing else.
  for(let id of [0,3]){
- let t=resident('Cricket',{stats:[8,2,3,4,5]}),q=visit(id,t),c=state.coins,rep0=state.rep||0;assert(sees('Right first time  +16 coins'));tap(q.answer);assert.equal(state.coins,c+16,'8 and a welcome tip');assert(sees('Right first time!')&&sees('+16 coins'));assert.equal(shopData().served,1);ok();
- q=visit(id,t,1,id+6);c=state.coins;let wrong=q.options.find(a=>a!==q.answer);tap(wrong);assert.equal(state.coins,c);assert.equal(shopData().served,0);assert.equal(caller(),id);assert.equal(toast,NOTQUITE);assert(sees('Not quite. Still  +7 coins'));
+ let t=resident('Cricket',{stats:[8,2,3,4,5]}),q=visit(id,t),c=state.coins,rep0=state.rep||0;assert(sees('Right first time  +21 coins'));tap(q.answer);assert.equal(state.coins,c+21,'13 and a welcome tip');assert(sees('Right first time!')&&sees('+21 coins'));assert.equal(shopData().served,1);ok();
+ q=visit(id,t,1,id+6);c=state.coins;let wrong=q.options.find(a=>a!==q.answer);tap(wrong);assert.equal(state.coins,c);assert.equal(shopData().served,0);assert.equal(caller(),id);assert.equal(toast,NOTQUITE);assert(sees('Not quite. Still  +12 coins'));
  tap(wrong);assert.equal(state.coins,c);serve(id,t,id+6,'Nonsense');assert.equal(state.coins,c);
  // Closing the visit, or the game, does not bring the bonus back.
- dismiss();state=restoreWorld(copy(state));assert(valid(copy(state)));t=tank();meetCustomer();assert.equal(jobFor(id,t).bonus,0);tap(q.answer);assert.equal(state.coins,c+7);assert(!sees('Right first time!'));
+ dismiss();state=restoreWorld(copy(state));assert(valid(copy(state)));t=tank();meetCustomer();assert.equal(jobFor(id,t).bonus,0);tap(q.answer);assert.equal(state.coins,c+12);assert(!sees('Right first time!'));
  q=visit(id,t,2,id+12);assert.equal(q.bonus,3,'The next visitor starts afresh')
  }
  {let t=resident('Cricket');visit(1,t);assert.equal(jobFor(1,t).bonus,0);let s=copy(state);s.street.miss='x';assert(!valid(s));delete s.street.miss;assert(valid(s))}

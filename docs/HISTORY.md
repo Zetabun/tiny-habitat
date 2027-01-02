@@ -2,6 +2,14 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 116.1 · Fewer visitors, and no clock
+
+The user asked for shop visits to be a little less frequent, without a timer for the next one.
+
+- **The queue.** Somebody sets off for the shop every `CALLEVERY` (5 hours) and up to `CALLERS` (4) wait, so playing once a day misses nobody. `callersDue` counts them from `street.since`, which is optional: without it the queue is full. They come in one at a time, 3 to 6 uneven minutes apart, or about two minutes while two or more still wait (`calmGap`). Without that, `tools/balance.cjs` showed a short daily visit losing a third of its visitor coins. Six a day is still the most. The first three visitors of a new shop follow each other after 90 seconds, as the shop floor waits for them.
+- **No clock.** `waitLabel` says Quiet for now. Never show when the next visitor is due.
+- **Pay.** Every request pays 5 more, and a visit gives 30 XP instead of 20, so that a day of visits is worth about the same.
+
 ## Phase 116 · Tell us
 
 The user asked for a way for testers to report problems, and where a report should go. There is no server, and the repository is public, so nobody's address may stand in the game.

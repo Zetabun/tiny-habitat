@@ -43,9 +43,17 @@ function refreshStreet(n){
  if(s.day!==dateKey(n)){s.day=dateKey(n);s.served=0;s.passed=0;s.next=0}
  return s
 }
+// Somebody new sets off for the shop every CALLEVERY, and up to CALLERS of them wait for you, so playing once a day misses nobody.
+// They come in one at a time, a few uneven minutes apart. No page says when the next one is due: s.since is when the queue was last empty.
+// A new shop's first visitors follow each other quickly, as walking around inside waits for them.
+const CALLERS=4,CALLEVERY=5*HR,DAYCALLS=6;
+const callersDue=(s,n)=>s.since==null?CALLERS:clamp(floor((n-min(s.since,n))/CALLEVERY),0,CALLERS);
+function spendCall(s,n){s.since=max(s.since==null?0:min(s.since,n),n-CALLERS*CALLEVERY)+CALLEVERY}
+// While two or more still wait they come in sooner, so a short visit once a day earns as much as it should.
+const calmGap=(s,n=now())=>{if(helped()<VISITS)return 90000;let r=(Math.imul(s.turn+7,0x9e3779b1)>>>16)%4;return callersDue(s,n)>1?90000+r*20000:(3+r)*60000};
 function caller(n=now()){
  let s=shopData();
- return s.served<6&&n>=s.next&&state.tanks.some(t=>t.pet?.name)?s.turn%s.regulars.length:-1
+ return s.served<DAYCALLS&&callersDue(s,n)>0&&n>=s.next&&state.tanks.some(t=>t.pet?.name)?s.turn%s.regulars.length:-1
 }
 // Each paid visit samples actual welfare at the half-hour boundary of the tank simulation.
 // Independent per-bay cursors prevent duplicate tips on a second tick.
@@ -94,20 +102,20 @@ function quizFor(id,t){
  return {goal,answer,options:shuffle([answer,...wrong.slice(0,2)]),look}
 }
 function jobFor(id,t){
- let p=t.pet,c=stats(t),s=shopData(),goal='',ok=true,price=5,action='Show habitat';
+ let p=t.pet,c=stats(t),s=shopData(),goal='',ok=true,price=10,action='Show habitat';
  // Only the first answer to a question earns the bonus.
  if(id===0||id===3||id===6||id===7)return {ok,price,action,bonus:s.miss===s.turn?0:FIRST_TRY,...quizFor(id,t)};
  switch(id){
  case 1:
- goal='Grow 3 greenery in a single bay. This one has '+c.green+'.';ok=c.green>=3;price=9;break;
+ goal='Grow 3 greenery in a single bay. This one has '+c.green+'.';ok=c.green>=3;price=14;break;
  case 2:
- goal='Bring food, water and fun to 60% each. Keep health at 60% too.';ok=min(p.health,p.food,p.fun,p.drink)>=60;price=8;action='Pose for Mina';break;
+ goal='Bring food, water and fun to 60% each. Keep health at 60% too.';ok=min(p.health,p.food,p.fun,p.drink)>=60;price=13;action='Pose for Mina';break;
  case 4:
- {let [k,n]=spareOf(t);goal=(k==='twigs'?'Sell one spare set of twigs':'Sell one spare '+stock[k][0].toLowerCase())+' from My supplies. You have  '+n+'.';ok=n>0;price=11;action='Sell '+(k==='twigs'?'twigs':stock[k][0].toLowerCase())}break;
+ {let [k,n]=spareOf(t);goal=(k==='twigs'?'Sell one spare set of twigs':'Sell one spare '+stock[k][0].toLowerCase())+' from My supplies. You have  '+n+'.';ok=n>0;price=16;action='Sell '+(k==='twigs'?'twigs':stock[k][0].toLowerCase())}break;
  case 5:
- goal=t.water?'Keep the water clear for '+p.name+'. It is '+round(c.clean)+'% clean, and needs to be '+CLOUDY+'%.':'Provide a clean dish or pond with water for a thirsty resident.';ok=t.water?c.clean>=CLOUDY:t.cells.some((a,i)=>waterSource(t,i));price=8;break
+ goal=t.water?'Keep the water clear for '+p.name+'. It is '+round(c.clean)+'% clean, and needs to be '+CLOUDY+'%.':'Provide a clean dish or pond with water for a thirsty resident.';ok=t.water?c.clean>=CLOUDY:t.cells.some((a,i)=>waterSource(t,i));price=13;break
  case 8:
- goal='May I record '+p.name+'? It has to be calm, so the tank needs 65% comfort. It has '+round(comfort(t,c))+'%.';ok=comfort(t,c)>=65&&p.health>=60;price=8;action='Shh, recording!';break;
+ goal='May I record '+p.name+'? It has to be calm, so the tank needs 65% comfort. It has '+round(comfort(t,c))+'%.';ok=comfort(t,c)>=65&&p.health>=60;price=13;action='Shh, recording!';break;
  }
  return {goal,ok,price,action,answer:'',options:[],bonus:0}
 }
@@ -125,7 +133,7 @@ function firstGuestView(){
  let y=modalBox(304,(state.menus?.guest?.n||1)>1?'Still waiting for you!':'Your first visitor!'),t=state.tanks[bestBay(id)],[name,role]=locals[id],pay=jobFor(id,t).price+extraPay(id),asks='They ask about '+t.pet.name+', or for a small favour.';if(wrap(asks,130).some(a=>tw(a)>130)||wrap(asks,130).length>2)asks='They ask about your critters, or for a small favour.';
  frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+bust(id),0,1);ctx.restore();
  txt(name,X+17,y+7,'j');txt(role,X+17,y+20,'b');textBlock('Is at your counter now.',X+17,y+35,116,'c');
- helpRows(y+64,[['coin','It pays well','Help '+name+' for about '+pay+' coins. New faces tip extra.'],['heart','Up to six a day',asks],['till','Find them again','Tap More, then Counter, to see who has called.']]);
+ helpRows(y+64,[['coin','It pays well','Help '+name+' for about '+pay+' coins. New faces tip extra.'],['heart','Now and then',asks],['till','Find them again','Tap More, then Counter, to see who has called.']]);
  btn('Meet '+name,X-85,y+196,170,31,()=>{menuSeen('Counter');visitCounter();meetCustomer()},'green','heart');btn('Later',X-85,y+231,170,25,()=>{lull=now()+60000;dismiss()},'gold')
 }
 function meetCustomer(){
@@ -145,7 +153,7 @@ function serve(id,t,turn,answer){
  }
  if(id===4)t.bag[spareOf(t)[0]]--;
  let meet=!s.regulars[id],bonus=extraPay(id),pay=task.price+bonus+task.bonus;
- state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;s.next=n+90000;
+ state.coins+=pay;s.regulars[id]++;s.served++;s.turn++;spendCall(s,n);s.next=n+calmGap(s,n);
  visitResult={id,pay,first:!!task.bonus,meet};earnVisitMemory(t,id,n);visitResult.xp=gain('visitor');cheered=true;fx('win');save()
 }
 function passVisit(turn){
@@ -155,9 +163,7 @@ function passVisit(turn){
 function waitLabel(){
  let s=shopData();
  if(!state.tanks.some(t=>t.pet?.name))return 'Name a pet to open';
- if(s.served>=6)return 'Back tomorrow';
- let secs=Math.ceil(max(0,s.next-now())/1000);
- return secs?'Next visit in '+floor(secs/60)+':'+String(secs%60).padStart(2,'0'):'Customer waiting'
+ return caller()<0?'Quiet for now':'Customer waiting'
 }
 function remark(id,t){
  let p=t.pet,c=stats(t);
@@ -187,8 +193,8 @@ function quizButtons(y,id,t,turn,task,repeat){
  else{btn('Find a clue',X-84,y+273,82,23,()=>openClue(t,task.look),'gold','book');btn('Shop rank',X+2,y+273,82,23,openShopfront,'dark')}
 }
 function visitorView(){
- let y=modalBox(340,'At the counter'),s=shopData(),id=visitResult?.id??caller();
- if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+80,'j');textBlock('Six requests each day. A healthy, comfortable resident can also earn a tip every half hour.',X,y+112,155);btn('Shop rank',X-80,y+250,160,28,openShopfront);return}
+ let s=shopData(),id=visitResult?.id??caller(),y=modalBox(id<0?228:340,'At the counter');
+ if(id<0){spr('shop',X,y+35,3);txt(waitLabel(),X,y+74,'j');textBlock('People stop by now and then, and wait if you are out. A healthy, comfortable resident also earns a tip every half hour.',X,y+92,155);btn('Shop rank',X-80,y+150,160,28,openShopfront);return}
  let [name,role,icon,,,,hello]=locals[id],repeat=s.regulars[id],turn=s.turn;
  frame(X-85,y,170,58,'w','d','h');ctx.save();ctx.beginPath();ctx.rect(X-83,y+2,166,53);ctx.clip();customerArt(id,X-60,y+bust(id),0,1);ctx.restore();
  txt(name,X+13,y+8,'j');txt(role,X+13,y+23,'b');txt(repeat===1?'Helped once':repeat?'Helped '+repeat+' times':'First visit',X+13,y+38,'c');
@@ -279,7 +285,7 @@ function validStreet(s){
  const y=d?.yarn,met=clamp(Array.isArray(d?.regulars)?d.regulars.length:6,6,locals.length);
  if(y!=null&&!(typeof y==='object'&&arr(y.n,met,a=>nat(a)&&a<=4)&&arr(y.at,met,nat)&&arr(y.r,met,Array.isArray)&&y.r.every((a,i)=>a.length===y.n[i]&&a.every(b=>b===0||b===1))&&Array.isArray(y.ok)&&new Set(y.ok).size===y.ok.length&&y.ok.every(a=>nat(a)&&a<met)))return false;
  if(d!=null&&!(typeof d.name==='string'&&d.name.length<=16&&arr(d.styles,7,nat)&&d.styles.every((x,g)=>x<(g===1||g===2?7:4))&&arr(d.regulars,met,nat)&&typeof d.day==='string'&&
- [d.served,d.turn,d.next,d.tips,d.visits,d.passed,d.unread??0,d.miss??0].every(nat)&&d.served<=6&&
+ [d.served,d.turn,d.next,d.tips,d.visits,d.passed,d.unread??0,d.miss??0].every(nat)&&d.served<=6&&(d.since==null||Number.isFinite(d.since)&&d.since>=0)&&
  (d.pages==null||Array.isArray(d.pages)&&d.pages.every(a=>a&&nat(a.id)&&a.id<13&&nat(a.n)&&kinds.includes(a.kind)&&nat(a.coat)&&a.coat<6&&validLook(a.look)&&(a.seed==null||nat(a.seed))&&
  typeof a.story==='string'&&a.story.length<220&&typeof a.name==='string'&&a.name.length<=12&&(!a.art||materials.includes(a.art))))))return false;
  return s.tanks.every(t=>{

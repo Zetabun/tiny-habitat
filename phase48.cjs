@@ -20,8 +20,8 @@ function run(){
  function check(){draw();for(let b of hits)assert.ok(b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H,panel+' '+b.label+' out of bounds')}
  let t=fresh(),p=t.pet,s=shopData();
  scene='bays';tap('Talk to Poppy');let c=state.coins;
- {let q=jobFor(0,t);assert.equal(q.options.length,3);assert.equal(q.answer,'Grass tips');tap(q.options.find(a=>a!==q.answer))}assert.equal(state.coins,c);tap('Grass tips');assert.equal(state.coins,c+5+WELCOME);
- serve(0,t,0,'Grass tips');assert.equal(state.coins,c+5+WELCOME);assert.equal(s.served,1);
+ {let q=jobFor(0,t);assert.equal(q.options.length,3);assert.equal(q.answer,'Grass tips');tap(q.options.find(a=>a!==q.answer))}assert.equal(state.coins,c);tap('Grass tips');assert.equal(state.coins,c+10+WELCOME);
+ serve(0,t,0,'Grass tips');assert.equal(state.coins,c+10+WELCOME);assert.equal(s.served,1);
  tap('Done');assert.equal(caller(),-1);clock+=89999;assert.equal(caller(),-1);clock++;
  for(let id=1;id<6;id++){
  assert.equal(caller(),id);meetCustomer();let job=jobFor(id,t);c=state.coins;
@@ -30,12 +30,12 @@ function run(){
  if(id===5){t.cells[6].w=0;assert.ok(!jobFor(id,t).ok);t.cells[6].w=1}
  tap(job.answer||job.action);assert.equal(state.coins,c+job.price+job.bonus+WELCOME);
  serve(id,t,id,job.answer);assert.equal(state.coins,c+job.price+job.bonus+WELCOME);
- assert.equal(t.cells[5].o,'twigs');assert.equal(p,t.pet);tap('Done');clock+=90000
+ assert.equal(t.cells[5].o,'twigs');assert.equal(p,t.pet);tap('Done');clock=s.next;delete s.since
  }
- assert(state.xp>=6*xpFor.visitor[0]);assert.equal(capacity(),3);state.xp=starXP(6);assert.equal(capacity(),5);assert.equal(t.bag.twigs,0);assert.equal(caller(),-1);
+ clock+=DAY/4;assert.equal(caller(),-1,'Six is the most in one day');assert(state.xp>=6*xpFor.visitor[0]);assert.equal(capacity(),3);state.xp=starXP(6);assert.equal(capacity(),5);assert.equal(t.bag.twigs,0);assert.equal(caller(),-1);
  assert.ok(s.regulars.every(x=>x===1));assert.ok(p.moments.includes(8));
- refreshStreet(clock+=DAY);meetCustomer();c=state.coins;tap(jobFor(0,t).answer);assert.equal(state.coins,c+10);
- assert.ok(p.moments.includes(7));clock+=90000;meetCustomer();tap('Pass');assert.equal(caller(),-1);clock+=30000;assert.equal(caller(),2);
+ refreshStreet(clock+=DAY*3/4);meetCustomer();c=state.coins;tap(jobFor(0,t).answer);assert.equal(state.coins,c+15);
+ assert.ok(p.moments.includes(7));clock=s.next;meetCustomer();tap('Pass');assert.equal(caller(),-1);clock+=30000;assert.equal(caller(),2);
  console.log('Six customers, repeat visits, daily cap, cooldown, wrong answers, sale safety and duplicate payments passed');
  t=fresh();p=t.pet;s=shopData();
  let old=copy(state);delete old.street;delete old.tanks[0].tipDue;delete old.xp;old.rep=12;assert.ok(valid(old));

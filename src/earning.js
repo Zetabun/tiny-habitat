@@ -4,7 +4,7 @@ const prizeLeft=t=>prizeIds.reduce((n,k)=>n+(t.won?.[k]?0:homePrizes[k][1]),0);
 function earnRows(){
  let rows=[],home=t=>{state.current=state.tanks.indexOf(t);changeView('home')},s=shopData(),id=caller(),shut=menuShut('Counter');
  {let best=id>=0&&!shut?state.tanks[bestBay(id)]:null,pay=best?jobFor(id,best).price+extraPay(id):0;
- rows.push(['shop',best?'Help '+locals[id][0]:'Help visitors',shut||(!best?s.served>=6?'More visitors tomorrow':waitLabel():s.regulars[id]?'Waiting at your counter now':'First visit, so '+WELCOME+' extra coins'),pay?'+'+pay:'',!!best,shut?()=>notify(shut):visitCounter])}
+ rows.push(['shop',best?'Help '+locals[id][0]:'Help visitors',shut||(!best?'Quiet for now':s.regulars[id]?'Waiting at your counter now':'First visit, so '+WELCOME+' extra coins'),pay?'+'+pay:'',!!best,shut?()=>notify(shut):visitCounter])}
  {let shut=menuShut('Goals'),day=ledger(),wk=state.weekBook,n=openGoals().filter(([k,,goal],i)=>{let b=i<3?day:wk;return (b.counts[k]||0)>=goal&&!b.paid.includes(k)}).length;
  rows.push(['goalList','Goals',shut||(n?n+(n>1?' rewards':' reward')+' ready to claim':'Small jobs with rewards'),'',!shut,shut?()=>notify(shut):()=>show('goals')])}
  {let t=[...state.tanks].sort((a,b)=>b.chores.length-a.chores.length)[0],n=t?.chores.length||0;
