@@ -16,7 +16,7 @@ art('blueTit','...kkkk.... ..ksssskk.. .kwwwwwwsk. .kzkzzzzwk. kkwwwwwzskk .kkgg
 art('titChick','..k.k.k.. ..kskskk. .kkssssk. .kwwwwsk. kkkkzzwk. kggokwwk. kgook.gk. kggokggk. .kkkkkk..');
 art('wrenBird','.......kk .......kdk ..kkk..kck .kdddkkdck kkdkddddck .khhdcdck. ..khhdddk. ...kkkkk.. ....k.k...');
 art('vaneCock','.kk......krk.. kfdk....krrrk. kgdkk...kddkk. kfkfdk.kdkdggk kgkgdkkkdddkk. .kkfddkddddrk. .kfkdddddddk.. ..kkddggddk... ...kkdffdk.... .....kkkk..... ......kk......');
-const onlyOne=k=>yardPieces[k][6]===USEFUL,usefulNew=()=>canArrange()&&!designNew()&&!state.yard.told?.useful,isOut=k=>putOut(k)>0;
+const onlyOne=k=>yardPieces[k][6]>=USEFUL,usefulNew=()=>canArrange()&&!designNew()&&!state.yard.told?.useful,isOut=k=>putOut(k)>0;
 // ---- Compost. Four spare bits rest for a day and make one lot. One lot brings a growing pot on by a day, once for each plant.
 const heapBook=()=>yard().heap??={n:0,at:0,lots:0},heapNow=()=>state.yard?.heap||{n:0,at:0,lots:0},heapReady=()=>{let h=heapNow();return h.n===HEAPFILL&&now()-h.at>=HEAPTIME};
 function addHeap(k){
@@ -34,7 +34,7 @@ function feedPot(i){
 // ---- Pots. The two by the door, and one more while the cold frame is out.
 const potSpots=()=>isOut('coldframe')?[0,1,FRAMEPOT]:[0,1];
 // What must stay where it is for now, and why.
-const stuckHere=k=>k==='nestbox'&&nestBusy()?'Shh! Leave the nest in peace':'',stuckOut=k=>stuckHere(k)||(k==='coldframe'&&state.yard?.pots?.[FRAMEPOT]?'Something is growing in it':'');
+const stuckHere=k=>k==='nestbox'&&nestBusy()?'Shh! Leave the nest in peace':k==='den'&&denAsleep()?'Shh! Somebody is asleep in it':'',stuckOut=k=>stuckHere(k)||(k==='coldframe'&&state.yard?.pots?.[FRAMEPOT]?'Something is growing in it':'');
 // ---- The nest. A pair moves in once each spring, on the first visit after the box goes up. A real nest takes about seven weeks. This one takes eleven days.
 const nestSteps=[['build',0],['eggs',3],['chicks',6],['flown',11]];
 function nestStage(n=now()){let g=state.yard?.nest;if(!g||g.done===g.y)return '';let d=(n-g.at)/DAY;return nestSteps.findLast(a=>d>=a[1])?.[0]||'build'}
@@ -89,6 +89,7 @@ function usefulMoves(k,x,y){
  if(d===4){rect(x+m*8,y-16,2,17,'k');rect(x+m*8,y-15,1,15,'f');rect(x+m*8-2,y-19,6,4,'k');rect(x+m*8-1,y-18,4,2,'C')}}
 }
 function useThing(k){
+ if(yardPieces[k][6]===WINTER)return useWinter(k);
  if(k==='compost'){fx('tap');show('heap')}else if(k==='coldframe'){potID=FRAMEPOT;fx('tap');show('potting')}else if(k==='vane'){fx('tap');show('vane')}else if(k==='nestbox')openNest();else if(k==='gnome'){fx('tap');gnomeSays()}
  else{fx('leaves');notify(['Beetles are busy in there','It smells of damp wood','A woodlouse hurries off','Leave it be, and more will come'][floor(T/3)%4])}
 }

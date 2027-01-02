@@ -78,7 +78,7 @@ function pieceOut(k,x,y,f=false,seed=1){
  let vines=[];for(let q=0;q<78;q++){let e=Math.PI*(q%39)/38,over=q<39,u=over?round(cos(e)*20):q%2?20:-20,v=over?46+round(sin(e)*17):floor((q-39)*1.2);vines.push([u+r(5)-2,v+r(3)-1])}
  for(let [u,v] of vines)if(s<3)oval(x+u,y-v+1,4,3,'a');for(let [u,v] of vines)if(s<3)oval(x+u,y-v,3,2,r(3)?'j':'l');else line(x+u-2,y-v+2,x+u+2,y-v-2,'c');
  if(s<3)vines.forEach(([u,v],q)=>{if(q%5===2){oval(x+u,y-v,3,3,'k');oval(x+u,y-v,2,2,['F','G','w'][q%3]);dot(x+u,y-v-1,q%3===2?'h':'i')}else if(q%3===0)rect(x+u-1,y-v-2,3,1,'m')})}
- if(onlyOne(k))usefulArt(k,x,y,r);if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
+ if(onlyOne(k))(yardPieces[k][6]===WINTER?winterArt:usefulArt)(k,x,y,r);if(k==='toadstools')spr('fairyCaps',x,y-8,1,f);if(k==='hare')spr('stoneHare',x,y-12,1,f);if(k==='sundial')spr('sunDial',x,y-9);
  if(k==='chimes'){rect(x-8,y-41,3,42,'k');rect(x-7,y-40,1,40,'e');rect(x-8,y-42,15,3,'k');rect(x-7,y-41,13,1,'f');line(x-6,y-32,x,y-40,'k')}
  if(k==='windmill'){for(let j=0;j<27;j++){let w=3+floor(j/6);rect(x-w-1,y-27+j,2*w+3,1,'k');rect(x-w,y-27+j,2*w+1,1,j%9===8?'D':'w');rect(x+w-1,y-27+j,2,1,'D')}oval(x,y-28,6,5,'k');oval(x,y-28,5,4,'r');rect(x-3,y-31,5,1,'i');rect(x-2,y-7,5,8,'k');rect(x-1,y-6,3,7,'c');rect(x-1,y-19,3,3,'k');dot(x,y-18,'q')}
 }
@@ -86,7 +86,7 @@ const movingPieces=['swing','chimes','windmill'];
 function pieceMoves(k,x,y,sat=false){
  let still=calmOn(),wind=weatherAt()==='wind';
  if(k==='swing'){let q=swayOf(sat);line(x-18,y-57,x-17+q,y-19,'k');line(x+18,y-57,x+17+q,y-19,'k');rect(x-18+q,y-23,37,9,'k');rect(x-17+q,y-22,35,7,'j');for(let i=0;i<5;i++)rect(x-15+q+i*7,y-22,3,7,'l');rect(x-19+q,y-13,39,5,'k');rect(x-18+q,y-12,37,3,'m');rect(x-18+q,y-10,37,1,'l')}
- if(onlyOne(k))usefulMoves(k,x,y);if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
+ if(onlyOne(k))(yardPieces[k][6]===WINTER?winterMoves:usefulMoves)(k,x,y);if(k==='chimes'){rect(x-3,y-38,9,2,'k');for(let i=0;i<4;i++){let q=still?0:round(sin(T*(wind?3.4:1.4)+i*.8)*(wind?2:1)),h=[11,15,13,9][i],u=x-3+i*3;line(u,y-36,u+q,y-34,'k');rect(u+q-1,y-34,3,h,'k');rect(u+q,y-34,1,h-1,['x','h','q','w'][i])}}
  if(k==='windmill'){let a=still?.5:T*(wind?3.2:.9),v=y-28;for(let i=0;i<4;i++){let e=a+i*Math.PI/2,c=cos(e),z=sin(e);line(x,v,x+round(c*17),v+round(z*17),'k',3);for(let q=6;q<17;q+=2)rect(x+round(c*q-z*3)-1,v+round(z*q+c*3)-1,3,3,q%4?'w':'x');line(x,v,x+round(c*17),v+round(z*17),'d')}oval(x,v,3,3,'k');oval(x,v,2,2,'g')}
 }
 const swayOf=sat=>calmOn()?0:round(sin(T*1.5)*(sat?4:1.4));
@@ -182,7 +182,7 @@ function layBar(){
  txt(pick==null?'Drag things about, or tap to choose':house?projects[pick].name:layItems()[pick]?yardPieces[layItems()[pick].k][0]:'',X,v+7,'w');frame(X-95,y-3,190,41,'d','b','e',3);
  if(house){btn('Change look',X-92,y,92,32,()=>openProject(pick),built(pick)?'green':'off')}
  else if(own){btn('Turn',X-92,y,45,32,layTurn,yardPieces[layItems()[pick]?.k]?.[8]?'gold':'off');btn('Store',X-46,y,46,32,layStore,'gold')}
- else{btn('Add',X-92,y,45,32,()=>openYardShop(usefulNew()?USEFUL:yardTab===4?0:yardTab),'green','trolley');if(usefulNew())callMark(X-55,y-6,'New');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
+ else{btn('Add',X-92,y,45,32,()=>openYardShop(usefulNew()?USEFUL:winterNew()?WINTER:yardTab===4?0:yardTab),'green','trolley');if(usefulNew()||winterNew())callMark(X-55,y-6,'New');btn('Style',X-46,y,46,32,()=>openYardShop(4),'gold')}
  btn('Undo',X+1,y,45,32,layUndo,arranging.undo.length?'gold':'off');btn('Done',X+47,y,45,32,endLay,'green')
 }
 // ---- The three looks.
@@ -271,7 +271,7 @@ function barrelOutside(){
 }
 // ---- Pages.
 function openYardShop(i=yardTab){
- yardTab=i;if(i===USEFUL&&usefulNew()){(state.yard.told??={}).useful=true;save();return show('newuse')}if(i!==4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
+ yardTab=i;if(i===USEFUL&&usefulNew()){(state.yard.told??={}).useful=true;save();return show('newuse')}if(i===WINTER&&winterNew()){(state.yard.told??={}).winter=true;save();return show('newwinter')}if(i!==4&&yardPieces[yardPick][6]!==i)yardPick=pieceIds.find(k=>yardPieces[k][6]===i);if(i===4)trimPick=[trimPick[0],trimNow(trimPick[0])];show('yardshop')}
 function pieceTile(k,x,y,on){
  let [name,cost,rank,,,h]=yardPieces[k],own=state.yard?.lay?.own[k]||0,shut=!own&&reputation()<rank;frame(x,y,55,71,on?'y':'w',on?'j':'d',on?'m':'g');rect(x+3,y+3,49,53,'k');
  ctx.save();ctx.beginPath();ctx.rect(x+4,y+4,47,51);ctx.clip();rect(x+4,y+4,47,51,'#5a9440');for(let i=0,r=rng(k.length*9);i<26;i++)rect(x+4+r(47),y+4+r(51),1,2,r(2)?'#6aa84c':'j');
@@ -289,7 +289,7 @@ function trimPicture(g,k,x,y,w,h){
 }
 function yardShopView(){
  let y=modalBox(336,'For the garden')+21,x=X-85;
- [USEFUL,0,1,2,3,4].forEach((i,j)=>{btn(yardTabs[i],x+j%3*57,y-21+floor(j/3)*21,56,20,()=>openYardShop(i),yardTab===i?'green':'gold');if(i===USEFUL&&usefulNew())callMark(x+48,y-24,'New')});
+ [USEFUL,0,1,2,WINTER,3,4].forEach((i,j)=>{let four=j<4,w=four?41:56,u=four?x+j*43:x+(j-4)*57;btn(yardTabs[i],u,y-21+(four?0:21),w,20,()=>openYardShop(i),yardTab===i?'green':'gold');if(i===USEFUL&&usefulNew()||i===WINTER&&winterNew())callMark(u+w-8,y-24+(four?0:21),'New')});
  if(yardTab===4){
  let [g,k]=trimPick,[name,cost,rank]=trims[g][1][k],own=ownsTrim(g,k),on=(state.yard?.lay?.on[g]||0)===k,shut=!own&&reputation()<rank;
  trims.forEach(([title,list],i)=>{

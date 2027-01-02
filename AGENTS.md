@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.21.0 · Phase 121 · 2 January 2027
+Game version 1.22.0 · Phase 122 · 2 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -43,7 +43,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Rare plants, their graphs, seed for the town | rare-plants plant-life visitors | `growBeds` `tendRare` `sendRare` `plantStory` `moonBloom` `townCall` | Phase 63, Phase 62 | phase630 phase620 |
 | Garden critters, pots, garden bait | garden-life back-garden | `hideCritter` `scoopUp` `potUp` `yardHelpView` | Phase 60.1, Phase 60 | phase600 |
 | Crows: trust, food, finds, treasures | crows back-garden | `feedCrows` `pickGift` `crowScene` | Phase 59 | phase590 |
-| The Back Garden: jobs, finds, projects, guests, arranging (never coins) | back-garden yard-work plot-finds grow-plots far-garden garden-design garden-use garden-callers | `yard` `workDrag` `settleGarden` `yardGuests` `farThings` | Phase 99 | phase990 phase970 phase960 phase930 phase920 phase910 phase890 phase880 phase580 |
+| The Back Garden: jobs, finds, projects, guests, arranging, winter (never coins) | back-garden yard-work plot-finds grow-plots far-garden garden-design garden-use garden-callers winter-garden | `yard` `workDrag` `settleGarden` `yardGuests` `farThings` `layTracks` | Phase 122, Phase 99 | phase1220 phase990 phase970 phase960 phase930 phase920 phase910 phase890 phase880 phase580 |
 | Living terrariums | terrarium time tank-floor water-tank | `liveOn` `growTurf` `growOlder` `livingView` | Phase 57 | phase570 |
 | Shoals. For everyone use `residents(t)`, never `[t.pet,t.mate]` | shoal shelves pairs time water-tank | `canJoin` `leadShoal` `shoalView` `tankName` `openWho` | Phase 85, Phase 56 | phase560 phase850 |
 | Water plants, pond book, help pages, water toys, snails | water-plants pond-book water-life water-tank helpers | `plantFacts` `takeCutting` `helpRows` `toys` `waterCrew` | Phase 65, Phase 64 | phase651 phase650 phase640 phase560 |

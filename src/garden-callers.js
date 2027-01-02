@@ -25,6 +25,7 @@ function callerSpot(k,t){
  if(k==='Fieldfare'){let peck=!still&&sin(t*1.3)>.3&&floor(t*5)%2;oval(x+13,y+5,2,2,'k');oval(x+13,y+5,1,1,'r');oval(x+7,y+9,2,2,'k');oval(x+7,y+9,1,1,'o');return [x+22,y+(peck?3:0),false,true]}
  if(k==='Common toad'){let f=still?0:t*.05%2,a=f<1?f:2-f,jump=!still&&t*.7%1<.18;return [x-14+round(a*26),y+7-(jump?4:0),f<1,true]}
  if(k==='Stag beetle')return [x+(still?0:round(sin(t*.3)*9)),y-10,sin(t*.3)>0,false];
+ if(feedBirds[k])return feedSpot(k,x,y,t);
  return [x,y-34,false,false]
 }
 // ---- Old friends. A bird or a bee the player already knows may use what stands here, beside the main guest.

@@ -87,7 +87,7 @@ function run(){
  assert.deepEqual(copy(who({},6,13)),[]);assert.deepEqual(copy(who({path:{n:4}},6,13)),['Pied wagtail']);assert.deepEqual(copy(who({path:{n:3},bath:{n:3},pond:{n:4}},6,13)),[]);
  assert.deepEqual(copy(who(all3,6,13)),['Pied wagtail','Blackbird','Common frog','Southern hawker']);assert.deepEqual(copy(who(all3,0,13)),['Pied wagtail','Blackbird','Grey heron']);assert.deepEqual(copy(who(all3,0,23)),['Blackbird']);assert.deepEqual(copy(who(all3,3,13)),['Pied wagtail','Blackbird','Common frog']);
  for(let k of guestsHere(true).slice(0,5)){let m=k==='Grey heron'?9:6;far(all3);clock=new Date(2026,m,14,13).getTime();for(let q of guestsHere(true))if(q!==k)state.yard.seen[q]=clock;T=22*7+1;paid=[];every(layout);tap('Look at the '+k.toLowerCase());assert.equal(panel,'guest');assert(sees(k));every(layout);meetGuest(k);assert.deepEqual(paid.filter(a=>a==='guest'),['guest']);tap('Garden guests');assert(has(k));every(layout);tap('By the shop');assert(!has(k));every(layout);ok1()}}
- clock=noon;T=5;assert.equal(guestsHere(false).length,10);assert.equal(guestsHere(true).length,15);
+ clock=noon;T=5;assert.equal(guestsHere(false).length,10);assert.equal(guestsHere(true).length,21);
  for(let k of keys(yardGuests))assert(sprites[yardGuests[k][0]],k);
  // Before the gate opens, the page is as it was.
  {garden();show('guests');assert(!has('By the shop'));every(layout)}

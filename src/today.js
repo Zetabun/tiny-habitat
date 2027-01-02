@@ -34,6 +34,7 @@ function boardRows(){
  if(crowGift())add('wait','crowStand','The crows have left you something.',openYard);
  if(potCalls())add('wait','plantPot','A plant is ready to lift from its pot.',()=>{openYard();if(!potReady(0)&&!potReady(1))openFar()});
  if(isOut('compost')&&heapReady())add('wait','leaf','The compost is ready.',()=>{openYard();openFar();show('heap')});
+ if(denFresh())add('wait','leaves',denNow().stage==='woke'?'It is spring. Look inside the winter shelter.':'Somebody has moved into the winter shelter.',()=>{openYard();openFar();openDen()});
  if(growCalls())add('wait','snip','Something is ready to pick in the garden.',openYard);
  if(bedCalls())add('wait','snip','Rare plants need a visit.',openYard)
  }
@@ -57,6 +58,7 @@ function boardRows(){
  let home=homeGoal();if(home)add('try',home.icon,home.s,home.go);
  if(open('Goals')){let paid=openGoals().slice(0,3).filter(([id])=>ledger().paid.includes(id)).length;if(paid<3)add('try','goalList','Today\'s goals: '+paid+' of 3.',()=>show('goals'))}
  if(open('Garden')&&state.yard){
+ if(trackDue()&&toSolve().length)add('try','snowPrint','There are tracks in the snow at the far end.',()=>{openYard();openFar()});
  let fresh=[false,true].find(far=>(!far||farOpen()&&state.yard.far)&&guestsHere(far).some(k=>!state.yard.seen[k]&&yardGuests[k][1]()));
  if(fresh!=null)add('try','robinBird','Someone new may be about in the garden.',()=>{openYard();if(fresh)openFar()});
  if(looseCount())add('try','trowel','Something is under the loose soil in the garden.',openYard);

@@ -2,6 +2,17 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 122 · Winter in the garden
+
+Three quiet things for the cold months, at the far end of the garden. They keep the garden's rules: no coins, no daily jobs, nothing lost by being away. All of it is in `winter-garden.js`, and is explained once by `newWinterView`, on a visit from September to April or from the Winter page of the garden shop.
+
+- **Feeders, not a bird table.** The plan said bird table. Research changed that: the RSPB found that flat surfaces spread illness, and its shops stopped selling bird tables. So food hangs up. Do not add a flat table. The RSPB also asks people to put seed and peanuts away from May to October, so `foodRests` does the same. They come back in November by themselves. Food costs nothing and never runs out.
+- **Six birds.** `feedFoods` says which food brings whom. They are ordinary garden guests, in `yardGuests` and `callers`, so the guest book, their pages and their XP need nothing extra.
+- **Tracks.** `layTracks` puts one set down on a winter visit, and it stays until somebody has looked. Kinds that are not solved yet come first, so six visits are enough. A wrong guess costs nothing. The daily tidying waits until the tracks have been looked at, as raking would spoil them.
+- **The shelter.** Two fillings, three sleepers each, on days 1, 4 and 9 of winter (`DENDAYS`). Who came is worked out from the date it was filled, so a player who was away all winter still meets them in spring. Looking is what ends the story, as with the nest box. It cannot be moved while somebody is asleep. The player's own critters still never hibernate.
+- **XP.** 15 for each bird, track and sleeper, once each: 270 in all, over a whole winter or more.
+- **Facts.** RSPB: how to help garden birds, what to feed and when. Woodland Trust: feeding winter birds, animal tracks in snow, coal tit, nuthatch. BBC Wildlife and Countryfile: tracks and trails. Natural History Museum: how to make a log pile. RHS, Gardeners' World and Kent Wildlife Trust: who shelters where. BTO: food hiding, garden counts. Read for facts only, and put in our own words.
+
 ## Phase 121 · A clearer first week
 
 A new player met up to twelve new parts on day one, most of them in the first hour. Now the first home comes first, and the rest arrives a few at a time.

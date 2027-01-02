@@ -112,7 +112,8 @@ const helpBook=[
   ['crowStand','Crows','Feed them once a day. Good friends bring you gifts.',yard||(plotsClear()<CROWPLOTS?'Clear some plots first':crowsCome()?'':'Opens soon')],
   ['log','The far end','Build a pond, a bug hotel and more, step by step.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon'),()=>show('farhelp')],
   ['flower','Make it yours','Arrange the pieces, and pick a fence, an edging and a lawn.',yard||(farOpen()?'':plotsClear()<FARPLOTS?'Clear more plots first':'Opens soon')],
-  ['blueTit','Things that help','A log pile, a nest box and more, each with a use.',yard||(canArrange()?'':'Finish a project at the far end first'),()=>show('newuse')]]}],
+  ['blueTit','Things that help','A log pile, a nest box and more, each with a use.',yard||(canArrange()?'':'Finish a project at the far end first'),()=>show('newuse')],
+  ['snowPrint','Winter','Feeders, tracks in the snow, and a shelter for sleepers.',yard||(canArrange()?'':'Finish a project at the far end first'),()=>show('newwinter')]]}],
  ['Collecting','cardIcon',()=>[
   ['cardIcon','Cards','You earn them by finding, raising and watching critters.',menuShut('Cards')],
   ['jarIcon','Finds','Little treasures to forage for. Some belong to a season.',menuShut('Finds')],

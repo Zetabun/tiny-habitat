@@ -8,12 +8,12 @@ Tiny Habitat is a portrait-first pixel art pet game. Start in a small pet shop b
 
 Keep the build and care loop appealing as species are added. Reveal features gradually, and explain each one when it opens. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. Nobody moves into a tank uninvited. There is no death. A resident can go exploring after 72 hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
-## What is in it (1.21.0)
+## What is in it (1.22.0)
 
 - **45 species:** 24 on land, 7 freshwater fish, 6 from rock pools and 8 from far places. 17 of them come in four real kinds. Any of them can be Moonlit.
 - **Places:** the Forest, Wetland, Orchard, Heather hill, Rocky shore and Old Wood, the River and the Lake. Juniper travels to the rainforest and the desert. Critters from there were born in care and never come from the wild.
 - **Home:** six bays, large tanks, water and seawater tanks, the Sun shelf, living terrariums, burrows, sets, toys, gravel colours and decorations.
-- **Outside the tanks:** the counter and its visitors, the shop floor, the Back Garden with its far end and crows, the nature reserve, the hide and its ten wild animals.
+- **Outside the tanks:** the counter and its visitors, the shop floor, the Back Garden with its far end, its crows, and its winter feeders, snow tracks and shelter, the nature reserve, the hide and its ten wild animals.
 - **How it opens up:** a choice of three starts, a short guided first home, then at most three new parts a day. The More menu shows only what is open, and one line for what comes next. The Today board leads with one good next step.
 - **Things to follow:** XP and 12 ranks, the Today board, cards, the Field book, the year album, 21 animal calls to collect, photo challenges, open days, surveys, Nature Weeks, wishes and news from the wild.
 - **Good neighbours:** six pairs of species that live side by side in the wild can share one tank. Either side may be a pair or a shoal, but not both. Each has its own needs, and a sleeper's share of a meal is kept until it wakes.

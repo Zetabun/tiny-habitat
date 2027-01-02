@@ -34,9 +34,9 @@ function run(){
  // The far end with some of the useful pieces out, at the time asked for.
  const out=(list=useful,o=F,when=noon)=>{clock=when;let g=garden(3,{far:copy(o)});farOn=true;g.tidy=jobDay();g.told.arrange=g.told.useful=true;g.lay={at:{},items:list.map(k=>({k,x:spots[k][0],v:spots[k][1]})),own:Object.fromEntries(list.map(k=>[k,1])),on:[0,0,0],has:[]};walker=arranging=layHide=gnomeAt=null;g.basket={grass:0,leaves:0,twigs:0,moss:0};return g};
  const day=(m,d,h=13)=>new Date(2026,m,d,h).getTime();
- assert.deepEqual(pieceIds.slice(18).sort().join(),useful.slice().sort().join());assert.equal(pieceIds.filter(k=>yardPieces[k][6]===USEFUL).length,6);
+ assert.deepEqual(pieceIds.slice(18,24).sort().join(),useful.slice().sort().join());assert.equal(pieceIds.filter(k=>yardPieces[k][6]===USEFUL).length,6);
  // ---- Opening: a mark on Arrange, then on Add, then one page that says what each does.
- {let g=out([]);delete g.told.useful;delete g.lay;assert(sees('New'));tap('Arrange');assert(arranging.far);assert(sees('New'));tap('Add');assert.equal(panel,'newuse');every(layout);assert(!g.lay,'Looking changes nothing');ok1();tap('Have a look');assert.equal(panel,'yardshop');assert.equal(yardTab,USEFUL);assert.equal(yardPieces[yardPick][6],USEFUL);assert(!sees('New'));
+ {let g=out([]);delete g.told.useful;delete g.lay;assert(sees('New'));tap('Arrange');assert(arranging.far);assert(sees('New'));tap('Add');assert.equal(panel,'newuse');every(layout);assert(!g.lay,'Looking changes nothing');ok1();tap('Have a look');assert.equal(panel,'yardshop');assert.equal(yardTab,USEFUL);assert.equal(yardPieces[yardPick][6],USEFUL);g.told.winter=true;assert(!sees('New'));
   for(let s of yardTabs){tap(s);every(layout);assert.equal(yardTab,yardTabs.indexOf(s))}
   dismiss();endLay();delete g.told.arrange;delete g.told.useful;assert(!usefulNew(),'One new thing at a time');farOn=true;tap('Arrange');assert.equal(panel,'newlay')}
  // One of each is enough, and it can go to the shed and come back.

@@ -31,7 +31,7 @@ function run(){
  const strokes={cut:[[-24,-4],[0,4],[24,-4],[-8,0]],rake:[[-24,-4],[0,4],[24,-4],[-8,0]],pick:[[0,0],[26,-6]],lift:[[0,6],[0,-26]]};
  const ok1=()=>assert(valid(copy(state)),'state is valid');
  const F={path:{n:4,look:0},bath:{n:4,look:0},pond:{n:5,look:0},hotel:{n:3,look:0},house:{n:3,look:0},lights:{n:3,look:0}};
- const far=(o={})=>{let g=garden(3,{far:copy(o)});farOn=true;g.tidy=jobDay();walker=null;arranging=null;layHide=null;return g},ready=(o=F)=>{let g=far(o);g.told.arrange=g.told.useful=true;g.tidy=jobDay();return g};
+ const far=(o={})=>{let g=garden(3,{far:copy(o)});farOn=true;g.tidy=jobDay();walker=null;arranging=null;layHide=null;return g},ready=(o=F)=>{let g=far(o);g.told.arrange=g.told.useful=g.told.winter=true;g.tidy=jobDay();return g};
  const at=k=>farThings().find(a=>a.k===k),gone=()=>{let v=state.coins;return ()=>v-state.coins};
  // ---- One barrel, seen from the counter and from the garden.
  {garden(0);state.barrel=2;state.known=['Snail'];every(()=>{layout();assert(has('Rain barrel, 2 of '+capacity()))});assert(sees('2/'+capacity()));
@@ -70,7 +70,7 @@ function run(){
   layTurn();assert.equal(!!layItems()[0].f,!!turns);ok1();paid=gone();tap('Store');assert.equal(layItems().length,0);assert.equal(inShed(k),1);assert.equal(paid(),0,'The shed gives nothing back');ok1();
   openYardShop(page);yardPick=k;every(layout);assert(sees('Shed 1'));tap('Put it out');assert.equal(putOut(k),1);assert.equal(paid(),0);assert(!placeOut(k),'Only what is owned');reputation=rep;ok1()
  }
- assert.equal(pieceIds.length,24);assert.equal(total,1258);for(let i of [0,1,2,3,USEFUL])assert(pieceIds.filter(k=>yardPieces[k][6]===i).length<=6);
+ assert.equal(pieceIds.length,26);assert.equal(total,1333);for(let i of [0,1,2,3,USEFUL,WINTER])assert(pieceIds.filter(k=>yardPieces[k][6]===i).length<=6);
  // A full garden says so, and never takes a piece away.
  {ready();let d=layBook();d.own.pot=LAYMOST+2;let n=0;while(n<40&&placeOut('pot'))n++;assert(n>=12,'Room for '+n);assert(['No room for it here','That is plenty for one garden'].includes(toast));assert.equal(d.items.length,n);ok1();every(layout);d.items=Array.from({length:LAYMOST},(_,i)=>({k:'pot',x:-80,v:i*20}));assert(!placeOut('pot'));assert.equal(toast,'That is plenty for one garden')}
  // ---- Looks. Bought once, then free to swap.

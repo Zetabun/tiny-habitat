@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.21.0';
+const VERSION='1.22.0';
 const CHANGES=[
+ ['1.22.0', 'Winter in the garden', ['Bird feeders: hang up one of four foods at the far end, and six new birds may come.', 'Tracks in the snow: on winter days, work out who walked through your garden.', 'Winter shelter: fill it with leaves or logs, and somebody may sleep there until spring.', 'Find them under Winter in the garden shop. Nothing runs out, and it all waits for you.']],
  ['1.21.0', 'A clearer first week', ['New games are gentler: fewer things open at once, and the first pages are shorter.', 'The Today board now puts one good next step at the top. Tap it to go straight there.', 'More shows only what you have opened, and what comes next. Care and the map do the same.', 'Your first trap takes one tap. Nothing you had already opened has closed.']],
  ['1.20.2', 'Smoother drawing', ['Most busy screens take about half the work to draw, so the game should run smoother.', 'Nothing looks different. Each page was compared with the last version, dot by dot.', 'The shelves, the shop floor and planted tanks gain the most.', 'The first page about good neighbours no longer runs into its list.']],
  ['1.20.1', 'Ticket and neighbour fixes', ["The cross now closes a visitor's ticket. A ticket you have used no longer asks again.", 'Babies find their parents, and partners their mate, when a neighbour is in front.', 'In a shared tank everybody walks round a sleeper, so nobody is hidden behind one.', 'The Critter Cam says who is up and who is asleep when two species share a tank.']],

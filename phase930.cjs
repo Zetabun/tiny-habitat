@@ -37,7 +37,7 @@ function run(){
  const when={'House sparrow':['hedge',[0,13],[6,23]],'Peacock butterfly':['lavender',[6,13],[0,13],[6,23]],Fieldfare:['tree',[0,13],[6,13],[0,23]],'Common toad':['compost',[8,23],[0,23],[8,13]],'Stag beetle':['logpile',[5,'Dusk'],[5,13],[8,'Dusk']],Wren:['nestbox',[0,23],[6,23],[0,13]]};
  const hourOf=(m,h)=>{if(h!=='Dusk')return h;for(let q=15;q<23;q+=.25){clock=new Date(2026,m,14,floor(q),q%1*60).getTime();if(clockPhase()==='Dusk')return q}assert.fail('no dusk')};
  const go=(list,[m,h])=>{let q=hourOf(m,h),g=out(list,m,floor(q));clock=new Date(2026,m,14,floor(q),q%1*60).getTime();g.tidy=jobDay();return g};
- assert.deepEqual(keys(when).sort().join(),keys(callers).sort().join());
+ assert.deepEqual(keys(when).sort().join(),keys(callers).filter(k=>!feedBirds[k]).sort().join());
  for(let [k,[piece,yes,...no]] of Object.entries(when)){
   go([],yes);assert(!here().includes(k),k+' needs its piece');for(let n of no){go([piece],n);assert(!here().includes(k),k+' '+n)}
   let g=go([piece],yes),coins=state.coins,xp=state.xp;assert(here().includes(k),k);g.lay.items=[];assert(!here().includes(k),'Not from the shed');g=go([piece],yes);coins=state.coins;xp=state.xp;
@@ -60,7 +60,7 @@ function run(){
  {let g=go(['hedge','bench'],[6,13]);g.seen.Robin=1;startLay();for(T=0;T<90;T+=4){draw();assert(!hits.some(h=>h.label.startsWith('Look at the')))}endLay();T=5}
  // ---- Shown once, after the pieces and the useful things.
  {let g=out(['hedge']);delete g.told.callers;assert(callersNew());g.told.useful=false;delete g.told.useful;assert(!callersNew());g.told.useful=true;delete g.told.arrange;assert(!callersNew());g.told.arrange=true;every(layout);assert(sees('New'));draw();hits.find(h=>h.label.startsWith('Guests')).fn();assert.equal(panel,'callers');every(layout);ok1();tap('See the guests');assert.equal(panel,'guests');dismiss();draw();hits.find(h=>h.label.startsWith('Guests')).fn();assert.equal(panel,'guests');assert(!callersNew())}
- for(let k of keys(callers)){assert(wrap(yardGuests[k][2],134).length<3,k+' hint');assert(!yardGuests[k][2].includes(k));assert(wrap(yardGuests[k][3],164).length<5,k)}
+ for(let k of keys(when)){assert(wrap(yardGuests[k][2],134).length<3,k+' hint');assert(!yardGuests[k][2].includes(k));assert(wrap(yardGuests[k][3],164).length<5,k)}
  {out([]);for(let k of pieceIds){openYardShop(yardPieces[k][6]);yardPick=k;every(layout);assert(wrap(yardPieces[k][7],164).length<3,k+' text')}}
  console.log('Phase 93 passed')
 }
