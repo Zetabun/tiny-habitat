@@ -30,6 +30,10 @@ art('wxcloud','.....kkkk.... ....kwwwwk... ..kkwwwwwwk.. .kwwwwwwwwkk. kwwwwwwww
 art('wxrain','.....kkkk.... ....kDDDDk... ..kkDDDDDDk.. .kDDDDDDDDkk. kDDDDDDDDDDCk kCCDDDDDDCCCk .kkkkkkkkkkk. ............. ..s...s...s.. ..s...s...s.. .s...s...s...')
 art('wxwind','......sss.... .....s...s... .........s... sssssssss.... ............. zzzzzzzzzzz.. ...........z. .ssssss....z. .......s.zz.. .......s..... .....ss......')
 art('moon','..www.. .ww.... ww....w ww..... www...w .wwwww. ..www..')
+// Something small stirs these on its way to a trap. Not every critter has paws, so a catch never leaves paw prints.
+art('stirLeaf','....kk. ..kkok. .kooyk. .koyok. kyook.. kkkk... k......')
+// Fresh signs of somebody, whoever it may be.
+art('signLens','..kkk.... .kxxxk... kxwxxxk.. kxxxxxk.. kxxxxxk.. .kxxxkk.. ..kkkkok. ......kok .......k.')
 art('paw','..b.b.. b.b.b.b b.....b ..bbb.. .bbbbb. .bb.bb.')
 art('carrier','....kkkkk.... ...kd...dk... .kkkkkkkkkkk. kgffffffffffk kfkxkxkxkxkek kfkjkmkjkjkek kfklkjklkmkek keeeeeeeeeedk kdddddddddddk .kkkkkkkkkkk.')
 art('flag','bo... booo. booo. bo... b.... b....')

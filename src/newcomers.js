@@ -57,7 +57,7 @@ yarns.push(
  parts:[
  ['The quiet hour','I have a show on the radio, very late, when hardly anybody listens. My boss says nobody wants quiet any more. I have one month to prove it.',['I like quiet','What do you play?'],['Then I have one listener for certain. Hello!','Rain, mostly. And once, an hour of a kettle.']],
  ['Two owls',"I took my microphone to the wood and got an owl. Twit, twoo! Then I played it back slowly. It isn't one owl at all. It is two, talking to each other.",['What do they say?','Play it on the show'],["One calls and the other answers. I think it means, I'm here.",'I did. Somebody rang in, just to hear it again!']],
- ['The letters','Your night critter was on the show. Tiny feet on leaves, for ten minutes! Now I have letters from nurses, bakers and a lighthouse. They were there all along.',['Read them out','Ask them for sounds'],['One every night. The baker made me cry.',"A night train, a lift, a baby asleep. It's wonderful."]],
+ ['The letters','Your night critter was on the show. Soft little rustles, for ten minutes! Now I have letters from nurses, bakers and a lighthouse. They were there all along.',['Read them out','Ask them for sounds'],['One every night. The baker made me cry.',"A night train, a lift, a baby asleep. It's wonderful."]],
  ['On the air',r=>'The Quiet Hour is staying! It is two hours now. '+(r[2]?'Half of it is sounds that listeners sent in.':'It always starts with a letter.')+' This was my very first radio. I learnt to listen on it, and I want you to have it.',['Does it still work?','I will listen tonight'],['Of course. It only plays quiet things, mind.',"Then say goodnight. I'll say it back."]]
  ]}
 );

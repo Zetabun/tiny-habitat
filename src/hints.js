@@ -116,7 +116,7 @@ function guideStep(t,c){
  }
  return [p.name+(p.food<30?' is hungry. Offer a meal in Care.':p.fun<30?' wants to play. Try Care.':p.drink<30?' needs a drink. Try Care.':' looks happy! Tap your resident to check its needs.'),min(p.food,p.fun,p.drink)<30?care:()=>show('pet')]
  }
- if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Tiny tracks! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
+ if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Something stirred! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
  let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  let z=state.wild?.set,next=guestFor(t);
  if(next)return homeStep(t,c,next,get);

@@ -64,7 +64,7 @@ function boardRows(){
  if(looseCount())add('try','trowel','Something is under the loose soil in the garden.',openYard);
  else if(toClear())add('try','snip','Clear a plot in the garden.',openYard);else if(farCalls())add('try','rakeTool','A garden project can go on.',()=>{openYard();openFar()})
  }
- if(open('Map')&&weekOn()&&visitorsOut().length)add('try','paw','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
+ if(open('Map')&&weekOn()&&visitorsOut().length)add('try','signLens','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
  if(open('Photos')&&introOpen('snaps')&&snapCount()<ROLL){let a=first(a=>a.t.pet?.name&&!napping(a.t.pet)&&snapNow(a.t).some(k=>k!=='act'&&k!=='toy'));if(a){let k=snapNow(a.t).find(k=>k!=='act'&&k!=='toy');add('try','camera','Photo challenge: "'+snaps[k][0]+'", with '+petName(a.t.pet)+'.',atTank(a.i,()=>startGame('photo')))}}
  let want=wishNow();if(want&&!napping(want[1]))add('try','heart',petName(want[1])+' has a little wish.',openWish);
  let calmTank=first(a=>a.t.pet?.name&&!napping(a.t.pet))||first(a=>a.t.pet?.name);if(calmTank)add('try','heart','Sit and watch '+petName(calmTank.t.pet)+'.',atTank(calmTank.i,()=>watchMode(true)));

@@ -304,7 +304,7 @@ function noticeView(){
  }
  frame(X-85,y+191,170,23,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-71,y+202);txt((done?'Earned:  ':'Reward:  ')+giftText(q),X+6,y+198,'b');
  if(done)btn('It is thriving!',X-85,y+218,170,29,openReserve,'green','heart');
- else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','paw');
+ else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','map');
  else{let go=canLeave(a.p);btn(go?'Release '+petName(a.p):'Visit '+petName(a.p),X-85,y+218,170,29,()=>{state.current=a.i;if(a.t.pet!==a.p)swapPair(a.t);if(go){scene='home';show('letgo')}else changeView('home',a.i)},'green',go?'heart':'leaf')}
  let on=followed()===q;btn(done?'Complete':on?'Following':'Follow',X-85,y+251,84,25,()=>{if(done||!state.reserve)return notify(done?'This notice is complete':'Release a critter to open the reserve');state.reserve.follow=q.id;save()},done||on&&state.reserve?'off':'gold');
  btn('Reserve',X+1,y+251,84,25,openReserve,'gold')

@@ -46,7 +46,7 @@ function buyGear(i,isBait){
  if(isBait){w.bait[i]++;lureID=i}else{w.traps[i]=true;trapID=i;if(i===FISHTRAP)rodKnown()}
  chime(805);save();return true
 }
-// One spot has fresh tracks each day. The same day gives every trip the same tracks.
+// One spot has fresh signs of somebody each day. The same day gives every trip the same signs.
 function freshTracks(n=now()){
  let r=rng([...dateKey(n)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),open=openAreas(),spots=sites.map((_,i)=>i).filter(i=>!wetSpot(i)&&areaOpen(areaOf(i),open)),s=spots[r(spots.length)],pool=sites[s][3];r();
  return {spot:s,kind:kinds[pool[r(pool.length)]]}

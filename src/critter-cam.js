@@ -123,8 +123,8 @@ function camSays(c,v){
  if(!t.pet)return ['leaf',t.gone?'Nobody is home.':'All quiet in here.'];
  // Neighbours may keep different hours.
  let up=t.side&&[t.pet,t.side.pet].map(p=>!camNap({owl:!!profileOf(p.kind).nocturnal},v));
- if(up&&up[0]!==up[1]){let [a,b]=up[0]?[t.pet,t.side.pet]:[t.side.pet,t.pet];return ['paw',petName(a)+' is up while '+petName(b)+' sleeps.']}
- let are=residents(t).length>1?' are':' is';return (up?!up[0]:camNap(c,v))?['moonIcon',name+are+' fast asleep.']:['paw',name+are+' out and about.']
+ if(up&&up[0]!==up[1]){let [a,b]=up[0]?[t.pet,t.side.pet]:[t.side.pet,t.pet];return ['camera',petName(a)+' is up while '+petName(b)+' sleeps.']}
+ let are=residents(t).length>1?' are':' is';return (up?!up[0]:camNap(c,v))?['moonIcon',name+are+' fast asleep.']:['camera',name+are+' out and about.']
 }
 // ---- The recap page.
 const camBar=()=>[X-83,166];

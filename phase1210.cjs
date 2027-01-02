@@ -101,5 +101,14 @@ function run(){
  {let p=meet('wood','Snail');p.moonlit=true;every(()=>{layout();assert(has('About Moonlit')&&has('Set up its home'))})}
  // Somebody further on sees every page as it was.
  {shop('Snail','Frog');assert(!beginner());show('care');assert(['Inspect tank items','Routine','Awards','Live bait','Helpers'].every(has));openBasics('Frog');quiet();let p=caughtOne('Toad');carryID=0;caught=p;caughtNew=true;caughtKind=false;revealAt=T-9;show('catch');assert(says(statNames[0]),'Trait bars are back');every(layout)}
+ // A catch may be a slug, a snail or a fish, so nothing on the way to it may show a paw, whatever is coming.
+ {let drawn=[];const os=spr,sp=spr=(k,...a)=>{drawn.push(k);return os(k,...a)};const clean=why=>{drawn=[];look();assert(!drawn.includes('paw'),why+' shows a paw');assert(!/\b(paws?|tracks|footprints?|feet)\b/i.test(words.join(' ')),why+' speaks of feet')};
+ for(let k of keys(firstStarts)){assert(!/paw|track|print|feet/i.test(firstStarts[k].hush));
+  state=blank(clock);state.menus=newMenus();state.muted=true;state.keeper={name:'Mabel',man:false};scene='home';panel=tool='';spotID=trapID=lureID=0;mapFish=false;mapSide=0;startTrip(k);tap(startPlan().look);let z=state.wild.set;assert(z.quick);
+  for(let part of [.1,.35,.6,.95]){clock=z.start+round((z.due-z.start)*part);trapDrop=T-9;openForest();clean(k+' at '+part);if(part>.3&&k!=='stream')assert(drawn.includes('stirLeaf'))}
+  clock=z.due+1000;checkTrap(clock);assert(z.ready&&z.kind);show('wild');clean(k+' ready on the map');openForest();clean(k+' ready')}
+ state.known=kinds.slice(0,14);state.wild.set=null;state.menus=null;for(let a of areas)if(a.key)state.wild[a.key]=true;
+ for(let n=0;n<12;n++){clock+=DAY;spotID=freshTracks().spot;mapSide=+farSide(spotID);show('wild');clean('The map');assert(drawn.includes('signLens'));show('odds');clean('The odds')}
+ show('carrier');clean('The carrier');spr=os}
  console.log('Phase 121 a clearer first week: passed')
 }

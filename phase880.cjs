@@ -105,7 +105,7 @@ function run(){
  fishMap(8,true);tap('Fish at Brook');tap('Critters at Brook');assert.equal(panel,'odds');assert.equal(trapID,FISHTRAP);every(layout);
  fishMap(14,true);for(let s of [5,12,13]){tap(sites[s][0]);assert.equal(spotID,s);for(let l of ['Fish at ','Land critters at ']){tap(l+sites[s][0]);every(layout)}}
  // The Rock pool still says when the tide is out, and a find to pick up is never hidden by the fish line.
- fishMap(14,true);for(let a of areas)if(a.key)state.wild[a.key]=true;state.tales={};spotID=ROCKPOOL;T=0;assert(sees(freshTracks().spot===ROCKPOOL?'Fresh tracks here':tideNote()));spotID=0;T=0;{let f=seasonFind();if(f)assert(sees('Something to pick up at'))}
+ fishMap(14,true);for(let a of areas)if(a.key)state.wild[a.key]=true;state.tales={};spotID=ROCKPOOL;T=0;assert(sees(freshTracks().spot===ROCKPOOL?'Fresh signs here':tideNote()));spotID=0;T=0;{let f=seasonFind();if(f)assert(sees('Something to pick up at'))}
  // Every locked tile can be looked at with the Fish tab showing.
  for(let n of [3,4,8]){fishMap(n);state.menus=undefined;tap('Fish at Brook');draw();let shut=hits.map(h=>h.label).filter(l=>l.startsWith('Locked ')||l==='Nature reserve');assert(shut.length>1);for(let l of shut){panel='wild';tap('Brook');tap('Fish at Brook');tap(l);every(layout)}for(let k of ['reserve','tales']){show('wild');mapPeek=k;every(layout)}mapPeek=null}
  // Reminders go one step at a time, and stop at the first catch or while the trap is out.

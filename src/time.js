@@ -46,7 +46,7 @@ function recallView(t){
  });
  if(!fits)btn('Fix the habitat',X-85,y+161,170,31,()=>{dismiss();t.water&&stats(t).clean<CLOUDY?openWaterTank():openShop(t.water?'pondweed':'soil')},'green','shop');
  else if(jobs)btn('Start cleaning',X-85,y+161,170,31,()=>{task=t.chores[0];tool='brush';dismiss()},'green','brush');
- else btn('Call '+(p.name||'it')+' home',X-85,y+161,170,31,()=>{if(callHome(t)){dismiss();notify('Tiny tracks! It heard you.')}},'green','heart');
+ else btn('Call '+(p.name||'it')+' home',X-85,y+161,170,31,()=>{if(callHome(t)){dismiss();notify('It heard you! It is on its way.')}},'green','heart');
  btn('Look at the tank',X-85,y+197,170,25,dismiss,'gold');
  btn('Welcome a new critter',X-85,y+227,170,25,()=>letGo(t,()=>invite(t)),'dark')
 }

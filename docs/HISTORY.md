@@ -2,6 +2,15 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 122.1 · No more paw prints
+
+Reported in play: the first trap in the woods said "Look, tiny paw prints!", and then held a snail. A row of paws led to the trap, the map showed a paw for a full trap and for fresh tracks, and none of it knew who was coming.
+
+- **The rule.** Nothing on the way to a catch may show or mention paws, tracks or feet. It has to be true of a slug, a butterfly and a fish, and it may not give away the catch. `phase1210` checks all three starts, the map, the odds and the carrier.
+- **What replaced them.** `stirLeaf` is a leaf, or grass in the meadow, that moves on the way to the trap. A full trap on the map card has the blinking eyes of the trap page. `signLens` marks the spot with fresh signs. The function is still called `freshTracks`.
+- **Nearby.** Lines about one animal lost their paw too: a tank waiting for somebody, calling a critter home, the Critter Cam, families and the notice board. The paw is still the general picture for critters in menus and help, and real tracks in the snow are still tracks.
+- On the odds page the old words ran under the sun and cloud pictures. They are shorter now.
+
 ## Phase 122 · Winter in the garden
 
 Three quiet things for the cold months, at the far end of the garden. They keep the garden's rules: no coins, no daily jobs, nothing lost by being away. All of it is in `winter-garden.js`, and is explained once by `newWinterView`, on a visit from September to April or from the Winter page of the garden shop.

@@ -1014,6 +1014,10 @@ art('wxcloud','.....kkkk.... ....kwwwwk... ..kkwwwwwwk.. .kwwwwwwwwkk. kwwwwwwww
 art('wxrain','.....kkkk.... ....kDDDDk... ..kkDDDDDDk.. .kDDDDDDDDkk. kDDDDDDDDDDCk kCCDDDDDDCCCk .kkkkkkkkkkk. ............. ..s...s...s.. ..s...s...s.. .s...s...s...')
 art('wxwind','......sss.... .....s...s... .........s... sssssssss.... ............. zzzzzzzzzzz.. ...........z. .ssssss....z. .......s.zz.. .......s..... .....ss......')
 art('moon','..www.. .ww.... ww....w ww..... www...w .wwwww. ..www..')
+// Something small stirs these on its way to a trap. Not every critter has paws, so a catch never leaves paw prints.
+art('stirLeaf','....kk. ..kkok. .kooyk. .koyok. kyook.. kkkk... k......')
+// Fresh signs of somebody, whoever it may be.
+art('signLens','..kkk.... .kxxxk... kxwxxxk.. kxxxxxk.. kxxxxxk.. .kxxxkk.. ..kkkkok. ......kok .......k.')
 art('paw','..b.b.. b.b.b.b b.....b ..bbb.. .bbbbb. .bb.bb.')
 art('carrier','....kkkkk.... ...kd...dk... .kkkkkkkkkkk. kgffffffffffk kfkxkxkxkxkek kfkjkmkjkjkek kfklkjklkmkek keeeeeeeeeedk kdddddddddddk .kkkkkkkkkkk.')
 art('flag','bo... booo. booo. bo... b.... b....')
@@ -2466,8 +2470,9 @@ const menuPanels={growpick:'Garden',plotpage:'Garden',plotfind:'Garden',plotfind
 const door=(k,fn)=>()=>{let why=menuShut(k);if(why)return notify(why);menuSeen(k);fn()};
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.22.0';
+const VERSION='1.22.1';
 const CHANGES=[
+ ['1.22.1', 'No more paw prints', ['Catching no longer shows paw prints, because slugs, snails and bugs have no paws.', 'Leaves or grass now stir on the way to your first trap, and a full trap has eyes.', 'Fresh tracks on the map are now Fresh signs, with a magnifying glass.']],
  ['1.22.0', 'Winter in the garden', ['Bird feeders: hang up one of four foods at the far end, and six new birds may come.', 'Tracks in the snow: on winter days, work out who walked through your garden.', 'Winter shelter: fill it with leaves or logs, and somebody may sleep there until spring.', 'Find them under Winter in the garden shop. Nothing runs out, and it all waits for you.']],
  ['1.21.0', 'A clearer first week', ['New games are gentler: fewer things open at once, and the first pages are shorter.', 'The Today board now puts one good next step at the top. Tap it to go straight there.', 'More shows only what you have opened, and what comes next. Care and the map do the same.', 'Your first trap takes one tap. Nothing you had already opened has closed.']],
  ['1.20.2', 'Smoother drawing', ['Most busy screens take about half the work to draw, so the game should run smoother.', 'Nothing looks different. Each page was compared with the last version, dot by dot.', 'The shelves, the shop floor and planted tanks gain the most.', 'The first page about good neighbours no longer runs into its list.']],
@@ -4414,7 +4419,7 @@ function recallView(t){
  });
  if(!fits)btn('Fix the habitat',X-85,y+161,170,31,()=>{dismiss();t.water&&stats(t).clean<CLOUDY?openWaterTank():openShop(t.water?'pondweed':'soil')},'green','shop');
  else if(jobs)btn('Start cleaning',X-85,y+161,170,31,()=>{task=t.chores[0];tool='brush';dismiss()},'green','brush');
- else btn('Call '+(p.name||'it')+' home',X-85,y+161,170,31,()=>{if(callHome(t)){dismiss();notify('Tiny tracks! It heard you.')}},'green','heart');
+ else btn('Call '+(p.name||'it')+' home',X-85,y+161,170,31,()=>{if(callHome(t)){dismiss();notify('It heard you! It is on its way.')}},'green','heart');
  btn('Look at the tank',X-85,y+197,170,25,dismiss,'gold');
  btn('Welcome a new critter',X-85,y+227,170,25,()=>letGo(t,()=>invite(t)),'dark')
 }
@@ -5762,7 +5767,7 @@ function guideStep(t,c){
  }
  return [p.name+(p.food<30?' is hungry. Offer a meal in Care.':p.fun<30?' wants to play. Try Care.':p.drink<30?' needs a drink. Try Care.':' looks happy! Tap your resident to check its needs.'),min(p.food,p.fun,p.drink)<30?care:()=>show('pet')]
  }
- if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Tiny tracks! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
+ if(t.plan){let leftSec=max(1,Math.ceil((t.plan.due-now())/1000)),wait=leftSec>60?Math.ceil(leftSec/60)+' min':leftSec+'s';return [t.plan.back?petName(t.gone.pet)+' is on the way home! Keep things as they are for '+wait+'.':'Something stirred! Keep things as they are for '+wait+' to meet it.',()=>show('stats')]}
  let egg=eggHint(t)||helperHint(t);if(egg)return egg;
  let z=state.wild?.set,next=guestFor(t);
  if(next)return homeStep(t,c,next,get);
@@ -9473,7 +9478,7 @@ function familyView(){
  let t=tank(),b=t?.young;if(!b)return dismiss();state.family=true;
  let y=modalBox(332,'A little family!'),x=X-85;pairScene(t.pet,t.mate||b,y,true);
  if(t.mate)fine(grain,()=>petSprite(b,X,y+52-abs(round(sin(T*3)*2)),1));
- [['paw','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
+ [['heart','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
  ['carrier','After a day and a half it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
   let v=y+76+i*41;frame(x,v,170,39,'w','d','g');spr(icon,x+16,v+19,icon==='carrier'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+20-n*5,132,'b','left',10)
  });
@@ -9489,7 +9494,7 @@ function youngView(){
  txt(left>0?'With its parents for '+shortWait(left):'Ready to move out! Make room for it.',X,y+74,left>0?'j':'r');
  rect(X-70,y+85,140,8,'b');rect(X-69,y+86,138,6,'p');rect(X-69,y+86,round(138*b.raise/FAMILY),6,'m');
  let meal='Fed by '+folk.join(' and '),days=min(5,(b.healthy||0)/24);if(tw(meal)>140)meal='Fed by both its parents';
- [['food',meal],['paw',b.learnt==null?'Learns a habit in '+shortWait(DAY-b.raise):'Habit: '+habitOf(b).toLowerCase()],[off?'temp':'leaf',off?(off>0?'Too warm':'Too cold')+' to grow at '+c.deg+'°C':left>0?'Grown '+days.toFixed(1)+' of 5 good days':'Grows again in its own home']].forEach(([icon,line],i)=>{
+ [['food',meal],['star',b.learnt==null?'Learns a habit in '+shortWait(DAY-b.raise):'Habit: '+habitOf(b).toLowerCase()],[off?'temp':'leaf',off?(off>0?'Too warm':'Too cold')+' to grow at '+c.deg+'°C':left>0?'Grown '+days.toFixed(1)+' of 5 good days':'Grows again in its own home']].forEach(([icon,line],i)=>{
   let v=y+98+i*20;frame(x,v,170,19,off&&i===2?'#ffe0b0':'#e1f3bc',off&&i===2?'e':'j',off&&i===2?'g':'m');spr(icon,x+12,v+9);txt(line,x+25,v+6,'b','left')
  });
  if(b.taught)hit('Who taught it',x,y+118,170,19,()=>notify(tw(b.taught+' taught it that')>160?'A parent taught it':b.taught+' taught it that'));
@@ -9522,7 +9527,7 @@ function duoView(){
   txt(got?(e.duoPaid||[]).includes(i)?'Seen and photographed':'Seen. A photo pays 10 coins':!open?'They need to be '+palNames[duoNeed[i]].toLowerCase():i===1?'Give them a meal':i===2?'Look in while they sleep':'Watch while they are awake',x+29,v+18,'c','left');
   if(got)spr((e.duoPaid||[]).includes(i)?'camera':'tick',X+75,v+9)
  });
- btn(t?'Go and watch':'Done',x,y+256,t?112:170,28,()=>{if(!t)return dismiss();changeView('home',state.tanks.indexOf(t));dismiss();notify('Keep an eye on them!')},'green',t?'paw':'');
+ btn(t?'Go and watch':'Done',x,y+256,t?112:170,28,()=>{if(!t)return dismiss();changeView('home',state.tanks.indexOf(t));dismiss();notify('Keep an eye on them!')},'green',t?'camera':'');
  if(t)btn('Done',X+31,y+256,54,28,dismiss,'gold')
 }
 // Special behaviours, Watch, and what the player learns by watching.
@@ -18766,7 +18771,7 @@ function bayAlert(t){
  }
  {let n=dueJobs(t).length;if(n)return ['brush',n+' job'+(n>1?'s':'')]}
  if(p){let c=stats(t),off=tempOff(p.kind,c,p);if(off&&bayFit(t,c).hot)return ['temp',off>0?'Too warm':'Too cold'];if(t.water&&c.clean<CLOUDY)return ['drop','Cloudy'];if(!homeFits(p.kind,c,p))return ['leaf','Habitat']}
- if(t.plan)return ['leaf','Tracks']
+ if(t.plan)return ['leaf','Coming']
 }
 
 // Short visits between existing routines. Keep the actual destination tied to a live tile.
@@ -19903,8 +19908,8 @@ function camSays(c,v){
  if(!t.pet)return ['leaf',t.gone?'Nobody is home.':'All quiet in here.'];
  // Neighbours may keep different hours.
  let up=t.side&&[t.pet,t.side.pet].map(p=>!camNap({owl:!!profileOf(p.kind).nocturnal},v));
- if(up&&up[0]!==up[1]){let [a,b]=up[0]?[t.pet,t.side.pet]:[t.side.pet,t.pet];return ['paw',petName(a)+' is up while '+petName(b)+' sleeps.']}
- let are=residents(t).length>1?' are':' is';return (up?!up[0]:camNap(c,v))?['moonIcon',name+are+' fast asleep.']:['paw',name+are+' out and about.']
+ if(up&&up[0]!==up[1]){let [a,b]=up[0]?[t.pet,t.side.pet]:[t.side.pet,t.pet];return ['camera',petName(a)+' is up while '+petName(b)+' sleeps.']}
+ let are=residents(t).length>1?' are':' is';return (up?!up[0]:camNap(c,v))?['moonIcon',name+are+' fast asleep.']:['camera',name+are+' out and about.']
 }
 // ---- The recap page.
 const camBar=()=>[X-83,166];
@@ -21235,7 +21240,7 @@ function boardRows(){
  if(looseCount())add('try','trowel','Something is under the loose soil in the garden.',openYard);
  else if(toClear())add('try','snip','Clear a plot in the garden.',openYard);else if(farCalls())add('try','rakeTool','A garden project can go on.',()=>{openYard();openFar()})
  }
- if(open('Map')&&weekOn()&&visitorsOut().length)add('try','paw','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
+ if(open('Map')&&weekOn()&&visitorsOut().length)add('try','signLens','A wild visitor is on the Wildlife map.',()=>goStep('spot'));
  if(open('Photos')&&introOpen('snaps')&&snapCount()<ROLL){let a=first(a=>a.t.pet?.name&&!napping(a.t.pet)&&snapNow(a.t).some(k=>k!=='act'&&k!=='toy'));if(a){let k=snapNow(a.t).find(k=>k!=='act'&&k!=='toy');add('try','camera','Photo challenge: "'+snaps[k][0]+'", with '+petName(a.t.pet)+'.',atTank(a.i,()=>startGame('photo')))}}
  let want=wishNow();if(want&&!napping(want[1]))add('try','heart',petName(want[1])+' has a little wish.',openWish);
  let calmTank=first(a=>a.t.pet?.name&&!napping(a.t.pet))||first(a=>a.t.pet?.name);if(calmTank)add('try','heart','Sit and watch '+petName(calmTank.t.pet)+'.',atTank(calmTank.i,()=>watchMode(true)));
@@ -21544,7 +21549,7 @@ function buyGear(i,isBait){
  if(isBait){w.bait[i]++;lureID=i}else{w.traps[i]=true;trapID=i;if(i===FISHTRAP)rodKnown()}
  chime(805);save();return true
 }
-// One spot has fresh tracks each day. The same day gives every trip the same tracks.
+// One spot has fresh signs of somebody each day. The same day gives every trip the same signs.
 function freshTracks(n=now()){
  let r=rng([...dateKey(n)].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)),open=openAreas(),spots=sites.map((_,i)=>i).filter(i=>!wetSpot(i)&&areaOpen(areaOf(i),open)),s=spots[r(spots.length)],pool=sites[s][3];r();
  return {spot:s,kind:kinds[pool[r(pool.length)]]}
@@ -21975,7 +21980,7 @@ function awayNewsView(){
 // state.start holds the answer. A game without it began before there was a choice, and works like 'wood'.
 // To add a start, give it a spot in the first area, a trap, and two or more critters in `finds` that are cheap to house (see chances in trapping.js).
 const firstStarts={
- wood:{name:'Woodland floor',icon:'leaves',spot:0,trap:0,finds:['Woodlouse','Snail','Cricket'],faces:['Snail','Woodlouse','Hedgehog'],about:'Snails, woodlice and other shy leaf dwellers.',note:'Good for beginners',go:'Start with the leaf litter',look:'Set a trap here',hush:'Look, tiny paw prints!'},
+ wood:{name:'Woodland floor',icon:'leaves',spot:0,trap:0,finds:['Woodlouse','Snail','Cricket'],faces:['Snail','Woodlouse','Hedgehog'],about:'Snails, woodlice and other shy leaf dwellers.',note:'Good for beginners',go:'Start with the leaf litter',look:'Set a trap here',hush:'Look, a leaf moved!'},
  meadow:{name:'Sunny meadow',icon:'flower',spot:1,trap:1,finds:['Cricket','Ladybird'],faces:['Ladybird','Cricket','Butterfly'],about:'Crickets, ladybirds and, later, butterflies.',note:'Flowers and sunshine',go:'Start at the clearing',look:'Set a trap here',hush:'Look, the grass moved!'},
  stream:{name:'Clear stream',icon:'pondweed',spot:2,trap:3,finds:['Stickleback','Minnow'],faces:['Minnow','Stickleback','Minnow'],about:'Little river fish, in a tank full of water.',note:'Calm to watch',go:'Start at the brook',look:'Cast your rod here',hush:'Look, tiny ripples!'}
 };
@@ -22093,8 +22098,8 @@ function trapProp(y,z,s){
  spr(trapTypes[z.trap][1],X+jolt,y+59-fall,2);
  if(z.ready&&z.kind){trapEyes(X+jolt,y+59,2);}
  else if(!z.ready)spr(lures[z.bait][1],X,y+60-fall);
- // Paw prints lead a new player's first critter to the trap.
- if(near)for(let k=0;k<6;k++)if(near>.12+k*.13)spr('paw',X-70+k*10,y+(k%2?66:72))
+ // Leaves stir, one after another, as a new player's first critter comes to the trap. In the meadow it is the grass.
+ if(near)for(let k=0;k<6;k++)if(near>.12+k*.13){let last=k===5||near<=.25+k*.13;spr('stirLeaf',X-71+k*10,y+(k%2?66:72)-(last&&!calmOn()?abs(round(sin(T*9)*2)):0),1,k%2>0,s===1?{o:'l',y:'m'}:{})}
  if(a>=.3&&a<.8)for(let j=0;j<12;j++){let q=(a-.3)*2,d=j%2?1:-1;rect(X+d*(12+(5+j*2)*q),y+69-(j%4)*5*q+5*q*q,3,3,j%3?'h':'d')}
  }else if(s<0){keeperArt(X-10,y+72);spr('basketTrap',X+8,y+64,2)}
 }
@@ -22472,7 +22477,7 @@ function mapPin(s,u,v){
  return
  }
  if(firstTrip()&&s===spotID){let b=v-19+bob;rect(u-1,b,3,5,'k');for(let j=0;j<6;j++)rect(u-5+j,b+4+j,11-2*j,1,'k');rect(u,b+1,1,5,'g');for(let j=0;j<4;j++)rect(u-3+j,b+5+j,7-2*j,1,'g');return}
- if(track.spot===s&&!z){frame(u+3,v-17,13,13,'h','d','w');spr('paw',u+9,v-11)}
+ if(track.spot===s&&!z){frame(u+3,v-17,13,13,'h','d','w');spr('signLens',u+9,v-11)}
 }
 // What a misty tile hides, and what opens it. Everyone found only there is shown as a shadow.
 function lockedCard(v){
@@ -22493,7 +22498,7 @@ function mapView(){
  let side=mapSide?wetHexes:hexes,sheet=calm?0:fishOpen()||areaOpen(OLDAREA,open);if(mapSide&&!sheet){mapSide=0;s=spotID=0;side=hexes}
  if(mapSide&&(!farSide(s)||spotShut(s,open))){s=farFirst(open)??null;if(s!=null)spotID=s;else mapPeek??=15}
  let both=!first&&bothAt(s),wish=fishTab(s);
- txt(z?z.ready?saysReady(z):saysAt(z).out:first?calm?startPlan().go:'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':both&&freshTracks().spot===s?'Fresh tracks here today!':both&&s===ROCKPOOL?tideNote():out.length&&floor(T/5)%4===1?'A wild visitor is waiting to be spotted':!mapSide&&fishOpen()&&noFishYet()&&(floor(T/5)%4===3||!found&&floor(T/5)%2===0)?'Fish live where you see this sign':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide&&!areaOpen(OLDAREA)&&floor(T/5)%3===1?'The Old Wood opens at '+areas[OLDAREA].need+' species  /  '+state.known.length+' found':mapSide?'River, lake and wood':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
+ txt(z?z.ready?saysReady(z):saysAt(z).out:first?calm?startPlan().go:'Pick a spot for your first trap':trailOut()?'Lights in the Deep wood!':fresh?placeName(fresh).replace(/^t/,'T')+' is open!':mapSide&&!areaOpen(5)?'The River opens at '+areas[5].need+' species  /  '+state.known.length+' found':both&&freshTracks().spot===s?'Fresh signs here today!':both&&s===ROCKPOOL?tideNote():out.length&&floor(T/5)%4===1?'A wild visitor is waiting to be spotted':!mapSide&&fishOpen()&&noFishYet()&&(floor(T/5)%4===3||!found&&floor(T/5)%2===0)?'Fish live where you see this sign':found&&floor(T/5)%2===0?'Something to pick up at '+sites[found.spot][0]:weatherOpen()&&floor(T/5)%3===2?weatherLine():talesOpen()&&!state.tales?'The Deep wood has old stories to tell':mapSide&&!areaOpen(6)&&floor(T/5)%2?'The Lake opens at '+areas[6].need+' species  /  '+state.known.length+' found':mapSide&&!areaOpen(OLDAREA)&&floor(T/5)%3===1?'The Old Wood opens at '+areas[OLDAREA].need+' species  /  '+state.known.length+' found':mapSide?'River, lake and wood':open<LANDS?areas[open].name+(open>2?' at ':' opens at ')+areas[open].need+' species  /  '+state.known.length+' found':'Fresh tracks today at '+sites[freshTracks().spot][0],X,y,z?.ready?'r':(fresh||trailOut())&&!z?'j':'c');
  frame(X-85,top-2,170,135,'n','a','j');ctx.drawImage(mapLand(),x,top);
  for(let a of side){
  let [u,v]=hexAt(a),id=a[3];if(id==null)continue;
@@ -22516,14 +22521,14 @@ function mapView(){
  let v=y+149;frame(X-85,v,170,66,'w','d','g');
  let shutCard=mapPeek!=null&&(mapPeek==='reserve'||(mapPeek==='tales'?!talesOpen():spotShut(mapPeek,open)));if(shutCard)lockedCard(v);
  else if(z){
- spr(z.ready&&z.kind&&z.trap!==FISHTRAP?'paw':kitOf(z)[1],X-65,v+33,2);txt(z.ready?saysAt(z).check:saysAt(z).at+sites[z.spot][0],X-45,v+10,'j','left');
+ spr(kitOf(z)[1],X-65,v+33,2);if(z.ready&&z.kind&&z.trap!==FISHTRAP)trapEyes(X-65,v+33,2);txt(z.ready?saysAt(z).check:saysAt(z).at+sites[z.spot][0],X-45,v+10,'j','left');
  if(z.ready)textBlock(z.trap===FISHTRAP?saysAt(z)[z.kind?'told':'still']:'Something happened at '+sites[z.spot][0]+'!',X-45,v+27,122,'b','left');
  else if(z.quick)textBlock('Something is coming. Go and watch!',X-45,v+27,122,'b','left');
  else{txt('Out for  '+trapClock(z),X-45,v+25,'b','left');trapBar(z,X-45,v+40,122,16)}
  hit('Open trap screen',X-85,v,170,66,openForest)
  }else{
  let wet=wetSpot(s),[name,icon]=sites[s],land=wet||wish&&first?fishPool(s):sites[s][3],pool=!wet&&fishOpen()&&fishPool(s).length?land.concat(fishPool(s)):land,shown=wish?fishPool(s):land,gap=shown.length>4?33:40,track=freshTracks(),seen=land.filter(i=>state.known.includes(kinds[i])).length;
- txt(name,X-78,v+6,'j','left');if(!both){let now=track.spot===s&&!wish;txt(now?'Fresh tracks!':areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+78,v+6,now?'r':'c','right')};
+ txt(name,X-78,v+6,'j','left');if(!both){let now=track.spot===s&&!wish;txt(now?'Fresh signs!':areas[areaOf(s)].name+'  '+seen+'/'+land.length,X+78,v+6,now?'r':'c','right')};
  shown.forEach((i,k)=>{
  let u=X-80+k*gap,known=state.known.includes(kinds[i]),n=w.tally?.[kinds[i]]||0;
  frame(u,v+18,gap-1,43,known?wish?'#cdeef2':'#e1f3bc':'p',track.spot===s&&track.kind===kinds[i]?'r':'d','h');
@@ -22715,7 +22720,7 @@ function daySign(k,x,y){
  let dark=profileOf(k).nocturnal;box(x,y,11,11,'k',1);rect(x+1,y+1,9,9,dark?'#2b2f66':'#7fd0ea');
  if(dark){oval(x+5,y+5,3,3,'h');oval(x+7,y+4,3,3,'#2b2f66')}else{oval(x+5,y+5,2,2,'g');for(let [a,b] of [[5,1],[5,9],[1,5],[9,5],[2,2],[8,2],[2,8],[8,8]])rect(x+a,y+b,1,1,'g')}
 }
-// The open spot, trap and bait with the best odds for one species. Fresh tracks and tides count, so it is worked out again each minute.
+// The open spot, trap and bait with the best odds for one species. Fresh signs and tides count, so it is worked out again each minute.
 function bestTrip(k){
  let open=openAreas(),id=kinds.indexOf(k),key=[k,open,fishOpen(),weatherOpen(),floor(now()/60000)].join();if(tripMemo[k]?.key===key)return tripMemo[k].best;
  let best=null,spots=0;sites.forEach((q,s)=>{let nets=[0,1,2,3].filter(j=>dwellers(s,j).includes(id)&&(j!==FISHTRAP||fishOpen()));if(!nets.length||spotShut(s,open))return;spots++;
@@ -22796,13 +22801,13 @@ function oddsView(){
  let step=pool.length>4?30:pool.length>3?36:42,v=y+18+step*i,k=kinds[id],known=state.known.includes(k),night=profileOf(k).nocturnal;
  let pct=i===last?rate-used:round(rate*weights[i]/sum);used+=pct;
  frame(X-85,v,170,step-2,known?'#e1f3bc':'w',track.spot===spotID&&track.kind===k?'r':'d','g');spr(k,X-65,v+step/2-1,1,false,known?tints[k]||{}:Object.fromEntries(keys(P).map(c=>[c,'c'])));
- txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(!weights[i]&&!soon?'Kept away this time':track.spot===spotID&&track.kind===k?'Fresh tracks today!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
+ txt(known?k:'Not found yet',X-44,v+step/2-11,'b','left');txt(!weights[i]&&!soon?'Kept away this time':track.spot===spotID&&track.kind===k?'Fresh signs!':suits(k)&&inPrime(k)?'Just the time for it!':suits(k)?likesLine():inPrime(k)?'Loves '+seasonNames[seasonOf()].toLowerCase():weekBoost(k)>1?'Its Nature Week is on!':night?'Night explorer':isSea(k)?'Needs a seawater tank':isFish(k)?'Needs a water tank':'Day explorer',X-44,v+step/2+1,track.spot===spotID&&track.kind===k?'r':'c','left');
  if(inPrime(k))spr('smS'+seasonOf(),X+(suits(k)?36:49),v+step/2-5);if(suits(k)&&(weights[i]||soon))weatherIcon(weatherAt(),X+49,v+step/2-1,!!(weatherPart()%2));
  txt(first?'?':pct+'%',X+76,v+step/2-5,'j','right')
  });
  txt(first?'Your first catch is guaranteed':soon?'This catch is always someone new':dawnTrip()?'The first '+(trapID===FISHTRAP?'try':'trap')+' today always works':'Nobody comes   '+(100-rate)+'%',X,y+170,'c');
  if(spotID===ROCKPOOL){let q=seaAt();frame(X-85,y+180,170,32,q.low?'y':'w',q.low?'j':'d','h');spr('drop',X-74,y+195);txt(tideNote(),X-64,y+185,'b','left');txt(q.low?(trapID===FISHTRAP?'Two are ':met('Hermit crab')?'Hermit crabs are ':'One visitor is ')+crabLuck()+' times as likely':'The pool is under water for now',X-64,y+198,q.low?'j':'c','left');hit('Tide times',X-85,y+180,170,32,openTides)}
- else textBlock(seasonOpen()?'Traps, bait, tracks, weather and the season change who comes.':weatherOpen()?'Traps, bait, tracks and the weather change who comes.':'Approximate odds. Traps, bait and fresh tracks change who comes.',X,y+186,156);
+ else textBlock(seasonOpen()?'Traps, bait, signs, weather and the season change who comes.':weatherOpen()?'Traps, bait, signs and the weather change who comes.':'Approximate odds. Traps, bait and fresh signs change who comes.',X,y+186,156);
  frame(X-85,y+214,170,29,'#2b2f66','z','#7f8fdc');spr('moon',X-72,y+228);txt(moonChance()>MOONLIT?'Moonlit chance is up to '+round(moonChance()*100)+'%':'1 catch in '+round(1/MOONLIT)+' is Moonlit',X-3,y+224,'w');frame(X+68,y+221,13,15,'w','k','w',1);txt('?',X+75,y+225,'z');hit('About Moonlit',X-85,y+214,170,29,()=>openMoon());
  btn('Map',X-85,y+250,56,31,()=>show('wild'),'gold');btn('To '+placeName(areaOf(spotID)).toLowerCase(),X-27,y+250,112,31,openForest,'green',kitAt(trapID,spotID)[1])
 }
@@ -23166,7 +23171,7 @@ function carrierView(){
  for(let i=0;i<CARRIER;i++){
  let p=list[i],x=X-85+i%2*86,v=y+15+floor(i/2)*64;
  frame(x,v,84,62,p?p.moonlit?'#dfe6ff':'w':'p',p?.moonlit?'z':'d',p?'g':'h');
- if(!p){spr('paw',x+42,v+30);continue}
+ if(!p){spr('leaf',x+42,v+30);continue}
  let half=sprites[idOf(p)][0].length;petSprite(p,x+max(half+2,min(31,43-half)),v+20,2,false,{},true);spr(p.gender==='Male'?'male':'female',x+70,v+13);txt(stage(p),x+80,v+22,'c','right');
  let name=p.name||kindOf(p);txt(within(name,name.split(' ').at(-1).replace(/^./,a=>a.toUpperCase()),80),x+42,v+38,'b');starRow(p,x+42,v+52);
  if(p.fresh||p.flown){frame(x+2,v+2,28,13,'r','k','o');txt('New',x+16,v+5,'w')}
@@ -23531,7 +23536,7 @@ function noticeView(){
  }
  frame(X-85,y+191,170,23,'#fff1b2','e','w');spr(q.coins?'coin':decor[q.gift][2],X-71,y+202);txt((done?'Earned:  ':'Reward:  ')+giftText(q),X+6,y+198,'b');
  if(done)btn('It is thriving!',X-85,y+218,170,29,openReserve,'green','heart');
- else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','paw');
+ else if(!a)btn(known?'Find '+oneKind(q.kind):'Search the wild',X-85,y+218,170,29,()=>show('wild'),'green','map');
  else{let go=canLeave(a.p);btn(go?'Release '+petName(a.p):'Visit '+petName(a.p),X-85,y+218,170,29,()=>{state.current=a.i;if(a.t.pet!==a.p)swapPair(a.t);if(go){scene='home';show('letgo')}else changeView('home',a.i)},'green',go?'heart':'leaf')}
  let on=followed()===q;btn(done?'Complete':on?'Following':'Follow',X-85,y+251,84,25,()=>{if(done||!state.reserve)return notify(done?'This notice is complete':'Release a critter to open the reserve');state.reserve.follow=q.id;save()},done||on&&state.reserve?'off':'gold');
  btn('Reserve',X+1,y+251,84,25,openReserve,'gold')
@@ -23708,7 +23713,7 @@ yarns.push(
  parts:[
  ['The quiet hour','I have a show on the radio, very late, when hardly anybody listens. My boss says nobody wants quiet any more. I have one month to prove it.',['I like quiet','What do you play?'],['Then I have one listener for certain. Hello!','Rain, mostly. And once, an hour of a kettle.']],
  ['Two owls',"I took my microphone to the wood and got an owl. Twit, twoo! Then I played it back slowly. It isn't one owl at all. It is two, talking to each other.",['What do they say?','Play it on the show'],["One calls and the other answers. I think it means, I'm here.",'I did. Somebody rang in, just to hear it again!']],
- ['The letters','Your night critter was on the show. Tiny feet on leaves, for ten minutes! Now I have letters from nurses, bakers and a lighthouse. They were there all along.',['Read them out','Ask them for sounds'],['One every night. The baker made me cry.',"A night train, a lift, a baby asleep. It's wonderful."]],
+ ['The letters','Your night critter was on the show. Soft little rustles, for ten minutes! Now I have letters from nurses, bakers and a lighthouse. They were there all along.',['Read them out','Ask them for sounds'],['One every night. The baker made me cry.',"A night train, a lift, a baby asleep. It's wonderful."]],
  ['On the air',r=>'The Quiet Hour is staying! It is two hours now. '+(r[2]?'Half of it is sounds that listeners sent in.':'It always starts with a letter.')+' This was my very first radio. I learnt to listen on it, and I want you to have it.',['Does it still work?','I will listen tonight'],['Of course. It only plays quiet things, mind.',"Then say goodnight. I'll say it back."]]
  ]}
 );

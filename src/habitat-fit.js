@@ -395,7 +395,7 @@ function bayAlert(t){
  }
  {let n=dueJobs(t).length;if(n)return ['brush',n+' job'+(n>1?'s':'')]}
  if(p){let c=stats(t),off=tempOff(p.kind,c,p);if(off&&bayFit(t,c).hot)return ['temp',off>0?'Too warm':'Too cold'];if(t.water&&c.clean<CLOUDY)return ['drop','Cloudy'];if(!homeFits(p.kind,c,p))return ['leaf','Habitat']}
- if(t.plan)return ['leaf','Tracks']
+ if(t.plan)return ['leaf','Coming']
 }
 
 // Short visits between existing routines. Keep the actual destination tied to a live tile.

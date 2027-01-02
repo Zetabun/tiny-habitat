@@ -3,7 +3,7 @@
 // state.start holds the answer. A game without it began before there was a choice, and works like 'wood'.
 // To add a start, give it a spot in the first area, a trap, and two or more critters in `finds` that are cheap to house (see chances in trapping.js).
 const firstStarts={
- wood:{name:'Woodland floor',icon:'leaves',spot:0,trap:0,finds:['Woodlouse','Snail','Cricket'],faces:['Snail','Woodlouse','Hedgehog'],about:'Snails, woodlice and other shy leaf dwellers.',note:'Good for beginners',go:'Start with the leaf litter',look:'Set a trap here',hush:'Look, tiny paw prints!'},
+ wood:{name:'Woodland floor',icon:'leaves',spot:0,trap:0,finds:['Woodlouse','Snail','Cricket'],faces:['Snail','Woodlouse','Hedgehog'],about:'Snails, woodlice and other shy leaf dwellers.',note:'Good for beginners',go:'Start with the leaf litter',look:'Set a trap here',hush:'Look, a leaf moved!'},
  meadow:{name:'Sunny meadow',icon:'flower',spot:1,trap:1,finds:['Cricket','Ladybird'],faces:['Ladybird','Cricket','Butterfly'],about:'Crickets, ladybirds and, later, butterflies.',note:'Flowers and sunshine',go:'Start at the clearing',look:'Set a trap here',hush:'Look, the grass moved!'},
  stream:{name:'Clear stream',icon:'pondweed',spot:2,trap:3,finds:['Stickleback','Minnow'],faces:['Minnow','Stickleback','Minnow'],about:'Little river fish, in a tank full of water.',note:'Calm to watch',go:'Start at the brook',look:'Cast your rod here',hush:'Look, tiny ripples!'}
 };

@@ -65,7 +65,7 @@ function carrierView(){
  for(let i=0;i<CARRIER;i++){
  let p=list[i],x=X-85+i%2*86,v=y+15+floor(i/2)*64;
  frame(x,v,84,62,p?p.moonlit?'#dfe6ff':'w':'p',p?.moonlit?'z':'d',p?'g':'h');
- if(!p){spr('paw',x+42,v+30);continue}
+ if(!p){spr('leaf',x+42,v+30);continue}
  let half=sprites[idOf(p)][0].length;petSprite(p,x+max(half+2,min(31,43-half)),v+20,2,false,{},true);spr(p.gender==='Male'?'male':'female',x+70,v+13);txt(stage(p),x+80,v+22,'c','right');
  let name=p.name||kindOf(p);txt(within(name,name.split(' ').at(-1).replace(/^./,a=>a.toUpperCase()),80),x+42,v+38,'b');starRow(p,x+42,v+52);
  if(p.fresh||p.flown){frame(x+2,v+2,28,13,'r','k','o');txt('New',x+16,v+5,'w')}

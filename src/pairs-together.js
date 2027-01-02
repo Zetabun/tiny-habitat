@@ -187,7 +187,7 @@ function familyView(){
  let t=tank(),b=t?.young;if(!b)return dismiss();state.family=true;
  let y=modalBox(332,'A little family!'),x=X-85;pairScene(t.pet,t.mate||b,y,true);
  if(t.mate)fine(grain,()=>petSprite(b,X,y+52-abs(round(sin(T*3)*2)),1));
- [['paw','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
+ [['heart','It follows its parents, copies them and learns a habit from one of them.'],['food','They feed it, so it needs nothing from you. It grows the whole time.'],
  ['carrier','After a day and a half it moves to your carrier, ready for a home of its own.'],['shellEgg','The pair wait until then before they try for another egg.']].forEach(([icon,line],i)=>{
   let v=y+76+i*41;frame(x,v,170,39,'w','d','g');spr(icon,x+16,v+19,icon==='carrier'?1:2);let n=wrap(line,132).length;textBlock(line,x+32,v+20-n*5,132,'b','left',10)
  });
@@ -203,7 +203,7 @@ function youngView(){
  txt(left>0?'With its parents for '+shortWait(left):'Ready to move out! Make room for it.',X,y+74,left>0?'j':'r');
  rect(X-70,y+85,140,8,'b');rect(X-69,y+86,138,6,'p');rect(X-69,y+86,round(138*b.raise/FAMILY),6,'m');
  let meal='Fed by '+folk.join(' and '),days=min(5,(b.healthy||0)/24);if(tw(meal)>140)meal='Fed by both its parents';
- [['food',meal],['paw',b.learnt==null?'Learns a habit in '+shortWait(DAY-b.raise):'Habit: '+habitOf(b).toLowerCase()],[off?'temp':'leaf',off?(off>0?'Too warm':'Too cold')+' to grow at '+c.deg+'°C':left>0?'Grown '+days.toFixed(1)+' of 5 good days':'Grows again in its own home']].forEach(([icon,line],i)=>{
+ [['food',meal],['star',b.learnt==null?'Learns a habit in '+shortWait(DAY-b.raise):'Habit: '+habitOf(b).toLowerCase()],[off?'temp':'leaf',off?(off>0?'Too warm':'Too cold')+' to grow at '+c.deg+'°C':left>0?'Grown '+days.toFixed(1)+' of 5 good days':'Grows again in its own home']].forEach(([icon,line],i)=>{
   let v=y+98+i*20;frame(x,v,170,19,off&&i===2?'#ffe0b0':'#e1f3bc',off&&i===2?'e':'j',off&&i===2?'g':'m');spr(icon,x+12,v+9);txt(line,x+25,v+6,'b','left')
  });
  if(b.taught)hit('Who taught it',x,y+118,170,19,()=>notify(tw(b.taught+' taught it that')>160?'A parent taught it':b.taught+' taught it that'));
@@ -236,6 +236,6 @@ function duoView(){
   txt(got?(e.duoPaid||[]).includes(i)?'Seen and photographed':'Seen. A photo pays 10 coins':!open?'They need to be '+palNames[duoNeed[i]].toLowerCase():i===1?'Give them a meal':i===2?'Look in while they sleep':'Watch while they are awake',x+29,v+18,'c','left');
   if(got)spr((e.duoPaid||[]).includes(i)?'camera':'tick',X+75,v+9)
  });
- btn(t?'Go and watch':'Done',x,y+256,t?112:170,28,()=>{if(!t)return dismiss();changeView('home',state.tanks.indexOf(t));dismiss();notify('Keep an eye on them!')},'green',t?'paw':'');
+ btn(t?'Go and watch':'Done',x,y+256,t?112:170,28,()=>{if(!t)return dismiss();changeView('home',state.tanks.indexOf(t));dismiss();notify('Keep an eye on them!')},'green',t?'camera':'');
  if(t)btn('Done',X+31,y+256,54,28,dismiss,'gold')
 }
