@@ -276,8 +276,8 @@ function resumeWorld(n=now()){
  let s=state,from=max(s.seenAt||0,...s.tanks.map(t=>t.last)),elapsed=n-from;
  if(!s.tanks.length||elapsed<60000||practice){tick(n);return}
  let d=shopData(),visits=d.visits,tips=d.tips,mem=d.pages?.length||0;
- let news=s.reserve?.news.length||0,beforeBait=s.insects?.beds.map(b=>[adultCount(b),b.wet>b.last]);
- let old=s.tanks.map(snapshot),nests=s.tanks.map(t=>!!t.brood),babies=freshBabies(),flown=carried().filter(p=>p.flown).length,friends=s.friends?.[0],coins=s.coins,barrel=s.barrel,found=(s.finds||[]).length;
+ let beforeBait=s.insects?.beds.map(b=>[adultCount(b),b.wet>b.last]);
+ let old=s.tanks.map(snapshot),nests=s.tanks.map(t=>!!t.brood),babies=freshBabies(),flown=carried().filter(p=>p.flown).length,coins=s.coins,barrel=s.barrel,found=(s.finds||[]).length;
  startCam(from,n);try{tick(n);stopCam(n)}finally{camTape=null}
  let pages=s.tanks.map((t,j)=>{
  let b=old[j],a=snapshot(t),rows=[],urgent=[];
@@ -294,7 +294,7 @@ function resumeWorld(n=now()){
  else if(t.mate&&t.missed>=from)rows.push(['heart','No egg yet. Trying again']);
  if(t.mate&&t.closer>=from)rows.push(['heart','The pair are '+palNames[palLevel(t.pet,t.mate)].toLowerCase()+' now']);
  if(t.garden?.events.some(a=>a.key==='wish'&&a.at>=from))rows.push(['heart','A little wish came true!']);
- if(residents(t).some(p=>p.farewell>=from))rows.push(['leaf','Ready to say goodbye']);
+ if(residents(t).some(p=>p.farewell>=from))rows.push(['leaf','Free to go, or to stay']);
  for(let [id,icon,title] of [['ate','food','Meals found'],['drank','drop','Drinks taken'],['ripe','grass','Food sources matured'],['tended','leaf','Habitat tasks']]){
  let d=(a.totals[id]||0)-(b.totals[id]||0);if(d)rows.push([icon,title+'  ×'+d])
  }
@@ -312,8 +312,6 @@ function resumeWorld(n=now()){
  let hatched=freshBabies()-babies;if(hatched>0)common.push(['heart','Babies hatched  +'+hatched]);
  let grew=carried().filter(p=>p.flown).length-flown;if(grew>0)common.push(['carrier',grew===1?'A baby moved to the carrier':'Babies in the carrier  +'+grew]);
  let call=eggCall();if(call)common.push(['shellEgg',call.s.on?'An egg is ready to '+(isFish(call.e.child.kind)?'fan':'turn'):call.s.full?'An egg is ready to hatch':'An egg '+eggWoe(call.e,call.s)]);
- for(let f of (s.friends||[]).slice(0,friends?s.friends.indexOf(friends):undefined))common.push(['leaf',tw(f.name+' went home to the wild')>142?'A critter went home':f.name+' went home to the wild']);
- for(let id of (s.reserve?.news||[]).slice(news))common.push(['heart',pins.find(q=>q.id===id).title+' complete!']);
  if(beforeBait)s.insects.beds.forEach((b,i)=>{
  let count=adultCount(b)-beforeBait[i][0];
  if(count>0)common.push([baitKinds[b.kind].icon,'Bait '+(i+1)+'   '+baitKinds[b.kind].name+' ready  +'+count]);

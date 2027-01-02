@@ -125,7 +125,7 @@ function drawGuest(g){
   if(id==='osprey'&&act&&g.u<1.3)return beast('ospreyDown','osprey',x,y,z,a.flip);
   if(id==='otter'&&act&&g.u<.5)return oval(x,y-2,12,4,'w');
   let flying=ink<1&&id==='owl';if(flying)return beastPose('owl',true,x,y-8,z,g.t,{flip:!g.side});
-  beastPose(id,act,x,y,z,g.t,{flip:a.flip,go:a.go||g.stage==='go',kid:id==='deer'&&g.s<2&&floor(now()/DAY)%2===0})
+  beastPose(id,act,x,y,z,g.t,{flip:a.flip,go:a.go||g.stage==='go',kid:id==='deer'&&g.s<2&&floor(now()/DAY)%2===0});voiceMark(x,y-beastSize[id][1]/2,s=>s.id===id)
  };
  if(['owl','osprey','starlings','kingfisher'].includes(id))show();else alpha(ink,show)
 }

@@ -54,7 +54,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  laid(t);let q=t.shoal[0];assert(!leadShoal(t,q)&&t.pet===m,'nobody pushes in while there is an egg');ok()}
  {let t=school(5),p=t.shoal[0],n=residents(t).length,c=state.coins;p.awards.push('Growing up');assert(retire(t,p,clock));assert.equal(residents(t).length,n-1);assert(t.pet&&t.mate);assert(state.friends[0].name===p.name);assert(state.coins>=c+60);ok()}
  // An elder in the shoal says goodbye from the front, and goes by itself if nobody comes.
- {let t=school(4),p=t.shoal[0];p.aged=999;p.life=1;growOld(t,p,clock);assert(p.farewell);draw();growOld(t,p,clock+FAREWELL+1);assert(!residents(t).includes(p));ok()}
+ {let t=school(4),p=t.shoal[0];p.aged=999;p.life=1;growOld(t,p,clock);assert(p.farewell);draw();growOld(t,p,clock+9*DAY);assert(residents(t).includes(p));retire(t,p,clock);assert(!residents(t).includes(p));ok()}
  // ---- Everyone eats, drinks and grows. Nobody is forgotten.
  {let t=school(6);for(let p of residents(t))p.food=20;assert(hungry(t));care(t,'food',undefined,'',100);assert(residents(t).every(p=>p.food>=90),'one meal feeds all');
  for(let p of residents(t))p.fun=5;care(t,'play');assert(residents(t).every(p=>p.fun===100));

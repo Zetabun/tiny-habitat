@@ -382,6 +382,22 @@ function historyView(){
  else btn('Home complete!',X-85,y+243,170,29,openReserve,'green','heart');
  btn('All graphs',X-85,y+276,84,25,()=>{trendPage=floor(groups.indexOf(q)/6);show('trends')},'gold');btn('Real life',X+1,y+276,84,25,()=>openRed(q.kind),'gold')
 }
+// What a release does, shown on the graph of its own kind. Opened after a release, and from the help book for the kind helped last.
+let liftID='';
+function openLift(k){let q=groupFor(k||'')||groups.filter(q=>state.reserve?.homes[q.kind]).sort((a,b)=>storyEvents(b).at(-1).at-storyEvents(a).at(-1).at)[0];if(!q)return state.reserve?show('trends'):notify('Release an adult first');liftID=q.id;show('lifted')}
+function liftView(){
+ let q=groups.find(a=>a.id===liftID);if(!q||!state.reserve)return dismiss();
+ let n=now(),y=modalBox(338,'You are helping!'),x=X-85,to=n+30*DAY,from=min(storyFrom(q)-6*DAY,n-12*DAY),gx=X-84,gy=y+27,w=168,h=92,who=plural(callKind(q.kind),2),key=(u,v,name,draw)=>{draw(u,v);txt(name,u+15,v-3,'b','left')};
+ textBlock('Every one you release lifts the '+who+' in your story.',X,y,164,'b');
+ frame(gx-1,gy-1,w+2,h+3,'w','d','g',1);let {px,up,line}=popGraph(q,gx,gy,w,h,[from,to],true),u=px(n);
+ // Everything after today has not happened yet, so it is pale.
+ alpha(.45,()=>rect(u+1,gy,gx+w-u-1,h,'w'));for(let i=0;i<h;i+=4)rect(u,gy+i,1,2,'b');let v=up(line(n));box(u-3,v-3,7,7,'k',2);box(u-2,v-2,5,5,'y',1);
+ txt(new Date(from).toLocaleDateString('en-GB',{day:'numeric',month:'short'}),gx,y+123,'c','left');txt('Today',clamp(u,X-30,X+30),y+123,'b');txt('In a month',gx+w,y+123,'c','right');
+ frame(x,y+136,170,42,'w','d','g');key(x+9,y+146,'With you',(a,b)=>rect(a,b,11,2,'j'));key(x+87,y+146,'Without you',(a,b)=>{for(let i=0;i<3;i++)rect(a+i*4,b,3,1,'A')});key(x+9,y+165,'A release',(a,b)=>popMark(a+5,b,false));key(x+87,y+165,'Today',(a,b)=>{box(a+2,b-3,7,7,'k',2);box(a+3,b-2,5,5,'y',1)});
+ textBlock('It keeps going up for weeks, as young ones are born. Come back and watch it change.',X,y+185,164,'b');
+ txt('It is a story, not a real count.',X,y+222,'c');
+ btn('Open the full graph',x,y+236,170,28,()=>openHistory(q),'green','graphIcon');btn('All graphs',x,y+269,84,26,()=>{trendPage=floor(groups.indexOf(q)/6);show('trends')},'gold');btn('Done',X+1,y+269,84,26,()=>hasBack()?goBack():dismiss(),'gold')
+}
 // Good news from the story, four species at a time.
 function betterView(){
  let y=modalBox(105+better.length*46,'Good news!'),pay=better.reduce((n,a)=>n+(a[2]-a[1])*STORYPAY,0);txt('In your story, thanks to you:',X,y+1,'c');

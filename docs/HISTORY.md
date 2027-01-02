@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 117 · Critter calls, and no hurry to say goodbye
+
+Critter calls, the first of four ideas agreed with the user, with four things the user asked for along the way.
+
+- **Calls.** `src/calls.js` holds 21 calls as short scores played by the game's own sound, so nothing was recorded or borrowed. A call is heard from a critter in the tank, a garden bird or a guest at the hide, when that animal would really make it: awake, warm enough, or asleep for the dormouse. A note shows beside the singer, and a tap opens its page with the score, what it means and a button to hear it again. In Watch and at the hide no page opens. Calls are collected in the Field book, open after the introduction, and pay no coins or XP. The old made-up sounds are skipped for an animal that has a real call.
+- **Only the named kind has one.** `voices` is keyed by `idOf`, as a pool frog does not sound like a common frog. Hints say what has to be true. The dart frog and the seahorse make small sounds only, and their pages say so.
+- **Gifts.** `musicbox` for 4 calls and `gramophone` for 12.
+- **Nobody has to go.** The user did not want a critter to be sent back to the wild. `growOld` only marks `farewell`, and nothing retires by itself any more, at home or away. A page comes once (`letgo`, `readyNewsView`) to say it may go now, and how. `p.stays` is set by Let it stay, and quietens every reminder (`freeToGo`).
+- **What a release does.** `liftView` shows the line with and without the player's releases, to a month ahead, from the release page and the help book. It says that it is a story and not a real count.
+- **Sleepers.** `startGame` opens no game with somebody asleep. Without more, a player who only comes in the evening would lose those coins, so Forage pays what a game would while the critter sleeps, with the same rest and daily limit, and counts for the goal.
+- **First catch.** The page says what it dislikes, and that dislikes will help to choose who comes later on.
+- `phase1170` checks all of it. Phases 8, 10, 201, 320 and 560 no longer expect anybody to leave after three days.
+
+Sources for the calls: Froglife, Wildlife Online and Naturalis (common frog purring croak, toad release call, tree frog heard over a kilometre); Hedgehog Street (courting hedgehogs huff for hours); National Trust, PTES and Wildlife Online (dormouse whistling in its sleep); Ladich, and Frontiers in Zoology 2013 (bullhead knocks); Briffa and others (hermit crab shell rapping); BTO (wood mouse at 30 to 65 kHz); PeerJ 7648 (dyeing dart frog has no advertisement call); Behavioral Ecology and Sociobiology, s00265-011-1268-1 (peacock butterfly hiss); Colson 1998 (seahorse clicks when feeding); RSPB and BTO (robin, song thrush, wren, barn owl); University of Oxford (badger churr). Only facts were used, never recordings or wording.
+
 ## Phase 116.1 · Fewer visitors, and no clock
 
 The user asked for shop visits to be a little less frequent, without a timer for the next one.

@@ -95,7 +95,7 @@ function board(t){
  if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
  if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>m1.under&&!tool?goBelow(t):interact(t),tool?'':'pet');
- if(!build){if(u)wishMark(t,t.mate,u[0],u[1],m2);wishMark(t,p,x,y,m1)}
+ if(!build){if(u)wishMark(t,t.mate,u[0],u[1],m2);wishMark(t,p,x,y,m1);if(u)voiceMark(u[0],u[1],s=>s.p===t.mate);voiceMark(x,y,s=>s.p===p)}
  if(kid&&!build&&!kid.under)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
  }
 

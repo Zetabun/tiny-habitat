@@ -88,7 +88,7 @@ function run(){
  every(()=>{let t=mossy();wood();for(let k of [sprite,drake]){for(let set of [()=>{delete state.tales;t.tale={}},()=>{t.tale={[sprite]:2*DAY+23*HR,[drake]:HR};t.chores=[{i:16,name:'Mould',at:clock}]},()=>{state.tales={[k]:{out:clock,n:0}}},()=>{discover(k);state.tales[k].n=3}]){set();openTales(k);layout();show('wild');layout()}followTrail(k);for(trailStep=0;trailStep<3;trailStep++)for(let d of [0,.4,2]){trailAt=T-d;layout()}trailStep=0;dismiss();state.wild.carrier=[];quiet()}
  state.known=kinds.slice();for(let k of kinds.slice(17,20)){for(let p of ['detail']){detail=k;show(p);layout()}openRed(k,'status');layout();dismiss()}for(bookPage=0;bookPage<4;bookPage++){tab=0;show('book');layout()}bookPage=0;show('changes');layout();dismiss()});
  // Mini-games for the three newcomers start and draw.
- for(let k of kinds.slice(17,20)){let t=resident(k);t.pet.fun=30;dismiss();startGame('sport');assert(game,k);for(let i=0;i<40;i++){T+=.2;draw()}game=null;dismiss();ok()}
+ for(let k of kinds.slice(17,20)){let t=resident(k);t.pet.fun=30;t.pet.feeds=0;dismiss();startGame('sport');assert(game,k);for(let i=0;i<40;i++){T+=.2;draw()}game=null;dismiss();ok()}
  console.log('Every size and the new games passed');
  // For the cold start above: two days and 23 hours already kept, and the shop shut for five hours.
  {let t=mossy();wood();t.tale={[sprite]:3*DAY-HR};t.last=clock;globalThis.closed=JSON.stringify(state)}

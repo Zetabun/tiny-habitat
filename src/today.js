@@ -19,7 +19,7 @@ function boardRows(){
  for(let k of ['Too warm','Too cold','Cloudy','Habitat']){let a=first(a=>a.k===k);if(a){add(k==='Habitat'?'try':'need',a.k==='Cloudy'?'drop':a.k==='Habitat'?'leaf':'temp',petName(a.t.pet)+homeLines[a.k]+'.',atTank(a.i,()=>/^Too/.test(a.k)?openTemp():a.k==='Cloudy'?0:show('fit')));break}}
  let mess=tanks.filter(a=>dueJobs(a.t).length&&!a.t.egg);if(mess.length){let c=mess.reduce((s,a)=>s+dueJobs(a.t).length,0),v=mess.length;add('need','brush',c+(c>1?' things':' thing')+' to tidy up in '+(v>1?v+' tanks':petName(mess[0].t.pet||{name:'one tank'})+(mess[0].t.pet?'\'s tank':''))+'.',atTank(mess[0].i))}
  // Things that wait, and never spoil.
- let bye=first(a=>a.k==='Goodbye');if(bye){let p=residents(bye.t).find(a=>a.farewell);add('wait','leaf',petName(p)+' is ready to go back to the wild.',atTank(bye.i,()=>{if(leadShoal(bye.t,p))show('farewell')}))}
+ let bye=first(a=>a.k==='Goodbye');if(bye){let p=residents(bye.t).find(freeToGo);add('wait','leaf',petName(p)+' may go back to the wild, or stay.',atTank(bye.i,()=>{if(leadShoal(bye.t,p))show('farewell')}))}
  let named=first(a=>a.k==='New'&&a.t.pet&&!a.t.pet.name);if(named)add('wait','heart','Your new '+lowName(kindOf(named.t.pet))+' needs a name.',atTank(named.i,()=>show('pet')));
  let baby=state.tanks.find(b=>b.young?.fresh)?.young||carried().find(a=>a.fresh);if(baby)add('wait','heart','A baby '+lowName(baby.kind)+' has hatched!',()=>meetBaby(baby));
  if(tripBack()&&open('Map'))add('wait','travelCrate','Juniper is back with somebody new!',openTrips);

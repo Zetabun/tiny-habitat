@@ -27,7 +27,7 @@ function shareCare(t,m,k,fill=100){
 // Nobody can be fed by hand while it sleeps. A newcomer still wakes for its first meal, and so does anyone hungry enough to be close to leaving.
 function napping(p){return !!p&&sleepAt(p,now())&&(p.feeds||0)>0&&!leaving(p)}
 function dozing(t){let list=residents(t);return list.length>0&&list.every(napping)}
-function napNote(t){return 'Shh! '+(mates(t).length?'They sleep':petName(t.pet)+' sleeps')+' until '+wakeHour(t.pet)}
+function napNote(t,p){return 'Shh! '+(!p&&mates(t).length?'They sleep':petName(p||t.pet)+' sleeps')+' until '+wakeHour(t.pet)}
 // Food and water can be left out for a sleeper. It is eaten at the first waking moment, in ageing time, so it works while the game is closed.
 // plate holds how full the food and the water will leave it. Without one, both are a full helping.
 function leaveBreakfast(t,plate){
@@ -202,7 +202,7 @@ function careView(){
  else textBlock('When a critter moves in, you can feed it and play here.',X,y+20,146);
  ['food','drink','play','brush'].forEach((k,i)=>{
  let x=X-84+i%2*85,v=y+84+floor(i/2)*43;
- let rest=i<2&&dozing(t),meal=rest&&!i;
+ let rest=i<2&&dozing(t)||i===2&&napping(p),meal=rest&&!i;
  btn(meal?'Breakfast':['Feed',t.water?'Water':'Drink','Play','Clean'][i],x,v,82,38,()=>{if(i===1&&t.water)return openWaterTank();if(i<3&&!p)return notify('No resident yet');if(i===3&&!t.chores.length)return notify('All tidy!');if(i<3&&!p.name)return show('pet');if(!i)return openFeed(t);if(k==='play')return startGame('sport');if(rest)return notify(napNote(t));if(k==='drink'&&!thirsty(t))return notify('Not thirsty');task=i===3?t.chores[0]:null;tool=k;dismiss()},meal&&!t.breakfast?'green':t.water&&i===1?'gold':!p&&i<3||rest?'off':'gold',['food','drop','heart','brush'][i]);
  if(meal&&t.breakfast)spr('tick',x+72,v+8);
  if(i===1&&(t.water||p?.name&&!rest))txt(drinkNote(t),x+41,v+27,'c')

@@ -67,9 +67,9 @@ const activities=[
 function explore(){
  let t=tank(),p=t.pet,cam=camOpen(),go=tripsOpen(),row=cam||go,y=modalBox(row?310:286,'Explore');
  txt(p?.name||bayName(),X,y+2,'j');
- txt(p?.name?profileOf(p.kind).game+'  /  '+(playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
+ txt(p?.name?(napping(p)?playRest(p)?'Asleep':'Asleep until '+wakeHour(p):profileOf(p.kind).game)+'  /  '+(napping(p)?playRest(p)||'Forage for coins':playRest(p)||'Win for coins'):'Find someone to live here.',X,y+15,'c');
  activities.forEach(([name,id,type],i)=>{
- let w=84,x=X-85+i%2*86,v=y+32+floor(i/2)*54,locked=i>0&&!p?.name,nap=type==='feed'&&dozing(t);
+ let w=84,x=X-85+i%2*86,v=y+32+floor(i/2)*54,locked=i>0&&!p?.name,nap=type==='feed'&&dozing(t)||type==='sport'&&napping(p);
  frame(x,v,w,51,locked||nap?'D':'w','d','g');spr(locked?'lock':id,x+w/2,v+17,2);txt(nap?'Asleep':name,x+w/2,v+36,'b');
  hit(name,x,v,w,51,()=>{if(locked)return notify('Name a resident first');startGame(type)});
  if(type==='sport'&&!locked&&menuShut('Counter'))callMark(x+w-6,v-4)
@@ -98,7 +98,7 @@ const hidey=t=>t.water&&t.salt?['seashelf','rock','wrack','barnacles','riverston
 function startGame(mode){
  let t=tank(),p=t.pet;
  if(mode==='search'&&!t.cells.some(a=>hidey(t).includes(a.o)))return notify(t.salt&&t.water?'Add rock shelves, rocks or wrack':t.water?'Add den stones, rocks or pondweed':'Add rocks, logs, twigs or leaves');
- if(mode==='feed'&&dozing(t))return notify(napNote(t));
+ if(mode==='feed'&&dozing(t)||mode!=='search'&&mode!=='photo'&&mode!=='feed'&&napping(p))return notify(napNote(t,p));
  let meal=mode==='feed'?hungry(t)&&handMeal(t):null;
  if(mode==='feed'&&!meal){let full=!hungry(t),bait=mealRows(t).some(a=>a.bait);if(!full&&bait&&!menuShut('Bait'))openJars();else if(!full&&!bait)show('feed');return notify(handHint(t))}
  if(mode==='sport')mode=profileOf(p.kind).style;
@@ -110,6 +110,7 @@ function rollRound(){
 }
 function leaveGame(){game=null;tool='';hover=-1;down=null}
 // A game with a critter pays once every three hours, and five times a day in all. Playing for fun has no limit.
+// Nobody plays with a sleeper. Foraging quietly around it pays and counts just the same, so an evening in the shop earns as much as a day.
 const PLAYWAIT=3*HR,PLAYS=5;
 function playRest(p,day=ledger()){let ms=untilNext(p.playPaid,PLAYWAIT);return day.plays>=PLAYS?'Coins again tomorrow':ms?'Coins again in '+timeToGrow(ms/HR):''}
 function winGame(g){
@@ -126,7 +127,7 @@ function winGame(g){
  }else{
  care(t,'play');let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n}msg=n?'Great play!  +'+n+' coins':'Great play! That was just for fun.';progress('games');wishAct('play',p,t)
  }
- if(kind==='search')progress('finds');
+ if(kind==='search'){progress('finds');if(napping(p)){let n=playRest(p,day)?0:2+g.seed%3;if(n){day.plays++;p.playPaid=floor(now());state.coins+=n;msg+='  +'+n+' coins'}progress('games')}}
  g.result=msg;until=0;fx('win');save()
 }
 function pointGame(g,x,y,n){
@@ -241,7 +242,7 @@ function goalsView(){
  if(i===0||i===3)txt((i?'This week':'Today')+', '+xpFor.goal[0]+' XP each',X,v-11,'c');
  frame(X-86,v,172,35,'w','d','h');txt(title,X-79,v+6,'b','left');txt(min(n,goal)+'/'+goal+'   +'+pay+' coins',X-79,v+19,'c','left');
  btn(paid?'Paid':'Claim',X+32,v+5,49,24,()=>{
- if(n<goal||b.paid.includes(id))return notify(paid?'Already collected':'Keep going!');
+ if(n<goal||b.paid.includes(id))return notify(paid?'Already collected':id==='games'&&state.tanks.some(t=>t.pet?.name)&&state.tanks.every(t=>!t.pet?.name||napping(t.pet))?'All asleep. Forage counts as well':'Keep going!');
  b.paid.push(id);gain('goal');state.coins+=pay;fx('win');save()
  },!paid&&n>=goal?'green':'off')
  });

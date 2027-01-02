@@ -36,7 +36,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  console.log('Mystery species passed');
  // ---- Age shows in words only, from young to the goodbye.
  {let t=resident('Frog'),p=t.pet,seen=new Set;for(let d=0;d<=p.life+1;d++){p.born=clock-d*DAY;p.farewell=undefined;delete p.farewell;let s=lifeLine(p,clock);assert(s&&!/\d/.test(s),s);seen.add(s);profileTab=1;show('pet');assert(!/days? left|days before it goes/.test(look()));layout()}
- assert.equal(seen.size,4,[...seen].join());p.farewell=clock;show('farewell');let s=look();assert(s.includes('a little longer for you')&&!/another \d/.test(s));p.farewell=clock-2.5*DAY;assert(sees('before long'));layout();dismiss()}
+ assert.equal(seen.size,4,[...seen].join());p.farewell=clock;show('farewell');let s=look();assert(s.includes('as long as')&&!/another \d/.test(s));p.farewell=clock-25*DAY;assert(sees('as long as'));layout();dismiss()}
  console.log('Hidden lifespans passed');
  // ---- Critters are smaller, with even pixels at every size of canvas.
  {let t=resident('Frog'),art=petSprite,sizes=[];petSprite=(p,x,y,s,...a)=>{if(p===t.pet&&!panel)sizes.push([s,grain,fineness,eye?.s||1]);return art(p,x,y,s,...a)};

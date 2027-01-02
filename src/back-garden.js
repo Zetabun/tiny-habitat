@@ -157,7 +157,7 @@ function garden(){
  if(k){let i=k==='Song thrush'?g.plots.findIndex(p=>p.n>2):k==='Robin'?max(0,g.plots.findIndex((p,j)=>p.n&&yardPlan[j][p.n-1]==='lift')):guestSpot(k),[x,y]=plotPoint(i),fly=['Bumblebee','Ringlet','Red admiral','Marmalade hoverfly'].includes(k),u=x+(fly?round(sin(T*1.3)*17):-13),v=y-6+(fly?round(cos(T*2.1)*6)-6:abs(sin(T*4))>.93?-2:0);
  if(k==='Song thrush'&&bedsOpen()){u-=9;x-=9;y-=floor(a.ph/2)-13;v=y-6}
  if(k==='Song thrush'){oval(x-3,y+3,8,4,'k');oval(x-3,y+2,7,3,'B');rect(x-7,y,5,1,'D');dot(x+3,y+4,'d');dot(x+5,y+2,'h')}
- if(!fly)oval(u,v+6,6,2,'#24152f55');spr(yardGuests[k][0],u,v,1,!fly&&floor(T/5)%2===1);if(!g.seen[k]){let q=1+round(abs(sin(T*4))),z=v-13;rect(u-q,z,2*q+1,1,'g');rect(u,z-q,1,2*q+1,'g');dot(u,z,'w')}hit('Look at the '+k.toLowerCase(),u-13,v-13,26,26,()=>meetGuest(k))}
+ if(!fly)oval(u,v+6,6,2,'#24152f55');spr(yardGuests[k][0],u,v,1,!fly&&floor(T/5)%2===1);if(!g.seen[k]){let q=1+round(abs(sin(T*4))),z=v-13;rect(u-q,z,2*q+1,1,'g');rect(u,z-q,1,2*q+1,'g');dot(u,z,'w')}hit('Look at the '+k.toLowerCase(),u-13,v-13,26,26,()=>meetGuest(k));voiceMark(u,v,s=>s.id===k)}
  // What was just gathered hops towards the basket.
  if(yardFly){let f=(T-yardFly.at)/.7;if(f>=1)yardFly=null;else spr(yardFly.k,yardFly.x+(X-70-yardFly.x)*f,yardFly.y+(H-56-yardFly.y)*f-sin(f*Math.PI)*26)}
  let v=H-65;frame(X-93,v,186,21,'c','b','e');

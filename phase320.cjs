@@ -86,7 +86,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
   assert(!pickUp(t,t.pet));moveOut(t,t.pet);assert(toast.includes('room for the baby too'));assert(t.pet&&t.young);setFree(carried()[0]);assert(pickUp(t,t.pet));assert(!t.pet&&!t.young);assert(carried().includes(b)&&carried().length===CARRIER);ok()}
  // ---- Nor can the last parent go home to the wild without a place for its baby.
  {let t=house();hatch(t);let b=t.young,p=t.pet;t.mate.farewell=p.farewell=clock;for(let i=0;i<CARRIER;i++)caughtOne('Frog');releaseResident(t,p);assert(t.young===b&&t.pet!==p);p=t.pet;dismiss();releaseResident(t,p);assert(t.pet===p&&toast.includes('room for the baby'));
-  p.life=1;p.farewell=clock-FAREWELL-1;clock+=HR;advance(t,clock);assert(t.pet===p,'It waits for as long as it takes');setFree(carried()[0]);clock+=HR;advance(t,clock);assert(!t.pet&&!t.young&&carried().at(-1)===b);ok()}
+  p.life=1;p.farewell=clock-9*DAY;clock+=HR;advance(t,clock);assert(t.pet===p,'It waits for as long as it takes');setFree(carried()[0]);clock+=HR;advance(t,clock);assert(t.pet===p);releaseResident(t,p);dismiss();assert(!t.pet&&!t.young&&carried().at(-1)===b);ok()}
  // ---- Parents who have moved apart, a second egg, and eggs from before families.
  {let t=house(),e=egg(t);let m=t.mate;pickUp(t,m);clock+=1000;advanceIncubator(clock);assert(!t.young&&carried().at(-1).hatched&&carried().at(-1).held);ok();
   t=house();hatch(t);let b=t.young;hatch(t);assert(t.young===b);assert.equal(carried().length,1,'A second baby goes to the carrier');ok();

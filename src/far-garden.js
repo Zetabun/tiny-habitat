@@ -215,7 +215,7 @@ function farLife(){
  let g=state.yard,[icon]=yardGuests[k];if(z>1){oval(x,y+16,10,3,'#24152f55')}else if(callers[k]?stands:!['Southern hawker','Blackbird','Red mason bee','Seven-spot ladybird','Elephant hawk-moth'].includes(k))oval(x,y+6,6,2,'#24152f55');
  spr(icon,x,y-(z>1?3:0),z,flip);if(k==='Southern hawker'&&!still&&floor(T*20)%2)alpha(.5,()=>{rect(x-8,y-3,5,1,'w');rect(x+4,y-3,5,1,'w')});
  if(!g.seen[k]){let q=1+round(abs(sin(T*4))),v=y-(z>1?25:14);rect(x-q,v,2*q+1,1,'g');rect(x,v-q,1,2*q+1,'g');dot(x,v,'w')}
- hit('Look at the '+k.toLowerCase(),x-13*z,y-13*z,26*z,26*z,()=>meetGuest(k))
+ hit('Look at the '+k.toLowerCase(),x-13*z,y-13*z,26*z,26*z,()=>meetGuest(k));voiceMark(x,y,s=>s.id===k)
 }
 function yardSky(from){
  weatherOver(0,from,W,H-43-from,weatherAt(),H-60);let phase=clockPhase();

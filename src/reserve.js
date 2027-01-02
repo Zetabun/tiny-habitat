@@ -118,12 +118,13 @@ function letGoView(){
 }
 function releasedView(){
  let a=lastRelease;if(!a)return openReserve();
- let q=pins.find(b=>b.id===(a.rare||a.id)),y=modalBox(278,'Welcome home!');reserveScene(y,a,a.start);
+ let q=pins.find(b=>b.id===(a.rare||a.id)),y=modalBox(groupFor(idOf(a.p))?307:278,'Welcome home!'),graph=groupFor(idOf(a.p))?29:0;reserveScene(y,a,a.start);
  txt(a.name+' is settling in.',X,y+114,'j');txt('Keepsake saved  /  +60 coins',X,y+128,'c');
- if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! The warden has pinned nine notices for you.':'The warden will send you a picture now and then.',X,y+147,156,'b');
+ if(q)popMeter(q,y+146);else textBlock(a.first?'The nature reserve is open! Nine notices are waiting for you.':'The warden will send you a picture now and then.',X,y+147,156,'b');
  let news=state.reserve.news.length+(state.reserve.ups?.length||0);
  btn(news?'See the good news!':'Visit the reserve',X-85,y+176,170,30,visitReserve,'green',news?'heart':'leaf');
- btn('Old friends',X-85,y+211,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211,84,25,dismiss,'gold')
+ if(graph)btn('How did that help?',X-85,y+211,170,25,()=>openLift(idOf(a.p)),'gold','graphIcon');
+ btn('Old friends',X-85,y+211+graph,84,25,()=>{friendPage=0;show('friends')},'gold','heart');btn('Done',X+1,y+211+graph,84,25,dismiss,'gold')
 }
 function restoredView(){
  let q=pins.find(a=>a.id===doneID),y=modalBox(288,q.title);reserveScene(y);

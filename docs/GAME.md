@@ -8,13 +8,13 @@ Tiny Habitat is a portrait-first pixel art pet game. Start in a small pet shop b
 
 Keep the build and care loop appealing as species are added. Reveal features gradually, and explain each one when it opens. Show what changed in the tank, the supplies, the field book or the shop. Keep the starter path affordable and allow experimentation. Nobody moves into a tank uninvited. There is no death. A resident can go exploring after 72 hours without food or water, and can be called home. At the end of a full life it returns to the wild and keeps a page in Old friends.
 
-## What is in it (1.16.1)
+## What is in it (1.17.0)
 
 - **45 species:** 24 on land, 7 freshwater fish, 6 from rock pools and 8 from far places. 17 of them come in four real kinds. Any of them can be Moonlit.
 - **Places:** the Forest, Wetland, Orchard, Heather hill, Rocky shore and Old Wood, the River and the Lake. Juniper travels to the rainforest and the desert. Critters from there were born in care and never come from the wild.
 - **Home:** six bays, large tanks, water and seawater tanks, the Sun shelf, living terrariums, burrows, sets, toys, gravel colours and decorations.
 - **Outside the tanks:** the counter and its visitors, the shop floor, the Back Garden with its far end and crows, the nature reserve, the hide and its ten wild animals.
-- **Things to follow:** XP and 12 ranks, the Today board, cards, the Field book, the year album, photo challenges, open days, surveys, Nature Weeks, wishes and news from the wild.
+- **Things to follow:** XP and 12 ranks, the Today board, cards, the Field book, the year album, 21 animal calls to collect, photo challenges, open days, surveys, Nature Weeks, wishes and news from the wild.
 - **Extras:** pairs and families, the incubator, helpers, the Critter Cam, and Watch, which can be left on for hours. Tell us, in Settings, makes a report for the makers.
 
 The help book in the game (`helpBook`) has a line for every one of these, and is the quickest way to learn how something works. The table in `AGENTS.md` leads to the code.
@@ -24,7 +24,8 @@ The help book in the game (`helpBook`) has a line for every one of these, and is
 - Begin with 100 coins. The player picks one of three starts: woodland, meadow or stream. See `firstStarts`. Later tanks cost 20 coins. Spread ground, then place objects and water on the 8 by 8 grid, or 12 by 10 once a tank is enlarged. Each cell has ground and an object layer. A pond occupies a 2 by 2 footprint. Full build refunds and undo are available before the first resident. Packing and selling later returns a partial value.
 - Catch a critter first, then build what it needs. The hints walk through every need of the critter in the carrier. A new species or kind pays 25 coins. See `species`, `stats`, `eggFits`, `homeStep` and `settle` for the actual rules.
 - Tap the resident for its needs, name and bond. Care offers feeding, drinking, play and cleaning. Food and water are the player's own. Scraps and a sip are free. Clean and open Bays to finish the tutorial. Book → Guide offers a separate practice game.
-- Every tank runs in real time and catches up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time, and night critters the other way round. Weather and season decide who comes to traps.
+- Every tank runs in real time and catches up on return. Need loss depends on waking hours. Most residents sleep from 9 pm to 9 am local time, and night critters the other way round. Weather and season decide who comes to traps. Nobody is fed or played with while asleep, and Forage pays instead.
+- A grown critter may go back to the wild once its time with the player is full, and never goes by itself. The player picks the day, or lets it stay. A release lifts its kind on the graph.
 - Chores are driven by conditions in each tank. Each has its own gesture and marker, and pays once. Three scraps yield plant food after four hours.
 - Growth goes from Baby to Young to Juvenile to Adult. Settled in requires 24 comfortable hours and pays 30 coins. Bay 2 costs 150 coins plus the tank. Later bays ask for species found, never for days. See `bayGoal` and `bayCosts`.
 - Keep the continuous wooden shelf with lights, nameplates, miniature live tanks, supplies in empty spaces and alerts. Every view uses the same resident and habitat state.

@@ -67,7 +67,7 @@ function guideStep(t,c){
  if(!p&&!t.plan&&dueJobs(t).length)return [chores[dueJobs(t)[0].name][0]+' at the yellow marker for coins.',clean];
  if(p){
  if(!p.name)return ['Your critter has moved in! Tap to give it a name.',()=>show('pet')];
- let old=residents(t).find(a=>a.farewell);if(old)return [petName(old)+' is ready to return to the wild. Tap here to say goodbye.',()=>{if(leadShoal(t,old))show('farewell')}];
+ let old=residents(t).find(freeToGo);if(old)return [petName(old)+' can go back to the wild now, or stay with you. Tap here to choose.',()=>{if(leadShoal(t,old))show('farewell')}];
  let coin=coinHint(t);if(coin)return coin;
  if(!p.feeds&&state.guide)return ['Tap Care and feed '+p.name+' its first meal. This one is free.',care];
  if(t.step===7&&state.guide)return ['Tap Bays to see the whole shop and your next expansion.',bays];
@@ -75,7 +75,7 @@ function guideStep(t,c){
  if(!napping(q)&&q.drink<25&&q.drink<=q.food)return [petName(q)+' needs water. Open Care for a drink.',care];
  if(!napping(q)&&q.food<25)return [petName(q)+' needs food. Open Care for a meal.',care];
  if(sulking(q)&&!sleepAt(q,now()))return [petName(q)+' is sulking. Tap here for a quick game to win it over.',()=>startGame('sport')];
- if(q.fun<25)return [petName(q)+' wants to play. Tap here for a game.',()=>startGame('sport')];
+ if(q.fun<25&&!napping(q))return [petName(q)+' wants to play. Tap here for a game.',()=>startGame('sport')];
  if(dueJobs(t).length)return [t.step===6?p.name+' left a dropping. Tap the yellow marker to scoop it up and earn coins.':chores[dueJobs(t)[0].name][0]+' at the yellow marker to earn coins.',clean];
  if(tempOff(p.kind,c,p)&&thermoOpen(t)&&bayFit(t,c).hot)return [petName(p)+' is '+(tempOff(p.kind,c,p)>0?'too warm':'too cold')+' at '+c.deg+'°C. Tap here to put it right.',openTemp];
  if(!homeFits(p.kind,c,p))return [bayFit(t,c).rows[0].tip,()=>show('fit')];

@@ -94,7 +94,7 @@ function run(){
  console.log('Front page passed');
  // ---- Games: coins once every three hours for each critter, five a day in all, and no end to playing for fun.
  {let t=resident('Frog');t.pet.name='Fern';let win=()=>{let g={mode:'sport',t,seed:7},was=state.coins;t.pet.gifts=3;t.pet.giftDay=dateKey(clock);game=g;winGame(g);game=null;panel=tool='';return state.coins-was};
- clock=new Date(2026,11,26,0,5).getTime();state.dayBook=null;t.pet.playPaid=undefined;assert(win()>=2);for(let i=0;i<50;i++)assert.equal(win(),0,'paid twice');assert(playRest(t.pet).includes('Coins again in'));show('explore');every(layout);assert(sees('Coins again in'));
+ clock=new Date(2026,11,26,0,5).getTime();state.dayBook=null;t.pet.playPaid=undefined;assert(win()>=2);for(let i=0;i<50;i++)assert.equal(win(),0,'paid twice');assert(playRest(t.pet).includes('Coins again in'));t.pet.feeds=0;show('explore');every(layout);assert(sees('Coins again in'));
  clock+=3*HR-1000;assert.equal(win(),0);clock+=1000;assert(win()>0);for(let i=0;i<6;i++){clock+=3*HR;win()}let paid=ledger().plays;assert(paid<=5);
  clock=new Date(2026,11,27,0,5).getTime();let sum=0;for(let i=0;i<8;i++){t.pet.playPaid=undefined;if(win()>0)sum++}assert.equal(sum,5);assert.equal(playRest(t.pet),'Coins again tomorrow');assert(ledger().counts.games>=8,'fun still counts for goals');
  // A clock set back never locks a critter out, and saves keep the time.

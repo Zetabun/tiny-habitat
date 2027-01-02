@@ -114,7 +114,7 @@ function outdoors(){
  }
  if(T>=nextCall){
  nextCall=T+7+Math.random()*13;
- if(k&&!sleepAt(t.pet,now()))fx(k)
+ if(k&&!singing&&!sleepAt(t.pet,now())&&!(callsOpen()&&voices[idOf(t.pet)]))fx(k)
  }
 }
 

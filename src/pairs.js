@@ -44,11 +44,12 @@ function setFree(p){
  let bag=carried(),i=bag.indexOf(p);if(i<0)return false;
  bag.splice(i,1);if(p.name)remind(p,now());leaveTree(p,now());state.coins+=freeFee(p);save();return true
 }
-// Nobody dies. At the end of a long life a critter waits three days for a goodbye, then goes home by itself.
+// Nobody dies, and nobody leaves by itself after a long life. farewell is when it was first free to go. stays is when the player said that
+// it may stay, which ends the reminders. It can still go at any time, from Profile, Bond and release.
+const freeToGo=p=>!!p?.farewell&&!p.stays;
 function growOld(t,p,n){
  if(lifeLeft(p,n)>0)return;
- if(!p.farewell){p.farewell=floor(n);thought(p,n,'I have had a wonderful life here. The wild is calling.','leaf');historyEvent(t,n,'leaf',(p.name||p.kind)+' is ready to return to the wild.')}
- else if(n-p.farewell>=FAREWELL)retire(t,p,floor(n))
+ if(!p.farewell){p.farewell=floor(n);thought(p,n,'I have had a wonderful life here. I can go or stay.','leaf');historyEvent(t,n,'leaf',(p.name||p.kind)+' may return to the wild whenever you like.')}
 }
 const grown=(p,n)=>stage(p,n)==='Adult';
 // What a pair needs, in the order shown to the player.
@@ -243,13 +244,22 @@ function moveOut(t,p){
 }
 function farewellView(){
  let t=tank(),p=t?.pet;if(!p?.farewell)return dismiss();
- let y=modalBox(317,'Time to go home'),n=now(),days=max(0,floor((n-p.born)/DAY)),wait=max(0,p.farewell+FAREWELL-n);
+ let y=modalBox(317,'Ready when you are'),n=now(),days=max(0,floor((n-p.born)/DAY));
  forestBanner(y,0,null);petSprite(p,X-26+round(sin(T*.5)*10),y+62-abs(round(sin(T*3)*2)),2,false,{},false);
- textBlock((p.name||p.kind)+' has had a long, happy life here. The wild is calling, but you will get pictures of its new home.',X,y+92,160,'b');
+ textBlock((p.name||p.kind)+' has had a long, happy life here. It can go back to the wild, or stay with you for as long as you like.',X,y+92,160,'b');
  frame(X-85,y+130,170,58,'w','d','g');txt(days+(days===1?' day':' days')+' together  /  '+(p.feeds+(p.grazed||0))+' meals',X,y+138,'j');txt(bondLevel(p.bond)+'  /  '+p.awards.length+(p.awards.length===1?' ribbon':' ribbons'),X,y+152,'b');txt('Leaves a '+(relics[p.kind]||'Leaf print').toLowerCase()+' and 60 coins',X,y+168,'c');
- txt(wait<DAY?'It will be on its way before long':'It will stay a little longer for you',X,y+197,'c');
+ txt('Later: Profile, then Bond and release',X,y+197,'c');
  btn('Say goodbye',X-85,y+213,170,31,()=>{let q=noticeFor(p.kind);if(q&&!noticeDone(q)&&!countsFor(t,p))return show('letgo');releaseResident(t,p)},'green','leaf');
- btn('A little longer',X-85,y+249,170,25,dismiss,'gold')
+ btn('Let it stay',X-85,y+249,170,25,()=>{p.stays=floor(now());save();dismiss();notify(petName(p)+' is happy to stay')},'gold','heart')
+}
+// The first time that anybody is free to go. Nobody has to, so this says what it does and where to find it.
+const someoneFree=(n=now())=>state.tanks.flatMap((t,i)=>t.gone?[]:residents(t).filter(p=>p.name&&!leaving(p)&&canLeave(p,n)).map(p=>({t,i,p})))[0],goReady=()=>settledIn()&&!practice&&!state.friends?.length&&!!someoneFree();
+function readyNewsView(){
+ let a=someoneFree(),who=a?petName(a.p):'A grown critter',y=modalBox(330,within(who+' is all grown up','All grown up',138)),x=X-85;
+ forestBanner(y,0,null);if(a)petSprite(a.p,X-26+round(sin(stillT()*.5)*10),y+62,2,false,{},false);
+ textBlock('You can now return it to the wild, whenever you are ready. Or keep it for as long as you like.',X,y+91,164,'b');
+ helpRows(y+127,[['leaf','How to do it','Open Profile, tap Bond and release, then Release.'],['gem','It leaves a gift','A keepsake, 60 coins and a place for somebody new.'],['graphIcon','It helps its kind','See how they do over time, on a graph at the reserve.']]);
+ btn(a?'Show me where':'Done',x,y+261,98,28,()=>{if(!a)return dismiss();state.current=a.i;scene='home';if(leadShoal(a.t,a.p))show('diary')},'green','leaf');btn('Not now',x+100,y+261,70,28,()=>hasBack()?goBack():dismiss(),'gold')
 }
 // ---------- The nature reserve. Six corners of one landscape recover as their notices fill.
 let noticeID='frog',redID='Frog',redFrom='',doneID='frog';

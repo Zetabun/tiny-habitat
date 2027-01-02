@@ -171,7 +171,8 @@ function fieldBook(){
  kinds.slice(bookPage*6,bookPage*6+6).forEach((k,i)=>{let x=X-85+86*(i%2),v=y+44+floor(i/2)*62,seen=state.known.includes(k);
  frame(x,v,84,59,'w','d','g');spr(k,x+42,v+21,2,false,seen?{...tints[k],...palette(state.log?.[k]&&kinOf(k).coat)}:Object.fromEntries(keys(P).map(c=>[c,'b'])));txt(seen?k:'???',x+42,v+43,'b');if(seen)redBadge(k,x+64,v+3);if(seen&&breeds[k]){frame(x+3,v+3,21,13,'#fff1b2','e','w',1);txt(sortsFound(k)+'/4',x+13,v+6,'b')}
  hit(k+' hint',x,v,84,59,()=>{detail=k;leafPage=photoIndex=0;show('detail')})});
- btn('Finds',X-85,y+233,53,23,()=>show('finds'),'gold');btn('Colours',X-30,y+233,53,23,()=>{colourPage=0;show('colours')},'gold');btn('Page '+(bookPage+1)+'/'+pages,X+25,y+233,60,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
+ let ears=callsOpen(),[a,b,c]=ears?[38,44,49]:[53,53,60];
+ btn('Finds',X-85,y+233,a,23,()=>show('finds'),'gold');btn('Colours',X-83+a+(ears?-1:0),y+233,b,23,()=>{colourPage=0;show('colours')},'gold');if(ears){btn('Calls',X-1,y+233,36,23,()=>{voicePage=0;show('calls')},'gold');hits.at(-1).label='Calls you have heard';if(state.calls?.news.length)callMark(X+30,y+229)}btn('Page '+(bookPage+1)+'/'+pages,X+85-c,y+233,c,23,()=>bookPage=(bookPage+1)%pages,'green');hits.at(-1).label='More species';
  btn('Old friends   ×'+(state.friends?.length||0),X-85,y+258,98,22,()=>{friendPage=0;show('friends')},'gold','heart');btn('Moonlit',X+15,y+258,70,22,()=>openAlbum(),'dark','moon');hits.at(-1).label='Moonlit album';
  let year=introOpen('year');if(year){btn('My year',X-85,y+283,state.weeks?.theme?84:170,22,()=>openYear(),'green','camera');hits.at(-1).label='Year in the wild'}
  if(state.weeks?.theme){let n=keys(state.weeks.stamps).length;btn((year?'Stamps   ':'Nature Week stamps   ')+n+'/'+themeKeys.length,year?X+1:X-85,y+283,year?84:170,22,()=>openStamps(),'green');hits.at(-1).label='Nature Week stamps'}
@@ -227,7 +228,7 @@ function residentSheet(t,p){
  txt(k,X-80,v,'b','left');rect(X-36,v,87,8,'b');rect(X-35,v+1,85,6,'p');rect(X-35,v+1,round(.85*f),6,colour);txt(f+'%',X+79,v,'b','right')
  });
  spr('heart',X-73,y+219);txt(bondLevel(p.bond)+'   '+p.bond+'/100',X+3,y+215,'j');
- if(p.farewell){txt('Ready to return to the wild.',X,y+231,'r');hit('Say goodbye',X-85,y+226,170,20,()=>show('farewell'))}
+ if(p.farewell){txt('Free to go to the wild, or to stay.',X,y+231,'j');hit('Say goodbye',X-85,y+226,170,20,()=>show('farewell'))}
  else if(leaving(p))txt('May leave in '+leaveTime(p)+'. Please help!',X,y+231,'r');
  else txt(sulking(p)?'Sulking. A quick game wins it over.':p.trait==='Curious'?'Drag a finger across the glass.':p.trait==='Timid'&&(p.bond>=8||p.mind.trust>=50)?'Now trusts you at the glass.':traits[p.trait][1],X,y+231,'c')
  }else if(profileTab===3){mindTab(t,p,y)}else if(profileTab===4){

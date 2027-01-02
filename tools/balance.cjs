@@ -99,7 +99,7 @@ function play(){
  track('supplies',()=>top(t,p.kind));if(t.water){if(t.soiling>40)track('supplies',()=>{if(!left(t,'water'))buy(t,'water');if(changeWater(t))count['water changes']++});if(!t.filter&&state.coins>300)track('water tanks',()=>{if(buyFilter(t))mark('first filter')})}
  real=careAward;careAward=(q,id,c)=>track('ribbons',()=>real(q,id,c));
  let c=state.coins,r=flow.ribbons||0;if(typeof giveMeal==='function'){let id=hungry(t)&&bestMeal(t),low=min(t.pet.food,t.mate?.food??100);if(id&&!(dozing(t)&&t.breakfast)){if(giveMeal(t,id))count[id==='scraps'?'meals of scraps':'meals from the tank']++}else if(low<25&&!t.breakfast)count['nothing to give']++;if(!dozing(t)&&thirsty(t)){let f=drinkFrom(t);if(giveDrink(t))count[f==='sip'?'sips':f==='pour'?'drinks from the barrel':'drinks from the tank']++}}else{care(t,'food');care(t,'drink');if(typeof leaveBreakfast==='function')leaveBreakfast(t)}let day=ledger();
- for(let g=0;g<(n?1:opt.games);g++){game={mode:'sport',t,seed:floor(Math.random()*1000)};winGame(game);game=null;clock+=61000}
+ for(let g=0;g<(n?1:opt.games);g++){game={mode:napping(t.pet)?'search':'sport',t,seed:floor(Math.random()*1000)};winGame(game);game=null;clock+=61000}
  careAward=real;flow['gifts and games']=(flow['gifts and games']||0)+state.coins-c-(flow.ribbons||0)+r;
  if(t.brood&&!state.incubator&&state.coins>=cupCosts[0])track('helpers',buyIncubator);if(t.brood&&state.incubator){let i;if(state.incubator.eggs.slice(0,state.incubator.n).includes(null)){let k=t.brood.child.kind;moveEgg(t);dismiss();i=state.incubator.eggs.findIndex(e=>e?.child.kind===k&&!e.wet);let e=state.incubator.eggs[i];if(e)e.dial=eggWarmth[k]}}
  }

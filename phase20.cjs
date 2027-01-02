@@ -75,7 +75,7 @@ function run(){
  if(at===night){assert(acts.has(0)&&acts.has(1));for(let i=1;i<200;i++){followFinger(t,...onScreen([X+100,Y+60]));T+=.05;let m=motion(t);assert(wet(m.x,m.y),'It does not leave the water for a finger')}}
  delete t.mate;for(let h=0;h<30;h++){clock+=HR;for(let i of lake)Object.assign(t.cells[i],{w:6,dry:clock+DAY});t.chores=[];advance(t,clock)}assert(t.pet===p&&p.food>30&&p.drink>60,'It feeds and drinks in its pond');ok();
  for(let k of ['pet','fit','likes','stats'])for(let [w,h] of sizes){innerWidth=w;innerHeight=h;resize();show(k);layout()}innerWidth=390;innerHeight=844;resize();dismiss();
- startGame('sport');draw();assert(sees('wriggle'));leaveGame();
+ t.pet.feeds=0;startGame('sport');draw();assert(sees('wriggle'));leaveGame();
  // Without its pond it still has somewhere to be, and says what is wrong.
  pack(t,20);pack(t,18);for(T=1;T<30;T+=1)draw();assert(!eggFits(t,axo));assert(bayFit(t).rows[0].tip.includes('ponds side by side'))}
  assert.equal(redList[axo][0],'CR');discover(axo);state.ribbons=[];openRed(axo,'status');layout();assert(sees('Critically endangered'));dismiss()}
