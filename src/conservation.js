@@ -282,7 +282,7 @@ function reserveView(){
  for(let j=0;j<q.need;j++){let w=floor(72/q.need);rect(u+6+j*w,v+23,w-1,5,'b');rect(u+7+j*w,v+24,w-3,3,j<popOf(q)?popColours[n]:'D')}
  hit(q.title,u,v,84,31,()=>openNotice(q))
  });
- btn(scene==='valley'?'Back':'Walk',X+1,y+249,84,31,()=>scene==='valley'?dismiss():visitReserve(),'green','leaf');hits.at(-1).label=scene==='valley'?'Back to the reserve':'Walk round the reserve'
+ let both=partyOpen();btn(scene==='valley'?'Back':'Walk',X+1,y+249,both?41:84,31,()=>scene==='valley'?dismiss():visitReserve(),'green',both?'':'leaf');hits.at(-1).label=scene==='valley'?'Back to the reserve':'Walk round the reserve';if(both){btn('Party',X+44,y+249,41,31,openParty,partyHeld()?'gold':'green');hits.at(-1).label='Go to the valley party'}
  }
  if(!r)btn('Map',X-85,y+243,170,27,()=>show('wild'),'green','map')
 }

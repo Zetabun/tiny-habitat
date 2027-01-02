@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.18.0';
+const VERSION='1.19.0';
 const CHANGES=[
+ ['1.19.0', 'The valley party', ['Turn all seven corners of the reserve green, and Ellis will plan a party.', 'Everyone you have helped comes along, and so do the critters you set free.', 'It closes with the names of all who took part, and a little oak for your tanks.', 'Already there? Your invitation is waiting. Nothing ends, your shop stays open.']],
  ['1.18.0', 'Guests from friends', ['Send a friend a ticket, and your critter visits their shop for a day.', 'Got a ticket? Tap its link, or copy the message and tap Paste a ticket.', 'Guests sign your guest book, and you can send a postcard of who they met.', 'Find it under More, Rank, Guests. Your first guest brings a new decoration.']],
  ['1.17.0', 'Listen!', ['Listen! Critters, garden birds and wild guests now call, each with its own real sound.', 'Nobody leaves by itself any more. Let a grown critter go when you are ready, or keep it.', 'See what each release does for its kind, on a graph you can come back to.', 'Sleeping critters are left in peace. Forage pays instead while they rest.']],
  ['1.16.1', 'Fewer visitors', ['Visitors stop by less often, and there is no countdown to the next one.', 'Up to four wait for you if you are out, so nobody is missed.', 'Each visit pays more coins and XP, to make up for it.']],

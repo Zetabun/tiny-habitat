@@ -2,6 +2,19 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 119 · The valley party
+
+The third of the four ideas: a proper ending that does not end the game. Code in `src/party.js`.
+
+- **When.** All seven notices are finished (`valleyHealed`), so all seven corners of the reserve are green. The two rare rescues do not count, because they depend on luck. Shops that finished earlier are invited as soon as they load (`party` in `intros`).
+- **The evening** is a scene of its own, `party`, drawn over `paintValley`, which the reserve walk now shares. Ellis speaks in `partyLines`, and each line is made from the save: the first critter, the first release, the townspeople helped and the number set free. A line is left out when the save does not hold it.
+- **The guests** are the townspeople from `town` and the shop's own past residents from `state.friends`, then one for each species in `state.reserve.homes`. A guest from a friend comes too, if one is staying.
+- **The closing names** (`rollLines`) roll by, or turn page by page in calm mode. They can be skipped. The real credits stay in Settings, Credits.
+- **What it gives.** 150 XP, once, and the `valleyoak` decoration. It pays no coins. The party can be held again from the reserve page or by asking Ellis, and a repeat gives nothing.
+- **No page opens by itself** during the party. Cards and prizes wait until it is over.
+- **Saves.** `state.reserve.party` is optional and holds the time of the first party.
+- The balance tool now reports when the first and fourth corners turn green, and when the party opens.
+
 ## Phase 118 · Guests from friends
 
 The second of the four ideas: a critter of a friend's visits this shop for a day, without accounts or a server. Code in `src/pals.js`.

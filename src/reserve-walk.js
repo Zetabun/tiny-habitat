@@ -79,12 +79,13 @@ function wardenSpot(){let [x,v]=clockPhase()==='Night'||!state.reserve.walk||now
 function wardenLines(){
  let q=followed(),f=(state.friends||[])[0],s=seasonOf(),h=healthNow(),out=[];
  if(newsWaiting().length)out.push(['I have a picture of '+newsWaiting().at(-1).f.name+' for you!','See it',()=>openNews()]);
+ if(partyOpen()&&!partyHeld())out.push(['Everything is ready for the party. Will you come?','Yes!',openParty]);
  out.push([['It is a tired old place. Every critter you bring helps it grow back.','Look how green it is getting! That is thanks to you.','I have never seen it look as good as this.'][h]]);
  if(f)out.push(['I often see '+f.name+' by the '+corners[friendCorner(f.kind)][4].replace(/^The /,'').toLowerCase()+'. It looks happy there.','Find',()=>meetFriend(f)]);
  if(q)out.push([met(q.kind)?bigFirst(groupOf(q,2))+' need the most help just now.':'There is a notice up for somebody you have not met yet.','Notice',()=>openNotice(q)]);
  out.push([['Listen! Everything is waking up after the winter.','The flowers are at their best in the sun. So are the insects.','They are all eating well, to be ready for the winter.','It looks empty now, but many of them are asleep under our feet.'][s]]);
  if(lookoutOpen())out.push([wildSeen()?'You have seen '+wildSeen()+' wild animals from the hide. There is always somebody new.':'The hide is open! Sit quietly, and see who comes to the river.','The hide',openHide]);
- if(clockPhase()==='Night')out.push(['Walk softly. This is when the night animals come out.']);return out
+ if(clockPhase()==='Night')out.push(['Walk softly. This is when the night animals come out.']);if(!partyOpen()&&cornersGreen()>1)out.push([cornersGreen()+' of our seven corners thrive now. When they all do, we should have a party!']);if(partyHeld())out.push(['I never did take those lights down. Shall we have another party?','Yes!',openParty]);return out
 }
 const bigFirst=s=>s.replace(/^./,a=>a.toUpperCase());
 function talkWarden(){let w=wardenSpot();strollTo(w.x+(landMan.x<w.x?-25:25),w.v+.02);landCard={warden:wardenSaid++};fx('tap')}
@@ -139,13 +140,16 @@ function paperFor(old,key,w,h,fn){
 }
 // Things at the edge of the view can only be touched where they can be seen.
 function touchIn(label,x,y,w,h,fn){let l=max(0,round(x)),r=min(W,round(x+w)),t=max(0,round(y)),b=min(valleyBar(),round(y+h));if(r-l>5&&b-t>5)hit(label,l,t,r-l,b-t,fn)}
+function paintValley(lx){
+ let s=seasonOf(),farW=W+60;farArt=paperFor(farArt,[W,H,s].join(),farW,H,()=>paintFarLand(farW));landArt=paperFor(landArt,[H,s,cornerIds.map(cornerLevel)].join(),LANDW,H,paintLand);
+ ctx.drawImage(farArt.image,-round(lx*60/max(1,landEnd())),0);ctx.drawImage(landArt.image,-lx,0);
+ // A very wide window sees past the shore.
+ if(W>LANDW-lx)rect(LANDW-lx,landTop(),W,H-43-landTop(),'#4aa9c6')
+}
 function reserveWalk(){
  if(!valleyReady()){scene='home';return home()}
- stepLand();let s=seasonOf(),t=calmOn()?0:T,lx=round(landX),D=landBase()-landTop(),list=castLand(),phase=clockPhase(),farW=W+60;
- farArt=paperFor(farArt,[W,H,s].join(),farW,H,()=>paintFarLand(farW));landArt=paperFor(landArt,[H,s,cornerIds.map(cornerLevel)].join(),LANDW,H,paintLand);
- valleySky();ctx.drawImage(farArt.image,-round(lx*60/max(1,landEnd())),0);ctx.drawImage(landArt.image,-lx,0);
- // A very wide window sees past the shore.
- if(W>LANDW-lx)rect(LANDW-lx,landTop(),W,H-43-landTop(),'#4aa9c6');
+ stepLand();let s=seasonOf(),t=calmOn()?0:T,lx=round(landX),D=landBase()-landTop(),list=castLand(),phase=clockPhase();
+ valleySky();paintValley(lx);
  hit('The reserve',0,landTop()-16,W,H-44-landTop()+16,(x,y)=>{if(x==null)return;landCard=null;strollTo(x+landX,(y-landTop())/D)},'valley');
  // Water that moves.
  {let [x,v]=corners.frog,y=landY(v);if(cornerLevel('frog')&&s<3)for(let i=0;i<3;i++)ripple(x-lx-34+i*26,y-4+i*5,7,i);let q=landY(corners.shore[1]);ripple(corners.shore[0]-lx-12,q-2,6,4);
@@ -167,7 +171,8 @@ function reserveWalk(){
    if(landCard?.q===q)for(let d of [-1,1])rect(x+d*(round(sw/2)+4)-1,v-1,2,2,'g')
   },()=>touchIn(f.name||bigFirst(kindOf(f)),x-max(13,round(sw/2)+3),v-max(11,round(sh/2)+3),max(26,sw+6),max(24,sh+8),()=>greetFriend(q))])
  }
- let w=wardenSpot(),wy=landY(w.v),wx=w.x-lx;if(wx>-30&&wx<W+30)acts.push([wy,()=>{customerArt(ELLIS,wx,wy,0,landMan.x<w.x?-1:1);if(!landCard&&(newsWaiting().length||!wardenSaid))callMark(wx+13,wy-61)},()=>touchIn('Ellis, the warden',wx-14,wy-56,28,58,talkWarden)]);
+ if(partyOpen()&&122-lx>-70&&122-lx<W+10)acts.push([landY(.33),()=>{lampPost(170-lx,landY(.33)-54,landY(.33));lampString(112-lx,landY(.33)-52,58,5,5,phase==='Day'?0:1)},null]);
+ let w=wardenSpot(),wy=landY(w.v),wx=w.x-lx;if(wx>-30&&wx<W+30)acts.push([wy,()=>{customerArt(ELLIS,wx,wy,0,landMan.x<w.x?-1:1);if(!landCard&&(newsWaiting().length||!wardenSaid||partyOpen()&&!partyHeld()))callMark(wx+13,wy-61)},()=>touchIn('Ellis, the warden',wx-14,wy-56,28,58,talkWarden)]);
  {let m=landMan,y=landY(m.v);acts.push([y+.5,()=>customerArt(KEEPER,m.x-lx,y,m.path.length?sin(T*(m.far?15:11)):0,m.dir),null])}
  acts.sort((a,b)=>a[0]-b[0]);for(let [,fn] of acts)fn();for(let [,,fn] of acts)fn?.();
  // Glow-worms on summer nights, butterflies by day, and a few leaves.
@@ -194,6 +199,6 @@ function walkNewsView(){
  helpRows(y+64,[['heart','Old friends','They live here now. Tap one to say hello.'],['leaf','It grows back','Every critter you let go helps a corner recover.'],['goalList','The notices','My board says who needs help next.'],['paw','Just for visiting','Walk, swipe and look around. There are no jobs here.']]);
  btn('Look around',X-85,y+241,170,30,()=>{if(scene==='valley')dismiss();else visitReserve()},'green','leaf')
 }
-const validWalk=(r,nat)=>r.walk==null||nat(r.walk);
+const validWalk=(r,nat)=>(r.walk==null||nat(r.walk))&&validParty(r,nat);
 // Somebody who already had a reserve before it could be walked in is told once, until they have been.
 const walkTip=()=>valleyReady()&&!state.reserve.walk&&!menuShut('Reserve')?[['You can walk round the nature reserve now! Tap here to meet the warden.',visitReserve]]:[];

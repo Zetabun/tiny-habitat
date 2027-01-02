@@ -145,7 +145,7 @@ const theme={
  {chords:['vi','iii','IV','I','vi','iii','ii','V'],bars:[[0,12,2,9],[0,14,2,7],[0,9,2,7],[0,4],[0,12,2,9],[0,14,2,16],[0,12,1,9,2,5],[0,7]]}]
 };
 function moodNow(){
- let part=clockPhase();if(['room','floor'].includes(scene))return 'shop';
+ let part=clockPhase();if(['room','floor'].includes(scene))return 'shop';if(scene==='party')return 'evening';
  return raining()?'rain':part==='Night'?'night':part==='Dusk'?'evening':'day'
 }
 // Writes one piece as a list of notes: start in seconds, length, note number, loudness, voice.

@@ -20,7 +20,7 @@ function draw(){
  setGrain(max(state.comfort?.bold?2:1,scene==='home'&&tank()?large(tank())?3:2:scene==='bays'?3:scene==='floor'?2:1));
  if(elsewhere){scenery();elsewhereView();return syncUI()}
  if(scene==='home'&&state.tanks.length&&!tank()&&!practice&&!zoom){state.current=state.tanks.length-1;scene='bays'}
- hits=[];scenery();lightWorld();if(watching)return watchScene(tank());if(scene==='lookout'){lookoutScene();if(!panel&&!absence){readingGlass();return syncUI()}}else if(scene!=='valley')hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else if(scene==='valley')reserveWalk();else if(scene!=='lookout')bays();
+ hits=[];scenery();lightWorld();if(watching)return watchScene(tank());if(scene==='lookout'||scene==='party'){(scene==='party'?partyScene:lookoutScene)();if(!panel&&!absence){toastArt();readingGlass();return syncUI()}}else if(scene!=='valley')hud();if(scene==='home')home();else if(scene==='room')room();else if(scene==='floor')interior();else if(scene==='yard')garden();else if(scene==='valley')reserveWalk();else if(scene!=='lookout'&&scene!=='party')bays();
  if(practice){hits=hits.filter(a=>a.label!=='Settings'&&!a.label.startsWith('Sound '));btn('Exit',W-55,8,48,22,endPractice,'red')}
  if(absence&&!practice&&!panel&&!game&&!down)show('away');
  if(!panel&&!game&&!down&&!tool&&state.ribbons?.length&&until<now()&&!zoom){show('celebrate');fanfare('star')}

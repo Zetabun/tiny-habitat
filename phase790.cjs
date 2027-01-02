@@ -6,7 +6,7 @@ vm.runInNewContext(src+'\n('+run+')()',{console,assert,window:{},innerWidth:320,
 function run(){
  const noon=new Date(2026,6,8,13).getTime();let clock=noon;Date.now=()=>clock;
  // Later introductions have suites of their own.
- for(let k of ['calls', 'letgo', 'pals'])intros[k][0]=()=>false;
+ for(let k of ['calls', 'letgo', 'pals', 'party'])intros[k][0]=()=>false;
  let words=[];const ot=txt;txt=(s,...a)=>{words.push(String(s));return ot(s,...a)};
  const look=()=>{words=[];until=0;state.ribbons=[];if(state.cards)state.cards.news=[];draw();return words.join(' ')},sees=s=>look().includes(s),tap=l=>{draw();let h=hits.findLast(h=>h.label===l);assert(h,l+' missing in '+(panel||scene)+': '+hits.map(h=>h.label));h.fn();draw()};
  const layout=()=>{look();for(let h of hits)if(h.w<W-4)assert(h.x>=-1&&h.x+h.w<=W+1&&h.y>=-1&&h.y+h.h<=H+1,[panel||scene,h.label,h.x,h.y,h.w,h.h,W,H].join())};
@@ -31,6 +31,8 @@ function run(){
  // ---- Special pieces: hidden until they are introduced, then shown with the rank that opens them.
  {let t=dry('Frog');for(let a of areas)if(a.key)state.wild[a.key]=true;delete state.intro.special;state.xp=starXP(0);selected='soil';for(let k of showPieces)assert(locked(k)&&!buy(t,k),k);assert(!piecesReady());state.xp=starXP(3);
  state.intro={toys:1,today:1,snaps:2,fair:3,sets:4,survey:5,sea:6,wish:7,below:7,fishcare:7,livebait:7,post:7};assert.equal(introDue(),'special');openIntro('special');assert.equal(panel,'specialnews');every(layout);assert(sees('You are rank 2, so 2 of 22'));tap('See the pieces');assert.equal(panel,'shop');assert.equal(selected,'windchime');
+ // From an empty new tank, the button goes to one that is lived in. With none, it says what is missing.
+ state.tanks.push(newTank(clock));state.current=state.tanks.length-1;openPieces();assert(tank().ever);assert(stock[selected]);draw();{let was=state.tanks;state.tanks=[newTank(clock)];state.current=0;panel='';openPieces();assert.equal(panel,'');assert.equal(toast,'Give somebody a home first');state.tanks=was;state.current=0;toast='';until=0;openPieces()}
  for(let r=2;r<=ranks.length;r++)assert(showPieces.some(k=>showRank[k]===r),'Rank '+r+' opens something');assert(showPieces.every((k,i)=>!i||showRank[k]>=showRank[showPieces[i-1]]));
  state.coins=9999;for(let rep of [0,3,6,9,12,18,30,50,80,120,170,230]){state.xp=starXP(rep);for(let k of showPieces){state.coins=9999;assert.equal(pieceShut(k),showRank[k]>reputation());let n=state.coins,had=t.bag[k]||0,done=buy(t,k);assert.equal(done,!pieceShut(k),k);assert.equal(state.coins,n-(done?stock[k][1]:0));assert.equal(t.bag[k]||0,had+(done?1:0));t.bag[k]=0}}
  t.bag.windchime=0;state.xp=starXP(3);openShop('statue');every(layout);assert(sees('Opens at shop rank 12')&&sees('Rank 12'));tap('Opens at shop rank 12');assert.equal(panel,'rankpage');assert.equal(rankPick,12);every(layout);tap('Done');assert.equal(panel,'shop');

@@ -175,7 +175,7 @@ const lids={
 };
 // ---- Kinds. Some critters come in several kinds, and each kind is a real species of its own. Kind 0 is the first one, known by the critter's name.
 // A name in the middle of a sentence. Places and peoples keep their capital.
-const lowName=k=>/^(Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand|Pacific|Atlantic|Knysna|White's|Montagu's|Sally) /.test(k)?k:k.toLowerCase();
+const lowName=k=>/^(Eurasian|European|Moorish|Arctic|Alpine|Greek|Lez|Windermere|American|Japanese|New Zealand|Pacific|Atlantic|Knysna|White's|Montagu's|Sally) /.test(k)?k:k.toLowerCase();
 // A kind borrows its home, habits and food from the critter it belongs to. It has its own sprite, natural colours, facts, map and story.
 const breeds={Spider:['Garden spider','Wasp spider','Zebra spider'],'Sand lizard':['Common lizard','Wall lizard','Green lizard'],Butterfly:['Small tortoiseshell','Large blue','Swallowtail'],Frog:['Pool frog','Tree frog','Moor frog'],
  Stickleback:['Ninespine stickleback','Greek stickleback','Brook stickleback'],Minnow:['Swamp minnow','Fathead minnow','Blackside dace'],Bullhead:['Alpine bullhead','Mottled sculpin','Lez bullhead'],

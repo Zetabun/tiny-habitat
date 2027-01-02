@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.18.0 · Phase 118 · 2 January 2027
+Game version 1.19.0 · Phase 119 · 2 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -33,6 +33,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Catching, traps, wildlife map | trapping carrier traits map supplies-data | `setTrap` `chances` `trapBar` `rollCritter` `mapView` `sites` | Phase 49, Phase 43 | phase430 phase8 phase52 phase5 phase243 phase244 |
 | Rod, net, live bait, keep-away items | fishing keep-away trapping map | `kitAt` `reelTime` `lureOf` `awayFor` | Phase 112.3, Phase 111, Phase 110 | phase1123 phase1100 phase1110 |
 | Trips to far places, critters from there | expedition rainforest desert store | `tripPlaces` `openCrate` `farHome` `desertReady` | Phase 114, Phase 113 | phase1130 phase1140 |
+| The valley party, the closing names, the little oak | party | `partyOpen` `holdParty` `partyLines` `rollLines` `partyScene` `rollScene` | Phase 119 | phase1190 |
 | Guests from friends, tickets, postcards | pals | `ticketCode` `palRead` `palTake` `checkPals` `palLink` `palPair` | Phase 118 | phase1180 |
 | Critter calls, when they sing, the page of calls | calls sound | `voices` `callTime` `playVoice` `voiceView` `callsView` `voiceMark` | Phase 117 | phase1170 |
 | Watch left on, rare moments, their album | long-watch watching | `watchTime` `oddMoments` `momentArt` `stayAwake` | Phase 112 | phase1120 |

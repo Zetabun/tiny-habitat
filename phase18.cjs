@@ -74,7 +74,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  let frog=resident('Frog');build(frog,'rock',18,28);assert(!bayFit(frog).rows.find(r=>r.title==='Drinking water').done,'Nobody else drinks beetles')}
  assert(baitKinds[0].eats.includes(crab)&&baitKinds[2].eats.includes('Scorpion'));
  // Every shore supply is on its own shelf of the shop, which appears once the shore is open.
- {fresh();state.coins=500;openShop('soil');assert(!forSale('kelp'));shoreOpen();draw();assert(forSale('kelp'));for(let k of ['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket']){assert(sprites[k]);assert(furnishings[k]);openShop(k);assert(aisles[aisleNames[tab]].includes(k)&&has(furnishings[k][0]));assert(sees(furnishings[k][0]));layout()}assert.equal(materials.length-giftOnly.length,179);for(let s of aisleNames)tap(s);dismiss()}
+ {fresh();state.coins=500;openShop('soil');assert(!forSale('kelp'));shoreOpen();draw();assert(forSale('kelp'));for(let k of ['shell','driftwood','castle','thrift','kelp','coral','seaglass','bucket']){assert(sprites[k]);assert(furnishings[k]);openShop(k);assert(aisles[aisleNames[tab]].includes(k)&&has(furnishings[k][0]));assert(sees(furnishings[k][0]));layout()}assert.equal(materials.length-giftOnly.length,180);for(let s of aisleNames)tap(s);dismiss()}
  console.log('Hermit crab and scorpion homes, actions, drinks, games and supplies passed');
  // ---- Bays five and six: ten and fifteen species, in order, charged once.
  {shop(4);state.known=kinds.slice(0,9);state.coins=1099;openBay(4);assert(sees('Progress 9/10'));assert(!has('Unlock bay'));openBay(5);assert(sees('Open bay 5 first')&&sees('Progress 9/15'));dismiss();

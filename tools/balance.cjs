@@ -132,6 +132,7 @@ function play(){
  if(p.farewell)count.retired=(count.retired||0)+1;if(p.farewell||counts&&!friend||queue&&!friend&&!mythic(p.kind)&&!wanted(p.kind)&&clock-p.born>7*DAY){if(t.pet!==p)[t.pet,t.mate]=[t.mate,t.pet];count.released++;if(counts)count['released for a notice']++;let done=notices.filter(noticeDone).length;if(rare(p))track('rare notices',()=>{let c=state.coins;rescueCheck?.();state.coins+=0});track('releases and notices',()=>retire(t,p,clock));mark('first release');let now=notices.filter(noticeDone).length;if(now>done)mark(now===6?'all six notices':'notice '+now)}
  }
  // Spare coins go on habitat work in the reserve.
+ if(state.reserve){let n=notices.filter(noticeDone).length;if(n)mark('first green corner');if(n>3)mark('4 green corners');if(n===notices.length)mark('the valley party')}
  for(let q of notices)if(state.slots>5&&noticeDone(q)&&worksOf(q)<workCosts.length&&state.coins>workCosts[worksOf(q)]+300)track('habitat work',()=>{doWork(q);count['habitat work']++;if(worksOf(q)===workCosts.length)mark('first home finished')});
  // Move waiting critters in, new species first, then partners.
  stories();
