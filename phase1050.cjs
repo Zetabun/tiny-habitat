@@ -39,9 +39,9 @@ function run(){
  for(let i=0;i<3;i++)assert.equal(has(sites[i][0]),i===q.spot,k+' '+sites[i][0]);for(let i=0;i<3;i++)if(i!==q.spot){tap('Locked '+sites[i][0]);assert(says('Opens after your first catch'));every(layout)}
  tap(sites[q.spot][0]);every(layout);assert(has('Choose again'));
  // Closing the game here loses nothing, and the right trap is still in hand.
- state=restoreWorld(copy(state));spotID=trapID=lureID=0;mapFish=false;panel='';tap('Find a critter');assert.equal(panel,'firststart');assert.equal(state.start,k);dismiss();show('wild');tap(q.look);assert.equal(panel,'forest');assert.equal(trapID,q.trap);assert(says(trapTypes[q.trap][0])&&says(sites[q.spot][0])&&says('First catch guaranteed'));every(layout)
+ state=restoreWorld(copy(state));spotID=trapID=lureID=0;mapFish=false;panel='';tap('Find a critter');assert.equal(panel,'firststart');assert.equal(state.start,k);dismiss();show('wild');draw();openForest();draw();assert.equal(panel,'forest');assert.equal(trapID,q.trap);assert(says(trapTypes[q.trap][0])&&says(sites[q.spot][0])&&says('First catch guaranteed'));every(layout)
  }
- for(let k of starts){begin();startTrip(k);openForest();cast();assert(says(trapTypes[firstStarts[k].trap][0]+' at '+sites[firstStarts[k].spot][0]));every(layout);startTrip(k==='wood'?'stream':'wood');assert.equal(state.start,k,'Too late to change');openStart();assert.equal(panel,'wild');ok()}
+ for(let k of starts){begin();startTrip(k);tap(firstStarts[k].look);assert.equal(panel,'forest');assert(state.wild.set,'One tap sets it');assert(says(trapTypes[firstStarts[k].trap][0]+' at '+sites[firstStarts[k].spot][0]));every(layout);startTrip(k==='wood'?'stream':'wood');assert.equal(state.start,k,'Too late to change');openStart();assert.equal(panel,'wild');ok()}
  // A catch is always one of those who are easy to house, day or night.
  for(let k of starts)for(let h of [3,13,22]){let seen=new Set;for(let i=0;i<60;i++){begin();clock=new Date(2026,6,8,h).getTime();startTrip(k);openForest();assert(setTrap(spotID,trapID,lureID,clock));seen.add(state.wild.set.kind);assert(state.wild.set.critter.grown)}assert.deepEqual([...seen].sort(),firstStarts[k].finds.filter(a=>k!=='wood'||sites[0][3].includes(kinds.indexOf(a))).sort(),k)}
  // Older games never had the question, and a save cannot hold an answer nobody offers.

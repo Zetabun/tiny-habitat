@@ -22,7 +22,7 @@ const snapOf=k=>state.snaps?.[k],rollIds=r=>snapIds.slice(r*ROLL,r*ROLL+ROLL),ro
 const rollOpen=r=>r===0||rollOpen(r-1)&&rollCount(r-1)>=ROLLNEXT;
 const namedHere=()=>state.tanks.reduce((n,t)=>n+residents(t).filter(p=>p.name).length,0);
 const snapsReady=()=>settledIn()&&namedHere()>1;
-function snapsShut(){return introOpen('snaps')?'':namedHere()>1?'Photo challenges open very soon':'Name two critters first'}
+function snapsShut(){return introOpen('snaps')?'':namedHere()>1?soonSay('Photo challenges open very soon'):'Name two critters first'}
 // Everything still to do that this moment would count for.
 function snapNow(t,m=motion(t)){
  let p=t.pet;if(!p||!introOpen('snaps'))return [];

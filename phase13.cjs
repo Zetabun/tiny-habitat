@@ -100,7 +100,7 @@ function run(){introDue=()=>'';
  {shop(4,2);let t=state.tanks[3],{pet}=t;resident(t,'Woodlouse','Ivy');t.mate=t.pet;t.pet=pet;t.pet.gender='Male';t.mate.gender='Female';ok();caughtOne('Snail');caughtOne('Frog');whole();state.current=3;ok()}
  console.log('Saves passed');
  // ---- The shelf shows real tanks: who lives there, the ground, plants, pond, alerts and what is locked.
- {let d=shop(3,2);state.tanks.forEach(t=>t.chores=[]);let s=refreshStreet(clock);s.next=clock+9*DAY;let icons=[],real=spr;spr=(...a)=>{icons.push(a[0]);return real(...a)};let drawn=()=>{icons=[];shelfArt(X,300);return icons},n=k=>drawn().filter(i=>i===k).length;
+ {let d=shop(3,2);state.tanks.forEach(t=>t.chores=[]);let s=refreshStreet(clock);s.next=clock+9*DAY;let icons=[],real=spr;spr=(...a)=>{icons.push(a[0]);return real(...a)};let drawn=()=>{icons=[];copyStore.clear();shelfArt(X,300);return icons},n=k=>drawn().filter(i=>i===k).length;
  assert.equal(drawn().filter(i=>i.startsWith('Woodlouse')).length,3);assert.equal(n('log'),3);assert.equal(n('lock'),3,'Bay 4 and the cupboards');
  state.awards.push('Best friend');assert.equal(n('lock'),2);state.awards.pop();state.slots=1;let keep=state.tanks;state.tanks=[keep[0]];assert.equal(n('lock'),4,'Bay 2 is ready once there is a home');state.tanks=[];assert.equal(n('lock'),5);state.slots=3;state.tanks=keep;
  pack(state.tanks[1],20);assert.equal(n('log'),2,'It follows the real habitat');

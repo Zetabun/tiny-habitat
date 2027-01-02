@@ -1,7 +1,8 @@
 // VERSION and the in-game change log. Every release changes this file.
 // The one place the version is written. Add a page to CHANGES, newest first, with every release.
-const VERSION='1.20.2';
+const VERSION='1.21.0';
 const CHANGES=[
+ ['1.21.0', 'A clearer first week', ['New games are gentler: fewer things open at once, and the first pages are shorter.', 'The Today board now puts one good next step at the top. Tap it to go straight there.', 'More shows only what you have opened, and what comes next. Care and the map do the same.', 'Your first trap takes one tap. Nothing you had already opened has closed.']],
  ['1.20.2', 'Smoother drawing', ['Most busy screens take about half the work to draw, so the game should run smoother.', 'Nothing looks different. Each page was compared with the last version, dot by dot.', 'The shelves, the shop floor and planted tanks gain the most.', 'The first page about good neighbours no longer runs into its list.']],
  ['1.20.1', 'Ticket and neighbour fixes', ["The cross now closes a visitor's ticket. A ticket you have used no longer asks again.", 'Babies find their parents, and partners their mate, when a neighbour is in front.', 'In a shared tank everybody walks round a sleeper, so nobody is hidden behind one.', 'The Critter Cam says who is up and who is asleep when two species share a tank.']],
  ['1.20.0', 'Good neighbours', ['Six pairs of species can now share a tank, just as they live together in the wild.', 'Catch one, tap Home on its page, and pick the tank of its neighbour.', 'Tap either of them to bring it to the front. Each one has its own list of needs.', 'If one is asleep at mealtime, its share is kept until it wakes up.']],

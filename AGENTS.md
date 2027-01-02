@@ -1,6 +1,6 @@
 # Tiny Habitat
 
-Game version 1.20.2 · Phase 120.2 · 2 January 2027
+Game version 1.21.0 · Phase 121 · 2 January 2027
 
 Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.github.io/tiny-habitat/. Players catch critters, build the tiny ecosystem each needs, breed pairs and help real species.
 
@@ -51,7 +51,7 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Wildlife surveys, comfort settings | surveys comfort trapping input | `bodySizes` `maybeKnown` `finishSurvey` `calmOn` `held` `readingGlass` | Phase 76 | phase760 |
 | Rock pools, seawater | sea-tank supplies-data hideouts | `waterFits` `changeSea` `seaOnly` `sceneFor` `poolMoves` | Phase 77, Phase 78 | phase770 phase780 |
 | Critter Cam, wishes, news from the wild | critter-cam time wishes wild-news | `startCam` `camFilm` `wishTrue` `wishAct` `newsTick` `newsArt` | Phase 102 | phase1020 phase1000 phase980 |
-| Help book, toys on land, introductions | help-book land-toys introductions water-life | `helpBook` `bookTips` `landToys` `landMove` `toysReady` `intros` `introDue` | Phase 115.1, Phase 95 | phase950 phase690 |
+| Help book, toys on land, introductions | help-book land-toys introductions water-life | `helpBook` `bookTips` `landToys` `landMove` `toysReady` `intros` `introDue` `newToday` | Phase 121, Phase 95 | phase1210 phase950 phase690 |
 | Hiding places and backdrops in water tanks | hideouts water-tank | `hideouts` `hideArt` `hideSpot` `scenes` `useScene` | Phase 51 | phase510 |
 | Map areas, Deep wood | supplies-data map trapping old-wood old-stories | `areas` `hexTile` `areaOpen` `deepWood` | Phase 101, Phase 49, Phase 24 | phase1010 phase490 phase7 phase11 phase16 phase18 phase24 |
 | Special habits | signatures fish-habits water-tank habits watching | `signatures` `signArt` `observe` `swimSpot` `habitArt` `signPage` | Phase 50, Phase 45, Phase 41 | phase410 phase500 phase450 |
@@ -69,8 +69,8 @@ Tiny Habitat is a portrait-first pixel art pet game, played at https://zetabun.g
 | Shop floor, furniture | shop-floor shop-data | `interior` `roomWide` `moveCam` `shopPieces` `sideTank` | Phase 75, Phase 12 | phase750 phase12 phase13 phase671 |
 | The shop: Tank, Counter, Floor, looks for sale | shop-styles store shopfront | `takeLook` `ownsLook` `decorView` | Phase 72 | phase720 |
 | Supplies, rain barrel, helpers | store water helpers | `store` `aisles` `rainBarrel` `barrelView` `buyHelper` | Phase 84, Phase 28, Phase 27 | phase840 phase280 phase391 phase201 phase9 |
-| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `hubBox` `goBack` | Phase 85, Phase 52.1, docs/SOURCES.md | phase15 phase181 phase350 phase521 phase22 |
-| First day, three starts, tutorial, keeper | first-start hints menus keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `nextGoal` `keeperView` | Phase 105 | phase1050 phase631 phase621 phase19 phase244 |
+| Menus, bottom bar, tabs, Back, front page, Credits | menus menus-open bays screen | `nav` `menuGroups` `menuInfo` `menuName` `openTiles` `goBack` | Phase 121, Phase 85, docs/SOURCES.md | phase1210 phase15 phase181 phase350 phase521 phase22 |
+| First day, three starts, tutorial, keeper | first-start hints menus menus-open keeper store | `firstStarts` `leanTrip` `firstHour` `cosyHint` `firstShop` `beginner` `keeperView` | Phase 121, Phase 105 | phase1210 phase1050 phase631 phase621 phase19 phase244 |
 | Music, sounds, tunes, volumes | sound fanfares settings | `compose` `theme` `playMusic` `fx` `fanfare` `revealSound` `soundView` | Phase 61, Phase 41, Phase 39 | phase610 phase390 phase410 phase48 |
 | Tell us, error notes, a page that fails | report | `reportText` `sendReport` `noteTrouble` `drawSafely` | Phase 116 | phase1160 |
 | Saves, backups, offline play | saves spare offline | `valid` `validExtras` `loadSave` `restoreWorld` `save` `keepSpare` `offlineView` | Phase 55, Phase 54.2, Phase 35.1, docs/GAME.md | phase550 phase542 oldsaves phase351 phase132 phase61 phase45 |

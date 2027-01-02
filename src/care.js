@@ -198,7 +198,7 @@ function controls(t,c){
  }
 }
 function careView(){
- let t=tank(),p=t.pet,y=modalBox(337,'Care belt');compost(t,now());
+ let t=tank(),p=t.pet,brief=beginner(),live=!menuShut('Bait'),crew=!menuShut('Helpers'),y=modalBox(brief?214:live||crew?337:308,'Care belt');compost(t,now());
  if(p){petSprite(p,X,y+24,2);txt(p.name||p.kind,X,y+45,'c');txt(dozing(t)?t.breakfast?'Asleep. Breakfast is out for '+wakeHour(p)+'.':'Asleep until '+wakeHour(p)+'. Needs are paused.':'Forage - '+favouriteFood(p),X,y+62,dozing(t)?'j':'b')}
  else if(t.egg)btn('Check egg',X-84,y+20,166,32,openBasket,'green','shellEgg');
  else textBlock('When a critter moves in, you can feed it and play here.',X,y+20,146);
@@ -209,10 +209,12 @@ function careView(){
  if(meal&&t.breakfast)spr('tick',x+72,v+8);
  if(i===1&&(t.water||p?.name&&!rest))txt(drinkNote(t),x+41,v+27,'c')
  });
- btn('Inspect tank items',X-84,y+174,103,22,()=>{dismiss();tool='inspect'},'gold');doorBtn('Routine','Routine',X+21,y+174,61,22,openClock);
+ // The four things to do come first. The rest joins them once the first home is finished, and live bait and helpers once they are open.
+ if(brief)return;
+ let clockOpen=!menuShut('Routine');btn('Inspect tank items',X-84,y+174,clockOpen?103:166,22,()=>{dismiss();tool='inspect'},'gold');if(clockOpen)doorBtn('Routine','Routine',X+21,y+174,61,22,openClock);
  btn('Compost '+(t.fertiliser?'×'+t.fertiliser:t.bin.length?'on':t.scraps+'/3'),X-84,y+201,103,25,()=>show('bin'),'gold','feedplant');
  btn('Awards',X+21,y+201,61,25,()=>show('journal'),'gold');
  if(p?.awards.includes('Well fed')){let ms=untilNext(p.treatAt,TREATWAIT);btn(ms?'Next treat in '+timeToGrow(ms/HR):'Offer a treat',X-84,y+230,166,25,()=>care(t,'treat'),dozing(t)||ms?'off':'green','food');hits.at(-1).label='Offer a treat'}
  else txt('Treats unlock at 10 feeds.',X,y+238,'c');
- doorBtn('Bait','Live bait',X-84,y+261,82,27,openJars,'green','blueFly');doorBtn('Helpers','Helpers',X,y+261,82,27,()=>show('helpers'),'green','crew')
+ if(live)doorBtn('Bait','Live bait',X-84,y+261,crew?82:166,27,openJars,'green','blueFly');if(crew)doorBtn('Helpers','Helpers',live?X:X-84,y+261,live?82:166,27,()=>show('helpers'),'green','crew')
 }

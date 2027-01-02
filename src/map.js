@@ -496,18 +496,22 @@ function mapView(){
  if(both){let fish=fishPool(s),got=fish.filter(i=>met(kinds[i])).length;[['Land '+seen+'/'+land.length,'Land critters at '+name,false,47],[sheet?'Fish '+got+'/'+fish.length:'Fish','Fish at '+name,true,47]].forEach(([t,label,f,w],i)=>{let u=i?X+36:X-13,on=wish===f;frame(u,v,w,18,on?f?'#8fdce8':'#b9de7c':'p',on?f?'z':'j':'d','w');txt(t,u+w/2-(f&&!sheet?6:0),v+5,on?'k':'c');if(f&&!sheet)spr('lock',u+w-9,v+8);else if(f&&!wish&&noFishYet()&&!state.wild.fish)callMark(u+w-1,v-10);hit(label,u,v-6,w,24,()=>{mapFish=f;chime(560)})})}
  }
  if(!z&&wish&&!first&&!shutCard){if(!sheet)btn('Fish open at '+FISHNEED+' species',X-85,y+219,170,31,()=>notify(fishWait()),'off','lock');else btn(w.traps[FISHTRAP]?shoreSpot(s)?'Lower your net here':'Cast your rod here':'How to catch fish',X-85,y+219,170,31,()=>{if(!w.traps[FISHTRAP])return openFishNews();trapID=FISHTRAP;openForest()},'green',shoreSpot(s)?'poolNet':'fishingRod')}
- else btn(z?z.ready?saysAt(z).check:saysAt(z).watch:first?startPlan().look:wetSpot(s)?'Cast your rod here':'Set a trap here',X-85,y+219,170,31,()=>{if(!z&&both&&trapID===FISHTRAP)landTrap();openForest()},'green',z?kitOf(z)[1]:first&&wish||wetSpot(s)?'fishingRod':'basketTrap');
+ else btn(z?z.ready?saysAt(z).check:saysAt(z).watch:first?startPlan().look:wetSpot(s)?'Cast your rod here':'Set a trap here',X-85,y+219,170,31,()=>{if(!z&&both&&trapID===FISHTRAP)landTrap();openForest();if(calm&&!z)layTrap()},'green',z?kitOf(z)[1]:first&&wish||wetSpot(s)?'fishingRod':'basketTrap');
  // The first trip has one thing to do.
  if(calm)textBlock('Numbers show how many species to find. Tap a misty tile to see more.',X,y+255,166,'j');
  else{
- btn('Supplies',X-85,y+254,50,27,()=>show('outfit'),'gold');doorBtn('Bait',menuShut('Bait')?'Live bait':'Catch bait',X-34,y+254,64,27,()=>openHunt(spotID%3));hits.at(-1).label='Catch bait';
- doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),X+31,y+254,54,27,()=>show('carrier'));hits.at(-1).label='Carrier'
+ // Only what is open. The three share the width.
+ let bait=!menuShut('Bait'),box=!menuShut('Carrier'),pair=bait||box;btn('Supplies',X-85,y+254,bait&&box?50:pair?84:170,27,()=>show('outfit'),'gold');
+ if(bait){doorBtn('Bait','Catch bait',box?X-34:X+1,y+254,box?64:84,27,()=>openHunt(spotID%3));hits.at(-1).label='Catch bait'}
+ if(box){doorBtn('Carrier','Carrier'+(carried().length?' '+carried().length:''),bait?X+31:X+1,y+254,bait?54:84,27,()=>show('carrier'));hits.at(-1).label='Carrier'}
  }
  if(eggs){btn('Eggs ×'+eggs,X-85,y+284,68,22,openBasket,'dark','shellEgg');hits.at(-1).label='Egg basket   ×'+eggs;seasonLine(y+291,true)}
  else if(calm&&!w.trips){if(canStart())btn('Choose again',X-85,y+281,170,24,openStart,'gold')}
  else seasonLine(y+(first?290:286))
 }
 // Opens the trap screen of the current area.
+// The first trap has nothing to choose, so the map sets it straight away.
+function layTrap(){if(setTrap(spotID,trapID,lureID)){trapDrop=T;fx(trapID===FISHTRAP?'cast':'trap');show('forest')}}
 function openForest(){
  let w=wildStock();
  if(!w.set){
@@ -615,7 +619,7 @@ function forestView(){
  }
  let wide=!(first&&state.menus)&&seekers().length?80:94;btn(ready?fishy?shoreSpot(s)?'Lower net':'Cast':'Set trap':hunt?'Catch some':'Get supplies',X+85-wide,y+266,wide,32,()=>{
  if(hunt)return openHunt(lureID-3);if(!ready)return show('outfit');
- if(setTrap(spotID,trapID,lureID)){trapDrop=T;fx(fishy?'cast':'trap');show('forest')}
+ layTrap()
  },'green',ready?kit[1]:'basketTrap')
 }
 let tideFrom='forest';

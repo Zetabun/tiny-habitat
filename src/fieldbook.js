@@ -197,7 +197,7 @@ const within=(s,t,w=110)=>tw(s)<=w?s:t;
 // The resident sheet is individual. The field book remains a species record.
 let profileTab=0;
 function residentSheet(t,p){
- let n=now(),y=modalBox(p.name?346:p.reward?326:312,p.name||'Welcome home!'),age=ageText(p,n),cx=X+29;
+ let n=now(),first=!p.name&&beginner()&&!p.moonlit?82:0,y=modalBox(p.name?346:(p.reward?326:312)-first,p.name||'Welcome home!'),age=ageText(p,n),cx=X+29;
  frame(X-86,y,172,68,'w','d','g');
  let x=X-56;portrait(p,x,y);if(p.name){btn('',X-84,y+2,22,18,()=>openPicture('critter',{p,t}),'gold','camera');hits.at(-1).label='Picture to keep'}
  frame(x-22,y+51,44,14,'a','n','t');txt(p.gender,x,y+54,'w');
@@ -206,14 +206,15 @@ function residentSheet(t,p){
  txt(sub,cx,y+28,'c');if(p.moonlit){txt(within('Moonlit '+kindOf(p),kindOf(p)),cx,y+41,'z');moonLink(cx,y+37)}else lookLink(p,within(coats[p.coat]+' '+kindOf(p),kindOf(p)),cx,y+41);p.moonlit?lookLink(p,stage(p)+' / '+p.trait,cx,y+53):txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
  textBlock(p.hatched&&!p.parents?'Your '+lowName(p.kind)+' hatched from a wild egg!':'Your '+lowName(p.kind)+' has settled in.',X,y+78,150);
- // What makes this one special. Each fact says what it is about.
+ // What makes this one special. Each fact says what it is about. The very first only needs a name.
+ if(!first){
  frame(X-86,y+101,172,76,'w','d','g');
  let row=(v,name,s,note)=>{txt(name,X-78,v,'c','left');if(s)txt(s,X+78,v,'j','right');txt(note,X-78,v+12,'b','left')};
  row(y+108,p.moonlit?'Real colour':'Colour',coats[p.coat],p.parents?'Passed down in its family.':p.coat?(p.coat>1?'Rare find! Only ':'About ')+oneIn(coatOdds[p.coat])+' in the wild.':'The usual colour in the wild.');
- rect(X-78,y+136,156,1,'e');row(y+143,'Traits','',['','A gentle soul.','A steady start.','Good all round.','Better than most!','One of the very best!'][rating(p)]);starRow(p,X+59,y+146);hit('Its traits',X-84,y+138,168,34,()=>notify('Stars sum up its five traits. See them all under Traits.'));
- txt('What will you call it?',X,y+189,'b');if(p.reward)txt('New entry  +25 coins',X,y+274,'j');
- btn('Choose a name',X-76,y+205,152,30,()=>rename(p));
- btn('Call it '+freshName(p),X-76,y+239,152,28,()=>{p.name=freshName(p);entry(p);dismiss();meetPair(tank())},'gold');
+ rect(X-78,y+136,156,1,'e');row(y+143,'Traits','',['','A gentle soul.','A steady start.','Good all round.','Better than most!','One of the very best!'][rating(p)]);starRow(p,X+59,y+146);hit('Its traits',X-84,y+138,168,34,()=>notify('Stars sum up its five traits. See them all under Traits.'))}
+ txt('What will you call it?',X,y+189-first,'b');if(p.reward)txt('New entry  +25 coins',X,y+274-first,'j');
+ btn('Choose a name',X-76,y+205-first,152,30,()=>rename(p));
+ btn('Call it '+freshName(p),X-76,y+239-first,152,28,()=>{p.name=freshName(p);entry(p);dismiss();meetPair(tank())},'gold');
  return
  }
  let mood=p.health<40?'Unwell':sleepAt(p,n)?'Resting':p.food<35?'Hungry':p.drink<25?'Thirsty':sulking(p)?'Sulking':p.fun<30?'Bored':comfort(t)<70?'Uneasy':p.fun>=70?'Happy':'Content';

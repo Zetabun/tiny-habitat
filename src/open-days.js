@@ -16,7 +16,7 @@ const fairMedal=n=>fairMedals.filter(a=>n>=a[0]).length;
 const fairBook=()=>state.fair??={n:0,best:{}},fairTheme=()=>fairThemes[(state.fair?.n||0)%fairThemes.length];
 const fairHomes=()=>state.tanks.map((t,i)=>i).filter(i=>state.tanks[i].pet?.name);
 const fairReady=()=>helped()>=VISITS&&fairHomes().length>=FAIRTANKS;
-function fairShut(){return introOpen('fair')?'':helped()<VISITS?'Help '+VISITS+' visitors first':fairHomes().length<FAIRTANKS?'Name a critter in '+FAIRTANKS+' tanks first':'Open days start very soon'}
+function fairShut(){return introOpen('fair')?'':helped()<VISITS?'Help '+VISITS+' visitors first':fairHomes().length<FAIRTANKS?'Name a critter in '+FAIRTANKS+' tanks first':soonSay('Open days start very soon')}
 const fairWait=()=>untilNext(state.fair?.at,FAIRREST),fairCall=()=>introOpen('fair')&&!fairWait()&&fairHomes().length>=FAIRTANKS;
 // Up to five hearts for a tank: one for care, two for how well the home suits, two for the theme. Asleep is fine: visitors whisper.
 function fairMarks(t,q=fairTheme()){

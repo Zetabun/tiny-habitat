@@ -1,7 +1,7 @@
 // The help book: every part of the game in a few plain words, to look up at any time. It opens from the Guide tab of the Field book, Settings and the Today board.
 // A row is [picture, title, words of up to two lines, why it is still shut (or ''), a page with more (or nothing)].
 // Something new in the game needs a row here. Never give away who is in a trap, or a secret the player has not met.
-const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':introReady(k)?SOON:why,
+const SOON='Opens very soon',introShut=(k,why)=>introOpen(k)?'':introReady(k)?soonSay(SOON):why,
  withPet=fn=>tank()?.pet?.name?fn:null;
 const helpBook=[
  ['First steps','paw',()=>[

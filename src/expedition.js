@@ -57,7 +57,7 @@ function juniperArt(x,y,dir=1,stride=0){customerArt(JUNIPER,x,y,stride,dir)}
 const farHome=k=>tripIds.find(r=>tripPlaces[r].kinds.includes(baseOf(k))),
 tripsTo=r=>state.trips?.done?.[r]||0,tripsMade=()=>tripIds.reduce((n,r)=>n+tripsTo(r),0),
 tripsReady=()=>!practice&&state.known.length>=TRIPNEED&&!menuShut('Map')&&settledIn(),tripsOpen=()=>introOpen('trips'),
-tripsShut=()=>tripsOpen()?'':tripsReady()?'Trips open very soon':'Find '+TRIPNEED+' species first',
+tripsShut=()=>tripsOpen()?'':tripsReady()?soonSay('Trips open very soon'):'Find '+TRIPNEED+' species first',
 tripCost=()=>tripsMade()?TRIPPAY:TRIPFIRST,tripSpan=()=>tripsMade()?TRIPLONG:TRIPSHORT,
 // Every place after the first has its own introduction, under its own name.
 placeOpen=r=>r==='rain'||introOpen(r),placesOpen=()=>tripIds.filter(placeOpen),

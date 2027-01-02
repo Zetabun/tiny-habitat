@@ -107,7 +107,7 @@ function palGive(text,copy){
  try{return navigator.share({text}).then(()=>true,e=>e?.name==='AbortError'?false:put())}catch{return put()}
 }
 // ---- When it opens
-const palsReady=()=>settledIn()&&helped()>=VISITS&&state.known.length>3&&palHome(),palsShut=()=>introOpen('pals')?'':state.known.length<4?'Find 4 species first':helped()<VISITS?'Help '+VISITS+' visitors first':'Opens very soon';
+const palsReady=()=>settledIn()&&helped()>=VISITS&&state.known.length>3&&palHome(),palsShut=()=>introOpen('pals')?'':state.known.length<4?'Find 4 species first':helped()<VISITS?'Help '+VISITS+' visitors first':soonSay('Opens very soon');
 const palTip=()=>{let q=palHere();return q&&!q.hi?[[q.name+' is visiting from '+q.from+"'s shop today. Tap here to say hello.",openGuest]]:[]};
 function openPals(){menuSeen('Guests');show('pals')}
 // ---- Pictures: two of them together, or a guest with the keeper when nobody here shares its world. In the window from 8,8 to 168,136.

@@ -78,7 +78,7 @@ function bookNeeds(k){
 }
 function basicsView(){
  let t=tank(),guest=moving(t),k=basicsKind||guest?.kind;if(!k)return dismiss();
- let here=guest?.kind===k,list=here?eggNeeds(k,stats(t)):bookNeeds(k),fits=here&&list.every(needMet),rows=list.length*28,y=modalBox(rows+(here?224:196),k+' basics'),v=y+61;
+ let here=guest?.kind===k,list=here?eggNeeds(k,stats(t)):bookNeeds(k),fits=here&&list.every(needMet),rows=list.length*28,brief=here&&beginner(),y=modalBox(rows+(brief?178:here?224:196),k+' basics'),v=y+61;
  frame(X-85,y,170,57,'n','a','t');frame(X-81,y+6,45,45,'u','g','w');if(here)petSprite(guest,X-58,y+28,2,false,{},false);else spr(k,X-58,y+28,2,false,palette(state.log?.[k]&&kinOf(k).coat));
  textBlock('Every species needs certain basics before it can move in. These are for '+oneKind(k)+'.',X-31,y+7,112,'w','left');
  let next=list.findIndex(a=>!needMet(a));
@@ -88,13 +88,13 @@ function basicsView(){
  txt(label,X-58,u+4,ok?'j':'k','left');txt(low?limit:here?how:bookHow[label]||how,X-58,u+15,'c','left');
  if(ok)spr('tick',X+74,u+13);else txt((here?low?'Too high':n+' / '+goal:low?'max '+goal:goal)+(here&&low?'':needUnit(label)),X+80,u+4,on?'r':'b','right')
  });
- v+=rows+3;frame(X-85,v,170,49,'#dff0f2','s','w');
+ v+=rows+3;if(brief){textBlock('Tap the bar above the tank to see this again.',X,v+4,160,'j');v+=30}else{frame(X-85,v,170,49,'#dff0f2','s','w');
  // Somebody already met has a dislike to tell of instead.
  let dis=!here&&met(k)&&keepAway[k];if(dis){spr(dis[1],X-68,v+24,2);txt('It dislikes:  '+dis[0].toLowerCase().replace('uv ','UV '),X-50,v+6,'z','left');textBlock(dis[2],X-50,v+18,130,'b','left',10)}else{txt('How to find this again',X,v+6,'z');
- textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b')}v+=53;
+ textBlock(here?'Tap the needs bar above the tank. Its Field book page has them too.':'Catch one, then the bar above an empty tank shows how close you are.',X,v+18,160,'b')}v+=53}
  if(!here)return btn('Done',X-85,v,170,28,dismiss);
  let grow=list[next]?.[0]==='Large tank',cool=t.water&&list[next]?.[0]==='Warmth';btn(fits?'Move in':cool?'Set the temperature':grow?rackFree()>0?'Enlarge the tank':'See the large rack':'Start building',X-85,v,170,30,()=>{if(fits)openCritter(guest,1);else if(cool)openTemp();else if(grow)show(rackFree()>0?'enlarge':'bigrack');else{scene='home';dismiss()}},'green',fits?'leaf':cool?'temp':'shop');if(fits&&firstShop())ringMark(X-86,v-1,172,32);
- btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')
+ if(!brief)btn('Tank status',X-85,v+33,170,22,()=>show('stats'),'gold')
 }
 
 // Personal tastes stay with the individual through name changes, imports and moves.

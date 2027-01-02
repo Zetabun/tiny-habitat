@@ -3,7 +3,7 @@
 // To add a line, add it to boardRows: [group, icon, what it says, where it goes]. Say it in two lines or fewer, and only once its menu is open.
 // Nothing here is saved but when it was introduced. That is in state.intro, with every other introduction.
 const BOARD=5,boardGroups={need:['Needs you','r'],wait:['Ready for you','j'],try:['Worth doing','z'],way:['On its way','c']},boardShare={need:2,wait:2,try:2,way:1},
-todayReady=()=>helped()>0&&madeFriends()&&state.known.length>1,todayShut=()=>introOpen('today')?'':helped()?state.known.length>1?'The board opens very soon':'Find 2 species first':'Help a visitor first';
+todayReady=()=>helped()>0&&madeFriends()&&state.known.length>1,todayShut=()=>introOpen('today')?'':helped()?state.known.length>1?soonSay('The board opens very soon'):'Find 2 species first':'Help a visitor first';
 const andMore=(p,n)=>petName(p)+(n>1?' and '+(n-1)+(n>2?' others':' other'):''),
 // Goes to a tank first, for anything that is done there.
 atTank=(i,fn)=>()=>{changeView('home',i);fn?.()},
@@ -39,9 +39,8 @@ function boardRows(){
  }
  let dug=first(a=>digWaits(a.t)&&a.t.pet?.name);if(dug)add('wait','twigs',petName(dug.t.pet)+' has dug up something old.',atTank(dug.i,()=>goBelow(dug.t)));
  if(open('Goals')){
- let day=ledger(),jobs=openGoals().slice(0,3),paid=jobs.filter(([id])=>day.paid.includes(id)).length;
+ let day=ledger(),jobs=openGoals().slice(0,3);
  if(jobs.some(([id,,goal])=>(day.counts[id]||0)>=goal&&!day.paid.includes(id)))add('wait','goalList','You have finished a goal. Collect your reward!',()=>show('goals'));
- else if(paid<3)add('try','goalList','Today\'s goals: '+paid+' of 3.',()=>show('goals'));
  if(weekReady())add('wait','paw','A Nature Week step is done!',openWeek)
  }
  if((state.reserve?.news.length||state.reserve?.ups?.length)&&open('Reserve'))add('wait','leaf','Good news from the reserve!',openReserve);
@@ -56,6 +55,7 @@ function boardRows(){
  if(open('Map')&&!firstTrip()&&!w?.set&&!carrierFull())add('try','basketTrap',dawnTrip()?'The first trap of the day is quick, and always works.':'No trap is out. Set one, and see who comes.',nextTrap);
  let goal=nextGoal();if(goal)add('try',goal.icon,goal.s,goal.go);
  let home=homeGoal();if(home)add('try',home.icon,home.s,home.go);
+ if(open('Goals')){let paid=openGoals().slice(0,3).filter(([id])=>ledger().paid.includes(id)).length;if(paid<3)add('try','goalList','Today\'s goals: '+paid+' of 3.',()=>show('goals'))}
  if(open('Garden')&&state.yard){
  let fresh=[false,true].find(far=>(!far||farOpen()&&state.yard.far)&&guestsHere(far).some(k=>!state.yard.seen[k]&&yardGuests[k][1]()));
  if(fresh!=null)add('try','robinBird','Someone new may be about in the garden.',()=>{openYard();if(fresh)openFar()});
@@ -76,8 +76,8 @@ function boardRows(){
 }
 // Five at most. Each group has its share first, so a pile of chores never hides good news. Then any room left goes in order.
 function boardPick(list=boardRows()){
- // Nothing waiting: a short list, and always the most restful idea on it.
- if(allWell(list)){let rest=list.filter(a=>a[0]==='try'),sit=rest.find(a=>a[2].startsWith('Sit and watch')),tries=rest.filter(a=>a!==sit).slice(0,2);return [...sit?[sit]:[],...tries,...list.filter(a=>a[0]==='way').slice(0,1)]}
+ // Nothing waiting: a short list, and always the most restful idea on it. The first line is the one shown as the next step.
+ if(allWell(list)){let rest=list.filter(a=>a[0]==='try'),sit=rest.find(a=>a[2].startsWith('Sit and watch')),tries=rest.filter(a=>a!==sit).slice(0,2);return [...tries.slice(0,1),...sit?[sit]:[],...tries.slice(1),...list.filter(a=>a[0]==='way').slice(0,1)]}
  let had={},main=list.filter(a=>(had[a[0]]=(had[a[0]]||0)+1)<=boardShare[a[0]]).slice(0,99),order=keys(boardGroups);
  let share=order.flatMap(g=>main.filter(a=>a[0]===g)),picks=share.slice(0,BOARD);
  for(let a of order.flatMap(g=>list.filter(a=>a[0]===g)))if(picks.length<BOARD&&!picks.includes(a))picks.push(a);
@@ -86,7 +86,7 @@ function boardPick(list=boardRows()){
 // The next locked place and what opens it: menus first, then the wild and everything after it.
 function nextDoor(){
  let had=k=>menuInfo[k][2]()||state.menus?.open.includes(k),k=keys(menuInfo).filter(k=>!['Tank','Guide','Routine','Today'].includes(k)&&(state.menus||['Events','Photos','Sets','Surveys'].includes(k))).find(k=>!had(k));
- if(k){let why=menuInfo[k][3];return [menuInfo[k][0]||'book',{Events:'Open days',Photos:'Photo challenges',Sets:'Tank sets',Surveys:'Wildlife surveys'}[k]||menuName(k),(typeof why==='function'?why():why).replace(/.* very soon$/,'Very soon!')]}
+ if(k){let why=menuInfo[k][3];return [menuInfo[k][0]||'book',{Events:'Open days',Photos:'Photo challenges',Sets:'Tank sets',Surveys:'Wildlife surveys'}[k]||menuName(k),(typeof why==='function'?why():why).replace(/.* (very soon|another day)$/,(_,s)=>s==='very soon'?'Very soon!':'Another day')]}
  // Then whichever of these needs the fewest species. The desert comes after the trips.
  let i=areas.findIndex((a,i)=>i&&!areaOpen(i)&&state.known.length<a.need),late=[];if(i>0)late.push([areas[i].need,'map',placeName(i).replace(/^./,c=>c.toUpperCase()),'Find '+areas[i].need+' species first']);
  if(!lookoutOpen())late.push([HIDENEED,'camera','The hide',hideShut()]);if(!tripsOpen())late.push([TRIPNEED,'tripPlane','Trips',introShut('trips','Find '+TRIPNEED+' species first')]);
@@ -100,12 +100,14 @@ function openToday(){boardNow=null;show('today')}
 function boardGo(go){boardNow=null;fx('tap');go();if(panel==='today')dismiss()}
 function todayView(){
  if(boardNow?.s!==state||abs(now()-boardNow.at)>900)boardNow={s:state,at:now(),rows:boardPick(),next:nextDoor()};
- let {rows,next}=boardNow,quiet=allWell(rows),tall=rows.map(a=>max(33,18+11*wrap(a[2],124).length)),sum=tall.reduce((a,b)=>a+b+3,0),d=new Date(now()),y=modalBox(sum+(next?39:0)+(quiet?123:92),'Today'),x=X-85,v=y+15;
+ let {rows,next}=boardNow,quiet=allWell(rows),tall=rows.map((a,i)=>max(33,18+11*wrap(a[2],i?124:120).length)),sum=tall.reduce((a,b)=>a+b+3,0),d=new Date(now()),y=modalBox(sum+(next?39:0)+(quiet?123:92),'Today'),x=X-85,v=y+15;
  txt(d.toLocaleDateString('en-GB',{weekday:'long'})+' '+d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'long'}),x+2,y+1,'c','left');if(weatherOpen())txt(skyName(weatherPart()),X+83,y+1,'c','right');
  if(quiet){frame(x,v,170,28,'n','a','t');spr('heart',x+17,v+14);txt('All is well',x+36,v+5,'h','left');txt('Nothing needs you just now.',x+36,v+16,'w','left');v+=31}
  rows.forEach(([g,icon,s,go],i)=>{
- let h=tall[i],[name,ink]=boardGroups[g],mid=v+floor(h/2);frame(x,v,170,h,'w','d','h');frame(x+4,mid-13,26,26,g==='need'?'E':g==='way'?'D':'y',ink);spr(icon,x+17,mid);
- txt(name,x+36,v+6,ink,'left');textBlock(s,x+36,v+17,124,'b','left');spr('goto',X+79,mid);hit(s,x,v,170,h,()=>boardGo(go));v+=h+3
+ let h=tall[i],[name,ink]=boardGroups[g],mid=v+floor(h/2);// The first is the best next step, so it looks like a button. Anything on its way is only to look forward to.
+ let best=!i&&g!=='way';if(best){frame(x,v,170,h,'j','k','m');txt('A good next step',x+36,v+6,'y','left');textBlock(s,x+36,v+17,120,'w','left')}else frame(x,v,170,h,'w','d','h');
+ frame(x+4,mid-13,26,26,g==='need'?'E':g==='way'?'D':'y',ink);spr(icon,x+17,mid);
+ if(!best){txt(name,x+36,v+6,ink,'left');textBlock(s,x+36,v+17,124,'b','left')}spr('goto',X+79,mid,1,false,best?{j:'y',n:'y'}:{});hit(s,x,v,170,h,()=>boardGo(go));v+=h+3
  });
  if(next){frame(x,v+2,170,34,'p','d','i');menuLock(next[0],x+17,v+20);txt('Opens next: '+next[1],x+36,v+8,'c','left');txt(next[2],x+36,v+20,'b','left');v+=39}
  btn('Help book',x,v+2,84,27,()=>show('help'),'gold','book');btn('Done',X+1,v+2,84,27,dismiss,'gold')

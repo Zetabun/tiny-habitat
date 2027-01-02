@@ -11,7 +11,7 @@ let sightX=0,sightTo=null,sightStamp=0,guestNow=null,guestWait=0,guestLast='',no
 const sightW=()=>max(W+260,490),sightEnd=()=>sightW()-W,hideTop=30,hideSill=()=>H-112,hideY=f=>round(hideTop+(hideSill()-hideTop)*f),viewSpot=f=>round(W/2-26+f*(sightW()-W+52)),
 guestSpots={vole:[.04,.93],badger:[.2,.53],squirrel:[.34,.5],kingfisher:[.44,.665],deer:[.58,.55],otter:[.66,.8],osprey:[.5,.2],hare:[.78,.6],owl:[.97,.56],starlings:[.55,.24]};
 function openHide(){
- if(!lookoutOpen())return notify(lookoutReady()?'Ellis is opening it very soon':'It opens when you have met '+HIDENEED+' species');
+ if(!lookoutOpen())return notify(lookoutReady()?soonSay('Ellis is opening it very soon'):'It opens when you have met '+HIDENEED+' species');
  leaveGame();cameFrom=null;hideCritter();tool='';zoom=null;arranging=null;landCard=null;dismiss();scene='lookout';
  let b=hideBook();if(!b.at)b.at=floor(now());sightX=round(sightEnd()/2);sightTo=null;sightStamp=T;guestNow=null;guestWait=HIDEFIRST;guestLast='';noise=0;printNow=null;hideFresh=0;flashAt=-9;tellHide('Sit still, and see who comes.');fx('tap');save()
 }
@@ -218,7 +218,7 @@ function hideNewsView(){
  btn('To the hide',x,v,112,30,openHide,'green','camera');btn('Later',x+114,v,56,30,()=>hasBack()?goBack():dismiss(),'gold');textBlock('Find it by the warden\'s hut.',X,y+275,164,'c')
 }
 // Why the hide is still shut, in words that are true just now.
-const hideShut=()=>lookoutOpen()?'':lookoutReady()?'Opens very soon':state.known.length<HIDENEED?'Find '+HIDENEED+' species first':!state.reserve?'Release an adult first':'Walk round the reserve first';
+const hideShut=()=>lookoutOpen()?'':lookoutReady()?soonSay('Opens very soon'):state.known.length<HIDENEED?'Find '+HIDENEED+' species first':!state.reserve?'Release an adult first':'Walk round the reserve first';
 const hideTip=()=>lookoutOpen()&&!state.lookout?.at?[['The hide at the nature reserve is open. Tap here to sit quietly and see who comes.',openHide]]:[];
 function validLookout(s){
  let w=s.lookout,obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x),nat=x=>Number.isSafeInteger(x)&&x>=0&&x<=1e14,pic=q=>q==null||obj(q)&&nat(q.at)&&[0,1,2,3].includes(q.s)&&['Dawn','Day','Dusk','Night'].includes(q.p);

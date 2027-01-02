@@ -20,7 +20,7 @@ function run(){
 
  // ---- Shut everywhere until the first guest has been helped, and each place says so.
  {player();assert.equal(menuShut('Bait'),'Help a visitor first');
- show('wild');assert(!sees('Catch bait')&&sees('Live bait'));tap('Catch bait');assert.equal(panel,'wild');assert.equal(toast,'Help a visitor first');every(()=>{show('wild');layout()});
+ show('wild');assert(!sees('Catch bait')&&!sees('Live bait'));assert.equal(menuShut('Bait'),'Help a visitor first');every(()=>{show('wild');layout()});
  show('outfit');tap('Tools');assert.equal(panel,'outfit');assert.equal(toast,'Help a visitor first');every(()=>{show('outfit');layout()});
  spotID=0;openForest();assert(!has('Catch bait'));dismiss();
  changeView('bays');quiet();tap('Bait tank 1');assert.equal(panel,'');assert.equal(toast,'Help a visitor first');

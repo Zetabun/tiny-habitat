@@ -1,6 +1,7 @@
 // Plays the shipped game for several weeks as several kinds of player and reports the pace.
 // Run with: node tools/balance.cjs [days] [runs] [file]. It only reads the game. It is a tool, not a test.
 // Players follow the hint about a fish that waits for a water tank. Run with TIP=off for players who do not.
+// NEWS=on opens every page that introduces something, as the game would, and counts them by day.
 // START=wood, meadow or stream plays a new game from that start, and goes back to its spot for the first few species, as the hints suggest.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFile}=require('node:child_process');
 const players={
@@ -20,6 +21,7 @@ if(!who){
  for(const k of steps)line(k,r=>{let got=r.filter(q=>q.first[k]!=null);return got.length*2<r.length?'- ('+got.length+'/'+r.length+')':'day '+mid(r.map(q=>q.first[k]??999)).toFixed(1)});
  for(const d of [1,3,7,14,21,28,42,56,70].filter(d=>d<=days))line('coins, day '+d,r=>mid(r.map(q=>q.coins[d-1])));
  for(const d of [1,2,3,5,7,10,14,21,28,42,56,70].filter(d=>d<=days&&all[0][0].xps?.length))line('XP, day '+d,r=>mid(r.map(q=>q.xps[d-1])));
+ for(const d of [1,2,3,4,5,6,7,10,14,21,28].filter(d=>d<=days&&all[0][0].news?.length))line('new things, day '+d,r=>mid(r.map(q=>q.news[d-1].length))+' '+(process.env.NAMES?r[0].news[d-1].join(','):''));
  for(const d of [7,14,28,42,56,70].filter(d=>d<=days))line('species, day '+d,r=>mid(r.map(q=>q.known[d-1])));
  for(const d of [7,14,28,42].filter(d=>d<=days))line('cards, day '+d,r=>mid(r.map(q=>q.cards[d-1])));
  const src=[...new Set(all.flatMap(r=>r.flatMap(q=>Object.keys(q.flow))))];
@@ -30,7 +32,7 @@ if(!who){
  const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0],out=[];
  for(let i=0;i<+runs;i++){
  const nil=()=>{},g={fillRect:nil,save:nil,restore:nil,drawImage:nil,beginPath:nil,clip:nil,rect:nil},el={getContext:()=>g,style:{},append:nil,replaceChildren:nil,getBoundingClientRect:()=>({width:390,height:844,left:0,top:0}),setPointerCapture:nil,setAttribute:nil};
- const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',tip:process.env.TIP!=='off',start:process.env.START||'',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
+ const box={window:{},console,innerWidth:390,innerHeight:844,requestAnimationFrame:nil,document:{querySelector:()=>el,createElement:()=>el},localStorage:{getItem:()=>null,setItem:nil},opt:{...players[who],who,garden:process.env.GARDEN!=='off',cut:process.env.CUT!=='off',tip:process.env.TIP!=='off',start:process.env.START||'',news:process.env.NEWS==='on',days:+days,seed:i+1},send:r=>out.push(JSON.parse(r))};
  vm.runInNewContext(src+'\n('+play.toString()+')()',box)
  }
  console.log(JSON.stringify(out))
@@ -74,6 +76,15 @@ function play(){
  }
  const canPlaceWater=(t,i)=>{let n=homes[t.aim].water.filter(j=>j===i).length;return (t.cells[i].w||0)<n};
  const named=(t,p)=>{if(!p.name)p.name='Pip'+(count.n=(count.n||0)+1)};
+ // What opens by itself while they play, at most one page a minute, as in input.js. They look at each place once it is new.
+ let newsNow=[],newsDays=[];
+ // A part that has to be introduced first. With NEWS=on it waits for its page, as in the game.
+ function meet(k){if(!opt.news)(state.intro??={})[k]??=clock}
+ function newThings(minutes){
+ if(!opt.news||practice)return;let until=clock;
+ for(let m=0;m<minutes;m++,until+=60000){let was=clock;clock=until;scene='home';panel='';checkMenus();
+ if(state.menus?.news.length){newsNow.push(...state.menus.news.splice(0,NEWS));for(let k of [...state.menus.fresh])menuSeen(k)}else{let k=introDue();if(k){state.intro??={};state.intro[k]=clock;newsNow.push('*'+k)}}clock=was}
+ }
  function visit(){
  let before=state.coins,tips=state.street?.tips||0,awards=0;
  for(let t of state.tanks)if(t.gone)t.was=true;
@@ -83,7 +94,7 @@ function play(){
  for(let t of state.tanks)if(t.gone&&!t.was){count['went exploring']++;t.was=true}else if(!t.gone)t.was=false;
  state.ribbons=[];carried().forEach(p=>{if(p.hatched&&!p.seenHatch){count['babies hatched']++;p.seenHatch=true;mark('first baby in the carrier')}});
  // The Back Garden: whatever is scarcest in the basket first. Run with GARDEN=off to compare.
- if(opt.garden&&typeof yard==='function'&&menuInfo.Garden[2]()){growYard(clock);if(!state.yard){yard();mark('garden opens');if(typeof settlePace==='function')state.yard.pace={at:clock,open:[]}}if(typeof settlePace==='function')settlePace(clock);if(typeof hideCritter==='function')hideCritter(clock);if(typeof farOpen==='function'&&farOpen()){mark('far end open');farBook();for(let k of projectIds)for(let g=typeof builtToday==='function'?4:0;g<5&&canWork(k);g++){let c=state.coins;if(!stepPaid(k)&&canPay(k)&&state.coins-stepCost(k).coins>=60)payStep(k);flow['garden projects']=(flow['garden projects']||0)+state.coins-c;if(stepPaid(k)&&buildStep(k)&&built(k))mark('built: '+k);else if(!stepPaid(k)&&!built(k))break}if(typeof tidyNow==='function'&&tidyNow())finishTidy(tidyNow())}while(typeof yardLeft==='function'?yardLeft():true){if(typeof looseSoil==='function'){let d=digPlots.find(looseSoil);if(d!=null&&digUnder(d)){count['plots dug']=dugPlots().length;mark('garden stage '+(state.yard.tier||0));continue}}let i=state.yard.plots.map((p,i)=>i).filter(i=>yardJob(i)&&(!wildPlots.includes(i)||state.yard.plots.every((p,j)=>wildPlots.includes(j)||p.n>2))).sort((a,b)=>yardHas(yardWork[yardJob(a)][1])-yardHas(yardWork[yardJob(b)][1]))[0];if(i==null)break;workPlot(i);count['garden jobs']=(count['garden jobs']||0)+1}for(let k in yardGuests)if(yardGuests[k][1]())state.yard.seen[k]??=clock;count['garden guests met']=yardSeen();if(typeof hideCritter==='function'){let q=yardFind();if(q){count['garden finds']=(count['garden finds']||0)+1;mark('first garden find');if(!carrierFull()&&(!state.known.includes(q.kind)||state.tanks.some(t=>canPair(t,q)))){let c=state.coins;scoopUp();count['garden finds taken in']=(count['garden finds taken in']||0)+1}else leaveBe()}
+ if(opt.garden&&typeof yard==='function'&&menuInfo.Garden[2]()&&(!opt.news||!menuShut('Garden'))){growYard(clock);if(!state.yard){yard();mark('garden opens');if(typeof settlePace==='function')state.yard.pace={at:clock,open:[]}}if(typeof settlePace==='function')settlePace(clock);if(typeof hideCritter==='function')hideCritter(clock);if(typeof farOpen==='function'&&farOpen()){mark('far end open');farBook();for(let k of projectIds)for(let g=typeof builtToday==='function'?4:0;g<5&&canWork(k);g++){let c=state.coins;if(!stepPaid(k)&&canPay(k)&&state.coins-stepCost(k).coins>=60)payStep(k);flow['garden projects']=(flow['garden projects']||0)+state.coins-c;if(stepPaid(k)&&buildStep(k)&&built(k))mark('built: '+k);else if(!stepPaid(k)&&!built(k))break}if(typeof tidyNow==='function'&&tidyNow())finishTidy(tidyNow())}while(typeof yardLeft==='function'?yardLeft():true){if(typeof looseSoil==='function'){let d=digPlots.find(looseSoil);if(d!=null&&digUnder(d)){count['plots dug']=dugPlots().length;mark('garden stage '+(state.yard.tier||0));continue}}let i=state.yard.plots.map((p,i)=>i).filter(i=>yardJob(i)&&(!wildPlots.includes(i)||state.yard.plots.every((p,j)=>wildPlots.includes(j)||p.n>2))).sort((a,b)=>yardHas(yardWork[yardJob(a)][1])-yardHas(yardWork[yardJob(b)][1]))[0];if(i==null)break;workPlot(i);count['garden jobs']=(count['garden jobs']||0)+1}for(let k in yardGuests)if(yardGuests[k][1]())state.yard.seen[k]??=clock;count['garden guests met']=yardSeen();if(typeof hideCritter==='function'){let q=yardFind();if(q){count['garden finds']=(count['garden finds']||0)+1;mark('first garden find');if(!carrierFull()&&(!state.known.includes(q.kind)||state.tanks.some(t=>canPair(t,q)))){let c=state.coins;scoopUp();count['garden finds taken in']=(count['garden finds taken in']||0)+1}else leaveBe()}
  if(typeof plantPlot==='function'){for(let i of digPlots)if(growReady(i)&&!growFull(i)&&pickPlot(i))count['plots picked']=(count['plots picked']||0)+1;for(let i of barePlots())if(plantPlot(i,growIds[digPlots.indexOf(i)%4]))mark('first plot planted');count['veg in store']=vegLeft()}
  if(potsOpen()){mark('pots open');for(let i=0;i<POTS;i++){if(liftPot(i))count['pot plants grown']=(count['pot plants grown']||0)+1;potUp(i,keys(potPlants).sort((a,b)=>yardHas(a)-yardHas(b))[0])}}}if(state.yard.plots.every((p,i)=>wildPlots.includes(i)||p.n>2))mark('garden cleared')}
  if(opt.garden&&typeof crowsCome==='function'&&state.yard&&crowsCome()){mark('crows come');if(crowGift())track('crows',()=>{let g=takeGift(),k='crow finds: '+g.t;count[k]=(count[k]||0)+1});feedCrows();count['crow treasures']=treasureCount();mark('crows: '+crowNames[crowLevel()]);if(treasureCount()===12)mark('all crow treasures')}
@@ -116,15 +127,15 @@ function play(){
  // The day's small jobs, then the visitors.
  if(state.tanks.some(t=>t.pet)){progress('finds');progress('finds');progress('photos');track('goals',()=>(typeof openGoals==='function'?openGoals():goals).forEach(([id,,goal,pay],i)=>{let b=i<3?ledger():state.weekBook;if((b.counts[id]||0)>=goal&&!b.paid.includes(id)){b.paid.push(id);typeof gain==='function'?gain('goal'):earns(1);state.coins+=pay}}))}
  // A little wish now and then, about as often as they come up. Half of them are places, which can cost a few coins.
- if(typeof wishTrue==='function'&&state.slots>1&&state.known.length>2){(state.intro??={}).wish??=clock;let t=state.tanks.find(t=>t.pet?.name&&t.pet.trait);if(t&&clock>=(state.wishes?.next||0)&&Math.random()<.7){mark('first wish');track('wishes',()=>{if(Math.random()<.5&&state.coins>30)state.coins-=12;t.pet.wish={k:'play',at:clock};wishTrue(t,t.pet,-1,clock);wishGlad=null});count['wishes come true']=(count['wishes come true']||0)+1}}
- if(typeof fairReady==='function'&&fairReady())(state.intro??={}).fair??=clock;if(typeof fairCall==='function'&&fairCall()){mark('first open day');track('open days',holdFair);fairShow=null;count['open days held']=(count['open days held']||0)+1;count['open day golds']=Object.values(state.fair.best).filter(n=>n>=13).length;dismiss()}
+ if(typeof wishTrue==='function'&&state.slots>1&&state.known.length>2){meet('wish');let t=introOpen('wish')&&state.tanks.find(t=>t.pet?.name&&t.pet.trait);if(t&&clock>=(state.wishes?.next||0)&&Math.random()<.7){mark('first wish');track('wishes',()=>{if(Math.random()<.5&&state.coins>30)state.coins-=12;t.pet.wish={k:'play',at:clock};wishTrue(t,t.pet,-1,clock);wishGlad=null});count['wishes come true']=(count['wishes come true']||0)+1}}
+ if(typeof fairReady==='function'&&fairReady())meet('fair');if(typeof fairCall==='function'&&fairCall()){mark('first open day');track('open days',holdFair);fairShow=null;count['open days held']=(count['open days held']||0)+1;count['open day golds']=Object.values(state.fair.best).filter(n=>n>=13).length;dismiss()}
  track('visitors',()=>{for(let end=clock+opt.stay*60000;clock<end;clock+=91000){let id=caller(clock);if(id<0)continue;let t=state.tanks.find(t=>t.pet?.name&&jobFor(id,t).ok);if(id===4&&!t){t=state.tanks.find(t=>t.pet?.name);if(t&&state.coins>=6)buy(t,'twigs')}if(!t||!jobFor(id,t).ok){passVisit?.(state.street.turn);continue}let task=jobFor(id,t);if(task.options.length&&Math.random()<.4)serve(id,t,state.street.turn,task.options.find(o=>o!==task.answer));serve(id,t,state.street.turn,task.answer);visitResult=null;dismiss()}});
  if(typeof tankSets==='object')themed();
  if(typeof weekOn==='function'&&weekOn())week();
  if(typeof seasonFind==='function'&&seasonFind()){track('season finds',takeFind);dismiss();mark('first season find');if(seasonGot(seasonOf())===4)mark('all four finds of a season')}
  if(typeof yarnsReady==='function'){for(let id of yarnsReady()){openYarn(id);yarnReply(0);dismiss();mark('first chapter');if(yarnCount(id)===4)mark('first story told')}checkFavours();if(yarnBook().n.slice(0,6).every(n=>n===4))mark('all six stories');if(typeof faceReady==='function'){if(faceReady())welcomeFace();for(let i=6;i<facesMet();i++)mark(locals[i][0]+' calls');if(yarnBook().n.length>6&&yarnBook().n.every(n=>n===4)&&yarnBook().n.length===9)mark('all nine stories')}}
  // Trips to far places: sent whenever one can be paid for without going short, and opened when Juniper is back.
- if(typeof sendJuniper==='function'){if(tripsReady()){mark('trips open');(state.intro??={}).trips??=clock}if(typeof desertReady==='function'&&desertReady()&&!introOpen('desert')){mark('desert opens');state.intro.desert=clock}if(tripsOpen()){tripTick(clock);if(tripBack()&&track('trips',openCrate)){count['trips done']=(count['trips done']||0)+1;mark('first trip home');mark('trip '+count['trips done'])}if(!tripOut()&&state.coins>=(tripsTo('rain')?TRIPPAY:TRIPFIRST)+60&&track('trips',()=>sendJuniper(tripIds.filter(r=>typeof placeOpen!=='function'||placeOpen(r)).sort((a,b)=>tripPlaces[a].kinds.filter(met).length-tripPlaces[b].kinds.filter(met).length)[0],clock)))count['trips sent']=(count['trips sent']||0)+1}dismiss()}
+ if(typeof sendJuniper==='function'){if(tripsReady())meet('trips');if(tripsOpen())mark('trips open');if(typeof desertReady==='function'&&desertReady()&&!introOpen('desert'))meet('desert');if(introOpen('desert'))mark('desert opens');if(tripsOpen()){tripTick(clock);if(tripBack()&&track('trips',openCrate)){count['trips done']=(count['trips done']||0)+1;mark('first trip home');mark('trip '+count['trips done'])}if(!tripOut()&&state.coins>=(tripsTo('rain')?TRIPPAY:TRIPFIRST)+60&&track('trips',()=>sendJuniper(tripIds.filter(r=>typeof placeOpen!=='function'||placeOpen(r)).sort((a,b)=>tripPlaces[a].kinds.filter(met).length-tripPlaces[b].kinds.filter(met).length)[0],clock)))count['trips sent']=(count['trips sent']||0)+1}dismiss()}
  trap();unlock();extras();
  // Release adults that count, or that have had their time while another species waits.
  for(let [n,t] of state.tanks.entries())for(let p of [t.pet,t.mate]){
@@ -141,7 +152,7 @@ function play(){
  for(let p of list){t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);p.feeds||=1;care(t,'food');if(p.farewell)delete p.farewell;break}}
  }
  for(let t of state.tanks)if(t.pet&&!t.mate&&(wanted(t.pet.kind)||rare(t.pet)||state.known.length>=5||typeof seekers==='function'&&carried().some(p=>meantFor(p)===t))){let p=carried().filter(p=>canPair(t,p)&&(grown(p)||wanted(p.kind))).sort((a,b)=>(meantFor(b)===t)-(meantFor(a)===t))[0];if(p&&settle(t,p,clock)){named(t,p);mark('first pair')}}
- if(typeof surveysReady==='function'&&surveysReady()&&!introOpen('survey')){(state.intro??={}).survey=clock;mark('surveys open')}
+ if(typeof surveysReady==='function'&&surveysReady()&&!introOpen('survey'))meet('survey');if(introOpen('survey'))mark('surveys open')
   while(carried().length>=5){let p=carried().find(p=>!fresh(p)&&living(p.kind)>1+wanted(p.kind))||carried().find(p=>!fresh(p))||carried()[0];if(typeof canSurvey==='function'&&canSurvey(p)){let e=track('surveys',()=>finishSurvey(p,freshName(p),clock));count.surveys=(count.surveys||0)+1;if(e.again){count['met again']=(count['met again']||0)+1;mark('first met again')}continue}count['free critters']++;track('set free',()=>setFree(p))}
  for(let a of areas)if(a.need&&state.known.length>=a.need)mark(a.name+' opens');if(state.tanks.some(t=>t.young))mark('first baby at home');if(talesOpen())mark('Deep wood opens');
  for(let r=2;r<=reputation();r++)mark('shop rank '+r);if(typeof gain==='function')count['XP']=xpNow();else count['stars']=state.rep||0;
@@ -184,7 +195,7 @@ function play(){
  }
  // Themed sets: the cheapest one that a tank can still take, once there is some money to spare.
  function themed(){
- if(setsReady())(state.intro??={}).sets??=clock;if(!introOpen('sets'))return;
+ if(setsReady())meet('sets');if(!introOpen('sets'))return;
  for(let k of setIds){
  if(setAt(k)||setWhy(k)||state.coins<250)continue;let t=setTank(k);if(!t?.pet?.name||large120(t))continue;
  for(let [o,have] of setParts(t,k))if(!have&&state.coins>120)track('tank sets',()=>{
@@ -220,11 +231,11 @@ function play(){
  }
  // The first hour is played in one sitting.
  // A real new game gets its first tank for nothing and a little extra for the barrel. Here that is paid for in coins, so the sums are the same.
- if(opt.start){state.menus={open:keys(menuInfo),fresh:[],news:[]};state.coins+=TANK+FIRSTBARREL;startTrip(opt.start);setTrap(spotID,trapID,lureID,clock);clock+=10000;checkTrap(clock);track('discoveries',collectTrap);mark('first catch');carryID=0}
+ if(opt.start){state.menus=opt.news?newMenus():{open:keys(menuInfo),fresh:[],news:[]};state.coins+=TANK+FIRSTBARREL;startTrip(opt.start);setTrap(spotID,trapID,lureID,clock);clock+=10000;checkTrap(clock);track('discoveries',collectTrap);mark('first catch');carryID=0}
  track('bays',startTank);dismiss();
  {let w=wildStock();trap();clock+=10000;checkTrap(clock);trap();mark('first catch');let t=tank(),p=carried()[0];state.noBarrel=true;track('supplies',buyFirstBarrel);t.aim=p.kind;if(track('supplies',()=>furnish(t,p.kind))&&settle(t,p,clock)){named(t,p);mark('first home');care(t,'food')}else first.brokeAtStart=1}
- visit();
- for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit()}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);if(typeof xpNow==='function')xps.push(xpNow());known.push(state.known.length);cards.push(cardCount())}
+ visit();newThings(opt.stay);
+ for(let d=0;d<opt.days;d++){for(let h of opt.at){let at=new Date(2026,5,1+d,0,0).getTime()+h*HR+floor(Math.random()*20)*60000;if(at>clock){clock=at;visit();newThings(opt.stay)}}clock=max(clock,new Date(2026,5,1+d,23).getTime());coins.push(state.coins);if(typeof xpNow==='function')xps.push(xpNow());newsDays.push(newsNow);newsNow=[];known.push(state.known.length);cards.push(cardCount())}
  count['cards, of all']=cards.at(-1);count['waiting in the carrier']/=visits;count['share of catches already known, %']*=100/max(1,catches);
- delete count.n;delete count.fk;delete count.retired;for(let k of ['hungry on arrival, %','thirsty on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k.endsWith('%')?100:1);send(JSON.stringify({who:opt.who,first,coins,known,cards,xps,flow,count}))
+ delete count.n;delete count.fk;delete count.retired;for(let k of ['hungry on arrival, %','thirsty on arrival, %','health, average'])count[k]=count[k]/max(1,seen)*(k.endsWith('%')?100:1);send(JSON.stringify({who:opt.who,first,coins,known,cards,xps,news:opt.news?newsDays:[],flow,count}))
 }

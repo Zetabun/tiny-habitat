@@ -45,8 +45,8 @@ function run(){
  for(let i of spots.slice(1)){tap('Locked '+sites[i][0]);assert.equal(spotID,0);let a=areas[areaOf(i)];assert(sees('Locked'));if(a.need)assert(sees(a.name)&&sees('0/'+a.need)&&sees('Find '+a.need),a.name);else assert(sees(sites[i][0])&&sees('after your'),sites[i][0]);everywhere()}
  tap('Nature reserve');assert.equal(panel,'wild');assert(sees('Nature reserve')&&sees('Raise a'));everywhere();
  tap('Leaf litter');assert(has('Critters at Leaf litter'));spotID=4;draw();assert.equal(spotID,0,'A closed spot cannot stay chosen');
- tap('Locked Brook');tap('Look in the leaf litter');for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Buy'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
- tap('Set trap');assert.equal(state.wild.set.spot,0);assert(starters.includes(state.wild.set.kind));show('wild');assert(has('Locked Brook'));everywhere();ok();
+ tap('Locked Brook');openForest();draw();for(let l of ['Next Spot','Previous Spot','Next Trap','Next Bait','Spot','See catch odds','Buy'])assert(!has(l),l);assert(sees('Leaf litter')&&sees('First catch guaranteed'));everywhere();
+ tap('Map');tap('Set a trap here');assert.equal(panel,'forest');assert.equal(state.wild.set.spot,0);assert(starters.includes(state.wild.set.kind));show('wild');assert(has('Locked Brook'));everywhere();ok();
  // The first catch opens the rest of the forest.
  clock+=10000;checkTrap(clock);openForest();draw();tap('Open the trap');revealAt=T-9;draw();show('wild');for(let i of spots)assert.equal(has(sites[i][0]),i<3,sites[i][0]);tap('Brook');assert.equal(spotID,2);tap('Locked Moss bog');assert(sees('1/4'));tap('Clearing');assert(has('Critters at Clearing'));
  // Older saves and practice keep all three.
@@ -54,7 +54,7 @@ function run(){
  console.log('One spot, then the forest passed');
  // ---- The first catch leads to its tank, whichever way the card is closed.
  for(let how of ['Set up its home','×']){let p=meet('Snail'),coins=state.coins;everywhere();assert(!has('Find it a home'));tap(how);assert.equal(scene,'home');assert.equal(state.coins,coins,'The first tank is free');assert.equal(panel,'barrel');everywhere();tap('Buy barrel');assert.equal(panel,'basics');assert(!has('Go back'),'Nothing to go back to');assert.equal(state.tanks.length,1);assert.equal(carriedOne(),p);ok();
- assert(sees('Every species needs')&&sees('How to find this again')&&sees('These are for a snail.'));everywhere();tap('Tank status');tap('Go back');assert.equal(panel,'basics');tap('Start building');assert.equal(panel,'');quiet();draw();everywhere()}
+ assert(sees('Every species needs')&&sees('see this again')&&sees('These are for a snail.')&&!has('Tank status'));everywhere();tap('Start building');assert.equal(panel,'');quiet();draw();everywhere()}
  {meet('Woodlouse');panel='';let saved=copy(state);state=restoreWorld(saved);draw();assert(sees('I have a spare tank'));everywhere();tap('Set up its home');assert.equal(state.tanks.length,1);firstHome();assert.equal(state.tanks.length,1,'Only one gift')}
  // ---- The bar and the shop follow the build of every species, then hand over to moving in.
  for(let kind of kinds){let p=meet('Snail');state.wild.carrier=[];p=makePet({...rollCritter(kind),breed:0,moonlit:false},clock);p.held=clock;state.wild.carrier.push(p);carryID=0;discover(kind);entry(p);state.known=kinds.slice();state.coins=5000;wildStock();panel='';startTank();delete state.menus;

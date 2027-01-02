@@ -3,13 +3,13 @@
 let lull=0;
 const calm=(n=now())=>n>=lull||lull-n>60000;
 function waitFor(){let m=state.menus,k=m?.fresh.find(paced),gap=now()-(m?.at||0);return k&&gap>=0&&gap<PACE?k:''}
-function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let first=paced(k)&&k!=='Bait'&&menuInfo[k][2]()&&waitFor();if(first)return 'Take a look at '+first+' first';let why=menuInfo[k][3];return typeof why==='function'?why():why}
+function menuShut(k){let m=state.menus;if(!m||m.open.includes(k))return '';let first=paced(k)&&k!=='Bait'&&menuInfo[k][2]()&&waitFor();if(first)return 'Take a look at '+first+' first';if(paced(k)&&!UNCOUNTED.includes(k)&&menuInfo[k][2]()&&!menuRoom())return 'Opens another day';let why=menuInfo[k][3];return typeof why==='function'?why():why}
 function menuSeen(k){let m=state.menus;if(m){m.fresh=m.fresh.filter(a=>a!==k);if(panel!=='menunews')m.news=m.news.filter(a=>a!==k)}}
 function checkMenus(){
  let m=state.menus;if(!m||practice)return;
  let done=homeDone(),at=panel?panel==='book'?tab===2?'Guide':'Book':menuPanels[panel]:menuScenes[scene];
  for(let k in menuInfo)if(!m.open.includes(k)&&(menuInfo[k][2]()||done&&k===at)){
- if(k!==at&&paced(k)){if(k!=='Bait'&&waitFor())continue;m.at=floor(now())}
+ if(k!==at&&paced(k)){if(k!=='Bait'&&waitFor()||!UNCOUNTED.includes(k)&&!menuRoom())continue;m.at=floor(now());countNew(k)}
  m.open.push(k);
  // Until the first home is done, Mabel's hints and her pointer explain the shop, care and bays.
  if(!done||['Tank','Guide','Routine'].includes(k)||k===at)continue;
@@ -111,6 +111,10 @@ function menuGroups(){
  ['More to explore',[hub('My shop','xpStar',42),hub('Collection','cardIcon',49),['Reserve','leaf',()=>scene==='valley'?dismiss():visitReserve(),hubShut('Reserve'),42],['Events','ribbon',()=>openFair(),fairShut(),36]]]
  ]
 }
+// The drawer shows only what is open. What comes next, and what opens it, has one line under the rest.
+const tileShut=([s,,,old])=>hubs[s]?old:menuShut(s)||old;
+function openTiles(){return menuGroups().map(([title,list])=>[title,list.filter(a=>!tileShut(a))]).filter(g=>g[1].length)}
+const drawerNext=()=>menuGroups().some(g=>g[1].some(tileShut))?nextDoor():null;
 // Every row of menuInfo that a tile in the drawer leads to.
 const tileKeys=s=>hubs[s]?.map(a=>a[1])||[s];
 function callMark(x,y,s='!'){let w=max(13,tw(s)+7);frame(x-round(w/2),y,w,13,'r','k','o',2);txt(s,x+1,y+3,'w')}
@@ -160,21 +164,22 @@ function menuNewsView(){
  btn('Got it',X-85,v+3,170,29,dismiss,'green','tick')
 }
 function menuView(){
- let h=154,f=calmOn()?1:clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',yard:'Garden'}[scene];
+ let groups=openTiles(),next=drawerNext(),h=7+49*groups.length+(next?34:0),f=calmOn()?1:clamp((T-menuAt)/.16,0,1),top=H-43-h,y=top+round((1-f)*(1-f)*h),calls=navCalls(),here={home:'Tank',room:'Counter',yard:'Garden'}[scene];
  hits=[];alpha(.45*f,()=>rect(0,0,W,H,'k'));hit('Close menu',0,0,W,top-2,dismiss);
  frame(X-92,y,184,h+8,'h','c','g',4);
- menuGroups().forEach(([title,list],g)=>{
+ groups.forEach(([title,list],g)=>{
  let v=y+6+g*49;txt(title,X-84,v,'c','left');rect(X-80+tw(title),v+3,164-tw(title),1,'p');
  list.forEach(([s,id,fn,old,line],i)=>{
- let w=line||42,x=X-86+list.slice(0,i).reduce((n,a)=>n+(a[4]||42)+1,0),on=s===here,shut=hubs[s]?old:menuShut(s)||old,ks=tileKeys(s),mid=x+floor(w/2),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
- frame(x,v+10,w,35,on?'y':shut?'D':'w',on?'j':shut?'C':'d',on?'m':'g');
- let icon=v+22;spr(id,mid,icon,1,false,shut?Object.fromEntries(keys(P).map(c=>[c,'C'])):{});if(shut)spr('lock',mid,icon-1);
- txt(menuName(s),mid,v+33,shut?'B':'b');
- if(!shut&&fresh)oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
- else if(!shut&&call)callMark(x+w-7,v+7);
- hit(menuName(s),x,top+16+g*49,w,35,()=>{if(shut)return notify(shut);if(!hubs[s])menuSeen(s);fn()})
+ let w=line||42,x=X-86+list.slice(0,i).reduce((n,a)=>n+(a[4]||42)+1,0),on=s===here,ks=tileKeys(s),mid=x+floor(w/2),fresh=ks.some(isFresh),call=ks.some(k=>calls.has(k));
+ frame(x,v+10,w,35,on?'y':'w',on?'j':'d',on?'m':'g');
+ spr(id,mid,v+22);
+ txt(menuName(s),mid,v+33,'b');
+ if(fresh)oval(x+w-6,v+14,4,4,'k'),oval(x+w-6,v+14,3,3,'r'),dot(x+w-7,v+13,'w');
+ else if(call)callMark(x+w-7,v+7);
+ hit(menuName(s),x,top+16+g*49,w,35,()=>{if(!hubs[s])menuSeen(s);fn()})
  })
  });
+ if(next){let v=y+6+49*groups.length;frame(X-86,v,172,30,'p','d','i');menuLock(next[0],X-70,v+16);txt('Opens next: '+next[1],X-52,v+6,'c','left');txt(next[2],X-52,v+17,'b','left')}
  nav()
 }
 // The first trip opens the map, Explore and Watch.

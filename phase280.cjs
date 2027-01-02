@@ -42,7 +42,7 @@ function run(){
  const meet=kind=>{begin();startTrip();setTrap(0,0,0,clock,()=>0);state.wild.set.kind=kind;state.wild.set.critter={...rollCritter(kind),breed:0,moonlit:false};clock+=10000;checkTrap(clock);openForest();draw();tap('Open the trap');revealAt=T-9;draw();tap('Set up its home');return carriedOne()};
  // ---- The barrel comes before any building. Only a new game starts without one.
  for(let kind of starters){let p=meet(kind),coins=state.coins;assert.equal(panel,'barrel');assert.equal(state.noBarrel,true);assert.equal(capacity(),0);ok();every(layout);
- assert(sees('It fills by itself')&&sees('Pour it in the tank')&&sees('If you run out')&&sees('6 coins'));
+ assert(sees('It fills by itself')&&sees('Pour it in the tank')&&!sees('If you run out'));
  // Closing it changes nothing: the hint and the shop both lead back.
  dismiss();assert(guide(tank(),stats(tank())).includes('rain barrel'));every(()=>{quiet();layout()});guideStep(tank(),stats(tank()))[1]();assert.equal(panel,'barrel');dismiss();for(let k of ['soil','water','log']){openShop(k);assert.equal(panel,'barrel',k);dismiss()}
  openSupplies();assert(!has('Buy & place'));if(has('Buy supplies')){tap('Buy supplies');assert.equal(panel,'barrel')}

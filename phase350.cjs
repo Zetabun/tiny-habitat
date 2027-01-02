@@ -47,7 +47,7 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  function quietTab(){until=0;draw()}
  console.log('Three sets of tabs passed at seven sizes');
  // ---- A new game: closed tabs are grey and say why, and a place opens on its first open tab.
- {let t=second('Woodlouse');state.intro={xp:clock};draw();assert(menuShut('Goals'));openMenu();for(let h in hubs){toast='';tap(menuName(h));assert.equal(panel,'menu',h);assert.equal(toast,hubShut(h));assert(tw(toast)+14<=W)}dismiss();
+ {let t=second('Woodlouse');state.intro={xp:clock};draw();assert(menuShut('Goals'));openMenu();draw();for(let h in hubs){assert(!hits.some(b=>b.label===menuName(h)),h);assert(hubShut(h)&&tw(hubShut(h))+14<=W,h)}dismiss();
  state.wild.trips=2;ledger().plays=1;state.menus.open.push('Book');draw();assert(!menuShut('Goals')&&menuShut('My shop')&&menuShut('Visitors'));if(panel==='menunews')dismiss();
  assert(!isFresh('Guide')&&!isFresh('Routine'),'Neither is in the drawer');openMenu();tap('Rank');assert.equal(panel,'goals','The first open tab');for(let n of ['Rank','Visitors']){toast='';tap(n+' tab');assert.equal(panel,'goals');assert.equal(toast,'Help a visitor first')}layout();dismiss();
  // The first visitor opens a tab, once the page about live bait has been read. Its card says where it is, and the mark is on the tab until it is seen.

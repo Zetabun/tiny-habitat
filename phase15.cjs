@@ -51,9 +51,9 @@ introDue=()=>''; const copy=o=>JSON.parse(JSON.stringify(o)),noon=new Date(2026,
  console.log('One bar and all twelve drawer buttons passed in five scenes');
  // ---- Closed tiles say why. Nothing breaks before the first tank or in practice.
  {fresh(false);state.wild=null;visitCounter();for(let [l,why] of [['Buy','Buy a tank first'],['Care','Buy a tank first']]){toast='';bar().find(h=>h.label===l).fn();assert.equal(toast,why);assert.equal(scene,'room')}
- for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first']]){openMenu();toast='';tap(l);assert.equal(toast,why);assert.equal(panel,'menu')}
+ for(let [l,why] of [['Carrier','Catch a critter first'],['Eggs','Buy a tank first'],['Helpers','Buy a tank first'],['Bait','Buy a tank first']]){openMenu();draw();assert(!hits.some(h=>h.label===l),l+' waits out of sight');assert.equal(tileShut(menuGroups().flatMap(g=>g[1]).find(a=>a[0]===l)),why)}
  toast='';openReserve();tap('Graphs tab');assert.equal(toast,'Release an adult to start the graphs');assert.equal(panel,'reserve');
- for(let l of Object.keys(opens).filter(l=>!['Carrier','Eggs','Helpers','Bait'].includes(l))){visitCounter();openMenu();tap(l);layout();dismiss();zoom=null}
+ for(let l of Object.keys(opens).filter(l=>{let tile=menuGroups().flatMap(g=>g[1]).find(a=>a[0]===l);return !tile||!tileShut(tile)})){visitCounter();openMenu();tap(l);layout();dismiss();zoom=null}
  visitCounter();bar().find(h=>h.label==='Map').fn();assert.equal(panel,'firststart');draw();hits.find(h=>h.label==='Woodland floor').fn();assert.equal(panel,'wild');assert(wildStock().traps[0],'Mabel lends her basket');ok();
  ready();beginPractice();for(let k in scenes){scenes[k]();dismiss();zoom=null;if(k!=='home'){assert.equal(bar().length,7);for(let l of ['Reserve','Rank','Collection']){openMenu();tap(l);dismiss()}}}endPractice();assert(tank().pet);ok()}
  // ---- Red marks: only what needs doing, counted on More until the drawer opens.

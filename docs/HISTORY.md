@@ -2,6 +2,18 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 121 · A clearer first week
+
+A new player met up to twelve new parts on day one, most of them in the first hour. Now the first home comes first, and the rest arrives a few at a time.
+
+- **Three a day.** `DAYNEW` is how many new parts may open in a day, which starts at 5 as it does in the garden. `newToday` counts the introductions shown today and the places opened under More (`state.menus.day` and `count`). `UNCOUNTED` lists what never counts: whatever is about the screen in front of the player, or has waited all game. Until the Today board is known, `menuRoom` keeps one place for it. `soonSay` turns "very soon" into "another day" when today is full, so a closed door never promises too much. A hint or link that leads somewhere still opens it at once.
+- **The order.** `INTROFIRST` puts what gives most to do and earn first: wishes, open days, tank sets, trips, surveys. With the old order, the limit cost a regular player about 7% of their XP in the first week.
+- **The More menu.** `openTiles` leaves out what is shut, and `drawerNext` gives one line for what opens next. The tabs inside a hub still show their locks.
+- **The Today board.** The first row is a button, "A good next step", unless everything on the board is only on its way. Its words wrap at 120, not 124, so the row's height must use the same number.
+- **The first pages.** `beginner` is true until the first home is finished. The basics, welcome and care pages leave out what cannot be used yet. The first catch has no trait bars. The map sets the first trap itself (`layTrap`), because there is nothing to choose. The map and Care show live bait, the carrier and helpers only once they are open.
+- **Saves.** A day is saved as a full date such as "Wed Jul 08 2026", 15 letters long. The first version of the check allowed 11, which would have refused every new save. `phase1210` saves a real date.
+- **Balance.** Simulated days with `NEWS=on` open things as the game does, and count them: `NEWS=on START=wood node tools/balance.cjs 14 2`. Day one went from 9 to 12 new parts to 8 or 9, about five of them the tutorial's own places, and later days from as many as 6 to 5 at most. Bays 2 and 3 open on the same days as before, and XP after two weeks is within a few percent.
+
 ## Phase 120.2 · Faster drawing that looks the same
 
 Most busy screens take about half the time to draw, and look exactly the same. Water tanks and the party gain less.

@@ -53,7 +53,7 @@ function run(){
  ];
  for(let [name,set,words,group,there] of cases){
   let t=ready('Frog','Cricket');set(t);assert(valid(copy(state)),name+' makes a valid game');let a=row(words);assert(a,name+': '+rows());assert.equal(a[0],group,name);
-  let was=wealth();boardNow={s:state,at:clock,rows:[a],next:nextDoor()};panel='today';assert(sees(boardGroups[group][0]));every(layout);tap(a[2]);assert(there(),name+' went to '+[panel,scene]);assert.notEqual(panel,'today');assert.equal(wealth(),was,name+' pays nothing');look();ok()
+  let was=wealth();boardNow={s:state,at:clock,rows:[a],next:nextDoor()};panel='today';assert(sees(group==='way'?boardGroups[group][0]:'A good next step'));every(layout);tap(a[2]);assert(there(),name+' went to '+[panel,scene]);assert.notEqual(panel,'today');assert.equal(wealth(),was,name+' pays nothing');look();ok()
  }
  // The home itself. Too hot, too cold or cloudy needs the player; a better home is only an idea.
  {const real=bayAlert;try{for(let [k,words,group,at] of [['Too warm','Moss is too warm.','need','climate'],['Too cold','Moss is too cold.','need','climate'],['Cloudy','Moss has cloudy water.','need',''],['Habitat','Moss wants a better home.','try','fit']]){ready('Frog');bayAlert=()=>['leaf',k];let a=row(words);assert(a,words);assert.equal(a[0],group);a[3]();assert.equal(panel,at,k)}}finally{bayAlert=real}}

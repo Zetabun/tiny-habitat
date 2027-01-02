@@ -66,9 +66,9 @@ function run(){
  // Introductions: what is on the screen comes first, and somebody with a few waiting may see a second one in a visit.
  {
   ready('Frog','Snail');let was={...intros};for(let k in intros)intros[k]=[()=>false,was[k][1]];const on=(...list)=>list.forEach(k=>intros[k]=[()=>true,was[k][1]]),off=k=>intros[k]=[()=>false,was[k][1]];
-  delete state.menus;state.intro={};on('toys','fair');assert.equal(introDue(),'toys');on('fishcare','below');assert.equal(introDue(),'below');off('below');assert.equal(introDue(),'fishcare');
+  delete state.menus;state.intro={};on('toys','fair');assert.equal(introDue(),'fair');on('fishcare','below');assert.equal(introDue(),'below');off('below');assert.equal(introDue(),'fishcare');
   state.intro={today:clock};assert.equal(introDue(),'','one at a time');clock+=CATCHUP+1;assert.equal(introDue(),'','not on the first day');clock+=PACE;assert.equal(introDue(),'fishcare');
-  state.intro={today:clock-2*DAY,away:clock};assert.equal(introDue(),'');clock+=CATCHUP+1;assert.equal(introQueue().length,3);assert.equal(introDue(),'fishcare');openIntro('fishcare');clock+=CATCHUP+1;on('sets');assert.equal(introQueue().length,3);assert.equal(introDue(),'','never three');clock+=PACE;assert.equal(introDue(),'toys');
+  state.intro={today:clock-2*DAY,away:clock};assert.equal(introDue(),'');clock+=CATCHUP+1;assert.equal(introQueue().length,3);assert.equal(introDue(),'fishcare');openIntro('fishcare');clock+=CATCHUP+1;on('sets');assert.equal(introQueue().length,3);assert.equal(introDue(),'','never three');clock+=PACE;assert.equal(introDue(),'fair');
   state.intro={today:clock-2*DAY,away:clock-CATCHUP-1,fishcare:clock-3*DAY};off('sets');assert.equal(introDue(),'','two can wait');
   for(let k in was)intros[k]=was[k];console.log('Queue passed')
  }

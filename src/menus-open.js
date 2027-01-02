@@ -3,6 +3,8 @@
 const eggOdds=(a,b)=>.1+.06*average(a,b,1)+.04*palLevel(a,b);
 // Menus open one at a time in a new game. Each has an icon, what it is for, when it opens and what to do until then.
 const homeDone=()=>state.slots>1||state.known.length>1||state.tanks.some(t=>t.step>=8);
+// Somebody still on the way to their first finished home. Their pages leave out whatever they cannot use yet.
+const beginner=()=>!!state.menus&&!practice&&!homeDone();
 const helped=()=>state.street?.regulars?.reduce((a,b)=>a+b,0)||0,VISITS=3;
 const adultHere=()=>state.tanks.some(t=>residents(t).some(p=>grown(p,now())));
 const firstCare=()=>state.tanks.some(t=>t.step===7)?'Tap Bays first':'Care for your first critter first';
@@ -26,13 +28,13 @@ const menuInfo={
  Visitors:['caller','Get to know your regulars and what they like.',()=>helped()>0,'Help a visitor first'],
  'My shop':['xpStar','Name your shop and raise its rank.',()=>helped()>0,'Help a visitor first'],
  Garden:['snip','A back door leads to an overgrown garden. Gather free basics for your tanks.',()=>!!state.yard||madeFriends()&&(state.slots>1||state.known.length>2),'Open your second bay first'],
- Decor:['gem','Decorate your counter, and choose its colours.',()=>helped()>0,'Help a visitor first'],
  Floor:['shop','Walk around inside your shop and arrange the furniture.',()=>helped()>=VISITS,'Help '+VISITS+' visitors first'],
  Carrier:['carrier','New catches wait here safely until they have a home.',()=>homeDone()&&(carried().length>0||state.known.length>1),'Catch another critter first'],
  Helpers:['crew','A mister, a clean-up crew and a feeder can share your chores.',()=>state.known.length>2,'Find 3 species first'],
  Eggs:['shellEgg','Keep eggs warm and damp here until they hatch.',()=>!!state.incubator||state.tanks.some(t=>t.mate||t.brood),'Pair two critters first'],
  Reserve:['leaf','Release healthy adults here to help their species recover.',()=>!!state.reserve||state.known.length>1&&adultHere(),()=>adultHere()?'Find 2 species first':'Raise a critter to adult first'],
  Graphs:['graphIcon','See how each species does over time, with your help.',()=>!!state.reserve,'Release an adult to start the graphs'],
+ Decor:['gem','Decorate your counter, and choose its colours.',()=>helped()>0,'Help a visitor first'],
  Cards:['cardIcon','',()=>cardsHeld()>0,notYet],
  Moonlit:['moonIcon','',()=>state.known.length>2,'Find 3 species first'],
  Finds:['jarIcon','',()=>(state.finds||[]).length>0,'Forage in Explore first'],
