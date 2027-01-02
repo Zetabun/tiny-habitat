@@ -30,12 +30,15 @@ const sleepsBelow=(t,n=now())=>introOpen('below')&&canDig(t)&&picksBelow(t,n);
 const belowReady=()=>{let t=tank(),p=t?.pet;return !!p?.name&&settledIn()&&sleepAt(p,now())&&canDig(t)&&picksBelow(t)};
 // The entrance is on open ground, as near as can be to where it likes to sleep.
 function moundTile(t){
- let nest=t.pet.nest??35,far=i=>Math.hypot(tileCol[i]-tileCol[nest],tileRow[i]-tileRow[nest])+(t.cells[i].o||t.cells[i].ref!=null?40:0)+(t.displays?.some(d=>d.i===i)?20:0);
+ let nest=t.pet.nest??35;let far=i=>Math.hypot(tileCol[i]-tileCol[nest],tileRow[i]-tileRow[nest])+(t.cells[i].o||t.cells[i].ref!=null?40:0)+(t.displays?.some(d=>d.i===i)?20:0);
+ let door=t.apart&&canDig(t.host)?moundTile(t.host):-1;if(door>=0){let f=far;far=i=>f(i)+max(0,5-Math.hypot(tileCol[i]-tileCol[door],tileRow[i]-tileRow[door]))*12}
  return looseGround(t).reduce((a,i)=>far(i)<far(a)?i:a)
 }
+// A neighbour digs, or does not, as its own kind would.
+const digHome=t=>t.apart?t:t.host||t;
 // Called by motion for everyone. Pictures and games still find a sleeper on top.
 function tuckIn(t,m){
- let h=t.host||t;if(!m.sleep||picturing||game||!sleepsBelow(h))return m;
+ let h=digHome(t);if(!m.sleep||picturing||game||!sleepsBelow(h))return m;
  let [x,y]=residentPoint(h,moundTile(h));return {...m,x:round(x),y:round(y),lift:0,duo:null,under:true}
 }
 const sandyAt=(t,i)=>t.cells[i]?.g==='sand';
@@ -47,7 +50,7 @@ function moundArt(x,y,sandy,s=1){
  let r=rng(97);for(let i=0;i<9*s;i++)dot(x-round(12*s)+r(round(24*s)),y+r(round(6*s))+1,i%2?b:c)
 }
 function underArt(t,m){
- let h=t.host||t,{x,y}=m,A=area(h);if(t.host&&motion(h).under)return [x,y];
+ let h=digHome(t),{x,y}=m,A=area(h);if(h!==t&&motion(h).under)return [x,y];
  moundArt(x,y,sandyAt(h,moundTile(h)));
  let u=x>A.l+A.w-34?x-19:x+19,v=y-9,p=t.pet;
  rect(u-1,v+7,2,10,'k');rect(u,v+7,1,9,'d');frame(u-10,v-9,20,17,'w','c','h',2);

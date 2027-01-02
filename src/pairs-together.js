@@ -137,7 +137,7 @@ function duoSwim(t,q,side){
 }
 // Blends a critter from wherever it was into the moment, and out again.
 function joined(t,m){
- let h=t.host||t;if(!h.mate||!t.pet)return m;
+ let h=digHome(t);if(!h.mate||!t.pet)return m;
  let q=duoNow(h);if(!q)return m;
  let side=t.pet===q.lead?-1:1,s=duoPlace(h,q,side),f=q.f,e=f*f*(3-2*f);
  let out={x:round(m.x+(s.x-m.x)*e),y:round(m.y+(s.y-m.y)*e),lift:(m.lift||0)*(1-e)+s.lift*e,sleep:q.id===2,flip:f>.5?s.flip:s.x<m.x-1?true:s.x>m.x+1?false:s.flip,action:-1,duo:{...q,side,style:s.style}};
@@ -151,7 +151,7 @@ function duoSeen(t,id){
 }
 // Small pictures for each moment. Shared ones are drawn once, by the lead.
 function duoArt(t,m,x,z,s){
- let q=m.duo;if(!q)return;let h=t.host||t,a=q.a,d=m.flip?-1:1,lead=q.side<0,mine=(floor(a/1.3)%2===0)===lead;
+ let q=m.duo;if(!q)return;let h=digHome(t),a=q.a,d=m.flip?-1:1,lead=q.side<0,mine=(floor(a/1.3)%2===0)===lead;
  if(q.f>.9&&h===tank()&&scene==='home'&&!panel&&!tool&&!zoom&&!document.hidden)duoSeen(h,q.id);
  if(q.f<.6)return;
  let puff=(id,u,v,p)=>alpha(1-p,()=>spr(id,u,v-p*13)),k=t.pet.kind;

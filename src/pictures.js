@@ -32,7 +32,7 @@ function portraitScene(p){
 }
 // Where a critter goes in the next few seconds, so the close view holds still and it stays in the picture.
 function strollOf(t,p,from){
- let list=[],me=p===t.pet?t:p===t.mate?partnerView(t):null;if(!me)return null;
+ let list=[],me=viewFor(t,p);if(!me)return null;
  for(let i=0;i<=GIFTIME/GIFSTEP;i+=3)withPen(ctx,1,from+i*GIFSTEP,()=>{let m=motion(me,false);list.push([m.x,m.y-(m.lift||0)])});
  let xs=list.map(a=>a[0]),ys=list.map(a=>a[1]),wide=max(...xs)-min(...xs),tall=max(...ys)-min(...ys);
  return {x:(max(...xs)+min(...xs))/2,y:(max(...ys)+min(...ys))/2,near:wide<48&&tall<34}
@@ -40,9 +40,9 @@ function strollOf(t,p,from){
 function tankScene(t){
  let c=stats(t);paintHabitat(t,c,false,false);frontage(t,c,false);
  let folk=t.pet?[[motion(t).y,()=>animal(t),motion(t).sleep]]:[];
- if(t.mate){let o=partnerView(t);folk.push([motion(o).y,()=>animal(o),motion(o).sleep])}
+ for(let o of viewsOf(t).slice(1))folk.push([motion(o).y,()=>animal(o),motion(o).sleep]);
  if(t.young){let k=youngAt(t);folk.push([k.y,()=>youngArt({...t,young:{...t.young,fresh:false}},k)])}
- if(t===tank())for(let q of shoalAt(t))folk.push([q.y,()=>shoalArt(q)]);
+ if(t===tank())for(let q of [...shoalAt(t),...(t.side?.shoal?shoalAt(sideView(t)):[])])folk.push([q.y,()=>shoalArt(q)]);
  for(let [,draw_,nap] of folk.sort((a,b)=>a[0]-b[0])){let at=draw_();if(nap&&at)for(let j=0;j<2;j++)txt('z',at[0]+6+j*7,at[1]-17-j*7+sin(T+j),'w')}
  underGlass(t,c,false);if(!t.water)lampRings(t)
 }
@@ -51,7 +51,7 @@ function critterScene(){
  let {p,t}=onCard;if(!cardLook||!t)return portraitScene(p);
  let A=area(t);if(cardLook===2)return tankWindowOn(t,160/A.w,A.l+A.w/2,A.top+A.h/2);
  // Somebody on the move is followed.
- let at=onCard.stroll??=strollOf(t,p,onCard.from??=T),me=p===t.mate?partnerView(t):t,s=at?2:1,u=80/s,v=64/s;if(!at)at={x:X,y:Y};else if(!at.near){let m=motion(me);at={x:m.x,y:m.y-(m.lift||0)*.5}}
+ let at=onCard.stroll??=strollOf(t,p,onCard.from??=T),me=viewFor(t,p)||t,s=at?2:1,u=80/s,v=64/s;if(!at)at={x:X,y:Y};else if(!at.near){let m=motion(me);at={x:m.x,y:m.y-(m.lift||0)*.5}}
  tankWindowOn(t,s,round(clamp(at.x,A.l+u,A.l+A.w-u)),round(clamp(at.y-4,A.top-A.z+v,A.top+A.h-v)))
 }
 function familyScene(){

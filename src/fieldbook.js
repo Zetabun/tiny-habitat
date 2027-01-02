@@ -201,7 +201,7 @@ function residentSheet(t,p){
  frame(X-86,y,172,68,'w','d','g');
  let x=X-56;portrait(p,x,y);if(p.name){btn('',X-84,y+2,22,18,()=>openPicture('critter',{p,t}),'gold','camera');hits.at(-1).label='Picture to keep'}
  frame(x-22,y+51,44,14,'a','n','t');txt(p.gender,x,y+54,'w');
- let label=tw(age)>(t.mate||t.water&&shoaler(p)?34:52)?age.replace(' old',''):age;txt(label,t.mate||t.water&&shoaler(p)?cx-14:cx,y+8,'j','center',tw(label)<=52?2:1);
+ let label=tw(age)>(t.mate||t.side||t.water&&shoaler(p)?34:52)?age.replace(' old',''):age;txt(label,t.mate||t.side||t.water&&shoaler(p)?cx-14:cx,y+8,'j','center',tw(label)<=52?2:1);
  let sub=n-p.born<DAY?(n-p.born<60000?(p.hatched?'Just hatched':'Just moved in'):elapsedText(n-p.born)+' here'):'Since '+new Date(p.born).toLocaleDateString('en-GB');
  txt(sub,cx,y+28,'c');if(p.moonlit){txt(within('Moonlit '+kindOf(p),kindOf(p)),cx,y+41,'z');moonLink(cx,y+37)}else lookLink(p,within(coats[p.coat]+' '+kindOf(p),kindOf(p)),cx,y+41);p.moonlit?lookLink(p,stage(p)+' / '+p.trait,cx,y+53):txt(stage(p)+' / '+p.trait,cx,y+53,'j');
  if(!p.name){
@@ -220,7 +220,7 @@ function residentSheet(t,p){
  let current=doing(t,p);txt(mood+'  /  '+current,X,y+75,'b');
  canvas.setAttribute?.('aria-label',[p.name,age,p.kind,p.gender,stage(p),p.trait,mood,current].join(', '));
  ;['Needs','Traits','Habits','Log','Mind'].forEach((s,j)=>{let id=[0,4,1,2,3][j];btn(s,X-86+[0,33,69,107,138][j],y+89,[32,35,37,30,34][j],23,()=>{if(id===2){logTab=0;logPage=0;show('log')}else profileTab=id},profileTab===id?'green':'gold')});
- let herd=!!t.water&&shoaler(p);if(herd)btn('Shoal',X+52,y+2,33,17,openShoal,'gold');else if(t.mate)btn('Swap',X+54,y+2,31,17,()=>swapPair(t),'gold');
+ let herd=!!t.water&&shoaler(p);if(herd)btn('Shoal',X+52,y+2,33,17,openShoal,'gold');else if(t.mate||t.side)btn('Swap',X+54,y+2,31,17,()=>t.side?nextFront(t):swapPair(t),'gold');
  if(!profileTab){
  let levels=[['Food',p.food],['Water',t.water?100-(t.soiling||0):p.drink],['Fun',p.fun],['Energy',p.energy],['Comfort',comfort(t)],['Health',p.health]];
  levels.forEach(([k,val],j)=>{
@@ -233,7 +233,7 @@ function residentSheet(t,p){
  else txt(sulking(p)?'Sulking. A quick game wins it over.':p.trait==='Curious'?'Drag a finger across the glass.':p.trait==='Timid'&&(p.bond>=8||p.mind.trust>=50)?'Now trusts you at the glass.':traits[p.trait][1],X,y+231,'c')
  }else if(profileTab===3){mindTab(t,p,y)}else if(profileTab===4){
  traitBars(p,y+117,12);txt(lifeLine(p,n),X,y+179,isElder(p,n)?'r':'j');familyLink(p,y+190);redChip(idOf(p),y+201);
- btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':isLoner(p.kind)?'Why eels live alone':'Find a partner',X-85,y+219,170,24,()=>openPair(),'green','heart')
+ btn(t.brood?'Egg in the nest':t.mate?'Pair and eggs':isLoner(p.kind)?'Why eels live alone':'Find a partner',X-85,y+219,t.side?98:170,24,()=>openPair(),'green',t.side?'':'heart');if(t.side)btn('Neighbour',X+15,y+219,70,24,()=>openNeighbours(t),'gold')
  }else{
  let list=[
  ['Favourite food',favouriteFood(p)],

@@ -11,23 +11,25 @@ function pickUp(t,p,n=now()){
  if(carrierFull()||!residents(t).includes(p))return false;
  advance(t,n);
  if(!residents(t).includes(p)||carrierFull())return false;
- let extra=!!t.shoal?.includes(p);
+ let extra=!!t.shoal?.includes(p)||sideFolk(t).includes(p);
  // The last parent to leave takes the baby along, so there must be room for both.
  if(!extra&&!t.mate&&t.young&&(carried().length+2>CARRIER||!freeYoung(t,n)))return false;
  historyEvent(t,n,'leaf',(p.name||p.kind)+' moved to the carrier.');
- if(extra)leaveShoal(t,p);else{if(p===t.pet)t.pet=t.mate||null;delete t.mate;delete t.court;fillIn(t,n)}
+ if(extra)leaveSide(t,p)||leaveShoal(t,p);else{if(p===t.pet)t.pet=t.mate||null;delete t.mate;delete t.court;fillIn(t,n)}
  uproot(p);p.held=n;tidyPlaces(t,t.pet);
  (wildStock().carrier??=[]).push(p);if(reaction?.p===p)reaction=null;save();return true
 }
-function canPair(t,p){return !!t?.pet&&!isLoner(p.kind)&&!t.mate&&!t.egg&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
+function canPair(t,p){return !!t?.pet&&!isLoner(p.kind)&&!t.mate&&!t.egg&&!sideBusy(t)&&t.pet!==p&&sameKind(t.pet,p)&&t.pet.gender!==p.gender}
 function settle(t,p,n=now()){
  let bag=carried(),i=bag.indexOf(p);
- if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p)&&!canJoin(t,p))return false;
+ if(i<0||!t||t.egg||t.nursery||t.gone||!eggFits(t,p.kind)||t.pet&&!canPair(t,p)&&!canJoin(t,p)&&!canLodge(t,p)&&!sideMatch(t,p))return false;
  advance(t,n);
- if(!eggFits(t,p.kind)||t.pet&&!canPair(t,p)&&!canJoin(t,p))return false;
+ if(sideMatch(t,p))swapSide(t);
+ if(!eggFits(t,p.kind)||t.pet&&!canPair(t,p)&&!canJoin(t,p)&&!canLodge(t,p))return false;
  bag.splice(i,1);let shift=n-p.held;p.born+=shift;if(p.farewell)p.farewell+=shift;
  delete p.held;delete p.fresh;delete p.flown;delete p.meant;p.next=n+3.5*HR;
  if(!t.pet)homeWith(t,p,n);
+ else if(!canPair(t,p)&&!canJoin(t,p))lodge(t,p,n);
  else if(!canPair(t,p)){
  (t.shoal??=[]).push(p);routine(t,p);entry(p);thought(p,n,'I joined the shoal!','heart');thought(t.pet,n,'Our shoal is growing!','heart')
  }else{
@@ -129,7 +131,7 @@ function meetPair(t){if(!t?.introduce||!t.mate||!t.pet.name)return false;t.intro
 function openPair(t=tank()){if(t?.brood)return show('newegg');if(!t?.pet)return notify('No resident yet');delete t.missed;show('pair')}
 function moveIn(t,p){
  let i=state.tanks.indexOf(t);if(!settle(t,p))return notify('Check the habitat first');
- changeView('home',i);fx('win');if(t.shoal?.includes(p)){if(!p.name){p.name=freshName(p);entry(p);save()}if(!state.wild?.shoal)openShoal();return notify(p.name+' joined the shoal!')}if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
+ changeView('home',i);fx('win');if(t.side?.pet===p){if(!p.name){p.name=freshName(p);entry(p);save()}show('neighbours');return notify(p.name+' moved in next door!')}if(t.shoal?.includes(p)){if(!p.name){p.name=freshName(p);entry(p);save()}if(!state.wild?.shoal)openShoal();return notify(p.name+' joined the shoal!')}if(!p.name)show('pet');else if(!meetPair(t))notify(p.name+' moved in!')
 }
 function pairScene(p,m,y,happy){
  let x=X-85;frame(x,y,170,66,'t','n','v');if(isFish(p.kind)){ctx.save();ctx.beginPath();ctx.rect(x+3,y+4,164,58);ctx.clip();riverScene(x+3,y+4,164,58,p.moonlit&&m?.moonlit,p.kind);ctx.restore()}else{box(x+3,y+4,164,58,'u');for(let i=0;i<13;i++)oval(x+13+i*12,y+49,8,7+i%3*3,i%2?'t':'v');rect(x+3,y+50,164,11,'l');rect(x+3,y+50,164,2,'m')}

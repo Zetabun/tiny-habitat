@@ -74,7 +74,9 @@ function tapGlass(t,x,y){
  thought(p,now(),away?'That tap made me jump!':lazy?'I would rather rest a bit longer.':'Was that you at the glass?','heart',HR);dust(...onScreen([x,y]));fx('tap')
 }
 // A partner uses the same movement code through a view of its tank, and steps aside when both pick one spot.
-function partnerView(t){return {...t,pet:t.mate,mate:null,host:t}}
+function partnerView(t){return {...t,pet:t.mate,mate:null,host:t,apart:false}}
+// The real tank behind any view of it.
+const rootOf=t=>t.host?rootOf(t.host):t;
 function beside(t,close){
  let A=area(t);
  let m=motion({...t,host:null},close),a=motion({...t.host,mate:null},close);
@@ -90,7 +92,7 @@ function roam(t,close=true){
  if(t.host)return beside(t,close);
  if(isFish(t.pet.kind))return swim(t,close);
  let A=area(t),p=personality(t.pet),k=p.kind,pr=profileOf(k),seed=p.seed,phase=(T*traits[p.trait][0]*paceBias(p)+seed)/pr.pace,s=floor(phase),u=phase-s;
- let sleep=sleepAt(p,now())&&!(actionUntil>now()&&t===tank()),roll=['Snail','Woodlouse','Hedgehog','Hermit crab'].includes(k),hops=pr.mode==='hop',flying=pr.mode==='fly';
+ let apart=!!(t.side||t.mixed),sleep=sleepAt(p,now())&&(!(actionUntil>now()&&t===tank())||apart&&napping(p)),roll=['Snail','Woodlouse','Hedgehog','Hermit crab'].includes(k),hops=pr.mode==='hop',flying=pr.mode==='fly';
  let responding=reaction?.p===p&&T-reaction.at<2.7&&!sleep;
  let prefs=sleep?['log','leaves','grass','moss','rock']:p.drink<25?['dish','pond']:pr.home;
  let goals=[];
@@ -141,7 +143,7 @@ function roam(t,close=true){
  if(!curled&&p.bond>=32&&f>.8){lift+=abs(sin((f-.8)*5))*10*r}
  }
  }
- if(close&&(game?.mode==='feed'||actionUntil>now()||tool==='drink')){
+ if(close&&!(apart&&sleep)&&(game?.mode==='feed'||actionUntil>now()||tool==='drink')){
  let [mx,my]=game?.mode!=='feed'&&actionUntil>now()&&petAction==='food'&&isTile(p.meals?.at(-1))?residentPoint(t,p.meals.at(-1)):[X,Y+12];
  return {x:mx,y:my,lift:0,flip:false,sleep:false,action:-1}
  }

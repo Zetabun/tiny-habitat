@@ -1,8 +1,8 @@
 // Feeding, drinking, treats, breakfast and the Care menu.
 function serveMeal(t,end,wake){
  let k=t.help?.feed;if(!wake||!k?.on||!k.level)return;
- let list=residents(t);if(min(...list.map(p=>p.food))>=30)return;
- k.level--;k.n++;k.at=floor(end);for(let p of list)p.food=min(100,p.food+55);
+ let list=residents(t),up=t.side?list.filter(p=>!sleepAt(p,end-1)):list;if(!up.length||min(...up.map(p=>p.food))>=30)return;
+ k.level--;k.n++;k.at=floor(end);for(let p of list)if(up.includes(p))p.food=min(100,p.food+55);else keepShare(p,55,0,true);
  if(!k.level)historyEvent(t,end,'food','The feeder served its last meal.','feeder',HR)
 }
 const paleHeart={r:'B',o:'C',w:'D'};
@@ -40,7 +40,7 @@ function leaveBreakfast(t,plate){
 // gather, and hunger cannot lower the health of anyone who had some in the last day.
 const SCRAP=55,SCRAPWAIT=2*HR,TREATWAIT=4*HR,SIP=50;
 let serving='';
-const both=t=>residents(t),hungry=t=>both(t).some(p=>p.food<=95),thirsty=t=>both(t).some(p=>p.drink<=95);
+const both=t=>residents(t),hungry=t=>both(t).some(p=>max(p.food,p.later?.[0]||0)<=95),thirsty=t=>both(t).some(p=>max(p.drink,p.later?.[1]||0)<=95);
 // A clock that was moved back never makes anyone wait longer than once round.
 function untilNext(at,wait){let ms=at==null?0:wait-(now()-at);return ms>0&&ms<=wait?ms:0}
 // The first thing in the shop today that grows food for this species, its favourite before the rest.
@@ -118,7 +118,7 @@ function feedView(){
  let nap=dozing(t),rows=mealRows(t),full=!hungry(t),bait=rows.some(a=>a.bait),x=X-85,h=34+rows.length*41+96,y=modalBox(h,nap?'Leave breakfast':'Feed '+p.name);
  let food=min(...both(t).map(q=>q.food));
  spr('food',x+9,y+8);txt('Food',x+20,y+4,'b','left');rect(x+48,y+4,86,8,'b');rect(x+49,y+5,84,6,'p');rect(x+49,y+5,floor(84*food/100),6,food<25?'r':'l');txt(floor(food)+'%',x+168,y+4,'b','right');
- textBlock(full?'Full up for now.':nap?'Pick a meal to leave out for '+wakeHour(p)+'.':t.shoal?'One meal feeds the whole shoal.':t.mate?'One meal feeds them both.':'Pick a meal, then tap where to put it.',X,y+17,168,'c');
+ textBlock(full?'Full up for now.':nap?'Pick a meal to leave out for '+wakeHour(p)+'.':t.side?residents(t).some(napping)?'Sleepers get their share later.':'One meal feeds everybody here.':t.shoal?'One meal feeds the whole shoal.':t.mate?'One meal feeds them both.':'Pick a meal, then tap where to put it.',X,y+17,168,'c');
  rows.forEach((a,i)=>{
   let v=y+31+i*41,on=a.ok&&!full;
   frame(x,v,170,38,on?'#e1f3bd':'w',on?'j':'d',on?'m':'g');
@@ -141,19 +141,21 @@ function eatBreakfast(t,end,wake){
 function care(t,k,i,live='',fill=100,say=''){
  let p=t.pet;if(!p)return;
  if(!p.name)return show('pet');
- let m=t.mate,others=mates(t);
+ // In a shared tank one may be asleep. Nobody is woken: its share is put aside.
+ let asleep=t.side?residents(t).filter(napping):[],nap=asleep.includes(p),m=t.mate,others=mates(t).filter(a=>!asleep.includes(a));
+ if(k==='food'||k==='drink')for(let a of asleep)keepShare(a,k==='food'?fill:0,k==='drink'?fill:0);
  if(k!=='play'&&dozing(t)){tool='';return notify(napNote(t))}
- if(k==='food'){if(p.food>95&&!others.some(a=>a.food<=95))return notify('Already full');mealAt(t,p,i);p.food=max(p.food,fill);recordMeal(t,p)}
+ if(k==='food'&&!nap){if(p.food>95&&!asleep.length&&!others.some(a=>a.food<=95))return notify('Already full');mealAt(t,p,i);p.food=max(p.food,fill);recordMeal(t,p)}
  if(k==='play'){if(sulking(p)){thought(p,now(),'You came to play! I forgive you.','heart');bondGain(p,1)}p.fun=100;p.glum=0;p.play++;if(p.playDay!==dateKey(now())){p.daysPlayed=(p.daysPlayed||0)+1;p.playDay=dateKey(now())}}
- if(k==='drink')p.drink=max(p.drink,fill);
+ if(k==='drink'&&!nap)p.drink=max(p.drink,fill);
  if(k==='treat'){if(!p.awards.includes('Well fed'))return;let ms=untilNext(p.treatAt,TREATWAIT);if(ms)return notify('Another treat in '+timeToGrow(ms/HR));p.treatAt=floor(now());mealAt(t,p,i);p.food=min(100,p.food+20);p.fun=100;p.feeds++}
  for(let a of others)shareCare(t,a,k,fill);if(m&&(k==='food'||k==='treat')&&isTile(p.meals?.at(-1)))feast={t,at:T,i:p.meals.at(-1)};
  if(p.food>65&&p.drink>65&&p.fun>65&&comfort(t)>70){
  let day=dateKey(now());if(p.giftDay!==day){p.giftDay=day;p.gifts=0}
  if(p.gifts<3&&(!p.giftAt||now()-p.giftAt>=3*HR)){p.gifts++;p.giftAt=now();let gift=(p.bond>=32?8:5)+floor(Math.random()*11);state.coins+=gift;notify('A happy gift!  +'+gift+' coins')}
  }
- thought(p,now(),live?'I ate a live '+live.toLowerCase()+' from the bait jar.':say||({food:'You fed me. That hit the spot!',drink:'You gave me a drink.',play:'We played together!',treat:'My favourite treat!'})[k],k==='drink'?'drop':k==='play'?'heart':'food');
- kindCare(p,now());bondGain(p,k==='play'?2:1);progress('care');fx(k==='play'?'pet':'feed');
+ if(!nap)thought(p,now(),live?'I ate a live '+live.toLowerCase()+' from the bait jar.':say||({food:'You fed me. That hit the spot!',drink:'You gave me a drink.',play:'We played together!',treat:'My favourite treat!'})[k],k==='drink'?'drop':k==='play'?'heart':'food');
+ if(!nap){kindCare(p,now());bondGain(p,k==='play'?2:1)}progress('care');if(asleep.length&&k!=='play')notify('A share is kept for '+petName(asleep[0]));fx(k==='play'?'pet':'feed');
  petAction=k==='food'||k==='treat'?'food':k==='play'?'heart':'drop';actionUntil=now()+2000;chime(790);tool='';dismiss();save()
 }
 function controls(t,c){

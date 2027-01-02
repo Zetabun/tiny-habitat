@@ -61,6 +61,7 @@ const helpBook=[
   ['heart','Little wishes','Tap a thought bubble, and see if you can guess.',introShut('wish','Opens once your shop settles in'),()=>wishNow()?openWish():show(tank()?.pet?'wished':'helpbook')]]],
  ['Families','shellEgg',()=>[
   ['heart','Pairs','A male and a female of the same kind can share a tank.','',()=>openBreeding('helpbook')],
+  ['leaf','Good neighbours','Some species can share a tank. See which ones.',introShut('neighbours',goodShut()),()=>show('goodlist')],
   ['shellEgg','Eggs','The next egg waits until the last baby has moved out.'],
   ['incubator','The incubator','Keep eggs warm and damp, and turn them now and then.',menuShut('Eggs')],
   ['paw','Babies','36 hours with their parents, then they need a home.'],

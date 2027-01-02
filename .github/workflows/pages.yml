@@ -65,6 +65,8 @@ jobs:
           # Each attempt needs its own name, or re-running a failed deployment finds two copies and stops.
           name: github-pages-${{ github.run_attempt }}
           path: dist
+      # GitHub's list of uploads can be a moment behind, and the next step would not find this one.
+      - run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v4
         with:

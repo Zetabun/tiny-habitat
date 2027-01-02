@@ -42,7 +42,7 @@ const wishes={
 };
 const wishKinds=keys(wishes),wishWord=(v,t,p)=>typeof v==='function'?v(t,p):v,wishReady=()=>settledIn()&&state.slots>1&&state.known.length>2&&!!wishable(tank(),tank()?.pet,now()).length,
  // Who has the wish now, as [tank, critter, bay], or nothing.
- wishNow=()=>{for(let [j,t] of state.tanks.entries())for(let p of [t.pet,t.mate])if(p?.wish)return [t,p,j];return null};
+ wishNow=()=>{for(let [j,t] of state.tanks.entries())for(let p of [t.pet,t.mate,...sideFolk(t)])if(p?.wish)return [t,p,j];return null};
 // What this critter could wish for: something it cares about, that can be done here, and that is not already so.
 function wishable(t,p,n){
  if(!t||!p?.name||t.egg||sleepAt(p,n)||p.farewell||leaving(p)||min(p.food,p.drink)<30)return [];
@@ -57,7 +57,7 @@ function wishFor(t,p,k,n){(state.wishes??={next:0,last:[]});p.wish={k,at:floor(n
 function nextWish(n){
  let w=state.wishes;if(practice||absence||!introOpen('wish')||wishNow())return;
  if(w&&w.next-n>WISHGAP)w.next=floor(n)+WISHGAP;if(w&&n<w.next)return;
- let all=state.tanks.flatMap(t=>[t.pet,t.mate].filter(Boolean).map(p=>[t,p,wishable(t,p,n)])).filter(q=>q[2].length);if(!all.length)return;
+ let all=state.tanks.flatMap(t=>[t.pet,t.mate,t.side?.pet].filter(Boolean).map(p=>[t,p,wishable(t,p,n)])).filter(q=>q[2].length);if(!all.length)return;
  let [t,p,list]=any(all),own=list.filter(k=>wishes[k].kinds);wishFor(t,p,any(own.length&&Math.random()<.5?own:list),n)
 }
 // Putting one off is always fine. Somebody else will have one later.
@@ -73,7 +73,7 @@ function wishTrue(t,p,i,n){
  wishSat=0;wishTold=null;if(here)wishGlad={t,p,i:isTile(i)?i:-1,k,at:null};save()
 }
 // Something the player did. Other files call this, and it does nothing unless it is what p wishes for.
-function wishAct(k,p,t=state.tanks.find(t=>[t.pet,t.mate].includes(p))){if(p?.wish?.k===k&&t&&!practice)wishTrue(t,p,p.nest,now())}
+function wishAct(k,p,t=state.tanks.find(t=>[t.pet,t.mate,...sideFolk(t)].includes(p))){if(p?.wish?.k===k&&t&&!practice)wishTrue(t,p,p.nest,now())}
 // Called as time moves on, awake or away. It has to be up and about to see what has changed.
 function wishSee(t,p,n){let w=wishes[p.wish.k];if(!w.true||sleepAt(p,n))return;let i=w.true(t,p);if(i>=0)wishTrue(t,p,i,n)}
 // Once a second, while the game is open.
@@ -124,7 +124,7 @@ function wishView(){
  wishScene(x,y,p,asleep?['moonIcon','moonIcon']:w.pics);
  frame(x,y+66,170,46,'w','d','h');textBlock(wishWord(w.says,t,p),X,y+73,156,'b');
  frame(x,y+116,170,46,done||told?'#e1f3bc':'D','d','h');if(done)textBlock('You did it! It will find out when it wakes up, at '+wakeHour(p)+'.',X,y+123,156,'j');else textBlock(told?wishWord(w.answer,t,p):'Look at its bubble, and watch where it goes. There is no hurry.',X,y+123,156,told?'j':'c');
- let item=w.item?.(t,p),at=()=>{state.current=j;changeView('home',j);if(t.mate===p)swapPair(t)};
+ let item=w.item?.(t,p),at=()=>{state.current=j;changeView('home',j);if(t.pet!==p)leadShoal(t,p)};
  if(done||told&&!w.go&&!item)btn('Go to the tank',x,y+169,170,29,at,'green');
  else if(!told)btn('Give me a hint',x,y+169,170,29,()=>{p.wish.hint=true;fx('tap');save()},'green','book');
  else if(w.go)btn(asleep&&p.wish.k!=='photo'?'Asleep just now':w.go[0],x,y+169,170,29,()=>{at();w.go[1]()},asleep&&p.wish.k!=='photo'?'off':'green','goto');
@@ -149,5 +149,5 @@ const wishTip=()=>{let q=wishNow();return q&&!sleepAt(q[1],now())?[[petName(q[1]
 const validWish=(s,num)=>{
  const when=n=>Number.isSafeInteger(n)&&n>=0&&n<1e14,known=k=>typeof k==='string'&&Object.hasOwn(wishes,k),w=s.wishes;
  if(w!=null&&!(typeof w==='object'&&when(w.next)&&Array.isArray(w.last)&&w.last.length<5&&w.last.every(known)&&(w.n==null||when(w.n))&&(w.seen==null||Array.isArray(w.seen)&&w.seen.every(known))))return false;
- return s.tanks.flatMap(t=>[t.pet,t.mate,t.young,t.gone?.pet,t.gone?.mate]).concat(s.wild?.carrier||[]).filter(Boolean).every(p=>(p.wish==null||typeof p.wish==='object'&&known(p.wish.k)&&when(p.wish.at)&&(p.wish.k==='fresh'?Array.isArray(p.wish.had)&&p.wish.had.every(k=>typeof k==='string'):true))&&(p.wished==null||Array.isArray(p.wished)&&p.wished.length<=WISHKEEP&&p.wished.every(q=>Array.isArray(q)&&known(q[0])&&when(q[1])))&&(p.dream==null||typeof p.dream==='string'))
+ return s.tanks.flatMap(t=>[...residents(t),t.young,...residents(t.gone)]).concat(s.wild?.carrier||[]).filter(Boolean).every(p=>(p.wish==null||typeof p.wish==='object'&&known(p.wish.k)&&when(p.wish.at)&&(p.wish.k==='fresh'?Array.isArray(p.wish.had)&&p.wish.had.every(k=>typeof k==='string'):true))&&(p.wished==null||Array.isArray(p.wished)&&p.wished.length<=WISHKEEP&&p.wished.every(q=>Array.isArray(q)&&known(q[0])&&when(q[1])))&&(p.dream==null||typeof p.dream==='string'))
 };

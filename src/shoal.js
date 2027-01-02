@@ -2,23 +2,26 @@
 // t.pet and t.mate stay as they are. t.shoal lists everybody else in the group, each a full resident with its own name,
 // needs and family. Anything that looks after "everyone here" must use residents(t), never [t.pet,t.mate].
 const SHOAL=4,shoalers=['Minnow'],shoaler=p=>!!p&&shoalers.includes(p.kind),
-mates=t=>[t?.mate,...(t?.shoal||[])].filter(Boolean),residents=t=>[t?.pet,...mates(t)].filter(Boolean),
-wholeShoal=t=>!!t?.shoal?.length&&residents(t).length>2;
+sideFolk=t=>t?.side?[t.side.pet,t.side.mate,...(t.side.shoal||[])].filter(Boolean):[],
+family=t=>[t?.pet,t?.mate,...(t?.shoal||[])].filter(Boolean),mates=t=>[t?.mate,...(t?.shoal||[]),...sideFolk(t)].filter(Boolean),residents=t=>[t?.pet,...mates(t)].filter(Boolean),
+wholeShoal=t=>!!t?.shoal?.length&&family(t).length>2;
 // Any kind of the same species may join. Only two of one kind can pair, as anywhere else.
-function canJoin(t,p){return !!t?.water&&!!t.pet&&shoaler(p)&&t.pet!==p&&t.pet.kind===p.kind&&!t.egg&&!t.gone&&(t.shoal?.length||0)<SHOAL}
+function canJoin(t,p){return !!t?.water&&!!t.pet&&shoaler(p)&&t.pet!==p&&t.pet.kind===p.kind&&!t.egg&&!t.gone&&!sideBusy(t)&&(t.shoal?.length||0)<SHOAL}
 function validShoal(list,p,fine){return list==null||Array.isArray(list)&&list.length>0&&list.length<=SHOAL&&shoaler(p)&&list.every(a=>a&&a.kind===p.kind&&a.held==null&&fine(a))}
 // Two of the group become a pair. The first one stays in front.
 function wed(t,p,n){t.mate=p;t.court=0;delete t.closer;delete t.missed;setPals(t.pet,p,palTime(t.pet,p));t.introduce=true;delete p.nest;tidyPlaces(t,p);routine(t,p)}
-// Somebody left. The next in line comes to the front, and finds a partner in the shoal if there is one.
+// Somebody left. The next in line comes to the front, and finds a partner in the shoal if there is one. With nobody left, the neighbour does.
 function fillIn(t,n){
  if(!t.pet&&t.shoal?.length){t.pet=t.shoal.shift();tidyPlaces(t,t.pet);routine(t,t.pet)}
+ if(!t.pet&&t.side){let s=t.side;delete t.side;for(let k of ['pet',...SIDEKEYS])if(s[k]!=null)t[k]=s[k];tidyPlaces(t,t.pet);routine(t,t.pet)}
  let i=t.pet&&!t.mate&&!t.egg?(t.shoal||[]).findIndex(p=>canPair(t,p)):-1;if(i>=0)wed(t,t.shoal.splice(i,1)[0],n);
  if(!t.shoal?.length)delete t.shoal
 }
 function leaveShoal(t,p){let i=(t.shoal||[]).indexOf(p);if(i<0)return false;t.shoal.splice(i,1);if(!t.shoal.length)delete t.shoal;return true}
 // The profile, games and photos follow whoever is in front.
 function leadShoal(t,p){
- if(p===t.pet)return true;if(p===t.mate){swapPair(t);return true}
+ if(p===t.pet)return true;if(sideFolk(t).includes(p)&&!swapSide(t))return false;
+ if(p===t.pet){save();return true}if(p===t.mate){swapPair(t);return true}
  if(!t.shoal?.includes(p))return false;
  if(t.young||t.brood){notify(t.brood?'The pair are guarding an egg':'The parents are busy with their baby');return false}
  let was=t.mate,rest=[t.pet,t.mate,...t.shoal].filter(a=>a&&a!==p);delete t.mate;delete t.court;t.pet=p;t.shoal=rest;
@@ -32,8 +35,8 @@ const joyOf=(t,p)=>(wholeShoal(t)?.6:1)*toyJoy(t,p);
 const schooling=new WeakMap();
 function shoalAt(t,close=true){
  let list=t.shoal||[];if(!list.length||!t.pet)return [];
- let A=area(t),L=A.l+15,R=A.l+A.w-15,roof=poolRoof(t)+11,low=A.top+A.h-9,m=motion(t,close),o=t.mate?motion(partnerView(t),close):null,all=schooling.get(t);
- if(!all)schooling.set(t,all={});
+ let A=area(t),L=A.l+15,R=A.l+A.w-15,roof=poolRoof(t)+11,low=A.top+A.h-9,m=motion(t,close),o=t.mate?motion(partnerView(t),close):null,key=t.host||t,all=schooling.get(key);
+ if(!all)schooling.set(key,all={});
  let nap=m.sleep,f=reaction&&residents(t).includes(reaction.p)&&!nap?T-reaction.at:9,burst=f<0?0:f<.12?f/.12:f<.8?1:max(0,1-(f-.8)/1.3),calm=t.pet.bond>=12?.6:1,d=m.flip?1:-1,placed=[[m.x,m.y],...(o?[[o.x,o.y]]:[])];
  return list.map((p,i)=>{
   let was=all[close]?.get(p),dt=was?T-was.T:9,cut=!was||dt<0||dt>1.5,turn=i*2.4+(p.seed||0)%7;
@@ -66,7 +69,7 @@ function shoalTip(t){
  return state.wild?.shoal||!t?.water||!t.pet?.name||!shoaler(t.pet)?[]:[['Minnows feel best in a group. Tap here to see how to start a shoal.',openShoal]]
 }
 function shoalView(){
- let t=tank(),list=residents(t);if(!t?.water||!shoaler(t.pet))return dismiss();
+ let t=tank(),list=family(t);if(!t?.water||!shoaler(t.pet))return dismiss();
  shoalPick=min(shoalPick,list.length-1);
  let y=modalBox(344,'The shoal'),x=X-85,p=list[shoalPick],big=list.length>2;
  for(let i=0;i<SHOAL+2;i++){

@@ -121,7 +121,7 @@ function suitors(t){
  state.tanks.forEach((b,i)=>{if(b!==t)for(let a of residents(b))if(canPair(t,a))list.push([a,bayName(i).toLowerCase(),b])});
  return list
 }
-const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell&&!isLoner(p.kind)};
+const lonely=t=>{let p=t?.pet;return !!p?.name&&!t.mate&&!t.egg&&!sideBusy(t)&&!mythic(p.kind)&&grown(p,now())&&!isElder(p,now())&&!p.farewell&&!isLoner(p.kind)};
 function seekPlan(t){
  if(!seekOpen()||!lonely(t)||farHome(t.pet.kind))return null;
  let q=bestTrip(t.pet.kind),w=wildStock();if(!q)return null;

@@ -66,7 +66,7 @@ function visitTip(t,p,end,began){
  if(end>began+8*HR)return;
  let s=shopData();s.visits++;
  if(min(p.food,p.drink,p.fun)<25||p.health<70||comfort(t)<65)return;
- let charm=statOf(p,3)-5,pay=1+(p.coat>=3?1:0)+(p.moonlit||t.mate?.moonlit?1:0)+(reputation()>=3?1:0)+(residents(t).length>=4?1:0);
+ let charm=statOf(p,3)-5,pay=1+(p.coat>=3?1:0)+(p.moonlit||t.mate?.moonlit?1:0)+(reputation()>=3?1:0)+(family(t).length>=4?1:0);
  if(charm>0&&Math.random()<charm*.2)pay++;
  if(charm<0&&pay>1&&Math.random()<-charm*.15)pay--;
  state.coins+=pay;s.tips+=pay;

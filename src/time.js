@@ -8,17 +8,17 @@ sameKind=(a,b)=>a.kind===b.kind&&(a.breed||0)===(b.breed||0);
 const petName=p=>p.name||'Your critter',leaving=p=>(p.low||0)>=WARN_HOURS,sulking=p=>p.fun<10&&(p.glum||0)>=SULK_HOURS;
 function leaveTime(p){let h=max(1,Math.ceil(LEAVE_HOURS-p.low));return h<24?h+'h':floor(h/24)+'d'+(h%24?' '+h%24+'h':'')}
 function lacking(p){let a=[p.food<10&&'food',p.drink<10&&'water'].filter(Boolean);return a.join(' and ')||'food and water'}
-function goneNote(t){return (t.gone.shoal?'Your shoal':t.gone.mate?'Your pair':petName(t.gone.pet))+' went exploring after three hard days. Tap here to bring it home.'}
+function goneNote(t){return (t.gone.side?'Everybody here':t.gone.shoal?'Your shoal':t.gone.mate?'Your pair':petName(t.gone.pet))+' went exploring after three hard days. Tap here to bring it home.'}
 function leaveBay(t,n){
  let p=t.pet;delete p.reward;
  historyEvent(t,n,'leaf',(p.name||p.kind)+' went exploring.');
- t.gone={pet:p,at:n};if(t.young){t.gone.young=t.young;delete t.young}if(t.mate){t.gone.mate=t.mate;delete t.mate;delete t.court}if(t.shoal){t.gone.shoal=t.shoal;delete t.shoal}
+ t.gone={pet:p,at:n};if(t.young){t.gone.young=t.young;delete t.young}if(t.mate){t.gone.mate=t.mate;delete t.mate;delete t.court}if(t.shoal){t.gone.shoal=t.shoal;delete t.shoal}if(t.side){t.gone.side=t.side;delete t.side}
  t.pet=null;t.plan=null;t.note=goneNote(t)
 }
 // The same resident returns with its name, age, bond and memories.
 function comeHome(t,n){
- let p=t.gone.pet,m=t.gone.mate,b=t.gone.young,g=t.gone.shoal;delete t.gone;if(b)t.young=b;if(g)t.shoal=g;t.plan=null;t.note='';
- for(let a of [p,m,...(g||[])])if(a)Object.assign(a,{food:48,drink:80,fun:65,energy:100,health:max(60,a.health),low:0,glum:0,next:n+3.5*HR,home:n});
+ let p=t.gone.pet,m=t.gone.mate,b=t.gone.young,g=t.gone.shoal,s=t.gone.side;delete t.gone;if(b)t.young=b;if(g)t.shoal=g;if(s)t.side=s;t.plan=null;t.note='';
+ for(let a of [p,m,...(g||[]),...sideFolk(t)])if(a)Object.assign(a,{food:48,drink:80,fun:65,energy:100,health:max(60,a.health),low:0,glum:0,next:n+3.5*HR,home:n});
  if(m)t.mate=m;t.pet=p;t.tipDue=n+HR/2;routine(t,p);initLife(p);
  thought(p,n,'I came home. You made it cosy again!','heart');historyEvent(t,n,'heart',(p.name||p.kind)+' came home.')
 }
@@ -72,7 +72,8 @@ function spot(t,i=27){
  for(let k=0,n=t.cells.length;k<n;k++){let j=(i+k*13)%n,a=t.cells[j];if(!(t.water&&!bedTile(j))&&!a.o&&a.ref==null&&!t.chores.some(q=>q.i===j))return j}return t.water?BED*8+i%24:i
 }
 function sleepAt(p,n){if(p.held)return false;let h=new Date(n).getHours();return n-p.born>=HR/4&&(profileOf(p.kind).nocturnal?h>=9&&h<21:h<9||h>=21)}
-function comfort(t,c=stats(t)){return max(0,(homeFits(t.pet.kind,c,t.pet)&&(!t.mate||!tempOff(t.mate.kind,c,t.mate))?100:57)-t.chores.length*8-c.mud*3-floor((t.soiling||0)/5))}
+// Each side of a shared tank minds its own needs.
+function comfort(t,c=stats(t),who){let a=sideFolk(t).includes(who)?who:null;return max(0,((a?homeFits(a.kind,c,a):homeFits(t.pet.kind,c,t.pet)&&(!t.mate||!tempOff(t.mate.kind,c,t.mate)))?100:57)-t.chores.length*8-c.mud*3-floor((t.soiling||0)/5))}
 function careAward(p,id,cost){
  if(p.awards.includes(id))return;
  p.awards.push(id);state.coins+=cost;gain('ribbon');
@@ -85,7 +86,7 @@ function drain(p,wake,joy=1){
  p.food=max(0,p.food-rate*25);p.drink=isFish(p.kind)?100:max(0,p.drink-rate*25);p.fun=max(0,p.fun-wake*100/3*joy)
 }
 function thrive(t,p,c,end,h,wake){
- let cosy=comfort(t,c),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,filthy=!t.water&&cosy<10;
+ let cosy=comfort(t,c,p),bored=p.fun<10,rest=!wake&&!!t.breakfast,starved=!rest&&min(p.food,p.drink)<10,filthy=!t.water&&cosy<10;
  p.low=starved?p.low+h:0;p.grim=filthy?(p.grim||0)+h:0;
  // One good visit a day keeps anyone well. Hunger, thirst and dirt only do harm after a whole day of it.
  let hard=starved&&wake>0&&p.low>=WARN_HOURS||p.grim>=WARN_HOURS;
@@ -93,7 +94,7 @@ function thrive(t,p,c,end,h,wake){
  if(cosy>=70)p.good+=h;
  // Too warm or too cold pauses growing up, but never harms anyone.
  if(!tempOff(p.kind,c,p))goodTime(p,h,cosy,rest);
- let share=t.shoal?.includes(p)?.4:1;
+ let share=t.shoal?.includes(p)||sideFolk(t).includes(p)?.4:1;
  if(p.good>=24)careAward(p,'Settled in',30*share);
  if((p.healthy||0)>=120)careAward(p,'Growing up',100*share);
  if(end-p.born>=7*DAY)careAward(p,'First week',75*share);
@@ -172,15 +173,17 @@ function advance(t,n){
  if(!p){delete t.breakfast;delete t.plate}
  ageWorld(t,c,end,h,wake);growEdges(t,h);succession(t,c,at,end,h,sleep);ecosystem(t,c,end,h);liveOn(t,c,at,end);digOn(t,end);taleTime(t,c,at,end);
  if(p){
+ for(let a of residents(t))if(a.later&&!sleepAt(a,at))wakeMeal(t,a,end);
  drain(p,wake,joyOf(t,p));
  growGarden(t,fit,growing,at,end,h);eatBreakfast(t,end,wake);freeRange(t,p,end,wake);tend(t,p,end);littleMoments(t,p,end,sleep);livingEvents(t,p,end,sleep,c);visitTip(t,p,end,began);
  p.energy=clamp(p.energy+(sleep?h*12:-h*8),0,100);
  if(sleep)p.next+=end-at;
  if(p.next<=end&&!sleep){addJob(t,'Scoop',spot(t,floor((p.born+at/HR)%54)+4));p.next=end+3.5*HR}
- serveMeal(t,end,wake);thrive(t,p,c,end,h,wake);if(p.wish)wishSee(t,p,end);
+ serveMeal(t,end,wake||sideFolk(t).some(a=>!sleepAt(a,at)));thrive(t,p,c,end,h,wake);if(p.wish)wishSee(t,p,end);
  let m=t.mate;
  if(m){drain(m,wake,joyOf(t,m));forage(t,m,end,wake);m.energy=clamp(m.energy+(sleep?h*12:-h*8),0,100);thrive(t,m,c,end,h,wake);if(m.wish)wishSee(t,m,end);befriend(t,end,h);courtship(t,c,end,h)}
  for(let a of t.shoal||[]){drain(a,wake,joyOf(t,a));forage(t,a,end,wake);a.energy=clamp(a.energy+(sleep?h*12:-h*8),0,100);thrive(t,a,c,end,h,wake)}
+ if(t.side){let v=sideView(t);for(let a of sideFolk(t)){let nap=sleepAt(a,at),up=nap?0:h;drain(a,up,joyOf(v,a));forage(t,a,end,up);a.energy=clamp(a.energy+(nap?h*12:-h*8),0,100);thrive(t,a,c,end,h,up);if(a.wish)wishSee(t,a,end)}}
  toyTime(t,end,wake);
  if(t.young)raise(t,c,end,h);
  if(max(...residents(t).map(a=>a.low))>=LEAVE_HOURS&&!t.breakfast)leaveBay(t,end);

@@ -25,7 +25,7 @@ const swingAt=v=>sin(v*Math.PI*7)*.8*min(1,v*5,(1-v)*5);
 // Who is playing with what, for each tank. It keeps two critters off one toy, and moves the toy with whoever has it.
 const toyTurns=new WeakMap(),turnAt=(t,i)=>{let q=toyTurns.get(t)?.[i];return q&&abs(T-q.at)<.4?q:null};
 function landPlay(t,m,f){
- let h=t.host||t,p=t.pet;if(h.mate&&duoNow(h))return null;
+ let d=digHome(t),h=rootOf(t),p=t.pet;if(d.mate&&duoNow(d))return null;
  let list=t.cells.flatMap((a,i)=>landToys[a.o]?[i]:[]);if(!list.length)return null;
  let n=floor((T+p.seed%23)/28),love=list.filter(i=>t.cells[i].o===favToys[p.kind]),pick=n%3!==2&&love.length?love:list,i=pick[(n+p.seed)%pick.length],q=turnAt(h,i);
  if(q&&q.p!==p)return null;

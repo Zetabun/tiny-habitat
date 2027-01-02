@@ -58,7 +58,7 @@ function whoView(){
  let v=y+j*36,baby=p===t.young;frame(x,v,170,34,'w','d','g');fine(2,()=>petSprite(p,x+19,v+17,1,false,{},false));
  txt(cut(p.name||'Not named yet',116),x+38,v+7,'j','left');txt(within((p.moonlit?'Moonlit ':'')+kindOf(p),kindOf(p),84),x+38,v+20,p.moonlit?'z':'b','left');
  spr(p.gender==='Male'?'male':'female',x+160,v+11);txt(baby?'Baby':stage(p),x+165,v+20,'c','right');
- hit('See '+(p.name||kindOf(p)),x,v,170,34,()=>{if(baby){changeView('home',i);return openYoung(t)}if(!leadShoal(t,p)){changeView('home',i);openShoal();shoalPick=residents(t).indexOf(p);return}changeView('home',i);show('pet')})
+ hit('See '+(p.name||kindOf(p)),x,v,170,34,()=>{if(baby){changeView('home',i);return openYoung(t)}if(!leadShoal(t,p)){changeView('home',i);if(!family(t).includes(p))return openNeighbours(t);openShoal();shoalPick=residents(t).indexOf(p);return}changeView('home',i);show('pet')})
  });
  let v=y+list.length*36+4;btn('Go to tank',x,v,84,28,()=>{changeView('home',i)},'green','tankIcon');btn('Done',X+1,v,84,28,dismiss,'gold')
 }

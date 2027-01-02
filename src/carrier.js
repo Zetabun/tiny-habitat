@@ -9,7 +9,7 @@ function portrait(p,x,y,awake=false){
 }
 function openCritter(p,to){
  carryID=max(0,carried().indexOf(p));critterTab=to??0;delete p.fresh;delete p.flown;
- let list=state.tanks,at=[t=>t===meantFor(p),t=>!t.pet&&!t.egg&&!t.gone&&eggFits(t,p.kind),t=>canPair(t,p)&&eggFits(t,p.kind),t=>canJoin(t,p)&&eggFits(t,p.kind),t=>t===tank()&&!t.pet&&!t.egg&&!t.gone,t=>!t.pet&&!t.egg&&!t.gone].map(f=>list.findIndex(f)).find(i=>i>=0);
+ let list=state.tanks,at=[t=>t===meantFor(p),t=>!t.pet&&!t.egg&&!t.gone&&eggFits(t,p.kind),t=>canPair(t,p)&&eggFits(t,p.kind),t=>canJoin(t,p)&&eggFits(t,p.kind),t=>sideMatch(t,p)&&eggFits(t,p.kind),t=>t===tank()&&!t.pet&&!t.egg&&!t.gone,t=>!t.pet&&!t.egg&&!t.gone].map(f=>list.findIndex(f)).find(i=>i>=0);
  homeBay=at??(smallTanks().length<state.slots?list.length:state.current);show('critter')
 }
 function critterView(){
@@ -30,7 +30,7 @@ function critterView(){
  btn('Set free',X+1,y+250,84,26,()=>ask('Set '+(p.name||'this '+lowName(p.kind))+' free? '+(p.yard?'It will go back to the garden.':'It will return to the wild for good. You get 8 coins.'),()=>{setFree(p);show(carried().length?'carrier':'wild')}),'dark')
 }
 // Nowhere to live yet: every bay is open and full, and nobody at home could pair with it.
-const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p));
+const noHome=p=>smallTanks().length>=state.slots&&!state.tanks.some(t=>!t.pet&&!t.egg&&!t.gone||canPair(t,p)||canJoin(t,p)||canLodge(t,p)||sideMatch(t,p));
 function roomSoon(p){
  if(state.slots>1)return 'Every bay is full for now';
  if(bayGoal(1))return state.coins>=roomCost(p)?'Bay 2 is ready to open!':p&&isFish(p.kind)?'Bay 2 and water tank: '+roomCost(p)+' coins':'Bay 2 and a tank cost '+BAY2+' coins';
@@ -39,7 +39,7 @@ function roomSoon(p){
 function homeTab(p,y){
  let max=state.tanks.length+(smallTanks().length<state.slots?1:0);homeBay=min(homeBay,max-1);
  let t=state.tanks[homeBay],c=t?stats(t):stats(newTank(now())),fits=t&&eggFits(t,p.kind),pair=t&&canPair(t,p),join=t&&canJoin(t,p),free=t&&!t.pet&&!t.egg&&!t.gone;
- let what=!t?'No tank yet':t.gone?'Away':t.egg?'Egg inside':t.shoal?'Shoal of '+residents(t).length:t.mate?'Pair inside':t.pet?(t.pet.name||kindOf(t.pet)):'Empty';
+ let what=!t?'No tank yet':t.gone?'Away':t.egg?'Egg inside':t.side?tankName(t,96):t.shoal?'Shoal of '+residents(t).length:t.mate?'Pair inside':t.pet?(t.pet.name||kindOf(t.pet)):'Empty';
  btn(bayName(homeBay)+'  /  '+what,X-85,y,170,21,()=>{homeBay=(homeBay+1)%max},'gold',max>1?'goto':'');hits.at(-1).label='Choose bay';
  // Too hot or too cold is a fifth line for some, so the lines close up to make room.
  let needs=eggNeeds(p.kind,c),step=needs.length>4?17:21;
@@ -51,11 +51,12 @@ function homeTab(p,y){
  if(!t)btn('Buy tank',X-85,v,170,30,()=>{if(state.coins<TANK)return notify('Save '+(TANK-state.coins)+' more coins for a tank');state.current=homeBay;startTank()},state.coins<TANK?'off':'green','',TANK);
  else if(pair)btn(fits?'Move in with '+(t.pet.name||'its match'):'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
  else if(join)btn(fits?'Join the shoal':'Restore the habitat first',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart');
+ else if(t&&(canLodge(t,p)||sideMatch(t,p))){let who=sideMatch(t,p)?t.side.pet:t.pet;btn(fits?cut('Live with '+petName(who),130):'Make the tank suit both',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},fits?'green':'gold','heart')}
  else if(free&&isFish(p.kind)!==!!t.water)btn(t.water?'Drain this tank':'Make it a water tank',X-85,v,170,30,()=>{state.current=homeBay;openWaterTank()},'green','drop');
  else if(free&&!waterFits(t,p.kind))btn(t.salt?'Make it fresh water':'Make it seawater',X-85,v,170,30,()=>{state.current=homeBay;openSeaTank()},'green','drop');
  else if(free)btn(fits?'Move in':'Build this habitat',X-85,v,170,30,()=>{if(fits)moveIn(t,p);else go()},'green',fits?'leaf':'shop'),fits&&firstShop()&&ringMark(X-86,v-1,172,32);
  else if(noHome(p))btn(roomSoon(p),X-85,v,170,30,()=>changeView('bays'),'gold');
- else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.shoal?.length>=SHOAL&&shoaler(p)?'This shoal is full':t.mate?'Two is a full house':t.pet.kind!==p.kind?'Only the same species can share':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')
+ else btn('This bay is taken',X-85,v,170,30,()=>notify(t.gone?petName(t.gone.pet)+' may still come home':t.egg?'An egg is hatching here':t.shoal?.length>=SHOAL&&shoaler(p)?'This shoal is full':t.side?'This tank is full':goodPair(t.pet.kind,p.kind)>=0?goodShut()||'This tank is full':t.pet.kind!==p.kind?introOpen('neighbours')&&friendsOf(t.pet.kind).length?'Shares with: '+friendsOf(t.pet.kind).map(lowName).join(', '):'These two cannot share a tank':t.mate?'Two is a full house':!sameKind(t.pet,p)?'Only the same kind of '+p.kind.replace('Sand ','').toLowerCase()+' can pair':'A pair needs a male and a female'),'off')
 }
 const shadowInk=Object.fromEntries(keys(P).map(k=>[k,'#8a4526']));
 function carrierView(){

@@ -7,7 +7,7 @@ vm.runInNewContext(src+'\n('+run+')().then(()=>done())',{console,assert,saved,la
 async function run(){
  const noon=new Date(2026,6,8,13).getTime();let clock=noon;Date.now=()=>clock;
  // Later introductions have suites of their own.
- for(let k of ['calls', 'letgo', 'pals', 'party'])intros[k][0]=()=>false;
+ for(let k of ['calls', 'letgo', 'pals', 'party', 'neighbours'])intros[k][0]=()=>false;
  let words=[];const ot=txt;txt=(s,...a)=>{words.push(String(s));return ot(s,...a)};
  const look=()=>{words=[];draw();return words.join(' ')},sees=s=>look().includes(s),has=l=>{draw();return hits.some(h=>h.label===l)},tap=l=>{draw();let h=hits.findLast(h=>h.label===l);assert(h,l+' missing in '+(panel||scene)+': '+hits.map(h=>h.label));let r=h.fn();draw();return r};
  const layout=()=>{look();for(let h of hits)if(h.w<W-4)assert(h.x>=-1&&h.x+h.w<=W+1&&h.y>=-1&&h.y+h.h<=H+1,[panel,h.label,h.x,h.y,h.w,h.h,W,H].join())};

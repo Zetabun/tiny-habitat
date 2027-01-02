@@ -88,14 +88,17 @@ function board(t){
  if(!tool&&!watching&&!game)targetObjects(t);
  if(t.pet){
  lampRings(t);let p=t.pet,other=t.mate&&(!game||game.mode==='photo')&&partnerView(t),m1=motion(t),m2=other&&motion(other),first=other&&(!!m1.hid?.length!==!!m2.hid?.length?!!m2.hid?.length:m2.y<m1.y),u=first&&animal(other);
+ // The neighbours, each with a view of its own.
+ let v0=t.side&&(!game||game.mode==='photo')&&sideView(t),next=v0?[v0,...(v0.mate?[partnerView(v0)]:[])].map(v=>[v,motion(v)]).sort((a,b)=>a[1].y-b[1].y):[],beside_=[],near=([v,m])=>beside_.push([v.pet,animal(v),m]);for(let q of next)if(q[1].y<m1.y)near(q);
  let kid=t.young&&(!game||game.mode==='photo')&&youngAt(t),low=kid&&kid.y<kid.top-3;if(low)youngArt(t,kid);
- let group=!game||game.mode==='photo'?shoalAt(t).sort((a,b)=>a.y-b.y):[],met=[];for(let q of group)if(q.y<m1.y)met.push([q,shoalArt(q)]);
+ let group=!game||game.mode==='photo'?[...shoalAt(t),...(v0?.shoal?shoalAt(v0):[])].sort((a,b)=>a.y-b.y):[],met=[];for(let q of group)if(q.y<m1.y)met.push([q,shoalArt(q)]);
  let [x,y]=animal(t);if(other&&!u)u=animal(other);if(kid&&!low)youngArt(t,kid);
- for(let q of group)if(q.y>=m1.y)met.push([q,shoalArt(q)]);
- if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
+ for(let q of group)if(q.y>=m1.y)met.push([q,shoalArt(q)]);for(let q of next)if(q[1].y>=m1.y)near(q);
+ if(!build)for(let [q,[a,b]] of met)hit(petName(q.p)+' of the shoal',a-13,b-11,26,22,()=>{if(tool)return interact(t);if(!family(t).includes(q.p)){if(leadShoal(t,q.p))show('pet');return}openShoal();shoalPick=residents(t).indexOf(q.p)},tool?'':'pet');
  if(u&&!build)hit(t.mate.name||'Partner',u[0]-15,u[1]-15,30,29,()=>{if(tool)return interact(t);swapPair(t);show('pet')},tool?'':'pet');
+ if(!build)for(let [q,[a,b]] of beside_)hit(petName(q)+' next door',a-14,b-14,28,27,()=>{if(tool)return interact(t);if(leadShoal(t,q))show('pet')},tool?'':'pet');
  if(!build)hit(p.name||'New critter',x-15,y-15,30,29,()=>m1.under&&!tool?goBelow(t):interact(t),tool?'':'pet');
- if(!build){if(u)wishMark(t,t.mate,u[0],u[1],m2);wishMark(t,p,x,y,m1);if(u)voiceMark(u[0],u[1],s=>s.p===t.mate);voiceMark(x,y,s=>s.p===p)}
+ if(!build){if(u)wishMark(t,t.mate,u[0],u[1],m2);wishMark(t,p,x,y,m1);if(u)voiceMark(u[0],u[1],s=>s.p===t.mate);voiceMark(x,y,s=>s.p===p);for(let [q,[a,b],m] of beside_){wishMark(t,q,a,b,m);voiceMark(a,b,s=>s.p===q)}}
  if(kid&&!build&&!kid.under)hit(t.young.name||'Their baby',kid.x-11,kid.y-kid.lift-11,22,21,()=>tool?interact(t):openYoung(t),tool?'':'pet')
  }
 
@@ -191,7 +194,7 @@ function plant(t,i,a,x,y){
 }
 function objectArt(t,i,a,mini=false){
  let [x,y]=tilePoint(i),k=a.o;
- if(landToys[k])return toyArt(k,x,y,i,false,t.host||t);
+ if(landToys[k])return toyArt(k,x,y,i,false,rootOf(t));
  oval(x,y+5,9,3,'#22213760');
  if(furnishings[k]){if(k==='shroom'&&fitted('glowcap'))glowArt(x,y-4,1.1,(clockPhase()==='Day'?.35:.8)+.15*sin(T*1.7+i));if(newPieces[k])pieceArt(k,x,y,i,t);else propArt(k,x,y,i);return}
  if(['flower','lily','grass','moss'].includes(k)){plant(t,i,a,x,y);return}
@@ -248,7 +251,7 @@ function animal(t){
  let stageID=ageFactor(p,now()),s=petScale(p),big=stageID===0?1:2,art=fn=>fine(s%1?grain*(eye?.s||1):1,fn),ill=p.health<40;
  // Keep the whole animal inside the glass.
  let half=sprites[idOf(p)][0].length*s/2;x=round(clamp(x,A.l+2+half,A.l+A.w-2-half));
- if(t.breakfast&&sleep){let u=x+half+9>A.l+A.w-8?x-half-9:x+half+9;oval(u,y+9,8,2,'#12232e64');spr('food',u,y+4)}
+ if((t.breakfast||p.later)&&sleep){let u=x+half+9>A.l+A.w-8?x-half-9:x+half+9;oval(u,y+9,8,2,'#12232e64');spr('food',u,y+4)}
  let z=round(y-lift+(active?sin(T*13)*2:sleep?sin(T*2):sin(T*3)*.6));
  if(k==='Snail'&&!sleep)for(let i=4;i<20;i++)alpha(.54-i*.018,()=>rect(x+i*(flip?1:-1),y+6+sin(i*.4)*2,2,1,'u'));
  if(m.sign==null&&!floats(p))oval(x,y+5*s,6*s,2*s,'#12232e64');
@@ -263,7 +266,7 @@ function animal(t){
  if(k==='Sand lizard'&&!sleep&&T%6<.5)line(x+(flip?-1:1)*9*s,z-2,x+(flip?-1:1)*12*s,z-2+sin(T*18),'r');
  if(k==='Frog'&&lift>4){for(let d of [-1,1])rect(x+d*5*s,y+3-lift*.31,2,2,'x')}
  if(den)ctx.restore();
- if(m.toy!=null&&t.cells[m.toy]?.o){let [u,v]=tilePoint(m.toy);toyArt(t.cells[m.toy].o,u,v,m.toy,true,t.host||t)}
+ if(m.toy!=null&&t.cells[m.toy]?.o){let [u,v]=tilePoint(m.toy);toyArt(t.cells[m.toy].o,u,v,m.toy,true,rootOf(t))}
  for(let i of m.hid||[])if(hideouts[t.cells[i]?.o]){hideArt(t.cells[i].o,i,true);agedArt(t,i,t.cells[i])}
  art(()=>duoArt(t,m,x,z,s));if(m.visit)visitArt(t,m,x,z,big);roleArt(t,m,x,z);happyDisplay(m,x,z,k);if(m.dining)spr(m.dining.drink?'drop':'food',x,z-16);
  if(!watching&&m.inspect){txt('?',x+8,z-21,'w')}
@@ -277,7 +280,7 @@ function animal(t){
  return [x,z]
 }
 // After dark, moonlight falls into any tank with a Moonlit resident and stars drift through it.
-const moonAtHome=t=>!!(t?.pet?.moonlit||t?.mate?.moonlit||t?.shoal?.some(p=>p.moonlit)||t?.young?.moonlit);
+const moonAtHome=t=>!!(residents(t).some(p=>p.moonlit)||t?.young?.moonlit);
 // Climbing moonflowers: pale buds by day, open and glowing after dark.
 // ---- The Seasons page, the finds on the map and what a full set earns.
 // state.season holds got (finds picked up), at (when the last one was), seen (the season whose page was opened) and told (the season that was announced).

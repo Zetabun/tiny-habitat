@@ -41,7 +41,7 @@ function playVoice(id,bus='nature'){
 function voicesHere(){
  if(practice||game||tool||zoom||arranging)return [];
  if(scene==='home'){let t=tank();if(!t||t.gone||belowNow(t))return [];
-  return [t.pet,t.mate].filter(p=>p?.name&&!leaving(p)).map(p=>[idOf(p),p]).filter(([id,p])=>{let v=voices[id];return v?.at==='tank'&&(!v.only||p.gender===v.only)&&!!v.nap===!!sleepAt(p,now())&&p.health>=40})}
+  return [t.pet,t.mate,...sideFolk(t)].filter(p=>p?.name&&!leaving(p)).map(p=>[idOf(p),p]).filter(([id,p])=>{let v=voices[id];return v?.at==='tank'&&(!v.only||p.gender===v.only)&&!!v.nap===!!sleepAt(p,now())&&p.health>=40})}
  if(scene==='yard'){let k=yardGuest(farOn);return voices[k]?.at==='yard'?[[k,null]]:[]}
  if(scene==='lookout'){let g=guestNow;return g&&g.seen&&!g.away&&g.stage==='calm'&&voices[g.id]?[[g.id,null]]:[]}
  return []

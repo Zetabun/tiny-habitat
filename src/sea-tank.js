@@ -142,7 +142,7 @@ function stayPut(t,p,s,u,close,busy){
  let turn=(T+p.seed%23)%28,busyHere=!sleep&&!responding&&!tool&&!game&&p.food>=35&&p.drink>=25&&turn<7&&daySlot(p,now())===1&&isTile(plannedSite(t,now()));
  // Its supper drifts to it, so it eats where it is.
  let meal=!sleep&&!responding&&!tool&&!game?dining(t,p):null;
- if(close)playing.set(t.host||t,t.host?playing.get(t.host):null);
+ if(close)playing.set(rootOf(t),t.host?playing.get(rootOf(t)):null);
  if(toy!=null&&action===1)action=0;
  return {x:round(x+(a-x)*f),y:round(clamp(y+(b-y)*f,A.top+BED*16+3,A.top+A.h-11)),lift:0,hid:[],inside:null,sleep,flip:false,action:meal?-1:action,sign:meal?null:sign,toy:sleep||go||meal||responding||action===2?null:toy,u,responding,go,wet:true,...(meal?{dining:meal}:busyHere&&{role:1})}
 }

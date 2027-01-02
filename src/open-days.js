@@ -6,7 +6,7 @@ const fairThemes=[
  ['green','Green and leafy','leaf','The more plants, the better.',(t,c)=>{let n=t.water?2*(weeds(c)+floatPlants(c)+seaweeds(c)):c.green;return n>=9?2:n>=4?1:0},'Grow a few more plants in it.',['Look at all those leaves!','Like a tiny jungle!']],
  ['water','By the water','drop','Ponds, damp corners and fish.',(t,c)=>t.water||c.pool?2:c.wet?1:0,'Fill a pond, or show a water tank.',['I can hear the water!','How lovely and cool!']],
  ['play','Fun and games','ball','Toys, above all a favourite.',t=>{let a=t.cells.some(b=>toys[b.o]);return hasToy(t,favToys[t.pet.kind])?2:a?1:0},'Add a toy, best of all its favourite.',['It has its own toys!','I want a go on that!']],
- ['family','Family day','shellEgg','Pairs, shoals and little ones.',t=>t.young||residents(t).length>2?2:t.mate?1:0,'Show a pair, a shoal or a baby.',['What a sweet family!','They look after each other!']],
+ ['family','Family day','shellEgg','Pairs, shoals and little ones.',t=>t.young||family(t).length>2?2:t.mate?1:0,'Show a pair, a shoal or a baby.',['What a sweet family!','They look after each other!']],
  ['rare','Rare and precious','gem','Rare colours, species at risk.',t=>{let p=t.pet,n=(p.coat>0)+(p.coat>2)+2*!!p.moonlit+['VU','EN','CR'].includes(redList[idOf(p)][0]);return min(2,n)},'Show a rare colour or a species at risk.',['I have never seen one!','We must protect them!']]
 ];
 const FAIRTANKS=3,FAIRREST=2*DAY,FAIRMAX=5*FAIRTANKS,FAIRBASE=10,FAIRGOLD=15,FAIRSTOP=4.2;

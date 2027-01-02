@@ -46,12 +46,12 @@ function remind(p,n,gift){
  let list=state.friends??=[];list.unshift(f);list.length=min(list.length,60)
 }
 function retire(t,p,n){
- let extra=!!t.shoal?.includes(p);if(!extra&&!t.mate&&!freeYoung(t,n))return false;
+ let extra=!!t.shoal?.includes(p)||sideFolk(t).includes(p);if(!extra&&!t.mate&&!freeYoung(t,n))return false;
  let gift=relics[p.kind]||'Leaf print',who=p.name||p.kind;
  joinReserve(t,p,n);
  entry(p).relics.push({name:who,at:n,gift,...(p.breed&&{breed:p.breed})});storyCheck(n);remind({...p,name:who},n,gift);
  historyEvent(t,n,'heart',who+' returned to the wild.');state.coins+=60;gain('release',1,{...p,name:who});
- if(extra)return leaveShoal(t,p);
+ if(extra)return leaveSide(t,p)||leaveShoal(t,p);
  if(p===t.pet)t.pet=t.mate||null;
  delete t.mate;delete t.court;fillIn(t,n);t.plan=null;t.step=8;tidyPlaces(t,t.pet);
  if(!t.pet)t.note=who+' is back in the wild. Tap here when the tank is ready for another critter.';

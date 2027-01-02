@@ -5,7 +5,7 @@
 const WATERTANK=90,FILTER=80,CHANGE=40,BED=5,CLOUDY=50;
 const bedTile=i=>tileRow[i]>=BED,surfaceTile=i=>tileRow[i]===0;
 const FISHNEED=6,fishWait=()=>'Fish can be kept once you have found '+FISHNEED+' species',fishOpen=(s=state)=>s.known.length>=FISHNEED||s.start==='stream'||s.known.some(isFish)||s.tanks.some(t=>t.water!=null);
-function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![t.pet,t.mate,...(t.shoal||[]),t.young,t.gone?.pet,t.egg].some(p=>p&&!waterFits(t,p.kind)))&&(t.salt==null||typeof t.salt==='boolean'&&t.water!=null))}
+function validWater(s){return validScenes(s)&&s.tanks.every(t=>(t.water==null||[0,1].includes(t.water)&&!(t.water&&t.cells.length>64))&&(t.filter==null||t.filter===true)&&residents(t).every(p=>p.fond==null||fonds[p.kind]?.includes(p.fond))&&(!t.water||![...residents(t),t.young,t.gone?.pet,t.egg].some(p=>p&&!waterFits(t,p.kind)))&&(t.salt==null||typeof t.salt==='boolean'&&t.water!=null))}
 // Only an empty tank can change, because everyone in it would need to move out first.
 function waterBlock(t){return !t?'No tank here':large(t)?'Large tanks cannot hold water':t.pet||t.gone||t.plan?'Somebody lives here':t.egg?'An egg is inside':t.water==null&&state.coins<WATERTANK?'Need '+(WATERTANK-state.coins)+' more':''}
 function fillTank(t){
@@ -31,7 +31,7 @@ function changeWater(t){
  progress('care');fx('splash');chime(840);save();return true
 }
 // How dirty the water gets in an hour. Fish, and any mess left lying about, cloud it. A filter clears it.
-function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+(t.mate?.7:0)+(t.shoal?.length||0)*.2+dirt*.8)*(1-easing(t))-(t.filter?3:0)}
+function cloudRate(t,dirt){return min(4,(t.pet?1.5:0)+(t.mate?.7:0)+((t.shoal?.length||0)+sideFolk(t).length)*.2+dirt*.8)*(1-easing(t))-(t.filter?3:0)}
 const clearWord=n=>n>=75?'Clear':n>=CLOUDY?'Fair':'Cloudy';
 function cloudHint(t){
  if(!t.water||!t.pet||(t.soiling||0)<40)return null;
@@ -212,7 +212,7 @@ function swimRoute(t,p,n,sleep){
  return low?[X+round((A.w/2-22)*u),floorY+17+round(v*15),'']:[X+round((A.w/2-20)*u),round((roof+floorY+14)/2+(floorY+14-roof)/2*v*(p.kind==='Minnow'?.7:.95)),'open']
 }
 function swim(t,close){
- let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,busy=actionUntil>now()&&t===tank();
+ let A=area(t),p=personality(t.pet),low=bedFish.includes(p.kind),pr=profileOf(p.kind),phase=(T*traits[p.trait][0]*paceBias(p)+p.seed)/pr.pace,s=floor(phase),u=phase-s,mixed=!!(t.side||t.mixed),busy=actionUntil>now()&&t===tank()&&!(mixed&&napping(p));
  if(rooted(p))return stayPut(t,p,s,u,close,busy);
  let sleep=sleepAt(p,now())&&!busy,roof=poolRoof(t)+11,keep=(x,y)=>[clamp(x,A.l+14,A.l+A.w-14),clamp(y,low?A.top+BED*16+3:roof+(p.kind==='Seahorse'?9:0),A.top+A.h-(p.kind==='Seahorse'?12:7))];
  let [x,y,,from]=swimSpot(t,p,sleep?0:s,sleep),[a,b,to,into,at]=swimSpot(t,p,s+1,sleep),e=to==='sign'?.35:to==='toy'?.3:['Bullhead','Shanny'].includes(p.kind)?.24:p.kind==='Shore crab'?.42:p.kind==='Seahorse'?.72:p.kind==='Lumpsucker'?.55:['Minnow','Eel'].includes(p.kind)?.6:.5,q=sleep?0:min(1,u/e),f=['Bullhead','Shanny'].includes(p.kind)?1-(1-q)**3:q*q*(3-2*q),flip=sleep?p.seed%2===1:a<x,go=q>0&&q<1;
@@ -233,7 +233,7 @@ function swim(t,close){
   let k=T-reaction.at,m=min(1,k*(low?3:2)),r=min(1,(2.7-k)*2),[u1,v1]=keep(reaction.u,reaction.v);
   x=x*(1-r)+(reaction.x+(u1-reaction.x)*m)*r;y=y*(1-r)+(reaction.y+(v1-reaction.y)*m)*r;flip=u1<reaction.x;action=-1
  }
- if(close&&(game?.mode==='feed'||busy||tool==='drink'))return {x:X,y:low?A.top+BED*16+14:Y+2,lift:0,flip:false,sleep:false,action:-1,wet:true};
+ if(close&&!(mixed&&sleep)&&(game?.mode==='feed'||busy||tool==='drink'))return {x:X,y:low?A.top+BED*16+14:Y+2,lift:0,flip:false,sleep:false,action:-1,wet:true};
  let meal=dining(t,p);
  if(meal&&!sleep&&!responding&&!tool&&!game){
   let [m,n]=tilePoint(meal.i),k=min(1,meal.dt/650,(5200-meal.dt)/850);if(surfaceTile(meal.i))n=roof+3;else if(!low)n-=9;[m,n]=keep(m-8,n);
@@ -243,7 +243,7 @@ function swim(t,close){
  if(out.visit&&!low)out.y-=round(11*out.visit.r);
  // Anything that calls it somewhere else brings it out.
  if(responding||out.visit||out.greeting||out.inspect||out.following||out.role!=null||abs(out.x-x)>2||abs(out.y-y)>4){out.hid=[];out.inside=null;out.toy=null}
- if(close)playing.set(t.host||t,out.toy??(t.host?playing.get(t.host):null));
+ if(close)playing.set(rootOf(t),out.toy??(t.host?playing.get(rootOf(t)):null));
  [x,y]=keep(out.x,out.y);return {...out,x:round(x),y:round(y),lift:0,wet:true}
 }
 // A fish beats its tail as it swims: every other picture has the tail drawn in by a pixel.

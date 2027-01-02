@@ -17,7 +17,7 @@ let treeID=0,treePage=0,youngPage=0,newLine=null;
 const treeList=(s=state)=>s.tree?.list||[],recordOf=(id,s=state)=>id==null?null:treeList(s).find(r=>r.id===id)||null;
 // Everybody alive, with the bay they are in, or -1 for the carrier.
 function household(s=state){
- return [...s.tanks.flatMap((t,i)=>[[t.pet,i],[t.mate,i],...(t.shoal||[]).map(p=>[p,i]),[t.young,i],[t.gone?.pet,i,true],[t.gone?.mate,i,true],[t.gone?.young,i,true],...(t.gone?.shoal||[]).map(p=>[p,i,true])]),...(s.wild?.carrier||[]).map(p=>[p,-1])].filter(a=>a[0]).map(([p,i,out])=>({p,i,out:!!out}))
+ return [...s.tanks.flatMap((t,i)=>[...residents(t).map(p=>[p,i]),[t.young,i],[t.gone?.young,i,true],...residents(t.gone).map(p=>[p,i,true])]),...(s.wild?.carrier||[]).map(p=>[p,-1])].filter(a=>a[0]).map(([p,i,out])=>({p,i,out:!!out}))
 }
 const livingRecord=id=>household().find(a=>a.p.tid===id);
 const youngOf=id=>treeList().filter(r=>r.kin?.includes(id));
@@ -94,7 +94,7 @@ function whereIs(r){
 function visitRecord(r){
  let a=livingRecord(r.id);if(!a)return notify(r.faint?'Only the name is known':recordName(r)+' is back in the wild');
  if(a.out)return notify(petName(a.p)+' is out exploring');if(a.i<0)return openCritter(a.p);
- let t=state.tanks[a.i];if(a.p===t.young)return openYoung(t);if(a.p!==t.pet&&!leadShoal(t,a.p)){changeView('home',a.i);openShoal();shoalPick=residents(t).indexOf(a.p);return}
+ let t=state.tanks[a.i];if(a.p===t.young)return openYoung(t);if(a.p!==t.pet&&!leadShoal(t,a.p)){changeView('home',a.i);if(!family(t).includes(a.p))return openNeighbours(t);openShoal();shoalPick=residents(t).indexOf(a.p);return}
  changeView('home',a.i);show('pet')
 }
 function kinCard(r,x,y,w,h,label){

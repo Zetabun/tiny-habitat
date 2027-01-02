@@ -114,7 +114,7 @@ function tankWindow(t,image,left,top,w,inside,from,size=grain===3?2/3:1){
  ctx.drawImage(image,sx,sy,sw,sh,left,top,w,inside);
  ctx.imageSmoothingEnabled=false;
  if(t.plan){for(let j=0;j<3;j++)oval(x-10+j*8,y-15+sin(j+T)*3,1,1,'h')}
- for(let v of t.pet?t.mate?[t,partnerView(t)]:[t]:[]){
+ for(let v of viewsOf(t)){
  let m=motion(v,false),p=v.pet;
  let q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+6,left+w-6);
  let dy=clamp(round(top+(m.y-q.top+q.z-m.lift-sy)*inside/sh),top+6,top+inside-5);
@@ -123,7 +123,7 @@ function tankWindow(t,image,left,top,w,inside,from,size=grain===3?2/3:1){
  if(m.sleep)txt('z',dx+5,max(top,dy-13),'w');
  else if(p.fun>65&&p.food>55&&sin(T)>.35)spr('heart',dx+(dx>x?-9:9),max(top+4,dy-8))
  }
- for(let m of shoalAt(t,false)){let q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+6,left+w-6),dy=clamp(round(top+(m.y-q.top+q.z-sy)*inside/sh),top+6,top+inside-5);fine(grain,()=>petSprite(m.p,dx,dy,size,m.flip,{},m.sleep))}
+ for(let m of [...shoalAt(t,false),...(t.side?.shoal?shoalAt(sideView(t),false):[])]){let q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+6,left+w-6),dy=clamp(round(top+(m.y-q.top+q.z-sy)*inside/sh),top+6,top+inside-5);fine(grain,()=>petSprite(m.p,dx,dy,size,m.flip,{},m.sleep))}
  if(t.young){
  let m=youngAt(t,false);if(m.under)return ctx.restore();let q=area(t),dx=clamp(round(left+(m.x-q.l-sx)*w/sw),left+4,left+w-4),dy=clamp(round(top+(m.y-q.top+q.z-m.lift-sy)*inside/sh)+1,top+5,top+inside-4);
  if(!floats(t.young))oval(dx,dy+2,2,1,'#12232e80');fine(grain,()=>petSprite(t.young,dx,dy,max(1/grain,round(size*.6*grain)/grain),m.flip,{},m.sleep))

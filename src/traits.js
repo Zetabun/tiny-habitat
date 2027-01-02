@@ -12,7 +12,7 @@ function rollCritter(kind,moonlit=MOONLIT,live=false){
  return {kind,...(breed&&{breed}),gender:any(['Male','Female']),coat:rollColour(),trait:any(keys(traits)),seed:floor(Math.random()*10000),stats:wildStats(),look:rollLook(kind),moonlit:Math.random()<moonlit,grown,aged:grown?6+floor(Math.random()*5):0,gen:0}
 }
 // Is somebody of this species, at home or in the carrier, still without a partner?
-const single=kind=>[...state.tanks.filter(t=>!t.mate).map(t=>t.pet),...state.tanks.flatMap(t=>t.shoal||[]),...carried()].some(p=>p?.kind===kind&&!isElder(p,now())&&!p.farewell);
+const single=kind=>[...state.tanks.filter(t=>!t.mate).map(t=>t.pet),...state.tanks.flatMap(t=>[...(t.shoal||[]),!t.side?.mate&&t.side?.pet]),...carried()].some(p=>p?.kind===kind&&!isElder(p,now())&&!p.farewell);
 // Any trap that can bring one of the four can bring any of its kinds, once the first has been met. Kinds still to be found are likelier.
 // Live bait makes those still to be found twice as likely.
 function rollBreed(kind,live=false){
@@ -62,7 +62,7 @@ function validCritters(s){
  const alone=p=>validGenes(p)&&validCore({...s,interior:null,current:0,tanks:[{...newTank(0,LARGE),pet:p.mind?{...p,mind:{...p.mind,places:[]}}:p}]});
  const little=(b,p)=>b==null||!!p&&sameKind(b,p)&&nat(b.raise)&&b.held==null&&alone(b);
  return (s.family==null||s.family===true)&&s.tanks.every(t=>little(t.young,t.pet)&&(!t.young||!t.egg)&&(!t.gone||little(t.gone.young,t.gone.pet))&&(!t.pet||validGenes(t.pet))&&(!t.gone||validGenes(t.gone.pet))&&(!t.gone?.mate||sameKind(t.gone.mate,t.gone.pet)&&alone(t.gone.mate))&&
- validShoal(t.shoal,t.pet,alone)&&(!t.shoal||!!t.water&&!t.egg)&&(!t.gone||validShoal(t.gone.shoal,t.gone.pet,alone))&&(t.mate==null||!!t.pet&&sameKind(t.mate,t.pet)&&!t.egg&&alone(t.mate))&&(t.court==null||nat(t.court)&&t.court<=COURT)&&(t.restAt==null||nat(t.restAt))&&(t.missed==null||nat(t.missed))&&(t.introduce==null||typeof t.introduce==='boolean')&&(t.closer==null||nat(t.closer))&&
+ validShoal(t.shoal,t.pet,alone)&&(!t.shoal||!!t.water&&!t.egg)&&(!t.gone||validShoal(t.gone.shoal,t.gone.pet,alone))&&validSide(t.side,t.pet,alone,t.water)&&(!t.side||!t.egg&&!(sideBusy(t)&&(t.mate||t.shoal)))&&(!t.gone||validSide(t.gone.side,t.gone.pet,alone,t.water))&&(t.mate==null||!!t.pet&&sameKind(t.mate,t.pet)&&!t.egg&&alone(t.mate))&&(t.court==null||nat(t.court)&&t.court<=COURT)&&(t.restAt==null||nat(t.restAt))&&(t.missed==null||nat(t.missed))&&(t.introduce==null||typeof t.introduce==='boolean')&&(t.closer==null||nat(t.closer))&&
  (t.brood==null||!t.egg&&!t.nursery&&nat(t.brood.ms)&&t.brood.ms<=BROOD&&nat(t.brood.at)&&validGenes(t.brood.child,true)))&&
  bag.every(p=>alone(p)&&nat(p.held))
 }

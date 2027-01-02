@@ -2,6 +2,21 @@
 
 Newest first. Newer notes win over older ones, and the code wins over both. Start from the table in `AGENTS.md`.
 
+## Phase 120 · Good neighbours
+
+The last of the four ideas: two species in one tank. Code in `src/neighbours.js`.
+
+- **Who may share.** Only the six pairings in `neighbourly`, each one true in the wild, in the same kind of tank, with at least two degrees of temperature in common. Anything else stays apart.
+- **How it is kept.** The family in front is still `tank.pet`, `mate` and `shoal`, so older code keeps working. The neighbour is `tank.side`, with the same fields. `swapSide` exchanges the two. `residents` lists everybody, `family` only the front, `sideFolk` only the side.
+- **Limits.** One side may be a pair or a shoal, never both. Only the front can have an egg, and nobody changes places while there is an egg or a baby.
+- **Needs.** A newcomer is only let in when the tank suits it (`eggFits`). After that each side's comfort is judged by its own list.
+- **Meals and sleep.** A snail is up at night and a woodlouse by day, so one meal is given to those awake, and a sleeper's share waits in `pet.later` until it wakes (`keepShare`, `wakeMeal`). Nobody is woken, and a sleeper does not join in play. Helpers do the same.
+- **Drawing.** `viewsOf` gives every resident a view of the tank to be drawn from. A neighbour digs, plays and sleeps as its own kind does (`digHome`, `rootOf`).
+- **What it gives.** 25 XP the first time for each pairing, kept in `state.good`. No coins.
+- **Saves.** `tank.side`, `tank.gone.side`, `pet.later` and `state.good` are optional and checked on loading.
+
+Sources for the pairings: leaf litter and its decomposers, Frontiers for Young Minds 2022 (snails, woodlice, earthworms); log piles, Natural History Museum and RHS (woodlice, stag beetles); nettle patches, the Wildlife Trusts (ladybirds, butterflies); stony streams, Natural England, Ecology of the Bullhead, and JNCC S1163 (minnows, bullheads). Only facts were used, in our own words.
+
 ## Phase 119 · The valley party
 
 The third of the four ideas: a proper ending that does not end the game. Code in `src/party.js`.
